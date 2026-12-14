@@ -104,7 +104,11 @@ function copiedWhere(change: StoredChange) {
 
   const lessonId = lessonOf(change);
 
-  return change.model === "LessonSentence" && lessonId && fields.includes("translation")
+  const bankChanged = ["translation", "distractors", "translationDistractors"].some((field) =>
+    fields.includes(field),
+  );
+
+  return change.model === "LessonSentence" && lessonId && bankChanged
     ? { lessonId, sentenceId: change.id }
     : null;
 }
@@ -134,7 +138,11 @@ function ordersWhere(change: StoredChange) {
     return { sentenceId: change.id };
   }
 
-  return change.model === "LessonSentence" && lessonId && fields.includes("translation")
+  const bankChanged = ["translation", "distractors", "translationDistractors"].some((field) =>
+    fields.includes(field),
+  );
+
+  return change.model === "LessonSentence" && lessonId && bankChanged
     ? { lessonId, sentenceId: change.id }
     : null;
 }

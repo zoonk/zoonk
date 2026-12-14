@@ -44,13 +44,23 @@ export type LanguageSentenceOrders = {
 export type LanguageSentenceOrdersParams = {
   learnerLanguage: string;
   targetLanguage: string;
-  sentences: readonly { sentence: string; translation: string }[];
+  /** The bank's other tiles: `distractors` beside the sentence's words, `translationDistractors` beside the translation's. */
+  sentences: readonly {
+    distractors?: readonly string[];
+    sentence: string;
+    translation: string;
+    translationDistractors?: readonly string[];
+  }[];
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
   reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
+
+function tiles(label: string, words: readonly string[] = []): string {
+  return words.length > 0 ? `\n       ${label}: ${words.join(" | ")}` : "";
+}
 
 function buildUserPrompt({
   params,
@@ -68,10 +78,10 @@ function buildUserPrompt({
     .map((item, index) =>
       sameLanguage
         ? `
-    ${index + 1}. sentence: ${item.sentence}`
+    ${index + 1}. sentence: ${item.sentence}${tiles("distractors", item.distractors)}`
         : `
-    ${index + 1}. sentence: ${item.sentence}
-       translation: ${item.translation}`,
+    ${index + 1}. sentence: ${item.sentence}${tiles("distractors", item.distractors)}
+       translation: ${item.translation}${tiles("translationDistractors", item.translationDistractors)}`,
     )
     .join("");
 

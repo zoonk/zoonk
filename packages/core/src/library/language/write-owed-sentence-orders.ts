@@ -3,9 +3,9 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { isSameLanguage } from "@zoonk/utils/languages";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { type ArrangeBankSentence } from "../../player/contracts/arrange-bank-words";
 import { type SentenceOrders, checkOrderCandidates, toOrderCandidates } from "./sentence-orders";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "./sentence-orders-constants";
 
@@ -15,7 +15,7 @@ const OWED_LESSONS_PER_SWEEP = 1000;
 
 export type OwedSentenceOrdersStatus = "changed" | "skipped" | "written";
 
-type OwedSentence = { sentence: string; sentenceId: string; translation: string };
+type OwedSentence = ArrangeBankSentence & { sentenceId: string };
 
 export type SentenceOrderCandidates = {
   candidates: SentenceOrders[];
@@ -35,20 +35,28 @@ class SentencesChangedError extends Error {
 async function readSentences(client: TransactionClient, lessonId: string): Promise<OwedSentence[]> {
   const rows = await client.lessonSentence.findMany({
     orderBy: { position: "asc" },
-    select: { sentence: { select: { sentence: true } }, sentenceId: true, translation: true },
+    select: {
+      distractors: true,
+      sentence: { select: { sentence: true } },
+      sentenceId: true,
+      translation: true,
+      translationDistractors: true,
+    },
     where: { lessonId },
   });
 
-  return rows.map((row) => ({
-    sentence: row.sentence.sentence,
-    sentenceId: row.sentenceId,
-    translation: row.translation,
-  }));
+  return rows.map((row) => ({ ...row, sentence: row.sentence.sentence }));
 }
 
 function toSentencesKey(sentences: readonly OwedSentence[]): string {
   return JSON.stringify(
-    sentences.map((item) => [item.sentenceId, item.sentence, item.translation]),
+    sentences.map((item) => [
+      item.sentenceId,
+      item.sentence,
+      item.translation,
+      item.distractors,
+      item.translationDistractors,
+    ]),
   );
 }
 
@@ -171,7 +179,7 @@ export async function generateSentenceOrderCandidates({
 
   const candidates = toOrderCandidates({
     generated: data,
-    sameLanguage: isSameLanguage(lesson),
+    languages: lesson,
     sentences: lesson.sentences,
   });
 

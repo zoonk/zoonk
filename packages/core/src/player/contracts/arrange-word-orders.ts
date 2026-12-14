@@ -69,24 +69,31 @@ function toOrderKey(tiles: readonly Tile[]): string {
 }
 
 /**
- * Keeps the other answers a learner can build with the text's own tiles, as its screen splits and
- * compares them, each answer once: another order, or one that leaves a tile out, such as a subject
- * pronoun the language drops; the review decides which say the same. A piece of an answer spelled by
+ * Keeps the other answers a learner can build from the bank, as its screen splits and compares them,
+ * each answer once: the text's tiles and the bank's `distractors`, each used at most once. That is
+ * another order, one that leaves a tile out (a subject pronoun the language drops) or one with a
+ * distractor in it (a synonym); the review decides which are right. A piece of an answer spelled by
  * several tiles (Japanese, which the screen splits by context) is written as those tiles between
  * spaces, so splitting the kept answer as the screen does gives back exactly its tiles.
  */
 export function keepOtherArrangeOrders({
+  distractors = [],
   kind,
   orders,
   text,
-}: ArrangeText & { orders: readonly string[] }): string[] {
-  const tiles = segmentArrangeWords({ kind, text }).map((word) => toTile(word));
+}: ArrangeText & { distractors?: readonly string[]; orders: readonly string[] }): string[] {
+  const textTiles = segmentArrangeWords({ kind, text }).map((word) => toTile(word));
 
-  if (tiles.some((tile) => !tile.key)) {
+  if (textTiles.some((tile) => !tile.key)) {
     return [];
   }
 
-  const seen = new Set([toOrderKey(tiles)]);
+  const tiles = [
+    ...textTiles,
+    ...distractors.map((word) => toTile(word)).filter((tile) => tile.key),
+  ];
+
+  const seen = new Set([toOrderKey(textTiles)]);
 
   return orders.flatMap((order) => {
     const pieces = normalizePunctuation(order)

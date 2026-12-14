@@ -4,43 +4,68 @@ import { type LanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-s
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { keepOtherArrangeOrders } from "../../player/contracts/arrange-word-orders";
 import { type ArrangeText } from "../../player/contracts/arrange-words-answers";
+import {
+  type ArrangeBankSentence,
+  getArrangeBankWords,
+} from "../../player/contracts/arrange-bank-words";
 
 export type SentenceOrders = { otherOrders: string[]; otherTranslationOrders: string[] };
 
-type SentenceText = { sentence: string; translation: string };
+type OrderLanguages = { learnerLanguage: string; targetLanguage: string };
 
-/**
- * Keeps the other answers (orders, or a word left out) a learner can build from the sentence's tiles:
- * reading builds the sentence, listening its translation. A learner reading the app in the language they learn hears the sentence
- * and builds it again, so its orders are the sentence's.
- */
-export function keepSentenceOrders({
-  sameLanguage,
+type Side = ArrangeText["kind"];
+
+/** The bank one side shows: a reading builds the sentence, a listening its translation. */
+function toBank({
+  kind,
+  languages,
   sentence,
 }: {
-  sameLanguage: boolean;
-  sentence: Partial<SentenceOrders> & SentenceText;
+  kind: Side;
+  languages: OrderLanguages;
+  sentence: ArrangeBankSentence;
+}) {
+  const language = kind === "reading" ? languages.targetLanguage : languages.learnerLanguage;
+  const { distractors } = getArrangeBankWords({ kind, language, sentence });
+
+  return { distractors, kind, text: kind === "reading" ? sentence.sentence : sentence.translation };
+}
+
+/**
+ * Keeps the other answers a learner can build from each bank: reading builds the sentence, listening
+ * its translation. A learner reading the app in the language they learn hears the sentence and builds
+ * it again, so its answers are the sentence's.
+ */
+export function keepSentenceOrders({
+  languages,
+  sentence,
+}: {
+  languages: OrderLanguages;
+  sentence: Partial<SentenceOrders> & ArrangeBankSentence;
 }): SentenceOrders {
+  const sameLanguage = isSameLanguage(languages);
+
   return {
     otherOrders: keepOtherArrangeOrders({
-      kind: "reading",
+      ...toBank({ kind: "reading", languages, sentence }),
       orders: sentence.otherOrders ?? [],
-      text: sentence.sentence,
     }),
     otherTranslationOrders: keepOtherArrangeOrders({
-      kind: "listening",
+      ...toBank({ kind: "listening", languages, sentence }),
       orders: (sameLanguage ? sentence.otherOrders : sentence.otherTranslationOrders) ?? [],
-      text: sentence.translation,
     }),
   };
 }
 
-/** Each buildable order as written, so the reviewer reads natural text instead of tiles. */
-function pickCandidates({ kind, orders, text }: ArrangeText & { orders: readonly string[] }) {
+/** Each buildable answer as written, so the reviewer reads natural text instead of tiles. */
+function pickCandidates({
+  orders,
+  ...bank
+}: ReturnType<typeof toBank> & { orders: readonly string[] }) {
   const seen = new Set<string>();
 
   return orders.filter((order) => {
-    const [kept] = keepOtherArrangeOrders({ kind, orders: [order], text });
+    const [kept] = keepOtherArrangeOrders({ ...bank, orders: [order] });
 
     if (!kept || seen.has(kept)) {
       return false;
@@ -52,37 +77,37 @@ function pickCandidates({ kind, orders, text }: ArrangeText & { orders: readonly
 }
 
 /**
- * The generated orders a learner could build, once each, for review. In the learner's own language
- * the translation's orders are the sentence's, so none are reviewed for it.
+ * The generated answers a learner could build, once each, for review. In the learner's own language
+ * the translation's answers are the sentence's, so none are reviewed for it.
  */
 export function toOrderCandidates({
   generated,
-  sameLanguage,
+  languages,
   sentences,
 }: {
   generated: LanguageSentenceOrders;
-  sameLanguage: boolean;
-  sentences: readonly SentenceText[];
+  languages: OrderLanguages;
+  sentences: readonly ArrangeBankSentence[];
 }): SentenceOrders[] {
   if (generated.sentences.length !== sentences.length) {
     throw new Error("Sentence orders must include one result per requested sentence, in order.");
   }
 
-  return sentences.map((item, index) => {
+  const sameLanguage = isSameLanguage(languages);
+
+  return sentences.map((sentence, index) => {
     const written = generated.sentences[index];
 
     return {
       otherOrders: pickCandidates({
-        kind: "reading",
+        ...toBank({ kind: "reading", languages, sentence }),
         orders: written?.otherOrders ?? [],
-        text: item.sentence,
       }),
       otherTranslationOrders: sameLanguage
         ? []
         : pickCandidates({
-            kind: "listening",
+            ...toBank({ kind: "listening", languages, sentence }),
             orders: written?.otherTranslationOrders ?? [],
-            text: item.translation,
           }),
     };
   });
@@ -139,14 +164,15 @@ export async function checkOrderCandidates({
 }: Pick<
   Parameters<typeof checkSentenceOrders>[0],
   "analytics" | "learnerLanguage" | "serviceTier" | "targetLanguage"
-> & { candidates: readonly SentenceOrders[]; sentences: readonly SentenceText[] }): Promise<
+> & { candidates: readonly SentenceOrders[]; sentences: readonly ArrangeBankSentence[] }): Promise<
   SentenceOrders[]
 > {
-  const sameLanguage = isSameLanguage({ learnerLanguage, targetLanguage });
-
   const keep = (approved: readonly SentenceOrders[]) =>
     sentences.map((sentence, index) =>
-      keepSentenceOrders({ sameLanguage, sentence: { ...sentence, ...approved[index] } }),
+      keepSentenceOrders({
+        languages: { learnerLanguage, targetLanguage },
+        sentence: { ...sentence, ...approved[index] },
+      }),
     );
 
   if (

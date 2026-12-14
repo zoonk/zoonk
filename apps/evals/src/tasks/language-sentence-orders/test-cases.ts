@@ -376,10 +376,7 @@ export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[]
     expected: {
       sentences: [
         {
-          orders: {
-            invalid: ["Yo creo llega tarde"],
-            valid: ["Creo que llega tarde"],
-          },
+          orders: { invalid: ["Yo creo llega tarde"], valid: ["Creo que llega tarde"] },
           translationOrders: {
             invalid: ["Think that he's arriving late"],
             valid: ["I think he's arriving late"],
@@ -394,6 +391,43 @@ export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[]
         { sentence: "Yo creo que llega tarde", translation: "I think that he's arriving late" },
       ],
       targetLanguage: "es",
+    },
+  },
+  {
+    expectations: `Brazilian Portuguese speaker learning Italian, with the bank's distractor tiles. "tomei" is as right as "peguei" for catching a bus in Brazil, and "eu" can be left out after either. The other distractors are wrong where they'd go: "trem" is another vehicle, "pegou" the wrong person, "está alta" says she is tall only for now, and "É alta" no longer says who.`,
+    expected: {
+      sentences: [
+        {
+          orders: { invalid: ["Ho prendo l'autobus"], valid: [] },
+          translationOrders: {
+            invalid: ["Eu peguei o trem", "Eu pegou o ônibus"],
+            valid: ["Eu tomei o ônibus", "Peguei o ônibus", "Tomei o ônibus"],
+          },
+        },
+        {
+          orders: { invalid: ["Lei sta alta"], valid: [] },
+          translationOrders: { invalid: ["Ela está alta", "É alta", "Ele é alta"], valid: [] },
+        },
+      ],
+    },
+    id: "pt-it-bank-distractors",
+    userInput: {
+      learnerLanguage: "pt",
+      sentences: [
+        {
+          distractors: ["prendo", "treno"],
+          sentence: "Ho preso l'autobus",
+          translation: "Eu peguei o ônibus",
+          translationDistractors: ["tomei", "trem", "pegou"],
+        },
+        {
+          distractors: ["sta", "bassa"],
+          sentence: "Lei è alta",
+          translation: "Ela é alta",
+          translationDistractors: ["está", "baixa", "ele"],
+        },
+      ],
+      targetLanguage: "it",
     },
   },
 ];

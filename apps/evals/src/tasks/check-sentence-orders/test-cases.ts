@@ -632,6 +632,28 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
     targetLanguage: "it",
   }),
   labeledCase({
+    id: "pt-it-bank-distractors",
+    learnerLanguage: "pt",
+    sentences: [
+      {
+        orders: { invalid: ["Ho prendo l'autobus"] },
+        sentence: "Ho preso l'autobus",
+        translation: "Eu peguei o ônibus",
+        translationOrders: {
+          invalid: ["Eu peguei o trem", "Eu pegou o ônibus"],
+          valid: ["Eu tomei o ônibus", "Peguei o ônibus", "Tomei o ônibus"],
+        },
+      },
+      {
+        orders: { invalid: ["Lei sta alta"] },
+        sentence: "Lei è alta",
+        translation: "Ela é alta",
+        translationOrders: { invalid: ["Ela está alta", "Ele é alta", "É alta"] },
+      },
+    ],
+    targetLanguage: "it",
+  }),
+  labeledCase({
     id: "pt-it-reported-speech",
     learnerLanguage: "pt",
     sentences: [
