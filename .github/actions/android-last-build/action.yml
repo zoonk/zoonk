@@ -17,7 +17,7 @@ inputs:
 outputs:
   restored:
     description: "`true` when a build was restored."
-    value: ${{ steps.find.outputs.artifact != '' }}
+    value: ${{ steps.restore.outputs.restored == 'true' }}
 
 runs:
   using: composite
@@ -25,47 +25,53 @@ runs:
     # The build is a workflow artifact and not an Actions cache entry: the repository's cache storage
     # is full, so an entry nothing read for a few hours is evicted, and the first pull request after
     # a quiet stretch would build from scratch. A pull request, a fork's included, can upload an
-    # artifact under any name, so the build is looked up through the runs that pushes to main
-    # started. The newest of them may still be running or may have failed this job.
-    - name: Find the last build
-      id: find
+    # artifact under any name, so the build is looked up through the runs main itself started. The
+    # newest of them may still be running or may have failed this job.
+    #
+    # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
+    # a fresh checkout on another runner reuses them. The API answers with a short-lived link to the
+    # artifact, and aria2 reads it over several connections at once: over one, as the download
+    # action does, the same gigabyte took anywhere from 10 seconds to over a minute.
+    - name: Restore the last build
+      id: restore
       if: inputs.save != 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
         ARTIFACT: android-build-${{ inputs.build }}
       run: |
-        runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&event=push&per_page=10" --jq '.workflow_runs[].id')
-        for run in $runs; do
-          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=$ARTIFACT" --jq '[.artifacts[] | select(.expired | not)][0].id // empty')
-          if [[ -n "$artifact" ]]; then
-            echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
-            break
-          fi
-        done
+        # The job still passes without the last build, only slower.
+        miss() {
+          echo "::warning::$1, so this job builds from scratch."
+          exit 0
+        }
 
-    # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
-    # a fresh checkout on another runner reuses them. The API answers with a short-lived link to the
-    # artifact, and aria2 reads it over several connections at once: over one, as the download
-    # action does, the same gigabyte took anywhere from 10 seconds to over a minute.
-    - name: Download and unpack the last build
-      if: steps.find.outputs.artifact
-      shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-        ARTIFACT_ID: ${{ steps.find.outputs.artifact }}
-      run: |
+        runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&per_page=20" \
+          --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id') \
+          || miss "Main's runs couldn't be listed"
+        artifact=""
+        for run in $runs; do
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=$ARTIFACT" \
+            --jq '[.artifacts[] | select(.expired | not)][0].id // empty') \
+            || miss "A run's artifacts couldn't be listed"
+          if [[ -n "$artifact" ]]; then break; fi
+        done
+        if [[ -z "$artifact" ]]; then miss "Main has saved no $ARTIFACT yet"; fi
+
         link=$(curl --fail --silent --show-error --output /dev/null --write-out '%{redirect_url}' \
           --header "Authorization: Bearer $GH_TOKEN" \
-          "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip")
+          "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip") \
+          || miss "The last build's link couldn't be read"
         aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none \
-          --dir="$RUNNER_TEMP" --out=android-build.zip "$link"
+          --dir="$RUNNER_TEMP" --out=android-build.zip "$link" \
+          || miss "The last build couldn't be downloaded"
 
         unzip -p "$RUNNER_TEMP/android-build.zip" project.tar.zst | zstd -dc | tar -xf - -C apps/android &
         project=$!
         unzip -p "$RUNNER_TEMP/android-build.zip" home.tar.zst | zstd -dc | tar -xf - -C "$HOME"
         wait "$project"
         rm "$RUNNER_TEMP/android-build.zip"
+        echo "restored=true" >> "$GITHUB_OUTPUT"
 
     # The project's build state and Gradle's home travel together, because the first names files in
     # the second by path. Reports only pile up from one build to the next, and the home's build
@@ -98,5 +104,5 @@ runs:
         path: ${{ runner.temp }}/android-build
         # Both files are already compressed.
         compression-level: 0
-        retention-days: 14
+        retention-days: 90
         overwrite: true

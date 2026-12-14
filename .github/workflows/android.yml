@@ -95,7 +95,7 @@ jobs:
           name: profile-tests-${{ matrix.shard }}
           path: apps/android/build/reports/profile/
       - name: Save this build
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         uses: ./.github/actions/android-last-build
         with:
           build: tests-${{ matrix.shard }}
@@ -150,7 +150,7 @@ jobs:
           name: profile-${{ github.job }}-${{ matrix.job }}
           path: apps/android/build/reports/profile/
       - name: Save this build
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         uses: ./.github/actions/android-last-build
         with:
           build: ${{ matrix.job }}
@@ -182,25 +182,29 @@ jobs:
           name: profile-style
           path: apps/android/build/reports/profile/
       - name: Save this build
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         uses: ./.github/actions/android-last-build
         with:
           build: style
           save: true
 
-  # Each job saves its build as an artifact after a push to main, and only the newest is ever
-  # restored. The one before it stays for a job that is still downloading it. An artifact a pull
-  # request uploaded under the same name is neither counted nor deleted.
+  # Each job saves its build as an artifact on main, and only the newest is ever restored. The one
+  # before it stays for a job that is still downloading it. An artifact a pull request uploaded
+  # under the same name is neither counted nor deleted.
   prune:
     name: prune
     needs: [tests, gradle, style]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # One at a time, so two runs never delete the same build.
+    concurrency:
+      group: ${{ github.workflow }}-prune
     permissions:
       actions: write
     steps:
       - name: Delete the builds newer ones replaced
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

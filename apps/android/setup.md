@@ -107,7 +107,7 @@ Release builds send usage analytics to the Zoonk project in PostHog, named by `p
 
 ## Verification
 
-The [Android workflow](../../.github/workflows/android.yml) checks formatting and runs the tests, and runs Android Lint and the Release build after a merge or when started by hand; [shared code quality](../../.github/workflows/code-quality.yml) checks translations and TypeScript tooling. Each Android job builds on top of the build `main` saved last, so it reruns only what a change reaches; `gh workflow run android.yml --ref <branch> -f clean=true` builds from scratch.
+The [Android workflow](../../.github/workflows/android.yml) checks formatting and runs the tests, and runs Android Lint and the Release build after a merge or when started by hand; [shared code quality](../../.github/workflows/code-quality.yml) checks translations and TypeScript tooling. Each Android job builds on top of the build `main` saved last, so it reruns only what a change reaches; `gh workflow run android.yml --ref <branch> -f clean=true` builds from scratch, and on `main` that run replaces the saved builds.
 
 For UI changes, inspect phone and tablet layouts, resizing, large text, and TalkBack. Instrumented tests don't replace manual accessibility testing; relaunch the app afterward if instrumentation removed the Debug APK.
 
