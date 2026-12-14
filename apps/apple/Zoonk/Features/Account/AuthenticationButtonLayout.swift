@@ -36,6 +36,7 @@ struct AuthenticationButtonStyle: ButtonStyle {
       .multilineTextAlignment(.center)
       .fixedSize(horizontal: false, vertical: true)
       .padding(.horizontal, ZoonkButtonStyle.horizontalPadding(.large))
+      .wholeButtonLabel()
       .authenticationButtonFrame()
       .opacity(isEnabled ? (configuration.isPressed ? 0.72 : 1) : 0.45)
   }

@@ -91,14 +91,7 @@ struct QuestionBlockView: View {
   @Environment(\.practiceHooks) private var hooks
   @Environment(\.dismiss) private var dismiss
   @State private var showsSaveReport = false
-  @FocusState private var focus: PracticeFocus?
-  @AccessibilityFocusState private var voiceOverFocus: PracticeFocus?
-  @State private var pressedWithFocus: PracticeFocus?
   @State private var isExplaining = false
-
-  private var focuses: PracticeFocusState {
-    PracticeFocusState(keyboard: $focus, voiceOver: $voiceOverFocus)
-  }
 
   var body: some View {
     let phase = run.state.phase
@@ -129,7 +122,7 @@ struct QuestionBlockView: View {
         } actions: {
           actions(phase: phase)
         }
-        .environment(\.practiceFocus, focuses)
+        .practiceFlow(destination(phase), question: run.question)
         .environment(\.answerArrives, true)
         .answerSounds(
           answer: run.draft,
@@ -144,8 +137,6 @@ struct QuestionBlockView: View {
       if graded(phase) == nil {
         isExplaining = false
       }
-
-      followPress(to: phase)
     }
     .announcesStatus(announcement(phase))
     .questionOptions(reportTarget(phase), skip: skipSource(phase))
@@ -191,20 +182,16 @@ struct QuestionBlockView: View {
 
   @ViewBuilder
   private func stimulus(phase: QuestionBlockPhase) -> some View {
-    if phase == .finishReady {
+    if phase == .finishReady || phase == .finishing || phase == .finishFailed {
       VStack(alignment: .leading, spacing: 8) {
-        Text(
-          "Every question is answered", tableName: "Practice",
-          comment: "Title of a block opened again with every answer in."
-        )
-        .typeStyle(.section)
-        Text(
-          "Finish to see how it went.", tableName: "Practice"
-        )
-        .foregroundStyle(.mutedForeground)
+        finishHeading.typeStyle(.section)
+        if phase == .finishReady {
+          Text(
+            "Finish to see how it went.", tableName: "Practice"
+          )
+          .foregroundStyle(.mutedForeground)
+        }
       }
-    } else if phase == .finishing {
-      ProgressView().frame(maxWidth: .infinity)
     } else if let question = run.question {
       if run.detail.isNetScored(question) {
         NetScoreLine(tally: run.state.netTally)
@@ -281,10 +268,6 @@ struct QuestionBlockView: View {
       transcript: graded(phase)?.feedback.transcript,
       draft: $run.draft,
       onSubmit: { answer in
-        // The board's last pair sent it, so focus goes on to Continue as after Check.
-        if question.checksEachPair {
-          pressedWithFocus = .answer
-        }
         Task { await run.submit(answer) }
       })
   }
@@ -317,17 +300,19 @@ struct QuestionBlockView: View {
         .foregroundStyle(.mutedForeground)
       PracticeMainButton(title: continueTitle) { onRefresh() }
         .practiceFocus(.next)
-    case .finishReady:
-      PracticeMainButton(title: finishTitle) { Task { await run.finish() } }
     case .finishFailed:
       PracticeSaveError(
         failures: run.state.saveFailures, onReport: { showsSaveReport = true },
         retry: { Task { await run.finish() } })
-    case .finishing, .finished:
+    case .finishReady, .finishing:
+      PracticeMainButton(title: finishTitle, isBusy: phase == .finishing) {
+        Task { await run.finish() }
+      }
+      .practiceFocus(.finish)
+      .accessibilityHint(finishHeading)
+    case .finished:
       EmptyView()
-    case .feedback:
-      feedbackActions
-    case .answering, .checking, .answerFailed:
+    case .answering, .checking, .answerFailed, .feedback:
       if case .answerFailed = phase {
         PracticeSaveError(
           failures: run.state.saveFailures, onReport: { showsSaveReport = true },
@@ -345,11 +330,12 @@ struct QuestionBlockView: View {
   @ViewBuilder
   private func answerButtons(phase: QuestionBlockPhase) -> some View {
     let question = run.question
+    let checked = graded(phase) != nil
     let accepts = phase.acceptsAnswer
     let answer = question?.answerToSubmit(run.draft)
 
     PracticeActionRow {
-      if run.drill?.kind == .noGuessing {
+      if !checked, run.drill?.kind == .noGuessing {
         QuestionDontKnowButton(
           title: LocalizedStringResource(
             "I'm not sure", table: "Practice"),
@@ -357,7 +343,7 @@ struct QuestionBlockView: View {
           isDisabled: !accepts, action: notSure
         )
         .practiceFocus(.notSure)
-      } else if let question,
+      } else if !checked, let question,
         question.format == .typed || question.checksEachPair
           || (run.detail.isNetScored(question) && question.format != .trueFalse)
       {
@@ -370,38 +356,34 @@ struct QuestionBlockView: View {
         .practiceFocus(.notSure)
       }
 
-      // A learning match sends itself with its last pair, so its main action waits as Continue.
-      if question?.checksEachPair == true {
-        PracticeMainButton(
-          title: continueTitle, isBusy: phase.checking != nil, isDisabled: true, action: {})
-      } else {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Check", table: "Practice"),
-          isBusy: phase.checking == .check,
-          isDisabled: !accepts || answer == nil
-        ) {
-          if let answer {
-            press(.check)
-            Task { await run.submit(answer) }
-          }
+      let automatic = question?.checksEachPair == true
+      PracticeMainButton(
+        title: checked || automatic
+          ? continueTitle : LocalizedStringResource("Check", table: "Practice"),
+        isBusy: phase.checking == .check,
+        isDisabled: !checked && (automatic || !accepts || answer == nil)
+      ) {
+        if checked {
+          next()
+        } else if let answer {
+          Task { await run.submit(answer) }
         }
-        .practiceFocus(.check)
       }
-
+      .practiceFocus(checked ? .next : .check)
       ask
     }
   }
 
   private var feedbackActions: some View {
     PracticeActionRow {
-      PracticeMainButton(title: continueTitle) {
-        isExplaining = false
-        Task { await run.next() }
-      }
-      .practiceFocus(.next)
+      PracticeMainButton(title: continueTitle, action: next)
       ask
     }
+  }
+
+  private func next() {
+    isExplaining = false
+    Task { await run.next() }
   }
 
   @ViewBuilder
@@ -412,27 +394,17 @@ struct QuestionBlockView: View {
   }
 
   private func notSure() {
-    press(.notSure)
     Task { await run.submit(.dontKnow, by: .notSure) }
   }
 
-  private func press(_ control: PracticeFocus) {
-    pressedWithFocus = focuses.has(control) ? control : nil
-  }
-
-  private func followPress(to phase: QuestionBlockPhase) {
-    guard let pressed = pressedWithFocus else { return }
-
+  private func destination(_ phase: QuestionBlockPhase) -> PracticeFocus? {
     switch phase {
-    case .checking:
-      break
-    case .answerFailed:
-      focuses.move(to: pressed)
-    case .feedback, .alreadyAnswered:
-      focuses.move(to: .next)
-      pressedWithFocus = nil
-    default:
-      pressedWithFocus = nil
+    case .answering: run.drillStage == .idea ? .start : .answer
+    case .checking(let sent): sent.sender == .notSure ? .notSure : .check
+    case .answerFailed, .finishFailed: .retry
+    case .feedback, .alreadyAnswered: .next
+    case .finishReady, .finishing: .finish
+    case .finished: nil
     }
   }
 
@@ -443,6 +415,12 @@ struct QuestionBlockView: View {
 
   private var continueTitle: LocalizedStringResource {
     LocalizedStringResource("Continue", table: "Practice")
+  }
+
+  private var finishHeading: Text {
+    Text(
+      "Every question is answered", tableName: "Practice",
+      comment: "Title of a block opened again with every answer in.")
   }
 
   private var finishTitle: LocalizedStringResource {

@@ -2,35 +2,25 @@ package com.zoonk.android.feature.pattern
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.FirstLineIcon
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.richtext.drawChip
-import com.zoonk.android.ui.richtext.fallbackWeight
 import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.richtext.withChipRoom
 import com.zoonk.android.ui.theme.zoonk
@@ -71,33 +61,28 @@ fun ChangedLine(
             withChipRoom(written, runs) to runs
         }
     val band = mark.copy(alpha = CHANGED_TINT)
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val measurer = rememberTextMeasurer(cacheSize = 1)
     val textStyle = inLanguage(style, language).copy(fontWeight = FontWeight.Medium)
     val density = LocalDensity.current
     val markSize = with(density) { (if (small) SMALL_MARK else MARK).toDp() }
-    val halfCaps = with(density) { textStyle.fontSize.toPx() } * GEIST_CAP_HEIGHT_EM / 2
 
     Row(
         modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(if (small) 8.dp else 12.dp),
     ) {
-        Icon(
-            painterResource(if (right) R.drawable.ic_check else R.drawable.ic_close),
+        FirstLineIcon(
+            if (right) R.drawable.ic_check else R.drawable.ic_close,
+            textStyle,
+            markSize,
             contentDescription = lead,
-            modifier = Modifier.alignBy { it.measuredHeight / 2 + halfCaps.toInt() }.size(markSize),
             tint = mark,
         )
-        Text(
+        ReadingText(
             line,
-            Modifier
-                .alignBy(FirstBaseline)
-                .drawBehind {
-                    val laid = layout ?: return@drawBehind
-                    runs.forEach { (start, end) -> drawChip(laid, start, end, band) }
-                }.fallbackWeight(measurer) { layout },
+            Modifier.alignByBaseline(),
             style = textStyle,
-            onTextLayout = { layout = it },
+            drawMarks = { layout ->
+                runs.forEach { (start, end) -> drawChip(layout, start, end, band) }
+            },
         )
     }
 }
@@ -109,8 +94,6 @@ private val STRIKE_CHANGES_CHARACTER =
     setOf(Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA)
 
 private const val CHANGED_TINT = 0.12f
-
-private const val GEIST_CAP_HEIGHT_EM = 0.71f
 
 // In sp, so the mark grows with the text.
 private val MARK = 20.sp

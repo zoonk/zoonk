@@ -1,9 +1,9 @@
 "use client";
 
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { safeAsync } from "@zoonk/utils/error";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type MicrophoneLevel, listenToLevel } from "../lib/microphone-level";
-import { useIsMounted } from "./use-is-mounted";
+import { type MicrophoneLevel, listenToLevel } from "./microphone-level";
 
 /** A spoken answer is one sentence; a longer recording is a microphone left on. */
 const MAX_RECORDING_MS = 30_000;
