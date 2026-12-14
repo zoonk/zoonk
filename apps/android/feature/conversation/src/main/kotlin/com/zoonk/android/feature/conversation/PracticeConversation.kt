@@ -215,16 +215,15 @@ fun PracticeConversation(
             },
             chevron = false,
         )
-        return
+    } else {
+        ListRow(
+            headline = { Text(stringResource(R.string.conversation_practice)) },
+            modifier = modifier,
+            onClick = { state.sheetOpen = true },
+            leading = { KindDot(LearnKind.Conversation) },
+            supporting = with?.let { text -> { Text(text) } },
+        )
     }
-
-    ListRow(
-        headline = { Text(stringResource(R.string.conversation_practice)) },
-        modifier = modifier,
-        onClick = { state.sheetOpen = true },
-        leading = { KindDot(LearnKind.Conversation) },
-        supporting = with?.let { text -> { Text(text) } },
-    )
 
     PracticeCallSheet(call, chapterId, goalId, start, open, state)
 }
