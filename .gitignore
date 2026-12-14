@@ -47,6 +47,7 @@ next-env.d.ts
 xcuserdata/
 DerivedData/
 .build/
+.swiftpm/
 *.xcresult
 *.hmap
 *.ipa

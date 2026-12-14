@@ -21,9 +21,7 @@ test("a reload sends no start until the first action, then sends the stop its ad
   const today = await context.newPage();
   await today.goto("/today");
 
-  const href = await today
-    .getByRole("link", { exact: true, name: lesson.title })
-    .getAttribute("href");
+  const href = await today.getByRole("link", { name: lesson.title }).getAttribute("href");
 
   if (!href) {
     throw new Error("Expected the lesson's study link");

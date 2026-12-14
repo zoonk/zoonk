@@ -111,6 +111,28 @@ describe(formatLocalContext, () => {
     ).toBeUndefined();
   });
 
+  it("keeps one country's rules out of content learners of every country share", () => {
+    const shared = lineOf(formatLocalContext({ country: null, language: "en" }), "Readers");
+
+    expect(shared).toContain("the United States gives its examples");
+    expect(shared).toContain("No question, worked example or answer depends on one country's rule");
+
+    expect(
+      lineOf(formatLocalContext({ country: "PK", language: "en" }), "Readers"),
+    ).toBeUndefined();
+
+    expect(
+      lineOf(
+        formatLocalContext({ country: null, language: "en", targetLanguage: "es" }),
+        "Readers",
+      ),
+    ).toBeUndefined();
+
+    expect(
+      lineOf(formatLocalContext({ country: null, language: "es", shared: false }), "Readers"),
+    ).toBeUndefined();
+  });
+
   it("addresses the reader the way the country's variety does", () => {
     expect(register("ES", "es")).toContain('"vosotros"');
     expect(register("AR", "es")).toContain('"vos"');

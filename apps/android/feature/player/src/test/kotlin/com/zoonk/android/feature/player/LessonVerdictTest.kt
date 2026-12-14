@@ -1,12 +1,31 @@
 package com.zoonk.android.feature.player
 
+import com.zoonk.android.feature.activities.ActivityFixtures
+import com.zoonk.android.feature.activities.assignmentAnswer
+import com.zoonk.android.feature.activities.linksAnswer
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.ui.components.VerdictReasonText
 import com.zoonk.android.ui.components.verdictReason
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** A verdict's reason is one whole sentence or none. */
 class LessonVerdictTest {
+    @Test
+    fun aRepeatedMissCountsItsCardOnceBeforeAndAfterReload() {
+        val answers = listOf("a" to "a", "b" to "b", "c" to "c")
+        val tried = linksAnswer(listOf("a" to "b", "a" to "c") + answers)
+        val shown =
+            ShownVerdict(
+                ActivityFixtures.step("matchPairs"),
+                LessonAnswer.Activity(tried),
+                stepResult(false).copy(expected = ActivityFixtures.expected("matchPairs")),
+                fixing = false,
+            )
+        val restored = assignmentAnswer(mapOf("a" to "b", "b" to "b", "c" to "c"))
+        assertEquals(2 to 3, shown.verdictCount())
+        assertEquals(shown.verdictCount(), shown.copy(answer = LessonAnswer.Activity(restored)).verdictCount())
+    }
+
     @Test
     fun takesTheFirstSentenceOfALongReasonAndLeavesTheRestToExplain() {
         val feedback =

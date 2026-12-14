@@ -36,6 +36,9 @@ struct TutorPlanChangeCard: View {
       VStack(alignment: .leading, spacing: 12) {
         VStack(alignment: .leading, spacing: 4) {
           Text(facts?.deepen?.topic ?? words.title)
+            .foregroundStyle(
+              change.status == .replaced ? Color.mutedForeground : Color(.foreground)
+            )
             .typeStyle(.body.weight(.semibold))
 
           if facts?.deepen == nil, let why = words.why {
@@ -270,20 +273,20 @@ private struct TutorDeepenRows: View {
 
     VStack(alignment: .leading, spacing: 0) {
       ForEach(titled.indices, id: \.self) { index in
-        if index > 0 { Divider() }
+        if index > 0 { RowDivider() }
         incoming(titled[index], count: 1)
       }
 
       if writing > 0 {
-        if !titled.isEmpty { Divider() }
+        if !titled.isEmpty { RowDivider() }
         incoming(.init(kind: .new, title: nil), count: writing)
       }
 
       if !deepen.donors.isEmpty {
-        Divider().padding(.top, 8)
+        RowDivider().padding(.top, 8)
 
         ForEach(deepen.donors, id: \.area) { donor in
-          if donor.area != deepen.donors.first?.area { Divider() }
+          if donor.area != deepen.donors.first?.area { RowDivider() }
           donorRow(donor)
         }
       }

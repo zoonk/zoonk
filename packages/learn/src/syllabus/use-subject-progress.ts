@@ -65,7 +65,12 @@ export function useSubjectProgress({ isModule }: { isModule: boolean }) {
     const total = subject.topicCount;
 
     if (subject.notPlannedReason) {
-      return { bar: null, known: null, label: reasonText(subject.notPlannedReason) ?? "" };
+      const label =
+        subject.notPlannedReason === "skipped"
+          ? t("Skipped · your choice")
+          : reasonText(subject.notPlannedReason);
+
+      return { bar: null, known: null, label: label ?? "" };
     }
 
     const known = knownLine({ subject, topicCount: total });

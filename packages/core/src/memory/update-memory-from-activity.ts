@@ -137,14 +137,12 @@ export async function proposeMemoryUpdate(
     return null;
   }
 
-  const now = new Date();
-
   const zone = getAnswerTimeZone({
     goal: null,
     timeZone: timeZone ?? extraction.timeZone ?? (await getLearnerTimeZone({ userId })),
   });
 
-  const today = getDateInTimeZone({ date: now, timeZone: zone });
+  const today = getDateInTimeZone({ date: new Date(), timeZone: zone });
 
   const { facts, provenance } = await proposeFacts({
     analytics: { contentScope: "personal", distinctId: userId, goalId: goalId ?? undefined },
@@ -156,7 +154,6 @@ export async function proposeMemoryUpdate(
     candidates: toMemoryCandidates({ facts, today }),
     context: {
       language: extraction.language,
-      now,
       provenance: toProvenanceData(provenance),
       source: extraction.source,
       userId,

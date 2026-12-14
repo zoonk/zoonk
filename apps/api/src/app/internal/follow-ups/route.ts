@@ -3,12 +3,12 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { followUpsWorkflow, getFollowUpsToken } from "@/workflows/follow-ups/follow-ups-workflow";
-import { getChapterMindMapToken } from "@/workflows/mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "@/workflows/mind-maps/chapter-mind-map-workflow";
 import {
+  getChapterMindMapToken,
   getStandaloneMindMapToken,
-  standaloneMindMapWorkflow,
-} from "@/workflows/mind-maps/standalone-mind-map-workflow";
+} from "@/workflows/mind-maps/map-tokens";
+import { standaloneMindMapWorkflow } from "@/workflows/mind-maps/standalone-mind-map-workflow";
 import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
 import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

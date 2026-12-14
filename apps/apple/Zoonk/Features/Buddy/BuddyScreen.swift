@@ -72,6 +72,7 @@ private struct BuddyContent: View {
   @Environment(SessionStore.self) private var session
   @Environment(LearnerSummaryStore.self) private var summary
   @Environment(\.tutorPlaces) private var places
+  @Environment(\.stacksContent) private var isStacked
 
   let status: BuddyStatus
   let goalId: String?
@@ -292,19 +293,26 @@ private struct BuddyContent: View {
   private func thread(listsBeside: Bool) -> some View {
     conversationView(listsBeside: listsBeside)
       .safeAreaBar(edge: .top) {
-        if hasAsked {
-          HStack(spacing: 10) {
-            face
-            nameMenu(listsBeside: listsBeside)
-            Spacer(minLength: 12)
-            readouts
-          }
-          .listRowEdges()
-          .padding(.top, 12)
-          .padding(.bottom, 8)
+        if hasAsked, !isStacked {
+          compactHeader(listsBeside: listsBeside)
+            .listRowEdges()
+            .padding(.top, 12)
+            .padding(.bottom, 8)
         }
       }
       .pageColumn()
+  }
+
+  private func compactHeader(listsBeside: Bool) -> some View {
+    AccessibilityStack(spacing: 10, stackedSpacing: 0) {
+      HStack(spacing: 10) {
+        face
+        nameMenu(listsBeside: listsBeside)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      readouts
+    }
   }
 
   @ViewBuilder
@@ -323,6 +331,8 @@ private struct BuddyContent: View {
         ) {
           greeting(listsBeside: listsBeside)
         }
+        // The name is in a lazy row and can leave the tree while reading older messages.
+        .headsPage()
         // Another conversation starts at its own end, with nothing of this one's scroll.
         .id(scope)
         .loads(mistakes, refreshable: false)
@@ -345,7 +355,11 @@ private struct BuddyContent: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     } else {
-      BuddyGoalStart(name: name, goal: $goalDraft)
+      BuddyGoalStart(name: name, goal: $goalDraft) {
+        if isStacked {
+          compactHeader(listsBeside: listsBeside)
+        }
+      }
     }
   }
 
@@ -358,6 +372,8 @@ private struct BuddyContent: View {
         } energy: {
           readouts
         }
+      } else if isStacked {
+        compactHeader(listsBeside: listsBeside)
       }
 
       Text(
@@ -380,13 +396,9 @@ private struct BuddyContent: View {
         Button {
           isEditing = true
         } label: {
-          Label {
-            Text(
-              "Choose your buddy", tableName: "Buddy",
-              comment: "Opens choosing a buddy and its name")
-          } icon: {
-            Image(systemName: "face.smiling")
-          }
+          Text(
+            "Choose your buddy", tableName: "Buddy",
+            comment: "Opens choosing a buddy and its name")
         }
         .buttonStyle(.outline)
       }
@@ -448,7 +460,7 @@ private struct BuddyContent: View {
 
   /// The collection's door beside the Energy, which stays off before the learner has a goal.
   private var readouts: some View {
-    HStack(spacing: 20) {
+    FlowLayout(spacing: 20, rowAlignment: .center, rowSpacing: 0) {
       CollectionDoor(collection: status.collection) {
         router.open(.collection)
       }
@@ -479,6 +491,7 @@ private struct BuddyContent: View {
         }
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
+        .fixedSize()
       }
       .frame(minHeight: 44)
       .contentShape(.rect)
@@ -621,10 +634,10 @@ private struct StandingBuddy<Name: View, Energy: View>: View {
     let ink = BuddyArt(look: look, crop: .ink).viewBox
     let scale = height / BuddyArt(look: look).viewBox.height
 
-    VStack(spacing: -8) {
+    VStack(spacing: 0) {
       BuddyCharacter(look: look, crop: .ink, cue: cue)
         .frame(width: ink.width * scale, height: ink.height * scale)
-        .padding(.bottom, 16)
+        .padding(.bottom, 8)
         .accessibilityHidden(true)
 
       name

@@ -1,9 +1,10 @@
 import { type ResearchTopic } from "@zoonk/ai/tasks/research/research-plan";
 import { type ReferenceSyllabusNeed } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { type ResearchGoal } from "@zoonk/core/library/sources/plan-research";
 import { sleep } from "workflow";
 import { repeatUntil } from "../_shared/repeat-until";
 import { detectChangingFactsStep } from "./steps/detect-changing-facts-step";
-import { type ResearchGoal, loadResearchGoalStep } from "./steps/load-research-goal-step";
+import { loadResearchGoalStep } from "./steps/load-research-goal-step";
 import { markProductCheckedStep } from "./steps/product-steps";
 
 const PURPOSE_POLL = "3s";

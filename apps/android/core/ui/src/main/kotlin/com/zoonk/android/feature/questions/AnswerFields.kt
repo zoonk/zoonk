@@ -46,6 +46,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.parseLocalizedNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import java.util.Locale
 
 /** A typed or numeric answer once checked; the field shows only whether it was right. */
@@ -146,7 +147,7 @@ private fun NumericBox(
                 }
             },
         readOnly = locked,
-        textStyle = MaterialTheme.typography.titleLarge.withTabularFigures(),
+        textStyle = MaterialTheme.zoonkType.lessonText.withTabularFigures(),
         // Material shows a prefix or suffix only once the label floats; a unit stays in view, as on main.
         leadingIcon =
             unit
@@ -179,6 +180,8 @@ private fun NumericBox(
         onKeyboardAction = { submit() },
         lineLimits = TextFieldLineLimits.SingleLine,
         colors = markColors(mark),
+        // Main's checked field drops its focus ring, so the verdict's line is the only one.
+        focusRing = mark == null,
         minHeight = ANSWER_FIELD_HEIGHT,
     )
 }
@@ -196,14 +199,15 @@ fun TypedAnswerField(
     val field = rememberTextFieldState(initialText)
     val locked = !enabled || mark != null
 
+    // Main's label is for TalkBack only; the question over the field already says what goes in it.
+    val yourAnswer = stringResource(R.string.questions_your_answer)
     field.ObserveEdits { onAnswer(it.trim().takeIf(String::isNotEmpty)?.let(Answer::Text)) }
     OutlinedTextField(
         state = field,
         maxLength = MAX_TYPED_ANSWER,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().semantics { contentDescription = yourAnswer },
         readOnly = locked,
-        textStyle = MaterialTheme.typography.titleLarge,
-        label = stringResource(R.string.questions_your_answer),
+        textStyle = MaterialTheme.zoonkType.lessonText,
         trailingIcon = mark?.let { { MarkIcon(it) } },
         keyboardOptions =
             KeyboardOptions(
@@ -217,6 +221,8 @@ fun TypedAnswerField(
         },
         lineLimits = TextFieldLineLimits.SingleLine,
         colors = markColors(mark),
+        // Main's checked field drops its focus ring, so the verdict's line is the only one.
+        focusRing = mark == null,
         minHeight = ANSWER_FIELD_HEIGHT,
     )
 }

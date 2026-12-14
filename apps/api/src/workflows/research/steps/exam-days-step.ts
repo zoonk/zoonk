@@ -1,16 +1,14 @@
-import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type ExamDaysFinding, findExamDays } from "@zoonk/ai/tasks/research/find-exam-days";
 import {
   type ExamDaysChange,
   type ExamDaysLookup,
   findExamDaysLookup,
   recordExamDays,
 } from "@zoonk/core/library/exams/record-exam-days";
-import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
-import { readExamDocument } from "@zoonk/core/library/sources/read-page";
-import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
-import { safeAsync } from "@zoonk/utils/error";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
+import {
+  researchExamDays,
+  storeExamDaysSource,
+} from "@zoonk/core/library/exams/research-exam-days";
+import { readPublicPages } from "../read-upload-workflow";
 
 export async function claimExamDaysLookupStep(
   input: Parameters<typeof findExamDaysLookup>[0],
@@ -20,58 +18,19 @@ export async function claimExamDaysLookupStep(
   return findExamDaysLookup(input);
 }
 
-export async function findExamDaysStep({
-  analytics,
-  lookup,
-  weekly,
-}: {
-  analytics: ResearchAnalytics;
-  lookup: ExamDaysLookup;
-  weekly: boolean;
-}): Promise<ExamDaysFinding> {
+export async function findExamDaysStep(
+  input: Omit<Parameters<typeof researchExamDays>[0], "readScan">,
+) {
   "use step";
-
-  const { data } = await findExamDays({
-    ...lookup,
-    analytics,
-    readPage: readExamDocument,
-    serviceTier: chooseServiceTier({ wait: weekly ? "later" : "soon" }),
-    today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
-  });
-
-  return data;
+  return researchExamDays({ ...input, readScan: readPublicPages });
 }
 
-/** A document that can't be downloaded can't vouch for the days, so the finding records nothing. */
-export async function storeExamDaysSourceStep({
-  language,
-  source,
-}: {
-  language: string;
-  source: { title: string | null; url: string };
-}): Promise<string | null> {
+export async function storeExamDaysSourceStep(
+  input: Omit<Parameters<typeof storeExamDaysSource>[0], "readScan">,
+) {
   "use step";
 
-  const { data, error } = await safeAsync(() =>
-    storeWebSource({
-      kind: "official",
-      language,
-      publisher: null,
-      title: source.title ?? source.url,
-      topic: "exam",
-      url: source.url,
-    }),
-  );
-
-  if (error instanceof PermanentDocumentError) {
-    return null;
-  }
-
-  if (error) {
-    throw error;
-  }
-
-  return data.id;
+  return storeExamDaysSource({ ...input, readScan: readPublicPages });
 }
 
 export async function recordExamDaysStep(

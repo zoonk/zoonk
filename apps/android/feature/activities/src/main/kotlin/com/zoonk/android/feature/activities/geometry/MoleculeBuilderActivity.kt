@@ -92,7 +92,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val moleculeBuilderRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_geometry_badge_build_it, R.drawable.ic_science) },
+        badge = { null },
         canvas = { if (it.isExploring) ExploredMolecule(it) else MoleculeBuilderActivity(it) },
         explain =
             ActivityExplain({ (it.content as MoleculeBuilderContent).value.check !is InteractionCheckValue || !it.isCorrect }) {

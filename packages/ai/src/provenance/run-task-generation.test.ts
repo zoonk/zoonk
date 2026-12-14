@@ -1,7 +1,8 @@
+import { BLOCKED_TEST_CALL } from "@zoonk/utils/blocked-test-call";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { generateText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { runTaskGeneration } from "./run-task-generation";
 
 const REQUESTED_MODEL = "openai/gpt-6-sol";
@@ -38,6 +39,28 @@ function runWithModel(model: MockLanguageModelV4) {
 }
 
 describe(runTaskGeneration, () => {
+  it("uses the protected gateway on the first call without server startup or test setup", async () => {
+    vi.stubGlobal("AI_SDK_DEFAULT_PROVIDER", null);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network call")));
+
+    try {
+      await expect(
+        runTaskGeneration({
+          generate: () =>
+            generateText({
+              instructions: SYSTEM_PROMPT,
+              model: REQUESTED_MODEL,
+              prompt: "Photosynthesis",
+            }),
+          systemPrompt: SYSTEM_PROMPT,
+          task: "lesson-explanation",
+        }),
+      ).rejects.toThrow(BLOCKED_TEST_CALL);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("reports the fallback model that answered when the requested model failed", async () => {
     const model = new MockLanguageModelV4({
       doGenerate: createGatewayResult({

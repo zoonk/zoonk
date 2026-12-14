@@ -37,11 +37,12 @@ class MatchWorkTest {
         assertEquals(left(0), work.picked)
         assertEquals(MatchTry(0, 0), work.wrong)
         assertEquals(listOf(MatchTry(0, 0)), work.misses)
+        assertNull(work.taps(left(1)).missed)
+        assertNull(work.drop().missed)
 
         val done = work.taps(right(1), right(0), left(1))
         assertTrue(done.isComplete(2))
         assertEquals(Answer.Matches(listOf(1, 0), listOf(MatchTry(0, 0))), done.answer(2, checked = true))
-        assertEquals(mapOf(0 to 0, 1 to 0), done.firstTries)
     }
 
     @Test
