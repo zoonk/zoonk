@@ -1,8 +1,8 @@
 name: Restore the last Android build
 description: >-
-  Restores the build main saved last for this job, so Gradle reruns only the tasks whose inputs
-  changed since and Kotlin recompiles only the files a change reaches. With `save`, it saves this
-  commit's build for the next run instead.
+  Restores what main's last run of this job left behind: its build, so Gradle reruns only the tasks
+  whose inputs changed since and Kotlin recompiles only the files a change reaches, and Gradle's own
+  caches, so nothing is downloaded again. With `save`, it saves this commit's for the next run instead.
 
 inputs:
   build:
@@ -16,47 +16,80 @@ inputs:
 
 outputs:
   restored:
-    description: "`true` when a build was restored, this commit's or an earlier one."
-    value: ${{ steps.build.outputs.cache-matched-key != '' }}
+    description: "`true` when a build was restored."
+    value: ${{ steps.find.outputs.run != '' }}
 
 runs:
   using: composite
   steps:
-    # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
-    # a fresh checkout on another runner reuses them. The newest build main saved is restored: a
-    # pull request builds on top of it, and so does the next commit on main.
-    - name: Restore the last build
-      id: build
+    # The build is a workflow artifact and not an Actions cache entry: the repository's cache storage
+    # is full, so an entry nothing read for a few hours is evicted, and the first pull request after
+    # a quiet stretch would build from scratch. Only this repository's own runs on main are trusted:
+    # a pull request, a fork's included, can upload an artifact under any name.
+    - name: Find the last build
+      id: find
       if: inputs.save != 'true'
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        # The save below lists the same paths: a cache is only found under the paths it was saved with.
-        path: |
-          apps/android/.gradle
-          apps/android/build
-          apps/android/*/build
-          apps/android/*/*/build
-          apps/android/build-logic/.gradle
-        key: ${{ runner.os }}-${{ runner.arch }}-android-${{ inputs.build }}-build-v1-${{ github.sha }}
-        restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-android-${{ inputs.build }}-build-v1-
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ARTIFACT: android-build-${{ inputs.build }}
+      run: |
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$ARTIFACT&per_page=30" --jq '
+          [.artifacts[] | select(
+            (.expired | not)
+            and .workflow_run.head_branch == "main"
+            and .workflow_run.head_repository_id == (env.GITHUB_REPOSITORY_ID | tonumber)
+          )] | max_by(.created_at) // empty | "run=\(.workflow_run.id)"' >> "$GITHUB_OUTPUT"
 
-    # A configuration cache entry names dependency files by path, and the Gradle home that holds them
-    # is saved and restored on its own, so an entry from another run can point at files that are
-    # gone. Reports only pile up from one build to the next.
-    - name: Trim what the next build can't reuse
+    - name: Download the last build
+      if: steps.find.outputs.run
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: android-build-${{ inputs.build }}
+        run-id: ${{ steps.find.outputs.run }}
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/android-build
+
+    # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
+    # a fresh checkout on another runner reuses them.
+    - name: Unpack the last build
+      if: steps.find.outputs.run
+      shell: bash
+      run: |
+        zstd -dc "$RUNNER_TEMP/android-build/project.tar.zst" | tar -xf - -C apps/android
+        zstd -dc "$RUNNER_TEMP/android-build/home.tar.zst" | tar -xf - -C "$HOME"
+        rm -r "$RUNNER_TEMP/android-build"
+
+    # The project's build state and Gradle's home travel together, because the first names files in
+    # the second by path. Reports only pile up from one build to the next, and the home's build
+    # cache is never read (the workflow turns it off).
+    - name: Pack this build
       if: inputs.save == 'true'
       shell: bash
-      run: rm -rf apps/android/.gradle/configuration-cache apps/android/build/reports
+      run: |
+        shopt -s nullglob
+        mkdir -p "$RUNNER_TEMP/android-build"
+        rm -rf apps/android/build/reports
+
+        cd apps/android
+        tar -cf - .gradle build-logic/.gradl[e] build */build */*/build \
+          | zstd -T0 -q -o "$RUNNER_TEMP/android-build/project.tar.zst"
+
+        cd "$HOME"
+        # Robolectric keeps the Android jars its tests run on in the local Maven repository.
+        tar -cf - --exclude='.gradle/caches/build-cache-*' --exclude='.gradle/wrapper/dists/*/*/*.zip' \
+          .gradle/caches .gradle/wrapper .m2/repository/org/robolectri[c] \
+          | zstd -T0 -q -o "$RUNNER_TEMP/android-build/home.tar.zst"
+
+        du -h "$RUNNER_TEMP/android-build"/*
 
     - name: Save this build
       if: inputs.save == 'true'
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        path: |
-          apps/android/.gradle
-          apps/android/build
-          apps/android/*/build
-          apps/android/*/*/build
-          apps/android/build-logic/.gradle
-        key: ${{ runner.os }}-${{ runner.arch }}-android-${{ inputs.build }}-build-v1-${{ github.sha }}
+        name: android-build-${{ inputs.build }}
+        path: ${{ runner.temp }}/android-build
+        # Both files are already compressed.
+        compression-level: 0
+        retention-days: 14
+        overwrite: true

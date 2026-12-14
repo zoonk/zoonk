@@ -21,10 +21,13 @@ on:
 
 permissions:
   contents: read
+  # Finding the build main saved last reads this workflow's artifacts.
+  actions: read
 
 env:
   # Every job builds on top of the build main saved last for it (android-last-build): Gradle skips
-  # the tasks whose inputs didn't change and Kotlin recompiles only the files a change reaches.
+  # the tasks whose inputs didn't change and Kotlin recompiles only the files a change reaches. That
+  # build carries Gradle's home too, so no job sets up a Gradle cache of its own.
   # Gradle's build cache stays off here, because a compile restored from it has nothing to compile
   # incrementally from, so the next change to that module would recompile all of it.
   # ParallelGC avoids G1 pause overhead during batch Kotlin, Lint, and R8 runs on 16 GB runners.
@@ -68,29 +71,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - &gradle
-        name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          # Only main writes the Gradle cache (setup-gradle's default): other branches' entries can't
-          # be restored anywhere else, and in the repository's shared cache storage they evict
-          # main's, which every pull request can restore.
-          cache-provider: enhanced
       - name: Restore the last build
         id: last
         if: ${{ !inputs.clean }}
         uses: ./.github/actions/android-last-build
         with:
           build: tests-${{ matrix.shard }}
-      - name: Read the Robolectric version
-        id: robolectric
-        run: echo "version=$(sed -n 's/^robolectric = "\(.*\)"$/\1/p' apps/android/gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
-      # Robolectric fetches its Android jars from Maven Central while the tests run, and a failed fetch fails them.
-      - name: Cache Robolectric's Android jars
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ steps.robolectric.outputs.version }}
       - name: Run Gradle
         env:
           # On top of the last build compiling takes seconds, so the cores and the memory are free to
@@ -141,7 +127,6 @@ jobs:
     steps:
       - *checkout
       - *java
-      - *gradle
       - name: Restore the last build
         if: ${{ !inputs.clean }}
         uses: ./.github/actions/android-last-build
@@ -181,7 +166,6 @@ jobs:
     steps:
       - *checkout
       - *java
-      - *gradle
       - name: Restore the last build
         if: ${{ !inputs.clean }}
         uses: ./.github/actions/android-last-build
@@ -201,3 +185,26 @@ jobs:
         with:
           build: style
           save: true
+
+  # Each job on main saves its build as an artifact, and only the newest is ever restored. The one
+  # before it stays for a job that is still downloading it.
+  prune:
+    name: prune
+    needs: [tests, gradle, style]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the builds newer ones replaced
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[].name | select(startswith("android-build-"))' \
+            | while read -r name; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" \
+                --jq '.artifacts | sort_by(.created_at) | reverse | .[2:][].id' \
+                | xargs -r -I{} gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/{}"
+            done
