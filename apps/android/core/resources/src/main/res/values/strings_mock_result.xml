@@ -9,9 +9,10 @@
     <string name="mock_result_range">%1$s–%2$s</string>
     <!-- A mock exam's estimated score range, like "450–570 estimated": the range large, the word small after it. -->
     <string name="mock_result_range_estimated">%1$s estimated</string>
-    <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
-    <string name="mock_result_prepared">%1$s prepared</string>
     <string name="mock_result_up">+%1$s since the last one</string>
+    <string name="mock_result_below_minimum">You need more points in %1$s.</string>
+    <string name="mock_result_below_points">Likely below the %1$s points needed</string>
+    <string name="mock_result_awaiting_grade">Awaiting grade</string>
     <string name="mock_result_every_minimum">You reached every minimum in this mock exam.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Strongest: %1$s. Work on: %2$s.</string>

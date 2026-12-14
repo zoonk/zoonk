@@ -2,8 +2,8 @@ import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
+import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
-import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { type PathItem } from "../plans/path/path-items";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
@@ -18,6 +18,7 @@ import { loadSetFacts } from "./_utils/set-facts";
 import { settleOpenSet } from "./_utils/settle-stop";
 import { owePath } from "./_utils/start-in-set";
 import { findStopTarget } from "./_utils/stop-target";
+import { changedStop, writeStop } from "./_utils/write-stop";
 import { type SkipStopInput, type SkipStopResult } from "./stop-action-contract";
 
 type Skip = {
@@ -128,10 +129,11 @@ async function skipSetStop(
 }
 
 async function skipOwnedStop({
-  goal,
+  goal: saved,
   input,
 }: Pick<Skip, "goal" | "input">): Promise<SkipStopResult> {
   const now = new Date();
+  const goal = await studyGoalAt({ goal: saved, now, timeZone: input.timeZone });
   const facts = await loadSetFacts({ goal, now, timeZone: input.timeZone });
 
   if (!facts) {
@@ -153,12 +155,16 @@ async function skipOwnedStop({
     projected: facts.oldLayout ? facts.items : null,
   };
 
-  const outcome: SkipOutcome =
+  const outcome =
     target.kind === "changed"
-      ? { status: "changed" }
-      : await writeLearnerChange({ lockPlanIds: [facts.planId], userId: goal.userId }, (tx) =>
+      ? { status: "changed" as const }
+      : await writeStop({ facts, goal, timeZone: input.timeZone }, (tx) =>
           target.kind === "review" ? skipReview(tx, skip) : skipSetStop(tx, skip),
         );
+
+  if (outcome.status === "stale") {
+    return changedStop(input);
+  }
 
   if (outcome.status === "notSkippable") {
     return outcome;

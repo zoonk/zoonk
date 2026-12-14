@@ -33,7 +33,12 @@ struct AppTabView: View {
       }
       .onChange(of: isStudyShown) {
         if !isStudyShown {
-          router.leaveStudyTab(keepingPlace: true)
+          // Let TabView finish writing back Today's old path before moving the place onto it.
+          Task { @MainActor in
+            if !isStudyShown {
+              router.leaveStudyTab(keepingPlace: true)
+            }
+          }
         }
       }
       .onChange(of: studyTabs) {
@@ -101,6 +106,7 @@ struct AppTabView: View {
             } label: {
               TabLabel(tab: tab)
             }
+            .defaultVisibility(tab == .statistics ? .hidden : .automatic, for: .sidebar)
           }
         } header: {
           Text(AppTab.statistics.title)
@@ -234,6 +240,13 @@ struct AppSheetView: View {
         PlanFocusArrival(goalId: goalId)
       case .feedback(let screen):
         FeedbackSheet(api: FeedbackAPI.live(), context: FeedbackContext(screen: screen))
+      case .examDateNote(let label, let text):
+        DetailsSheet(title: Text(label)) {
+          Text(text)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+        }
+        .closesOnNavigation()
       case .makeRoom(let waitingGoal):
         WaitingGoalRoomSheet(waitingGoal: waitingGoal)
       case .mindMapMaker:

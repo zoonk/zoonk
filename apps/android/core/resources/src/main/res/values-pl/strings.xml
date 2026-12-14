@@ -75,8 +75,10 @@
   "suggestion_save_failed": "9aca8605c468c764191eff43da8a238ec6c553833627b0753e98434a40e0a885",
   "suggestion_view": "743c145defd15c116fa22c75525a9a91b23f2113af5ef214a895f63ef25cd8a4",
   "task_leave": "950b4cd2095e47652c6ae141ea337527004653f31a3a8df7b95aad92ad56b593",
-  "test_out_take": "1d8229782de6d0cdd120977173875ef447ee23965a5f8637a599fb4d76d268a8",
-  "test_out_title": "701219eee0186d6fc0ef29d453ee92fd5b5ac4f30f059d145ee28c2f77d53fc0",
+  "test_out_chapter": "d4e3832f5ccd7ac6af96e97af2c73ff1f98ea43481b153f8e4e06a2e7efa1300",
+  "test_out_skip_chapter": "1d1445cd2ea7193f2406d08c06d0b8138864c6b6e061579d2970ce4edbd4fe47",
+  "test_out_skip_unit": "81fe162a6814fc9446888890c7c3e7158edd0e854a77635180175816104620c0",
+  "test_out_unit": "c0ac2011a9a6d38ebf408b5914c39241d3f64cbafb566b69c7572e42e9fa9b62",
   "verdict_count_of": "c22f0ad0d658f5a72407a16ed5c870da2b3928b7489e082577d37086a4d754bb",
   "verdict_explain": "0caf278be13a7ed6b5dd0f0fed0dc33164e94b1712852ee33344cea792826643",
   "verdict_fixed": "2ffe61a60272b91941364c5cdff795e3951b49c98b823062f1e54cbc8358c512",
@@ -164,8 +166,10 @@
     <string name="lessons_up_next">Następnie</string>
     <string name="lessons_coming_up">Wkrótce</string>
     <string name="lesson_summaries_title">Podsumowania</string>
-    <string name="test_out_title">Już to znasz?</string>
-    <string name="test_out_take">Rozwiąż test</string>
+    <string name="test_out_chapter">Pomiń ten rozdział, zaliczając test</string>
+    <string name="test_out_unit">Pomiń ten dział, zaliczając test</string>
+    <string name="test_out_skip_chapter">Zdaj test, aby pominąć resztę tego rozdziału.</string>
+    <string name="test_out_skip_unit">Zdaj test, aby pominąć resztę tego działu.</string>
     <string name="not_found_title">Nie udało się znaleźć tej strony</string>
     <string name="not_found_description">Link może być nieaktualny lub zawierać literówkę.</string>
     <string name="not_found_go_home">Dziś</string>

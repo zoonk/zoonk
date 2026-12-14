@@ -308,3 +308,15 @@ extension PlanEditor {
     )
   }
 }
+
+private struct PlanSheetSubtitle: ViewModifier {
+  let text: Text?
+
+  func body(content: Content) -> some View {
+    if let text {
+      content.navigationSubtitle(text)
+    } else {
+      content
+    }
+  }
+}

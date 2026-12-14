@@ -34,6 +34,7 @@ import {
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import {
   changePlanAction,
   chooseExamOptionAction,
@@ -138,14 +139,11 @@ function getJourneyLinks({
   };
 }
 
-const FOCUS_PARAM = "focus";
-const ADJUST_PLAN = "adjust";
-
 function useArrivalChoice(goalId: string): string | null {
   return useBrowserValue(
     () => {
       const search = new URLSearchParams(globalThis.location.search);
-      const focus = search.get(FOCUS_PARAM);
+      const focus = search.get("focus");
       const goals = search.getAll("goal");
 
       if (focus === "choose" && goals.length > 0 && (goals.length !== 1 || goals[0] !== goalId)) {
@@ -211,9 +209,10 @@ function usePlanActions(goalId: string): PlanActions {
     change: changePlanAction.bind(null, goalId),
     chooseExamOption: chooseExamOptionAction.bind(null, goalId),
     chooseTools: async (input) => {
+      const here = currentVisit();
       const chosen = await choosePlanToolsAction(goalId, input);
 
-      if (chosen === true) {
+      if (chosen === true && here()) {
         router.refresh();
       }
 
@@ -295,9 +294,10 @@ export function JourneyClient({
   };
 
   const openNextLevel = async () => {
+    const here = currentVisit();
     const started = await startNextLevel();
 
-    if (started) {
+    if (started && here()) {
       router.refresh();
     }
 
@@ -307,9 +307,10 @@ export function JourneyClient({
   const { audience, contentCountry } = props.goal;
 
   const retryThenRead = (onRetry: () => Promise<boolean>) => async () => {
+    const here = currentVisit();
     const started = await onRetry();
 
-    if (started) {
+    if (started && here()) {
       router.refresh();
     }
 
@@ -343,7 +344,7 @@ export function JourneyClient({
         }}
         goalStatus={status}
         links={getJourneyLinks({ goalId, goalKind: props.goal.kind, lessons })}
-        openAdjust={arrival === ADJUST_PLAN}
+        openAdjust={arrival === "adjust"}
         openFocus={arrival === "choose"}
         refresh={refreshOnPlanChange}
         standing={languageStanding ?? preparation}
