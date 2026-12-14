@@ -12,7 +12,8 @@ export const todayStudySessionInputSchema = z
       .optional()
       .meta({ description: "The goal to read; defaults to the active goal" }),
     timeZone: answerTimeZoneSchema.meta({
-      description: "The device's IANA time zone, used for a goal that has no saved time zone.",
+      description:
+        "The device's IANA time zone. Today previews this zone until study has started in the saved day.",
     }),
   })
   .strict()

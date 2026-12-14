@@ -479,11 +479,11 @@ private class BoardTones(
 
 @Composable
 private fun boardTones(): BoardTones {
-    val tone = { color: Color -> BoardTone(ink = color, soft = color.copy(alpha = SOFT_ALPHA)) }
+    val viz = MaterialTheme.zoonk
     return BoardTones(
-        accent = tone(MaterialTheme.zoonk.vizAccent),
-        highlight = tone(MaterialTheme.zoonk.vizHighlight),
-        secondary = tone(MaterialTheme.zoonk.vizSecondary),
+        accent = BoardTone(ink = viz.vizAccent, soft = viz.vizAccentSoft),
+        highlight = BoardTone(ink = viz.vizHighlight, soft = viz.vizHighlightSoft),
+        secondary = BoardTone(ink = viz.vizSecondary, soft = viz.vizSecondarySoft),
         neutral =
             BoardTone(
                 ink = MaterialTheme.colorScheme.onSurface,
@@ -568,7 +568,7 @@ private fun DrawScope.drawSquares(
     BoardGeometry.sideSquares(points).forEachIndexed { index, square ->
         val tone = tones.square(index, reading.totalIndex)
         val pixels = square.map { scale.toPixel(it).offset() }
-        drawPath(polygon(pixels), tone.soft.copy(alpha = SOFT_ALPHA * SQUARE_SHARE))
+        drawPath(polygon(pixels), tone.soft.copy(alpha = SQUARE_SHARE))
         drawPath(polygon(pixels), tone.ink, style = Stroke(1.5.dp.toPx()))
         val isTotal = index == reading.totalIndex
         val at = centroid(pixels.map { it.vec() }).offset()
