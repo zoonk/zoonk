@@ -5,6 +5,7 @@ import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-questio
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { type ReactNode, useEffect, useState, useTransition } from "react";
 import { AnswersSaveError, ChangeSaveError } from "../_components/save-error";
 import { usePoll } from "../_utils/use-poll";
@@ -149,7 +150,11 @@ function useStartOver({
     dropAnswers();
 
     startTransition(async () => {
-      const { error } = await safeAsync(() => actions.startOver(goalIds));
+      const { data, error } = await safeAsync(() => untilNavigation(actions.startOver(goalIds)));
+
+      if (data === LEFT) {
+        return;
+      }
 
       if (error) {
         setFailed(true);

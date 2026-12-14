@@ -22,8 +22,14 @@ struct TodayStatusSection<Lead: View>: View {
   @Binding var disclosures: TodayDisclosures
   let busy: TodayGoalView.Tap?
   let failed: TodayGoalView.Tap?
+  let uploadDismissed: Bool
   let openMission: (StudyMission) -> Void
   @ViewBuilder let lead: Lead
+
+  private enum Row { case allowance, missions, week }
+  @Environment(\.isCoveredByTask) private var isCovered
+  @FocusState private var keyboard: Row?
+  @AccessibilityFocusState private var voiceOver: Row?
 
   var body: some View {
     PageSection {
@@ -36,15 +42,20 @@ struct TodayStatusSection<Lead: View>: View {
         ) {
           close(\.limit, then: .subscribe)
         }
+        .focused($keyboard, equals: .allowance)
+        .accessibilityFocused($voiceOver, equals: .allowance)
       }
 
       if !view.missions.isEmpty {
         MissionsRow(
           missions: view.missions, isOpen: $disclosures.missions, busy: mission(busy),
+          startsEnabled: busy == nil,
           failed: mission(failed), onDismiss: finishSheet
         ) { mission in
           close(\.missions, then: .mission(mission))
         }
+        .focused($keyboard, equals: .missions)
+        .accessibilityFocused($voiceOver, equals: .missions)
       }
 
       WeekRow(week: view.week, isOpen: $disclosures.week, onDismiss: finishSheet) {
@@ -52,8 +63,18 @@ struct TodayStatusSection<Lead: View>: View {
           close(\.week, then: .open(.logbook))
         }
       }
+      .focused($keyboard, equals: .week)
+      .accessibilityFocused($voiceOver, equals: .week)
     } header: {
       EmptyView()
+    }
+    .onChange(of: uploadDismissed) { _, dismissed in
+      guard dismissed, !isCovered else { return }
+      let first: Row =
+        view.allowance?.shown("lessonStart") != nil
+        ? .allowance : view.missions.isEmpty ? .week : .missions
+      keyboard = first
+      voiceOver = first
     }
   }
 

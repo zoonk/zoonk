@@ -2,6 +2,7 @@ import "server-only";
 import { setTimeout as wait } from "node:timers/promises";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { adoptStudyZone } from "../../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { type MockConditions } from "../mock-contract";
 import { completeMock } from "./complete-mock";
@@ -40,7 +41,10 @@ export function withSectionTimeout({
     : conditions;
 }
 
-async function claimHandIn(current: MockSitting): Promise<ClaimedMock | null> {
+async function claimHandIn(
+  current: MockSitting,
+  timeZone: string,
+): Promise<{ mock: ClaimedMock; timeZone: string } | null> {
   const handedIn = current.conditions.sections.length;
 
   if (current.sectionIndex >= handedIn) {
@@ -58,7 +62,7 @@ async function claimHandIn(current: MockSitting): Promise<ClaimedMock | null> {
       },
     });
 
-    return count > 0 ? { ...current, handInClaimedAt: now } : null;
+    return count > 0 ? { mock: { ...current, handInClaimedAt: now }, timeZone } : null;
   }
 
   return writeLearnerChange({ userId: current.userId }, async (tx) => {
@@ -71,12 +75,19 @@ async function claimHandIn(current: MockSitting): Promise<ClaimedMock | null> {
     const now = new Date();
     const conditions = withSectionTimeout({ mock: locked, now });
 
+    const zone = locked.blockId
+      ? timeZone
+      : await adoptStudyZone(tx, { goalId: locked.goalId, now, timeZone, userId: locked.userId });
+
     await tx.mockExam.update({
       data: { conditions, handInClaimedAt: now, sectionIndex: handedIn },
       where: { id: locked.id },
     });
 
-    return { ...locked, conditions, handInClaimedAt: now, sectionIndex: handedIn };
+    return {
+      mock: { ...locked, conditions, handInClaimedAt: now, sectionIndex: handedIn },
+      timeZone: zone,
+    };
   });
 }
 
@@ -108,19 +119,19 @@ export async function endMock({
     return "notRunning";
   }
 
-  const claimed = await claimHandIn(current);
+  const claimed = await claimHandIn(current, timeZone);
 
   if (!claimed) {
     await wait(CLAIM_POLL_MS);
     return endMock({ mock, owned, timeZone });
   }
 
-  const { error } = await safeAsync(() => completeMock({ mock: claimed, owned, timeZone }));
+  const { error } = await safeAsync(() => completeMock({ ...claimed, owned }));
 
   if (error) {
     await prisma.mockExam.updateMany({
       data: { handInClaimedAt: null },
-      where: { handInClaimedAt: claimed.handInClaimedAt, id: mock.id },
+      where: { handInClaimedAt: claimed.mock.handInClaimedAt, id: mock.id },
     });
 
     throw error;
