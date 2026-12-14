@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,7 +51,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
@@ -70,7 +67,9 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.sorting.StepResult
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ZoonkRadius
 import kotlin.math.abs
 
@@ -329,19 +328,21 @@ private fun SortableRow(
             .heightIn(min = 48.dp)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.widthIn(min = LEAD).heightIn(min = leadHeight), contentAlignment = Alignment.Center) { lead() }
+        Box(
+            Modifier.widthIn(min = ORDER_MARK_SIZE * glyphScale()).heightIn(min = leadHeight),
+            contentAlignment = Alignment.Center,
+        ) { lead() }
         content()
     }
 }
 
 @Composable
 private fun DragHandle() {
-    Icon(
-        painterResource(R.drawable.ic_drag_indicator),
-        contentDescription = null,
-        modifier = Modifier.size(LEAD),
+    MarkIcon(
+        R.drawable.ic_drag_indicator,
+        size = ORDER_MARK_SIZE,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -360,7 +361,7 @@ private fun Modifier.dashedOutline(
         translate(inset, inset) { drawOutline(outline, color, style = Stroke(width, pathEffect = dashes)) }
     }
 
-private val LEAD = 16.dp
+internal val ORDER_MARK_SIZE = 16.dp
 private val MISSED_LINE = 2.dp
 private val MISSED_DASH = 6.dp
 

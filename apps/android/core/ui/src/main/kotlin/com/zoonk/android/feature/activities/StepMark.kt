@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.activities
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,7 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.sorting.StepResult
-import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 
@@ -39,7 +38,7 @@ internal fun StepMark(
     val strike = MaterialTheme.zoonk.destructive
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (had == position) {
-            DoneMark(Modifier.size(16.dp))
+            MarkIcon(R.drawable.ic_check, size = ORDER_MARK_SIZE, tint = colors.onTertiaryContainer)
         } else {
             if (had != null) {
                 val digits = MaterialTheme.typography.labelSmall.withTabularFigures()
@@ -58,7 +57,7 @@ internal fun StepMark(
             val number = MaterialTheme.typography.labelLarge.withTabularFigures()
             Text(
                 "$position",
-                color = if (result == null) colors.onSurfaceVariant else colors.tertiary,
+                color = if (result == null) colors.onSurfaceVariant else colors.onTertiaryContainer,
                 style = number.copy(fontWeight = FontWeight.SemiBold, lineHeight = number.fontSize),
             )
         }

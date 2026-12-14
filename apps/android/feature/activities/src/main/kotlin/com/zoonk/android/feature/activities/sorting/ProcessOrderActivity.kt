@@ -128,7 +128,7 @@ private fun RowScope.StepFace(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         icon?.let(::processIcon)?.let {
-            Box(Modifier.height(32.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.height(stepLineHeight()), contentAlignment = Alignment.Center) {
                 Icon(
                     painterResource(it),
                     contentDescription = null,
@@ -139,7 +139,7 @@ private fun RowScope.StepFace(
         }
         RichText(
             text,
-            Modifier.weight(1f).padding(top = TEXT_TOP),
+            Modifier.weight(1f).padding(vertical = TEXT_TOP),
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
         )
     }
@@ -212,13 +212,8 @@ private fun StepMarks(
     position: Int,
 ) {
     val colors = MaterialTheme.colorScheme
-    val line =
-        with(LocalDensity.current) {
-            MaterialTheme.typography.bodyMedium.lineHeight
-                .toDp()
-        }
     Row(
-        Modifier.height(max(MARKS, line + TEXT_TOP * 2)).clearAndSetSemantics {},
+        Modifier.height(stepLineHeight()).clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -240,6 +235,16 @@ private fun StepMarks(
         }
     }
 }
+
+@Composable
+private fun stepLineHeight() =
+    with(LocalDensity.current) {
+        max(
+            MARKS,
+            MaterialTheme.typography.bodyMedium.lineHeight
+                .toDp() + TEXT_TOP * 2,
+        )
+    }
 
 private val MARKS = 32.dp
 private val BADGE = 28.dp
