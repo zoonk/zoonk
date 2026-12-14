@@ -19,6 +19,7 @@ function isPostalCode(before: string): boolean {
   return POSTAL_LABEL.test(before) || STATE_CODE.test(before);
 }
 
+const DIGIT_GROUPS = /\b[1-9]\d{0,2}(?: \d{3})+\b/gu;
 const NUMBER_THEN_WORD = /(?<=\d)[ \t]+(?=[\p{L}%°])/gu;
 const NUMBER_AT_END = /(?<=\d)[ \t]+$/u;
 const LEADING_SPACE = /^[ \t]+/u;
@@ -109,7 +110,8 @@ export function typesetNumbers({
   locale: string;
   text: string;
 }): string {
-  const together = text.replaceAll(NUMBER_THEN_WORD, NBSP);
+  const grouped = text.replaceAll(DIGIT_GROUPS, (value) => value.replaceAll(" ", NBSP));
+  const together = grouped.replaceAll(NUMBER_THEN_WORD, NBSP);
 
   if (!group) {
     return typesetMoney({ locale, text: together });

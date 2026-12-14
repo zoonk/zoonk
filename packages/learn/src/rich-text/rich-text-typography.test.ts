@@ -55,6 +55,16 @@ describe("typesetting numbers without grouping", () => {
     );
   });
 
+  it("keeps the groups of a quantity together without joining separate numbers", () => {
+    expect(
+      typesetNumbers({
+        group: false,
+        locale: "pt",
+        text: "1 200 litros, 12 345 678, 1 20, 2025 300",
+      }),
+    ).toBe(`1${NBSP}200${NBSP}litros, 12${NBSP}345${NBSP}678, 1 20, 2025 300`);
+  });
+
   it("leaves a question's other digits as written", () => {
     const text = "ZIP 94103, ID 120045 and 12000 people";
 
