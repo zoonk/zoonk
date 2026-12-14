@@ -3,11 +3,6 @@
 {
   "activities_sorting_about_years": "261d3197c111b79cc72a38bd8d3a5ea02c6a46fdfe7c5d775a3125b8b4134e7e",
   "activities_sorting_all_sorted": "96eb35aaf835eb92880a3f50985215b8d75cc8aadeab9d4b0ec0cdd6f1681017",
-  "activities_sorting_badge_label_it": "1bd1b4013bcb2ca586046004812923fb3e69e7c3716bad2e540cb68a845b0d76",
-  "activities_sorting_badge_link_causes": "99168c16d353ca121996c887b678a4f2291ea8a9d66b7f97c57c31e707ccc4a8",
-  "activities_sorting_badge_place_in_time": "5ceaf0f95ae703097d952dcedb6c6442dcd9f92a9374780a1456cb838579e166",
-  "activities_sorting_badge_put_in_order": "e44fda963bb7d7cf16f0d6dbdf4d1d10c33739f941f50b6bb9d63ac532790481",
-  "activities_sorting_badge_sort_groups": "ca92ad29e36bfe9b154eac044511e6d794a5a6893df5987bfba433864eb3ae4e",
   "activities_sorting_belongs_in": "94dead14dedfb5ce95c38482d224c62be54e486db5c41ac9a82ae13fbb65ba4a",
   "activities_sorting_cards_to_match": "947e573896da6b9ce7a15448feee7cfe223a0e9a40935b398da5069812b42ad2",
   "activities_sorting_cause": "ce7f3221f97593ccb15a736638552a1bc54dfcae5c1f3a665baa4acb2fd72c77",
@@ -73,7 +68,6 @@
 }
 -->
 <resources>
-    <string name="activities_sorting_badge_sort_groups">그룹으로 나누기</string>
     <!-- Progress while sorting: how many of the cards already have a group, like "1 of 3 sorted". The form follows the first number, the cards sorted so far. -->
     <plurals name="activities_sorting_sorted_count">
         <item quantity="other">%1$d/%2$d개 분류 완료</item>
@@ -106,7 +100,6 @@
     </plurals>
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s은(는) %2$s에 속해요.</string>
-    <string name="activities_sorting_badge_put_in_order">순서대로 놓기</string>
     <string name="activities_sorting_steps_in_your_order">내가 정한 단계 순서</string>
     <string name="activities_sorting_drag_steps">단계를 순서대로 배열해 보세요.</string>
     <string name="activities_sorting_right_order">올바른 순서</string>
@@ -117,7 +110,6 @@
     <string name="activities_sorting_cards_to_match">짝을 맞출 카드</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_sorting_not_quite">맞지 않아요:</string>
-    <string name="activities_sorting_badge_link_causes">원인 연결하기</string>
     <string name="activities_sorting_pick_cause">원인을 고른 다음 그 결과를 고르세요.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
     <string name="activities_sorting_now_pick">이제 %1$s의 결과를 고르세요.</string>
@@ -139,7 +131,6 @@
     <string name="activities_sorting_not_a_link">이 이야기에는 없는 연결 고리</string>
     <string name="activities_sorting_missed_link">놓친 연결 고리</string>
     <string name="activities_sorting_remove_link">%1$s에서 %2$s(으)로 이어지는 연결 고리 삭제하기</string>
-    <string name="activities_sorting_badge_place_in_time">연표에 놓기</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">기원전 %1$s년</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
@@ -165,7 +156,6 @@
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">%1$s(%2$s)부터 %3$s(%4$s)까지</string>
     <string name="activities_sorting_timeline_from">%1$s부터 %2$s까지의 연대표예요.</string>
-    <string name="activities_sorting_badge_label_it">이름 붙이기</string>
     <string name="activities_sorting_name_on_spot">%1$s을(를) %2$s번 자리에 놓았어요.</string>
     <string name="activities_sorting_name_taken_off">%1$s을(를) 자리에서 뺐어요.</string>
     <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->

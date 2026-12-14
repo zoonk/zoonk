@@ -3,11 +3,6 @@
 {
   "activities_sorting_about_years": "4d2e152c746892ddd375335c5c3a49de8586713132ac2ea9c75ec86bf98a7ea9",
   "activities_sorting_all_sorted": "0dc13369c6b3c2b9a1877fe49651c1df145203b772364f3cc5a8f6fddfe151b3",
-  "activities_sorting_badge_label_it": "8ba6075e5f2929a4015059d2b90a3a677b06c0b3b81fb0a79d1bf287ef25f1ec",
-  "activities_sorting_badge_link_causes": "bb558f81bfa643d2326f9be421113e1727233af2920844ea2a98baa4b2d169ff",
-  "activities_sorting_badge_place_in_time": "79081bac43e5350d79de6fea8b51266489eb9d2aba82d5b15ca25b48abe289b7",
-  "activities_sorting_badge_put_in_order": "bd5943f791430b0639427f50f9ddc9f0a2e14e4f293e85b151884d5cb9d6be1d",
-  "activities_sorting_badge_sort_groups": "ac253a0c5e67c8c2ff091b3bb83473f6fd4d31c8ca97f81c77f9a0fdcd45be55",
   "activities_sorting_belongs_in": "32bd5a9feaf64cbf900e7c09a77706ebbf1045734447363abe9151c2541a01e5",
   "activities_sorting_cards_to_match": "2c011b92a6425b8063cdc6d358df81aeda87a36c33ed56954b7cf273011b1284",
   "activities_sorting_cause": "e0ea16558be44896c34dc7a9c15fe4d6c973c0767ce8addfbb6ef50875b1d6ee",
@@ -73,7 +68,6 @@
 }
 -->
 <resources>
-    <string name="activities_sorting_badge_sort_groups">Gruplara ayır</string>
     <!-- Progress while sorting: how many of the cards already have a group, like "1 of 3 sorted". The form follows the first number, the cards sorted so far. -->
     <plurals name="activities_sorting_sorted_count">
         <item quantity="one">%1$d / %2$d gruplandırıldı</item>
@@ -108,7 +102,6 @@
     </plurals>
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s öğesi %2$s grubunda olmalı.</string>
-    <string name="activities_sorting_badge_put_in_order">Sıraya koy</string>
     <string name="activities_sorting_steps_in_your_order">Senin sıraladığın adımlar</string>
     <string name="activities_sorting_drag_steps">Adımları sıraya koy.</string>
     <string name="activities_sorting_right_order">Doğru sıralama</string>
@@ -119,7 +112,6 @@
     <string name="activities_sorting_cards_to_match">Eşleştirilecek kartlar</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_sorting_not_quite">Pek öyle değil:</string>
-    <string name="activities_sorting_badge_link_causes">Neden-sonuç ilişkisi kur</string>
     <string name="activities_sorting_pick_cause">Bir neden seç, ardından yol açtığı sonucu seç.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
     <string name="activities_sorting_now_pick">Şimdi %1$s sonucunda ne olduğunu seç.</string>
@@ -142,7 +134,6 @@
     <string name="activities_sorting_not_a_link">Bu hikâyede böyle bir ilişki yok</string>
     <string name="activities_sorting_missed_link">Gözden kaçan ilişki</string>
     <string name="activities_sorting_remove_link">%1$s ile %2$s arasındaki ilişkiyi kaldır</string>
-    <string name="activities_sorting_badge_place_in_time">Zaman çizelgesine yerleştir</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">MÖ %1$s</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
@@ -171,7 +162,6 @@
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">%1$s (%2$s) ile %3$s (%4$s) arası</string>
     <string name="activities_sorting_timeline_from">%1$s ile %2$s arasını gösteren zaman çizelgesi.</string>
-    <string name="activities_sorting_badge_label_it">Etiketle</string>
     <string name="activities_sorting_name_on_spot">%1$s, %2$s numaralı noktada.</string>
     <string name="activities_sorting_name_taken_off">%1$s kaldırıldı.</string>
     <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->

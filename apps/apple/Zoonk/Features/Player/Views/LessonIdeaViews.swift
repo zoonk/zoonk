@@ -164,7 +164,7 @@ struct LessonOpeningMap: View {
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
       }
-      .multilineTextAlignment(.center)
+      .multilineTextAlignment(.leading)
     }
     .padding(.top, 8)
     .frame(maxWidth: .infinity)

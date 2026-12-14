@@ -162,7 +162,7 @@ export function OpeningMap({ ideas }: { ideas: readonly MapIdea[] }) {
         })}
       </div>
 
-      <figcaption className="flex flex-col items-center gap-0.5 text-center text-sm">
+      <figcaption className="flex flex-col items-center gap-0.5 text-start text-sm">
         <span className="text-foreground font-medium">
           {t({
             description:

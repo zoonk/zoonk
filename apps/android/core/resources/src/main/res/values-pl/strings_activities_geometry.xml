@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_geometry_badge_build_it": "bcc6a326d7f6cfc8e9227abd06f5f1b647bb3f0b91ae5901bc51a7c80ae8e254",
   "activities_geometry_badge_drag_corner": "00b67faa94538b2e6b89b25a761067131c736cccf7199cea603c4acc53997fae",
   "activities_geometry_badge_move_curve": "c634560fedd68dcf89b0cb488dcde329071f555863c31103b938c20b53573457",
   "activities_geometry_badge_turn_it": "f4c3c2260e6c72ed48f1fe9e87d03197d64187c09c655e23dc8cdba4795f61a0",
@@ -141,7 +140,6 @@
     <string name="activities_geometry_board_straight_line">linia prosta</string>
     <string name="activities_geometry_board_full_turn">pełny obrót</string>
     <string name="activities_geometry_board_area">Pole</string>
-    <string name="activities_geometry_badge_build_it">Zbuduj</string>
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">Cel: %1$s</string>
     <string name="activities_geometry_molecule_built">Zbudowano: %1$s</string>

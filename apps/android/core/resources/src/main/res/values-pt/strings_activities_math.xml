@@ -6,13 +6,7 @@
   "activities_math_area_split_height": "b102ca364b74cd60c920128e3e1fccb96345d4838d04f76a4b3d0eeee8d6f7e5",
   "activities_math_area_split_width": "8da7bb9062c4de87800ad29b655dc3566f57f1d43ae3c4795e44121ebbcd5b0d",
   "activities_math_area_total": "b7f41a61ff9ca205dae61e39e7914ed49425ecb9a151ef85e9252c480ceaa33d",
-  "activities_math_badge_explore": "cb46ed4512fa5d7994eaf34882a17d7bb7203c957f04158ac258540f30ca3aeb",
-  "activities_math_badge_hands_on": "76c4d65f8724732cdcb0e736d2676064121111df6b6ce3b185e7249942ac92cb",
-  "activities_math_badge_place_it": "39493563fa645e3b0e52cab7da404ac1346fb4aea9c90110c7030342ce83ca62",
   "activities_math_badge_predict_first": "7e5439e15181d1dd8266c2cddcecdd5965b3e3269014c8b6230f89e5f0482fcc",
-  "activities_math_badge_simulate": "5332f484868b17fa6cb5aacff51f3e4ca0f690f8f015515cee1f077f5da04aa0",
-  "activities_math_badge_split_it": "12473ccecdabc83ce95d6ceb28458361626c07de62c4287a2f082ca202089853",
-  "activities_math_badge_try_it": "d5abab8be74dc921816950fcd74812f4b74549f88c34fcf11dc57fdf574518b6",
   "activities_math_balance_description": "9b7d8549ecd6e210b129f938ded4afc2cbaee6459bb6c41a301a491ba535c2e3",
   "activities_math_balance_done": "3bc68f771548a52541d2b5917fff03c72563430201c8be3ae6797605e05357de",
   "activities_math_balance_heavier": "0253ae0b24e33942741a88d3e32f667a525163350f2b1489aa426aaee93f6fd7",
@@ -83,18 +77,12 @@
 -->
 <resources>
     <!-- A badge on an activity where the learner places a dot along a number line. -->
-    <string name="activities_math_badge_place_it">Posicione</string>
     <!-- A badge on an activity whose sliders change a model's results. -->
-    <string name="activities_math_badge_try_it">Experimente</string>
     <!-- A short badge on an activity where the learner takes blocks off a balance scale by hand. -->
-    <string name="activities_math_badge_hands_on">Mão na massa</string>
     <!-- A short badge on an activity where the learner drags handles along a distribution's curve; one word where the language allows. -->
-    <string name="activities_math_badge_explore">Explore</string>
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
-    <string name="activities_math_badge_split_it">Divida em partes</string>
     <string name="activities_math_badge_predict_first">Dê seu palpite primeiro</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <string name="activities_math_badge_simulate">Simule</string>
     <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
     <string name="activities_math_number_line_label">%1$s em %2$s</string>
     <string name="activities_math_number_line_answer">Sua resposta na reta numérica</string>

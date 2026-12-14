@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_geometry_badge_build_it": "c9215e58c8debab91416329ba09adfddcfd373ac0ff2b6e464c202cce15b9785",
   "activities_geometry_badge_drag_corner": "f8dd94282b01f0ed1bdc51ad832f5b559d159ddc154a659498ef204c67d81acb",
   "activities_geometry_badge_move_curve": "d73c34ffb9571e09dcdd0acf031ae1f93a2e3cc6eb8977de29af0c267b5977ab",
   "activities_geometry_badge_turn_it": "30bb6c57d7f8bfd8e64ac86bbbaf63d146249fb01cd719468dc8a15b8188e7ed",
@@ -137,7 +136,6 @@
     <string name="activities_geometry_board_straight_line">düz bir çizgi</string>
     <string name="activities_geometry_board_full_turn">tam bir tur</string>
     <string name="activities_geometry_board_area">Alan</string>
-    <string name="activities_geometry_badge_build_it">Oluştur</string>
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">Hedef: %1$s</string>
     <string name="activities_geometry_molecule_built">Oluşturulan: %1$s</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_geometry_badge_build_it": "b59726d20b837ff9310f832a5cfa45504ff5037e72b4c161e62401c90187f515",
   "activities_geometry_badge_drag_corner": "1c1a7b6acb1c890fdda9a85c8bc6d5779783c15901dd7927e728a08939e92da9",
   "activities_geometry_badge_move_curve": "63963ed017d84580866e1c4e13c83e392108ec3258a83ac8319439c255f2ee63",
   "activities_geometry_badge_turn_it": "fa34bcd476cd0d683885dee77dc40674be650e124e4baad06322e4990f33e6b3",
@@ -135,7 +134,6 @@
     <string name="activities_geometry_board_straight_line">일직선</string>
     <string name="activities_geometry_board_full_turn">한 바퀴</string>
     <string name="activities_geometry_board_area">넓이</string>
-    <string name="activities_geometry_badge_build_it">만들기</string>
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">목표: %1$s</string>
     <string name="activities_geometry_molecule_built">만든 분자: %1$s</string>

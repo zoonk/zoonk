@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activities_sorting_badge_sort_groups">Sort into groups</string>
 
     <!-- Progress while sorting: how many of the cards already have a group, like "1 of 3 sorted". The form follows the first number, the cards sorted so far. -->
     <plurals name="activities_sorting_sorted_count">
@@ -37,7 +36,6 @@
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s belongs in %2$s.</string>
 
-    <string name="activities_sorting_badge_put_in_order">Put in order</string>
     <string name="activities_sorting_steps_in_your_order">Steps, in your order</string>
     <string name="activities_sorting_drag_steps">Put the steps in order.</string>
     <string name="activities_sorting_right_order">The right order</string>
@@ -50,7 +48,6 @@
     <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_sorting_not_quite">Not quite:</string>
 
-    <string name="activities_sorting_badge_link_causes">Link causes</string>
     <string name="activities_sorting_pick_cause">Pick a cause, then pick what it led to.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
     <string name="activities_sorting_now_pick">Now pick what %1$s led to.</string>
@@ -74,7 +71,6 @@
     <string name="activities_sorting_missed_link">Missed link</string>
     <string name="activities_sorting_remove_link">Remove the link from %1$s to %2$s</string>
 
-    <string name="activities_sorting_badge_place_in_time">Place in time</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">%1$s BCE</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
@@ -104,7 +100,6 @@
     <string name="activities_sorting_gap_between">from %1$s (%2$s) to %3$s (%4$s)</string>
     <string name="activities_sorting_timeline_from">A timeline from %1$s to %2$s.</string>
 
-    <string name="activities_sorting_badge_label_it">Label it</string>
     <string name="activities_sorting_name_on_spot">%1$s on spot %2$s.</string>
     <string name="activities_sorting_name_taken_off">%1$s taken off.</string>
     <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->

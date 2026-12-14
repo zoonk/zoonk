@@ -3,6 +3,7 @@
 import { INSIGHT_EVENT_KINDS } from "@zoonk/core/analytics/events";
 import { type MemoryInsightView } from "@zoonk/core/memory/memory-contract";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
@@ -27,8 +28,12 @@ function InsightNotice({ insight }: { insight: MemoryInsightView }) {
   const gotIt = () =>
     startTransition(async () => {
       const { data: saved } = await safeAsync(() =>
-        actions.answerInsight({ insightId: insight.id, status: "accepted" }),
+        untilNavigation(actions.answerInsight({ insightId: insight.id, status: "accepted" })),
       );
+
+      if (saved === LEFT) {
+        return;
+      }
 
       setState(saved ? "noted" : "failed");
     });

@@ -3,11 +3,6 @@
 {
   "activities_sorting_about_years": "891845ce7a5a5c8003d7211432cde5663952b93ee0cafb8671454be0a56ff8b8",
   "activities_sorting_all_sorted": "9167d8528425f2a56d7277b9949ce18dc27f6cbfffda49812f39c222daee809a",
-  "activities_sorting_badge_label_it": "7284e418707ee1131c5e3948ce55b64ab90aec5c0d1634518821a98cf406bf5a",
-  "activities_sorting_badge_link_causes": "4ac1cc75603f71e90d4f4396d65f0c3789f4c95f8e0e1707d64349267a85ecab",
-  "activities_sorting_badge_place_in_time": "76da7c02e82aa5e8c784078f18c48517c55285ae434ae8ea444be97c6e64ad67",
-  "activities_sorting_badge_put_in_order": "d778df71a8bd601baf8c2d175e71e5417cf6d537ac87706923326974c0ada97c",
-  "activities_sorting_badge_sort_groups": "9609fa8f3749a3358d880434f4177c6f66767ee0f9d8fda72094285d4122aa7e",
   "activities_sorting_belongs_in": "2144cb26f3f3fd87d41d635f8a5911046714a311414b7e534c9263eddafa5b1b",
   "activities_sorting_cards_to_match": "e92f76b51379a607a7b37b56e52b66965f7b51b5d38376382110a89a1a2d0a5c",
   "activities_sorting_cause": "21aa005724dbcf20369a9c66738bebe38d601d1ab180b7b4aa13b74a4e923b8e",
@@ -73,7 +68,6 @@
 }
 -->
 <resources>
-    <string name="activities_sorting_badge_sort_groups">グループに分ける</string>
     <!-- Progress while sorting: how many of the cards already have a group, like "1 of 3 sorted". The form follows the first number, the cards sorted so far. -->
     <plurals name="activities_sorting_sorted_count">
         <item quantity="other">%1$d/%2$d枚を分類済み</item>
@@ -106,7 +100,6 @@
     </plurals>
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">「%1$s」が入るのは「%2$s」です。</string>
-    <string name="activities_sorting_badge_put_in_order">順番に並べる</string>
     <string name="activities_sorting_steps_in_your_order">手順（並べた順）</string>
     <string name="activities_sorting_drag_steps">手順を順番に並べてください。</string>
     <string name="activities_sorting_right_order">正しい順番</string>
@@ -117,7 +110,6 @@
     <string name="activities_sorting_cards_to_match">ペアにするカード</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_sorting_not_quite">少し違います：</string>
-    <string name="activities_sorting_badge_link_causes">原因を結びつける</string>
     <string name="activities_sorting_pick_cause">原因を選び、次にその結果を選んでください。</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
     <string name="activities_sorting_now_pick">次に、%1$sの結果として起きたことを選んでください。</string>
@@ -139,7 +131,6 @@
     <string name="activities_sorting_not_a_link">この話にはないつながり</string>
     <string name="activities_sorting_missed_link">見落としたつながり</string>
     <string name="activities_sorting_remove_link">%1$sから%2$sへのつながりを削除する</string>
-    <string name="activities_sorting_badge_place_in_time">時間軸に置く</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">紀元前%1$s年</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
@@ -165,7 +156,6 @@
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">%1$s（%2$s）から%3$s（%4$s）まで</string>
     <string name="activities_sorting_timeline_from">%1$sから%2$sまでの年表です。</string>
-    <string name="activities_sorting_badge_label_it">ラベルを付ける</string>
     <string name="activities_sorting_name_on_spot">%1$sを%2$s番に置きました。</string>
     <string name="activities_sorting_name_taken_off">%1$sを外しました。</string>
     <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->

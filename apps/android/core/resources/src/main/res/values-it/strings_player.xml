@@ -14,7 +14,6 @@
   "player_already_knew": "44bd811d003f59c98b63b6ef4274d696e30d19f40d489b514523f639801cfb69",
   "player_also_correct_label": "de95025e27a3153dc913b555f3cb2191a124864d4ddf0277b62ceb201168eed0",
   "player_answer_options": "d001d566050b5250e20ac01a461ef94e19d388cc03426862f922014915c6456f",
-  "player_ask_something_else": "b2453278c3637ff604a538b602dc61e75ae43bc6d2eda7b2dbfe9aa505fda47e",
   "player_back": "493b7efe26d63034774660bc140b9a2a595ee31f499962b4dbb5cf1b80ca1483",
   "player_back_to_chapter": "f964db94616c6670171d0529811130addf16d4d5eb60894414343044c88d6e1b",
   "player_back_to_unit": "bd93f47cb19f5321922d104652de566f46ae03b95176d5b0ea177626c7f533f2",
@@ -251,8 +250,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_from_the_lesson">Dalla lezione</string>
     <string name="player_offer_taking_time">Ti serve più tempo? %1$s può spiegartela in un altro modo.</string>
     <string name="player_offer_no_thanks">No, grazie</string>
-    <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
-    <string name="player_ask_something_else">Chiedi qualcos’altro</string>
     <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
     <string name="player_unchecked_already_checked">Questa domanda è già stata controllata alcune volte oggi, quindi questa risposta non viene conteggiata.</string>
     <plurals name="player_key_points">

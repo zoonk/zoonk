@@ -3,11 +3,6 @@
 {
   "activities_sorting_about_years": "6efa6ac248760a60ebabdb3cb3aa1ba2ec390e6b3c13a9641720479493c12a4a",
   "activities_sorting_all_sorted": "24bb43f65834e2a6b77c5757e14bb962caa3134623cb244658d0dd14c954f1d3",
-  "activities_sorting_badge_label_it": "89553dfe3082de0ba7b58186cf4ac91a2451b34d20f9611c55e7a554c6b96e06",
-  "activities_sorting_badge_link_causes": "b9332c7c30dd0e53d00f650885fdf0c4b5f65d8116b5076ce602696b9d3c6a85",
-  "activities_sorting_badge_place_in_time": "68f833ea9770c2d642eaecccbc3ef40be70eb7902f048f309371bc8f6d528895",
-  "activities_sorting_badge_put_in_order": "9a8786766bd80682cf5b70e513f934220a5835089ca988869384d63c439fab93",
-  "activities_sorting_badge_sort_groups": "a7a030a2a42ab84d2dd39b966a6deba1ab58bd160c4c3fe35f4888121ca8d603",
   "activities_sorting_belongs_in": "a71885959ff806752148aafbec29ba89f34d827d83086e0e644b231cd663f435",
   "activities_sorting_cards_to_match": "2f643a81024a7588730cabe1ac7645995f59184e70d04ffd8648727127613feb",
   "activities_sorting_cause": "4f2b72ae95bbb9545e4d2e81da3c8174fd16d2be16199d5be731a949974523d1",
@@ -73,7 +68,6 @@
 }
 -->
 <resources>
-    <string name="activities_sorting_badge_sort_groups">Sortiere in Gruppen</string>
     <!-- Progress while sorting: how many of the cards already have a group, like "1 of 3 sorted". The form follows the first number, the cards sorted so far. -->
     <plurals name="activities_sorting_sorted_count">
         <item quantity="one">%1$d von %2$d zugeordnet</item>
@@ -108,7 +102,6 @@
     </plurals>
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s gehört zu %2$s.</string>
-    <string name="activities_sorting_badge_put_in_order">Bring es in die richtige Reihenfolge</string>
     <string name="activities_sorting_steps_in_your_order">Schritte in deiner Reihenfolge</string>
     <string name="activities_sorting_drag_steps">Bring die Schritte in die richtige Reihenfolge.</string>
     <string name="activities_sorting_right_order">Die richtige Reihenfolge</string>
@@ -119,7 +112,6 @@
     <string name="activities_sorting_cards_to_match">Karten zum Zuordnen</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_sorting_not_quite">Das stimmt so nicht:</string>
-    <string name="activities_sorting_badge_link_causes">Verbinde Ursachen und Folgen</string>
     <string name="activities_sorting_pick_cause">Wähl eine Ursache und dann, wozu sie geführt hat.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
     <string name="activities_sorting_now_pick">Wähl jetzt die Folge von „%1$s“ aus.</string>
@@ -142,7 +134,6 @@
     <string name="activities_sorting_not_a_link">Kein Zusammenhang in dieser Geschichte</string>
     <string name="activities_sorting_missed_link">Übersehene Verbindung</string>
     <string name="activities_sorting_remove_link">Verbindung von %1$s zu %2$s entfernen</string>
-    <string name="activities_sorting_badge_place_in_time">Ordne zeitlich ein</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">%1$s v. u. Z.</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
@@ -171,7 +162,6 @@
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">von %1$s (%2$s) bis %3$s (%4$s)</string>
     <string name="activities_sorting_timeline_from">Ein Zeitstrahl von %1$s bis %2$s.</string>
-    <string name="activities_sorting_badge_label_it">Beschrifte es</string>
     <string name="activities_sorting_name_on_spot">%1$s an Stelle %2$s.</string>
     <string name="activities_sorting_name_taken_off">%1$s entfernt.</string>
     <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->

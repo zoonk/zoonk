@@ -2,10 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_reasoning_argument_ready": "bde8e708a53fbdb5ea35fbe1fbded41ce29409825bd291b69ea66bb8e82b6708",
-  "activities_reasoning_badge_build_argument": "03f992e2d2edfa3094ddaf9ca1da7ed7993cb93f1f0c0006cffe74f263409d90",
-  "activities_reasoning_badge_compare_sources": "52104939ec6cb0bcffb95196471d16328e9b3ba5fac3f113e50dcd50b59591e9",
-  "activities_reasoning_badge_explore_map": "629801d20c88408c8e5198384ff5b9b63926c532207b05326141fde08bbbff57",
-  "activities_reasoning_badge_fill_square": "a4ccee475884988844fb5b5a758b0019702144db26a113d6940448aec3eabd06",
   "activities_reasoning_claim": "8232ef6f7e6b16701bae5c150dc2b103339b541409d6f00599a3a170eb3cdb55",
   "activities_reasoning_evidence": "c974972fa4de9aff669ef0377c182e7d8177f1edc4a091bf0943d12ccdfbb843",
   "activities_reasoning_evidence_chosen": "d7f402394a318d6ab1c25abd6542db6d9ef1e4d868e440bc29dcaea5f4af63c7",
@@ -89,7 +85,6 @@
 -->
 <resources>
     <!-- A grid like a Punnett square, where the learner fills each square. -->
-    <string name="activities_reasoning_badge_fill_square">Uzupełnij kwadrat</string>
     <string name="activities_reasoning_grid_punnett">Szachownica Punnetta. Cecha: %1$s. %2$s (%3$s) z boku, %4$s (%5$s) u góry.</string>
     <string name="activities_reasoning_grid_sums">%1$s: %2$s (%3$s) z boku, %4$s (%5$s) u góry, a w każdym polu ich suma.</string>
     <string name="activities_reasoning_grid_products">%1$s: %2$s (%3$s) z boku, %4$s (%5$s) u góry, a w każdym polu ich iloczyn.</string>
@@ -122,7 +117,6 @@
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
     <string name="activities_reasoning_grid_what_goes">Co pasuje do pola %1$d?</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
-    <string name="activities_reasoning_badge_compare_sources">Porównaj źródła</string>
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">Zaznacz: %1$s</string>
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
@@ -140,7 +134,6 @@
     <!-- Legend entry: a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">Błędnie zaznaczone</string>
     <!-- A map the learner explores by tapping its numbered places. -->
-    <string name="activities_reasoning_badge_explore_map">Poznaj mapę</string>
     <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
     <plurals name="activities_reasoning_map_explored">
         <item quantity="one">Poznano %1$d z %2$d</item>
@@ -214,7 +207,6 @@
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_united_kingdom">Wielka Brytania</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
-    <string name="activities_reasoning_badge_build_argument">Zbuduj argument</string>
     <string name="activities_reasoning_claim">Teza</string>
     <string name="activities_reasoning_evidence">Dowód</string>
     <string name="activities_reasoning_reasoning">Uzasadnienie</string>

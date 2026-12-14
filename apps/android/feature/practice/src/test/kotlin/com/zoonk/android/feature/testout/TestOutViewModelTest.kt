@@ -220,6 +220,13 @@ class TestOutViewModelTest {
             viewModel.answer(questions, questions[1], Answer.Choice(0))
             assertEquals(1, viewModel.ui.value.given)
 
+            viewModel.retry()
+            assertTrue(viewModel.ui.value.pending)
+            viewModel.answer(questions, questions[1], Answer.Choice(0))
+            advanceUntilIdle()
+            assertEquals(1, viewModel.ui.value.given)
+            assertEquals(2, viewModel.ui.value.failures)
+
             answerFails = false
             viewModel.retry()
             advanceUntilIdle()

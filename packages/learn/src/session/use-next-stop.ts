@@ -2,7 +2,7 @@
 
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
-import { type LessonLimit } from "../_components/help-limit-notice";
+import { type LessonLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { type NextStopState } from "../_components/stops-line";
 import { useVisibleWait } from "../generation/use-visible-wait";
@@ -93,8 +93,9 @@ export function useNextStop({
 
   const shown = readiness.lesson;
   const refused: LessonNotWritten | null = readiness.setAside ? { status: "setAside" } : notWritten;
-  const limit = getLimit({ availability, refused });
-  const isReady = shown === "ready" && !limit;
+  const cap = getLimit({ availability, refused });
+  const limit = useLiveLimit(cap);
+  const isReady = (shown === "ready" || (shown === "notStarted" && cap !== null)) && !limit;
   const failed = shown === "failed" && !limit;
   const written = useWrittenWhileWaiting({ lesson: readiness.lesson, stopId: stop.id });
   const kept = useKeptDeck(warmUp);
