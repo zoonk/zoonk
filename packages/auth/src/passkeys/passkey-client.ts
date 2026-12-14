@@ -1,21 +1,13 @@
-import { passkeyClient } from "@better-auth/passkey/client";
 import { getString } from "@zoonk/utils/json";
-import { type BetterAuthClientPlugin, createAuthClient } from "better-auth/client";
+import { createAuthClient } from "better-auth/client";
+import { InferServerPlugin as inferServerPlugin } from "better-auth/client/plugins";
+import { type auth } from "../auth";
 import { BETTER_AUTH_BASE_PATH } from "../config";
-import { type passkeyChangePlugin } from "../plugins/passkey-change";
-import { signWithPasskey } from "./passkey-browser";
 import { type PasskeyChange } from "./passkey-change-contract";
 
-const passkeyChangeClient = {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Better Auth reads only this field's type, for the server plugin's endpoints
-  $InferServerPlugin: {} as ReturnType<typeof passkeyChangePlugin>,
-  id: "passkey-change",
-} satisfies BetterAuthClientPlugin;
-
-/** Its own client, so only the page that manages passkeys loads the browser's WebAuthn code. */
 const client = createAuthClient({
   basePath: BETTER_AUTH_BASE_PATH,
-  plugins: [passkeyClient(), passkeyChangeClient],
+  plugins: [inferServerPlugin<typeof auth, "passkey" | "passkey-change">()],
 });
 
 /**
@@ -42,38 +34,41 @@ function toFailure(error: unknown): PasskeyChangeFailure {
   return FAILURES_BY_CODE[getString(error, "code") ?? ""] ?? "failed";
 }
 
-/** Null once the change may go ahead: confirmed by an existing passkey, or the account has none yet. */
-async function confirmChange(change: PasskeyChange): Promise<PasskeyChangeFailure | null> {
-  const started = await client.passkeyChange.options(change);
+async function confirmChange(change: PasskeyChange) {
+  // Waiting for the prompt code before requesting the challenge could lose the tap's activation.
+  const [started, { prompts }] = await Promise.all([
+    client.passkeyChange.options(change),
+    import("./passkey-prompts"),
+  ]);
 
   if (!started.data) {
-    return "failed";
+    return { failure: "failed" } as const;
   }
 
   if (!started.data.options) {
-    return null;
+    return { prompts };
   }
 
-  const assertion = await signWithPasskey(started.data.options);
+  const assertion = await prompts.sign(started.data.options);
 
   if (!assertion) {
-    return "notConfirmed";
+    return { failure: "notConfirmed" } as const;
   }
 
   const confirmed = await client.passkeyChange.approval({ assertion, change });
-  return confirmed.data ? null : "notConfirmed";
+  return confirmed.data ? { prompts } : ({ failure: "notConfirmed" } as const);
 }
 
 export async function addPasskey(): Promise<
   { passkey: AddedPasskey; status: "added" } | { status: PasskeyChangeFailure }
 > {
-  const refused = await confirmChange({ action: "add" });
+  const result = await confirmChange({ action: "add" });
 
-  if (refused) {
-    return { status: refused };
+  if (result.failure) {
+    return { status: result.failure };
   }
 
-  const added = await client.passkey.addPasskey();
+  const added = await result.prompts.register();
 
   if (!added.data) {
     return { status: toFailure(added.error) };
@@ -84,10 +79,10 @@ export async function addPasskey(): Promise<
 }
 
 export async function deletePasskey(id: string): Promise<PasskeyChangeFailure | "deleted"> {
-  const refused = await confirmChange({ action: "delete", passkeyId: id });
+  const { failure } = await confirmChange({ action: "delete", passkeyId: id });
 
-  if (refused) {
-    return refused;
+  if (failure) {
+    return failure;
   }
 
   const deleted = await client.passkey.deletePasskey({ id });

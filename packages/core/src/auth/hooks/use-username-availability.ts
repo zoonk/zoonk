@@ -50,7 +50,7 @@ export function useUsernameAvailability(currentUsername?: string | null) {
 
     const timeout = setTimeout(async () => {
       const { data: response, error } = await safeAsync(async () => {
-        const { authClient } = await import("@zoonk/auth/client");
+        const { authClient } = await import("@zoonk/auth/client/username");
 
         return authClient.isUsernameAvailable({
           fetchOptions: { signal: controller.signal },

@@ -4,7 +4,7 @@ let token: string | undefined;
 let pending: ReturnType<typeof readSession> | undefined;
 
 async function readSession(signal?: AbortSignal) {
-  const { authClient } = await import("@zoonk/auth/client");
+  const { authClient } = await import("@zoonk/auth/client/guest");
   signal?.throwIfAborted();
   return authClient.getSession({ fetchOptions: { signal } });
 }

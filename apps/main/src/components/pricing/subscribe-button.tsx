@@ -75,7 +75,7 @@ export function SubscribeButton({ billingSwitch }: { billingSwitch: string }) {
     });
 
     const { data: refusal, error } = await safeAsync(async () => {
-      const { authClient } = await import("@zoonk/auth/client");
+      const { authClient } = await import("@zoonk/auth/client/subscription");
 
       const { error: upgradeError } = await authClient.subscription.upgrade({
         annual: period === "yearly",

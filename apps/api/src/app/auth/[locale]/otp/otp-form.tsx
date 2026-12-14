@@ -2,7 +2,7 @@
 
 import { AuthForm, AuthStatus, AuthSubmit } from "@/components/auth-form";
 import { OTPActions, OTPInput, OTPLinks, OTP_LENGTH, OTP_LINK_CLASS } from "@/components/otp";
-import { authClient } from "@zoonk/auth/client";
+import { authClient } from "@zoonk/auth/client/email-otp";
 import { DISPOSABLE_EMAIL_ERROR_CODE } from "@zoonk/auth/email-signup-contract";
 import { BusyContent, Button } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";

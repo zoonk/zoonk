@@ -1,21 +1,9 @@
-import { stripeClient } from "@better-auth/stripe/client";
 import { safeAsync } from "@zoonk/utils/error";
 import { API_URL } from "@zoonk/utils/url";
-import {
-  adminClient,
-  anonymousClient,
-  deviceAuthorizationClient,
-  emailOTPClient,
-  inferOrgAdditionalFields,
-  organizationClient,
-  usernameClient,
-} from "better-auth/client/plugins";
-import { createAuthClient } from "better-auth/react";
-import { type auth } from "./auth";
+import { createAuthClient } from "better-auth/client";
 import { BETTER_AUTH_BASE_PATH } from "./config";
-import { ac, admin, member, owner } from "./permissions";
 
-const centralAuthClient = createAuthClient({ baseURL: new URL("/v1/auth", API_URL).href });
+export const authClient = createAuthClient({ basePath: BETTER_AUTH_BASE_PATH });
 
 export function signOutAppHost() {
   return authClient.signOut();
@@ -27,6 +15,8 @@ export function signOutAppHost() {
  * whatever central auth answered.
  */
 export async function logout() {
+  const centralAuthClient = createAuthClient({ baseURL: new URL("/v1/auth", API_URL).href });
+
   const [{ data }] = await Promise.all([
     safeAsync(signOutAppHost),
     safeAsync(() => centralAuthClient.signOut()),
@@ -36,20 +26,3 @@ export async function logout() {
     globalThis.location.href = "/";
   }
 }
-
-export const authClient = createAuthClient({
-  basePath: BETTER_AUTH_BASE_PATH,
-  plugins: [
-    adminClient(),
-    anonymousClient(),
-    deviceAuthorizationClient(),
-    emailOTPClient(),
-    organizationClient({
-      ac,
-      roles: { admin, member, owner },
-      schema: inferOrgAdditionalFields<typeof auth>(),
-    }),
-    stripeClient({ subscription: true }),
-    usernameClient({ displayUsername: false }),
-  ],
-});
