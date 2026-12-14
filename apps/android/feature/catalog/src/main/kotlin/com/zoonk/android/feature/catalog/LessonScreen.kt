@@ -332,12 +332,15 @@ private fun LessonCourseStart(
                 stringResource(R.string.catalog_keep_going_with, detail.course.title)
             },
         )
+        if (!follows) {
+            Spacer(Modifier.size(16.dp))
+            PlanLine(startsHere = startsHere)
+        }
         Spacer(Modifier.size(24.dp))
         StartActions(
             app = app,
             navigator = navigator,
             courseId = detail.course.id.toString(),
-            planLine = { PlanLine(startsHere = startsHere) },
             chapterId =
                 place.chapter.id
                     .toString()

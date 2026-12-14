@@ -23,7 +23,6 @@ import {
   useSyncExternalStore,
   useTransition,
 } from "react";
-import { CourseStartNote, useCourseGoals } from "./course-goals";
 import { type CourseProgress } from "./course-progress-contract";
 
 type ProgressScope = { courseId: string; lessonId: string | null };
@@ -116,11 +115,16 @@ export function CourseProgressScope({
   return <ProgressKeyContext value={key}>{children}</ProgressKeyContext>;
 }
 
-function courseGoal(goals: LearnerSummaryGoal[], courseId: string): LearnerSummaryGoal | null {
-  return (
-    goals.find((goal) => goal.startCourseIds?.includes(courseId) ?? goal.courseId === courseId) ??
-    null
-  );
+function useCourseGoal(courseId: string, forStart = false): LearnerSummaryGoal | null {
+  const learner = useLearnerSummary();
+
+  return learner.status === "ready"
+    ? (learner.summary.goals.find((goal) =>
+        forStart && goal.startCourseIds
+          ? goal.startCourseIds.includes(courseId)
+          : goal.courseId === courseId,
+      ) ?? null)
+    : null;
 }
 
 /**
@@ -144,7 +148,7 @@ export function CourseContinueLink({
   const t = useExtracted();
   const router = useRouter();
   const switchFailed = t("We couldn't switch goals. Try again.");
-  const goal = courseGoal(useCourseGoals().goals, courseId);
+  const goal = useCourseGoal(courseId, true);
   const [isPending, startTransition] = useTransition();
 
   if (!goal) {
@@ -211,7 +215,7 @@ export function CourseGoalSwitch({
   startLinks: ReactNode;
 }) {
   const learner = useLearnerSummary();
-  const goal = courseGoal(useCourseGoals().goals, courseId);
+  const goal = useCourseGoal(courseId, true);
 
   if (learner.status === "ready") {
     return goal ? continueLink : startLinks;
@@ -222,27 +226,6 @@ export function CourseGoalSwitch({
       {startLinks}
     </span>
   );
-}
-
-export function CourseBarLabel({ children, courseId }: { children: ReactNode; courseId: string }) {
-  const state = useCourseGoals();
-  const learner = useLearnerSummary();
-  const goal = courseGoal(state.goals, courseId);
-
-  if (learner.status === "not-loaded") {
-    return <span className="signed-in:hidden contents">{children}</span>;
-  }
-
-  return !goal && state.goals.length > 0 ? (
-    <CourseStartNote full={state.full} guest={state.guest} />
-  ) : (
-    children
-  );
-}
-
-export function CourseStartLabel() {
-  const t = useExtracted();
-  return useCourseGoals().full ? t("Continue") : t("Start course");
 }
 
 const LESSON_VERSION_CLASS = "col-start-1 row-start-1 flex min-w-0 flex-col";

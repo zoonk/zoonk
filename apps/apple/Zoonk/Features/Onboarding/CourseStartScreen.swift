@@ -42,10 +42,6 @@ struct CourseStartScreen: View {
     }
   }
 
-  private var hasCurrentGoal: Bool {
-    learner.summary.value?.shownGoal?.status == .active
-  }
-
   private var existingGoal: LearnerGoal? {
     learner.summary.value?.goals.first { $0.opens(for: courseId) }
   }
@@ -111,7 +107,6 @@ struct CourseStartScreen: View {
         } else if error?.needsAccount != true {
           StepButtons(
             canContinue: startChapterID != nil || level != nil,
-            continueLabel: hasCurrentGoal ? Text("Start a new goal", tableName: "Tutor") : nil,
             onContinue: start
           )
           .environment(\.isSavingAnswer, isStarting)
@@ -130,28 +125,21 @@ struct CourseStartScreen: View {
       StepHeader(
         subject: course?.course.title,
         title: Text(course?.chapters.first { $0.id == chapterId }?.title ?? ""),
-        below: startNote(
-          "bookmark",
-          Text(
-            "Your plan starts at this chapter and follows the course from there.",
-            tableName: "Onboarding", comment: "Under a chapter's title when a plan starts from it"))
-      )
+        description: Text(
+          "Your plan starts at this chapter and follows the course from there.",
+          tableName: "Onboarding", comment: "Under a chapter's title when a plan starts from it"))
     } else {
       StepHeader(
         subject: course?.course.title,
         title: Text(
           "How much do you already know?", tableName: "Onboarding", comment: "Onboarding question"
         ),
-        below: languageNote.map { startNote("translate", $0) })
+        description: languageNote)
 
       ChoiceRows(
         choices: LevelChoices.all(testMinutes: course?.course.quickTestMinutes, locale: locale),
         picked: level
       ) { level = $0 }
-    }
-
-    if hasCurrentGoal {
-      CourseStartNote()
     }
 
     if let error {
@@ -167,18 +155,6 @@ struct CourseStartScreen: View {
       .foregroundStyle(.mutedForeground)
       .listRowSeparator(.hidden)
     }
-  }
-
-  private func startNote(_ symbol: String, _ note: Text) -> AnyView {
-    AnyView(
-      Label {
-        note
-      } icon: {
-        Image(systemName: symbol)
-      }
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-      .padding(.top, 8))
   }
 
   /// Main's: a course with no version in the app's language says the lessons will be in it.

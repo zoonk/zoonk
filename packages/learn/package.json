@@ -220,7 +220,6 @@
     "./mock/mock-review": "./src/mock/mock-review.tsx",
     "./mock/mock-screen": "./src/mock/mock-screen.tsx",
     "./mock/use-mock-verdict": "./src/mock/use-mock-verdict.ts",
-    "./onboarding/active-goal-limit-words": "./src/onboarding/active-goal-limit-words.ts",
     "./onboarding/choice-styles": "./src/onboarding/choice-styles.ts",
     "./onboarding/entry/attached-chips": "./src/onboarding/entry/attached-chips.tsx",
     "./onboarding/entry/attempt-clock": "./src/onboarding/entry/attempt-clock.ts",

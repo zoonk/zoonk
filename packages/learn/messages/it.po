@@ -8992,21 +8992,6 @@ msgctxt "n8sv3N"
 msgid "{question}, not sure"
 msgstr "{question}, in dubbio"
 
-#: src/onboarding/active-goal-limit-words.ts
-msgctxt "goalErrors.2aNqX-"
-msgid "Without an account, you study one goal. Create a free account to start another."
-msgstr "Senza un account puoi seguire un solo obiettivo. Crea un account gratuito per iniziarne un altro."
-
-#: src/onboarding/active-goal-limit-words.ts
-msgctxt "goalErrors.1oUkSm"
-msgid "Pause one in your Plan, or subscribe to study more at once."
-msgstr "Metti in pausa un obiettivo nel tuo Piano o abbonati per seguirne di più insieme."
-
-#: src/onboarding/active-goal-limit-words.ts
-msgctxt "goalErrors.EreSqP"
-msgid "That's all the goals you can study at once"
-msgstr "Hai raggiunto il limite di obiettivi da seguire insieme"
-
 #: src/onboarding/choice-list.tsx
 msgctxt "IfCNU-"
 msgid "You picked {answer}"
@@ -9456,9 +9441,24 @@ msgid "You've started all the new goals you can"
 msgstr "Hai raggiunto il limite di nuovi obiettivi"
 
 #: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.1oUkSm"
+msgid "Pause one in your Plan, or subscribe to study more at once."
+msgstr "Metti in pausa un obiettivo nel tuo Piano o abbonati per seguirne di più insieme."
+
+#: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.EreSqP"
+msgid "That's all the goals you can study at once"
+msgstr "Hai raggiunto il limite di obiettivi da seguire insieme"
+
+#: src/onboarding/goal-errors.ts
 msgctxt "goalErrors._8pCzX"
 msgid "No more quick explanations today"
 msgstr "Hai esaurito le spiegazioni rapide di oggi"
+
+#: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.2aNqX-"
+msgid "Without an account, you study one goal. Create a free account to start another."
+msgstr "Senza un account puoi seguire un solo obiettivo. Crea un account gratuito per iniziarne un altro."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.PrgRDF"

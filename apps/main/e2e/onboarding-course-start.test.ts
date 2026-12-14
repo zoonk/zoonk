@@ -201,7 +201,8 @@ test.describe("Starting a course from its page", () => {
 
     const hero = page.getByRole("region", { name: course.title });
 
-    await expect(hero.getByText(/switch back without losing progress/u)).toBeVisible();
+    await expect(hero.getByText("7 lessons, starting at your level")).toBeVisible();
+    await expect(hero.getByText("Start free, no account needed.")).toBeHidden();
     await expect(hero.getByText(goal.title)).toHaveCount(0);
 
     await startFromHero(page, { name: course.title });
@@ -212,7 +213,7 @@ test.describe("Starting a course from its page", () => {
 
     await expect(profile()).resolves.toMatchObject({ activeGoalId: goal.id });
 
-    await startCourseWithLevel(page, { button: "Start a new goal" });
+    await startCourseWithLevel(page);
     const added = await readGoalId(page);
 
     await expect(profile()).resolves.toMatchObject({ activeGoalId: added });
@@ -228,7 +229,7 @@ test.describe("Starting a course from its page", () => {
     });
   });
 
-  test("a full plan shows how to make room before opening another course", async ({
+  test("a learner at the goal limit sees how to make room before choosing a level", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -244,11 +245,7 @@ test.describe("Starting a course from its page", () => {
     await learningProfileFixture({ activeGoalId: first.id, userId });
     await page.goto(coursePath);
 
-    const hero = page.getByRole("region", { name: course.title });
-
-    await expect(hero.getByText(/Pause one in your Plan/u)).toBeVisible();
-
-    await startFromHero(page, { link: "Continue", name: course.title });
+    await startFromHero(page, { name: course.title });
 
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}$`, "u"));
     await expect(page.getByRole("status").getByText(/Pause one in your Plan/u)).toBeVisible();

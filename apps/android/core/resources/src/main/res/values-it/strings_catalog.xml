@@ -4,6 +4,7 @@
   "catalog_after_this_chapter": "fa95cb1474030a38739072d14dee4c9bebcb219e5f3220f4507a8fb2c2212fa1",
   "catalog_all": "a3a206528629484a7a1269894f8a6405573cee445b98d59062ebd45c68242684",
   "catalog_answer_starts_lesson": "03decf3163ccb4b0fff401124d1811deec4952420e3b095df399543fb30fa438",
+  "catalog_at_level": "25e556e2189fa72c00b9cd399a1fb868fa0ee9425d81c123be971fd7fce44090",
   "catalog_audience": "9a732f26f56c149da39b5d2e23264b8c5e13fd18e4bd415b11ae379baa363963",
   "catalog_categories": "78193f0acdb67eaa2388a7ae036ce7d4c08e0bd38132efe205ad02daef0468ed",
   "catalog_category_title": "129dabba0d63f76a8ff398bf0eaa9336e29211b4e6925481de1e616ec7bd5589",
@@ -65,9 +66,8 @@
   "catalog_plan_first_lessons": "e6629ad8c35b5949d15ebbe4d5e4b5587167eea876fdf96ea7ffe30fe4759aef",
   "catalog_plan_how": "37b2d6d52f365ea9d2487047043fc0f18b47e2982e980c54ad19acb8dec1ea23",
   "catalog_plan_lessons": "b36f2d74a987b1cdbee2493f770c6e0f4b03357f8401ba54b3587f2a18ebc701",
-  "catalog_plan_line": "ab9241076bba262ac27a6194a005fc72d58c9303e8f88f67016b674a980948ac",
+  "catalog_plan_line": "ec8b86d6b87ad47cdbfbdff64e54d69934529ace57d887a35939653c652e4eb4",
   "catalog_plan_line_chapter": "11b32ad62c7fc578131dd6848f821a202399d57dd425c9fbfd109faf9c2ac0f5",
-  "catalog_plan_line_exam": "92a11e8889f7ac04d20d7c085e04e28ce3270b42290b980918c10668209fe8b5",
   "catalog_quick_question": "dac25b32be702b1a4b70bfe8cd16d373dc5da0734535aab1359f9298306fc19c",
   "catalog_show_fewer_chapters": "2fd2395af6afa30844b80e2e1653e6ce7bd165456ddd3b470183da00f01d9f82",
   "catalog_show_more_chapters": "ff6b6bf37ec4d0aa62d4d80b9db6019cbc809b7a4699e252f83420d7d23dd3e3",
@@ -92,7 +92,6 @@
   "catalog_subject_society": "dad046865e0ab59dd5f2b5e997a4ac1e08b0667f3a90650384cbe2ba84d6c155",
   "catalog_subject_tech": "03c8b5934b4997627fb5ca77f44d560e1d37bb7c72dbc14f1f6fbef560aeeeb7",
   "catalog_subtitle": "4e81e77522953e2b7d1a5e7234509be838bb6336d183591edb57c9e57c271fb1",
-  "catalog_switch_back": "0d43d3ac97a32fa67d51d5863dd644ec043fcde8d5a646f99ee3e26b76515879",
   "catalog_this_chapter": "09db9012fa14ebab501a0cc52d90fd5d804d33dc9c519e98606870cb5b84177e",
   "catalog_title": "a1e30725156d30de28badb496324cf06a8f51c876ef27dafbfc873cb1162fc03",
   "catalog_try_free": "02765445581299a4bb49885fdb4cd3a77366bdad86965500b387d7bdac2f671a",
@@ -168,11 +167,14 @@
     <string name="catalog_loading_more">Stiamo caricando altri corsi…</string>
     <string name="catalog_load_more_failed">Qualcosa è andato storto. Riprova.</string>
     <string name="catalog_edition_notice">Questo corso è disponibile anche nella tua lingua.</string>
-    <string name="catalog_plan_line">Ti prepariamo un piano di studio che parte da ciò che sai già, con poche lezioni alla volta.</string>
+    <string name="catalog_plan_line">Un piano di lezioni brevi, a partire dal tuo livello</string>
+    <plurals name="catalog_at_level">
+        <item quantity="one">%1$d lezione, a partire dal tuo livello</item>
+        <item quantity="many">%1$d lezioni, a partire dal tuo livello</item>
+        <item quantity="other">%1$d lezioni, a partire dal tuo livello</item>
+    </plurals>
     <string name="catalog_plan_line_chapter">Ti prepariamo un piano di studio che parte da questo capitolo, con poche lezioni alla volta.</string>
-    <string name="catalog_plan_line_exam">Ti prepariamo un piano di studio per il tuo esame. Parte da ciò che sai già, con poche lezioni alla volta.</string>
     <string name="catalog_start_course">Inizia il corso</string>
-    <string name="catalog_switch_back">Nella scheda Oggi comparirà questo corso. Seleziona il suo nome per tornare all’obiettivo precedente senza perdere i progressi.</string>
     <string name="catalog_continue_plan">Continua il tuo piano</string>
     <string name="catalog_try_lesson">Prova una lezione</string>
     <string name="catalog_start_free">Inizia gratis, non serve un account.</string>

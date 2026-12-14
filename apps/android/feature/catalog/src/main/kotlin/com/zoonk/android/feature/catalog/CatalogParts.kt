@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -50,9 +51,6 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.onboarding.GoalLimitReason
-import com.zoonk.android.feature.onboarding.course.CourseStartNote
-import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -265,15 +263,15 @@ internal fun LineWithIcon(
 internal fun PlanLine(
     startsHere: Boolean,
     modifier: Modifier = Modifier,
-    untilExam: Boolean = false,
+    lessonCount: Int = 0,
 ) {
     val line =
         when {
-            startsHere -> R.string.catalog_plan_line_chapter
-            untilExam -> R.string.catalog_plan_line_exam
-            else -> R.string.catalog_plan_line
+            startsHere -> stringResource(R.string.catalog_plan_line_chapter)
+            lessonCount > 0 -> pluralStringResource(R.plurals.catalog_at_level, lessonCount, lessonCount)
+            else -> stringResource(R.string.catalog_plan_line)
         }
-    LineWithIcon(icon = R.drawable.ic_map, text = stringResource(line), modifier = modifier)
+    LineWithIcon(icon = R.drawable.ic_map, text = line, modifier = modifier)
 }
 
 /**
@@ -289,36 +287,15 @@ internal fun StartActions(
     chapterId: String? = null,
     note: String? = null,
     onTryLesson: (() -> Unit)? = null,
-    planLine: (@Composable () -> Unit)? = null,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val goal = summary.value?.goalOnCourse(courseId)
-    val hasGoals =
-        summary.value?.goals.orEmpty().any {
-            it.status == LearnerSummaryGoal.Status.ACTIVE &&
-                it.kind != LearnerSummaryGoal.Kind.EXPLAIN
-        }
-    val limit =
-        if (goal == null && hasGoals) {
-            val allowance by app.subscriptions.allowance.collectShown()
-            allowance.value?.goalStartLimit()?.takeIf { it == GoalLimitReason.ActiveGoals || it == GoalLimitReason.Guest }
-        } else {
-            null
-        }
-    val label =
-        when {
-            goal != null -> R.string.catalog_continue_plan
-            limit != null -> R.string.onboarding_continue
-            else -> R.string.catalog_start_course
-        }
+    val follows = goal != null
     val visitorNote = if (isVisitor(app)) stringResource(R.string.catalog_start_free) else null
     val saving by app.goalSwitch.saving.collectAsStateWithLifecycle()
     val continuing = LocalCatalogContinuation.current
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (goal == null) {
-            if (hasGoals) CourseStartNote(limit) else planLine?.invoke()
-        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val start: () -> Unit = {
                 when (val next = goal?.let(::courseContinue)) {
@@ -348,7 +325,7 @@ internal fun StartActions(
                 busy = saving,
                 trailingIcon = ForwardIcon,
             ) {
-                Text(stringResource(label))
+                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course))
             }
 
             if (onTryLesson != null) {

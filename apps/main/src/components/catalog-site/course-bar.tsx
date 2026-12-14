@@ -1,9 +1,4 @@
-import {
-  CourseBarLabel,
-  CourseContinueLink,
-  CourseGoalSwitch,
-  CourseStartLabel,
-} from "@/components/catalog/course-progress";
+import { CourseContinueLink, CourseGoalSwitch } from "@/components/catalog/course-progress";
 import { PageStartDestination, PageStartMark } from "@/components/public/page-start";
 import { StartFreeNote } from "@/components/public/start-free-note";
 import { Link } from "@/i18n/navigation";
@@ -53,16 +48,14 @@ export async function CourseBar({
 
       <div className="st-bar-form">
         <p className="st-bar-say">
-          <CourseBarLabel courseId={course.id}>
-            {words ? (
-              <span className="st-bar-label st-cbar-words">{words}</span>
-            ) : (
-              <>
-                <CatalogMark course={course} />
-                <span className="st-bar-label">{course.title}</span>
-              </>
-            )}
-          </CourseBarLabel>
+          {words ? (
+            <span className="st-bar-label st-cbar-words">{words}</span>
+          ) : (
+            <>
+              <CatalogMark course={course} />
+              <span className="st-bar-label">{course.title}</span>
+            </>
+          )}
         </p>
 
         <CourseGoalSwitch
@@ -74,7 +67,7 @@ export async function CourseBar({
           courseId={course.id}
           startLinks={
             <Link className="st-bar-go st-cbar-go" href={href} prefetch={false} rel="nofollow">
-              <CourseStartLabel />
+              {t("Start course")}
               {GO_ICON}
             </Link>
           }

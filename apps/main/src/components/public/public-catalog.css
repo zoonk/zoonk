@@ -153,14 +153,8 @@
   }
 }
 
-/* Hold the switching hint while the learner summary loads. */
-:where([data-signed-in]) .st-cbar .st-bar-say {
-  box-sizing: content-box;
-  min-height: 2.5rem;
-
-  @container (width < 330px) {
-    min-height: 3.75rem;
-  }
+.st-ctree:has(.st-tree-note :is(.invisible, .hidden)) .st-tree-stem[data-part="top"] {
+  height: 52px;
 }
 
 .st-cbar-go {

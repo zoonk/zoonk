@@ -5,7 +5,6 @@ struct CatalogStartActions: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
-  @Environment(SettingsStore.self) private var settings
   @Environment(GoalSwitch.self) private var goalSwitch
 
   let courseID: String
@@ -16,31 +15,12 @@ struct CatalogStartActions: View {
     learner.summary.value?.goals.first { $0.opens(for: courseID) }
   }
 
-  private var hasGoals: Bool {
-    learner.summary.value?.followedGoals.contains { $0.status == .active } == true
-  }
-
-  private var limit: GoalLimitReason? {
-    guard goal == nil, hasGoals else { return nil }
-    if learner.summary.value?.identity.isAnonymous == true { return .guest }
-    return settings.allowance.value?.goalStartLimit == .activeGoals ? .activeGoals : nil
-  }
-
-  var planStart: PlanLine.Start?
   let tryLessonID: String?
   /// Nil shows the visitor's "Start free, no account needed."
   var note: Text?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      if goal == nil {
-        if hasGoals {
-          CourseStartNote(limit: limit)
-            .loads(settings.allowance, refreshable: false)
-        } else if let planStart {
-          PlanLine(start: planStart)
-        }
-      }
       ViewThatFits(in: .horizontal) {
         if !dynamicTypeSize.isAccessibilitySize {
           HStack(spacing: 8) {
@@ -59,7 +39,7 @@ struct CatalogStartActions: View {
         note
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-      } else if session.authenticatedSession == nil && !hasGoals {
+      } else if session.authenticatedSession == nil {
         Text(
           "Start free, no account needed.",
           tableName: "Courses",
@@ -67,6 +47,7 @@ struct CatalogStartActions: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .fixedSize(horizontal: false, vertical: true)
       }
     }
   }
@@ -87,11 +68,7 @@ struct CatalogStartActions: View {
       BusyButton(isBusy: false, icon: .forward) {
         router.open(.courseStart(courseId: courseID, chapterId: chapterID))
       } label: {
-        if limit != nil {
-          Text("Continue", tableName: "Onboarding", comment: "Saves an onboarding answer")
-        } else {
-          Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
-        }
+        Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
       }
       .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
       .buttonStyle(.mainAction)
@@ -120,27 +97,6 @@ struct CatalogStartActions: View {
     } else {
       goalSwitch.start(goal.id, learner: learner, router: router)
     }
-  }
-}
-
-struct CourseStartNote: View {
-  var limit: GoalLimitReason?
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      if let gate = GoalLimitGate(limit, at: .now) {
-        gate.title
-        gate.line
-      } else if let limit {
-        Text(limit.message)
-      } else {
-        Text(
-          "Today will show this course. Select its name to switch back without losing progress.",
-          tableName: "Courses", comment: "The goal menu on Today opens from the course name")
-      }
-    }
-    .typeStyle(.note)
-    .foregroundStyle(.mutedForeground)
   }
 }
 

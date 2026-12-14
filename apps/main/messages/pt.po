@@ -205,7 +205,6 @@ msgid "Ask {buddy}…"
 msgstr "Pergunte para {buddy}…"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "QTg-WT"
 msgid "Start a new goal"
 msgstr "Começar um novo objetivo"
@@ -677,7 +676,6 @@ msgstr "Explicação rápida"
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/components/catalog/course-progress.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continuar"
@@ -2738,7 +2736,6 @@ msgid "All lessons"
 msgstr "Todas as aulas"
 
 #: src/components/catalog-site/course-bar.tsx
-#: src/components/catalog/course-progress.tsx
 msgctxt "qOX_mN"
 msgid "Start course"
 msgstr "Começar curso"
@@ -3146,12 +3143,6 @@ msgstr "entender como funcionam os contratos"
 msgctxt "marketing.Jb2QC_"
 msgid "understand how elections work"
 msgstr "entender como funcionam as eleições"
-
-#. Today is the name of a tab, not a date. The new course will be selected on that tab. Selecting the new course name opens the menu to go back to the PREVIOUS goal, whose progress is kept.
-#: src/components/catalog/course-goals.tsx
-msgctxt "uYscXs"
-msgid "Today will show this course. Select its name to switch back without losing progress."
-msgstr "A aba Hoje vai mostrar este curso. Selecione o nome do curso para voltar sem perder o progresso."
 
 #: src/components/catalog/course-progress.tsx
 msgctxt "YdCF9O"

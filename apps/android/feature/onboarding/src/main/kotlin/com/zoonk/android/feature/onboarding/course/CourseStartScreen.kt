@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +18,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -74,7 +72,6 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CourseChapter
-import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.launch
 
 @Composable
@@ -106,11 +103,6 @@ fun CourseStartScreen(
                 ?.id
                 ?.toString(),
         navigator = navigator,
-        hasCurrentGoal =
-            summary.value?.goals.orEmpty().any {
-                it.isActive && it.kind != LearnerSummaryGoal.Kind.EXPLAIN &&
-                    it.status == LearnerSummaryGoal.Status.ACTIVE
-            },
         existingGoalActive = summary.value?.goalOnCourse(route.courseId)?.isActive != false,
     )
 }
@@ -126,7 +118,6 @@ internal fun CourseStartScreen(
     existingGoalId: String?,
     navigator: AppNavigator,
     existingGoalActive: Boolean = true,
-    hasCurrentGoal: Boolean = false,
 ) {
     val vm = viewModel { CourseStartViewModel(store, createSavedStateHandle()) }
     VisitOf(vm.visit)
@@ -171,7 +162,6 @@ internal fun CourseStartScreen(
                                     },
                                     vm,
                                     caps.value?.goalStartLimit(),
-                                    hasCurrentGoal,
                                     signedIn,
                                     navigator,
                                 )
@@ -209,7 +199,6 @@ private fun CourseStartForm(
     languageNote: String?,
     vm: CourseStartViewModel,
     upFront: GoalLimitReason?,
-    hasCurrentGoal: Boolean,
     signedIn: Boolean,
     navigator: AppNavigator,
 ) {
@@ -233,9 +222,6 @@ private fun CourseStartForm(
                 PlanPreview(planned)
             } else {
                 LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick, readOnly = vm.isStarting)
-            }
-            if (hasCurrentGoal) {
-                CourseStartNote()
             }
         }
 
@@ -276,9 +262,7 @@ private fun CourseStartForm(
                             if (vm.isStarting) stateDescription = starting
                         },
                     enabled = chapter != null || vm.level != null,
-                ) {
-                    Text(stringResource(if (hasCurrentGoal) R.string.search_start_new_goal else R.string.onboarding_continue))
-                }
+                ) { Text(stringResource(R.string.onboarding_continue)) }
                 if (!signedIn && vm.failure == null) {
                     Text(
                         stringResource(R.string.onboarding_course_start_free),
@@ -309,19 +293,12 @@ private fun CourseStartHeading(
             }
         }
 
+        chapter != null -> {
+            StepHeading(chapter, stringResource(R.string.onboarding_course_chapter_description), subject = course)
+        }
+
         else -> {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                StepHeading(chapter ?: stringResource(R.string.onboarding_level_title), subject = course)
-                val note = if (chapter != null) stringResource(R.string.onboarding_course_chapter_description) else languageNote
-                if (note != null) {
-                    val icon = if (chapter != null) R.drawable.ic_bookmark else R.drawable.ic_translate
-                    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp), tint = muted)
-                        Text(note, color = muted, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
+            StepHeading(stringResource(R.string.onboarding_level_title), languageNote, subject = course)
         }
     }
 }

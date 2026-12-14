@@ -1,7 +1,6 @@
 "use client";
 
 import { startCourseFormAction } from "@/app/[lang]/(app)/(onboarding)/start/course-start-actions";
-import { CourseStartNote, useCourseGoals } from "@/components/catalog/course-goals";
 import {
   CourseStartBlockedAction,
   CourseStartFailureNote,
@@ -33,7 +32,6 @@ import {
 } from "@zoonk/learn/onboarding/steps/level-choices";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BookmarkIcon, LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 
@@ -118,8 +116,7 @@ function StartHeading({
       <OnboardingHeading>
         <OnboardingSubject>{course.title}</OnboardingSubject>
         <OnboardingTitle>{chapter.title}</OnboardingTitle>
-        <OnboardingDescription className="flex gap-2">
-          <BookmarkIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <OnboardingDescription>
           {t("Your plan starts at this chapter and follows the course from there.")}
         </OnboardingDescription>
       </OnboardingHeading>
@@ -131,12 +128,7 @@ function StartHeading({
       <OnboardingHeading>
         <OnboardingSubject>{course.title}</OnboardingSubject>
         <OnboardingTitle>{t("How much do you already know?")}</OnboardingTitle>
-        {languageNote && (
-          <OnboardingDescription className="flex gap-2">
-            <LanguagesIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            {languageNote}
-          </OnboardingDescription>
-        )}
+        {languageNote && <OnboardingDescription>{languageNote}</OnboardingDescription>}
       </OnboardingHeading>
     );
   }
@@ -170,10 +162,7 @@ function CourseStartForm({
   const formId = useId();
   const locale = useAppLocale();
   const isMounted = useIsMounted();
-  const { goals } = useCourseGoals();
-  const hasCurrentGoal = goals.some((goal) => goal.isActive);
-  const learner = useLearnerSummary();
-  const accountNote = hasAccount(learner) ? null : note;
+  const accountNote = hasAccount(useLearnerSummary()) ? null : note;
 
   const { failure, pending, start, startWithLevel } = useCourseStart({
     chapterId: chapter?.id,
@@ -209,7 +198,6 @@ function CourseStartForm({
             <TaskActions>
               <OnboardingPrimaryButton
                 busy={pending}
-                className={learner.status === "not-loaded" ? "signed-in:invisible" : undefined}
                 disabled={isMounted && level === null}
                 form={formId}
                 onClick={(event) => {
@@ -218,7 +206,7 @@ function CourseStartForm({
                 }}
                 type="submit"
               >
-                {hasCurrentGoal ? t("Start a new goal") : t("Continue")}
+                {t("Continue")}
               </OnboardingPrimaryButton>
             </TaskActions>
           )}
@@ -239,7 +227,6 @@ function CourseStartForm({
         {chapter && <input name={CHAPTER_PARAM} type="hidden" value={chapter.id} />}
 
         {!blocked && children}
-        {!blocked && hasCurrentGoal && <CourseStartNote />}
 
         {pending && (
           <span className="sr-only" role="status">

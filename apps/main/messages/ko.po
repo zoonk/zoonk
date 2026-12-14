@@ -205,7 +205,6 @@ msgid "Ask {buddy}…"
 msgstr "{buddy}에게 물어보기…"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "QTg-WT"
 msgid "Start a new goal"
 msgstr "새 목표 시작하기"
@@ -677,7 +676,6 @@ msgstr "짧은 설명"
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/components/catalog/course-progress.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
@@ -2738,7 +2736,6 @@ msgid "All lessons"
 msgstr "모든 레슨"
 
 #: src/components/catalog-site/course-bar.tsx
-#: src/components/catalog/course-progress.tsx
 msgctxt "qOX_mN"
 msgid "Start course"
 msgstr "코스 시작하기"
@@ -3146,12 +3143,6 @@ msgstr "계약이 작동하는 방식 이해하기"
 msgctxt "marketing.Jb2QC_"
 msgid "understand how elections work"
 msgstr "선거가 진행되는 방식 이해하기"
-
-#. Today is the name of a tab, not a date. The new course will be selected on that tab. Selecting the new course name opens the menu to go back to the PREVIOUS goal, whose progress is kept.
-#: src/components/catalog/course-goals.tsx
-msgctxt "uYscXs"
-msgid "Today will show this course. Select its name to switch back without losing progress."
-msgstr "오늘 탭에 이 코스가 표시돼요. 코스 이름을 선택해 메뉴를 열고 진도를 유지한 채 이전 목표로 돌아갈 수 있어요."
 
 #: src/components/catalog/course-progress.tsx
 msgctxt "YdCF9O"
