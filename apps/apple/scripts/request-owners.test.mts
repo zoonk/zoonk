@@ -85,8 +85,8 @@ const OWNERS: Record<string, string> = {
     "The guest gate, shown in the lesson's place, not in a split.",
   "Features/Player/Views/LessonPlayerScreen.swift: store":
     "The lesson's screen, above its stage's split.",
-  "Features/Player/Views/LessonSpokenWordsView.swift: playing":
-    "Playback of the spoken words, not a request.",
+  "Features/Player/Views/LessonSpokenWordsView.swift: playback":
+    "The comparison ends when the spoken verdict leaves the screen.",
   "Features/Practice/Challenge/ChallengeScreen.swift: action":
     "The challenge's action, owned above its layout.",
   "Features/Practice/Mistakes/MistakePracticeScreen.swift: again":

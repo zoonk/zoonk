@@ -38224,21 +38224,21 @@
       "SpokenTakeClip": {
         "type": "object",
         "properties": {
-          "startMs": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 60000
-          },
           "endMs": {
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 60000
+          },
+          "startMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
           }
         },
         "required": [
-          "startMs",
-          "endMs"
+          "endMs",
+          "startMs"
         ],
         "additionalProperties": false,
         "description": "The half-open interval in milliseconds in the audio submitted with this request. Only present for a reliably located substitution on a newly graded take."
