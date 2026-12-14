@@ -17,6 +17,7 @@ export type UploadContent = {
   blobUrl: string | null;
   contentType: string;
   parsed: ParsedDocument;
+  linkedPdf?: Uint8Array;
   hash: string;
   url?: string;
 };
@@ -102,7 +103,7 @@ async function readLinkedPage(url: string): Promise<ReadContent> {
     logWarning("A learner's linked page couldn't be parsed", error.name);
   }
 
-  if (!parsed?.text) {
+  if (!parsed?.text?.trim() && !parsed?.visualPages) {
     return { status: "unsupported" };
   }
 
@@ -110,8 +111,9 @@ async function readLinkedPage(url: string): Promise<ReadContent> {
     content: {
       blobUrl: null,
       contentType,
-      hash: hashDocument({ bytes: fetched.bytes, text: parsed.text }),
+      hash: hashDocument({ bytes: fetched.bytes, ...parsed }),
       parsed,
+      ...(parsed.visualPages && { linkedPdf: fetched.bytes }),
       url: fetched.url,
     },
     status: "ready",
@@ -150,7 +152,7 @@ async function readUploadedFile(pathname: string): Promise<ReadContent> {
     content: {
       blobUrl: blob.url,
       contentType: blob.contentType,
-      hash: hashDocument({ bytes: blob.bytes, text: parsed.visualPages ? null : parsed.text }),
+      hash: hashDocument({ bytes: blob.bytes, ...parsed }),
       parsed,
     },
     status: "ready",

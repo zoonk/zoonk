@@ -3,7 +3,8 @@ import { type Source, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { followSourceRedirects } from "./own-sources";
-import { type DocumentImage, isCutText, parseDocument } from "./parse-document";
+import { type DocumentImage, hashDocument, isCutText, parseDocument } from "./parse-document";
+import { MAX_VISUAL_PAGES } from "./pdf-image-pages";
 import { NATIVE_FILE_TYPES, OFFICE_TYPES, readPublicFileCopy } from "./public-file-copy";
 import { SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
 import { PDF_CONTENT_TYPE } from "./source-limits";
@@ -60,11 +61,30 @@ async function readSourceFile(source: Source): Promise<Uint8Array | null> {
     throw error;
   }
 
-  return fetched?.contentType === mimeType ? fetched.bytes : null;
+  if (!fetched || fetched.contentType !== mimeType) {
+    return null;
+  }
+
+  if (
+    source.visibility === "public" &&
+    sourceStructureSchema.safeParse(source.structure).data?.visualPages &&
+    hashDocument({ bytes: fetched.bytes, text: null }) !== source.contentHash
+  ) {
+    return null;
+  }
+
+  return fetched.bytes;
 }
 
-function isMixedPdf(source: Pick<Source, "structure">): boolean {
-  return sourceStructureSchema.safeParse(source.structure).data?.mixedPdf === true;
+function needsPdfFile(source: Source): boolean {
+  const structure = sourceStructureSchema.safeParse(source.structure).data;
+
+  return (
+    structure?.mixedPdf === true ||
+    (source.visibility === "public" &&
+      structure?.visualPages?.length === MAX_VISUAL_PAGES &&
+      (structure.pages ?? 0) > MAX_VISUAL_PAGES)
+  );
 }
 
 export function canCheckUploadVisibility(
@@ -90,13 +110,17 @@ export async function loadUploadForVisibility({
 async function loadSourceFiles({ preferText, source }: { preferText: boolean; source: Source }) {
   const mediaType = source.mimeType ?? "";
 
-  const mixedPdf = isMixedPdf(source);
+  const keepFile = needsPdfFile(source);
 
-  if (!mixedPdf && (source.readState !== null || (preferText && source.hasReadableText))) {
+  if (
+    !keepFile &&
+    ((source.visibility === "private" && source.readState !== null) ||
+      (preferText && source.hasReadableText && source.readState !== "failed"))
+  ) {
     return { file: null, images: [] };
   }
 
-  if (!mixedPdf && mediaType === PDF_CONTENT_TYPE && isCutText(source.extractedText)) {
+  if (!keepFile && mediaType === PDF_CONTENT_TYPE && isCutText(source.extractedText)) {
     return { file: null, images: [] };
   }
 
@@ -142,7 +166,7 @@ async function toSourceDocument({
 
 /**
  * Internal: callers must authorize access to the source ids before reading private files.
- * `preferText` keeps mixed PDFs as files because their text layer omits part of the document.
+ * `preferText` keeps the file when the text misses pages in a mixed or capped scan.
  */
 export async function loadSourceDocuments(
   sentIds: string[],

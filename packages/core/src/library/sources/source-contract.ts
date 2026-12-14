@@ -4,7 +4,7 @@ import { SOURCE_READ_STATUSES } from "./source-read-status";
 export const PAGE_BREAK = "\f";
 
 /** Moves on when a change to how pages are read changes their text, not what the page says. */
-export const SOURCE_READ_VERSION = 2;
+export const SOURCE_READ_VERSION = 3;
 
 export const DATA_OFFICE_TYPES = {
   "application/csv": "csv",

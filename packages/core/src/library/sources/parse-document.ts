@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logWarning } from "@zoonk/utils/logger";
-import { normalizeContentType } from "@zoonk/utils/upload";
 import {
   type OfficeContentNode,
   type OfficeParserAST,
@@ -16,6 +15,7 @@ import {
   isZipArchive,
   readArchiveMembers,
 } from "./_utils/archive-members";
+import { documentType } from "./_utils/document-type";
 import { separatePdfTableNumbers } from "./_utils/pdf-table-numbers";
 import { decodePage } from "./decode-page";
 import { findPdfImagePages } from "./pdf-image-pages";
@@ -64,14 +64,14 @@ export type ParsedDocument = {
   visualPages?: number[];
 };
 
-const MAX_VISUAL_PAGES = 40;
-
 function hashContent(content: Uint8Array | string): string {
   return createHash("sha256").update(content).digest("hex");
 }
 
-export function hashDocument({ bytes, text }: { bytes: Uint8Array; text: string | null }): string {
-  return hashContent(text || bytes);
+type DocumentContent = Pick<ParsedDocument, "text" | "visualPages"> & { bytes: Uint8Array };
+
+export function hashDocument({ bytes, text, visualPages }: DocumentContent): string {
+  return hashContent(!visualPages && text?.trim() ? text : bytes);
 }
 
 /** A law is read whole, so its text keeps more than an upload's. */
@@ -107,7 +107,7 @@ type Reading = {
   decodesCharset: boolean;
   dropsStruckText: boolean;
   data?: boolean;
-  forUpload?: boolean;
+  visuals?: "pdf" | "upload";
   maxLength: number;
   separatesPdfNumbers: boolean;
 };
@@ -218,14 +218,8 @@ async function parseOfficeDocument({
   const clean = cleanText(text);
 
   const visualPages =
-    reading.forUpload && fileType === "pdf" && !isCutText(clean, reading.maxLength)
-      ? await findPdfImagePages({
-          bytes,
-          candidates: clean
-            .split(PAGE_BREAK)
-            .flatMap((page, index) => (hasWords(page) ? [] : [index])),
-          limit: MAX_VISUAL_PAGES,
-        })
+    reading.visuals && fileType === "pdf" && !isCutText(clean, reading.maxLength)
+      ? await findPdfImagePages({ bytes, text: clean })
       : [];
 
   return {
@@ -300,7 +294,7 @@ async function readDocument({
   contentType,
   reading,
 }: DocumentBytes & { reading: Reading }): Promise<ParsedDocument> {
-  const type = normalizeContentType(contentType);
+  const type = documentType({ bytes, contentType });
   const fileType = OFFICE_FILE_TYPES[type] ?? (reading.data ? DATA_OFFICE_FILE_TYPES[type] : null);
 
   if (fileType === "html" || fileType === "csv") {
@@ -327,7 +321,12 @@ async function readDocument({
   }
 
   if (MODEL_IMAGE_TYPES.has(type)) {
-    return { images: [], pages: null, text: null, ...(reading.forUpload && { visualPages: [0] }) };
+    return {
+      images: [],
+      pages: null,
+      text: null,
+      ...(reading.visuals === "upload" && { visualPages: [0] }),
+    };
   }
 
   if (isZipArchive(bytes)) {
@@ -335,7 +334,7 @@ async function readDocument({
 
     return office
       ? parseOfficeDocument({ bytes, fileType: office, reading })
-      : readArchive({ bytes, reading });
+      : readArchive({ bytes, reading: { ...reading, visuals: undefined } });
   }
 
   throw new Error(`Unsupported document type: ${type}`);
@@ -346,7 +345,10 @@ export function parseDocument({
   topic,
   ...document
 }: DocumentBytes & { forUpload?: boolean; topic?: SourceTopic }): Promise<ParsedDocument> {
-  return readDocument({ ...document, reading: { ...toReading({ topic }), forUpload } });
+  return readDocument({
+    ...document,
+    reading: { ...toReading({ topic }), visuals: forUpload ? "upload" : "pdf" },
+  });
 }
 
 /**
@@ -366,5 +368,5 @@ export async function hashPreviousReading({
     reading: toReading({ topic: version === 0 ? undefined : topic, version }),
   });
 
-  return hashDocument({ bytes: document.bytes, text: parsed.text });
+  return hashContent(parsed.text || document.bytes);
 }

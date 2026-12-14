@@ -1,8 +1,9 @@
 import "server-only";
-import { del, get, setTtl } from "@vercel/blob";
+import { del, get, put, setTtl } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { normalizeContentType } from "@zoonk/utils/upload";
-import { MAX_SOURCE_UPLOAD_BYTES } from "./source-limits";
+import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
+import { MAX_SOURCE_UPLOAD_BYTES, PDF_CONTENT_TYPE } from "./source-limits";
 
 const UPLOAD_ACCESS = "private";
 
@@ -35,4 +36,21 @@ export async function keepUploadedBlob(url: string): Promise<void> {
 
 export async function deleteUploadedBlob(url: string): Promise<void> {
   await del(url, getPrivateBlobStore());
+}
+
+/** The reader needs the exact download even when the publisher changes it before the next step. */
+export async function stagePdf({ bytes, userId }: { bytes: Uint8Array; userId?: string }) {
+  const pathname = userId
+    ? getSourceUploadPathname({ fileName: "linked.pdf", userId })
+    : `public-scans/${crypto.randomUUID()}.pdf`;
+
+  const blob = await put(pathname, Buffer.from(bytes), {
+    access: UPLOAD_ACCESS,
+    addRandomSuffix: false,
+    contentType: PDF_CONTENT_TYPE,
+    ttlDays: 1,
+    ...getPrivateBlobStore(),
+  });
+
+  return blob.url;
 }

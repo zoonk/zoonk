@@ -43,6 +43,10 @@ data class ZoonkColors(
     val vizAccent: Color,
     val vizSecondary: Color,
     val vizHighlight: Color,
+    /** Main's `-soft` fills of the three hues above: a band, a cell or a chip behind a chart's marks. */
+    val vizAccentSoft: Color,
+    val vizSecondarySoft: Color,
+    val vizHighlightSoft: Color,
     /** Words in the three hues above, such as code's keywords, built-ins and literals: readable on any of the app's grounds. */
     val vizAccentText: Color,
     val vizSecondaryText: Color,
@@ -92,6 +96,9 @@ internal fun ZoonkPalette.zoonkColors() =
         vizAccent = vizAccent,
         vizSecondary = vizSecondary,
         vizHighlight = vizHighlight,
+        vizAccentSoft = vizAccentSoft,
+        vizSecondarySoft = vizSecondarySoft,
+        vizHighlightSoft = vizHighlightSoft,
         vizAccentText = vizAccentText,
         vizSecondaryText = vizSecondaryText,
         vizHighlightText = vizHighlightText,

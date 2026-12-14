@@ -1,23 +1,19 @@
 package com.zoonk.android.feature.player
 
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -25,6 +21,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.account
 import com.zoonk.android.feature.activities.code.CodeSandbox
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
@@ -38,26 +36,28 @@ import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.maps.FixtureBaseMaps
 import com.zoonk.android.feature.maps.LocalBaseMaps
+import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.feature.tutor.TutorAvatar
+import com.zoonk.android.feature.tutor.FakeTutorApi
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorSuggestion
+import com.zoonk.android.feature.tutor.tutorStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LocalPrivatePictures
-import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PrivatePictures
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.util.ReflectionHelpers
 import java.io.File
 import java.util.UUID
 
@@ -71,6 +71,7 @@ internal class LessonPlayerHarness(
     var closed = 0
     val replaced = mutableListOf<AppRoute>()
     lateinit var api: FakeLessonPlayerApi
+    val tutorApi = FakeTutorApi()
     val catalogApi = FakeCatalogApi()
     lateinit var catalog: CatalogStore
     val chapterApi = FakeChapterApi()
@@ -108,7 +109,6 @@ internal class LessonPlayerHarness(
         pictures: PrivatePictures? = null,
         layoutDirection: LayoutDirection? = null,
         withTutor: Boolean = false,
-        tutorAsIcon: Boolean = false,
         withSpeech: Boolean = false,
         targetLanguage: String? = null,
         readingScript: ReadingScript? = null,
@@ -148,6 +148,16 @@ internal class LessonPlayerHarness(
         val codeRuns = ScriptedCodeRuns()
         openAgain = { newViewModel().also { it.open(lesson) } }
 
+        val app =
+            if (withTutor) {
+                AppContainer.preview(RuntimeEnvironment.getApplication(), account = account(ANA)).also { app ->
+                    rule.waitUntil(5000) { app.sessions.state.value is SessionState.SignedIn }
+                    app.learnerSummary.summary.replace(learnerSummary())
+                    ReflectionHelpers.setField(app, "tutor", tutorStore(tutorApi, app.cache, app.sessions))
+                }
+            } else {
+                null
+            }
         val content: @Composable () -> Unit = {
             ZoonkTheme {
                 CompositionLocalProvider(
@@ -166,28 +176,24 @@ internal class LessonPlayerHarness(
                         // Held before the first screen draws, as an answer the learner left on it.
                         heldAnswer?.let(viewModel::select)
                     }
+                    val navigator = rememberAppNavigator()
                     LessonPlayer(
                         lesson,
                         state,
                         ending,
                         viewModel,
                         exits,
-                        rememberAppNavigator(),
+                        navigator,
                         tutor =
-                            if (withTutor) {
-                                val identity = TutorIdentity("Sam", look = BuddyLook().takeIf { tutorAsIcon })
-                                LessonTutor(identity, LESSON_SUGGESTIONS) { _, _, _, _, _, onOpenChange ->
-                                    if (tutorAsIcon) {
-                                        OutlinedIconButton(
-                                            onClick = { onOpenChange(true) },
-                                            modifier = Modifier.semantics { contentDescription = "Ask buddy" },
-                                        ) { TutorAvatar(identity, 24.dp) }
-                                    } else {
-                                        TextButton(onClick = { onOpenChange(true) }) { Text("Ask buddy") }
-                                    }
-                                }
-                            } else {
-                                null
+                            app?.let {
+                                lessonTutor(
+                                    it,
+                                    navigator,
+                                    TutorIdentity("Sam", BuddyLook()),
+                                    LESSON_SUGGESTIONS,
+                                    canAsk = true,
+                                    asksWhy = false,
+                                )
                             },
                     )
                 }
@@ -207,4 +213,8 @@ internal class LessonPlayerHarness(
 private const val GOAL_ID = "00000000-0000-4000-8000-000000000011"
 
 private val LESSON_SUGGESTIONS =
-    listOf(TutorSuggestion("Explain it more simply", "simpler"), TutorSuggestion("Explain in more detail", "deeper"))
+    listOf(
+        TutorSuggestion("Explain it more simply", "simpler"),
+        TutorSuggestion("Explain in more detail", "deeper"),
+        TutorSuggestion("Give me another example", "example"),
+    )

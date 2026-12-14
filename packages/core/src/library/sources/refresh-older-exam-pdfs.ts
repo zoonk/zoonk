@@ -2,9 +2,11 @@ import "server-only";
 import { type Source, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
+import { documentStructure } from "./_utils/page-readings";
 import { type FetchedDocument, fetchDocument } from "./fetch-document";
 import { hashPreviousReading } from "./parse-document";
 import { keepPublicFileCopy, readPublicFileCopy } from "./public-file-copy";
+import { type ReadScan, keepExamReading, readPublicText } from "./read-public-pdf";
 import { SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
 import { PDF_CONTENT_TYPE } from "./source-limits";
 import { parseFetchedWebDocument, toDownload } from "./web-sources";
@@ -53,7 +55,7 @@ async function downloadSameEdition(source: OlderSource): Promise<FetchedDocument
   return null;
 }
 
-async function rereadOlderFile(source: OlderSource) {
+async function rereadOlderFile(source: OlderSource, readScan?: ReadScan) {
   const copy = await readPublicFileCopy(source);
 
   const document =
@@ -65,20 +67,55 @@ async function rereadOlderFile(source: OlderSource) {
     return;
   }
 
-  const reading = await parseFetchedWebDocument(document, readTopic(source));
+  const topic = readTopic(source);
+  const reading = await parseFetchedWebDocument(document, topic);
   const { contentHash, parsed } = reading;
+
+  // The old text hash cannot confirm the edition of a downloaded scan or annex.
+  if (!copy && parsed.visualPages && contentHash !== source.contentHash) {
+    return;
+  }
 
   if (!copy || contentHash !== source.contentHash) {
     await keepPublicFileCopy({ download: toDownload(reading), sourceId: source.id });
   }
 
-  await prisma.source.updateMany({
-    data: { contentHash, extractedText: parsed.text, readVersion: SOURCE_READ_VERSION },
-    where: { contentHash: source.contentHash, id: source.id, readVersion: source.readVersion },
+  const edition = sourceStructureSchema.safeParse(source.structure).data?.edition;
+
+  const text = await readPublicText({
+    bytes: document.bytes,
+    contentHash,
+    parsed,
+    readScan,
+    topic,
+  });
+
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.source.updateMany({
+      data: {
+        contentHash,
+        ...text,
+        readVersion: SOURCE_READ_VERSION,
+        structure: { ...documentStructure(parsed), topic, ...(edition && { edition }) },
+      },
+      where: { contentHash: source.contentHash, id: source.id, readVersion: source.readVersion },
+    });
+
+    if (count && parsed.visualPages && contentHash !== source.contentHash) {
+      await keepExamReading({
+        contentHash,
+        previousHash: source.contentHash,
+        sourceId: source.id,
+        tx,
+      });
+    }
   });
 }
 
-export async function refreshOlderExamPdfs(sourceIds: string[]): Promise<void> {
+export async function refreshOlderExamPdfs(
+  sourceIds: string[],
+  readScan?: ReadScan,
+): Promise<void> {
   if (sourceIds.length === 0) {
     return;
   }
@@ -96,6 +133,8 @@ export async function refreshOlderExamPdfs(sourceIds: string[]): Promise<void> {
   });
 
   await Promise.all(
-    sources.flatMap(({ url, ...source }) => (url ? [rereadOlderFile({ ...source, url })] : [])),
+    sources.flatMap(({ url, ...source }) =>
+      url ? [rereadOlderFile({ ...source, url }, readScan)] : [],
+    ),
   );
 }

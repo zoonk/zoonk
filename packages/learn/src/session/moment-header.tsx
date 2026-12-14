@@ -4,7 +4,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { STEP_TITLE_SLOT, StepDetail, StepHeader } from "../_components/step-card";
-import { isFocusLost } from "../_utils/is-focus-lost";
+import { focusWhenLost, isFocusLost } from "../_utils/is-focus-lost";
 
 export function MomentHeader({
   children,
@@ -57,7 +57,7 @@ export function MomentSavingTitle() {
 
 export function PendingMainAction({ children }: { children: React.ReactNode }) {
   return (
-    <EnterButton busy enter="host">
+    <EnterButton busy enter="host" ref={focusWhenLost}>
       {children}
     </EnterButton>
   );

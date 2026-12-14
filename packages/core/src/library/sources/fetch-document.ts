@@ -1,7 +1,7 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
-import { normalizeContentType } from "@zoonk/utils/upload";
 import { type Response, fetch } from "undici";
+import { documentType } from "./_utils/document-type";
 import { fetchCompletingChain, isMissingIssuerError } from "./_utils/issuer-certificates";
 import { isPublicUrl, publicAgentFor } from "./_utils/public-url";
 import { readDocumentBody } from "./_utils/read-document-body";
@@ -127,14 +127,16 @@ export async function fetchDocument(url: string): Promise<FetchedDocument> {
 
   const contentType = fetched.response.headers.get("content-type") ?? "";
 
+  const bytes = await readDocumentBody({
+    maxBytes: MAX_SOURCE_UPLOAD_BYTES,
+    requestRemainder: (headers) => requestPage({ headers, signal, url: fetched.url }),
+    response: fetched.response,
+  });
+
   return {
-    bytes: await readDocumentBody({
-      maxBytes: MAX_SOURCE_UPLOAD_BYTES,
-      requestRemainder: (headers) => requestPage({ headers, signal, url: fetched.url }),
-      response: fetched.response,
-    }),
+    bytes,
     charset: CHARSET.exec(contentType)?.groups?.charset ?? null,
-    contentType: normalizeContentType(contentType),
+    contentType: documentType({ bytes, contentType }),
     url: fetched.url,
   };
 }
