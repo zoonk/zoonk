@@ -65,11 +65,11 @@ data class PlusChange(
 )
 
 enum class PlusChangeOutcome {
-    /** Play made the change; Google tells the server, which reads it from Google. */
-    Done,
-
-    /** The learner closed Play's dialog. */
-    Dismissed,
+    /**
+     * Play's dialog closed. What it changed is read from Google: Play answers a kept plan as dismissed (seen on
+     * 54.9), so its answer isn't what changed.
+     */
+    Closed,
 
     /** Play can't make it here, so its subscriptions page is where it's made. */
     Unavailable,
@@ -93,7 +93,7 @@ interface PlayBilling {
     /** Bought but not linked to a Zoonk account yet: in another session, the Play Store or with a promo code. */
     suspend fun unacknowledgedPurchases(): List<String>
 
-    /** Null when this device's Play account holds no Plus bought for [accountId], or Play offers no change for it. */
+    /** Null when this device's Play account holds no Plus bought for [accountId], or this Play Store can't change it. */
     suspend fun plusChange(accountId: String): PlusChange?
 
     /** [host] is the window Play's dialog opens on, asked for only once Play is connected, since the one shown before may be gone. */
@@ -214,11 +214,15 @@ class GooglePlayBilling(
                     it.purchaseState == Purchase.PurchaseState.PURCHASED &&
                     it.accountIdentifiers?.obfuscatedAccountId.equals(accountId, ignoreCase = true)
             } ?: return null
-        val actions = purchase.availableSubscriptionManagementActions
+        val renews = purchase.productsList.first { it.productId == PLUS_PRODUCT_ID }.isAutoRenewing ?: return null
+        // Play leaves a purchase's own list empty on Play Stores whose dialog works (seen on 54.9 with a license
+        // tester), so an empty list falls back to what this Play Store supports; a refused change opens Play's page.
+        val actions =
+            purchase.availableSubscriptionManagementActions.ifEmpty { client.supportedSubscriptionManagementActions }
         val kind =
             when {
-                SubscriptionManagementAction.RESTORE in actions -> PlusChangeKind.Keep
-                SubscriptionManagementAction.CANCEL in actions -> PlusChangeKind.Cancel
+                !renews && SubscriptionManagementAction.RESTORE in actions -> PlusChangeKind.Keep
+                renews && SubscriptionManagementAction.CANCEL in actions -> PlusChangeKind.Cancel
                 else -> return null
             }
         return PlusChange(purchase.purchaseToken, kind)
@@ -245,8 +249,10 @@ class GooglePlayBilling(
             client.launchSubscriptionManagementActionFlow(activity, params) { response ->
                 val outcome =
                     when (response.billingResult.responseCode) {
-                        BillingClient.BillingResponseCode.OK -> PlusChangeOutcome.Done
-                        BillingClient.BillingResponseCode.USER_CANCELED -> PlusChangeOutcome.Dismissed
+                        BillingClient.BillingResponseCode.OK,
+                        BillingClient.BillingResponseCode.USER_CANCELED,
+                        -> PlusChangeOutcome.Closed
+
                         else -> PlusChangeOutcome.Unavailable
                     }
                 if (continuation.isActive) continuation.resume(outcome)

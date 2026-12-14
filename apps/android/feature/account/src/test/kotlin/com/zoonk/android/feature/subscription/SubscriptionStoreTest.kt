@@ -94,7 +94,7 @@ internal class FakePlayBilling : PlayBilling {
 
     override suspend fun unacknowledgedPurchases(): List<String> = unlinked
 
-    var changeOutcome = PlusChangeOutcome.Done
+    var changeOutcome = PlusChangeOutcome.Closed
 
     override suspend fun plusChange(accountId: String): PlusChange? = null
 
@@ -190,23 +190,23 @@ class SubscriptionStoreTest {
         }
 
     @Test
-    fun aChangePlayMadeIsReadFromGoogleByTheServerAndAClosedDialogChangesNothing() =
+    fun whateverPlaysClosedDialogSaysTheServerReadsTheChangeFromGoogle() =
         runTest {
             val (sessions, store) = store(ana)
             val cancel = PlusChange("purchase-1", PlusChangeKind.Cancel)
 
-            billing.changeOutcome = PlusChangeOutcome.Dismissed
-            assertEquals(PlusChangeOutcome.Dismissed, store.change({ activity }, cancel))
+            billing.changeOutcome = PlusChangeOutcome.Unavailable
+            assertEquals(PlusChangeOutcome.Unavailable, store.change({ activity }, cancel))
             assertEquals(emptyList<Pair<String, String>>(), api.linked)
 
-            billing.changeOutcome = PlusChangeOutcome.Done
-            assertEquals(PlusChangeOutcome.Done, store.change({ activity }, cancel))
+            billing.changeOutcome = PlusChangeOutcome.Closed
+            assertEquals(PlusChangeOutcome.Closed, store.change({ activity }, cancel))
             assertEquals(listOf("token-a" to "purchase-1"), api.linked)
             assertNotNull((sessions.state.value as SessionState.SignedIn).account.account.subscription)
         }
 
     @Test
-    fun aChangePlayMadeRereadsThePlanEvenWhenTheServerCantBeReached() =
+    fun aClosedPlayDialogRereadsThePlanEvenWhenTheServerCantBeReached() =
         runTest {
             val (_, store) = store(ana)
             var reads = 0
@@ -218,7 +218,7 @@ class SubscriptionStoreTest {
             advanceUntilIdle()
             api.failure = ApiException(ApiError.Network)
 
-            billing.changeOutcome = PlusChangeOutcome.Done
+            billing.changeOutcome = PlusChangeOutcome.Closed
             store.change({ activity }, PlusChange("purchase-1", PlusChangeKind.Cancel))
             store.account.load()
             advanceUntilIdle()

@@ -249,7 +249,7 @@ class CheckoutWindowTest {
         ): PlusChangeOutcome {
             connected.await()
             changeHosts += host()
-            return PlusChangeOutcome.Dismissed
+            return PlusChangeOutcome.Closed
         }
 
         override suspend fun buy(

@@ -262,9 +262,9 @@ class SubscriptionStore(
         host: suspend () -> Activity,
         change: PlusChange,
     ): PlusChangeOutcome {
-        val session = fullAccount() ?: return PlusChangeOutcome.Dismissed
+        val session = fullAccount() ?: return PlusChangeOutcome.Closed
         val outcome = billing.change(host, change)
-        if (outcome == PlusChangeOutcome.Done) {
+        if (outcome == PlusChangeOutcome.Closed) {
             link(session, change.purchaseToken)
             cache.invalidate(setOf(DataDomain.UserSubscription))
         }
