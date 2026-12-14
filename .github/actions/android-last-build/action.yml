@@ -17,7 +17,7 @@ inputs:
 outputs:
   restored:
     description: "`true` when a build was restored."
-    value: ${{ steps.find.outputs.run != '' }}
+    value: ${{ steps.find.outputs.artifact != '' }}
 
 runs:
   using: composite
@@ -37,31 +37,35 @@ runs:
       run: |
         runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&event=push&per_page=10" --jq '.workflow_runs[].id')
         for run in $runs; do
-          saved=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=$ARTIFACT" --jq '[.artifacts[] | select(.expired | not)] | length')
-          if [[ "$saved" != 0 ]]; then
-            echo "run=$run" >> "$GITHUB_OUTPUT"
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=$ARTIFACT" --jq '[.artifacts[] | select(.expired | not)][0].id // empty')
+          if [[ -n "$artifact" ]]; then
+            echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
             break
           fi
         done
 
-    - name: Download the last build
-      if: steps.find.outputs.run
-      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-      with:
-        name: android-build-${{ inputs.build }}
-        run-id: ${{ steps.find.outputs.run }}
-        github-token: ${{ github.token }}
-        path: ${{ runner.temp }}/android-build
-
     # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
-    # a fresh checkout on another runner reuses them.
-    - name: Unpack the last build
-      if: steps.find.outputs.run
+    # a fresh checkout on another runner reuses them. The API answers with a short-lived link to the
+    # artifact, and aria2 reads it over several connections at once: over one, as the download
+    # action does, the same gigabyte took anywhere from 10 seconds to over a minute.
+    - name: Download and unpack the last build
+      if: steps.find.outputs.artifact
       shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ARTIFACT_ID: ${{ steps.find.outputs.artifact }}
       run: |
-        zstd -dc "$RUNNER_TEMP/android-build/project.tar.zst" | tar -xf - -C apps/android
-        zstd -dc "$RUNNER_TEMP/android-build/home.tar.zst" | tar -xf - -C "$HOME"
-        rm -r "$RUNNER_TEMP/android-build"
+        link=$(curl --fail --silent --show-error --output /dev/null --write-out '%{redirect_url}' \
+          --header "Authorization: Bearer $GH_TOKEN" \
+          "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip")
+        aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none \
+          --dir="$RUNNER_TEMP" --out=android-build.zip "$link"
+
+        unzip -p "$RUNNER_TEMP/android-build.zip" project.tar.zst | zstd -dc | tar -xf - -C apps/android &
+        project=$!
+        unzip -p "$RUNNER_TEMP/android-build.zip" home.tar.zst | zstd -dc | tar -xf - -C "$HOME"
+        wait "$project"
+        rm "$RUNNER_TEMP/android-build.zip"
 
     # The project's build state and Gradle's home travel together, because the first names files in
     # the second by path. Reports only pile up from one build to the next, and the home's build
