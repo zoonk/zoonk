@@ -17,7 +17,6 @@ import {
   proposeOnboardingMemoryStep,
   resolveMistakeCauseStep,
   saveDailyInsightStep,
-  settleSessionDayStep,
   updateLessonsShowingStep,
   writeDailyInsightStep,
 } from "./steps/background-task-steps";
@@ -48,6 +47,7 @@ export type BackgroundTask = Exclude<
       | "researchGoal"
       | "catchUpMockReplan"
       | "refreshPath"
+      | "settleSessionDay"
       | "settleTestOutPlans"
       | "reviewAlphabetLesson"
       | "writeLesson"
@@ -139,8 +139,6 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return checkDailyInsight(task);
     case "checkFactSensitivity":
       return checkFactSensitivityStep(task.input);
-    case "settleSessionDay":
-      return settleSessionDayStep({ ...task.input, userId });
     case "voiceWord":
       return voiceWord({ ...task.input, userId });
     case "updateLessonsShowing":
