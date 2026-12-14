@@ -121,9 +121,14 @@ export default async function proxy(request: NextRequest) {
   );
 }
 
+/**
+ * These exact routes read [lang] and need no Link header. Keep encoded paths for next-intl to
+ * normalize and unmatched paths for the global 404, which needs the proxy's locale header.
+ * Next requires a literal matcher, so proxy.test.ts checks its languages and currencies.
+ */
 export const config = {
   matcher: [
     "/v1/:path*",
-    "/((?!api|auth/apple|auth/callback|_next|_vercel|\\.well-known/workflow|149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3|.*\\..*).*)",
+    "/((?!api|auth/apple|auth/callback|_next|_vercel|\\.well-known/workflow|149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3|.*\\..*|en/map/[^/%]+$|(?:en|es|pt|fr|de|it|ja|ko|tr|pl)/(?:b/[^/%]+/c/[^/%]+(?:/share-card|/ch/[^/%]+(?:/l/[^/%]+)?)?|pricing/(?:aud|brl|cad|chf|clp|dkk|eur|gbp|hkd|huf|ils|inr|isk|jpy|krw|mxn|nok|nzd|pln|sek|sgd|try|uyu))$).*)",
   ],
 };
