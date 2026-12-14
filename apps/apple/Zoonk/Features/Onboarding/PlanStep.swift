@@ -252,14 +252,12 @@ struct PlanBuilding: View {
               .buttonSizing(.flexible)
               .disabled(run.isRestarting)
             }
-            .listRowBackground(Color.clear)
           }
         } else {
           Section {
             GenerationTimeline(
               wait: wait, failure: failure, isActing: run.isRestarting, act: run.retry)
           }
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
         }
 
@@ -419,7 +417,6 @@ struct NoticeReadingView: View {
               states: [holding == nil ? .working : .done])
           }
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
     }

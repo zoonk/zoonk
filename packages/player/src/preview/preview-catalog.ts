@@ -10,7 +10,10 @@ import {
   programInputFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
 import { challengeChartCaseFixture } from "@zoonk/testing/fixtures/challenge-chart-case";
-import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
+import {
+  playableStepContent,
+  typedNumberAnswerContent,
+} from "@zoonk/testing/fixtures/playable-step-contents";
 import { chartEntries } from "./preview-charts";
 import { type PreviewEntry, type PreviewState, entry } from "./preview-entry";
 import { grammarTipEntries } from "./preview-grammar-tips";
@@ -155,6 +158,12 @@ const screenEntries: PreviewEntry[] = [
     id: "typed-answer",
     label: "Typed answer",
     screen: (id) => teachingStep("typedAnswer", { id }),
+  }),
+  entry({
+    group: "Lesson screens",
+    id: "typed-number",
+    label: "Typed number",
+    screen: (id) => contentStep("typedAnswer", { content: typedNumberAnswerContent, id }),
   }),
   entry({
     group: "Lesson screens",

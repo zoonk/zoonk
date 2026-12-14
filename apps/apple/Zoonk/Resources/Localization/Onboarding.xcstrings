@@ -11568,7 +11568,7 @@
       }
     },
     "Ready to start" : {
-      "comment" : "State of the first lesson",
+      "comment" : "Above the chapters that hold the lessons the learner asked for\nState of the first lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {

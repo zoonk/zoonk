@@ -12,6 +12,7 @@
   "warm_up_plan_ready_whenever": "3f41b727071dc937f1b8f5357c15a6fd5c15f6f7e25900d6b912951f49089a38",
   "warm_up_plan_waiting": "a133e885665a4074c5d3e02e13d7db1a1f6cb778715198bdd1693fa8e71ac7c5",
   "warm_up_play_quiz": "2e61ebc6b87d5c44de650cba5bc319b84dd369f77aa9491424d7b188b69f1d13",
+  "warm_up_ready_to_start": "7fd3311e465d1ddf2f69dd02e1f44fe11b16c089253980fd48c2269c3c3783ab",
   "warm_up_title": "2ef92b98045f5622fe16b61c37691b008a6b9f2e6c6170ad465a9e4201c64eb8",
   "warm_up_title_ready": "08937e6f806b421e8304c59277836a37077b260c15bc8858f5301ac670cbfc11"
 }
@@ -36,5 +37,6 @@
     <string name="warm_up_first_lesson_ready">첫 레슨이 준비됐어요</string>
     <string name="warm_up_plan_waiting">레슨을 마치면 계획이 준비돼 있을 거예요.</string>
     <string name="warm_up_first_lesson">첫 레슨</string>
+    <string name="warm_up_ready_to_start">바로 시작 가능</string>
     <string name="warm_up_first_lesson_screens">짧은 설명 화면을 5개 정도 만들고 있어요</string>
 </resources>

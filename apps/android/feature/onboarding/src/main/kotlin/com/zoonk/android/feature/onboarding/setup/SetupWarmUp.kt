@@ -15,9 +15,9 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
@@ -86,7 +86,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
             first?.let {
                 Column(Modifier.layoutPart(LayoutPart.WAIT, LayoutPart.Part.Row)) {
                     HorizontalDivider()
-                    FirstLessonRow(it)
+                    Column(Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.Group)) { FirstLessonRow(it) }
                 }
             }
         }
@@ -149,13 +149,16 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         val actionsVisible =
             hold.holding || startFirstLesson != null || course != null || skip != null || retry != null ||
                 (!failed && quiz.canShowQuiz && ((quiz.showingProgress && !beside) || quiz.hasNext))
-        PageActions(hold, visible = actionsVisible) {
+        // Try again after a failed start must not reopen the wait whose questions already arrived.
+        PageActions(hold.takeUnless { it.over }, visible = actionsVisible) {
             when {
                 hold.holding -> {
+                    hold.MainAction(hold::moveOn)
                     Button(onClick = hold::moveOn, modifier = Modifier.fillMaxWidth()) { Text(readyAction) }
                 }
 
                 startFirstLesson != null -> {
+                    hold.MainAction(startFirstLesson)
                     if (run.status != GenerationRun.Status.Failed) {
                         Text(
                             stringResource(R.string.warm_up_plan_waiting),
@@ -189,6 +192,13 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
 private fun FirstLessonRow(lesson: GenerationFirstLesson) {
     val settled = lesson.ready || lesson.done
     val label = stringResource(R.string.warm_up_first_lesson)
+    val note =
+        when {
+            lesson.done -> R.string.lessons_done
+            lesson.ready -> null
+            lesson.stopped -> R.string.generation_failed_description
+            else -> R.string.warm_up_first_lesson_screens
+        }
     val title = lesson.title
     if (title != null) SectionHeader(label, Modifier.padding(top = 16.dp))
     com.zoonk.android.ui.components.ListRow(
@@ -199,7 +209,7 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
                 val announcement =
                     if (lesson.ready && !lesson.done) {
                         val ready = stringResource(R.string.warm_up_first_lesson_ready)
-                        Modifier.clearAndSetSemantics {
+                        Modifier.semantics {
                             contentDescription = ready
                             liveRegion = LiveRegionMode.Polite
                         }
@@ -216,18 +226,7 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
                 )
             }
         },
-        supporting = {
-            if (lesson.ready && !lesson.done) return@ListRow
-            Text(
-                stringResource(
-                    when {
-                        lesson.done -> R.string.lessons_done
-                        lesson.stopped -> R.string.generation_failed_description
-                        else -> R.string.warm_up_first_lesson_screens
-                    },
-                ),
-            )
-        },
+        supporting = note?.let { { Text(stringResource(it)) } },
     )
 }
 

@@ -34,7 +34,6 @@ struct PlanBuildingView: View {
             }
           })
       }
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
 
       if failure == .notStarted {

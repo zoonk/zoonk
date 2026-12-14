@@ -818,7 +818,6 @@ struct GenerationWaitView<Leading: View, Trailing: View>: View {
           GenerationTimeline(
             wait: run.wait, failure: run.failure, isActing: run.isRestarting, act: run.retry)
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
 
         trailing()
@@ -865,7 +864,6 @@ struct GenerationFailureSection: View {
     Section {
       GenerationFailureNotice(failure: failure, standalone: true, isActing: isActing, act: act)
     }
-    .listRowBackground(Color.clear)
   }
 }
 

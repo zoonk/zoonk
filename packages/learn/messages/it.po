@@ -346,6 +346,7 @@ msgid "We couldn't prepare the download. Try again."
 msgstr "Non siamo riusciti a preparare il file da scaricare. Riprova."
 
 #: src/_components/edit-text-dialog.tsx
+#: src/_components/test-out-start-link.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
 #: src/mind-maps/own-map-controls.tsx
@@ -1146,10 +1147,14 @@ msgid "The test didn't open. Try again."
 msgstr "Il test non si è aperto. Riprova."
 
 #: src/_components/test-out-start-link.tsx
-#: src/questions/test-out-preparing.tsx
-msgctxt "27gMHa"
-msgid "Already know this?"
-msgstr "Lo sai già?"
+msgctxt "_6rWZf"
+msgid "Skip this unit with a test"
+msgstr "Salta questa unità con un test"
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "j2twmH"
+msgid "Skip this chapter with a test"
+msgstr "Salta questo capitolo con un test"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "osZ9ZA"
@@ -1157,11 +1162,21 @@ msgid "Opening the test…"
 msgstr "Stiamo aprendo il test…"
 
 #: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "Fai il test"
+msgctxt "yg7Niz"
+msgid "Pass the test to skip the rest of this unit."
+msgstr "Supera il test per saltare il resto di questa unità."
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "fxkViN"
+msgid "Pass the test to skip the rest of this chapter."
+msgstr "Supera il test per saltare il resto di questo capitolo."
+
+#: src/_components/test-out-start-link.tsx
+#: src/questions/test-out-preparing.tsx
+#: src/today/today-focus-test.tsx
+msgctxt "SKxNcp"
+msgid "Start the test"
+msgstr "Inizia il test"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
@@ -3280,6 +3295,12 @@ msgid "Test: {chapter}"
 msgstr "Test: {chapter}"
 
 #: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "Fai il test"
+
+#: src/conversation/tutor-tool-offer.tsx
 msgctxt "1Qd90j"
 msgid "Find which subjects should get more of your study time."
 msgstr "Scopri a quali materie dedicare più tempo di studio."
@@ -4764,6 +4785,7 @@ msgstr "Altro"
 #: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
+#: src/topic-outline/far-topic-sheet.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "Le tue lezioni"
@@ -4781,10 +4803,11 @@ msgstr "Mappe mentali"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
+#: src/mock/mock-result-preparation.tsx
 #: src/syllabus/subject-readouts.tsx
-msgctxt "QlCPhj"
-msgid "{percent} prepared"
-msgstr "{percent} di preparazione"
+msgctxt "e6gkxX"
+msgid "{percent} study progress"
+msgstr "{percent} di avanzamento nello studio"
 
 #. How much of the plan is done. {percent} is like "3%".
 #: src/journey/plan-summary.tsx
@@ -4813,9 +4836,9 @@ msgid "Add exam date"
 msgstr "Aggiungi la data dell’esame"
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "6wpEuS"
-msgid "Take a full or half mock exam to see your estimated score."
-msgstr "Fai una simulazione completa o una mezza simulazione per vedere il tuo punteggio stimato."
+msgctxt "3sXmpb"
+msgid "Answer more mock exam questions across subjects to get an estimated score."
+msgstr "Rispondi ad altre domande della simulazione d’esame, in diverse materie, per ottenere un punteggio stimato."
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "eMlJUc"
@@ -4851,6 +4874,11 @@ msgstr "Ogni materia conta in base al suo peso nell’esame. Il suo punteggio au
 msgctxt "z76dXn"
 msgid "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "La parte del tuo piano che hai studiato o che già conoscevi. Le risposte giuste, quello che ricordi e le sfide con il Briccone mostrano quanto conosci gli argomenti."
+
+#: src/journey/preparation/preparation-details.tsx
+msgctxt "YOHl99"
+msgid "Study progress"
+msgstr "Progresso nello studio"
 
 #. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
@@ -4959,19 +4987,24 @@ msgid "Not measured yet"
 msgstr "Non ancora misurato"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "P8eo6O"
-msgid "{part}, half your final score, isn't measured yet."
-msgstr "{part}, che vale metà del punteggio finale, è ancora da valutare."
+msgctxt "oqPO96"
+msgid "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}"
+msgstr "{count, plural, one {Dalla tua ultima simulazione d’esame più breve} other {Dalle tue ultime # simulazioni d’esame più brevi}}"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "Km7c1e"
-msgid "{part}, {share} of your final score, isn't measured yet."
-msgstr "{part}, che vale il {share} del punteggio finale, è ancora da valutare."
+msgctxt "Xxtutz"
+msgid "From shorter mock exams"
+msgstr "Dalle simulazioni brevi"
 
 #: src/journey/preparation/written-projection.tsx
-msgctxt "XmqNXc"
-msgid "{part} isn't measured yet."
-msgstr "{part} è ancora da valutare."
+msgctxt "-2rMAh"
+msgid "Full mock exam needed for a combined score"
+msgstr "Per un punteggio complessivo serve una simulazione d’esame completa"
+
+#: src/journey/preparation/written-projection.tsx
+msgctxt "GLXLkB"
+msgid "From full mock exams"
+msgstr "Dalle simulazioni complete"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-write-bar.tsx
@@ -4984,6 +5017,7 @@ msgstr "Scrivi"
 #: src/journey/preparation/written-projection.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Test oggettivo"
@@ -7875,6 +7909,7 @@ msgstr "L’intero esame o una materia"
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-option-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "aODKcZ"
 msgid "The full exam"
 msgstr "Esame completo"
@@ -8351,6 +8386,12 @@ msgctxt "ChuNUI"
 msgid "Your plan"
 msgstr "Il tuo piano"
 
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-points.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Punti grezzi"
+
 #. On a mock exam's result: the least points, like "60", or share, like "40%", an exam or one of its tests asks for to pass.
 #: src/mock/mock-result-points.tsx
 #: src/writing/written-standing.tsx
@@ -8365,6 +8406,7 @@ msgstr "Circa {correct} su {total}"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
+#: src/mock/use-mock-verdict.ts
 msgctxt "GcvagU"
 msgid "Objective tests together"
 msgstr "Totale delle prove oggettive"
@@ -8385,20 +8427,24 @@ msgid "{name} needs {unit, select, percent {{minimum} of its points} other {{val
 msgstr "Il minimo per {name} è {unit, select, percent {il {minimum} dei punti disponibili} other {{value, plural, one {# punto} other {# punti}}}}, ma questa parte non è inclusa nella simulazione."
 
 #: src/mock/mock-result-points.tsx
+msgctxt "XcIu-e"
+msgid "Awaiting grade"
+msgstr "In attesa del punteggio"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "DLtMyQ"
 msgid "No points estimate yet"
 msgstr "Stima del punteggio non ancora disponibile"
 
 #: src/mock/mock-result-points.tsx
+msgctxt "sUornn"
+msgid "Likely below the {minimum} points needed"
+msgstr "Probabilmente sotto i {minimum} punti necessari"
+
+#: src/mock/mock-result-points.tsx
 msgctxt "JOdrmN"
 msgid "By test"
 msgstr "Per prova"
-
-#. How prepared the learner is for the exam, like "18% prepared".
-#: src/mock/mock-result-preparation.tsx
-msgctxt "XP2M5d"
-msgid "{share} prepared"
-msgstr "{share} di preparazione"
 
 #: src/mock/mock-result-preparation.tsx
 msgctxt "iaHiP_"
@@ -8409,12 +8455,6 @@ msgstr "In calo rispetto a {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "In aumento rispetto a {before}"
-
-#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
-#: src/mock/mock-result-score.tsx
-msgctxt "9qJc_n"
-msgid "Raw points"
-msgstr "Punti grezzi"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -8635,6 +8675,11 @@ msgstr "Ogni compito è una conversazione in tempo reale con un esaminatore, com
 msgctxt "TyZybQ"
 msgid "Net {score} of {total}"
 msgstr "Punteggio netto: {score} su {total}"
+
+#: src/mock/use-mock-verdict.ts
+msgctxt "m1YYle"
+msgid "You need more points in {test}."
+msgstr "Ti servono più punti in {test}."
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"
@@ -11266,6 +11311,11 @@ msgctxt "vT9wr2"
 msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, one {Scegli # opzione.} other {Scegli # opzioni.}}"
 
+#: src/questions/sign-key.tsx
+msgctxt "Sac50Q"
+msgid "Negative number"
+msgstr "Numero negativo"
+
 #. Over a test's first question: getting every answer right takes this many lessons off the learner's plan.
 #: src/questions/test-out-aside.tsx
 msgctxt "LscJpM"
@@ -11283,15 +11333,14 @@ msgid "What a pass skips"
 msgstr "Cosa salti se superi il test"
 
 #: src/questions/test-out-preparing.tsx
+msgctxt "27gMHa"
+msgid "Already know this?"
+msgstr "Lo sai già?"
+
+#: src/questions/test-out-preparing.tsx
 msgctxt "njfY_F"
 msgid "Questions on {topic}. Your plan skips what you already know."
 msgstr "Domande su {topic}. Il tuo piano salta ciò che già conosci."
-
-#: src/questions/test-out-preparing.tsx
-#: src/today/today-focus-test.tsx
-msgctxt "SKxNcp"
-msgid "Start the test"
-msgstr "Inizia il test"
 
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"
@@ -12715,6 +12764,11 @@ msgstr "Preparale"
 msgctxt "Wvd9Tn"
 msgid "Getting these lessons ready takes about half a minute."
 msgstr "Ci vuole circa mezzo minuto per preparare queste lezioni."
+
+#: src/topic-outline/far-topic-sheet.tsx
+msgctxt "zbkRbA"
+msgid "Ready to start"
+msgstr "Puoi iniziare"
 
 #. [upcoming-lessons] Status while upcoming lessons are still being prepared.
 #: src/topic-outline/use-far-topic-line.ts

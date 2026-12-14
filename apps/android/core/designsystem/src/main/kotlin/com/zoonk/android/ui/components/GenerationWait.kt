@@ -23,6 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -30,8 +32,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -64,6 +64,7 @@ fun GenerationWait(
     since: Long? = null,
     share: Float? = null,
     barHasMainAction: Boolean = false,
+    focusRetry: Boolean = false,
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Column(
@@ -84,6 +85,7 @@ fun GenerationWait(
                 GenerationFailureNotice(
                     run.failure ?: GenerationFailure.Generation,
                     onRetry,
+                    modifier = if (focusRetry) Modifier.focusOnShow() else Modifier,
                     barHasMainAction = barHasMainAction,
                     standalone = kind != GenerationKind.Lesson && kind != GenerationKind.Challenge,
                 )
@@ -158,9 +160,7 @@ fun rememberGenerationProgress(
     val progress = kind.progress(run)
     val following = run.status == GenerationRun.Status.Waiting || run.status == GenerationRun.Status.Following
     val now by ticking(following)
-    val opened =
-        androidx.compose.runtime.saveable
-            .rememberSaveable { now }
+    val opened = rememberSaveable { now }
     return driftedShare(
         progress.share,
         progress.target,
@@ -327,11 +327,8 @@ private fun WaitProgress(
                 MeterPart(MeterPart.Fill.Solid(fill, part), weight.toFloat())
             },
         height = if (compact) 6.dp else 12.dp,
-        modifier =
-            modifier.clearAndSetSemantics {
-                contentDescription = name
-                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
-            },
+        contentDescription = name,
+        modifier = modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
     )
 }
 
@@ -363,7 +360,10 @@ private fun driftedShare(
     now: Long,
     since: Long?,
 ): Float {
-    val drift = remember { Drift(shown = share, base = share, startedAt = since ?: now, share = share, target = target, since = since) }
+    val drift =
+        rememberSaveable(saver = Drift.Saver) {
+            Drift(shown = share, base = share, startedAt = since ?: now, share = share, target = target, since = since)
+        }
     if (share != drift.share || target != drift.target) {
         if (share < drift.share) drift.shown = share
         drift.base = maxOf(drift.shown, share)
@@ -445,7 +445,15 @@ private class Drift(
     var share: Float,
     var target: Float,
     var since: Long?,
-)
+) {
+    companion object {
+        val Saver =
+            listSaver<Drift, Number?>(
+                save = { listOf(it.shown, it.base, it.startedAt, it.share, it.target, it.since) },
+                restore = { Drift(it[0] as Float, it[1] as Float, it[2] as Long, it[3] as Float, it[4] as Float, it[5] as Long?) },
+            )
+    }
+}
 
 private const val TICK_MILLIS = 1000L
 private const val TIME_STEP = 15L
