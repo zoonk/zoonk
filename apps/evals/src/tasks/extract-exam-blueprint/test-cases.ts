@@ -272,6 +272,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "totalMinimum", minimum: { unit: "percent", value: 60 } },
         { kind: "scoredPart", minimum: { unit: "percent", value: 60 }, part: ["Air Law"] },
       ],
+      // The commercial pilot guide's supplementary tests don't divide the private exam's 100 questions.
+      separateTests: "document-2",
     },
     id: "transport-canada-private-pilot",
     language: "en",
@@ -406,6 +408,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        // P4 grades written Portuguese across its two answers.
+        { kind: "noSubject", name: "Língua Portuguesa" },
+        { count: 2, kind: "writtenTasks" },
         { kind: "scoring", method: "wrongCancelsRight" },
         { groups: ["P1", "P2", "P3", "P4"], kind: "groupedSubjects" },
         { kind: "subject", name: "Prova discursiva" },
@@ -592,6 +597,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        // P4 grades written Portuguese across its two answers.
+        { kind: "noSubject", name: "Língua Portuguesa" },
+        { count: 2, kind: "writtenTasks" },
         {
           kind: "choice",
           options: [
