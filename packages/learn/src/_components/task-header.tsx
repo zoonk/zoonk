@@ -20,8 +20,8 @@ import { getFormattingLocale } from "@zoonk/utils/locale";
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
-import { firstTaskControl } from "../_utils/first-task-control";
 import { useAppLocale } from "../_utils/locale";
+import { getFocusAfterMenu } from "../_utils/task-focus";
 import {
   TASK_ASIDE_TOGGLE_CLASS,
   TASK_ASIDE_TOGGLE_ROOM_CLASS,
@@ -29,6 +29,8 @@ import {
   TASK_HEADER_BAR_CLASS,
   TASK_HEADER_SIDE_CLASS,
 } from "./task-layout";
+
+export { getTaskMainAction } from "../_utils/task-focus";
 
 export function TaskHeader({ className, ...props }: React.ComponentProps<"div">) {
   const scrolled = useScrolled();
@@ -91,46 +93,6 @@ export function TaskHeaderAction({
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size" | "variant">) {
   return <Button className={cn("shrink-0", className)} size="bar" variant="outline" {...props} />;
-}
-
-const MAIN_ACTION_SELECTOR = "[data-enter]:not(:disabled, [aria-disabled='true'])";
-
-export function getTaskMainAction(): HTMLElement | null {
-  return (
-    [...document.querySelectorAll<HTMLElement>(MAIN_ACTION_SELECTOR)].find(
-      (action) => action.getClientRects().length > 0,
-    ) ?? null
-  );
-}
-
-/**
- * In a task's header, a closed "…" sends focus to the task's main action when it can be pressed,
- * or to the task's body: left on "…", Enter would open the menu again when the learner means "go
- * on". Anywhere else focus returns to "…", as after every menu.
- */
-function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | boolean {
-  const header = trigger?.closest("[data-task-header]");
-
-  if (!header) {
-    return true;
-  }
-
-  const action = getTaskMainAction();
-
-  if (action) {
-    return action;
-  }
-
-  const body = header.parentElement?.querySelector<HTMLElement>('[data-slot="task-frame-body"]');
-  const first = firstTaskControl(body);
-
-  // The menu follows the body's first tab stop but can only focus HTML elements itself.
-  if (first instanceof SVGElement) {
-    first.focus({ preventScroll: true });
-    return false;
-  }
-
-  return body ?? true;
 }
 
 /**
