@@ -27,7 +27,7 @@ const LIBRARY_LESSON_KIND = "library";
 type StartClaim = { lessonId: string; viewer: EntitlementViewer } | null;
 type RefusedStart = { refused: Exclude<UsageDecision, { status: "allowed" }> };
 type OpenedRun = { clockId: string | null; isNew: boolean; run: LearningEvent };
-type ReopenedRun = Omit<OpenedRun, "isNew">;
+type ReopenedRun = Omit<OpenedRun, "isNew"> | { stale: true };
 
 type RunSource = {
   askedRedoBlockId: string | null;
@@ -85,21 +85,28 @@ export async function reopenRunClock({
   claim,
   lessonId,
   run,
+  studySessionId,
   userId,
 }: {
   claim: StartClaim;
   lessonId: string;
   run: LearningEvent;
+  studySessionId?: string | null;
   userId: string;
 }): Promise<ReopenedRun | RefusedStart> {
   return writeLearnerChange<ReopenedRun | RefusedStart>({ userId }, async (tx) => {
+    const current = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
+
+    if (current.endedAt || (studySessionId && getRunStudySessionId(current) !== studySessionId)) {
+      return unchanged({ stale: true });
+    }
+
     const usage = await claimStart({ claim, tx });
 
     if ("refused" in usage) {
       return unchanged(usage);
     }
 
-    const current = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
     const clockId = await startLessonClock({ lessonId, run: current, tx, userId });
     const result = { clockId, run: current };
     return clockId || usage.recorded ? result : unchanged(result);
@@ -121,13 +128,19 @@ async function openRun({
   ]);
 
   if (existing && (!studySessionId || getRunStudySessionId(existing) === studySessionId)) {
-    const reopened = await reopenRunClock({ claim, lessonId: lesson.id, run: existing, userId });
+    const reopened = await reopenRunClock({
+      claim,
+      lessonId: lesson.id,
+      run: existing,
+      studySessionId,
+      userId,
+    });
 
     if ("refused" in reopened) {
       return reopened;
     }
 
-    if (!reopened.run.endedAt) {
+    if ("run" in reopened) {
       return { ...reopened, isNew: false };
     }
   }
