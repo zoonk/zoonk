@@ -73,6 +73,7 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.WorkedSteps
 import com.zoonk.android.feature.questions.initialAnswer
@@ -154,6 +155,7 @@ fun CheckpointScreen(
         ) { CheckpointViewModel(blockId, app.checkpoints) }
     val duel by viewModel.duel.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
+    TrackQuestionTime(viewModel.questionClock)
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
     BackHandler(onBack = viewModel::close)

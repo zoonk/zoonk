@@ -81,6 +81,7 @@ struct QuestionBlockScreen: View {
 }
 
 struct QuestionBlockView: View {
+  @Environment(\.scenePhase) private var scenePhase
   @Bindable var run: QuestionBlockRun
   let sessionId: String
   var onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)?
@@ -128,6 +129,9 @@ struct QuestionBlockView: View {
           answer: run.draft,
           verdict: checked(phase).flatMap(\.verdict.sound))
       }
+    }
+    .onChange(of: scenePhase, initial: true) { _, phase in
+      run.setActive(phase == .active)
     }
     .onChange(of: phase) { _, phase in
       if case .finished(let completion) = phase {
@@ -496,5 +500,56 @@ private struct BlockFinishedView: View {
 
     Story(
       beats: moment?.storyBeats() ?? [], goalID: moment?.goalId, live: true, onDone: close)
+  }
+}
+
+struct QuestionPause<Instant> {
+  private var pausedAt: Instant?
+
+  mutating func setActive(_ active: Bool, now: Instant) -> Instant? {
+    guard active else {
+      pausedAt = pausedAt ?? now
+      return nil
+    }
+    defer { pausedAt = nil }
+    return pausedAt
+  }
+}
+
+private struct TrackQuestionTime<Instant>: ViewModifier {
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var pause = QuestionPause<Instant>()
+  let now: () -> Instant
+  let resume: (Instant, Instant) -> Void
+
+  func body(content: Content) -> some View {
+    content.onChange(of: scenePhase, initial: true) { _, phase in
+      let instant = now()
+      if let paused = pause.setActive(phase == .active, now: instant) {
+        resume(paused, instant)
+      }
+    }
+  }
+}
+
+extension Date {
+  mutating func excludeQuestionPause(from paused: Date, to now: Date) {
+    addTimeInterval(max(0, now.timeIntervalSince(max(self, paused))))
+  }
+}
+
+extension View {
+  func trackQuestionTime(_ start: Binding<Date>) -> some View {
+    modifier(
+      TrackQuestionTime(now: { Date.now }) { paused, now in
+        start.wrappedValue.excludeQuestionPause(from: paused, to: now)
+      })
+  }
+
+  func trackQuestionTime(_ start: Binding<ContinuousClock.Instant>) -> some View {
+    modifier(
+      TrackQuestionTime(now: { ContinuousClock.now }) { paused, now in
+        start.wrappedValue += max(start.wrappedValue, paused).duration(to: now)
+      })
   }
 }

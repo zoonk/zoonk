@@ -376,6 +376,10 @@ class QuestionBlockViewModelTest {
             val question = started(viewModel).questions.first()
             answer = { throw ApiException(ApiError.Network) }
 
+            clock = 10_000L
+            viewModel.questionClock.pause()
+            clock = 20_000L
+            viewModel.questionClock.resume()
             clock = 30_000L
             viewModel.submit(question, Answer.Choice(0))
             advanceUntilIdle()
@@ -386,7 +390,7 @@ class QuestionBlockViewModelTest {
             viewModel.submit(question, Answer.Choice(1))
             advanceUntilIdle()
 
-            assertEquals(listOf(30_000L, 30_000L, 100_000L), sent.map { it.durationMs })
+            assertEquals(listOf(20_000L, 20_000L, 90_000L), sent.map { it.durationMs })
         }
 
     @Test

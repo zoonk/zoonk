@@ -125,6 +125,10 @@ final class QuestionBlockRunTests: XCTestCase {
     let run = QuestionBlockRun(
       detail: makeDetail(["a"]), client: client, now: { Date(timeIntervalSince1970: seconds) })
 
+    seconds = 10
+    run.setActive(false)
+    seconds = 20
+    run.setActive(true)
     seconds = 30
     await run.submit(.choice(0))
     XCTAssertEqual(run.state.saveFailures, 1)
@@ -135,7 +139,7 @@ final class QuestionBlockRunTests: XCTestCase {
     await run.submit(.choice(1))
 
     let durations = await client.durations
-    XCTAssertEqual(durations, [30_000, 30_000, 100_000])
+    XCTAssertEqual(durations, [20_000, 20_000, 90_000])
   }
 
   func testAnswerIsIgnoredWhileCheckingOrGraded() async {

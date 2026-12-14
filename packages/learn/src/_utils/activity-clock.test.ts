@@ -1,9 +1,9 @@
 import { MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-limits";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createWritingClock } from "./writing-clock";
+import { createActivityClock } from "./activity-clock";
 
-describe(createWritingClock, () => {
+describe(createActivityClock, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date", "performance"] });
   });
@@ -13,9 +13,9 @@ describe(createWritingClock, () => {
   });
 
   it("counts from the first keystroke, only while the page is in view", () => {
-    const clock = createWritingClock();
+    const clock = createActivityClock(MAX_WRITING_MS);
     vi.advanceTimersByTime(5 * MS_PER_MINUTE);
-    clock.typed({ visible: true });
+    clock.start({ visible: true });
     vi.advanceTimersByTime(10 * MS_PER_MINUTE);
     clock.hidden();
     vi.advanceTimersByTime(MS_PER_DAY);
@@ -26,8 +26,8 @@ describe(createWritingClock, () => {
   });
 
   it("isn't moved by a change to the device's time", () => {
-    const clock = createWritingClock();
-    clock.typed({ visible: true });
+    const clock = createActivityClock(MAX_WRITING_MS);
+    clock.start({ visible: true });
     vi.advanceTimersByTime(4 * MS_PER_MINUTE);
     vi.setSystemTime(Date.now() - 2 * MS_PER_DAY);
 
@@ -39,16 +39,16 @@ describe(createWritingClock, () => {
   });
 
   it("never sends more than the server accepts", () => {
-    const clock = createWritingClock();
-    clock.typed({ visible: true });
+    const clock = createActivityClock(MAX_WRITING_MS);
+    clock.start({ visible: true });
     vi.advanceTimersByTime(2 * MS_PER_DAY);
 
     expect(clock.durationMs()).toBe(MAX_WRITING_MS);
   });
 
   it("starts again from zero for a rewrite", () => {
-    const clock = createWritingClock();
-    clock.typed({ visible: true });
+    const clock = createActivityClock(MAX_WRITING_MS);
+    clock.start({ visible: true });
     vi.advanceTimersByTime(MS_PER_MINUTE);
     clock.reset();
     clock.visible();
