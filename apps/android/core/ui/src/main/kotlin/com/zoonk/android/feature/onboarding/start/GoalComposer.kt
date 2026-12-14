@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -86,6 +87,7 @@ import com.zoonk.android.ui.components.LocalControlsBesideWords
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphInk
+import com.zoonk.android.ui.components.largeButtonHeight
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
@@ -188,7 +190,7 @@ fun PaperclipButton(
 ) {
     // On its own row the glyph lines up with the words' start; beside the words it sits centered, as main's at `@xl`.
     val edge = if (LocalControlsBesideWords.current) Alignment.Center else Alignment.CenterStart
-    IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+    IconButton(onClick = onClick, modifier = modifier.fillMaxHeight().size(largeButtonHeight()), enabled = enabled) {
         Box(Modifier.fillMaxSize(), contentAlignment = edge) {
             Icon(
                 painterResource(R.drawable.ic_attach_file),

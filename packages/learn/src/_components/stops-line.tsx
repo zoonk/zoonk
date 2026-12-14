@@ -30,7 +30,7 @@ function NextStop({ kind, state }: { kind: LearnKind; state: NextStopState }) {
   return (
     <span
       className={cn(
-        "flex size-20 shrink-0 items-center justify-center rounded-full ring-2 ring-inset @max-[21rem]/stops:size-[min(3rem,40cqw)]",
+        "flex size-20 shrink-0 items-center justify-center rounded-full ring-2 ring-inset @max-[20rem]/stops:size-[min(3rem,40cqw)]",
         NEXT_TONE[state],
       )}
       data-slot="stops-line-next"
@@ -61,8 +61,8 @@ const MOST_LARGE = 6;
 type StopSize = "dot" | "large" | "small";
 
 const DISC_SIZE: Readonly<Record<Exclude<StopSize, "dot">, string>> = {
-  large: "w-12 [&_svg]:size-5 @max-[21rem]/stops:w-7 @max-[21rem]/stops:[&_svg]:size-1/2",
-  small: "w-7 [&_svg]:size-3.5 @max-[21rem]/stops:w-2.5 @max-[21rem]/stops:*:hidden",
+  large: "w-12 [&_svg]:size-5 @max-[20rem]/stops:w-7 @max-[20rem]/stops:[&_svg]:size-1/2",
+  small: "w-7 [&_svg]:size-3.5 @max-[20rem]/stops:w-2.5 @max-[20rem]/stops:*:hidden",
 };
 
 const DISC_TONE: Readonly<Record<Exclude<LineStop["state"], "next">, string>> = {
@@ -161,7 +161,7 @@ function Track({
       className={cn(
         "bg-surface-3 relative h-0.5 flex-1 overflow-hidden",
         dense ? "min-w-1" : "min-w-2",
-        "@max-[21rem]/stops:min-w-[min(0.25rem,2cqw)]",
+        "@max-[20rem]/stops:min-w-[min(0.25rem,2cqw)]",
       )}
     >
       {fill && (

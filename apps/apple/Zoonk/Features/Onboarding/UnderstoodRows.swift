@@ -148,7 +148,7 @@ enum UnderstoodRows {
         UnderstoodRow(
           id: "examSubjects",
           label: LocalizedStringResource(
-            "Subjects", table: "Onboarding", comment: "Exam subjects the learner named"),
+            "Subjects", table: "Onboarding", comment: "Exam subjects to choose or review"),
           value: subjects.formatted(.list(type: .and).locale(locale))))
     }
 

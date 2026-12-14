@@ -15589,7 +15589,7 @@
       }
     },
     "Subjects" : {
-      "comment" : "Exam subjects the learner named",
+      "comment" : "Exam subjects to choose or review",
       "localizations" : {
         "de" : {
           "stringUnit" : {

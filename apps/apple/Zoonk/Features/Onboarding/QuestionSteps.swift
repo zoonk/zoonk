@@ -1181,7 +1181,8 @@ private struct ExamChoiceQuestion: View {
     QuestionForm {
       StepHeader(
         subject: subject,
-        title: Text("Subjects", tableName: "Onboarding", comment: "Exam subjects the learner named")
+        title: Text(
+          "Subjects", tableName: "Onboarding", comment: "Exam subjects to choose or review")
       )
 
       ForEach(choices, id: \.group) { choice in
