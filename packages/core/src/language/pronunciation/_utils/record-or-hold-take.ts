@@ -104,11 +104,17 @@ export async function recordOrHoldTake({
   sentence: { sentence: string };
   userId: string;
 }): Promise<PronunciationAnswerGrade | null> {
-  const { answer } = heard;
-
-  if (answer.isCorrect) {
-    return recordTake({ answer, recordingId, reviewId: review.id, take: heard, userId });
+  if (heard.answer.isCorrect) {
+    return recordTake({
+      answer: heard.answer,
+      recordingId,
+      reviewId: review.id,
+      take: heard,
+      userId,
+    });
   }
+
+  const { goalId, ...answer } = heard.answer;
 
   const held = await holdSpokenTake({
     canHold: async (tx) => {
@@ -128,6 +134,7 @@ export async function recordOrHoldTake({
     recording: heard.recording,
     roundId: answer.roundId,
     saidAt: new Date(answer.answeredAt),
+    startsPractice: goalId ? { goalId, timeZone: answer.timeZone } : undefined,
     surface: "review",
     targetText: sentence.sentence,
     transcript: answer.transcript,

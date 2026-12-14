@@ -7,7 +7,7 @@ Setting up the toolchain, the commands, the local API, and the details behind [A
 1. Run `pnpm install` from the repository root.
 2. Open this directory in Android Studio. Choose a [compatible IDE](https://developer.android.com/studio/releases#android_gradle_plugin_and_android_studio_compatibility) for the AGP version in the [version catalog](gradle/libs.versions.toml).
 3. Install `platform-tools`, `platforms;android-37.2`, `build-tools;37.0.0` and Android Emulator with the SDK Manager. Set `JAVA_HOME` to a JDK matching the [Gradle JVM configuration](gradle/gradle-daemon-jvm.properties).
-4. Create phone and tablet AVDs in Device Manager. Use a Google Play image with TalkBack available for accessibility testing.
+4. Create phone and tablet AVDs in Device Manager. Use a Google Play image with TalkBack available for accessibility testing. Optionally create a lightweight AOSP ATD AVD (`sdkmanager "system-images;android-37.0;aosp_atd;arm64-v8a"` and `avdmanager create avd -n Zoonk_ATD_37 -k "system-images;android-37.0;aosp_atd;arm64-v8a" -d pixel_7`) — `make -C apps/android ui-test` prefers installed ATD AVDs automatically for lower CPU and RAM use without locking your interactive phone AVD. On Apple Silicon, the launcher scripts also tune installed AVD `config.ini` files to `hw.gpu.enabled=yes`, `hw.gpu.mode=host`, and `hw.cpu.ncore<=2` (set `ZOONK_EMULATOR_TUNE_AVDS=0` to opt out).
 
 The launcher detects the standard SDK location; set `ANDROID_HOME` for a custom installation. Use the committed Gradle wrapper rather than a separately installed Gradle.
 
@@ -17,22 +17,23 @@ After the first Debug build creates your debug keystore, run `pnpm db:setup` to 
 
 Run from the repository root:
 
-| Command                        | Purpose                                                           |
-| ------------------------------ | ----------------------------------------------------------------- |
-| `pnpm android:phone`           | Build, install, and launch on a phone emulator.                   |
-| `pnpm android:tablet`          | Build, install, and launch on a tablet emulator.                  |
-| `pnpm android:build`           | Build the Release APK.                                            |
-| `pnpm android:release`         | Build the Release bundle and upload its R8 mapping to Sentry.     |
-| `pnpm android:check`           | Run translation checks, tests, and formatting.                    |
-| `make -C apps/android lint`    | Check formatting, Android Lint, and the custom lint rules' tests. |
-| `make -C apps/android test`    | Run JVM unit tests.                                               |
-| `make -C apps/android format`  | Format Kotlin and Gradle files.                                   |
-| `make -C apps/android ui-test` | Run instrumented tests on connected devices.                      |
+| Command                        | Purpose                                                                                       |
+| ------------------------------ | --------------------------------------------------------------------------------------------- |
+| `pnpm android:phone`           | Build, install, and launch on a phone emulator.                                               |
+| `pnpm android:tablet`          | Build, install, and launch on a tablet emulator.                                              |
+| `pnpm android:build`           | Build the Release APK.                                                                        |
+| `pnpm android:release`         | Build the Release bundle and upload its R8 mapping to Sentry.                                 |
+| `pnpm android:check`           | Run translation checks, tests, and formatting.                                                |
+| `make -C apps/android lint`    | Check formatting, Android Lint, and the custom lint rules' tests.                             |
+| `make -C apps/android test`    | Run JVM unit tests.                                                                           |
+| `make -C apps/android format`  | Format Kotlin and Gradle files.                                                               |
+| `make -C apps/android ui-test` | Build APKs and run instrumented tests on an isolated headless emulator (or `ANDROID_SERIAL`). |
 
-The launcher prefers a running compatible emulator. Pass an exact Device Manager name to select another AVD:
+The launcher builds before booting and prefers an unclaimed running compatible emulator (pass `-- --headless` for a `-read-only` headless agent instance that can coexist with `make ui-test`). Pass an exact Device Manager name to select another AVD:
 
 ```sh
 pnpm android:phone -- Medium_Phone
+pnpm android:phone -- --headless Medium_Phone
 pnpm android:tablet -- Pixel_Tablet
 ```
 

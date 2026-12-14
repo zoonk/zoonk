@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -428,19 +427,13 @@ internal fun ChapterRow(
     val title = chapterTitle(chapter)
     val node = rail != null && chapter.onRailNode(isNext)
     val known = chapter.skills.isNotEmpty() && links != null
+    val pending = chapter.writing && !chapter.far && chapterId == null
     var open by rememberSaveable(chapter.skillId, chapter.title) { mutableStateOf(false) }
 
     Column {
         ListRow(
             modifier = Modifier.rail(chapterRail(rail, chapter.state), gap = if (node) chapterNodeGap() else railNode() / 2),
-            headline = {
-                Text(
-                    text = title,
-                    color = if (chapter.writing) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
+            headline = { Text(text = title) },
             onClick =
                 when {
                     links == null -> null
@@ -449,6 +442,7 @@ internal fun ChapterRow(
                     chapterId != null -> ({ links.chapter(chapterId) })
                     else -> null
                 },
+            supporting = if (pending) ({ Text(stringResource(R.string.plan_outside_not_ready)) }) else null,
             expanded = open.takeIf { known },
             highlighted = isNext && links != null,
             indent = indent,

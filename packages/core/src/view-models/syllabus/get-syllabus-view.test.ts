@@ -196,6 +196,71 @@ async function readTopicStatus(name: string) {
 }
 
 describe(getPathSyllabusView, () => {
+  it("keeps a pending language out of ungrouped study even when both options still have lessons", async () => {
+    const group = "Segunda Fase";
+    const choiceGroup = "Idioma adicional";
+    const areas = ["Geografia", "Língua Espanhola", "Língua Francesa"];
+    const user = await userFixture();
+
+    const blueprint = await examBlueprintFixture({
+      language: "pt",
+      name: "CACD",
+      structure: {
+        formats: [],
+        mock: null,
+        rules: [],
+        subjects: areas.map((name, index) => ({
+          ...(index > 0 && { choiceGroup }),
+          citation,
+          group,
+          name,
+          questions: null,
+          topics: [],
+          weight: null,
+        })),
+      },
+    });
+
+    const goal = await goalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      language: "pt",
+      userId: user.id,
+    });
+
+    const skills = await Promise.all(
+      areas.map(async (area) => oneLessonSkill(await skillFixture({ name: area }), area)),
+    );
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: { phases: [{ name: group }], skills },
+      inputsKey: "path:fixture",
+    });
+
+    mockSession(user.id);
+
+    async function subjects() {
+      const result = await getPathSyllabusView({ goalId: goal.id });
+
+      return result.status === "ready"
+        ? result.syllabus.subjects.map((subject) => [subject.group, subject.name])
+        : null;
+    }
+
+    await expect(subjects()).resolves.toStrictEqual([[group, "Geografia"]]);
+
+    await prisma.plan.update({
+      data: { settings: { examChoices: [{ group: choiceGroup, subjects: ["Língua Espanhola"] }] } },
+      where: { id: plan.id },
+    });
+
+    await expect(subjects()).resolves.toStrictEqual([
+      [group, "Geografia"],
+      [group, "Língua Espanhola"],
+    ]);
+  });
+
   it("links a syllabus subject to the written section named by its notice group", async () => {
     const [user, blueprint, writing] = await Promise.all([
       userFixture(),

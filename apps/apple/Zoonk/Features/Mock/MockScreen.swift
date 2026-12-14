@@ -55,6 +55,9 @@ private struct MockStage: View {
           finishedHere = true
         }
       }
+      .task(id: scenePhase == .active && run.view?.gradingEssays == true) {
+        if scenePhase == .active { await run.followGrades() }
+      }
       .onChange(of: scenePhase) { _, phase in
         if phase == .active {
           run.queue.retryNow()

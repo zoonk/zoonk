@@ -38,6 +38,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
     let group: String
     let options: [Option]
+    var section: String?
+    var unavailable: [String]?
     /// The options picked, in the notice's order; empty until the learner picks, and the plan
     /// leaves the group out.
     let subjects: [String]
@@ -472,9 +474,6 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
   var id: String { chapterId ?? skillId ?? title }
 
   var isSkipped: Bool { !skills.isEmpty || testedOut }
-
-  /// Lessons on the way within the sets the plan writes ahead: no row of their own.
-  var isWritingAhead: Bool { writing && !far && skills.isEmpty }
 }
 
 /// A unit's call on the Plan: tappable only while a study day holds its block.
@@ -661,7 +660,7 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
 
   /// Main's `groupSubjects`: the subjects with no group first, so none reads as part of the group
   /// above it, then the notice's groups in its order or one run of modules, then the optional study.
-  var subjectGroups: [SubjectGroup] {
+  func subjectGroups(pending: [String]) -> [SubjectGroup] {
     let modules = kind != "notice"
 
     func key(_ subject: SyllabusSubject) -> String? {
@@ -673,6 +672,8 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
     for subject in subjects where !keys.contains(key(subject)) {
       keys.append(key(subject))
     }
+
+    for section in pending where !keys.contains(section) { keys.append(section) }
 
     let ungrouped = keys.filter { $0 == "" }
     let named = keys.filter { $0 != nil && $0 != "" }
@@ -824,13 +825,23 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     struct Parts: Decodable, Equatable, Sendable {
       struct Mocks: Decodable, Equatable, Sendable {
         let kind: String
+        let taken: Int?
       }
 
       let mocks: Mocks
     }
 
     let areas: [Area]
+    struct Estimate: Decodable, Equatable, Sendable {
+      let mocks: Int
+      let low: Double
+      let high: Double
+      let scale: String
+    }
+
     let components: Parts
+    let estimatedScore: Estimate?
+    let writtenProjection: WrittenProjection?
     let value: Double
   }
 
@@ -1143,8 +1154,11 @@ enum PlanDate {
   }
 
   static func hour(_ hour: Double, locale: Locale = .appLanguage) -> String {
+    // Geist draws the formatter's narrow no-break space almost shut ("10am"); a full one keeps
+    // "10 am" apart, as main shows it.
     Date(timeIntervalSince1970: hour * 3600).formatted(
-      Date.FormatStyle(locale: locale, timeZone: .gmt).hour())
+      Date.FormatStyle(locale: locale, timeZone: .gmt).hour()
+    ).replacingOccurrences(of: "\u{202F}", with: "\u{00A0}")
   }
 
   /// A span of whole hours in the locale's clock: "06–12", or on a 12-hour clock each end as the

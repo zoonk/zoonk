@@ -3,6 +3,8 @@ import { prisma } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
   courseBandsFixture,
   courseChapterFixture,
@@ -90,7 +92,7 @@ async function createOutlinedCourse() {
 
 async function startFromHero(
   page: Page,
-  { link = "Build my plan", name }: { link?: string; name: string },
+  { link = "Start course", name }: { link?: string; name: string },
 ) {
   await page.getByRole("region", { name }).getByRole("link", { name: link }).click();
 }
@@ -185,6 +187,71 @@ test.describe("Starting a course from its page", () => {
     await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
   });
 
+  test("adding a course keeps the previous plan reachable from Today", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const userId = noProgressUser.id;
+    const { course, coursePath } = await createOutlinedCourse();
+    const goal = await goalFixture({ title: "ENEM 2027", userId });
+    const plan = await planFixture({ goalId: goal.id });
+    await learningProfileFixture({ activeGoalId: goal.id, userId });
+
+    await page.goto(coursePath);
+
+    const hero = page.getByRole("region", { name: course.title });
+
+    await expect(hero.getByText("7 lessons, starting at your level")).toBeVisible();
+    await expect(hero.getByText("Start free, no account needed.")).toBeHidden();
+    await expect(hero.getByText(goal.title)).toHaveCount(0);
+
+    await startFromHero(page, { name: course.title });
+
+    await expect(page.getByRole("radio")).toHaveCount(5);
+
+    const profile = () => prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } });
+
+    await expect(profile()).resolves.toMatchObject({ activeGoalId: goal.id });
+
+    await startCourseWithLevel(page);
+    const added = await readGoalId(page);
+
+    await expect(profile()).resolves.toMatchObject({ activeGoalId: added });
+
+    await page.goto("/today");
+    await page.getByRole("button", { name: /^E2E Robotics .*Switch goal$/u }).click();
+    await page.getByRole("menuitemradio", { name: goal.title }).click();
+
+    await expect.poll(profile).toMatchObject({ activeGoalId: goal.id });
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      goalId: goal.id,
+    });
+  });
+
+  test("a learner at the goal limit sees how to make room before choosing a level", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const userId = noProgressUser.id;
+    const { course, coursePath } = await createOutlinedCourse();
+
+    const [first] = await Promise.all([
+      goalFixture({ title: "Biology", userId }),
+      goalFixture({ title: "Chemistry", userId }),
+      goalFixture({ title: "Physics", userId }),
+    ]);
+
+    await learningProfileFixture({ activeGoalId: first.id, userId });
+    await page.goto(coursePath);
+
+    await startFromHero(page, { name: course.title });
+
+    await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}$`, "u"));
+    await expect(page.getByRole("status").getByText(/Pause one in your Plan/u)).toBeVisible();
+    await expect(page.getByRole("radio")).toHaveCount(0);
+  });
+
   test("a visitor who goes back while the course starts stays there, and the start still stands", async ({
     page,
   }) => {
@@ -227,7 +294,7 @@ test.describe("Starting a course in another language", () => {
     await expect(page.getByText(/inglês.*português/u)).toBeVisible();
     await expect(page.getByRole("list").getByText(/What robots are made of/u)).toBeHidden();
 
-    await startCourseWithLevel(page, { button: "Montar meu plano", level: /^O básico/u });
+    await startCourseWithLevel(page, { button: "Continuar", level: /^O básico/u });
 
     await expect(page).toHaveURL(/\/pt\/start\/[0-9a-f-]{36}$/u, {
       timeout: FIRST_START_TIMEOUT_MS,

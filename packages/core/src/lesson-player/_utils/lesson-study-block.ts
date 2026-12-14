@@ -272,6 +272,7 @@ export async function withStudyBlock({
           total: completion.correctCount + completion.incorrectCount,
         }),
       }),
+    timeZone,
     userId,
   });
 

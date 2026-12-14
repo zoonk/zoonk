@@ -36,6 +36,7 @@ import com.zoonk.android.feature.country.countryDisclosure
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.FACT_SEPARATOR
@@ -104,6 +105,7 @@ private fun courseBlocks(
                         app = app,
                         navigator = navigator,
                         course = course,
+                        lessonCount = detail.chapters.sumOf { it.lessonCount }.toInt(),
                         promise = promise,
                         onTryLesson = tryLesson?.takeUnless { beside }?.let { { scope.launch { showBlock("try") } } },
                         modifier = modifier,
@@ -164,6 +166,7 @@ private fun CourseHero(
     app: AppContainer,
     navigator: AppNavigator,
     course: CourseResource,
+    lessonCount: Int,
     promise: String?,
     onTryLesson: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -215,7 +218,7 @@ private fun CourseHero(
 
         if (!promise.isNullOrBlank()) {
             Spacer(Modifier.size(16.dp))
-            Text(promise, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
+            ReadingText(promise, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
         }
 
         // Two public courses can share a title: these facts tell them apart.
@@ -227,7 +230,7 @@ private fun CourseHero(
         }
 
         Spacer(Modifier.size(16.dp))
-        PlanLine(startsHere = false, untilExam = course.format == CourseResource.Format.EXAM)
+        PlanLine(startsHere = false, lessonCount = lessonCount)
         Spacer(Modifier.size(24.dp))
         StartActions(app, navigator, course.id.toString(), onTryLesson = onTryLesson)
     }
@@ -329,7 +332,7 @@ private fun CourseClosing(
 
         if (!follows) {
             Spacer(Modifier.size(8.dp))
-            Text(
+            ReadingText(
                 stringResource(R.string.catalog_closing_steps),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge,

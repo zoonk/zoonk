@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.activities
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,6 +42,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -162,8 +165,15 @@ fun AskedTotal(
 fun ActivityCanvasLabel(
     text: String,
     modifier: Modifier = Modifier,
+    textAlign: TextAlign? = null,
 ) {
-    Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+    Text(
+        text,
+        modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelMedium,
+        textAlign = textAlign,
+    )
 }
 
 /** Main's `ActivitySelectGrid`: tiles in equal columns, each row as tall as its tallest tile. */
@@ -201,6 +211,8 @@ fun RowScope.ActivityTile(
     content: @Composable RowScope.() -> Unit,
 ) {
     val tone = answerTone(picked, result)
+    // A tile has no mark of its own, so its pick also takes the text color's line.
+    val border = if (picked && result == null) BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface) else tone.border
     val shape = RoundedCornerShape(ZoonkRadius.option)
     val choice =
         when (role) {
@@ -217,7 +229,7 @@ fun RowScope.ActivityTile(
                 .heightIn(min = 48.dp)
                 .clip(shape)
                 .background(tone.container)
-                .border(tone.border, shape)
+                .border(border, shape)
                 .then(choice)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
@@ -225,7 +237,8 @@ fun RowScope.ActivityTile(
     ) {
         if (result == AnswerResult.Right || result == AnswerResult.Wrong) ActivityResultMark(result)
         CompositionLocalProvider(LocalContentColor provides tone.contentColor) {
-            val style = MaterialTheme.typography.bodyMedium
+            // Main balances a wrapped tile label, so no word is left alone on its last line.
+            val style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProvideTextStyle(if (picked || result == AnswerResult.Right) style.copy(fontWeight = FontWeight.Medium) else style) {
                     content()

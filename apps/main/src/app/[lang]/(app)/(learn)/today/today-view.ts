@@ -2,6 +2,7 @@ import "server-only";
 import { hasLessons } from "@/lib/learn/has-lessons";
 import { type LearnerBuddy, getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
+import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
@@ -64,7 +65,7 @@ async function loadExamOver({ exam, goal }: GoalTodayView): Promise<boolean> {
 
 async function countOpenMistakes(goalId: string): Promise<MistakeAvailability> {
   const result = await listCurrentUserMistakes({ goalId, limit: 1, offset: 0, status: "open" });
-  return result.status === "ready" ? result.availability : { ready: 0 };
+  return result.status === "ready" ? result.availability : { ready: 0, resume: false };
 }
 
 export async function loadTodayPractice(goalId: string) {
@@ -74,7 +75,7 @@ export async function loadTodayPractice(goalId: string) {
 
 /** Only reads: a set that isn't open yet is shown as it will open, and opening it is the learner's own tap. */
 export async function loadTodayScreen(): Promise<TodayScreenResult> {
-  const result = await getToday({});
+  const result = await getToday({ timeZone: await getStudyTimeZone() });
 
   if (result.status !== "ready") {
     return result;

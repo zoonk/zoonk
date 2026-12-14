@@ -13,7 +13,7 @@ import { hasCountryReading, isCountryGoal } from "../../goals/_utils/goal-conten
 import { MAX_GOAL_PROMPT_LENGTH } from "../../goals/goal-input-limits";
 import { loadDuePronunciation } from "../../language/pronunciation/load-due-pronunciation";
 import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
-import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { loadPracticeMistakes } from "../../mistakes/mistake-practice-eligibility";
 import { getLessonsBetweenEssays } from "../../sets/_utils/due-long-task";
 import { buildSyllabus } from "../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../view-models/syllabus/_utils/load-syllabus";
@@ -123,9 +123,7 @@ export async function offerEssay(goal: Goal): Promise<TutorToolResult> {
 export async function offerMistakes(goal: Goal): Promise<TutorToolResult> {
   const skillIds = await loadGoalMistakeSkillIds(goal.id);
 
-  const open = await prisma.mistake.count({
-    where: { ...openVisibleMistakeWhere, skillId: { in: skillIds }, userId: goal.userId },
-  });
+  const { length: open } = await loadPracticeMistakes({ skillIds, userId: goal.userId });
 
   return open > 0
     ? { offer: { goalId: goal.id, kind: "mistakes", open }, status: "offered" }

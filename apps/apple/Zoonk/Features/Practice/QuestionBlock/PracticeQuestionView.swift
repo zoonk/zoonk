@@ -159,7 +159,7 @@ struct QuestionTitle: View {
   var body: some View {
     LessonTextBlocks(text, wordTraits: isHeading ? .isHeader : [])
       .typeStyle(.section)
-      .foregroundStyle(isMuted ? .mutedForeground : .primary)
+      .foregroundStyle(isMuted ? .mutedForeground : Color(.foreground))
   }
 }
 
@@ -232,8 +232,7 @@ enum PracticeVerdict: Equatable {
       LocalizedStringResource(
         "Left blank", table: "Practice")
     case .notSure:
-      LocalizedStringResource(
-        "I don't know yet", table: "Practice")
+      LocalizedStringResource("Here's a good answer", table: "Player")
     }
   }
 

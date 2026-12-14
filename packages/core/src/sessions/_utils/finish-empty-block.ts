@@ -118,6 +118,7 @@ export async function finishNeutralMoment({
       completionId: block.id,
       version: 1,
     },
+    timeZone,
     userId,
   });
 

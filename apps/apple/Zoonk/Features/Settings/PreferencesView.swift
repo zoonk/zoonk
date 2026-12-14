@@ -155,10 +155,11 @@ private struct BuddyCard: View {
   let preferences: LearningPreferences
   let edit: () -> Void
 
+  @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .title) private var faceSize = 48.0
 
   var body: some View {
-    HStack(spacing: 16) {
+    AccessibilityStack(spacing: 16) {
       BuddyFace(kind: preferences.buddy.kind, glasses: preferences.buddy.glasses)
         .frame(width: faceSize, height: faceSize)
 
@@ -182,7 +183,9 @@ private struct BuddyCard: View {
         }
       }
       .buttonStyle(.outline)
-      .controlSize(.small)
+      .buttonSizing(isStacked ? .flexible : .automatic)
+      .controlSize(isStacked ? .regular : .small)
+      .fixedSize(horizontal: false, vertical: isStacked)
     }
     .padding(.vertical, 8)
   }

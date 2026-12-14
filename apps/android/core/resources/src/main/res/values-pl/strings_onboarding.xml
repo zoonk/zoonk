@@ -33,7 +33,6 @@
   "onboarding_country_other": "9c694d3d45136b8c395ae0157e78782ca0b80968ec7626a9878304a114ad5496",
   "onboarding_country_title": "b1bf50ae382a6764e97d32ea7c041152d799d7f75492dda8461d81deafac1fb7",
   "onboarding_country_title_exam": "2cd480d813cd3511e83bf6d5f4985aa89d2cbb7bf3b1df0f29e5a49846820a8d",
-  "onboarding_course_build": "282265f702d03d0382905dfd6fc7d053872089096dddc9709a8fb7c38468ffd9",
   "onboarding_course_chapter_description": "cc139bdd287b381a43f3e9d12935633a37ecf10c3855f166ce758bba9dc51e2c",
   "onboarding_course_chapters": "425196a40f3193e029f596c8c1a402d777897d5a7a4a72ee2adea69a4221fc5c",
   "onboarding_course_failed": "fcac4b946414e435d14684f91ad3b42f9fde4a5fe9c3d23afa310be4efee6233",
@@ -108,7 +107,6 @@
   "onboarding_level_advanced_description": "19311dbdafc2616d72e88b0002ad05721b338cd94db4ad791a95077579ed20d6",
   "onboarding_level_basic": "e02304b63d57bd7264e13bc0daa834e5a73ae81a405099f3eddf22407e72bb0f",
   "onboarding_level_basic_description": "8fab7192ecff9517c5b0cdfe61aff176bf4c590daf3f1ccfd660338e48e505c4",
-  "onboarding_level_description": "7ad2154435d6010bf6afe37eb849c985859e58001ff696edf2ee6adace101f2e",
   "onboarding_level_intermediate": "a70945bd50fc0fe0c57e7593e1e21523ec05a26d20d8e377a3752abd50a2433b",
   "onboarding_level_intermediate_description": "5845e5f637686c521ec18a263f6f5a9391a94f5097f1250ad2927d2c43ed77e8",
   "onboarding_level_label": "b044707d65e854a4792643999d723838c192a0a191eecebfdd33afc07ab808dd",
@@ -120,7 +118,7 @@
   "onboarding_library_course_fits": "af3f59de31bfd97521344eb3d87cb3a68403699b65f4df65b6584d904acde86c",
   "onboarding_limit_daily_explanations": "19a6c790e1d794e774fb8b79de4e68c1a614b4479f90b406e0aff86938d4adae",
   "onboarding_limit_daily_goals": "e5480a6135d498b2045843bc4d434885c94d349587a26474cc25e16bc997218e",
-  "onboarding_limit_guest": "d4b339ea7cbab77d180295a0fac8ef470c1154ecb723e123db2903965b27595e",
+  "onboarding_limit_guest": "50aa585247a3073095975dda6efbadc2c970e431f8478356d55685bd1b560cd4",
   "onboarding_limit_sign_up_required": "e7f6916eaf4fcd643603e1afd5b82cb05d456f669833daa4569bed8670d64fac",
   "onboarding_limit_slow_down": "184a72b2dd5386d9c3c56c4f386cdff0fbab088c679073fb3433d1fffba75844",
   "onboarding_looks_right": "539d2a8a6d425ffbc5174c7fa7ad319eb7f62de190b0f2093a359d710e52e30d",
@@ -343,7 +341,7 @@
     <string name="onboarding_your_text">Twój tekst</string>
     <string name="onboarding_limit_daily_explanations">Wykorzystano limit szybkich wyjaśnień na dziś. Kolejne otrzymasz jutro lub po wykupieniu subskrypcji.</string>
     <string name="onboarding_limit_daily_goals">Twój pakiet nie pozwala dziś rozpocząć więcej nowych celów. Spróbuj ponownie jutro.</string>
-    <string name="onboarding_limit_guest">Bez konta możesz realizować jeden cel. Załóż bezpłatne konto, żeby kontynuować.</string>
+    <string name="onboarding_limit_guest">Bez konta możesz realizować jeden cel. Utwórz bezpłatne konto, żeby rozpocząć kolejny.</string>
     <string name="onboarding_limit_sign_up_required">Załóż bezpłatne konto, by kontynuować.</string>
     <string name="onboarding_limit_slow_down">Rozpoczynasz wiele celów w krótkim czasie. Spróbuj ponownie za kilka minut.</string>
     <string name="onboarding_read_limit_guest">Bez konta możesz wysłać kilka nowych celów dziennie. Załóż bezpłatne konto, żeby kontynuować.</string>
@@ -600,7 +598,6 @@
     <string name="onboarding_purpose_refresh_description">Chcę wrócić do dawnego poziomu</string>
     <string name="onboarding_purpose_other">Coś innego</string>
     <string name="onboarding_level_title">Ile już wiesz?</string>
-    <string name="onboarding_level_description">To decyduje tylko o tym, od czego zacznie się twój plan.</string>
     <string name="onboarding_level_label">Twój poziom</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
     <string name="onboarding_you_picked">Twój wybór: %1$s</string>
@@ -628,8 +625,7 @@
     </plurals>
     <!-- Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence -->
     <string name="onboarding_course_language_note">Język kursu: %1$s. Język lekcji: %2$s.</string>
-    <string name="onboarding_course_build">Ułóż mi plan</string>
-    <!-- Read out while Build my plan starts the course. -->
+    <!-- Read out while Continue starts the course. -->
     <string name="onboarding_course_starting">Przygotowujemy twój plan…</string>
     <string name="onboarding_course_failed">Nie udało się rozpocząć tego kursu.</string>
     <string name="onboarding_course_start_free">Możesz zacząć za darmo, bez konta.</string>

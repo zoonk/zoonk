@@ -40,6 +40,7 @@ struct TodayView: Decodable, Equatable, Sendable {
   struct ExamChoice: OmittableAPIContent, Equatable, Sendable {
     let group: String
     let options: [GoalPlan.ExamChoice.Option]
+    var unavailable: [String]?
     let take: Int
   }
 
@@ -88,6 +89,7 @@ struct TodayView: Decodable, Equatable, Sendable {
 
   /// The learner's allowance, which says how many free lessons are left.
   let allowance: LearnerAllowance?
+  var dayEndsAt: Int?
   let exam: ExamMoment?
   let examChoice: ExamChoice?
   /// The Focus test's first sitting, while Today suggests it.
