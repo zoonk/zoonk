@@ -511,6 +511,7 @@ msgid "{belt}, level {level}"
 msgstr "{belt}, poziom {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Poziom {level}"
@@ -1523,9 +1524,10 @@ msgid "{percentage} today"
 msgstr "{percentage} dzisiaj"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "pVUcJk"
-msgid "Right answers charge your buddy’s battery. Mistakes and days off drain it."
-msgstr "Poprawne odpowiedzi ładują baterię twojego kumpla. Błędy i dni przerwy ją rozładowują."
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "frhPcD"
+msgid "Right answers charge your buddy’s battery."
+msgstr "Poprawne odpowiedzi ładują baterię twojego kumpla."
 
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 msgctxt "hxaZeg"
@@ -1533,6 +1535,7 @@ msgid "Your Energy now and over the past 30 days."
 msgstr "Twoja energia teraz i w ciągu ostatnich 30 dni."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
+#: src/lib/belt-label.ts
 msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {Biały} yellow {Żółty} orange {Pomarańczowy} green {Zielony} blue {Niebieski} purple {Fioletowy} brown {Brązowy} red {Czerwony} gray {Szary} black {Czarny} other {Pas}}"
@@ -1714,11 +1717,6 @@ msgstr "{correct} z {total} poprawnych odpowiedzi w ciągu ostatnich {days} dni"
 msgctxt "XkGvpG"
 msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "Twój pas, Energia, dni nauki, poprawne odpowiedzi i pory, w których najlepiej ci idzie."
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "frhPcD"
-msgid "Right answers charge your buddy’s battery."
-msgstr "Poprawne odpowiedzi ładują baterię twojego kumpla."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"

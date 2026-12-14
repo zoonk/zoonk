@@ -100,22 +100,6 @@ internal fun BeltRack(current: Belt) {
     }
 }
 
-/** A belt's one-word name under it in the rack, as main's: "Yellow". */
-internal val Belt.shortLabel: Int
-    get() =
-        when (this) {
-            Belt.White -> R.string.stats_belt_white
-            Belt.Yellow -> R.string.stats_belt_yellow
-            Belt.Orange -> R.string.stats_belt_orange
-            Belt.Green -> R.string.stats_belt_green
-            Belt.Blue -> R.string.stats_belt_blue
-            Belt.Purple -> R.string.stats_belt_purple
-            Belt.Brown -> R.string.stats_belt_brown
-            Belt.Red -> R.string.stats_belt_red
-            Belt.Gray -> R.string.stats_belt_gray
-            Belt.Black -> R.string.stats_belt_black
-        }
-
 private const val RACK_FILL = 0.8f
 private val RACK_WIDTH = 32.dp
 private val RACK_HEIGHT = 26.dp

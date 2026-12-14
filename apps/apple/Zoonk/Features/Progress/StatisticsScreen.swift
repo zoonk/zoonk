@@ -233,9 +233,8 @@ private struct LevelStatRow: View {
 
   var body: some View {
     StatRow(
-      section: .level, title: Text(StatsSection.level.title),
-      description: level.map { String(localized: $0.belt.localizedTitle) },
-      value: level.map { "\($0.level)" } ?? dash
+      section: .level, title: Text(level?.belt.localizedTitle ?? StatsSection.level.title),
+      value: level.map { String(localized: "Level \($0.level)", table: "Navigation") } ?? dash
     ) {
       if let level {
         Belt(belt: level.belt).frame(width: 24)
@@ -334,8 +333,6 @@ private struct BestDayStatRow: View {
   }
 }
 
-/// Main's `StatRowBars`: seven bars, one a weekday from Monday, scaled from the lowest share to the
-/// highest, the best one solid; grey bars stand in for the week before there are answers.
 private struct StatRowBars: View {
   let patterns: ScorePatterns?
 
@@ -347,16 +344,12 @@ private struct StatRowBars: View {
       else { return nil }
       return day.performance.score / 100
     }
-    let known = shares.compactMap(\.self)
-    let isEmpty = known.isEmpty
-    let low = known.min() ?? 0
-    let range = (known.max() ?? 0) - low
+    let isEmpty = shares.allSatisfy { $0 == nil }
     let best = patterns?.bestDays ?? []
 
     HStack(alignment: .bottom, spacing: 0) {
       ForEach(0..<7, id: \.self) { index in
         let share = isEmpty ? Self.empty[index] : shares[index]
-        let scaled = isEmpty || range == 0 ? (share ?? 0) : ((share ?? low) - low) / range
 
         if index > 0 { Spacer(minLength: 0) }
 
@@ -367,7 +360,7 @@ private struct StatRowBars: View {
               : best.contains(ScorePatterns.week[index])
                 ? Color.success : Color.success.opacity(0.35)
           )
-          .frame(width: 6, height: 5 + scaled * 13)
+          .frame(width: 6, height: 5 + (share ?? 0) * 13)
       }
     }
     .frame(height: 20, alignment: .bottom)

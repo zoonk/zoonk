@@ -7,7 +7,6 @@
   "stats_answer_more": "afcdfacd97b39f4da4f5dc656ea12591f771bb7bc8b1630d9f96bf64653288f2",
   "stats_answers_to_count": "811d426ccc4db1741b80d2ef1d2418c85ff4ce12fb9b3f805d9ae98a5a067053",
   "stats_battery": "98fa37550a10bb57ac2cbefce630eaa53676dc08b032d922c01c7af84f9a8dc3",
-  "stats_battery_detail": "6a2c65351b0e626c3610729c695c6e2a3e16a3fc83de39beee33946a8717a6e8",
   "stats_belt_at": "527aa38f5b504a4fcd567abf6312fff147ca0ac525835d3ef3c7e977e03d9fca",
   "stats_belt_black": "4c59dde7f2b1c9584b34e3fedacbcf47b423a2ce73b9c63c84810c5ea8e2000a",
   "stats_belt_blue": "940db92ba3976240c16e9ed265a6366643238c9278c35827c778b3a351c652e0",
@@ -94,7 +93,6 @@
     <string name="stats_best_days">好成績の日</string>
     <string name="stats_similar">スコアは同程度</string>
     <string name="stats_battery">正解すると相棒のバッテリーが充電されます。</string>
-    <string name="stats_battery_detail">正解すると相棒のバッテリーが充電されます。間違えたり学習を休んだりすると減ります。</string>
     <string name="stats_next_level">次のレベル%1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">日別</string>

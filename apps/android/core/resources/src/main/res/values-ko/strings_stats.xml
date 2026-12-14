@@ -7,7 +7,6 @@
   "stats_answer_more": "ae2ee7ab15e709920d73d7f680e4d8aef6bba7e5fc6f007544343cc8664b820b",
   "stats_answers_to_count": "2cba2f2fdcace6685ea0808cd1522d49bede1df05570b11fab55ea3f3de0e09e",
   "stats_battery": "4b3083477be59ea8aadad334c894bc7a0f9b3fb1f10d7a85d86c7e5b89cc891b",
-  "stats_battery_detail": "db872beaa2548bd6a54af280e52df44585bea5ff05096d80a099c6f5512f23a2",
   "stats_belt_at": "530fdc6d34dd241c88f7dac47a13fa6ca4e9900e39e3d1896293bc159ff93082",
   "stats_belt_black": "97f8131281bff8b71a6e951df2e46b9f2fa591668d4927072f0175a0fb7fb72d",
   "stats_belt_blue": "f31dab86824293f575ec2e4b92aad68cf05f67dad85af35740389176c55a8e14",
@@ -94,7 +93,6 @@
     <string name="stats_best_days">점수가 가장 좋은 날</string>
     <string name="stats_similar">비슷한 점수</string>
     <string name="stats_battery">정답을 맞히면 짝꿍의 배터리가 충전돼요.</string>
-    <string name="stats_battery_detail">정답을 맞히면 짝꿍의 배터리가 충전돼요. 틀리면 배터리가 줄어요.</string>
     <string name="stats_next_level">다음 레벨 %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">요일별</string>

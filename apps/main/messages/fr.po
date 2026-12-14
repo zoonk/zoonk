@@ -511,6 +511,7 @@ msgid "{belt}, level {level}"
 msgstr "{belt}, niveau {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Niveau {level}"
@@ -1523,9 +1524,10 @@ msgid "{percentage} today"
 msgstr "{percentage} aujourd’hui"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "pVUcJk"
-msgid "Right answers charge your buddy’s battery. Mistakes and days off drain it."
-msgstr "Les bonnes réponses rechargent la batterie de ton binôme. Les erreurs et les jours sans séance la déchargent."
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "frhPcD"
+msgid "Right answers charge your buddy’s battery."
+msgstr "Les bonnes réponses rechargent la batterie de ton binôme."
 
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 msgctxt "hxaZeg"
@@ -1533,6 +1535,7 @@ msgid "Your Energy now and over the past 30 days."
 msgstr "Ton Énergie actuelle et son évolution au cours des 30 derniers jours."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
+#: src/lib/belt-label.ts
 msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {Blanche} yellow {Jaune} orange {Orange} green {Verte} blue {Bleue} purple {Violette} brown {Marron} red {Rouge} gray {Grise} black {Noire} other {Ceinture}}"
@@ -1714,11 +1717,6 @@ msgstr "{correct} bonnes réponses sur {total} ces {days} derniers jours"
 msgctxt "XkGvpG"
 msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "Ta ceinture, ton Énergie, tes jours d’étude, tes bonnes réponses et les moments où tu apprends le mieux."
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "frhPcD"
-msgid "Right answers charge your buddy’s battery."
-msgstr "Les bonnes réponses rechargent la batterie de ton binôme."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"

@@ -7,7 +7,6 @@
   "stats_answer_more": "90bae03dcb44ab1995d154e13bfa3e0df12dca98671ca9f599d3e509e81dcacf",
   "stats_answers_to_count": "8782c47c1258ee446bdf0993028716527cf45fb251246314158f9940137acc87",
   "stats_battery": "57161fa645273d11f2da54df4b57f6c2e6f39b9f823a30b9eab0219aab943078",
-  "stats_battery_detail": "784efdd460a892a9770f58a407ab87761e121ec266cd9c2493761a75bbdce41d",
   "stats_belt_at": "7c8d7ccc6103b8d2ae874ae98a423280288b4ccce6893f73ab9d109d0a521b41",
   "stats_belt_black": "79eec878b3c55d2aa42c6ab2ab4a49e2ca770ad5227f963439bc907d68634d38",
   "stats_belt_blue": "921ad4c25f1ae4537ce53aeef1cc7e76c472896ce6d9f5a5f116cef27cee45b4",
@@ -94,7 +93,6 @@
     <string name="stats_best_days">En iyi günler</string>
     <string name="stats_similar">Benzer puanlar</string>
     <string name="stats_battery">Doğru cevaplar ders arkadaşının pilini doldurur.</string>
-    <string name="stats_battery_detail">Doğru cevaplar ders arkadaşının pilini doldurur. Hatalar ve ara verdiğin günler pilini tüketir.</string>
     <string name="stats_next_level">Sıradaki seviye %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Güne göre</string>

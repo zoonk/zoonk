@@ -7,7 +7,6 @@
   "stats_answer_more": "ba7f76ade87124bfc5a07fe6a1647955365181dd22802d6be55cfc015836be33",
   "stats_answers_to_count": "be770f036164ba676b27f879e1c8cb1f5e3b7188ffbb3e8806ae8d5fb567462f",
   "stats_battery": "40760fed80aa7a35b17d417d507b72b99be4d43fae2dc37a0c0563a1da1af884",
-  "stats_battery_detail": "5e62a53d8d74d13d6f9b81ab81f7eac490e10af8ea26274c3a1b90aece51937b",
   "stats_belt_at": "f2b2103058051a81bf50e069f9e9a71c1e21353e74aac2f31cfffb87c6b50796",
   "stats_belt_black": "10687a1b683fbbde1d70ff7d1c0c71229d486a5da6093f55d9a4b17eec2b78cd",
   "stats_belt_blue": "5065d09f80e065f8e650cff9ce66874d37b0dd476bd85ea43e45c76d3d186f97",
@@ -94,7 +93,6 @@
     <string name="stats_best_days">Beste Tage</string>
     <string name="stats_similar">Ähnliche Punktzahlen</string>
     <string name="stats_battery">Richtige Antworten laden den Akku deines Buddys auf.</string>
-    <string name="stats_battery_detail">Richtige Antworten laden den Akku deines Buddys auf. Fehler und lernfreie Tage entladen ihn.</string>
     <string name="stats_next_level">Nächstes Level %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Nach Wochentag</string>

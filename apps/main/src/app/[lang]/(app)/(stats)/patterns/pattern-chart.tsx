@@ -151,8 +151,8 @@ function PatternColumn({
 
       <span aria-hidden="true" className={PLOT_CLASS}>
         {state === "best" && (
-          <span className="bg-success text-background flex size-6 max-w-full shrink-0 items-center justify-center rounded-full">
-            <CrownIcon className="size-3.5" />
+          <span className="bg-success text-background flex aspect-square w-6 max-w-full shrink-0 items-center justify-center rounded-full">
+            <CrownIcon className="size-3.5 max-w-full" />
           </span>
         )}
 

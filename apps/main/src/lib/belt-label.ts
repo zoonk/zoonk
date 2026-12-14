@@ -11,3 +11,13 @@ export function useBeltLabel(color: BeltColor): string {
     { color },
   );
 }
+
+export function useBeltColorName() {
+  const t = useExtracted();
+
+  return (color: BeltColor) =>
+    t(
+      "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}",
+      { color },
+    );
+}

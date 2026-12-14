@@ -27,7 +27,7 @@ export async function EnergyToday({ currentEnergy }: { currentEnergy: number }) 
         </BigQuantity>
       </div>
       <p className="text-muted-foreground text-sm">
-        {t("Right answers charge your buddy’s battery. Mistakes and days off drain it.")}
+        {t("Right answers charge your buddy’s battery.")}
       </p>
     </div>
   );

@@ -228,9 +228,8 @@ private fun LevelRow(
     val belt = level?.let { Belt.fromKey(it.belt.value) }
 
     StatRow(
-        title = stringResource(R.string.stats_level),
-        description = belt?.let { stringResource(it.label) },
-        value = level?.let { whole(it.level, currentLocale()) },
+        title = stringResource(belt?.label ?: R.string.stats_level),
+        value = level?.let { stringResource(R.string.belt_level_words, whole(it.level, currentLocale())) },
         onClick = onClick,
         mark = {
             if (belt == null) {
@@ -365,10 +364,6 @@ private fun BestDayRow(
     )
 }
 
-/**
- * Main's `StatRowBars`: seven bars, one a weekday from Monday, scaled from the lowest share to the
- * highest, the best one solid. With no shares, grey bars stand in for the week to come.
- */
 @Composable
 private fun WeekBars(
     shares: List<Float?>,
@@ -376,10 +371,7 @@ private fun WeekBars(
 ) {
     val success = MaterialTheme.colorScheme.tertiary
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val known = shares.filterNotNull()
-    val empty = known.isEmpty()
-    val low = known.minOrNull() ?: 0f
-    val range = (known.maxOrNull() ?: 0f) - low
+    val empty = shares.none { it != null }
 
     Canvas(Modifier.fillMaxWidth().height(BARS_HEIGHT).clearAndSetSemantics {}) {
         val values = if (empty) EMPTY_BARS else shares
@@ -389,8 +381,7 @@ private fun WeekBars(
         val rtl = layoutDirection == LayoutDirection.Rtl
 
         values.forEachIndexed { index, share ->
-            val scaled = if (empty || range == 0f) share ?: 0f else ((share ?: low) - low) / range
-            val height = floor + scaled * (size.height - floor)
+            val height = floor + (share ?: 0f) * (size.height - floor)
             val x = if (rtl) size.width - bar - index * step else index * step
             val color =
                 when {
@@ -531,7 +522,7 @@ internal fun EnergyPage(context: StatsContext) {
             )
         }
 
-        StatsLine(stringResource(R.string.stats_battery_detail))
+        StatsLine(stringResource(R.string.stats_battery))
         EnergyChart(energy.days, context.inspector)
     }
 }

@@ -8,8 +8,8 @@ struct EnergyStatsView: View {
       energy in
       EnergyToday(currentEnergy: energy.currentEnergy)
       Text(
-        "Right answers charge your buddy’s battery. Mistakes and days off drain it.",
-        tableName: "Progress", comment: "How the learner changes the battery on Energy."
+        "Right answers charge your buddy’s battery.",
+        tableName: "Progress", comment: "What the Energy battery on Statistics measures."
       )
       .typeStyle(.meta)
       .foregroundStyle(.mutedForeground)

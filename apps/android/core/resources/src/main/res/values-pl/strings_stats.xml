@@ -7,7 +7,6 @@
   "stats_answer_more": "579ecc20b0bbfe9adbc5f9fbb398b39c1b4924212989f3fff9af2f4630be989c",
   "stats_answers_to_count": "d5385d01d4d79b4df2f966b28174c27e24928db12881720bcef4191ceb2b4b1b",
   "stats_battery": "34d412e03b3bf65db3e3da9e3f962c19ea59b17fe4b12e64969fe3f2f1f388d5",
-  "stats_battery_detail": "7754bf7a24669a7e4dd1cbfe892fef02384c8619a6cb6609b60311ef95e7cbb6",
   "stats_belt_at": "5d20f06f0daca714ef6c22924720acb2d41d5aab2fdd1d47bd23a1bd7ac31aa0",
   "stats_belt_black": "317d8d1246c57960109687f5618482775adab20a1293b0e4bb79afde84507cbd",
   "stats_belt_blue": "385d941379988dc3ad2c7dcdffd690f2cd20e53245e9c0f986d74ec5a98fa3c7",
@@ -94,7 +93,6 @@
     <string name="stats_best_days">Najlepsze dni</string>
     <string name="stats_similar">Podobne wyniki</string>
     <string name="stats_battery">Poprawne odpowiedzi ładują baterię twojego kumpla.</string>
-    <string name="stats_battery_detail">Poprawne odpowiedzi ładują baterię twojego kumpla. Błędy i dni przerwy ją rozładowują.</string>
     <string name="stats_next_level">Następny poziom %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">W podziale na dni</string>

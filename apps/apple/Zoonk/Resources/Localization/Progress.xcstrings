@@ -5251,65 +5251,6 @@
         }
       }
     },
-    "Right answers charge your buddy’s battery. Mistakes and days off drain it." : {
-      "comment" : "How the learner changes the battery on Energy.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richtige Antworten laden den Akku deines Buddys auf. Fehler und lernfreie Tage entladen ihn."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las respuestas correctas cargan la batería de tu compa. Los errores y los días de descanso la descargan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les bonnes réponses rechargent la batterie de ton binôme. Les erreurs et les jours sans séance la déchargent."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le risposte corrette ricaricano la batteria del tuo socio. Gli errori e i giorni senza studio la scaricano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正解すると相棒のバッテリーが充電されます。間違えたり学習を休んだりすると減ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답을 맞히면 짝꿍의 배터리가 충전돼요. 틀리면 배터리가 줄어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poprawne odpowiedzi ładują baterię twojego kumpla. Błędy i dni przerwy ją rozładowują."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As respostas certas carregam a bateria do seu colega. Erros e dias de descanso a descarregam."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doğru cevaplar ders arkadaşının pilini doldurur. Hatalar ve ara verdiğin günler pilini tüketir."
-          }
-        }
-      }
-    },
     "Similar scores" : {
       "comment" : "The weekdays with enough answers have similar scores.",
       "localizations" : {

@@ -7,7 +7,6 @@
   "stats_answer_more": "155d47d293ba6c071e5d03055e8d5388d9bf6da37bac33dd687a1176037f4889",
   "stats_answers_to_count": "8a10022f1d50056030a44c7923cb852eb4d26fc7b1cf1aacf6b58645e1309714",
   "stats_battery": "dccb523eed24bf32aee705c895dc7167151777c0278c6b56e0e7c66061140bb1",
-  "stats_battery_detail": "0dd42f9ce96419ec66460f622ca22ef4703abfacdc89e176627359c058783d33",
   "stats_belt_at": "11aebc95ebff13899b834c79a2f79ade3e2a3e8cb9db175130c497d84479d964",
   "stats_belt_black": "6a2756066ef4c40d2bebede81aaf6d2ebd6592b1961ee1838881c691f17647a4",
   "stats_belt_blue": "7672d6052477645df371b2545f6318b6bb6e8006382b63f699fbbe1e64c85d56",
@@ -94,7 +93,6 @@
     <string name="stats_best_days">Meilleurs jours</string>
     <string name="stats_similar">Scores similaires</string>
     <string name="stats_battery">Les bonnes réponses rechargent la batterie de ton binôme.</string>
-    <string name="stats_battery_detail">Les bonnes réponses rechargent la batterie de ton binôme. Les erreurs et les jours sans séance la déchargent.</string>
     <string name="stats_next_level">Niveau suivant %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Par jour</string>

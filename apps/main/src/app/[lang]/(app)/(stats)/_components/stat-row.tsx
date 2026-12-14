@@ -85,21 +85,13 @@ function barClass({ best, empty }: { best: boolean; empty: boolean }) {
   return best ? "bg-success" : "bg-success/35";
 }
 
-/**
- * Seven bars, one a weekday, scaled from the lowest share to the highest, with the best ones solid.
- * With no shares, grey bars stand in for the week to come.
- */
 export function StatRowBars({ best, shares }: { best: number[]; shares: (number | null)[] }) {
-  const known = shares.filter((share) => share !== null);
-  const low = Math.min(...known);
-  const range = Math.max(...known) - low;
-  const empty = known.length === 0;
+  const empty = shares.every((share) => share === null);
 
   return (
     <span aria-hidden="true" className={cn(DRAWING_CLASS, "flex h-5 items-end justify-between")}>
       {(empty ? EMPTY_BAR_SHARES : shares).map((share, index) => {
-        const scaled = empty || range === 0 ? (share ?? 0) : ((share ?? low) - low) / range;
-        const height = BAR_FLOOR_PX + scaled * (BAR_HEIGHT_PX - BAR_FLOOR_PX);
+        const height = BAR_FLOOR_PX + (share ?? 0) * (BAR_HEIGHT_PX - BAR_FLOOR_PX);
 
         return (
           <span

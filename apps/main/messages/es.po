@@ -511,6 +511,7 @@ msgid "{belt}, level {level}"
 msgstr "{belt}, nivel {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Nivel {level}"
@@ -1523,9 +1524,10 @@ msgid "{percentage} today"
 msgstr "{percentage} hoy"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "pVUcJk"
-msgid "Right answers charge your buddy’s battery. Mistakes and days off drain it."
-msgstr "Las respuestas correctas cargan la batería de tu compa. Los errores y los días de descanso la descargan."
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "frhPcD"
+msgid "Right answers charge your buddy’s battery."
+msgstr "Las respuestas correctas cargan la batería de tu compa."
 
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 msgctxt "hxaZeg"
@@ -1533,6 +1535,7 @@ msgid "Your Energy now and over the past 30 days."
 msgstr "Tu Energía actual y la de los últimos 30 días."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
+#: src/lib/belt-label.ts
 msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {Blanco} yellow {Amarillo} orange {Naranja} green {Verde} blue {Azul} purple {Morado} brown {Café} red {Rojo} gray {Gris} black {Negro} other {Cinturón}}"
@@ -1714,11 +1717,6 @@ msgstr "Acertaste {correct} de {total} en los últimos {days} días"
 msgctxt "XkGvpG"
 msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "Tu cinturón, Energy, los días que estudiaste, las respuestas correctas y cuándo te va mejor."
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "frhPcD"
-msgid "Right answers charge your buddy’s battery."
-msgstr "Las respuestas correctas cargan la batería de tu compa."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"

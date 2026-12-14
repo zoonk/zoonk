@@ -8,6 +8,5 @@ internal fun beltColumns(
     count: Int,
 ): Int {
     val capacity = (width / (widest + gap)).coerceAtLeast(1)
-    val rows = (count + capacity - 1) / capacity
-    return (count + rows - 1) / rows
+    return (minOf(count, capacity) downTo 1).first { count % it == 0 }
 }

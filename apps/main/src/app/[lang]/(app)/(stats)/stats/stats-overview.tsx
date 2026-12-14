@@ -53,9 +53,8 @@ async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
           <CircleIcon aria-hidden="true" className="text-faint" />
         )
       }
-      description={belt}
-      title={t("Level")}
-      value={level ? format.number(level.level) : DASH}
+      title={belt ?? t("Level")}
+      value={level ? t("Level {level}", { level: format.number(level.level) }) : DASH}
     >
       <StatRowMeter
         className="bg-brain"

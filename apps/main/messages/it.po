@@ -511,6 +511,7 @@ msgid "{belt}, level {level}"
 msgstr "{belt}, livello {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Livello {level}"
@@ -1523,9 +1524,10 @@ msgid "{percentage} today"
 msgstr "{percentage} oggi"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "pVUcJk"
-msgid "Right answers charge your buddy’s battery. Mistakes and days off drain it."
-msgstr "Le risposte corrette ricaricano la batteria del tuo socio. Gli errori e i giorni senza studio la scaricano."
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "frhPcD"
+msgid "Right answers charge your buddy’s battery."
+msgstr "Le risposte corrette ricaricano la batteria del tuo socio."
 
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 msgctxt "hxaZeg"
@@ -1533,6 +1535,7 @@ msgid "Your Energy now and over the past 30 days."
 msgstr "La tua Energia di oggi e degli ultimi 30 giorni."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
+#: src/lib/belt-label.ts
 msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {Bianca} yellow {Gialla} orange {Arancione} green {Verde} blue {Blu} purple {Viola} brown {Marrone} red {Rossa} gray {Grigia} black {Nera} other {Cintura}}"
@@ -1714,11 +1717,6 @@ msgstr "Risposte corrette: {correct} su {total} negli ultimi {days} giorni"
 msgctxt "XkGvpG"
 msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "La tua cintura, l’Energia, i giorni di studio, le risposte corrette e i momenti in cui rendi meglio."
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "frhPcD"
-msgid "Right answers charge your buddy’s battery."
-msgstr "Le risposte corrette ricaricano la batteria del tuo socio."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"

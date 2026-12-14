@@ -7,7 +7,6 @@
   "stats_answer_more": "20aa5b2b77e367c44cf284c660738083fe77dc8583ff8fde604b79ca0b8be99b",
   "stats_answers_to_count": "652a3a346609c3939a198e0a00fd5a3074622990498dddbfba5bb20d31d834ac",
   "stats_battery": "a005c2bb67e381cef41211e15d92e8d4d2b9daedd7a66f89e079111a9c992efc",
-  "stats_battery_detail": "40030f76e90a939bd3c659483cc1f9c1a73a92579e41d461019d20170c653f9c",
   "stats_belt_at": "a24ca206208c6e5dbb67e9505fddfdb3058287562be6058afa82095cda0a73f7",
   "stats_belt_black": "fd20d28ed220dd0005e7ce54258b263f2e30ff38de309859b54eca31080cb227",
   "stats_belt_blue": "cf0b0aa78981951b8e9df55c157a3882c291238880f4c6fbd0ee4162f6cf9195",
@@ -94,7 +93,6 @@
     <string name="stats_best_days">Giorni migliori</string>
     <string name="stats_similar">Punteggi simili</string>
     <string name="stats_battery">Le risposte corrette ricaricano la batteria del tuo socio.</string>
-    <string name="stats_battery_detail">Le risposte corrette ricaricano la batteria del tuo socio. Gli errori e i giorni senza studio la scaricano.</string>
     <string name="stats_next_level">Prossimo livello %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Per giorno</string>

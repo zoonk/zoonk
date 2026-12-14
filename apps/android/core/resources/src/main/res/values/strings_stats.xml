@@ -19,7 +19,6 @@
     <string name="stats_best_days">Best days</string>
     <string name="stats_similar">Similar scores</string>
     <string name="stats_battery">Right answers charge your buddy’s battery.</string>
-    <string name="stats_battery_detail">Right answers charge your buddy’s battery. Mistakes and days off drain it.</string>
     <string name="stats_next_level">Next level %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">By day</string>
