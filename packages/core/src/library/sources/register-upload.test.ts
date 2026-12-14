@@ -753,6 +753,16 @@ describe(registerSourceUpload, () => {
     await expect(
       prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
     ).resolves.toBe(1);
+
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 2 });
+
+    serveLinkedPage();
+
+    await expect(
+      registerSourceUpload({ ...link, url: "https://www.example.com/next" }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 1 });
   });
 
   it("answers pasted text sent again with the shared copy it became, after that copy was updated", async () => {

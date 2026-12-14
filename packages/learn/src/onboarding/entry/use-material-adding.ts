@@ -86,7 +86,6 @@ export function useMaterialAdding({
   setItems: React.Dispatch<React.SetStateAction<StartAttachment[]>>;
 }) {
   const pending = useRef(new Map<string, Promise<StartAttachment | null>>());
-  const uploaded = useRef(new Set<string>());
   // Taken out of the box, a chip's own id or the source it became, until that source lands again.
   const removed = useRef(new Set<string>());
   // The box as last drawn, so material added while a send waits goes with it too.
@@ -107,16 +106,16 @@ export function useMaterialAdding({
     const outcome = await run().catch((): AttachOutcome => ({ status: "failed" }));
     pending.current.delete(item.id);
 
-    if (outcome.status !== "attached") {
-      if (takesUpload(item)) {
-        // Registration may have committed before the response was lost.
-        if (outcome.status === "failed") {
-          refresh();
-        } else {
-          spendUpload(-1);
-        }
+    if (takesUpload(item)) {
+      // Reused material can be free, and a lost response can still have spent the upload.
+      if (outcome.status === "attached" || outcome.status === "failed") {
+        refresh();
+      } else {
+        spendUpload(-1);
       }
+    }
 
+    if (outcome.status !== "attached") {
       if (outcome.status === "overBound") {
         setItems((current) => markOverBound({ bound: outcome.bound, id: item.id, items: current }));
         return null;
@@ -128,14 +127,6 @@ export function useMaterialAdding({
       }
 
       return null;
-    }
-
-    if (takesUpload(item)) {
-      if (uploaded.current.has(outcome.source.id)) {
-        spendUpload(-1);
-      }
-
-      uploaded.current.add(outcome.source.id);
     }
 
     // Taken out while on its way: it neither lands nor replaces another chip of the same source.

@@ -15,6 +15,10 @@ const NOTES = "Interphase: G1, S and G2.\n\nMitosis: prophase, metaphase, anapha
 const UNREADABLE_LINE = `We couldn't read “${PHOTO}”. Try a sharper photo or paste the text.`;
 const DRAFT_URL = /\/start\?draft=[0-9a-f-]{36}$/u;
 
+function uploadUse(userId: string) {
+  return { countedAt: new Date(), kind: "upload" as const, targetId: randomUUID(), userId };
+}
+
 async function addUpload({
   extractedText = null,
   readState = null,
@@ -446,26 +450,66 @@ test.describe("Material that's read after it's added", () => {
     noProgressUser: user,
     userWithoutProgress: page,
   }) => {
-    const upload = () => ({
-      countedAt: new Date(),
-      kind: "upload" as const,
-      targetId: randomUUID(),
-      userId: user.id,
+    const limit = getFreePlanLimits().uploadsPerDay ?? 0;
+
+    await prisma.usageRecord.createMany({
+      data: Array.from({ length: limit - 2 }, () => uploadUse(user.id)),
     });
 
-    const limit = getFreePlanLimits().uploadsPerDay ?? 0;
-    await prisma.usageRecord.createMany({ data: Array.from({ length: limit - 2 }, upload) });
     await page.goto("/start");
 
     await page.route("**/v1/uploads", async (route) => {
       // Another device took one slot and this request took the last before its response failed.
-      await prisma.usageRecord.createMany({ data: [upload(), upload()] });
+      await prisma.usageRecord.createMany({ data: [uploadUse(user.id), uploadUse(user.id)] });
       await route.fulfill({ json: {}, status: 503 });
     });
 
     await pasteInto(page.getByRole("textbox", { name: "I want to" }), "https://example.com/notes");
 
     await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
+    await expect(page.getByText("No more material today")).toBeVisible();
+    await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
+  });
+
+  test("reusing material from an earlier visit leaves the last upload for a new link", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const limit = getFreePlanLimits().uploadsPerDay ?? 0;
+    const previous = await addUpload({ extractedText: NOTES, title: "Syllabus", userId: user.id });
+
+    await prisma.usageRecord.createMany({
+      data: Array.from({ length: limit - 1 }, () => uploadUse(user.id)),
+    });
+
+    await page.goto("/start");
+
+    await page.route("**/v1/uploads", async (route) => {
+      const repeated = route.request().postDataJSON().url === "https://example.com/syllabus";
+
+      const source = repeated
+        ? previous
+        : await addUpload({ extractedText: LONG_NOTES, title: "Notes", userId: user.id });
+
+      if (!repeated) {
+        await prisma.usageRecord.create({ data: uploadUse(user.id) });
+      }
+
+      await route.fulfill({
+        json: { source: { id: source.id, readStatus: "readable", title: source.title } },
+      });
+    });
+
+    const box = page.getByRole("textbox", { name: "I want to" });
+    await pasteInto(box, "https://example.com/syllabus");
+
+    await expect(page.getByRole("button", { name: "Remove Syllabus" })).toBeVisible();
+    await expect(page.locator('[data-slot="uploads-left"]')).toHaveText("1 upload left");
+    await expect(page.getByLabel("Add a file or a photo")).toHaveCount(1);
+
+    await pasteInto(box, "https://example.com/notes");
+
+    await expect(page.getByRole("button", { name: "Remove Notes" })).toBeVisible();
     await expect(page.getByText("No more material today")).toBeVisible();
     await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
   });
@@ -490,11 +534,13 @@ test.describe("Material that's read after it's added", () => {
 
     const source = await addUpload({ extractedText: NOTES, title: "Syllabus", userId: user.id });
 
-    await page.route("**/v1/uploads", (route) =>
-      route.fulfill({
+    await page.route("**/v1/uploads", async (route) => {
+      await prisma.usageRecord.create({ data: uploadUse(user.id) });
+
+      await route.fulfill({
         json: { source: { id: source.id, readStatus: "readable", title: source.title } },
-      }),
-    );
+      });
+    });
 
     await pasteInto(goalBox, "https://example.com/syllabus");
 
