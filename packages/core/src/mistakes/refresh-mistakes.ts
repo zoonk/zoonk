@@ -11,10 +11,10 @@ import {
 } from "../lesson-player/_utils/lesson-mistake-snapshot";
 import { getStepQuestion } from "../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../lesson-player/_utils/step-sample-answer";
-import { lessonStepAnswerSchema } from "../lesson-player/contract";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { type MistakeReplay, readMistakeReplay } from "./mistake-replay";
+import { readRecordedAnswer, toReplay } from "./_utils/replay-refresh";
 import { isSameMistakeQuestion } from "./mistake-replay-identity";
 import { type RecordedMistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
 import { matchesMistakeSource } from "./mistake-source-snapshot";
@@ -69,17 +69,6 @@ function correctedContent({ screen, shown }: { screen: FixedScreen; shown: unkno
   return variant === undefined ? null : parsedContent(kind, variant);
 }
 
-async function readRecordedAnswer(tx: TransactionClient, mistake: OpenMistake) {
-  const attempt = mistake.attemptId
-    ? await tx.attempt.findFirst({
-        select: { answer: true },
-        where: { id: mistake.attemptId, userId: mistake.userId },
-      })
-    : null;
-
-  return lessonStepAnswerSchema.safeParse(attempt?.answer).data ?? null;
-}
-
 /** An activity's answer rules come from its content, so they're worked out again from the corrected one. */
 function correctedStep<Step extends { kind: StepKind }>(moved: Step, content: unknown) {
   if (moved.kind !== "activity") {
@@ -91,11 +80,6 @@ function correctedStep<Step extends { kind: StepKind }>(moved: Step, content: un
   return parsed.success
     ? { ...moved, content: parsed.data, ...getActivityAnswerRules(parsed.data) }
     : moved;
-}
-
-function toReplay(saved: LessonReplay, step: unknown): LessonReplay {
-  const replay = readMistakeReplay({ replay: { ...saved, lesson: { ...saved.lesson, step } } });
-  return replay?.kind === "lesson" ? replay : saved;
 }
 
 async function refreshLessonMistake({

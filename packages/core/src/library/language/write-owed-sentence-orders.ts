@@ -6,7 +6,13 @@ import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { type ArrangeBankSentence } from "../../player/contracts/arrange-bank-words";
-import { type SentenceOrders, checkOrderCandidates, toOrderCandidates } from "./sentence-orders";
+import { refreshSentenceMistakes } from "../../mistakes/refresh-sentence-mistakes";
+import {
+  type SentenceOrders,
+  checkOrderCandidates,
+  keepSentenceOrders,
+  toOrderCandidates,
+} from "./sentence-orders";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "./sentence-orders-constants";
 
 type Analytics = Parameters<typeof generateLanguageSentenceOrders>[0]["analytics"];
@@ -16,6 +22,8 @@ const OWED_LESSONS_PER_SWEEP = 1000;
 export type OwedSentenceOrdersStatus = "changed" | "skipped" | "written";
 
 type OwedSentence = ArrangeBankSentence & { sentenceId: string };
+
+type SentenceOrderLanguages = { learnerLanguage: string; targetLanguage: string };
 
 export type SentenceOrderCandidates = {
   candidates: SentenceOrders[];
@@ -94,11 +102,46 @@ async function readOwedLesson(lessonId: string) {
     : null;
 }
 
+/**
+ * The new answers and those the lesson already accepted that its bank can still build: a run can
+ * miss a right answer an earlier one found. A rewrite that must drop old answers clears them first.
+ */
+function mergeAnswers({
+  languages,
+  orders,
+  saved,
+  sentence,
+}: {
+  languages: SentenceOrderLanguages;
+  orders: SentenceOrders | undefined;
+  saved: { otherSentenceOrders: string[]; otherTranslationOrders: string[] } | undefined;
+  sentence: OwedSentence;
+}) {
+  const merged = keepSentenceOrders({
+    languages,
+    sentence: {
+      ...sentence,
+      otherOrders: [...(orders?.otherOrders ?? []), ...(saved?.otherSentenceOrders ?? [])],
+      otherTranslationOrders: [
+        ...(orders?.otherTranslationOrders ?? []),
+        ...(saved?.otherTranslationOrders ?? []),
+      ],
+    },
+  });
+
+  return {
+    otherSentenceOrders: merged.otherOrders,
+    otherTranslationOrders: merged.otherTranslationOrders,
+  };
+}
+
 async function writeOrders({
+  languages,
   lessonId,
   orders,
   sentences,
 }: {
+  languages: SentenceOrderLanguages;
   lessonId: string;
   orders: SentenceOrders[];
   sentences: readonly OwedSentence[];
@@ -119,17 +162,34 @@ async function writeOrders({
         throw new SentencesChangedError();
       }
 
+      const saved = await tx.lessonSentence.findMany({
+        select: { otherSentenceOrders: true, otherTranslationOrders: true, sentenceId: true },
+        where: { lessonId },
+      });
+
+      const written = sentences.map((sentence, index) => ({
+        ...sentence,
+        ...mergeAnswers({
+          languages,
+          orders: orders[index],
+          saved: saved.find((row) => row.sentenceId === sentence.sentenceId),
+          sentence,
+        }),
+      }));
+
       await Promise.all(
-        sentences.map((item, index) =>
+        written.map((item) =>
           tx.lessonSentence.update({
             data: {
-              otherSentenceOrders: orders[index]?.otherOrders ?? [],
-              otherTranslationOrders: orders[index]?.otherTranslationOrders ?? [],
+              otherSentenceOrders: item.otherSentenceOrders,
+              otherTranslationOrders: item.otherTranslationOrders,
             },
             where: { lessonId_sentenceId: { lessonId, sentenceId: item.sentenceId } },
           }),
         ),
       );
+
+      await refreshSentenceMistakes(tx, { lessonId, sentences: written });
     }),
   );
 
@@ -212,7 +272,12 @@ export async function writeCheckedSentenceOrders({
     serviceTier,
   });
 
-  return (await writeOrders({ lessonId, orders, sentences: candidates.sentences }))
+  return (await writeOrders({
+    languages: candidates,
+    lessonId,
+    orders,
+    sentences: candidates.sentences,
+  }))
     ? "written"
     : "changed";
 }
