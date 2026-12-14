@@ -8,7 +8,8 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
-import { type LearnerAnswer, recordLearnerAnswer } from "./record-learner-answer";
+import { recordLearnerAnswer } from "./_test-utils/record-answer";
+import { type LearnerAnswer } from "./record-learner-answer";
 
 const TIME_ZONE = "America/Sao_Paulo";
 

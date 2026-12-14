@@ -2,7 +2,8 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { gradeTypedItemAnswer } from "../../../learner/_utils/typed-grading";
-import { recordLearnerAnswer } from "../../../learner/record-learner-answer";
+import { type LearnerAnswer } from "../../../learner/record-learner-answer";
+import { recordLearnerAnswers } from "../../../learner/record-learner-answers";
 import { isStillAsked } from "../../../library/items/item-image";
 import { getItemMarking } from "../../scoring/mock-points";
 import { getPickOutcome } from "../../scoring/partial-credit";
@@ -37,7 +38,7 @@ function isDiagnostic({ grade, mock }: { grade: MockItemGrade; mock: MockSitting
   return !grade.answered || mock.conditions.purpose === "placement";
 }
 
-async function recordAnswer({
+function toLearnerAnswer({
   graded,
   mock,
   sessionId,
@@ -47,12 +48,12 @@ async function recordAnswer({
   mock: MockSitting;
   sessionId: string | null;
   timeZone: string;
-}) {
+}): LearnerAnswer {
   const { durationMs, grade, item } = graded;
   const paceMs = getPaceMs({ mock, section: graded.section });
   const diagnostic = isDiagnostic({ grade, mock });
 
-  await recordLearnerAnswer({
+  return {
     answer: grade.recorded,
     graded: { durationMs, expectedDurationMs: paceMs ?? undefined, isCorrect: grade.isCorrect },
     itemId: item.id,
@@ -67,7 +68,7 @@ async function recordAnswer({
     studySessionId: sessionId,
     timeZone,
     userId: mock.userId,
-  });
+  };
 }
 
 async function gradeAsked({
@@ -113,7 +114,6 @@ function getGradedQuestions({
     : asked;
 }
 
-/** Records answers sequentially so two answers on one skill update its memory in order. */
 export async function gradeMock({
   areas,
   mock,
@@ -168,13 +168,11 @@ export async function gradeMock({
     ),
   );
 
-  await graded
-    .filter((question) => !recorded.has(question.item.id))
-    .reduce(
-      (previous, question) =>
-        previous.then(() => recordAnswer({ graded: question, mock, sessionId, timeZone })),
-      Promise.resolve(),
-    );
+  await recordLearnerAnswers(
+    graded
+      .filter((question) => !recorded.has(question.item.id))
+      .map((question) => toLearnerAnswer({ graded: question, mock, sessionId, timeZone })),
+  );
 
   const skillNames = await loadSkillNames(graded.map((question) => question.item.skillId));
 

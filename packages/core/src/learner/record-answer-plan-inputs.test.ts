@@ -7,7 +7,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
-import { type LearnerAnswer, recordLearnerAnswer } from "./record-learner-answer";
+import { recordLearnerAnswer } from "./_test-utils/record-answer";
+import { type LearnerAnswer } from "./record-learner-answer";
 
 async function setup() {
   const [user, other, skill] = await Promise.all([userFixture(), userFixture(), skillFixture()]);

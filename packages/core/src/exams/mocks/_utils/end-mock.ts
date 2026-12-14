@@ -93,7 +93,7 @@ async function claimHandIn(
 
 /**
  * One request grades a hand-in; duplicates wait for its result without holding a database
- * connection. A failed finish may commit some answers; retrying records only the remaining ones.
+ * connection. A finish that fails after recording the answers keeps them; retrying skips them.
  */
 export async function endMock({
   mock,

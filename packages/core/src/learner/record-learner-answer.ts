@@ -5,7 +5,6 @@ import {
   type LearnerSkill,
   type Mistake,
   type TransactionClient,
-  prisma,
 } from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -19,15 +18,14 @@ import { hasPracticeCredit } from "../mistakes/_utils/practice-claim";
 import { fixMistakesAnsweredRight } from "../mistakes/fix-mistakes";
 import { type RecordedMistakeSnapshot as MistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { recordMistake } from "../mistakes/record-mistake";
+import { type AnswerLookups, loadAnswerSkill } from "./_utils/answer-lookups";
 import { createLearnerAttempt, writeAttemptAttribution } from "./_utils/create-learner-attempt";
 import { adoptStudyZone } from "./_utils/goal-time-zone";
 import { type LessonAnswerRun, getAttemptEvidence } from "./_utils/lesson-answer-evidence";
-import { markLearnerChanged } from "./_utils/mark-learner-changed";
-import { loadSkillHistory } from "./_utils/skill-answer-history";
-import { applyAnswerToLearnerSkill, loadSkillSurvivors } from "./_utils/update-learner-skill";
+import { loadRecentSkillAnswers } from "./_utils/skill-answer-history";
+import { applyAnswerToLearnerSkill } from "./_utils/update-learner-skill";
 import { type SkillReview, getAnswerEvents } from "./answer-events";
 import { type GradedAnswer } from "./answer-rating";
-import { loadExamWritingSkillIdsForLearner } from "./writing-skills";
 
 /** Diagnostics never create notebook mistakes and update memory only when correct or already being learned. */
 type LearnerAnswerPurpose = "diagnostic" | "learning";
@@ -74,7 +72,6 @@ type AnswerContext = {
   before: LearnerSkill | null;
   input: LearnerAnswer;
   itemId: string | null;
-  recent: { correct: number; total: number };
   skillId: string | null;
   stepId: string | null;
   transaction: TransactionClient;
@@ -117,6 +114,7 @@ async function updateMemory({
     {
       answer: input.graded,
       learning: input.purpose === "learning",
+      memory: before,
       reviewedAt: answeredAt,
       skillId,
       timeZone: input.timeZone,
@@ -156,7 +154,7 @@ async function saveNotebookMiss({
   context: AnswerContext;
   practiceCredit: boolean;
 }) {
-  const { answeredAt, before, input, itemId, recent, skillId, stepId, transaction } = context;
+  const { answeredAt, before, input, itemId, skillId, stepId, transaction } = context;
   const entry = input.mistake;
 
   if (input.graded.isCorrect || input.purpose !== "learning" || !entry) {
@@ -176,6 +174,13 @@ async function saveNotebookMiss({
 
     return null;
   }
+
+  const recent = await loadRecentSkillAnswers({
+    excludeAttemptId: attemptId,
+    skillId,
+    transaction,
+    userId: input.userId,
+  });
 
   return recordMistake(
     {
@@ -203,26 +208,14 @@ async function saveNotebookMiss({
   );
 }
 
-async function updateAnswerMemory(context: AnswerContext) {
-  const { input, skillId, transaction } = context;
-
-  const written = skillId
-    ? await loadExamWritingSkillIdsForLearner({
-        skillIds: [skillId],
-        tx: transaction,
-        userId: input.userId,
-      })
-    : null;
-
-  return skillId && written?.has(skillId) ? null : updateMemory(context);
-}
-
 /** Internal: callers must authorize the learner and grade the answer before supplying input.userId. */
 export async function persistLearnerAnswer({
   input: answer,
+  lookups,
   transaction,
 }: {
   input: LearnerAnswer;
+  lookups?: AnswerLookups;
   transaction: TransactionClient;
 }) {
   const answeredAt = answer.answeredAt ?? new Date();
@@ -249,15 +242,16 @@ export async function persistLearnerAnswer({
       })
     : true;
 
-  const skillId = input.skillId
-    ? (await loadSkillSurvivors([input.skillId], transaction))(input.skillId)
-    : null;
-
-  const history = await loadSkillHistory({ skillId, transaction, userId: input.userId });
+  const { before, skillId, written } = await loadAnswerSkill({
+    lookups,
+    skillId: input.skillId ?? null,
+    transaction,
+    userId: input.userId,
+  });
 
   const context: AnswerContext = {
-    ...history,
     answeredAt,
+    before,
     input,
     itemId: input.itemId ?? null,
     skillId,
@@ -273,7 +267,7 @@ export async function persistLearnerAnswer({
     transaction,
   });
 
-  const review = practiceCredit ? await updateAnswerMemory(context) : null;
+  const review = practiceCredit && !written ? await updateMemory(context) : null;
   const { fixed: fixedMistakes, replayed } = await fixAnsweredMistakes(context);
 
   const notebook = await saveNotebookMiss({ attemptId: attempt.id, context, practiceCredit });
@@ -330,16 +324,4 @@ export function publishLearnerAnswer({
   if (events.length > 0) {
     after(() => trackLearnerEvents({ events, platform, userId }));
   }
-}
-
-/** Commits the answer and notebook changes together; checkpoint writers use their enclosing transaction instead. */
-export async function recordLearnerAnswer(input: LearnerAnswer): Promise<RecordedLearnerAnswer> {
-  const { events, recorded } = await prisma.$transaction(async (transaction) => {
-    await markLearnerChanged(transaction, { planInputs: true, userId: input.userId });
-    return persistLearnerAnswer({ input, transaction });
-  });
-
-  publishLearnerAnswer({ events, userId: input.userId });
-
-  return recorded;
 }
