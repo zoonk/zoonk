@@ -12,7 +12,8 @@ import {
   isOnSearchedSite,
 } from "./research-search-tools";
 
-const DEFAULT_MAX_STEPS = 8;
+// Gateway searches run inside a single SDK step. Only local tools need another step.
+const MAX_STEPS_WITH_LOCAL_TOOLS = 8;
 
 /**
  * A page on a site no search returned was invented, so a task keeps only what `isSearched` passes.
@@ -22,7 +23,6 @@ export async function runSearchTask<T>({
   analytics,
   fallbackModels,
   libraryInput,
-  maxSteps = DEFAULT_MAX_STEPS,
   model,
   reasoning,
   serviceTier,
@@ -39,7 +39,6 @@ export async function runSearchTask<T>({
   fallbackModels: readonly string[];
   /** The prompt holds public documents alone (see `runTaskGeneration`). */
   libraryInput?: boolean;
-  maxSteps?: number;
   model: string;
   reasoning?: Reasoning;
   serviceTier?: ServiceTier;
@@ -69,7 +68,7 @@ export async function runSearchTask<T>({
           useFallback: useFallback && searchTool !== "native",
         }),
         reasoning,
-        stopWhen: isStepCount(maxSteps),
+        stopWhen: tools ? isStepCount(MAX_STEPS_WITH_LOCAL_TOOLS) : undefined,
         tools: { ...buildResearchSearchTools({ model, searchTool }), ...tools },
       }),
     libraryInput,
@@ -91,7 +90,9 @@ export async function runSearchTask<T>({
       isOnSearchedSite({ domains, hosts, url }),
     output: result.output,
     provenance,
-    searchCalls: result.steps.flatMap((step) => step.toolCalls).length,
+    searchCalls: result.steps
+      .flatMap((step) => step.toolCalls)
+      .filter((call) => call.providerExecuted).length,
     usage: result.usage,
   };
 }

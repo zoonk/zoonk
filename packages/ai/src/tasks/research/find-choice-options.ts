@@ -19,8 +19,6 @@ const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
 
-const MAX_STEPS = 4;
-
 const schema = z.object({
   board: z.string().nullable(),
   edition: z.string().nullable(),
@@ -62,7 +60,6 @@ export async function findChoiceOptions({
     analytics,
     fallbackModels,
     libraryInput: true,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
