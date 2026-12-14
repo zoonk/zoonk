@@ -8,12 +8,26 @@
 @media (35rem <= width < 64rem) and (height < 480px) {
   :is(
     [data-slot="task-body"],
+    [data-slot="question-block"],
     [data-slot="lesson-screen"] .max-w-column,
     [data-slot="player-choice-scene"],
     [data-slot="interactive-step-layout"],
     [data-slot="onboarding-column"]
   ):has(.question-pages) {
     max-width: none;
+  }
+
+  :is(main, [data-slot="session-frame"], [data-slot="task-frame"]):has(.question-pages) {
+    :is([data-slot="task-header-progress"], [data-slot="task-header-segments"]) {
+      max-width: none;
+    }
+
+    @container bottom-bar (width >= 35rem) {
+      [data-slot="bottom-bar-row"] {
+        width: max(50%, 20rem);
+        margin-inline-end: 0;
+      }
+    }
   }
 
   .question-pages {
@@ -35,10 +49,7 @@
       position: sticky;
       top: 4.5rem;
       align-self: flex-start;
-      max-height: max(
-        5rem,
-        100dvh - 5rem - var(--task-dock, 5.5rem) - var(--page-safe-bottom, 0px)
-      );
+      max-height: max(5rem, 100dvh - 5rem - var(--task-dock, 5.5rem));
       overflow-y: auto;
     }
 

@@ -75,7 +75,6 @@ import com.zoonk.android.feature.mock.mockQuestionPlace
 import com.zoonk.android.feature.mock.mockSectionTitle
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
-import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -101,7 +100,7 @@ import com.zoonk.android.ui.scaffold.LocalBarNoteRoom
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.barNoteViewport
-import com.zoonk.android.ui.scaffold.passageFitsBeside
+import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -179,7 +178,7 @@ internal fun MockRunnerView(
 
         // The whole pane scrolls, margins included, with the question held to a readable column.
         val noteRoom = LocalBarNoteRoom.current
-        val split = !question.essay && question.question.hasPassage && passageFitsBeside()
+        val split = passageBeside()
         val answerScroll = key(question.itemId.takeIf { split }) { rememberScrollState() }
         Row(Modifier.padding(padding).fillMaxSize()) {
             if (split) {

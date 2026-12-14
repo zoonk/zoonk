@@ -96,7 +96,7 @@ private fun TaskTopBar(
     var span by remember { mutableStateOf<PageSpan?>(null) }
 
     BoxWithConstraints(Modifier.onPageSpan { span = it }) {
-        val fold = screenSplit(maxWidth, span)
+        val fold = if (passageBeside()) null else screenSplit(maxWidth, span)
 
         CenterAlignedTopAppBar(
             colors = TopAppBarDefaults.topAppBarColors(actionIconContentColor = MaterialTheme.colorScheme.onSurface),

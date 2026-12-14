@@ -46,6 +46,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.mock.mockSubject
 import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.mock.result.MockResult
+import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -66,9 +67,11 @@ import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.LocalBarNoteRoom
+import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.passageFitsBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockExamCurrent
@@ -167,8 +170,23 @@ private fun MockRunScreen(
         view.breakUntil != null && current == null -> MockBreak(viewModel, run, view.breakUntil!!, leave)
         current != null && run.timeUp -> MockTimeUp(viewModel, run, leave)
         current?.kind == MockExamCurrent.Kind.SPEAKING -> MockSpeaking(viewModel, run, current, navigator, leave)
-        current != null -> MockRunnerView(viewModel, run, current, MockAudio(app.speech, app.listeningPlays, app.sessions.current), leave)
+        current != null -> MockQuestionScreen(viewModel, run, current, app, leave)
         else -> MockHandedIn(viewModel, run, leave)
+    }
+}
+
+@Composable
+private fun MockQuestionScreen(
+    viewModel: MockRunnerViewModel,
+    run: MockRun,
+    current: MockExamCurrent,
+    app: AppContainer,
+    leave: () -> Unit,
+) {
+    val question = run.question ?: return
+    val beside = !question.essay && question.question.hasPassage && passageFitsBeside()
+    SpreadScreen(spreads = beside, hasPassage = beside) {
+        MockRunnerView(viewModel, run, current, MockAudio(app.speech, app.listeningPlays, app.sessions.current), leave)
     }
 }
 
