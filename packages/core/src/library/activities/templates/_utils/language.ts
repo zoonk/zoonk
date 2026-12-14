@@ -7,9 +7,9 @@ function sentenceWords(sentence: string): string[] {
     .filter(Boolean);
 }
 
-export function sentenceKey(sentence: string): string {
+export function sentenceKey(sentence: string, language?: string): string {
   return sentenceWords(sentence)
-    .map((word) => word.toLocaleLowerCase())
+    .map((word) => word.toLocaleLowerCase(language))
     .join(" ");
 }
 

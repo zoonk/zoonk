@@ -35,6 +35,7 @@ struct MistakeLessonQuestionView: View {
   @State private var showsSaveReport = false
   @State private var grade: MistakePracticeGrade?
   @State private var failures = 0
+  @State private var openedAt = Date.now
   @State private var shownAt = Date.now
   @State private var isExplaining = false
   @State private var dispute: SpokenTakeDispute?
@@ -155,7 +156,7 @@ struct MistakeLessonQuestionView: View {
 
   private var canCheck: Bool {
     !speechChecking && state.phase == .playing
-      && replay.step.canCheck(state.currentAnswer, openedAt: shownAt)
+      && replay.step.canCheck(state.currentAnswer, openedAt: openedAt)
   }
 
   var body: some View {
@@ -189,6 +190,7 @@ struct MistakeLessonQuestionView: View {
     }
     .environment(work)
     .environment(recordInBar)
+    .trackQuestionTime($shownAt)
     .environment(prompt)
     .environment(\.lessonAudio, sounds)
     .announcesStatus(announcement)

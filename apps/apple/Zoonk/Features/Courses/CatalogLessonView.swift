@@ -102,7 +102,7 @@ private struct CatalogLessonList: View {
             }
           }
         } header: {
-          Label {
+          let title =
             if guess {
               Text(
                 "Just a guess, it doesn't count", tableName: "Courses",
@@ -113,12 +113,10 @@ private struct CatalogLessonList: View {
               Text(
                 "Quick question", tableName: "Courses", comment: "Over a lesson's first question")
             }
-          } icon: {
-            Image(systemName: guess ? "dice" : "sparkles")
-              .accessibilityHidden(true)
-          }
-          .sectionTitleStyle()
-          .layoutSectionText()
+          Chip(title, systemImage: guess ? "dice" : "sparkles")
+            .textCase(nil)
+            .accessibilityAddTraits(.isHeader)
+            .layoutSectionText(title)
         } footer: {
           SectionFooter {
             Text(

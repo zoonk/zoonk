@@ -44,6 +44,7 @@ struct CheckpointScreen: View {
         checkpoint
       }
     }
+    .trackQuestionTime($shownAt)
     .task(id: session.authenticatedSession) { await read() }
     .task { await settings.preferences.load() }
     .feedbackSheet(
@@ -372,11 +373,9 @@ private struct DuelOver: View {
   var body: some View {
     if state.isDuel, let decision = state.decision {
       VStack(spacing: 16) {
-        TricksterCharacter(
-          cracks: TricksterCharacter.cracks(right: state.broken, passMark: state.plates)
-        )
-        .frame(width: 160, height: 160)
-        .accessibilityHidden(true)
+        DuelTrickster(state: state)
+          .frame(width: 160, height: 160)
+          .accessibilityHidden(true)
 
         Text(DuelCopy.decisionLine(decision))
           .typeStyle(.section)
@@ -700,7 +699,11 @@ enum CheckpointCopy {
         "Mock exam", table: "Practice", comment: "Title of a mock exam block.")
     }
 
-    return checkpoint.isDuel
+    return questionTitle(duel: checkpoint.isDuel)
+  }
+
+  static func questionTitle(duel: Bool) -> LocalizedStringResource {
+    duel
       ? LocalizedStringResource(
         "The Trickster", table: "Practice", comment: "Title of a Trickster duel.")
       : LocalizedStringResource(

@@ -5,6 +5,35 @@ import XCTest
 
 @MainActor
 final class TutorConversationTests: XCTestCase {
+  func testShownOfferFollowsSubscriptionChangesWithoutLosingTheDraft() async throws {
+    func offer(_ access: String) throws -> Components.Schemas.TutorToolOffer {
+      let json = """
+        {"kind":"mockExam","goalId":"01a11014-0000-7000-8000-000000000001","subjects":[],"access":"\(access)"}
+        """
+      return try JSONDecoder().decode(Components.Schemas.TutorToolOffer.self, from: Data(json.utf8))
+    }
+
+    let cache = AppCache(session: .preview(account: .tutorTestAccount))
+    let api = TutorAPIStub()
+    var turn = TutorTurn.fixture(id: "mock")
+    turn.toolOffer = try offer("plusRequired")
+    api.thread.turns = [turn]
+    let conversation = TutorStore(api: api, cache: cache)
+      .conversation(.plan(goalId: "goal", conversationId: "conversation"))
+    conversation.thread.beginViewing()
+    defer { conversation.thread.endViewing() }
+    await conversation.thread.load()
+    conversation.draft = "What about math?"
+
+    for access in ["open", "plusRequired"] {
+      let expected = try offer(access)
+      api.thread.turns[0].toolOffer = expected
+      cache.invalidate([.userSubscription])
+      try await waitForTestCondition { conversation.turns.first?.toolOffer == expected }
+      XCTAssertEqual(conversation.draft, "What about math?")
+    }
+  }
+
   func testSendingStreamsTheAnswerInPlace() async {
     let api = TutorAPIStub(answers: [[.text("An orbit "), .text("is a path."), .finish]])
     let conversation = makeConversation(api: api)

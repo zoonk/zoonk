@@ -73,6 +73,7 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.WorkedSteps
 import com.zoonk.android.feature.questions.initialAnswer
@@ -154,6 +155,7 @@ fun CheckpointScreen(
         ) { CheckpointViewModel(blockId, app.checkpoints) }
     val duel by viewModel.duel.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
+    TrackQuestionTime(viewModel.questionClock)
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
     BackHandler(onBack = viewModel::close)
@@ -288,8 +290,10 @@ internal fun DuelPlay(
     // The band rises for the answer a press just checked; one shown again after a rotation is still.
     val arrives = remember(feedback?.itemId) { feedback != null }
 
-    LaunchedEffect(feedback) {
-        feedback?.let { trickster.play(if (it.isCorrect) TricksterAct.Flinch else TricksterAct.Smug, it.itemId) }
+    if (feedback != null && count.decision == null) {
+        LaunchedEffect(feedback) {
+            trickster.play(if (feedback.isCorrect) TricksterAct.Flinch else TricksterAct.Smug, feedback.itemId)
+        }
     }
 
     // A duel shows a recording's set with its question and never a passage beside it.
@@ -471,7 +475,11 @@ private fun DuelAside(
         }
     }
     if (read.isDuel) {
-        TricksterArt(Modifier.size(160.dp), cracks = shieldCracks(count.broken, count.plates), state = trickster)
+        if (count.decision != null) {
+            DecidedTrickster(count, Modifier.size(160.dp))
+        } else {
+            TricksterArt(Modifier.size(160.dp), cracks = shieldCracks(count.broken, count.plates), state = trickster)
+        }
         ShieldPlates(count.broken, count.plates, Modifier.fillMaxWidth(), MeterSize.Band, count.beat)
         ShieldRings(count.chances, count.misses, size = MeterSize.Band, beat = count.beat)
         val toGo = count.plates - count.broken

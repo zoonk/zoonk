@@ -3,6 +3,7 @@
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type Dispatch, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
+import { useQuestionClock } from "../_utils/use-activity-clock";
 import { type SpokenTakeRequests, useSpokenDisputes } from "../speech/spoken-dispute";
 import { type AnswerSender, getSentDurationMs } from "./drill/drill-types";
 import {
@@ -184,7 +185,7 @@ export function useMistakePractice({
   const [state, dispatch] = useReducer(practiceReducer, batch, createPracticeState);
   const { steps, roundId } = state;
   const step = steps[state.index];
-  const shownAt = useRef(0);
+  const clock = useQuestionClock();
   const disputes = useSpokenDisputes();
   const staleRef = useRef(false);
 
@@ -192,7 +193,7 @@ export function useMistakePractice({
   const recording = usePracticeRecording({
     answerIds: state.answerIds,
     dispatch,
-    elapsedMs: () => Date.now() - shownAt.current,
+    elapsedMs: clock.durationMs,
     index: state.index,
     onStale: () => void refresh(),
     record: actions.record && afterDisputes(disputes, actions.record),
@@ -202,15 +203,11 @@ export function useMistakePractice({
 
   const attempt = useRef<Attempt | null>(null);
 
-  useEffect(() => {
-    shownAt.current = Date.now();
-  }, []);
-
   function replaceBatch(next: PracticeBatch) {
     attempt.current = null;
     staleRef.current = false;
     recording.reset();
-    shownAt.current = Date.now();
+    clock.restart();
     dispatch({ ...next, type: "loaded" });
   }
 
@@ -259,7 +256,7 @@ export function useMistakePractice({
   };
 
   const check = (answer: PracticeAnswer, sender: AnswerSender) => {
-    const elapsedMs = Date.now() - shownAt.current;
+    const elapsedMs = clock.durationMs();
 
     const sent = {
       answer,
@@ -300,7 +297,7 @@ export function useMistakePractice({
     end: () => dispatch({ type: "end" }),
     next: () => {
       recording.reset();
-      shownAt.current = Date.now();
+      clock.restart();
       dispatch({ type: "next" });
     },
     notSure: () => check(NOT_SURE, "notSure"),
@@ -321,7 +318,7 @@ export function useMistakePractice({
     },
     spokenTakes: actions.spokenTakes,
     start: () => {
-      shownAt.current = Date.now();
+      clock.restart();
       dispatch({ type: "start" });
 
       if (step) {

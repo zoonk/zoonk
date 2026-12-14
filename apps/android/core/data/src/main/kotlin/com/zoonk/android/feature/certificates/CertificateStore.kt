@@ -72,8 +72,9 @@ class CertificateStore(
      * nothing: only results show the mark, and [isClosed] skips it there.
      */
     suspend fun markShown(code: String): Boolean {
-        closed += code
-        return cache.mutate(shows = null) { session -> api.markShown(session, code) } is MutationResult.Done
+        val saved = cache.mutate(shows = null) { session -> api.markShown(session, code) } is MutationResult.Done
+        if (saved) closed += code
+        return saved
     }
 
     /** Every certificate of the plan's finished units, the ones it writes now included; the goal map then shows them. */

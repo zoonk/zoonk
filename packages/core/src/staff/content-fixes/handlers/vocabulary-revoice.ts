@@ -10,6 +10,7 @@ import {
   TABLE,
   UNIT_KIND,
   type VocabularyModel,
+  type VocabularyRow,
   clipSchema,
   loadClip,
   loadRow,
@@ -39,7 +40,16 @@ type RestoreProposed<Model extends VocabularyModel> = {
 async function loadVoicedRow(
   db: TransactionClient,
   { id, model }: { id: string; model: VocabularyModel },
-): Promise<{ problem: string } | { clip: Clip; language: string; orgSlug: string; text: string }> {
+): Promise<
+  | { problem: string }
+  | {
+      clip: Clip;
+      language: string;
+      orgSlug: string;
+      reading?: VocabularyRow["reading"];
+      text: string;
+    }
+> {
   const [row, clip] = await Promise.all([loadRow(db, { id, model }), loadClip(db, { id, model })]);
 
   if (!row || !clip) {
@@ -52,7 +62,13 @@ async function loadVoicedRow(
     };
   }
 
-  return { clip, language: row.targetLanguage, orgSlug: row.organization.slug, text: row.text };
+  return {
+    clip,
+    language: row.targetLanguage,
+    orgSlug: row.organization.slug,
+    reading: row.reading,
+    text: row.text,
+  };
 }
 
 async function resolveRevoice<Model extends VocabularyModel>(
@@ -71,6 +87,7 @@ async function resolveRevoice<Model extends VocabularyModel>(
       language: row.language,
       model,
       orgSlug: row.orgSlug,
+      ...(row.reading ? { reading: row.reading } : {}),
       text: row.text,
     }),
     ok: true,
@@ -128,6 +145,7 @@ async function applyRevoice(
   const data = readFixClip(context, {
     language: row.targetLanguage,
     model: stored.model,
+    reading: row.reading,
     text: stored.text,
   });
 

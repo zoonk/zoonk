@@ -180,6 +180,7 @@ async function gradeOpenRecording({
         step: {
           id: step.id,
           learnerLanguage: lesson.language,
+          lessonId: lesson.lessonId,
           romanization: step.content.romanization,
           storedContent: step.content,
           targetLanguage: step.content.language,

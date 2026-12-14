@@ -177,13 +177,11 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   let actions: Actions
 
   @Environment(\.isInSheet) private var isInSheet
-  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.isWideBar) private var isWide
   @Environment(\.isTaskScreen) private var isTask
-  @Environment(\.windowWidth) private var windowWidth
   @State private var columns: [ColumnMargins] = []
 
   private var column: ColumnMargins? { columns.count == 1 ? columns.first : nil }
-  private var isWide: Bool { WideBar.isWide(windowWidth: windowWidth, isStacked: isStacked) }
 
   func body(content: Content) -> some View {
     content
@@ -341,15 +339,14 @@ extension View {
 
 }
 
-/// Main's bar from its `lg`, a window at least that wide: the main action sits at the bar's end, at
-/// least `mainActionMinWidth` wide. Narrower, as any iPad in portrait (`PaneSpace`), the bar is a
-/// phone's, with "I don't know yet" above the way back.
 enum WideBar {
   static let mainActionMinWidth: CGFloat = 160
+}
 
-  static func isWide(windowWidth: CGFloat, isStacked: Bool) -> Bool {
-    windowWidth >= PaneSpace.minimumPagesWidth && !isStacked
-  }
+extension EnvironmentValues {
+  /// Main's lg breakpoint, before the readable column narrows the bar. A single page of a
+  /// spread and accessibility text keep the phone layout.
+  var isWideBar: Bool { windowWidth >= 1024 && !isPaneSplit && !stacksContent }
 }
 
 extension View {

@@ -96,6 +96,7 @@ struct MistakePracticeScreen: View {
       state = MistakePracticeState(entries: [])
       await read()
     }
+    .trackQuestionTime($shownAt)
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "mistake-practice", reportType: .saveFailure), isReport: true

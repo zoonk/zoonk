@@ -92,8 +92,8 @@
   "mock_result_timing": "80e0be0a159becc4d4908a7031b0c7dbe09d2c6cb2ec482e748707df280dafdc",
   "mock_result_timing_area": "197b5aa76b3dc0ee00c812bbbc532ed805835145136d9f9aa1415bc0664df8df",
   "mock_result_to_pass": "375cbf496d5088cedfb38b1a573d162958fe818189f98f5f21fec2ee35d6c1c6",
-  "mock_result_typed_estimate": "36957255afc6c84e05cf13cb3c66929ebdf63358a013279a2094b43d19e952f9",
-  "mock_result_typed_no_estimate": "4ab39037917a3fb5b77e233e1873534374030cd61e56d3fd9b4bbd5cdeb16409",
+  "mock_result_typed_estimate": "0861639e087d32f969461e8947f42089fcdcd98d0cdf0ec731f21cc1ccc911e9",
+  "mock_result_typed_no_estimate": "195775ef7475845ce3259a4f011fd6c8caa2cbcb149f34a66419e9db8be64454",
   "mock_result_unjudged_percent": "4ccfc396e65a20d7acc092ed350cdd2d007d011bcb0d2107b387a7f56ff3be43",
   "mock_result_unjudged_points": "d97697705d8e54a4feb83894ba1f03403ce9e9a7972ce9f54bcfd756dc0890d5",
   "mock_result_unjudged_points_decimal": "c204d5783a64c4befcf6388fe2906d05c1a3b5badb9d11bb8d1e418a338d5884",
@@ -290,9 +290,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Puntaje estimado, de 0 a %1$s</string>
     <string name="mock_result_not_every_task">No se completaron todas las tareas, así que no hay una estimación para esta sección.</string>
-    <string name="mock_result_typed_no_estimate">Respondiste por escrito en al menos una tarea y el texto no permite saber cómo hablas, así que no hay una estimación para la parte de expresión oral. La próxima vez, da tus respuestas en voz alta en todas las tareas para obtenerla.</string>
+    <string name="mock_result_typed_no_estimate">No pudimos evaluar tu pronunciación ni tu fluidez con respuestas escritas. Responde en voz alta en cada tarea para obtener un puntaje estimado.</string>
     <string name="mock_result_task_not_graded">No se pudo calificar una tarea, así que la parte de expresión oral no tiene un puntaje estimado.</string>
-    <string name="mock_result_typed_estimate">Respondiste por escrito en al menos una tarea, así que la estimación no tiene en cuenta cómo hablaste en ella.</string>
+    <string name="mock_result_typed_estimate">No evaluamos tu pronunciación en las tareas en las que solo respondiste por escrito.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">El examen exige al menos %1$s de %2$s sumando esta sección y la de escucha.</string>
     <string name="mock_result_pass_paper">El examen exige al menos %1$s en esta sección.</string>

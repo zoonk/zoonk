@@ -241,8 +241,8 @@
   "plan_save_failed": "507da7b1a0c223b5d089cf16dd020631e75f8e19599cc220e2ee576aeffee520",
   "plan_score_band": "3424e5f0fb041098ba75e33f16c1310a022efc7d0e276750b9baf6836c0774be",
   "plan_score_band_range": "a187295df9866e6745017b9b2f636d1fddba531b43af5f962b83f51793791c78",
-  "plan_score_percent": "549d7473d84de9bb35618f31d0c0cce36b2b2905603076d05699dc180aa86d2d",
-  "plan_score_percent_range": "0af58cd17b0a9b65a2de7c49ce2ebd60550a9e8e35a59fc32283ded511cfa4ec",
+  "plan_score_percent": "3c82f1db6b41fac5c93457f1d8ab5b61ad850ff1ebe837f605a6d7b638b357d2",
+  "plan_score_percent_range": "2b35f4b116e68a40285d70996268755af2b80c5cf66a1760aaa6dba994b242d9",
   "plan_score_range": "ff14ce8f5b0765ea90618776915ac37d3a163ffaefef6eadec5d9e7d2e1908ba",
   "plan_setup_left_description": "5c7e7a22a90c2268d2e370abd4086dccae2c24943d8e27d2e4ac91550a081363",
   "plan_setup_left_title": "29da66c6956fd94d5a83a5ffda9e77f16bab4976b1870e49f3610b28a1855a8d",
@@ -474,8 +474,8 @@
         <item quantity="one">Basierend auf %d Wiederholung aller Themen</item>
         <item quantity="other">Basierend auf %d Wiederholungen aller Themen</item>
     </plurals>
-    <string name="plan_score_percent">%1$s%%</string>
-    <string name="plan_score_percent_range">%1$s%% bis %2$s%%</string>
+    <string name="plan_score_percent">%1$s %%</string>
+    <string name="plan_score_percent_range">%1$s %% bis %2$s %%</string>
     <string name="plan_score_band">Bandwert %1$s</string>
     <string name="plan_score_band_range">Bandwert %1$s bis %2$s</string>
     <string name="plan_score_range">%1$s bis %2$s</string>

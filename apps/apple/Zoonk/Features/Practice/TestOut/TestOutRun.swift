@@ -96,7 +96,9 @@ struct TestOutRun: View {
         TestQuestionTop(
           title: title, answered: shown, total: total,
           stop: given > 0 && !ended
-            ? TestStop(id: question?.itemId ?? "", waits: isPending, action: onStop) : nil)))
+            ? TestStop(id: question?.itemId ?? "", waits: isPending, action: onStop) : nil))
+    )
+    .trackQuestionTime($shownAt)
   }
 
   private func asked(_ question: PracticeQuestion, isLocked: Bool) -> PracticeQuestionView {

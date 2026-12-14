@@ -577,6 +577,7 @@ msgstr "내 계획에 포함"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
@@ -2663,6 +2664,7 @@ msgstr "트릭스터"
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
+#: src/session/use-block-copy.ts
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "챌린지"
@@ -2976,6 +2978,12 @@ msgstr "전체"
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "레슨을 완료하면 여기에 표시돼요. 언제든 다시 해 볼 수 있어요."
+
+#: src/completed-lessons/completed-lessons-view.tsx
+#: src/country/country-picker.tsx
+msgctxt "hKUYhf"
+msgid "Couldn't load the list."
+msgstr "목록을 불러오지 못했어요."
 
 #. [feedback-topic] A question the learner can send.
 #. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
@@ -3400,11 +3408,6 @@ msgstr "{count, plural, other {#개국}}"
 msgctxt "n6WiTf"
 msgid "All countries"
 msgstr "모든 나라"
-
-#: src/country/country-picker.tsx
-msgctxt "hKUYhf"
-msgid "Couldn't load the list."
-msgstr "목록을 불러오지 못했어요."
 
 #: src/country/country-picker.tsx
 msgctxt "a0lFbM"
@@ -6115,15 +6118,9 @@ msgstr "평가 기준별"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "F4DXOt"
-msgid "You typed your replies, so this estimate leaves out how you sound."
-msgstr "답변을 글로 입력해서 이번 예상 점수에는 음성 평가가 포함되지 않아요."
-
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "hsJlm7"
-msgid "Focus"
-msgstr "집중할 점"
+msgctxt "to5QB7"
+msgid "You typed all your answers, so we didn't score pronunciation."
+msgstr "모든 답변을 글로 입력해서 발음은 평가하지 않았어요."
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
@@ -6163,6 +6160,11 @@ msgstr "모의고사가 준비되면 바로 열려요."
 msgctxt "Vyzuj3"
 msgid "Try another mock"
 msgstr "다른 모의고사 보기"
+
+#: src/language/exam-speaking/exam-speaking-criteria.tsx
+msgctxt "EwC5nZ"
+msgid "On these scales, {band} is the {level} level."
+msgstr "이 척도에서 {band}에 해당하면 {level} 수준이에요."
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6462,14 +6464,14 @@ msgid "Near {level}"
 msgstr "{level}에 가까움"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "EwC5nZ"
-msgid "On these scales, {band} is the {level} level."
-msgstr "이 척도에서 {band}에 해당하면 {level} 수준이에요."
+msgctxt "AffVcL"
+msgid "You typed all your answers, so we didn't score fluency."
+msgstr "모든 답변을 글로 입력해서 유창성은 평가하지 않았어요."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "Y8Cr96"
-msgid "You didn't say much, so this estimate is rough."
-msgstr "답변이 짧아서 정확하게 추정하기 어려워요."
+msgctxt "ACclLH"
+msgid "Your answers were short, so this is a rough estimate, not an official score."
+msgstr "답변이 짧아서 점수를 대략적으로만 추정했어요. 공식 점수는 아니에요."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "p7Ub7O"
@@ -8856,9 +8858,9 @@ msgid "Not every task was done, so there's no estimate for this paper."
 msgstr "끝내지 않은 과제가 있어서 이 파트의 예상 점수가 없어요."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "O_pcml"
-msgid "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one."
-msgstr "글로 답한 과제가 있어요. 글만으로는 발음이나 말하는 방식을 알 수 없어 말하기 파트의 예상 점수를 낼 수 없어요. 예상 점수를 받으려면 다음에는 모든 과제에 말로 답해 주세요."
+msgctxt "ozT6bn"
+msgid "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate."
+msgstr "글로 입력한 답변으로는 발음이나 유창성을 평가할 수 없었어요. 예상 점수를 받으려면 모든 과제에서 말로 답해 주세요."
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"
@@ -8886,9 +8888,9 @@ msgid "Estimated score, from <mono>0</mono> to <mono>{max}</mono>"
 msgstr "예상 점수, <mono>0</mono>부터 <mono>{max}</mono>까지"
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "xQAJsr"
-msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
-msgstr "글로 답한 과제가 있어 그 과제의 발음이나 말하는 방식은 예상 점수에 반영하지 않았어요."
+msgctxt "txObzg"
+msgid "We didn't score pronunciation for tasks you answered only by typing."
+msgstr "글로만 답한 과제에서는 발음을 평가하지 않았어요."
 
 #: src/mock/mock-result-view.tsx
 msgctxt "2mUitd"

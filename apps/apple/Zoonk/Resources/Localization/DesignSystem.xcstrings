@@ -257,7 +257,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -396,25 +396,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z rzędu bez błędu"
+                  "value" : "%lld z rzędu bez błędu"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z rzędu bez błędu"
+                  "value" : "%lld z rzędu bez błędu"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z rzędu bez błędu"
+                  "value" : "%lld z rzędu bez błędu"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z rzędu bez błędu"
+                  "value" : "%lld z rzędu bez błędu"
                 }
               }
             }
@@ -1412,7 +1412,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie"
+            "value" : "W trakcie"
           }
         },
         "pt" : {
@@ -2000,7 +2000,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisano w zeszycie błędów"
+            "value" : "Zapisano w zeszycie błędów"
           }
         },
         "pt" : {
@@ -2065,7 +2065,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krok %1$lld z %2$lld"
+            "value" : "Krok %1$lld z %2$lld"
           }
         },
         "pt" : {

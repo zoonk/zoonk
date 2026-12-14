@@ -2172,11 +2172,6 @@ msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "Può applicare le correzioni che una nuova versione introduce nei piani e nei progressi degli studenti. Ogni correzione verrà registrata a tuo nome."
 
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.z06lTS"
-msgid "It can't change course content by itself."
-msgstr "Non può modificare da solo i contenuti del corso."
-
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.hTEHLL"
@@ -4983,7 +4978,7 @@ msgstr "Una domanda di ripasso da una lezione precedente."
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.BkpgO4"
 msgid "See if you're ready before it counts."
-msgstr "Scopri se sei preparato prima che il risultato conti."
+msgstr "Scopri come va la tua preparazione prima dell’esame."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/mock-exams.tsx
@@ -5121,7 +5116,7 @@ msgstr "Un attestato di completamento con il tuo nome."
 #: src/components/marketing/home-chapters.tsx
 msgctxt "BkpgO4"
 msgid "See if you're ready before it counts."
-msgstr "Scopri se sei preparato prima che il risultato conti."
+msgstr "Scopri come va la tua preparazione prima dell’esame."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "1pO1Jt"

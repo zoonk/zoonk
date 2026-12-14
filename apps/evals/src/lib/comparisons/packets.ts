@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import path from "node:path";
 import { type RegisteredTask } from "../types";
+import { containsExcerpt, matchingControls } from "./controls";
 import { hash, hashJson } from "./identity";
 import {
   type Attempt,
@@ -173,12 +174,12 @@ export function buildPackets(
         const repeated = repeatIncumbent ? incumbent : challenger;
         const repeatedSide = repeatIncumbent ? "incumbent" : "challenger";
 
-        const sameLanguage = selection.controls.pairs.filter(
-          (control) => control.input.language === testCase.language,
-        );
+        const sameLanguage = matchingControls({
+          controls: selection.controls,
+          language: testCase.language,
+        });
 
-        const bankEntries = sameLanguage.length > 0 ? sameLanguage : selection.controls.pairs;
-        const bank = bankEntries[controlIndex % bankEntries.length];
+        const bank = sameLanguage[controlIndex % sameLanguage.length];
 
         if (!bank) {
           throw new Error("Missing sealed control.");
@@ -270,7 +271,11 @@ function coversCriteria({
   return JSON.stringify(voted.toSorted()) === JSON.stringify(audit ? [] : keys);
 }
 
-function gradePacket(sealed: SealedPacket, response: z.infer<typeof ownerResponseSchema>) {
+function gradePacket(
+  sealed: SealedPacket,
+  response: z.infer<typeof ownerResponseSchema>,
+  checkQuotes: boolean,
+) {
   const failures: PacketFailure[] = [];
   const keys = sealed.packet.criteria.map((criterion) => criterion.id).toSorted();
   const owner = sealed.reader.channel === "owner";
@@ -288,7 +293,26 @@ function gradePacket(sealed: SealedPacket, response: z.infer<typeof ownerRespons
       return;
     }
 
-    const audit = sealed.packet.pairs.find((item) => item.pairId === mapping.pairId)?.B === null;
+    const pair = sealed.packet.pairs.find((item) => item.pairId === mapping.pairId);
+    const audit = pair?.B === null;
+
+    if (
+      checkQuotes &&
+      verdict.observations.some(({ location, output }) => {
+        const source = pair?.[output];
+
+        return (
+          location.kind === "quote" &&
+          typeof source === "string" &&
+          !containsExcerpt(source, location.detail)
+        );
+      })
+    ) {
+      failures.push({
+        code: "invalid_response",
+        reason: "A quote does not appear in the named output.",
+      });
+    }
 
     if (
       audit !== (verdict.overall === null) ||
@@ -410,7 +434,7 @@ export async function saveResponse(
   const packet = owner ? await ownerPacketToRead({ dir, manifest, packetId: sealed.id }) : sealed;
 
   const failures = parsed.success
-    ? gradePacket(packet, response)
+    ? gradePacket(packet, response, !owner && Boolean(manifest.protocols.checkQuotes))
     : [{ code: "invalid_response", reason: "Response does not match the verdict schema." }];
 
   if (owner && failures.length > 0) {

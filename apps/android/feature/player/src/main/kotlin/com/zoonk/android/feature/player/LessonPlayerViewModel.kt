@@ -520,7 +520,6 @@ class LessonPlayerViewModel(
         }
     }
 
-    /** A Start runs a fresh clock on the server at sequence 0; a lesson outside a study block has none. */
     private fun runClock(run: LibraryLessonRun) {
         clock = run.clockId?.let { LessonClock(LessonClockInput(it, run.runId, 0, LessonClockInput.State.RUNNING)) }
         sendClock()
@@ -627,9 +626,22 @@ class LessonPlayerViewModel(
         dispatch(LessonAction.SelectAnswer(step.id, answer))
     }
 
+    var savingSounds by mutableStateOf(false)
+        private set
+
     fun setSoundsEnabled(enabled: Boolean) {
+        if (savingSounds) return
         val store = profile ?: return
-        viewModelScope.launch { store.setSoundsEnabled(enabled) }
+        val session = owner ?: return
+        val asked = visit.number
+        savingSounds = true
+        viewModelScope.launch {
+            try {
+                if (!store.setSoundsEnabled(enabled) && sessions.current == session) soundSaveFailed.send(asked, Unit)
+            } finally {
+                savingSounds = false
+            }
+        }
     }
 
     /** The script the menu's switch asked for, shown on it until the lesson comes back in it. */
@@ -1262,6 +1274,7 @@ class LessonPlayerViewModel(
 
     /** This visit to the lesson: "Not now" on its end's offer that fails says so only on it. */
     val visit = Visit()
+    val soundSaveFailed = visit.outcome<Unit>()
 
     private val offerFailure = visit.outcome<Unit>()
 

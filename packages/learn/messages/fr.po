@@ -577,6 +577,7 @@ msgstr "Dans ton plan"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
@@ -2663,6 +2664,7 @@ msgstr "Le Farceur"
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
+#: src/session/use-block-copy.ts
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Défi"
@@ -2976,6 +2978,12 @@ msgstr "Toutes"
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Les leçons que tu termines s’affichent ici pour que tu puisses les refaire quand tu veux."
+
+#: src/completed-lessons/completed-lessons-view.tsx
+#: src/country/country-picker.tsx
+msgctxt "hKUYhf"
+msgid "Couldn't load the list."
+msgstr "Impossible de charger la liste."
 
 #. [feedback-topic] A question the learner can send.
 #. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
@@ -3400,11 +3408,6 @@ msgstr "{count, plural, other {# pays}}"
 msgctxt "n6WiTf"
 msgid "All countries"
 msgstr "Tous les pays"
-
-#: src/country/country-picker.tsx
-msgctxt "hKUYhf"
-msgid "Couldn't load the list."
-msgstr "Impossible de charger la liste."
 
 #: src/country/country-picker.tsx
 msgctxt "a0lFbM"
@@ -5187,7 +5190,7 @@ msgstr "Score estimé"
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "zK_gOm"
 msgid "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once."
-msgstr "Chaque matière compte selon son poids à l’examen. Sa part augmente à mesure que tu l’étudies et que tu réponds mieux, et reste sous les 75 % jusqu’à ce que tu aies révisé chaque sujet une fois."
+msgstr "Chaque matière compte selon son poids à l’examen. Sa part augmente à mesure que tu l’étudies et que tu réponds mieux, et reste sous les 75 % jusqu’à ce que tu aies révisé chaque sujet une fois."
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "xxx7_8"
@@ -6115,15 +6118,9 @@ msgstr "Par critère"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "F4DXOt"
-msgid "You typed your replies, so this estimate leaves out how you sound."
-msgstr "Tu as répondu par écrit, donc cette estimation ne tient pas compte de ta façon de parler."
-
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "hsJlm7"
-msgid "Focus"
-msgstr "Priorité"
+msgctxt "to5QB7"
+msgid "You typed all your answers, so we didn't score pronunciation."
+msgstr "Tu as tapé toutes tes réponses au clavier, donc on n’a pas évalué ta prononciation."
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
@@ -6163,6 +6160,11 @@ msgstr "Ton examen blanc s’ouvre dès qu’il est prêt."
 msgctxt "Vyzuj3"
 msgid "Try another mock"
 msgstr "Essayer un autre examen blanc"
+
+#: src/language/exam-speaking/exam-speaking-criteria.tsx
+msgctxt "EwC5nZ"
+msgid "On these scales, {band} is the {level} level."
+msgstr "Sur ces échelles, {band} correspond au niveau {level}."
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6462,14 +6464,14 @@ msgid "Near {level}"
 msgstr "Proche du niveau {level}"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "EwC5nZ"
-msgid "On these scales, {band} is the {level} level."
-msgstr "Sur ces échelles, {band} correspond au niveau {level}."
+msgctxt "AffVcL"
+msgid "You typed all your answers, so we didn't score fluency."
+msgstr "Tu as donné toutes tes réponses par écrit, donc on n’a pas évalué ton aisance à l’oral."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "Y8Cr96"
-msgid "You didn't say much, so this estimate is rough."
-msgstr "Comme tu as peu parlé, cette estimation est approximative."
+msgctxt "ACclLH"
+msgid "Your answers were short, so this is a rough estimate, not an official score."
+msgstr "Tes réponses étaient courtes, donc cette estimation reste approximative. Ce n’est pas un score officiel."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "p7Ub7O"
@@ -8856,9 +8858,9 @@ msgid "Not every task was done, so there's no estimate for this paper."
 msgstr "Toutes les tâches n’ont pas été faites, donc il n’y a pas d’estimation pour cette épreuve."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "O_pcml"
-msgid "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one."
-msgstr "Tu as répondu par écrit à au moins une tâche. Comme cela ne permet pas d’évaluer ta façon de parler, il n’y a pas d’estimation pour la partie orale. La prochaine fois, réponds à chaque tâche à l’oral pour en obtenir une."
+msgctxt "ozT6bn"
+msgid "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate."
+msgstr "On n’a pas pu évaluer ta prononciation ni ton aisance à partir de tes réponses écrites. Fais chaque tâche à l’oral pour obtenir une estimation."
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"
@@ -8886,9 +8888,9 @@ msgid "Estimated score, from <mono>0</mono> to <mono>{max}</mono>"
 msgstr "Score estimé, de <mono>0</mono> à <mono>{max}</mono>"
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "xQAJsr"
-msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
-msgstr "Tu as répondu par écrit à au moins une tâche, donc l’estimation ne tient pas compte de ta façon de parler pour les réponses concernées."
+msgctxt "txObzg"
+msgid "We didn't score pronunciation for tasks you answered only by typing."
+msgstr "On n’a pas évalué ta prononciation pour les tâches où tu as répondu uniquement au clavier."
 
 #: src/mock/mock-result-view.tsx
 msgctxt "2mUitd"

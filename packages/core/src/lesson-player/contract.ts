@@ -194,7 +194,7 @@ export const libraryLessonRunSchema = z
       .nullable()
       .optional()
       .describe(
-        "This player's lesson clock interval. Send visibility transitions to POST /library/lessons/{lessonId}/clock with an increasing sequence. A new start replaces it; null outside an active study block.",
+        "This player's lesson clock interval. Send visibility transitions to POST /library/lessons/{lessonId}/clock with an increasing sequence. A new start replaces it. Null when no clock is available.",
       ),
     hyperdrive: z
       .object({

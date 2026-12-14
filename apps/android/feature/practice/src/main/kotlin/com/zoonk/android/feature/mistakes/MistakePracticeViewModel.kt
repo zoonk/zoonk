@@ -42,6 +42,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.MomentScore
@@ -151,7 +152,7 @@ class MistakePracticeViewModel(
     choices: TodayChoices,
     private val sessions: SessionSource,
     private val saved: SavedStateHandle,
-    private val now: () -> Long = SystemClock::elapsedRealtime,
+    now: () -> Long = SystemClock::elapsedRealtime,
     /** A study block's run ends as the goal's other tasks do, on what comes next. */
     val leadsOn: Boolean = false,
     /** Where "I said it right" goes. */
@@ -184,7 +185,9 @@ class MistakePracticeViewModel(
     private var leaveWhenChecked = false
     private var refreshedFinish = false
 
-    private var shownAt = now()
+    internal val clock = QuestionClock(now)
+    private val now = clock::durationMs
+    private var shownAt = clock.durationMs()
     private var sent: Submission? = null
 
     private var attemptId = UUID.randomUUID()

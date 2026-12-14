@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.wrappedAs
 
 /**
@@ -35,7 +36,7 @@ fun Eyebrow(
 ) {
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
     Chip(text, if (filled) null else MaterialTheme.colorScheme.outline, ink, modifier) {
-        icon?.let { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(CHIP_ICON), tint = ink) }
+        icon?.let { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(textIconSize(CHIP_ICON)), tint = ink) }
     }
 }
 
@@ -48,7 +49,12 @@ fun SuccessEyebrow(
 ) {
     val green = MaterialTheme.colorScheme.tertiary
     Chip(text, green.copy(alpha = SUCCESS_LINE_ALPHA), MaterialTheme.colorScheme.onTertiaryContainer, modifier) {
-        Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = iconModifier.size(CHIP_ICON), tint = green)
+        Icon(
+            painterResource(R.drawable.ic_check),
+            contentDescription = null,
+            modifier = iconModifier.size(textIconSize(CHIP_ICON)),
+            tint = green,
+        )
     }
 }
 
@@ -66,9 +72,9 @@ private fun Chip(
                 .heightIn(min = 22.dp)
                 .then(
                     if (line == null) {
-                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
+                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.chip)
                     } else {
-                        Modifier.border(1.dp, line, MaterialTheme.shapes.small)
+                        Modifier.border(1.dp, line, MaterialTheme.shapes.chip)
                     },
                 ).padding(horizontal = 8.dp, vertical = 3.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),

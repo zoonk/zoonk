@@ -32,10 +32,12 @@ type WordRow = {
 
 function toWordData({
   distractors,
+  pronunciation,
   translation,
   word,
 }: {
   distractors: string[];
+  pronunciation: string | null;
   translation: string;
   word: WordRow;
 }) {
@@ -43,7 +45,7 @@ function toWordData({
     audioUrl: word.audioUrl,
     distractors,
     id: word.id,
-    pronunciation: word.pronunciations[0]?.pronunciation ?? null,
+    pronunciation: pronunciation ?? word.pronunciations[0]?.pronunciation ?? null,
     romanization: word.romanization,
     translation,
     word: word.word,
@@ -67,7 +69,11 @@ async function loadTargetWords({
   return tx.word.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { audioUrl: true, id: true, romanization: true, word: true },
-    where: { targetLanguage, word: { in: [...new Set(texts)], mode: "insensitive" } },
+    where: {
+      readingKey: "",
+      targetLanguage,
+      word: { in: [...new Set(texts)], mode: "insensitive" },
+    },
   });
 }
 
@@ -123,7 +129,9 @@ async function loadExerciseResources({
   const words = lessonWords.map((link) => toWordData(link));
 
   return {
-    distractorWords: targetWords,
+    distractorWords: targetWords.filter(
+      (target) => !words.some((word) => word.word.toLowerCase() === target.word.toLowerCase()),
+    ),
     lessonSentences: lessonSentences.map((link) => ({
       audioUrl: link.sentence.audioUrl,
       distractors: link.distractors,
@@ -143,7 +151,12 @@ async function loadExerciseResources({
     wordHints: new Map(
       lessonWords.flatMap((link): [string, PlayableWordHints][] => {
         const note = link.note ?? null;
-        const pronunciationTip = link.word.pronunciations[0]?.tip ?? null;
+
+        const pronunciationTip =
+          link.pronunciation === null
+            ? (link.word.pronunciations[0]?.tip ?? null)
+            : link.pronunciationTip;
+
         return note || pronunciationTip ? [[link.wordId, { note, pronunciationTip }]] : [];
       }),
     ),

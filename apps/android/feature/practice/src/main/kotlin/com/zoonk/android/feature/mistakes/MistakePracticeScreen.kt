@@ -53,6 +53,7 @@ import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.questions.MistakeNote
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
@@ -104,6 +105,7 @@ fun MistakePracticeScreen(
                 takes = app.spokenTakes,
             )
         }
+    TrackQuestionTime(viewModel.clock)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
 

@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +55,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityCanvasHeader
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityDragDrop
@@ -317,32 +321,41 @@ private fun ArgumentSlot(
             .padding(start = 14.dp, end = 14.dp, top = if (isFilled) 0.dp else 10.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(
-            Modifier.heightIn(min = if (isFilled) CLEAR_ROW else LABEL_ROW),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                label,
-                Modifier.weight(1f),
-                color = if (isOpen || isFilled) accent else colors.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
-            if (result != null) Verdict(strong = result == AnswerResult.Right)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val labelWidth = if (isFilled) (maxWidth - CLEAR_ROW).coerceAtLeast(0.dp) else maxWidth
+            ActivityCanvasHeader(
+                itemVerticalAlignment = Alignment.CenterVertically,
+                readout = {
+                    if (isFilled) {
+                        Box(contentAlignment = Alignment.CenterEnd) {
+                            Verdict(strong = true, visible = result == AnswerResult.Right)
+                            Verdict(strong = false, visible = result == AnswerResult.Wrong)
+                        }
+                    }
+                },
+            ) {
+                Box(
+                    Modifier.widthIn(max = labelWidth).heightIn(min = if (isFilled) CLEAR_ROW else LABEL_ROW),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(
+                        label,
+                        color =
+                            when {
+                                result == AnswerResult.Right -> colors.onTertiaryContainer
+                                result == AnswerResult.Wrong -> colors.onErrorContainer
+                                isOpen || isFilled -> accent
+                                else -> colors.onSurfaceVariant
+                            },
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
+            }
             if (onClear != null) {
+                val focus = if (clearFocus == null) Modifier else Modifier.focusRequester(clearFocus)
                 IconButton(
                     onClick = onClear,
-                    modifier =
-                        Modifier
-                            .then(
-                                if (clearFocus !=
-                                    null
-                                ) {
-                                    Modifier.focusRequester(clearFocus)
-                                } else {
-                                    Modifier
-                                },
-                            ).offset(x = CLEAR_OVERHANG),
+                    modifier = Modifier.align(Alignment.TopEnd).then(focus).offset(x = CLEAR_OVERHANG),
                 ) {
                     Icon(painterResource(R.drawable.ic_close), contentDescription = clearLabel, modifier = Modifier.size(18.dp))
                 }
@@ -375,10 +388,17 @@ private fun Modifier.slotFrame(
     }
 
 @Composable
-private fun Verdict(strong: Boolean) {
+private fun Verdict(
+    strong: Boolean,
+    visible: Boolean,
+) {
     val color = if (strong) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer
     val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+        if (visible) Modifier else Modifier.reservesRoom(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Icon(
             painterResource(if (strong) R.drawable.ic_check else R.drawable.ic_close),
             contentDescription = null,

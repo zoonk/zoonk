@@ -160,9 +160,9 @@ One command runs every stage in order and stops where you ask (`--stop-after fre
 2. **Freeze and generate.** It freezes the cases (`--case` to limit them), their inputs and expectations, then generates the challenger, two runs a case (`--runs`), four cases at a time. A failed run keeps the provider's error message. Write the challenger as `model@current` to generate with today's prompt, `model@<variant hash>` for saved outputs of an exact variant, or `sealed:<comparison id>:<incumbent|challenger>` to reuse a side of an earlier comparison. Incumbent outputs are reused only when their prompt and input hashes match; a missing match is reported, never filled in from another prompt. `--saved-only` never generates.
 3. **Seal.** The outputs, packets, controls, protocols and priorities are stored by hash before anyone reads them. `--seal-only` stops here and costs nothing, which is how you freeze saved outputs for a later read.
 4. **Code checks** run on both sides. Keyed tasks require a recorded independent answer-key solve. The command reports runs without one as unchecked. Each solve is kept in `eval-results/key-solves/` by everything it reads (the case, the output as the code checks hand it over and the keys they point at) and by the solver's prompt and model, so a comparison that reuses an output (a sealed side, a saved variant) reuses its solve for free. The forecast runs the same local code checks, so it counts a solve as free exactly when the run will reuse it; a changed scorer or solver prompt makes it paid in both. A schema failure or a final rejection that leaves production with nothing usable to save can rule a variant out. Other failed checks count as major problems at their criterion's weight, including first-draft failures that send written lessons to a fixer. A wrong key counts at weight 3.
-5. **Reads.** Each reader reads each pair blind, as A and B, with no tools and no model names. Every packet carries two controls: the same output twice (the right answer is a tie) and a known defect from the control bank (`--bank`, default the task's own in `datasets/controls/`). A packet whose reader fails a control doesn't count; the attempt is kept. A case the readers leave unresolved gets a reverse-order read in a fresh session, then the reserve reader if one could settle it.
-6. **Verification.** Only the major problems that could change the outcome go to a verifier from another family, with both outputs and the case's expectation side by side. Each batch carries a false allegation the verifier must reject.
-7. **Decision.** It prints the decision table and saves `decision.json`: coverage, weighted totals and cases with a verified major problem on each side (English and Portuguese apart), wins, losses, ties and unresolved cases, cost per 1,000 deliveries and p50 and p95 wait, and the outcome: **switch**, **retain**, **neither qualifies** or **insufficient evidence**. When unresolved cases, unverified claims or missing matches could reverse the choice, the outcome is insufficient evidence and the incumbent stays.
+5. **Reads.** Each reader reads each pair blind, as A and B, with no tools and no model names. Every packet carries two controls: the same output twice (the right answer is a tie) and a known defect from the control bank (`--bank`, default the task's own in `datasets/controls/`). New comparisons need a planted control for each selected case language before generation. A packet whose reader fails a control or quotes text absent from the named output doesn't count; the attempt is kept. A case the readers leave unresolved gets a reverse-order read in a fresh session, then the reserve reader if one could settle it.
+6. **Verification.** Only the major problems that could change the outcome go to a verifier from another family, with both outputs and the case's expectation side by side. Each batch carries a false allegation the verifier must reject and a planted defect it must catch. The verifier gets a control in the case’s language and writes in English, quoting the original words. New comparisons check excerpts between « and » against both outputs and the claim. A batch with a misquote or missing result stays on record with its charge and counts for no claim. Without a matching control the claim stays open. Add a control to the bank and start a new comparison to use it.
+7. **Decision.** It prints the decision table and saves `decision.json`: coverage, weighted totals and cases with a verified major problem on each side (English and Portuguese apart), wins, losses, ties and unresolved cases, cost per 1,000 deliveries and p50 and p95 wait, and the outcome: **switch**, **retain**, **neither qualifies**, **insufficient evidence** or **owner review**. When unresolved cases, unverified claims or missing matches could reverse the choice, the outcome is insufficient evidence and the current model stays. A higher price alone does not skip blind reads. For **owner review**, show the owner the quality gain, cost and wait. Only the owner can approve the extra cost. The current model stays until then.
 
 Leave out `--incumbent` for an audit: readers list problems in one variant's outputs, with no preference.
 
@@ -203,7 +203,7 @@ pnpm --filter evals eval:comparison case --task lesson-spec --id gpt-6-2-sol --c
 
 - `list`: the task's comparisons, newest first, with their outcome. It names the models, so never show it to the owner before a reveal.
 - `report`: the decision as it stands now, saved to `decision.json`. Run it after the owner's read or ruling instead of rerunning `eval:compare`, which can start paid reads.
-- `case`: each run of one case: where both outputs are saved, failed checks, every reader's verdict and the problems they quoted, and whether a verifier upheld them.
+- `case`: each run of one case: where both outputs are saved, failed checks, every reader's verdict and the problems they quoted, and what each verifier found. Add `--run 2` to see only the second run.
 
 ### The owner's blind read
 
@@ -230,7 +230,7 @@ pnpm --filter evals eval:comparison rule --task lesson-writer --id <id> --case <
 - `import` takes the paste as it came, text around it included, and records each case once: a case already read is skipped by name, and of two imports racing on one case the second is refused.
 - The owner's blind read settles a case the readers left unresolved, and a problem they mark serious counts right away on that side, without a verifier.
 - `reveal` prints who wrote A and B in each case they read, their choice, the readers' votes and which cases they can still rule on. It waits until no case is unread, so a later page is never read knowing an earlier one; `--now` reveals when the owner is done reading early.
-- A ruling, with names shown, is only for a case the model readers left unresolved after a blind read. It takes precedence and closes the case; reader agreement still uses the blind read.
+- A ruling, with names shown, is only for a case the model readers left unresolved after a blind read. The ruling decides the case and reader agreement. The original blind read stays visible.
 
 ### Listening to audio
 
@@ -315,6 +315,12 @@ pnpm --filter evals eval:spoken-grading --runs 2 --out /tmp/spoken-grading.jsonl
 - `--only <prefix>` keeps the recordings whose id starts with it, such as `--only it-`, `--only en-so762-slip` or `--only disputed-` for learners' recordings alone.
 - `--concurrency <n>` grades that many recordings at once (8 by default).
 - `--out <file>` saves each grade of a public recording as a JSON line as it lands, to compare runs. Learners' recordings stay out of it.
+
+## Pinned exam documents
+
+The pinned blueprint cases use the [2014 DELE B2 guide](https://pro.cervantes.es/documents/d/global/guia_examen_dele_b2_0?download=true) (NIPO 503-14-011-9) with the 2027 calendar, the five IELTS Academic sources and the [UPSC archive](https://cms.upsc.gov.in/exam-notification/archives/) notice 05/2026-CSE. The case IDs end in `-pinned` so a run saved against the old links cannot fill a new slot. The original names still work with `eval:run --case`, which accepts part of an ID. For `eval:compare` and `eval:comparison`, pass the exact case ID, including `-pinned` for these cases.
+
+Each document's SHA-256 identifies the full PDF bytes or the full UTF-8 page text returned by `parseDocument`. The first read checks the publisher's copy and keeps it under `~/.local/share/zoonk/exam-documents/<sha256>` for offline reads across worktrees. Keep an authorized backup outside Git. If a publisher removes or replaces a document, restore the matching file there. A different edition needs a new case ID and digest.
 
 ## Removing Test Cases
 
