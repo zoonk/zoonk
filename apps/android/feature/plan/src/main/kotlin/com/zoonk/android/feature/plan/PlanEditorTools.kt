@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -224,7 +225,7 @@ private fun NoToolsPath(
             asked = true
             edits.chooseTools(ToolAnswer(tools.map { it.name }, PlanTool.Choice.NONE), PlanAsker.Sheet(opening))
         },
-        modifier = Modifier.focusRequester(link),
+        modifier = Modifier.focusRequester(link).focusProperties { canFocus = true },
     )
     if (failed) SaveFailedText()
 }

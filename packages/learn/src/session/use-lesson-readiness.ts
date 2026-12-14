@@ -21,11 +21,13 @@ export function useLessonReadiness({
   enabled: boolean;
   lessonId: string | null;
 }) {
-  const key = `${lessonId ?? ""}:${lesson}:${generationId ?? ""}`;
+  // A refresh can change the saved status while the same run's live answer still stands.
+  const attempt = generationId === null ? lesson : `run:${generationId}`;
+  const key = `${lessonId ?? ""}:${attempt}`;
   const [answer, setAnswer] = useState<{ key: string; read: LessonReadiness } | null>(null);
-  const [ended, setEnded] = useState<{ key: string; runId: string | null } | null>(null);
+  const [ended, setEnded] = useState<string | null>(null);
   const read = answer?.key === key ? answer.read : null;
-  const runEnded = ended?.key === key && ended.runId === generationId;
+  const runEnded = ended === key;
   const shown = getShownLesson({ generationId, lesson, read, runEnded });
   const readLesson = actions.readLesson;
 
@@ -60,7 +62,7 @@ export function useLessonReadiness({
     ...shown,
     check: poll.restart,
     runEnded: () => {
-      setEnded({ key, runId: generationId });
+      setEnded(key);
       poll.restart();
     },
     setAside: read?.setAside ?? false,

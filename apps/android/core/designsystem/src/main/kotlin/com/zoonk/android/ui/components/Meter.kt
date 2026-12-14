@@ -294,7 +294,7 @@ private val MINIMUM = 4.dp
 
 private fun Modifier.meterSemantics(contentDescription: String?): Modifier =
     if (contentDescription == null) {
-        clearAndSetSemantics {}
+        layoutNoWords().clearAndSetSemantics {}
     } else {
         semantics { this.contentDescription = contentDescription }
     }

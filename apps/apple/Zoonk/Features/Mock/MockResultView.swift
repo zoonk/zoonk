@@ -310,7 +310,6 @@ struct MockResultView: View {
 
           skip
         } header: {
-          // "48% prepared" already says what it measures.
           if preparation != nil {
             EmptyView()
           } else if moved != nil {
@@ -548,6 +547,16 @@ struct MockScoreSections: View {
     }
   }
 
+  private var combined: String? {
+    guard result.irt == nil, objective != nil, let total = view.scoreNotes.total else { return nil }
+    if let scale = view.scoreNotes.scale, let score = scale.score {
+      let value =
+        scale.range.map { MockLabels.range(low: $0.low, high: $0.high) } ?? MockLabels.number(score)
+      return MockLabels.points(value, of: scale.max)
+    }
+    return MockLabels.points(MockLabels.range(low: total.low, high: total.high), of: total.max)
+  }
+
   private var scoreSection: some View {
     Section {
       VStack(alignment: .leading, spacing: 6) {
@@ -565,14 +574,31 @@ struct MockScoreSections: View {
             low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page
           )
           .padding(.vertical, 10)
+          if let objective {
+            Text(objective).typeStyle(.note).foregroundStyle(.mutedForeground)
+          }
+        } else if let combined {
+          Text(combined).typeStyle(.momentReadout)
+          FactSegments(
+            [
+              String(localized: "The full exam", table: "Mock"),
+              String(localized: "Estimated score", table: "Plan"),
+              view.scoreNotes.scale?.score == nil && view.scoreNotes.counts == .rawPoints
+                ? score.label : nil,
+            ].compactMap(\.self)
+          )
+          .typeStyle(.note).foregroundStyle(.mutedForeground)
         } else {
           Text(score.value)
             .typeStyle(.momentReadout)
-          FactSegments([score.label, objective, score.minimum].compactMap(\.self))
+          if objective != nil, score.minimum != nil, let points = result.points {
+            MockObjectiveMeter(earned: points.earned, max: points.asked, minimum: points.minimum)
+          }
+          FactSegments([objective, score.label, score.minimum].compactMap(\.self))
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
         }
-        if let scale = view.scoreNotes.scale, let converted = scale.score {
+        if combined == nil, let scale = view.scoreNotes.scale, let converted = scale.score {
           let shown =
             scale.range.map { MockLabels.range(low: $0.low, high: $0.high) }
             ?? MockLabels.number(converted)
@@ -606,6 +632,16 @@ struct MockScoreSections: View {
       .padding(.vertical, 4)
       .layoutBlock(.readout)
       .accessibilityElement(children: .combine)
+      if let points = result.points, let written = points.written, !written.isEmpty {
+        if combined != nil, view.scoreNotes.counts == .rawPoints {
+          SectionTitle(Text("Raw points", tableName: "Mock"))
+        }
+        MockTestRows(
+          points: points,
+          tests: combined == nil
+            ? points.tests.filter { $0.name != nil && $0.met == false } : points.tests,
+          written: written, summary: true)
+      }
     }
   }
 
@@ -622,7 +658,8 @@ struct MockScoreSections: View {
   @ViewBuilder
   private var detailSections: some View {
     if let points = result.points, points.hasTests {
-      MockPointsSection(points: points, total: view.scoreNotes.total)
+      MockPointsSection(
+        points: points, total: view.scoreNotes.total, raw: view.scoreNotes.counts == .rawPoints)
     }
 
     if view.passMarks != nil || view.scoreNotes.scale?.passScore != nil {
@@ -659,6 +696,15 @@ struct MockScoreSections: View {
   /// A missed minimum's headline stands alone.
   private var verdict: String? {
     if let points = result.points {
+      if let missed = points.tests.first(where: { $0.met == false }) {
+        let name =
+          missed.name
+          ?? (points.parts.isEmpty
+            ? String(localized: "Objective test", table: "Plan")
+            : String(localized: "Objective tests together", table: "Mock"))
+        return String(localized: "You need more points in \(name).", table: "Mock")
+      }
+      if points.written?.contains(where: { $0.standing == .below }) == true { return nil }
       if points.reachedEveryMinimum {
         return String(localized: "You reached every minimum in this mock exam.", table: "Mock")
       }
@@ -1288,7 +1334,7 @@ private struct MockMovedTopics: View {
   }
 }
 
-/// Main's `PreparationReadout` over its `PreparationMeter`: how prepared the learner is now, large,
+/// Main's `PreparationReadout` over its `PreparationMeter`: study progress, large,
 /// with the points it moved beside it as a day's end writes its gain, an arrow and the points; the
 /// meter's lighter part is what this mock added.
 private struct MockPreparationRow: View {
@@ -1301,8 +1347,8 @@ private struct MockPreparationRow: View {
     VStack(alignment: .leading, spacing: 12) {
       let figure = BigQuantity(
         String(
-          localized: "\(percent(preparation.after)) prepared", table: "Mock",
-          comment: "How prepared the learner is for the exam, like “18% prepared”."),
+          localized: "\(percent(preparation.after)) study progress", table: "Mock",
+          comment: "Study progress after a mock exam, like “18% study progress”."),
         style: style)
 
       ViewThatFits(in: .horizontal) {

@@ -48,7 +48,7 @@ function paper(
     key,
     later,
     quickFormat: "multipleChoice",
-    writes: [],
+    writes: [QUESTIONS],
     writing: [],
     ...rest,
   } satisfies MockQuestionWrites;
@@ -103,7 +103,7 @@ describe(mockSupplyWorkflow, () => {
 
   it.each([true, false])("prioritizes the waiting paper when waiting is %s", async (waiting) => {
     const waitedOn = paper("waited on", { later: !waiting });
-    const scheduled = paper("scheduled");
+    const scheduled = paper("scheduled", { alternative: true });
     const full = paper("full", { alternative: true });
     const half = paper("half", { alternative: true });
     const otherDay = paper("other day", { alternative: true });
@@ -118,8 +118,11 @@ describe(mockSupplyWorkflow, () => {
 
     vi.mocked(listMockPrepWritesStep).mockImplementation(async ({ only }) => ({
       papers: only
-        ? [full, half, otherDay].filter(
-            ({ key }) => key === only && !(key === half.key && written.includes(full.key)),
+        ? [scheduled, full, half, otherDay].filter(
+            ({ key }) =>
+              key === only &&
+              !written.includes(key) &&
+              !(key === half.key && written.includes(full.key)),
           )
         : [scheduled, waitedOn, full, half, otherDay],
       urgentShort: false,
@@ -134,23 +137,20 @@ describe(mockSupplyWorkflow, () => {
     });
 
     expect(written).toStrictEqual(
-      waiting
-        ? [waitedOn.key, scheduled.key]
-        : [scheduled.key, waitedOn.key, full.key, otherDay.key],
+      waiting ? [waitedOn.key] : [waitedOn.key, scheduled.key, full.key, otherDay.key],
     );
 
     expect(vi.mocked(writeMockQuestions).mock.calls.map(([{ later }]) => later)).toStrictEqual(
-      waiting ? [false, true] : [true, true, true, true],
+      waiting ? [false] : [true, true, true, true],
     );
   });
 
   it("says a recount-complete paper is ready even when its shared texts fail", async () => {
     const sent = recordFailureReports();
     const waited = paper(DAY_1, { allowStimulusSets: true, later: false });
-    const scheduled = paper(DAY_2, { allowStimulusSets: true });
     const written: string[] = [];
 
-    plan([waited, scheduled]);
+    plan([waited]);
 
     vi.mocked(pickMockSetTargetsStep).mockImplementation(async ({ writes }) =>
       writes === waited.writes ? [{} as never] : [],
@@ -168,7 +168,7 @@ describe(mockSupplyWorkflow, () => {
 
     await expect(mockSupplyWorkflow(waitedRequest())).resolves.toBeUndefined();
 
-    expect(written).toStrictEqual([DAY_1, DAY_2]);
+    expect(written).toStrictEqual([DAY_1]);
     expect(checkMockSupplyStep).toHaveBeenCalledWith(GOAL_ID, { priority: DAY_1 });
 
     expect(sent).toStrictEqual([
@@ -181,7 +181,6 @@ describe(mockSupplyWorkflow, () => {
     ]);
 
     expect(streamedSteps(DAY_1).at(-1)).toBe("mockPaperReady:completed");
-    expect(streamedSteps(DAY_2).at(-1)).toBe("mockPaperReady:completed");
   });
 
   describe("the learner waiting for a paper", () => {
@@ -193,7 +192,9 @@ describe(mockSupplyWorkflow, () => {
       const recordings = { exam: {} as never, parts: [] };
       const waited = paper(DAY_1, { allowStimulusSets: true, later: false, recordings });
 
-      plan([waited, paper(DAY_2)], []);
+      vi.mocked(pickMockSetTargetsStep).mockResolvedValueOnce([{} as never]);
+      vi.mocked(prepareItemSet).mockResolvedValueOnce("set");
+      plan([waited], [waited], []);
 
       await mockSupplyWorkflow(waitedRequest());
 
@@ -201,17 +202,26 @@ describe(mockSupplyWorkflow, () => {
 
       expect(streamedSteps(DAY_1)).toStrictEqual([
         "writeMockTexts:started",
-        "writeMockTexts:completed",
         "writeMockQuestions:started",
-        "writeMockQuestions:completed",
         "recordMockListening:started",
-        "recordMockListening:completed",
+        "mockPaperReady:completed",
+      ]);
+    });
+
+    it("reports only recording when questions are stocked and there are no shared texts", async () => {
+      const recordings = { exam: {} as never, parts: [] };
+      plan([paper(DAY_1, { later: false, recordings, writes: [] })], []);
+
+      await mockSupplyWorkflow(waitedRequest());
+
+      expect(streamedSteps(DAY_1)).toStrictEqual([
+        "recordMockListening:started",
         "mockPaperReady:completed",
       ]);
     });
 
     it.each([
-      { failure: null, outcome: ["writeMockQuestions:completed", "mockPaperReady:completed"] },
+      { failure: null, outcome: ["mockPaperReady:completed"] },
       {
         failure: new Error("Written prompt provider unavailable"),
         outcome: ["workflowError:error"],
@@ -231,7 +241,7 @@ describe(mockSupplyWorkflow, () => {
           },
         ];
 
-        const waited = paper(DAY_1, { later: false, writing });
+        const waited = paper(DAY_1, { later: false, writes: [], writing });
         plan([waited], failure ? [waited] : []);
 
         const started = Promise.withResolvers<true>();
@@ -274,7 +284,8 @@ describe(mockSupplyWorkflow, () => {
     );
 
     it("releases a paper's claim before writing the next paper", async () => {
-      plan([paper(DAY_1, { later: false }), paper(DAY_2)]);
+      const next = paper(DAY_2, { alternative: true });
+      plan([paper(DAY_1), next], [], [next], []);
 
       let releasesAtNextPaper = 0;
 
@@ -293,7 +304,7 @@ describe(mockSupplyWorkflow, () => {
         return { failed: 0, written: 1 };
       });
 
-      await mockSupplyWorkflow(waitedRequest());
+      await mockSupplyWorkflow({ ...waitedRequest(), later: true });
 
       expect(releasesAtNextPaper).toBe(1);
       expect(streamedSteps(DAY_1).at(-1)).toBe("mockPaperReady:completed");
@@ -307,18 +318,17 @@ describe(mockSupplyWorkflow, () => {
 
       expect(streamedSteps(DAY_1)).toStrictEqual([
         "writeMockQuestions:started",
-        "writeMockQuestions:completed",
         "workflowError:error",
       ]);
     });
 
     it("says it's written at once when a run before this one wrote it", async () => {
-      plan([paper(DAY_2)]);
+      plan([]);
 
       await mockSupplyWorkflow(waitedRequest());
 
       expect(streamedSteps(DAY_1)).toStrictEqual(["mockPaperReady:completed"]);
-      expect(writeMockQuestions).toHaveBeenCalledOnce();
+      expect(writeMockQuestions).not.toHaveBeenCalled();
     });
 
     it("ends the wait when question writing fails", async () => {
@@ -330,7 +340,9 @@ describe(mockSupplyWorkflow, () => {
 
       await mockSupplyWorkflow(waitedRequest());
 
-      expect(sent).toMatchObject([{ error, operation: "Preparing a mock paper failed" }]);
+      expect(sent).toMatchObject([
+        { error, key: "mockQuestions", operation: "Workflow branch failed" },
+      ]);
 
       expect(streamedSteps(DAY_1)).toStrictEqual([
         "writeMockQuestions:started",
@@ -353,9 +365,9 @@ describe(mockSupplyWorkflow, () => {
     });
 
     it("streams each paper separately when a system run writes ahead", async () => {
-      const alternative = paper(DAY_2, { alternative: true });
+      const alternative = paper(DAY_2, { alternative: true, writes: [] });
       vi.mocked(listExamSupplyGoalsStep).mockResolvedValueOnce([GOAL_ID]);
-      plan([paper(SCHEDULED), alternative], [], [alternative], [alternative], [alternative]);
+      plan([paper(SCHEDULED), alternative], [], [alternative], [alternative]);
 
       await mockSupplyWorkflow({ examBlueprintId: null, goalId: GOAL_ID, later: true });
 
@@ -364,22 +376,17 @@ describe(mockSupplyWorkflow, () => {
 
       expect(streamedSteps(SCHEDULED)).toStrictEqual([
         "writeMockQuestions:started",
-        "writeMockQuestions:completed",
         "mockPaperReady:completed",
       ]);
 
-      expect(streamedSteps(DAY_2)).toStrictEqual([
-        "writeMockQuestions:started",
-        "writeMockQuestions:completed",
-        "workflowError:error",
-      ]);
+      expect(streamedSteps(DAY_2)).toStrictEqual(["workflowError:error"]);
     });
   });
 
   it.each([
     { left: 2, reported: true, waited: false },
     { left: 1, reported: false, waited: false },
-    { left: 2, reported: false, waited: true },
+    { left: 2, reported: true, waited: true },
   ])(
     "reports a paper still missing $left of 2 questions after writing them: $reported (waited: $waited)",
     async ({ left, reported, waited }) => {

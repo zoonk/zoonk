@@ -20,17 +20,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -48,14 +45,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import kotlin.math.roundToInt
@@ -154,7 +149,7 @@ fun ListRow(
                 },
             ).semantics {
                 if (state != null) this.stateDescription = state
-                if (expanded != null && onClick != null) {
+                if (expanded != null && onClick != null && enabled && !busy) {
                     val toggle = {
                         onClick()
                         true
@@ -165,7 +160,6 @@ fun ListRow(
             .clipDrawing(highlightShape)
             .background(if (highlighted) highlightColor else Color.Transparent)
             .indication(interaction, ripple())
-            .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)
             .padding(start = HIGHLIGHT_OUTSET + indent, end = HIGHLIGHT_OUTSET, top = WORDS_PADDING, bottom = WORDS_PADDING)
     val parts = remember { RowParts() }
     val markSlot = rowMarkSize()
@@ -195,7 +189,7 @@ fun ListRow(
                 },
             title = {
                 CompositionLocalProvider(LocalContentColor provides ink) {
-                    ProvideTextStyle(MaterialTheme.typography.titleSmall.balanced()) {
+                    ProvideTextStyle(MaterialTheme.typography.titleSmall) {
                         Column(
                             Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.Label),
                             verticalArrangement = Arrangement.spacedBy(1.dp),
@@ -223,7 +217,7 @@ fun ListRow(
                 supporting?.let { lines ->
                     {
                         CompositionLocalProvider(LocalContentColor provides quiet) {
-                            ProvideTextStyle(MaterialTheme.typography.bodySmall.balanced()) {
+                            ProvideTextStyle(MaterialTheme.typography.bodySmall) {
                                 Descriptions(
                                     parts,
                                     Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.Note).drawnDescriptions { parts.descriptions },
@@ -239,7 +233,7 @@ fun ListRow(
             EndGlyph(if (open) R.drawable.ic_row_fold_open else R.drawable.ic_row_fold, quiet)
         }
 
-        trailing?.let { end -> Box(Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.End).reachIntoRowPadding()) { end() } }
+        trailing?.let { end -> Box(Modifier.reachIntoRowPadding().layoutPart(LayoutPart.LIST, LayoutPart.Part.End)) { end() } }
 
         when {
             chevron -> BusyContent(busy) { ListRowChevron() }
@@ -527,20 +521,7 @@ private fun Descriptions(
 fun listRowDescription(
     text: String?,
     color: Color = Color.Unspecified,
-): (@Composable () -> Unit)? = text?.takeUnless(::isBlankWords)?.let { { Text(it, color = color) } }
-
-/**
- * A row's description that is a sentence, such as why a lesson is in the learner's path: it fills its lines and only
- * avoids a lone last word, as main's `text-pretty` does, where a row's other descriptions balance theirs.
- */
-@Composable
-fun ListRowSentence(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    val style = LocalTextStyle.current
-    Text(text, modifier, style = style.copy(lineBreak = style.lineBreak.copy(strategy = LineBreak.Strategy.HighQuality)))
-}
+): (@Composable () -> Unit)? = text?.takeUnless(::isBlankWords)?.let { { ReadingText(it, color = color) } }
 
 /** Says nothing: empty, or only spaces and invisible characters (a zero-width space, a joiner). */
 fun isBlankWords(text: String): Boolean =
@@ -634,5 +615,3 @@ private val HIGHLIGHT_INSET = 2.dp
 /** Main's 11dp above and below a row's words, less the highlight's inset. */
 private val ROW_PADDING = 11.dp
 private val WORDS_PADDING = ROW_PADDING - HIGHLIGHT_INSET
-
-private const val DISABLED_ALPHA = 0.5f
