@@ -124,8 +124,6 @@ struct ExamList: View {
 
   /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
   /// exam's rows beside.
-  /// The page's list keeps its sections as that pane comes and goes, so the date note's sheet stays
-  /// open through a rotation, a resize or a fold.
   private var panes: some View {
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ScrollViewReader { proxy in
@@ -442,13 +440,13 @@ private struct ExamDays: View {
 /// Main's `DateTag`: a small tag after the facts that opens one sentence on where the dates come
 /// from while they aren't set.
 private struct ExamDateTag: View {
-  @State private var isOpen = false
+  @Environment(AppRouter.self) private var router
   let exam: ExamView
 
   var body: some View {
     if let tag {
       Button {
-        isOpen = true
+        router.present(.examDateNote(label: tag.label, text: tag.text))
       } label: {
         Text(tag.label)
           .typeStyle(.meta)
@@ -460,20 +458,6 @@ private struct ExamDateTag: View {
           .padding(.vertical, -14)
       }
       .buttonStyle(.plain)
-      .sheet(isPresented: $isOpen) {
-        NavigationStack {
-          Text(tag.text)
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding()
-            .navigationTitle(tag.label)
-            .toolbarTitleDisplayMode(.inline)
-            .sheetClose { isOpen = false }
-        }
-        .presentationDetents([.fraction(0.3), .medium])
-        .zoonkSheet()
-      }
     }
   }
 

@@ -19,7 +19,7 @@ function getCoverage(subject: SyllabusSubject): { known: number; studied: number
 }
 
 /**
- * How far into the subject as the headline ("36% prepared", or "40% done" where nothing is
+ * How far into the subject as the headline ("36% study progress", or "40% done" where nothing is
  * tested), what it rests on at the bar's end ("11 of 15 right"), and the bar under both. An exam
  * subject out of the plan keeps its preparation, since the exam still tests it; any other subject
  * out of it has nothing to show.
@@ -44,7 +44,7 @@ export function SubjectReadouts({ subject }: { subject: SyllabusSubject }) {
         })
       : t({
           description: 'The exam preparation readout. {percent} is like "14%".',
-          message: "{percent} prepared",
+          message: "{percent} study progress",
           values: { percent: formatShare(preparation) },
         });
 

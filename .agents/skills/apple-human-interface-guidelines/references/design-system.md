@@ -20,10 +20,10 @@ The app's code for this lives in `apps/apple/Zoonk/DesignSystem/`: the generated
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `background`                                                      | The system background, which a plain list's rows paint: main's `background` in light and both more-contrast modes, black in dark. Don't paint a page behind `ZoonkList`. |
 | `card` (`Surface`)                                                | `.card`, through `.panel()`                                                                                                                                              |
-| `popover`                                                         | Native sheets, menus and popovers; `.popover` for the one floating card Zoonk draws itself, `ChartTooltip`                                                               |
+| `popover`                                                         | Native menus and popovers; `.popover` for the one floating card Zoonk draws itself, `ChartTooltip`                                                                       |
 | `muted` (the row the learner is on)                               | `.muted`; the learner's row is `.currentRow()`                                                                                                                           |
 | `surface-3` (a meter's track)                                     | `.surface3`, which `Meter` and `MeterParts` draw                                                                                                                         |
-| `border`, `input`                                                 | `.border` (a panel's line), `.input` (the stronger line of an outline button, a chip, a field or an answer option). A list's separators are the system's hairline.       |
+| `border`, `input`                                                 | `.border` (a panel's line), `.input` (the stronger line of an outline button, a chip, a field or an answer option). List lines use `.border` with Increase Contrast.     |
 | `foreground`, `muted-foreground`, `faint`                         | `Color(.foreground)`, `.mutedForeground`, `.faint`                                                                                                                       |
 | `primary`, `primary-foreground` (the main action)                 | `.buttonStyle(.mainAction)`; `Color(.primary)` and `Color(.primaryForeground)` where a piece draws ink itself                                                            |
 | `selected`, `selected-tint` (a pick before it's checked)          | `.answerSurface(.picked)`: `.selectedTint` in its line's place, never a ring. Never blue: blue would say "right".                                                        |
@@ -84,7 +84,7 @@ App text takes one of main's type roles with `.typeStyle(_:)`: Geist for words a
 
 Main's radii (`--radius`) are generated into `DesignSystem/Radius.swift` with the palette: `Radius.sm`, `.md`, `.lg`, `.option`, `.xl` and `.xxl`. Draw corners as `.continuous` rounded rectangles of those constants, never a number: buttons and fields `lg` (small buttons and chips `md`), answer options and stat tiles `option`, panels `xl`. Nothing is a capsule except avatars, dots and rings. Inside a container with a shape (a sheet, a glass group), use `ConcentricRectangle()` so corners nest.
 
-`ZoonkList` gives a page its margins and the space between sections; inside a row or panel, take the spacing main's piece uses (`packages/learn/src/_components`). Lines are 1pt in `.border` or `.input`; a list's separators are the system's hairline. No shadows in content; sheets and menus keep the system's.
+`ZoonkList` gives a page its margins and the space between sections; inside a row or panel, take the spacing main's piece uses (`packages/learn/src/_components`). Lines are 1pt in `.border` or `.input` except for a list's native hairlines. No shadows in content; sheets and menus keep the system's.
 
 - `StatusMark` has one scaled width, and `ListRow` gives its leading marks one width, so a list's words start in one column.
 - A width that's a share of the column (main's `max-w-[85%]` bubble, a `width: 60%` bar) is a `ShareRow`. `containerRelativeFrame` measures the scroll view, which is wider than a capped lesson column on iPad and at accessibility sizes.
@@ -101,7 +101,7 @@ From the first accessibility size text grows past what a row can hold side by si
 - A sentence built from pieces in a `FlowLayout` (words, blanks) uses `alignment: .firstTextBaseline`, so a piece that wraps keeps its neighbors on its first line.
 - Text buttons side by side go in a `ButtonRow`: stacked, each is a regular-size rounded rectangle as wide as the row, like an alert's buttons.
 - Buttons are rounded rectangles, not capsules: a wrapped capsule's round ends take the width its words need. Zoonk's button styles always are; a system-styled button (glass) takes the rounded rectangle from `zoonkStyles()` at accessibility sizes.
-- Neither the button shape, the label style, the `GroupBox` style nor the default type role reaches into a presentation, so the app's root and the root of every presented screen (each `.sheet`, `.fullScreenCover` and `.popover`, the router's included) apply them with `zoonkStyles()`.
+- Presentations need their own default ink, type and control styles. Apply `zoonkStyles()` at the app, full-screen cover and popover roots and `zoonkSheet()` at sheet roots.
 - A bar over the content (a `safeAreaBar`) grows with Dynamic Type like the content: never cap its text with `dynamicTypeSize(_:)`. Apple keeps fixed sizes for system bars, and the accessibility audit flags capped text anywhere else. Keep it short with its layout instead: chips stay one row that scrolls sideways, and a field and its button stack like any side-by-side content. Only controls that can't stack, such as a call's controls, show their symbols alone and their titles in the Large Content Viewer (`accessibilityShowsLargeContentViewer()`).
 - A plot's labels, placed by value in a frame that doesn't grow, stop growing at the largest standard size with `chartsPlotText()`, where they still fit beside each other. The words and readouts around the plot keep growing.
 
@@ -160,7 +160,7 @@ Each of main's pieces has one native counterpart in `DesignSystem/`, built on a 
 
 - Glass belongs to the navigation and control layer, never to content: `TabView`, `NavigationStack` bars, toolbars, sheets, menus and floating controls. They adopt it on their own.
 - Don't paint backgrounds on bars, tab bars or toolbars. Custom backgrounds there break glass and the scroll edge effect.
-- Content (rows, panels, readouts, answer options) stays opaque on the page and the design system's surfaces: a `ZoonkList` in a sheet stands on the page's surface, so below full height its words never sit on the glass.
+- A native sheet keeps its chrome. `zoonkSheet()` gives its content the opaque `background` at every height so the page can't show through or swallow a muted fill.
 - `.glassProminent` is not the main action. With the ink tint its white label vanishes on dark mode's white glass, and recoloring it doesn't help because glass draws labels vibrantly (they turn gray). Use `.mainAction`, in a `safeAreaBar` when it floats.
 - Several custom glass controls together go in one `GlassEffectContainer`.
 - Group toolbar items by job, separate groups with `ToolbarSpacer(.fixed)`, and give every icon-only item an accessibility label.

@@ -1,5 +1,5 @@
-import { splitQuantity } from "@zoonk/ui/lib/quantity-parts";
 import { cn } from "@zoonk/ui/lib/utils";
+import { splitQuantity } from "../lib/quantity-parts";
 
 /** A readout's unit: small and muted beside its number. */
 export const QUANTITY_UNIT_CLASS =

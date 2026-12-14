@@ -67,6 +67,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.WholeWordsText
@@ -83,6 +84,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.wrappedAs
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CurrentUserActivityResponseActivity
@@ -193,7 +195,7 @@ private fun StatRow(
     drawing: (@Composable () -> Unit)? = null,
 ) {
     ListRow(
-        headline = { WholeWordsText(title, LocalTextStyle.current) },
+        headline = { WholeWordsText(title, LocalTextStyle.current.wrappedAs(MaterialTheme.typography.labelLarge)) },
         onClick = onClick,
         leading = { Box(Modifier.width(STAT_MARK), contentAlignment = Alignment.Center) { mark() } },
         trailing = {
@@ -744,7 +746,7 @@ internal fun ScorePage(context: StatsContext) {
             )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Readout(metricPercent(score.score, locale), style = MaterialTheme.typography.headlineLarge)
-            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            ReadingText(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
         ScoreChart(score)
     }
@@ -861,7 +863,7 @@ private fun PatternsFinding(summary: PatternsSummary) {
         Text(
             stringResource(R.string.stats_best_day),
             modifier = Modifier.padding(start = FINDING_ICON + FINDING_GAP),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmall.wrappedAs(MaterialTheme.typography.labelLarge),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

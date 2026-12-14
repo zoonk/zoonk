@@ -1,6 +1,6 @@
 "use client";
 
-import { useCanRecord } from "@zoonk/ui/hooks/use-voice-recorder";
+import { useCanRecord } from "@zoonk/learn/speech/use-voice-recorder";
 import { CANT_LISTEN_TODAY, CANT_TALK_TODAY, useTodayChoice } from "./use-today-choice";
 
 export function useCanSayIt(): boolean {

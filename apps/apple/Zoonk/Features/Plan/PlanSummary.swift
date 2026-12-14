@@ -86,9 +86,9 @@ struct PlanSummary: View {
       return AnyView(
         FigureLine(
           AttributedString(
-            localized: "**\(percent)** prepared", table: "Plan",
+            localized: "**\(percent)** study progress", table: "Plan",
             comment:
-              "The exam preparation readout on the Plan, its share drawn large, like \"14% prepared\""
+              "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
           )))
     case .language:
       guard let language = store.languageStanding(goalId: context.goal.id).value else {

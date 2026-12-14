@@ -22,9 +22,9 @@ export function PreparationReadout({ change }: { change: Preparation }) {
     <span className="flex w-full flex-wrap items-baseline gap-x-3">
       <BigQuantity>
         {t({
-          description: 'How prepared the learner is for the exam, like "18% prepared".',
-          message: "{share} prepared",
-          values: { share: formatShare(change.after) },
+          description: 'The exam preparation readout. {percent} is like "14%".',
+          message: "{percent} study progress",
+          values: { percent: formatShare(change.after) },
         })}
       </BigQuantity>
       {points !== 0 && (

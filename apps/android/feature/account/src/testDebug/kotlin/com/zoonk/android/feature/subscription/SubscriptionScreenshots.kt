@@ -116,27 +116,27 @@ class SubscriptionScreenshots {
             listOf<Pair<String, @Composable () -> Unit>>(
                 "website" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.RENEWING)) },
                 "website-ending" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.ENDING)) },
-                "google" to {
-                    CurrentPlan(
-                        MeSubscription(
-                            cancelAt = null,
-                            cancelAtPeriodEnd = false,
-                            id = UUID.randomUUID(),
-                            periodEnd = renewal,
-                            periodStart = null,
-                            plan = "plus",
-                            provider = "google",
-                            status = "active",
-                        ),
-                        rememberAppNavigator(),
-                    )
+                "google" to { CurrentPlan(googlePlus(renewal), rememberAppNavigator()) },
+                "google-cancel" to {
+                    CurrentPlan(googlePlus(renewal), rememberAppNavigator(), playChange(PlusChangeKind.Cancel))
                 },
+                "google-keep" to {
+                    CurrentPlan(googlePlus(renewal, ending = true), rememberAppNavigator(), playChange(PlusChangeKind.Keep))
+                },
+                "google-keep-busy" to {
+                    CurrentPlan(googlePlus(renewal, ending = true), rememberAppNavigator(), playChange(PlusChangeKind.Keep, busy = true))
+                },
+            )
+        val bars =
+            mapOf(
+                "google-keep" to keepPlusBar(playChange(PlusChangeKind.Keep)),
+                "google-keep-busy" to keepPlusBar(playChange(PlusChangeKind.Keep, busy = true)),
             )
 
         compose.setContent {
             ZoonkTheme(darkTheme = dark) {
                 CompositionLocalProvider(LocalClock provides clock) {
-                    SubscriptionPage(onBack = {}) {
+                    SubscriptionPage(onBack = {}, bottomBar = bars[states[shown].first]) {
                         key(shown) {
                             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) { states[shown].second() }
                         }
@@ -239,3 +239,22 @@ private val OFFERS =
         PlusOffer(BillingPeriod.Yearly, "yearly", "$79.99", 79_990_000, "USD"),
         product = Unit,
     )
+
+private fun googlePlus(
+    periodEnd: Instant,
+    ending: Boolean = false,
+) = MeSubscription(
+    cancelAt = periodEnd.takeIf { ending },
+    cancelAtPeriodEnd = ending,
+    id = UUID.randomUUID(),
+    periodEnd = periodEnd,
+    periodStart = null,
+    plan = "plus",
+    provider = "google",
+    status = "active",
+)
+
+private fun playChange(
+    kind: PlusChangeKind,
+    busy: Boolean = false,
+) = PlusChangeControl(PlusChange("purchase", kind), isChanging = busy, onChange = {})
