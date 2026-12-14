@@ -207,10 +207,6 @@ function useStartOver({
         return;
       }
 
-      for (const goalId of goalIds) {
-        followUpDraft(goalId).clear();
-      }
-
       navigation.toStart();
     });
   };
@@ -234,8 +230,16 @@ export function StepsFlow({
   const queue = useAnswerQueue({ actions, navigation, onBackToCard, onboarding });
   const { setState, state } = queue;
 
+  async function startOver(goalIds: string[]) {
+    await actions.startOver(goalIds);
+
+    for (const goalId of goalIds) {
+      followUpDraft(goalId).clear();
+    }
+  }
+
   const restart = useStartOver({
-    actions,
+    actions: { startOver },
     dropAnswers: queue.dropAnswers,
     goalIds: state.view.goalIds,
     navigation,
