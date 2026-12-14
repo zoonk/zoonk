@@ -100,7 +100,6 @@
   "onboarding_language_test_play": "0626814a40b4dea1c59c24357a81ee9c8eb4c2e5bbe1ccfc89e3deddc1530eec",
   "onboarding_language_test_play_again": "638ab7bcde3e0b8abeb971bf46b3505b96c6ddcac7e40ba92c8f613149d5dfea",
   "onboarding_language_test_reading": "591f0cb9521fb34d33d3f20376144e67cc67743375ce4d78f7423a201a49dcc1",
-  "onboarding_language_test_skip_question": "bedc6eaa6d0ab7fc89b69bdeffe3873c3d1b99e9c2985bd49ba806b84b2dc6da",
   "onboarding_language_test_speaking": "980e97a0070948f80cbdaa97fab027ac1aaac4861e08960a14063b029ea38e0a",
   "onboarding_language_test_use_app_in": "7814c2246b30f2ba01b657dc684eea74e6eb6d1ea8cdaacfece234422d6e0b42",
   "onboarding_language_test_writing": "b5b7fc3cadd42a8311179314092f1e591c9afa99e7fcedd56e4f1d48d29fc32f",
@@ -548,7 +547,6 @@
     <string name="onboarding_language_test_use_app_in">アプリを%1$sで使う</string>
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">わかりませんでした</string>
-    <string name="onboarding_language_test_skip_question">この問題をスキップ</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
     <string name="onboarding_language_test_cant_listen">今は音声を聞けない</string>
     <string name="onboarding_language_test_audio_on_its_way">音声メッセージを作成しています…</string>

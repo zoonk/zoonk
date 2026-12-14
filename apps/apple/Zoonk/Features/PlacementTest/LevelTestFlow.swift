@@ -337,21 +337,46 @@ struct LevelTestFlow: View {
     return true
   }
 
+  /// The read that changed the question shows it; one that kept failing turns play into Retry.
   private func waitForAudio(_ question: LevelTest.Question, attemptID: String) async {
-    guard question.audioPending, !question.audioUnconfirmed,
-      let shown = try? await question.waitingForAudio(read: {
+    guard question.skill == .listening, question.audio == nil, !question.audioUnconfirmed else {
+      return
+    }
+
+    let test: LevelTest?
+
+    do {
+      test = try await question.waitingForAudio(read: {
         try await store.languageTest(goalID: goalID, attemptID: attemptID)
-      }),
+      })
+    } catch {
+      return
+    }
+
+    guard !Task.isCancelled,
       case .question(
         let currentAttempt, let current, let selectsAll, let number, let total, let canStop) = phase,
-      !Task.isCancelled, currentAttempt == attemptID, current.id == shown.id
+      currentAttempt == attemptID, current.id == question.id
     else {
       return
     }
 
-    phase = .question(
-      attemptID: attemptID, shown, selectsAll: selectsAll, number: number, total: total,
-      canStop: canStop)
+    guard let test else {
+      var unconfirmed = current
+      unconfirmed.audioUnconfirmed = true
+      phase = .question(
+        attemptID: attemptID, unconfirmed, selectsAll: selectsAll, number: number, total: total,
+        canStop: canStop)
+      return
+    }
+
+    if let shown = test.next?.question, shown.id == question.id {
+      phase = .question(
+        attemptID: attemptID, shown, selectsAll: selectsAll, number: number, total: total,
+        canStop: canStop)
+    } else {
+      try? await show(test, attemptID: attemptID)
+    }
   }
 
   // MARK: - Saves

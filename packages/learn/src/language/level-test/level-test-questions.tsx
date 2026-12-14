@@ -39,8 +39,10 @@ export function useLevelTestAudio({
   const next = test?.next;
   const question = next && isAsked(next) ? next.question : null;
 
+  // Until its recording comes, a listening question reads the test again; the server may also have
+  // put another question in its place, whose recording is ready.
   return usePoll({
-    active: Boolean(question?.audioPending),
+    active: question?.skill === "listening" && !question.audio,
     intervalMs: POLL_MS,
     key: question?.id,
     onPoll: async (signal) => {
@@ -50,12 +52,7 @@ export function useLevelTestAudio({
         throw new Error("The level test couldn't be read");
       }
 
-      if (
-        !signal.aborted &&
-        view.status === "ready" &&
-        isAsked(view.next) &&
-        view.next.question.id === question?.id
-      ) {
+      if (!signal.aborted && view.status === "ready") {
         onRead(view);
       }
     },
@@ -79,7 +76,7 @@ function useListeningOuts(): Record<ListeningOut, string> {
         "Button on a listening question, after the learner played the message: they heard it and didn't understand it.",
       message: "I didn't understand",
     }),
-    skip: t("Skip this question"),
+    skip: t("Skip"),
   };
 }
 

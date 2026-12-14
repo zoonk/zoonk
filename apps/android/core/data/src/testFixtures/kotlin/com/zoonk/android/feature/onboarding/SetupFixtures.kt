@@ -290,6 +290,7 @@ fun listeningQuestion(
     audioUrl: String? = null,
     audioPending: Boolean = false,
     durationMs: Long? = null,
+    id: String = "listening-1",
 ): String {
     val audio =
         audioUrl?.let {
@@ -297,7 +298,7 @@ fun listeningQuestion(
         }
             ?: "null"
     return """
-        {"kind":"question","question":{"audio":$audio,"audioPending":$audioPending,"id":"listening-1","level":"A2","options":["At the station","At home"],
+        {"kind":"question","question":{"audio":$audio,"audioPending":$audioPending,"id":"$id","level":"A2","options":["At the station","At home"],
          "passage":"Ci vediamo alla stazione alle otto.","question":"Where are they meeting?","skill":"listening"}}
         """.trimIndent()
 }

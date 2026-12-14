@@ -32,6 +32,7 @@ import { type LevelTestBankState, loadLevelTestBank } from "./level-test-bank";
 import { withLevelTestChange } from "./level-test-result-change";
 import { showLevelTestOptions } from "./level-test-shown-order";
 import { getLevelTestStart } from "./level-test-start-score";
+import { withoutSilentListening } from "./silent-listening";
 
 type LevelTestGoal = { goal: Goal & { targetLanguage: string }; userId: string };
 
@@ -166,12 +167,21 @@ export async function loadLevelTestContext(
     Boolean(progress.attemptId && !progress.result),
   );
 
+  const bankVoicing = state.status === "ready" && state.voicing;
+
   return {
-    bank: state.status === "ready" ? bankForAttempt(state.bank, goal, progress) : null,
+    bank:
+      state.status === "ready"
+        ? await withoutSilentListening({
+            bank: bankForAttempt(state.bank, goal, progress),
+            language: targetLanguage,
+            voicing: bankVoicing,
+          })
+        : null,
     bankId: state.status === "ready" ? state.id : null,
     bankRunId: state.status === "ready" ? state.runId : null,
     bankStartedAt: state.status === "preparing" ? state.startedAt : null,
-    bankVoicing: state.status === "ready" && state.voicing,
+    bankVoicing,
     owned: { goal: { ...goal, targetLanguage }, userId },
     progress,
     status: "ready",

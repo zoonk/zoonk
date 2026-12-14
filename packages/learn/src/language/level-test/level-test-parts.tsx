@@ -72,7 +72,8 @@ export function ListeningMessage({
   const [played, setPlayed] = useState(false);
   const [time, setTime] = useState<PlaybackTime | null>(null);
   const pending = poll.status === "polling";
-  const retryRead = question.audioPending && !pending;
+  // The test stopped reading before the recording came: the button reads it again.
+  const retryRead = !question.audio && !pending;
   const buttonState = retryRead ? { limit: null, status: "failed" as const } : speech.state;
   const { status } = buttonState;
   const playing = status === "playing";
@@ -104,15 +105,14 @@ export function ListeningMessage({
 
   const toggle = status === "loading" || playing ? speech.cancel : play;
 
-  const disabled = pending || !speech.isAvailable || (!question.audio && !retryRead);
-  const audioKey = useAudioKey(() => (disabled ? false : toggle()));
+  const audioKey = useAudioKey(() => (pending ? false : toggle()));
 
   return (
     <div className="flex flex-col gap-3" data-slot="listening-message">
       <div className="flex min-h-11 items-center gap-3">
         <Button
           aria-busy={status === "loading" || pending}
-          disabled={disabled}
+          disabled={pending}
           focusableWhenDisabled
           onClick={toggle}
           size="icon-lg"
@@ -140,8 +140,8 @@ export function ListeningMessage({
       </div>
 
       {/* The row's button is the retry, so the note brings no second one. */}
-      {speech.state.status === "failed" && (
-        <SpeechFailedNote language={language} limit={speech.state.limit} />
+      {buttonState.status === "failed" && (
+        <SpeechFailedNote language={language} limit={buttonState.limit} />
       )}
     </div>
   );

@@ -135,7 +135,8 @@ internal fun ColumnScope.LevelTestSteps(
     val test by store.levelTest(goalId, plan.attemptId).collectShown()
     val phase = vm.phase(test)
     val poll = rememberPoll(active = phase == LevelTestPhase.Waiting && !vm.bank.isStopped) { vm.check() }
-    val audioQuestion = (phase as? LevelTestPhase.Question)?.question?.takeIf { it.audioPending }?.id
+    // Until its recording comes, a listening question reads the test again; the server may also ask another in its place.
+    val audioQuestion = (phase as? LevelTestPhase.Question)?.question?.takeIf { it.isListening && it.audio == null }?.id
     val audioPoll = rememberPoll(active = audioQuestion != null, key = audioQuestion) { vm.check() }
     val context =
         TestContext(
@@ -292,13 +293,12 @@ private fun ColumnScope.TestQuestion(
     val listening = question.isListening
     val audio = LocalSetupSpeech.current?.let { rememberSpokenAudio(it, targetLanguage) }
     var heard by rememberSaveable { mutableStateOf(false) }
-    // Until the recording is confirmed delivered, the way around it skips only this question, even once the polls stop;
-    // a message heard to its end makes it the miss either way.
-    val noAudio =
-        listening && !heard && (question.audio == null || question.audioPending || audio == null || audio.state is SpeechState.Failed)
+    // Without a recording that plays, the way around it skips only this question; a message heard to its end makes it
+    // the miss either way.
+    val noAudio = listening && !heard && (question.audio == null || audio == null || audio.state is SpeechState.Failed)
     val cantListen = stringResource(R.string.onboarding_language_test_cant_listen)
     val notUnderstood = stringResource(R.string.onboarding_language_test_did_not_understand)
-    val skip = stringResource(R.string.onboarding_language_test_skip_question)
+    val skip = stringResource(R.string.onboarding_skip)
     // Every way the question ends is a save (an answer, a skip, a stop), so the message falls silent at its press.
     LaunchedEffect(vm.isSaving) { if (vm.isSaving) audio?.cancel() }
     PlacementQuestion(
@@ -351,9 +351,9 @@ private fun ListeningMessage(
 ) {
     var played by rememberSaveable { mutableStateOf(false) }
     val recording = question.audio?.url?.toString()
-    val retryRead = question.audioPending && poll.stopped
-    val pending = question.audioPending && !retryRead
-    val failed = audio?.state as? SpeechState.Failed
+    // The test stopped reading before the recording came: the button reads it again.
+    val retryRead = recording == null && poll.stopped
+    val pending = recording == null && !retryRead
     val state = if (retryRead) SpeechState.Failed(null) else audio?.state ?: SpeechState.Idle
     val playing = state == SpeechState.Playing
     var heardMs by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -397,7 +397,7 @@ private fun ListeningMessage(
                         else -> play()
                     }
                 },
-                enabled = !pending && audio != null && (recording != null || retryRead),
+                enabled = !pending && audio != null,
                 modifier = Modifier.size(48.dp).semantics { contentDescription = label },
             ) {
                 if (pending) {
@@ -436,7 +436,7 @@ private fun ListeningMessage(
                 )
             }
         }
-        failed?.let { SpeechFailedNote(language, it.limit, onRetry = null, navigator = navigator) }
+        (state as? SpeechState.Failed)?.let { SpeechFailedNote(language, it.limit, onRetry = null, navigator = navigator) }
     }
 }
 

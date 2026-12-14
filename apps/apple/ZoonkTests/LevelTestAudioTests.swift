@@ -44,38 +44,38 @@ final class LevelTestAudioTests: XCTestCase {
       .success(test(showing: question(audio: Self.clip))),
     ])
 
-    let shown = try await question(pending: true).waitingForAudio(every: .zero) {
+    let read = try await question(pending: true).waitingForAudio(every: .zero) {
       try reads.next()
     }
 
-    XCTAssertEqual(shown, question(audio: Self.clip))
+    XCTAssertEqual(read?.next?.question, question(audio: Self.clip))
     XCTAssertEqual(reads.calls, 2)
   }
 
-  func testTheWaitEndsWithoutAClipWhenTheRunStopsMakingIt() async throws {
-    let reads = Reads([.success(test(showing: question()))])
+  func testAQuestionAskedInPlaceOfOneWithoutARecordingEndsTheWait() async throws {
+    let replacement = question(id: "listening-2", audio: Self.clip)
+    let reads = Reads([.success(test(showing: replacement))])
 
-    let shown = try await question(pending: true).waitingForAudio(every: .zero) {
+    let read = try await question(pending: true).waitingForAudio(every: .zero) {
       try reads.next()
     }
 
-    XCTAssertEqual(shown, question())
+    XCTAssertEqual(read?.next?.question, replacement, "The test asks the other question at once")
     XCTAssertEqual(reads.calls, 1)
   }
 
   func testThreeFailedReadsInARowEndTheWait() async throws {
     let reads = Reads([.failure(Unavailable())])
 
-    let shown = try await question(pending: true).waitingForAudio(every: .zero) {
+    let read = try await question(pending: true).waitingForAudio(every: .zero) {
       try reads.next()
     }
 
-    XCTAssertEqual(shown?.audioPending, true, "Retry must read the test again")
-    XCTAssertEqual(shown?.audioUnconfirmed, true, "Nothing said whether a clip is coming")
+    XCTAssertNil(read, "Nothing said whether a clip is coming, so Retry reads again")
     XCTAssertEqual(reads.calls, 3)
   }
 
-  func testAMessageNotConfirmedYetIsSkippedOnlyUntilItsHeard() {
+  func testAMessageWithoutARecordingIsSkippedOnlyUntilItsHeard() {
     var unconfirmed = question()
     unconfirmed.audioUnconfirmed = true
 
@@ -85,9 +85,10 @@ final class LevelTestAudioTests: XCTestCase {
     XCTAssertFalse(LevelTestQuestionScreen.skips(unconfirmed, audioFailed: false, heard: true))
     XCTAssertTrue(
       LevelTestQuestionScreen.skips(question(pending: true), audioFailed: false, heard: false))
-    XCTAssertTrue(LevelTestQuestionScreen.skips(question(), audioFailed: false, heard: false))
     XCTAssertFalse(
       LevelTestQuestionScreen.skips(question(audio: Self.clip), audioFailed: false, heard: false))
+    XCTAssertTrue(
+      LevelTestQuestionScreen.skips(question(audio: Self.clip), audioFailed: true, heard: false))
     XCTAssertFalse(
       LevelTestQuestionScreen.skips(question(audio: Self.clip), audioFailed: true, heard: true))
   }
@@ -100,22 +101,11 @@ final class LevelTestAudioTests: XCTestCase {
       .success(test(showing: question(audio: Self.clip))),
     ])
 
-    let shown = try await question(pending: true).waitingForAudio(every: .zero) {
+    let read = try await question(pending: true).waitingForAudio(every: .zero) {
       try reads.next()
     }
 
-    XCTAssertEqual(shown, question(audio: Self.clip))
+    XCTAssertEqual(read?.next?.question, question(audio: Self.clip))
     XCTAssertEqual(reads.calls, 6)
-  }
-
-  func testAReadShowingAnotherQuestionEndsTheWait() async throws {
-    let reads = Reads([.success(test(showing: question(id: "reading-2")))])
-
-    let shown = try await question(pending: true).waitingForAudio(every: .zero) {
-      try reads.next()
-    }
-
-    XCTAssertNil(shown)
-    XCTAssertEqual(reads.calls, 1)
   }
 }

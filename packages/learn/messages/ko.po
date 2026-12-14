@@ -3400,6 +3400,7 @@ msgid "Advanced"
 msgstr "고급"
 
 #: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
@@ -6632,11 +6633,6 @@ msgstr "지금은 듣지 않기"
 msgctxt "DxEIkj"
 msgid "I didn't understand"
 msgstr "이해하지 못했어요"
-
-#: src/language/level-test/level-test-questions.tsx
-msgctxt "-JyB5g"
-msgid "Skip this question"
-msgstr "이 문제 건너뛰기"
 
 #: src/language/level-test/level-test-results.tsx
 msgctxt "H4wCrn"

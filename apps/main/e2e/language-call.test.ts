@@ -438,7 +438,7 @@ test.describe("Language practice in the plan", () => {
 
     await expect(page.getByText("The audio didn't play.")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Try again" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Skip this question" })).toBeVisible();
+    await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeVisible();
 
     await page.route(CLIP_URL, (route) =>
       route.fulfill({ body: clipAudio(), contentType: "audio/wav" }),

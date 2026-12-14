@@ -549,7 +549,7 @@ describe("placement listening audio", () => {
     await prisma.languageLevelTest.updateMany({ data: { audioFailures: 3 }, where: pair });
 
     await expect(answerReadingQuestions(goalId, 4)).resolves.toMatchObject({
-      test: { next: { question: { audio: null, audioPending: false, skill: "listening" } } },
+      test: { next: { kind: "done" } },
     });
 
     await expect(requestSpeechClip(request)).resolves.toMatchObject({ status: "invalid" });
@@ -590,7 +590,7 @@ describe("placement listening audio", () => {
     expect(generateLanguageAudio).not.toHaveBeenCalled();
   });
 
-  it("waits during a voicing run, never between the run and tomorrow's retry", async () => {
+  it("asks a listening question only while its recording exists or a run is making it", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
     mockWriter(crypto.randomUUID());
     await writeLevelTestBank({ pair });
@@ -600,7 +600,7 @@ describe("placement listening audio", () => {
     await settleLevelTestAudio({ countFailure: false, owed: first, pair });
 
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
-      test: { next: { question: { audio: null, audioPending: false } } },
+      test: { next: { kind: "done" } },
     });
 
     const retry = await beginAudioOrThrow(pair);
@@ -608,16 +608,62 @@ describe("placement listening audio", () => {
     expect(retry.audioFailures).toBe(0);
 
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
-      test: { next: { question: { audio: null, audioPending: true } } },
+      test: { next: { question: { audio: null, audioPending: true, skill: "listening" } } },
     });
 
     await settleLevelTestAudio({ owed: retry, pair });
 
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
-      test: { next: { question: { audio: null, audioPending: false } } },
+      test: { next: { kind: "done" } },
     });
 
     await expect(listOwedLevelTestAudio()).resolves.toContainEqual(pair);
+  });
+
+  it("asks another listening question in place of one whose recording didn't come", async () => {
+    const { goalId, pair } = await learnerOfFreshPair();
+    const passage = crypto.randomUUID();
+    mockWriter(passage);
+    await writeLevelTestBank({ pair });
+    const run = await beginAudioOrThrow(pair);
+    const waiting = await answerReadingQuestions(goalId, 4);
+
+    if (
+      waiting.status !== "ready" ||
+      waiting.test.status !== "ready" ||
+      waiting.test.next.kind !== "question"
+    ) {
+      throw new Error("Expected a listening question");
+    }
+
+    const { level } = waiting.test.next.question;
+    const silent = `${passage} ${level}`;
+    const others = await listLevelTestPassagesToVoice(pair);
+
+    await Promise.all(
+      others
+        .filter((text) => text !== silent)
+        .map((text) => voicePassage({ language: pair.targetLanguage, text })),
+    );
+
+    await settleLevelTestAudio({ owed: run, pair });
+
+    const view = await getLanguageLevelTest(goalId);
+    const next = view.status === "ready" && view.test.status === "ready" ? view.test.next : null;
+
+    expect(view).toMatchObject({
+      test: {
+        next: {
+          question: {
+            audio: { url: expect.stringContaining("blob.test") },
+            audioPending: false,
+            skill: "listening",
+          },
+        },
+      },
+    });
+
+    expect(next).not.toMatchObject({ question: { level } });
   });
 
   it("keeps the test usable if a clip fails and retries only the missing audio", async () => {

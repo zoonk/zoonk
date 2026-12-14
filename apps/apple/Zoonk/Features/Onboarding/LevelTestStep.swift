@@ -1,25 +1,25 @@
 import SwiftUI
 
 extension LevelTest.Question {
-  /// A failed read leaves the test in charge of the recording. Retry reads the same question.
+  /// Main's wait for a listening message without its recording: reads the test every few seconds
+  /// and returns the first read that changed it, whether the recording came or the test asks
+  /// another question in its place. Nil once three reads in a row failed or ten minutes passed,
+  /// when Retry reads again.
   @MainActor
   func waitingForAudio(
     every interval: Duration = .seconds(3), read: @MainActor () async throws -> LevelTest
-  ) async throws -> Self? {
+  ) async throws -> LevelTest? {
     var failures = 0
-
     let deadline = ContinuousClock.now + .seconds(600)
 
     while failures < 3 && ContinuousClock.now < deadline {
       try await Task.sleep(for: interval)
 
       do {
-        guard let shown = try await read().next?.question, shown.id == id else {
-          return nil
-        }
+        let test = try await read()
 
-        guard shown.audioPending else {
-          return shown
+        guard let shown = test.next?.question, shown.id == id, shown.audio == nil else {
+          return test
         }
 
         failures = 0
@@ -30,9 +30,7 @@ extension LevelTest.Question {
       }
     }
 
-    var shown = self
-    shown.audioUnconfirmed = true
-    return shown
+    return nil
   }
 }
 
@@ -143,10 +141,11 @@ struct LevelTestQuestionScreen: View {
   /// A message the learner can't hear yet is skipped, this question only: answering it would move
   /// their level, and ending the test's listening is for a learner who chose not to listen.
   static func skips(_ question: LevelTest.Question, audioFailed: Bool, heard: Bool) -> Bool {
-    !heard && (question.audio == nil || question.audioPending || audioFailed)
+    !heard && (question.audio == nil || audioFailed)
   }
 
-  static let skipQuestion = LocalizedStringResource("Skip this question", table: "Onboarding")
+  static let skipQuestion = LocalizedStringResource(
+    "Skip", table: "Onboarding", comment: "Skips an optional onboarding question")
   static let didntUnderstand = LocalizedStringResource(
     "I didn't understand", table: "Onboarding",
     comment:
@@ -212,7 +211,7 @@ private struct ListeningMessage: View {
 
   var body: some View {
     let state = voice.player.state(for: owner)
-    let isWaiting = question.audioPending && !question.audioUnconfirmed
+    let isWaiting = question.audio == nil && !question.audioUnconfirmed
 
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 12) {
@@ -239,7 +238,9 @@ private struct ListeningMessage: View {
       }
       .frame(minHeight: 44)
 
-      if case .failed(let limit) = state {
+      if question.audioUnconfirmed {
+        ListeningFailedNote(limit: nil)
+      } else if case .failed(let limit) = state {
         ListeningFailedNote(limit: limit)
       }
     }
@@ -331,10 +332,14 @@ private struct ListeningMessage: View {
     }
     .buttonStyle(.mainAction.icon)
     .controlSize(.large)
-    .disabled(isWaiting || (question.audio == nil && !question.audioUnconfirmed))
+    .disabled(isWaiting)
   }
 
   private func failure(_ state: SpeechPlayer.State) -> String? {
+    if question.audioUnconfirmed {
+      return ListeningFailedNote.audioDidntPlay
+    }
+
     guard case .failed(let limit) = state else {
       return nil
     }
