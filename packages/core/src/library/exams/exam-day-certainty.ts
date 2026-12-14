@@ -17,6 +17,21 @@ const CONFIRMED =
 const DAY_NUMBER = /(?<!\d)\d{1,2}(?!\d)/u;
 const YEAR_RANGE = /\d{4}[-/]\d{2}(?![-\d])/gu;
 
+const SECTION_NUMBER =
+  /^\d+[.)] (?=.*\b(?:timetable|schedule|dates)\b)|\b(?:phase|section|part|fase|etapa|parte) \d+\b/gu;
+
+const REVISION_DATE =
+  /\b(?:as of|revised|updated|revision):? (?:on )?(?:\p{L}+\.? )?\d+(?:[./-]\d+)*/u;
+
+function hasDayNumber(line: string): boolean {
+  const label = line
+    .replaceAll(YEAR_RANGE, "")
+    .replaceAll(SECTION_NUMBER, "")
+    .replace(REVISION_DATE, "");
+
+  return DAY_NUMBER.test(label);
+}
+
 export function isProvisionalTitle(title: string | null): boolean {
   return Boolean(
     title && isProvisional(title) && !/\bconfirmed (?:and|&) | (?:and|&) confirmed\b/iu.test(title),
@@ -49,14 +64,10 @@ function isProvisionalRow({
       return false;
     }
 
-    if (line && !DAY_NUMBER.test(line.replaceAll(YEAR_RANGE, ""))) {
-      if (isProvisional(line)) {
-        return true;
-      }
+    const provisionalHeading = isProvisional(line);
 
-      if (CONFIRMED.test(line)) {
-        return false;
-      }
+    if ((provisionalHeading || CONFIRMED.test(line)) && !hasDayNumber(line)) {
+      return provisionalHeading;
     }
   }
 

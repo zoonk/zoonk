@@ -67,7 +67,7 @@ describe(toStatedExamDays, () => {
       "Fall 2027",
       "- August 28, 2027",
       "- September 18, 2027",
-      "Confirmed test dates",
+      "Confirmed test dates - Phase 2",
       "October 9, 2027 (tentative)",
       "December 4, 2027",
     ].join("\n");
@@ -97,8 +97,10 @@ describe(toStatedExamDays, () => {
     ["fr", "Calendrier prévisionnel"],
     ["de", "Voraussichtliche Prüfungstermine"],
     ["ru", "Предварительное расписание\nОсновной период"],
-    ["en", "Draft timetable"],
-  ])("uses a %s provisional schedule only to estimate", (language, heading) => {
+    ["en", "1. Draft timetable"],
+    ["en", "Provisional timetable - Phase 1"],
+    ["en", "Provisional schedule (revised March 5, 2027)"],
+  ])("uses the %s heading '%s' only to estimate", (language, heading) => {
     const day = { date: "2027-06-10", passage: "2027-06-10" };
     const text = [heading, "| 2027-06-01 |", "| 2027-06-10 |"].join("\n");
 
