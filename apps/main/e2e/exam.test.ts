@@ -63,10 +63,9 @@ test.describe("Exam goal", () => {
       const handingIn = await holdServerActions(page, isHandIn);
       await playMock({ answers: mock.answers, page });
 
-      const handIn = page
-        .getByRole("complementary", { name: "Answer sheet" })
-        .getByRole("button", { name: "Hand in" });
+      const handIn = page.getByRole("button", { exact: true, name: "Hand in" });
 
+      await expect(page.getByRole("alertdialog")).toBeHidden();
       await expect(handIn).toBeDisabled();
 
       const heldHandIn = await handingIn.intercepted;

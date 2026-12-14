@@ -306,25 +306,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowe zmiany"
+                  "value" : "i jeszcze %lld dodatkowe zmiany"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowych zmian"
+                  "value" : "i jeszcze %lld dodatkowych zmian"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowa zmiana"
+                  "value" : "i jeszcze %lld dodatkowa zmiana"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowej zmiany"
+                  "value" : "i jeszcze %lld dodatkowej zmiany"
                 }
               }
             }
@@ -880,7 +880,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -1114,7 +1114,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły."
+            "value" : "Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły."
           }
         },
         "pt" : {
@@ -1526,7 +1526,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary z podnoszonymi szkłami"
+            "value" : "Okulary z podnoszonymi szkłami"
           }
         },
         "pt" : {
@@ -1585,7 +1585,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z rozmowy"
+            "value" : "Z rozmowy"
           }
         },
         "pt" : {
@@ -1643,7 +1643,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z czatu"
+            "value" : "Z czatu"
           }
         },
         "pt" : {
@@ -1879,7 +1879,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie serc"
+            "value" : "Okulary w kształcie serc"
           }
         },
         "pt" : {
@@ -2056,7 +2056,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopasowuje lekcje i plany do twojego życia. Gdy funkcja jest wyłączona, twoje notatki zostają tutaj i nie są używane."
+            "value" : "Dopasowuje lekcje i plany do twojego życia. Gdy funkcja jest wyłączona, twoje notatki zostają tutaj i nie są używane."
           }
         },
         "pt" : {
@@ -2350,7 +2350,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na razie nic. To, czym się dzielisz, pojawia się tutaj, gdy się uczysz i rozmawiasz."
+            "value" : "Na razie nic. To, czym się dzielisz, pojawia się tutaj, gdy się uczysz i rozmawiasz."
           }
         },
         "pt" : {
@@ -2702,7 +2702,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapamiętuj informacje o tobie"
+            "value" : "Zapamiętuj informacje o tobie"
           }
         },
         "pt" : {
@@ -2938,7 +2938,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Napisz to tak, jak jest u ciebie."
+            "value" : "Napisz to tak, jak jest u ciebie."
           }
         },
         "pt" : {
@@ -2996,7 +2996,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udostępniasz dane o korzystaniu z aplikacji"
+            "value" : "Udostępniasz dane o korzystaniu z aplikacji"
           }
         },
         "pt" : {
@@ -3054,7 +3054,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje nam, jak korzystasz z Zoonka, żebyśmy mogli go ulepszać"
+            "value" : "Pokazuje nam, jak korzystasz z Zoonka, żebyśmy mogli go ulepszać"
           }
         },
         "pt" : {
@@ -3231,7 +3231,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie gwiazdek"
+            "value" : "Okulary w kształcie gwiazdek"
           }
         },
         "pt" : {

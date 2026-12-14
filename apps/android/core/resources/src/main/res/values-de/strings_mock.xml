@@ -61,7 +61,6 @@
   "mock_right_answers": "5bdb63343ae2db38e62cacba72fb07e2b739b3deff3413eadee1e71bc2065c16",
   "mock_row_detail": "abc5cff8c99e6cfa684594cdf6bf22e96ba48ae1aafe7040a045cea91c5a4b7e",
   "mock_save_retry": "3b1094e0b371ed60103d6adf005759b107f2bacc2e0dae309a89c6c115fa32bb",
-  "mock_section_answered_of": "aa92c116bbaa804d7a1e0fe5cc2ef72540a1e7cc35d58fd6ed44137c9b24e8b1",
   "mock_section_number": "7c3633c60daf84654f01c89a46ec7459a200bcdc770cc799a7b63e535285734f",
   "mock_sections": "f36acda51d0064f05a85b878b3e3ac8cae92c00a19e8963d0134361fdb880e61",
   "mock_see_result": "89116ae93da453e0286f3f32cbf2491d6f5381c9c9bffab0f657c3297779e6b3",
@@ -228,7 +227,6 @@
     <string name="mock_section_number">Abschnitt %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Abgegeben</string>
-    <string name="mock_section_answered_of">%1$s von %2$s</string>
     <string name="mock_save_retry">Versuch es noch einmal, bevor du weitermachst</string>
     <string name="mock_try_again">Noch einmal versuchen</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->

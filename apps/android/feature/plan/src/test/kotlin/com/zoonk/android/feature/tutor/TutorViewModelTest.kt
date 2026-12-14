@@ -24,9 +24,11 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.TutorToolOffer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -178,6 +180,35 @@ internal class TutorViewModelTest : TutorFixture() {
             assertEquals(AppRoute.Exam(), vm.answerRoute.value)
             vm.answerRoute.value?.let(vm.answerRoute::acted)
             assertNull(vm.answerRoute.value)
+        }
+
+    @Test
+    fun aShownOfferFollowsSubscriptionChangesWithoutLosingTheDraft() =
+        runTest(dispatcher) {
+            fun page(access: String): TutorThread {
+                val offer =
+                    ApiJson.decodeFromString<TutorToolOffer>(
+                        """{"kind":"mockExam","access":"$access","goalId":"01a11014-0000-7000-8000-000000000001","subjects":[]}""",
+                    )
+                return TutorThread(listOf(turn("mock", TutorTurn.Status.Completed, "Choose", toolOffer = offer)), false, null)
+            }
+
+            val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
+            api.thread = page("plusRequired")
+            val vm = conversation(cache = cache)
+            val showing = launch { vm.thread.shown.collect {} }
+            advanceUntilIdle()
+            vm.draft.setTextAndPlaceCursorAtEnd("What about math?")
+
+            for (access in listOf("open", "plusRequired")) {
+                val expected = page(access)
+                api.thread = expected
+                cache.invalidate(setOf(DataDomain.UserSubscription))
+                advanceUntilIdle()
+                assertEquals(expected.turns, vm.turns)
+                assertEquals("What about math?", vm.draft.text.toString())
+            }
+            showing.cancel()
         }
 
     @Test

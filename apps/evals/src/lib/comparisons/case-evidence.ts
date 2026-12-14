@@ -108,6 +108,32 @@ function failedChecks(
   );
 }
 
+function sealedOutputs({
+  manifest,
+  caseId,
+  run,
+}: {
+  manifest: Comparison["manifest"];
+  caseId: string;
+  run: number;
+}) {
+  for (const { mapping, packet } of manifest.packets) {
+    const real = mapping.find(
+      (item) => item.kind === "real" && item.caseId === caseId && item.run === run,
+    );
+
+    const pair = real && packet.pairs.find((item) => item.pairId === real.pairId);
+
+    if (real && pair) {
+      return real.first === "challenger"
+        ? { challenger: pair.A, incumbent: pair.B }
+        : { challenger: pair.B, incumbent: pair.A };
+    }
+  }
+
+  return null;
+}
+
 /** Each run of a case: both outputs, and every accepted read of them translated from A and B to sides. */
 export function caseRuns(comparison: Comparison, caseId: string): RunView[] {
   const reads = acceptedReads(comparison);
@@ -131,7 +157,10 @@ export function caseRuns(comparison: Comparison, caseId: string): RunView[] {
         challenger: failedChecks(comparison, run, "challenger"),
         incumbent: failedChecks(comparison, run, "incumbent"),
       },
-      outputs: { challenger: output(run.challenger), incumbent: output(run.incumbent) },
+      outputs: sealedOutputs({ caseId, manifest: comparison.manifest, run: run.run }) ?? {
+        challenger: output(run.challenger),
+        incumbent: output(run.incumbent),
+      },
       reads: reads
         .filter((read) => read.mapping.caseId === caseId && read.mapping.run === run.run)
         .map((read) => readView(claims, read)),

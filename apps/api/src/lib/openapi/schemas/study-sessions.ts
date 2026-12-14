@@ -1,6 +1,9 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
-import { questionAnswerSchema } from "@zoonk/core/sessions/completion-contract";
+import {
+  formattedAnswerSchema,
+  questionAnswerSchema,
+} from "@zoonk/core/sessions/completion-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { checkpointAnsweredQuestionsSchema } from "./checkpoint-evidence";
@@ -60,6 +63,7 @@ export const studyAnswerFeedbackResponseSchema = z
       .nullable()
       .meta({ description: "Null in checkpoints until they end" }),
     explanation: z.string().nullable(),
+    formattedAnswer: formattedAnswerSchema,
     hyperdrive: z.object({ level: z.int().min(1), streak: z.int().min(0) }),
     isCorrect: z.boolean(),
     mistakeFixed: z.boolean(),

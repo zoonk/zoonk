@@ -7,7 +7,7 @@ import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
 import { formatDollars, formatSeconds } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
-import { DEFAULT_REASONING, getModelById } from "@/lib/models";
+import { DEFAULT_REASONING, getModelById, onlyClassifies } from "@/lib/models";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { type TaskStats, getStatsFromResults } from "@/lib/stats";
@@ -203,7 +203,8 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
 
   const models = [...outputs.keys()].flatMap((modelId) => {
     const model = getModelById(modelId);
-    return model ? [{ model, modelId }] : [];
+
+    return model && !onlyClassifies({ model, task }) ? [{ model, modelId }] : [];
   });
 
   const inputHashes = new Map(
@@ -245,7 +246,10 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
         return [];
       }
 
-      const levels = new Set(runs.map((output) => output.generation?.reasoning));
+      const levels = new Set(
+        runs.map((output) => output.generation?.reasoning ?? model.reasoning ?? "unknown"),
+      );
+
       const runsPerCase = new Map<string, number>();
 
       for (const output of runs) {
@@ -253,7 +257,7 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
         runsPerCase.set(caseId, (runsPerCase.get(caseId) ?? 0) + 1);
       }
 
-      const reasoningKnown = !levels.has(undefined) && levels.size === 1;
+      const reasoningKnown = !levels.has("unknown") && !levels.has("mixed") && levels.size === 1;
 
       return [
         {
@@ -261,14 +265,12 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
           gatewayModelId: model.gatewayModelId,
           kind: model.kind,
           modelId,
-          reasoning: reasoningKnown
-            ? String([...levels][0])
-            : (model.reasoning ?? DEFAULT_REASONING),
+          reasoning: levels.size === 1 ? String([...levels][0]) : "mixed",
           reasoningKnown,
           runs: runs.length,
           runsPerCase,
           stats: getStatsFromResults({
-            evalResults: { ...saved, outputs: currentOutputs, results },
+            evalResults: { ...saved, outputs: currentOutputs, results, taskId: task.id },
             prices: GATEWAY_PRICES,
           }),
         },
@@ -315,7 +317,7 @@ function describe(entry: ModelRuns): string {
   const { right, total } = entry.checked;
   const quality = total > 0 ? `${right}/${total} right` : `${entry.runs} runs`;
 
-  return `${entry.modelId}: ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatSeconds(latencyP50)} p50`;
+  return `${entry.modelId} (${entry.reasoning}): ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatSeconds(latencyP50)} p50`;
 }
 
 function rightShare({ right, total }: ModelRuns["checked"]): number {
@@ -350,13 +352,13 @@ function tradeTakes({
   }
 
   const accuracyGap = rightShare(theirs.checked) - rightShare(ours.checked);
-  const trade = COMPARISON_TRADES[task.priorities?.distribution ?? "shared"];
+  const trade = COMPARISON_TRADES[task.priorities.distribution];
 
   const costShareSaved =
     1 - (theirs.stats.costPer1000Runs ?? Infinity) / (ours.stats.costPer1000Runs ?? 0);
 
   if (accuracyGap !== 0) {
-    const worthIt = task.priorities?.first === "quality" || costShareSaved >= 0;
+    const worthIt = task.priorities.first === "quality" || costShareSaved >= 0;
     return accuracyGap > 0 && (worthIt || accuracyGap * 100 > trade.majorIncreasePer100);
   }
 
@@ -364,7 +366,7 @@ function tradeTakes({
     return true;
   }
 
-  if (task.priorities?.first === "latency" && trade.saveSeconds !== null) {
+  if (task.priorities.first === "latency" && trade.saveSeconds !== null) {
     return (
       (ours.stats.latencyP50 ?? 0) - (theirs.stats.latencyP50 ?? Infinity) >= trade.saveSeconds
     );

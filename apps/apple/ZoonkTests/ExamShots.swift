@@ -67,7 +67,7 @@ final class ExamShots: XCTestCase {
   }
 }
 
-private struct DeleExamTransport: ClientTransport {
+struct DeleExamTransport: ClientTransport {
   static let goalId = "00000000-0000-4000-8000-0000000000d1"
 
   let json: String

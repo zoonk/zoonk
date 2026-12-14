@@ -14,6 +14,7 @@ import {
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
 import { listTaughtStandInSkills } from "../../../lookahead/plan-outline-needs";
+import { readSelectedItemFacts } from "../../../plans/_utils/selected-item-contract";
 import { loadWrittenPracticeView } from "../../../plans/_utils/written-practice-view";
 import { getSkillArea } from "../../../plans/path/graph-areas";
 import { type PathItem } from "../../../plans/path/path-item";
@@ -32,6 +33,7 @@ import { getSkillSubjects } from "./syllabus-subjects";
 
 const itemSelect = {
   chapterId: true,
+  facts: true,
   id: true,
   kind: true,
   lessonId: true,
@@ -43,9 +45,12 @@ const itemSelect = {
 } as const;
 
 /** Copies only these fields: saved items carry more, and every reader of the cached input decodes all of it. */
-function toSyllabusItem(item: SyllabusItem): SyllabusItem {
+function toSyllabusItem(item: SyllabusItem & { facts?: unknown }): SyllabusItem {
+  const subject = readSelectedItemFacts(item.facts)?.subject;
+
   return {
     chapterId: item.chapterId,
+    ...(subject && { subject }),
     id: item.id,
     kind: item.kind,
     lessonId: item.lessonId,
@@ -72,6 +77,8 @@ function fromSavedPlan(
   saved: SavedPlan | null,
   path: readonly PathItem[] | undefined,
 ) {
+  const facts = new Map(saved?.items.map((item) => [item.id, item.facts]));
+
   return saved
     ? {
         goal: { primaryCourseId: goal.primaryCourseId ?? null },
@@ -80,7 +87,12 @@ function fromSavedPlan(
           ? path
               .filter((item) => LEARN_KINDS.has(item.kind) && item.status !== "skipped")
               .map((item) =>
-                toSyllabusItem({ ...item, id: item.id ?? item.key, titleSnapshot: item.title }),
+                toSyllabusItem({
+                  ...item,
+                  facts: facts.get(item.id ?? ""),
+                  id: item.id ?? item.key,
+                  titleSnapshot: item.title,
+                }),
               )
           : saved.items
               .filter((item) => LEARN_KINDS.has(item.kind) && item.status !== "skipped")
@@ -90,7 +102,7 @@ function fromSavedPlan(
     : null;
 }
 
-function readSyllabusPlan(
+async function readSyllabusPlan(
   goal: Pick<Goal, "id"> & Partial<Pick<Goal, "primaryCourseId">>,
   savedPlan?: SavedPlan | null,
   path?: readonly PathItem[],
@@ -99,7 +111,7 @@ function readSyllabusPlan(
     return fromSavedPlan(goal, savedPlan, path);
   }
 
-  return prisma.plan.findUnique({
+  const plan = await prisma.plan.findUnique({
     select: {
       goal: { select: { primaryCourseId: true } },
       graph: true,
@@ -112,6 +124,20 @@ function readSyllabusPlan(
     },
     where: { goalId: goal.id },
   });
+
+  return plan && { ...plan, items: plan.items.map(toSyllabusItem) };
+}
+
+export async function loadSyllabusMembership(goal: Pick<Goal, "id">) {
+  const plan = await readSyllabusPlan(goal);
+
+  return (
+    plan && {
+      items: plan.items,
+      skills: toSkills(parsePlanGraph(plan.graph)),
+      skippedAreas: parsePlanSettings(plan.settings).skippedAreas,
+    }
+  );
 }
 
 /** Returns null without a plan; GET callers should share their already-read blueprint and saved plan. */

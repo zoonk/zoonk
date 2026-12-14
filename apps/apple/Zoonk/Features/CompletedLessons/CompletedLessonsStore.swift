@@ -42,6 +42,13 @@ struct CompletedLessonsPage: Equatable, Sendable {
   var nextCursor: String?
   /// Nil while the list is short enough to read whole, or has lessons of fewer than two groups.
   var filter: CompletedLessonsFilter?
+
+  mutating func append(_ page: Self) {
+    var shown = Set(lessons.map(\.lessonId))
+    lessons.append(contentsOf: page.lessons.filter { shown.insert($0.lessonId).inserted })
+    nextCursor = page.nextCursor
+    filter = page.filter
+  }
 }
 
 /// A goal's completed lessons, or only those of one of its plan's groups.
@@ -54,7 +61,7 @@ struct CompletedLessonsQuery: Hashable, Sendable {
 @Observable
 final class CompletedLessonsStore {
   static let pageSize = 50
-  static let maxPageSize = 1000
+  static let maxPageSize = 100
 
   private(set) var loadMoreFailures: [CompletedLessonsQuery: APIError] = [:]
 
@@ -85,10 +92,19 @@ final class CompletedLessonsStore {
 
       // Read again, it keeps every page shown, so no row leaves from under the learner's thumb.
       let shown = self?.lists[query]?.value?.lessons.count ?? 0
-
-      return try await api.list(
+      var page = try await api.list(
         token: session.bearerToken, query: query, cursor: nil,
         limit: min(max(shown, Self.pageSize), Self.maxPageSize))
+
+      while page.lessons.count < shown, let cursor = page.nextCursor {
+        try Task.checkCancellation()
+        let next = try await api.list(
+          token: session.bearerToken, query: query, cursor: cursor,
+          limit: min(shown - page.lessons.count, Self.maxPageSize))
+        page.append(next)
+      }
+
+      return page
     }
 
     lists[query] = list
@@ -142,11 +158,9 @@ final class CompletedLessonsStore {
       }
 
       resource.update { current in
-        var shown = Set(current.lessons.map(\.lessonId))
-
-        return CompletedLessonsPage(
-          lessons: current.lessons + next.lessons.filter { shown.insert($0.lessonId).inserted },
-          nextCursor: next.nextCursor, filter: next.filter)
+        var updated = current
+        updated.append(next)
+        return updated
       }
     } catch APIError.unauthorized {
       await cache.session.expire(session)

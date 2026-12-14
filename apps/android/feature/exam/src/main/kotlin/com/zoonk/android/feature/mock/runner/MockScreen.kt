@@ -53,12 +53,13 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
@@ -238,6 +239,9 @@ internal fun StepHeader(
     }
 }
 
+private val DraftSaveStatus.hasNote: Boolean
+    get() = this != DraftSaveStatus.Saved && this != DraftSaveStatus.Saving
+
 /** [MockStepStatus] just above a step's bar, as main's sits, while it has something to say. */
 @Composable
 internal fun mockStepNote(
@@ -245,7 +249,7 @@ internal fun mockStepNote(
     run: MockRun,
 ): (@Composable () -> Unit)? {
     val saveStatus by viewModel.saveStatus.collectAsStateWithLifecycle()
-    val says = saveStatus == DraftSaveStatus.Retrying || saveStatus == DraftSaveStatus.Refused || run.error || run.slow
+    val says = saveStatus.hasNote || run.error || run.slow
     return if (says) ({ Column { MockStepStatus(viewModel, run) } }) else null
 }
 
@@ -259,15 +263,21 @@ private fun MockStepStatus(
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
 
     when (saveStatus) {
-        DraftSaveStatus.Retrying -> {
-            Row(live, verticalAlignment = Alignment.CenterVertically) {
+        DraftSaveStatus.Retrying, DraftSaveStatus.Resending -> {
+            Row(live, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.mock_save_retry),
-                    Modifier.weight(1f, fill = false),
+                    Modifier.weight(1f),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = viewModel::retrySaves) { Text(stringResource(R.string.mock_try_again)) }
+                OutlinedButton(
+                    onClick = viewModel::retrySaves,
+                    busy = saveStatus == DraftSaveStatus.Resending,
+                    size = ButtonSize.Small,
+                ) {
+                    Text(stringResource(R.string.mock_try_again))
+                }
             }
         }
 
@@ -285,6 +295,8 @@ private fun MockStepStatus(
         DraftSaveStatus.Saved, DraftSaveStatus.Saving -> {}
     }
 
+    if (saveStatus.hasNote) return
+
     when {
         run.error -> {
             Text(
@@ -296,8 +308,15 @@ private fun MockStepStatus(
         }
 
         run.slow -> {
+            val message =
+                when (run.busy) {
+                    MockStep.EndBreak, MockStep.StartSpeaking -> R.string.challenge_start_slow
+                    MockStep.Finish -> R.string.explain_slow
+                    MockStep.Submit -> R.string.mock_step_slow
+                    null -> return
+                }
             Text(
-                stringResource(R.string.mock_step_slow),
+                stringResource(message),
                 live,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,

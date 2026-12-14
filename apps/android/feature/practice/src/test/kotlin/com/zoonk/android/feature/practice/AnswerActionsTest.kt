@@ -74,7 +74,6 @@ class AnswerActionsTest {
                     ask = {},
                     openLesson = {},
                     onReportSaveFailure = {},
-                    notSureOnEvery = true,
                 )
             }
         }

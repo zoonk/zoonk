@@ -13,9 +13,13 @@ const CGU_2026_NOTICE = {
 };
 
 const UPSC_CSE_2026_NOTICE = {
+  pin: {
+    format: "pdf",
+    sha256: "f68a7de905ff05c6ab76c6bc03ddd5ee2b835e5150f46c8760fd6eb4df82dce2",
+  },
   title: "Civil Services Examination 2026 notice",
-  url: "https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf",
-};
+  url: "https://upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf",
+} as const;
 
 const ENEM_WRITING_GUIDE = {
   title: "A redação no Enem 2025: cartilha do participante",
@@ -233,9 +237,11 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "topic", subject: "Infraestrutura de TI", topic: "Engenharia de requisitos" },
         { kind: "topic", subject: "Governança de TI", topic: "Engenharia de requisitos" },
         // Item 10.7: the case study is on the specific knowledge of each candidate's own specialty.
+        // 10.7.3 e) zeroes an answer not written in blue or black pen, so it's handwritten.
         {
           count: 1,
           drawsOn: "Conhecimentos Específicos",
+          handwritten: true,
           kind: "writtenTask",
           lines: 30,
           points: 40,
@@ -270,6 +276,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "totalMinimum", minimum: { unit: "percent", value: 60 } },
         { kind: "scoredPart", minimum: { unit: "percent", value: 60 }, part: ["Air Law"] },
       ],
+      // The commercial pilot guide's supplementary tests don't divide the private exam's 100 questions.
+      separateTests: "document-2",
     },
     id: "transport-canada-private-pilot",
     language: "en",
@@ -306,7 +314,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "writtenTask", points: 2 },
         { kind: "writtenTask", points: 3 },
         { count: 1, kind: "writtenTask", points: 4 },
-        { count: 6, kind: "writtenTasks" },
+        // Every EGE form is filled in black ink, so each long answer is handwritten.
+        { count: 6, handwritten: true, kind: "writtenTasks" },
         { kind: "scale", max: 100, min: 0, scores: null },
         /** Tasks 5, 6, 9, 10, 14, 15, 17 and 18 earn 2 points. */
         { kind: "markingRow", part: [], points: 2 },
@@ -403,6 +412,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        // P4 grades written Portuguese across its two answers.
+        { kind: "noSubject", name: "Língua Portuguesa" },
+        { count: 2, kind: "writtenTasks" },
         { kind: "scoring", method: "wrongCancelsRight" },
         { groups: ["P1", "P2", "P3", "P4"], kind: "groupedSubjects" },
         { kind: "subject", name: "Prova discursiva" },
@@ -473,7 +485,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "totalMinimum", minimum: null },
       ],
     },
-    id: "upsc-cse-2026-prelims-points",
+    id: "upsc-cse-2026-prelims-points-pinned",
     language: "en",
     userInput: {
       documents: [UPSC_CSE_2026_NOTICE],
@@ -589,6 +601,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        // P4 grades written Portuguese across its two answers.
+        { kind: "noSubject", name: "Língua Portuguesa" },
+        { count: 2, kind: "writtenTasks" },
         {
           kind: "choice",
           options: [
@@ -934,27 +949,47 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { format: "oral", kind: "format" },
       ],
     },
-    id: "ielts-academic-research-pages",
+    id: "ielts-academic-research-pages-pinned",
     language: "en",
     userInput: {
       documents: [
         {
+          pin: {
+            format: "page",
+            sha256: "07c0392465be8da3da4ec1a219c29198b1284e2f49a379bdb6598ce356cbe751",
+          },
           title: "IELTS Academic test format and sections",
           url: "https://ielts.org/take-a-test/test-types/ielts-academic-test",
         },
         {
+          pin: {
+            format: "page",
+            sha256: "f3b4fa0c66ac7f6ba48a06bc2606e364379b8aaedfdaf670205fc0191f9a0b93",
+          },
           title: "IELTS Academic: Writing test format",
           url: "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing",
         },
         {
+          pin: {
+            format: "pdf",
+            sha256: "eab717cea3230c2bc9a0888655518bd8f4fd9ca7f8b2f4bdef231e42229cb6c9",
+          },
           title: "Speaking Band Descriptors",
           url: "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-speaking-band-descriptors.pdf",
         },
         {
+          pin: {
+            format: "pdf",
+            sha256: "12dc14251f3b0a72393760568d481572e1137ff7c45759abab1c1db57b59bdb1",
+          },
           title: "Writing Band Descriptors",
           url: "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-writing-band-descriptors.pdf",
         },
         {
+          pin: {
+            format: "page",
+            sha256: "bb4cc191790ae74d6c7820f91dd11538735419f59b2ca324b60888f0127a4830",
+          },
           title: "IELTS Academic: Reading test format",
           url: "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading",
         },
@@ -1063,6 +1098,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
       facts: [
         { in: "mock", kind: "questionCount", value: 240 },
         { format: "trueFalse", kind: "format" },
+        { kind: "scoring", method: "wrongCancelsRight" },
         { kind: "wrongPenalty", value: 0.25 },
         { kind: "totalMinimum", minimum: { unit: "points", value: 120 } },
         { date: "2026-03-29", dateKind: "exam", kind: "date" },
@@ -1310,17 +1346,25 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "oneDatePerCandidate", value: true },
       ],
     },
-    id: "dele-b2-sittings",
+    id: "dele-b2-sittings-pinned",
     language: "es",
     userInput: {
       documents: [
         {
+          pin: {
+            format: "page",
+            sha256: "9fe026c472b057d283084ec3661d99894eb23ee87844429a93e34fec773a9cd6",
+          },
           title: "Información para las convocatorias DELE y CCSE 2027",
           url: "https://cervantes.org/es/examenes/dele",
         },
         {
+          pin: {
+            format: "pdf",
+            sha256: "9b8f6e285ba5c1be93fd8444a656455b6bb84569836bf9ea5228ec3d55023fbf",
+          },
           title: "Guía de examen DELE B2",
-          url: "https://examenes.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf",
+          url: "https://pro.cervantes.es/documents/d/global/guia_examen_dele_b2_0?download=true",
         },
       ],
       exam: "DELE B2",

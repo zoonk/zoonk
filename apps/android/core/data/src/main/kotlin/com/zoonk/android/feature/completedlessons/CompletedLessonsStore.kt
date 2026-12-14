@@ -56,17 +56,32 @@ class CompletedLessonsStore(
     /** Main's tags for the list: a save reads it again too, since a read out as it lands predates it. */
     val lessons: KeyedResources<CompletedLessonsQuery, CompletedLessonList> =
         cache.keyed(Audience.SignedIn, setOf(DataDomain.UserProgress, DataDomain.Goals, DataDomain.SavedLessons)) { session, query ->
-            session?.let { api.page(it, query, cursor = null, limit = readLimit(query)) }
+            session?.let { read(it, query) }
         }
 
     /** Read again, a list keeps every page it shows, so no row leaves from under the learner's thumb. */
-    private fun readLimit(query: CompletedLessonsQuery): Long {
+    private suspend fun read(
+        session: AuthenticatedSession,
+        query: CompletedLessonsQuery,
+    ): CompletedLessonList {
         val shown =
             lessons[query]
                 .state.value.value
                 ?.`data`
                 ?.size ?: 0
-        return shown.toLong().coerceIn(PAGE_SIZE, MAX_PAGE_SIZE)
+        val firstLimit = shown.toLong().coerceIn(PAGE_SIZE, MAX_PAGE_SIZE)
+        var page = api.page(session, query, cursor = null, limit = firstLimit)
+        while (page.`data`.size < shown) {
+            val cursor = page.pagination.nextCursor ?: break
+            val limit = minOf(shown.toLong() - page.`data`.size, MAX_PAGE_SIZE)
+            page = page.append(api.page(session, query, cursor, limit))
+        }
+        return page
+    }
+
+    private fun CompletedLessonList.append(next: CompletedLessonList): CompletedLessonList {
+        val seen = `data`.mapTo(HashSet()) { it.lessonId }
+        return next.copy(`data` = `data` + next.`data`.filter { seen.add(it.lessonId) })
     }
 
     /**
@@ -96,10 +111,7 @@ class CompletedLessonsStore(
             // A read of the list on its way would land without this page, so the page waits for it.
             list.isRefreshing.first { !it }
             if (list.revision == revision) {
-                list.update { shown ->
-                    val seen = shown.`data`.mapTo(HashSet()) { it.lessonId }
-                    shown.copy(`data` = shown.`data` + next.`data`.filterNot { it.lessonId in seen }, pagination = next.pagination)
-                }
+                list.update { it.append(next) }
                 return true
             }
         }
@@ -107,6 +119,6 @@ class CompletedLessonsStore(
 
     private companion object {
         const val PAGE_SIZE = 50L
-        const val MAX_PAGE_SIZE = 1000L
+        const val MAX_PAGE_SIZE = 100L
     }
 }

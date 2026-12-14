@@ -3,6 +3,7 @@ package com.zoonk.android.feature.activities.music
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +37,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
@@ -74,13 +74,15 @@ internal fun NoteMark(
     ) {
         Text(
             label,
+            Modifier.padding(horizontal = 4.dp),
             color = text,
             style =
                 MaterialTheme.typography.labelMedium
                     .copy(fontWeight = FontWeight.SemiBold)
                     .withTabularFigures(),
             maxLines = 1,
-            overflow = TextOverflow.Clip,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
         )
     }
 }

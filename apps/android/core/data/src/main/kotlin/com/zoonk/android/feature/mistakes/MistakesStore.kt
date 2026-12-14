@@ -8,7 +8,6 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
-import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.maps.BaseMaps
@@ -16,6 +15,7 @@ import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer
+import com.zoonk.api.models.MistakeIdeasInput
 import com.zoonk.api.models.MistakePractice
 import com.zoonk.api.models.MistakePracticeAnswerInput
 import com.zoonk.api.models.MistakePracticeCompletion
@@ -45,6 +45,11 @@ interface MistakesApi {
         timeZone: String,
     ): MistakePractice
 
+    suspend fun acknowledgeIdeas(
+        session: AuthenticatedSession,
+        input: MistakeIdeasInput,
+    )
+
     suspend fun answer(
         session: AuthenticatedSession,
         mistakeId: UUID,
@@ -58,6 +63,7 @@ interface MistakesApi {
         recording: VoiceRecording,
         attemptId: UUID,
         key: PracticeKey,
+        roundId: UUID,
         answerIds: List<UUID>,
         timeZone: String,
         practiceDurationMs: Long,
@@ -93,6 +99,11 @@ class LiveMistakesApi(
             )
     }.let { maps.prepareFor(it) }
 
+    override suspend fun acknowledgeIdeas(
+        session: AuthenticatedSession,
+        input: MistakeIdeasInput,
+    ) = perform { api.clients(session).mistakes.acknowledgeMistakeIdeas(input) }
+
     override suspend fun answer(
         session: AuthenticatedSession,
         mistakeId: UUID,
@@ -106,6 +117,7 @@ class LiveMistakesApi(
         recording: VoiceRecording,
         attemptId: UUID,
         key: PracticeKey,
+        roundId: UUID,
         answerIds: List<UUID>,
         timeZone: String,
         practiceDurationMs: Long,
@@ -122,6 +134,8 @@ class LiveMistakesApi(
             blockId = key.blockId,
             goalId = key.goalId,
             mockId = key.mockId,
+            roundId = roundId,
+            skillId = key.skillId,
             answerIds =
                 ApiJson.encodeToString(
                     kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.serializer<String>()),
@@ -145,10 +159,28 @@ class MistakesStore(
         cache.keyed<PracticeKey, MistakePractice>(
             Audience.SignedIn,
             setOf(DataDomain.LearnerModel),
-            isEmpty = { it.practice.isEmpty() },
         ) { session, key ->
             session?.let { api.practice(it, key, timeZone()) }
         }
+
+    suspend fun acknowledgeIdeas(
+        key: PracticeKey,
+        roundId: UUID,
+        mistakeId: String,
+    ) = cache.mutate(invalidating = setOf(DataDomain.LearnerModel), shows = null) { session ->
+        api.acknowledgeIdeas(
+            session,
+            MistakeIdeasInput(
+                mistakeId = UUID.fromString(mistakeId),
+                roundId = roundId,
+                blockId = key.blockId,
+                goalId = key.goalId,
+                mockId = key.mockId,
+                skillId = key.skillId,
+                timeZone = timeZone(),
+            ),
+        )
+    }
 
     /**
      * [attemptId] stays the same when an answer is sent again, so the server records it once.
@@ -156,6 +188,7 @@ class MistakesStore(
      */
     suspend fun answer(
         key: PracticeKey,
+        roundId: UUID,
         mistakeId: String,
         itemId: String,
         showing: String,
@@ -170,6 +203,7 @@ class MistakesStore(
                 UUID.fromString(mistakeId),
                 answerInput(
                     key,
+                    roundId,
                     "itemId",
                     itemId,
                     ApiJson.encodeToJsonElement(answer),
@@ -183,6 +217,7 @@ class MistakesStore(
 
     suspend fun answerLesson(
         key: PracticeKey,
+        roundId: UUID,
         mistakeId: String,
         stepId: String,
         answer: LessonStepAnswer?,
@@ -196,6 +231,7 @@ class MistakesStore(
                 UUID.fromString(mistakeId),
                 answerInput(
                     key,
+                    roundId,
                     "stepId",
                     stepId,
                     answer?.let { ApiJson.encodeToJsonElement(it) } ?: buildJsonObject { put("dontKnow", true) },
@@ -208,6 +244,7 @@ class MistakesStore(
 
     suspend fun speak(
         key: PracticeKey,
+        roundId: UUID,
         mistakeId: String,
         stepId: String,
         recording: VoiceRecording,
@@ -223,6 +260,7 @@ class MistakesStore(
                 recording,
                 attemptId,
                 key,
+                roundId,
                 answerIds,
                 timeZone(),
                 practiceDurationMs,
@@ -231,6 +269,7 @@ class MistakesStore(
 
     private fun answerInput(
         key: PracticeKey,
+        roundId: UUID,
         idName: String,
         id: String,
         answer: kotlinx.serialization.json.JsonElement,
@@ -254,6 +293,8 @@ class MistakesStore(
                         key.blockId?.let { put("blockId", it.toString()) }
                         key.goalId?.let { put("goalId", it.toString()) }
                         key.mockId?.let { put("mockId", it.toString()) }
+                        put("roundId", roundId.toString())
+                        key.skillId?.let { put("skillId", it.toString()) }
                     },
                 )
             },
@@ -266,6 +307,7 @@ class MistakesStore(
      */
     suspend fun finish(
         key: PracticeKey,
+        roundId: UUID,
         answerIds: List<UUID>,
         unplayableMistakeIds: List<UUID> = emptyList(),
     ): MutationResult<MistakePracticeCompletion> =
@@ -280,6 +322,7 @@ class MistakesStore(
                     // As the practice read asks, so "Practice again" learns what's left in the same scope.
                     includeAllFormats = true,
                     mockId = key.mockId,
+                    roundId = roundId,
                     skillId = key.skillId,
                     timeZone = timeZone(),
                     unplayableMistakeIds = unplayableMistakeIds.takeIf { key.blockId != null && it.isNotEmpty() },

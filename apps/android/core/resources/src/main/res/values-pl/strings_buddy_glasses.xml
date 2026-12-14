@@ -8,14 +8,14 @@
   "buddy_glasses_earn_aviator": "bd370f788558e40ccd7974c8496242b939a36be6b6d466b3e995140bc5446f8e",
   "buddy_glasses_earn_cat_eye": "f99971a72c9d2ff3b4677a1182c6f698f0180a9e57935d97b5e43da761a1fc03",
   "buddy_glasses_earn_diamond": "b122e68db7cf9d417ee5a6552979b5a8b95783603d092a2247bf06bc0238f31a",
-  "buddy_glasses_earn_flip_up": "85e49aff09da33711e87040f97739da751e1bab2e1d4c5589ba911f597f8a1ca",
+  "buddy_glasses_earn_flip_up": "b39d1ca51242bc6da28760c5d171daba318a1bfce35c76f1b6e58a053be964d3",
   "buddy_glasses_earn_goggles": "3278fd2bd384ef42544a2b785fb7962427813fe37906c921fe0ef691506d7acc",
   "buddy_glasses_earn_half_moon": "44c37b965b54dd01adb044fecd219e9b4d70306694100bc8a1ae41c927c3439b",
   "buddy_glasses_earn_heart": "d6c1af06d58681c9dcd2cec1a2ff346edb7a3b49247259098795c9f14cc0e4f5",
   "buddy_glasses_earn_hexagon": "99df975eb11425b5a8426d9dcece8309502a79f1cefcde07a5fa68a8b20c6e06",
-  "buddy_glasses_earn_monocle": "eff334022317fd22666f7bc684c25b153dd5ed7e56dc7fdf755795194d5dd7e3",
+  "buddy_glasses_earn_monocle": "d23b13c9e1adc5f59951026dac91239a75f56486990e29ec4ffe40985d6ced33",
   "buddy_glasses_earn_retro": "90671bcf0147e426b70d9deebdf4550b09a004eace52cca9a162f351df7cf246",
-  "buddy_glasses_earn_round": "ef00923bad12fa2bf9d4356179095115e11b08ebdca7ca37a67782af20d64c69",
+  "buddy_glasses_earn_round": "0aa02dce81f120227d2960aa1b5eff3e4df83b4a3ce5ebe2a80480b1f4340397",
   "buddy_glasses_earn_shutter": "c14870a1286860a30468bc720483510741820810f370418a031e7067a7c334fe",
   "buddy_glasses_earn_star": "175caf5286f10f6ea4c0209513a8748ea69a4d76c9adbaa0c7a5994627adf29c",
   "buddy_glasses_flip_up": "cd8ecdc51b4d0efcc2f68e0bb1f004a770a0365c0ccc0c14005d48bab1a83ad9",
@@ -31,16 +31,16 @@
   "buddy_glasses_worn_aviator": "7633349a79504c904a4d69054ffb4f16c8e90cc537fcf44cbb730cb643fc8586",
   "buddy_glasses_worn_cat_eye": "5add5431cbc212ffde5cd8ff82158617d23ba7d78ecdbf013b8df1ae1755c651",
   "buddy_glasses_worn_diamond": "abbce414eec4229665e9feb8ece0bac46614015502242e1212da4ec0ba96bdd5",
-  "buddy_glasses_worn_flip_up": "e347471399387da19665077d576db728dedd658648a6d717361d699e68f785bf",
+  "buddy_glasses_worn_flip_up": "27d6600fb60a81c7d954ff0b94c28f4b7f6e33138d5d32f5a7f0ae6846e9526c",
   "buddy_glasses_worn_goggles": "9e5fd4cf85d87c0fd76f0ae45445aa0a86dda8c898ff1922ef87dbf637998c5d",
   "buddy_glasses_worn_half_moon": "b77f535bfcd6c88f25446472dc4c4f26ca05f2bbe11646242bde335662522c72",
-  "buddy_glasses_worn_heart": "5d75f7e17fd08a9730625dcc612d07511182ddfdd5780cef9a9a02cfd422446f",
+  "buddy_glasses_worn_heart": "bae85e7b908baa9cd548c17820450bdfcbddfb27be1cc2c2fb4d475edad8f4a6",
   "buddy_glasses_worn_hexagon": "67419c95979bea99db35f84212e923c0aa0566079816e2de4b00b81704ebf7d4",
   "buddy_glasses_worn_monocle": "64933fe072ca4898c1d50cbc6a1952455e4f0f13a0d05246471d01d310c2bb13",
   "buddy_glasses_worn_retro": "a0bbda562902586f6731e9a29727e461cd24d06694e84a4f24cc402c1dc7d875",
   "buddy_glasses_worn_round": "1a0805efaa6b486e6c25c7bee0eca329314f72735fe4c198e60f0f90c7e04300",
   "buddy_glasses_worn_shutter": "65bb3e5696d36dfcad5f18f2613ac7638f23911378a207fc42fd024157afde09",
-  "buddy_glasses_worn_star": "7bd382fdb2b2c80b9dec28051ea0ebbf1a963350593b67bba3859cd54138041c",
+  "buddy_glasses_worn_star": "e4374e7010d21407e8c01e800c52c81fa7872b116a3d94d93805415e278ceffc",
   "buddy_stage_adult": "a8f125e7ceb0cf0fbe5189720ec546f6ed8e70d7be014089e58fc118120e178c",
   "buddy_stage_baby": "0ffd579f59d439db4b869f1511c925b501e79af67293961e54f2f3183def031f",
   "buddy_stage_young": "48c044574ab1c831b8da8a96ff4207343710b9ab46c985dddf708f384093adcb"
@@ -65,24 +65,24 @@
     <!-- Glasses with tinted lenses that flip up above the clear ones. -->
     <string name="buddy_glasses_flip_up">Podnoszone</string>
     <string name="buddy_glasses_worn_round">Okrągłe okulary</string>
-    <string name="buddy_glasses_worn_star">Okulary w kształcie gwiazdek</string>
+    <string name="buddy_glasses_worn_star">Okulary w kształcie gwiazdek</string>
     <string name="buddy_glasses_worn_aviator">Okulary pilotki</string>
     <string name="buddy_glasses_worn_cat_eye">Okulary typu kocie oczy</string>
     <string name="buddy_glasses_worn_retro">Okulary retro</string>
     <string name="buddy_glasses_worn_monocle">Monokl</string>
     <string name="buddy_glasses_worn_diamond">Diamentowe okulary</string>
-    <string name="buddy_glasses_worn_heart">Okulary w kształcie serc</string>
+    <string name="buddy_glasses_worn_heart">Okulary w kształcie serc</string>
     <string name="buddy_glasses_worn_shutter">Okulary żaluzjowe</string>
     <string name="buddy_glasses_worn_half_moon">Okulary połówkowe</string>
     <string name="buddy_glasses_worn_goggles">Gogle</string>
     <string name="buddy_glasses_worn_hexagon">Sześciokątne okulary</string>
-    <string name="buddy_glasses_worn_flip_up">Okulary z podnoszonymi szkłami</string>
-    <string name="buddy_glasses_earn_round">Dostajesz je razem z kumplem</string>
+    <string name="buddy_glasses_worn_flip_up">Okulary z podnoszonymi szkłami</string>
+    <string name="buddy_glasses_earn_round">Dostajesz je razem z kumplem</string>
     <string name="buddy_glasses_earn_star">Wygraj pierwsze wyzwanie</string>
     <string name="buddy_glasses_earn_aviator">Ukończ pierwszą walkę ze Spryciarzem</string>
     <string name="buddy_glasses_earn_cat_eye">Ucz się przez 7 różnych dni</string>
     <string name="buddy_glasses_earn_retro">Ukończ 50 powtórek</string>
-    <string name="buddy_glasses_earn_monocle">Wygraj ostatnie wyzwanie w swoim planie</string>
+    <string name="buddy_glasses_earn_monocle">Wygraj ostatnie wyzwanie w swoim planie</string>
     <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
     <string name="buddy_glasses_earn_diamond">Zadaj pierwsze pytanie. Odpowie %1$s</string>
     <string name="buddy_glasses_earn_heart">Ukończ pierwszą rozmowę</string>
@@ -90,7 +90,7 @@
     <string name="buddy_glasses_earn_half_moon">Ukończ pierwsze zadanie pisemne</string>
     <string name="buddy_glasses_earn_goggles">Ukończ pierwszy egzamin próbny</string>
     <string name="buddy_glasses_earn_hexagon">Zapisz pierwszą mapę myśli</string>
-    <string name="buddy_glasses_earn_flip_up">Odpowiedz poprawnie na wcześniejszy błąd w innym dniu</string>
+    <string name="buddy_glasses_earn_flip_up">Odpowiedz poprawnie na wcześniejszy błąd w innym dniu</string>
     <string name="buddy_stage_baby">Maluch</string>
     <string name="buddy_stage_young">Nastolatek</string>
     <string name="buddy_stage_adult">Dorosły</string>

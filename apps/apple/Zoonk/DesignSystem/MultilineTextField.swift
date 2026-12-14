@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// SwiftUI doesn't pass a vertical `TextField`'s label to accessibility, so VoiceOver would name it
-/// by its scroll bar. Its Return key also types a new line and never runs `.onSubmit`, so pass
+/// A vertical field’s Return key types a new line and never runs `.onSubmit`, so pass
 /// `onSubmit` here instead: Return then submits, while pasted text keeps its lines.
 struct MultilineTextField: View {
   @Binding var text: String
@@ -13,33 +12,22 @@ struct MultilineTextField: View {
   var onSubmit: (@MainActor () -> Void)?
 
   var body: some View {
-    field
-      .accessibilityLabel(label)
-  }
-
-  @ViewBuilder
-  private var field: some View {
     if let limit {
       FittedTextInput(
         text: $text, limit: limit, axis: .vertical, growsWithText: true,
         opensWithCaretAtEnd: opensWithCaretAtEnd
       ) { text, selection in
-        TextField(
-          text: submitting(text), selection: selection, prompt: prompt?.fieldPrompt(),
+        LabeledTextField(
+          text: submitting(text), selection: selection, prompt: prompt,
           axis: .vertical
         ) {
           label
         }
       }
-    } else if let selection {
-      TextField(
-        text: submitting($text), selection: selection, prompt: prompt?.fieldPrompt(),
-        axis: .vertical
-      ) {
-        label
-      }
     } else {
-      TextField(text: submitting($text), prompt: prompt?.fieldPrompt(), axis: .vertical) { label }
+      LabeledTextField(
+        text: submitting($text), selection: selection, prompt: prompt, axis: .vertical
+      ) { label }
     }
   }
 

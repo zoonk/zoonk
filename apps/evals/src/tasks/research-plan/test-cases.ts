@@ -45,7 +45,7 @@ export const TEST_CASES: TestCase<ResearchPlanExpected, ExamResearchPlanParams>[
       domains: ["cebraspe.org.br", "gov.br/cgu"],
       language: "pt",
       nameIncludes: ["cgu", "controladoria"],
-      roleIncludes: "tecnologia",
+      roleIncludes: [["auditor"], ["tecnologia", "ti"], ["desenvolvimento"]],
     },
     id: "cgu-2026-specialty",
     language: "pt",

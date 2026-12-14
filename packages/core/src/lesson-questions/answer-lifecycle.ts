@@ -87,7 +87,11 @@ async function claimTutorAnswer({
     return { learnerMemory: [], shareAnswer: true, status: "ready" };
   }
 
-  const facts = await findTutorMemory({ question: question.question, userId });
+  const facts = await findTutorMemory({
+    goalId: question.goalId,
+    question: question.question,
+    userId,
+  });
 
   const learnerMemory = await markTutorMemoryUsed({ facts, userId });
 

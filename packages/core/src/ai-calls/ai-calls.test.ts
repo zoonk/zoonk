@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerServerSinks } from "../server-sinks";
 import { logAiCall } from "./ai-call-log";
+import { failAbandonedCalls } from "./fail-abandoned-calls";
 import { toAiCallRow, writeAiCalls } from "./write-ai-calls";
 
 const FLUSH_WAIT_MS = 3000;
@@ -63,7 +64,62 @@ async function waitForRun(
   return waitForRun(runId, waited + POLL_MS);
 }
 
+const pending = (call: AiGeneration): AiGeneration => ({
+  ...call,
+  pending: true,
+  provenance: { ...call.provenance, costUsd: undefined, gatewayCostUsd: undefined, usage: {} },
+});
+
 describe(writeAiCalls, () => {
+  it("counts a killed attempt once and keeps its successful retry separate from legacy and live calls", async () => {
+    const learner = await userFixture();
+    const goal = await goalFixture({ userId: learner.id });
+    const context = { contentScope: "personal", distinctId: learner.id, goalId: goal.id } as const;
+    const killed = generation({ context });
+    const retry = generation({ context });
+    const legacy = generation();
+    const live = generation();
+
+    await Promise.all([
+      logAiCall(pending(killed)),
+      writeAiCalls([
+        { ...toAiCallRow(pending(live)), createdAt: new Date() },
+        { ...toAiCallRow(legacy), failed: null },
+        toAiCallRow(pending(retry)),
+      ]),
+    ]);
+
+    await writeAiCalls([toAiCallRow(retry)]);
+    await failAbandonedCalls();
+    await failAbandonedCalls();
+
+    const rows = await prisma.aiCall.findMany({ where: { userId: learner.id } });
+
+    expect(rows).toHaveLength(2);
+
+    expect(rows).toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          contentScope: "personal",
+          costUsd: null,
+          failed: true,
+          goalId: goal.id,
+          inputTokens: 0,
+          runId: killed.provenance.runId,
+        }),
+        expect.objectContaining({
+          costUsd: 0.0042,
+          failed: false,
+          inputTokens: 1000,
+          runId: retry.provenance.runId,
+        }),
+      ]),
+    );
+
+    await expect(findRun(live.provenance.runId)).resolves.toMatchObject({ failed: null });
+    await expect(findRun(legacy.provenance.runId)).resolves.toMatchObject({ failed: null });
+  });
+
   it("keeps a learner's call with its usage, tier and cost, and its cost after the learner leaves", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });

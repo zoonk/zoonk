@@ -49,7 +49,7 @@ const UNIT_KIND = { LessonSentence: "sentence", LessonWord: "word" } as const;
 
 const RULES = {
   LessonSentence:
-    "How one lesson uses a shared sentence: its translation, explanation and the tiles mixed in (distractors in the sentence's language, translationDistractors in the learner's). Name it by id: { lessonId, sentenceId }. A new translation copies to the lesson's spoken screens, and its word orders are written again.",
+    "How one lesson uses a shared sentence: its translation, explanation and the tiles mixed in (distractors in the sentence's language, translationDistractors in the learner's). Name it by id: { lessonId, sentenceId }. A new translation copies to the lesson's spoken screens, and a new translation or new tiles get its accepted answers written again.",
   LessonWord:
     "Correct pronunciation and pronunciationTip together for this lesson. For a different sound use setScreens with readingIpa and a new key. Other fields are its translation, note and the wrong options shown with it (distractors, words in the word's language). Name it by id: { lessonId, wordId }.",
 } as const satisfies Record<LessonRowModel, string>;

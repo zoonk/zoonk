@@ -61,6 +61,14 @@ function countWords({ language, text }: { language: string; text: string }): num
   return [...segmenter.segment(text)].filter((segment) => segment.isWordLike).length;
 }
 
+function collectVerdicts<const T extends readonly Promise<unknown>[]>(listeners: T) {
+  return Promise.all(listeners).catch(async (error: unknown) => {
+    // The other listeners can still incur charges after one fails.
+    await Promise.allSettled(listeners);
+    throw error;
+  });
+}
+
 async function compareReadings(
   audio: Uint8Array,
   { language, opposite, reading, text }: LanguageAudioInput,
@@ -78,7 +86,7 @@ async function compareReadings(
     useFallback: false,
   };
 
-  const [same, swapped] = await Promise.all([
+  const [same, swapped] = await collectVerdicts([
     checkClipReading({ ...request, reading }),
     checkClipReading({ ...request, reading: opposite }),
   ]);
@@ -99,7 +107,7 @@ export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
   const { audioPath } = JSON.parse(output) as LanguageAudioOutput;
   const audio = await readEvalAudio(audioPath);
 
-  const [transcript, pronunciation, ending, lookAlike, reading] = await Promise.all([
+  const [transcript, pronunciation, ending, lookAlike, reading] = await collectVerdicts([
     transcribeSpeech({ audio, language: input.language, model: TRANSCRIPTION_MODEL }),
     assessPronunciation({
       audio,
@@ -122,7 +130,7 @@ export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
           lookAlike: input.lookAlike,
           text: input.text,
         })
-      : undefined,
+      : Promise.resolve(null),
     compareReadings(audio, input),
   ]);
 

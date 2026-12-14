@@ -4,9 +4,9 @@ import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog
 import { Button } from "@zoonk/ui/components/button";
 import { EnterButton, type NoGlyph } from "@zoonk/ui/components/enter-button";
 import { OVERLAY_ACTIONS_CLASS } from "@zoonk/ui/lib/overlay-actions";
-import { OVERLAY_DIM_CLASS } from "@zoonk/ui/lib/overlay-dim";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { PopupShortcutLayer } from "../hooks/_utils/popup-shortcut-layer";
+import { OVERLAY_DIM_CLASS } from "../lib/overlay-dim";
 import { MenuOpenerNotice, useFocusAfterMenuItem } from "./_utils/menu-handoff";
 import { useOpeningFocus } from "./_utils/opening-focus";
 import type * as React from "react";

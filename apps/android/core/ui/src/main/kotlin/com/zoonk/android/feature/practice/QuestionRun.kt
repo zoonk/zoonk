@@ -150,13 +150,12 @@ fun netTally(
 
 enum class NotSure { Drill, DontKnowYet }
 
-/** A mistakes practice offers "I don't know yet" on [every] question, and a block on a learning match too. */
 fun notSureOffer(
-    question: Question,
-    every: Boolean = false,
+    drill: Drill?,
+    freeResponse: Boolean,
 ): NotSure? =
     when {
-        question.drill?.kind == Drill.Kind.NoGuessing -> NotSure.Drill
-        every || question.format == QuestionFormat.Typed || question.key != null -> NotSure.DontKnowYet
+        drill?.kind == Drill.Kind.NoGuessing -> NotSure.Drill
+        freeResponse -> NotSure.DontKnowYet
         else -> null
     }
