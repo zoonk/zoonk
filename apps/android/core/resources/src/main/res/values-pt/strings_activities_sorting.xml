@@ -3,11 +3,6 @@
 {
   "activities_sorting_about_years": "a759ef9c78772b33357c8f67e283bfe26f327635a44c47425bc6761a887cd632",
   "activities_sorting_all_sorted": "d64adee7aff6829fe31af3351c7019c2a3df5eb886267899886b4ef12402929d",
-  "activities_sorting_badge_label_it": "4613b2c3d44baaeb4d3dbb7cb4df26dc4ed8e60dc47c53fa498b64f349151d98",
-  "activities_sorting_badge_link_causes": "9262fb5083c02ccd6f1a7a5794364633c6000437e7616548e4e82cd8c224169f",
-  "activities_sorting_badge_place_in_time": "16232b68c0cd52b7ff3c5a253dfb895cff166e7eca57d5d4e3e54038adc3ce96",
-  "activities_sorting_badge_put_in_order": "e1a60d9a81506c6d081b75dea8fab2bcc2f051e3bb0c28555753fe6fa911b85a",
-  "activities_sorting_badge_sort_groups": "3b885d08412fad47b006fd17e53a08d07a183b01e769726265885f0dc3c5b11e",
   "activities_sorting_belongs_in": "aafd158e3815846f2837c41cb8f539a30baed3c28b596acdac072cdee0269abf",
   "activities_sorting_cards_to_match": "e3d2d5f22810fadcae64a211f9734b101d38e7282d43086435faba285ba83241",
   "activities_sorting_cause": "8999ab819104de246074e36821ee4e873796e375f920bde9699d991ff65bd637",
@@ -73,7 +68,6 @@
 }
 -->
 <resources>
-    <string name="activities_sorting_badge_sort_groups">Separe em grupos</string>
     <!-- Progress while sorting: how many of the cards already have a group, like "1 of 3 sorted". The form follows the first number, the cards sorted so far. -->
     <plurals name="activities_sorting_sorted_count">
         <item quantity="one">%1$d de %2$d separados</item>
@@ -110,7 +104,6 @@
     </plurals>
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s pertence ao grupo %2$s.</string>
-    <string name="activities_sorting_badge_put_in_order">Coloque em ordem</string>
     <string name="activities_sorting_steps_in_your_order">Etapas na sua ordem</string>
     <string name="activities_sorting_drag_steps">Pressione e arraste os passos para colocá-los em ordem.</string>
     <string name="activities_sorting_right_order">A ordem certa</string>
@@ -121,7 +114,6 @@
     <string name="activities_sorting_cards_to_match">Cartões para formar pares</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_sorting_not_quite">Não é bem isso:</string>
-    <string name="activities_sorting_badge_link_causes">Ligue causas e efeitos</string>
     <string name="activities_sorting_pick_cause">Escolha uma causa e depois escolha a consequência dela.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
     <string name="activities_sorting_now_pick">Agora escolha a consequência de %1$s.</string>
@@ -145,7 +137,6 @@
     <string name="activities_sorting_not_a_link">Essa ligação não existe nesta história</string>
     <string name="activities_sorting_missed_link">Ligação que faltou</string>
     <string name="activities_sorting_remove_link">Remover a ligação de %1$s para %2$s</string>
-    <string name="activities_sorting_badge_place_in_time">Posicione no tempo</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">%1$s a.C.</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
@@ -177,7 +168,6 @@
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">de %1$s (%2$s) até %3$s (%4$s)</string>
     <string name="activities_sorting_timeline_from">Uma linha do tempo de %1$s a %2$s.</string>
-    <string name="activities_sorting_badge_label_it">Dê nomes</string>
     <string name="activities_sorting_name_on_spot">%1$s no ponto %2$s.</string>
     <string name="activities_sorting_name_taken_off">Nome removido: %1$s.</string>
     <!-- Above the names while a spot waits for one, like "Tap a name for spot 2, or hold and drag it onto any spot." -->

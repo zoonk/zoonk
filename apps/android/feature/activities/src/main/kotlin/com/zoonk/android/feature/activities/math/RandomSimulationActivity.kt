@@ -101,7 +101,7 @@ val randomSimulationRenderer =
             if ((it as RandomSimulationContent).value.fields is ChanceMode) {
                 ActivityBadge(R.string.activities_math_badge_predict_first, R.drawable.ic_casino)
             } else {
-                ActivityBadge(R.string.activities_math_badge_simulate, R.drawable.ic_repeat)
+                null
             }
         },
         canvas = { RandomSimulationActivity(it) },

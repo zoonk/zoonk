@@ -329,7 +329,7 @@ private struct TimelineAxis: View {
             legibility: context.environment.legibilityWeight
           )
           .font(TypeStyle.meta.font(in: context.environment)).foregroundStyle(
-            color == .mutedForeground ? .mutedForeground : .primary),
+            color == .mutedForeground ? .mutedForeground : Color(.foreground)),
           at: CGPoint(x: x(mark.year), y: y), anchor: anchor)
       }
     }

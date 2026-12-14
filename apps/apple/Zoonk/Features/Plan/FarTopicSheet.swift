@@ -4,6 +4,7 @@ import SwiftUI
 struct FarTopicSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.planSheetOpen) private var sheetOpen
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(PlanStore.self) private var store
   @State private var preparation = VisitRequest<Request>()
   private var request: Request { preparation.outcome ?? .idle }
@@ -11,8 +12,6 @@ struct FarTopicSheet: View {
   let goal: LearnerGoal
   let skillId: String
   let title: String
-  /// Its row's line under the title, until the topic turns out to have nothing left to get ready:
-  /// a start with nothing to start would be a line with no action.
   let line: Text?
 
   private enum Request: Equatable {
@@ -28,30 +27,47 @@ struct FarTopicSheet: View {
 
     NavigationStack {
       ZoonkList {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(title)
+            .typeStyle(.sheetTitle)
+            .accessibilityAddTraits(.isHeader)
+          if outline.value?.isReady == true {
+            Text(AppTab.lessons.title).typeStyle(.body).foregroundStyle(.mutedForeground)
+          } else if request != .unavailable, let line {
+            line.typeStyle(.body).foregroundStyle(.mutedForeground)
+          }
+        }
+        .listRowSeparator(.hidden)
         content(outline)
       }
       .announcesStatus(announcement(outline))
-      .navigationTitle(Text(title))
-      .modifier(Subtitle(text: request == .unavailable ? nil : line))
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
       .loads(outline, refreshable: false)
     }
-    .presentationDetents([.medium, .large])
+    .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
     .onDisappear { preparation.leave() }
   }
 
   @ViewBuilder
   private func content(_ outline: Resource<SkillOutline>) -> some View {
     switch outline.state {
-    case .loaded(let value) where value.status == "ready" && !value.chapters.isEmpty:
+    case .loaded(let value) where value.isReady:
+      Text(Self.readyLine)
+        .typeStyle(.rowTitle)
+        .listRowSeparator(.hidden)
       ForEach(value.chapters) { chapter in
         Button {
           sheetOpen?.open(chapterRoute(chapter.chapterId))
         } label: {
-          Text(chapter.title)
-            .foregroundStyle(.primary)
+          ListRow(chapter.title) {
+            Image(systemName: "book")
+              .accessibilityHidden(true)
+          }
+          .disclosureChevron()
+          .paddedAsDividedRow()
         }
+        .padsItselfAsDividedRow()
       }
     case .loaded(let value) where value.status == "writing" || request == .writing:
       writing
@@ -59,45 +75,53 @@ struct FarTopicSheet: View {
           await follow(outline)
         }
     case .loaded, .empty:
-      Section {
-        message
-          .foregroundStyle(.mutedForeground)
-
-        if request != .unavailable {
-          OpeningClock(availableAt: limit?.availableAt) { now in
-            Button {
-              preparation.run { await ask() }
-            } label: {
-              if request == .unreachable {
-                Text(
-                  "Try again", tableName: "Plan", comment: "Asks for a far topic's lessons again")
-              } else {
-                Text(
-                  "Get them ready", tableName: "Plan",
-                  comment: "Writes the lessons of a topic that aren't ready yet")
-              }
-            }
-            .disabled(preparation.isRunning || limit?.letsTry(at: now) == false)
-          }
-        }
-
-        if case .limit(let limit) = request {
-          LimitNotice(limit: limit, kind: .previews)
-        }
-      }
+      requestSection(request) { await ask() }
     case .failed:
-      Text(
-        "These lessons aren't ready yet. Try again later.", tableName: "Plan",
-        comment: "A topic whose lessons can't be made ready now"
-      )
-      .foregroundStyle(.mutedForeground)
+      requestSection(.unreachable) {
+        await outline.refresh()
+        return nil
+      }
     case .idle, .loading:
       ProgressView()
     }
   }
 
-  private var message: Text {
-    switch request {
+  private func requestSection(
+    _ state: Request, action: @escaping @MainActor () async -> Request?
+  ) -> some View {
+    let limit: HelpLimit? = if case .limit(let limit) = state { limit } else { nil }
+
+    return Section {
+      message(state)
+        .foregroundStyle(.mutedForeground)
+
+      if state != .unavailable {
+        OpeningClock(availableAt: limit?.availableAt) { now in
+          Button {
+            preparation.run(action)
+          } label: {
+            if state == .unreachable {
+              Text(
+                "Try again", tableName: "Plan",
+                comment: "Retries the failed read or request for a far topic")
+            } else {
+              Text(
+                "Get them ready", tableName: "Plan",
+                comment: "Writes the lessons of a topic that aren't ready yet")
+            }
+          }
+          .disabled(preparation.isRunning || limit?.letsTry(at: now) == false)
+        }
+      }
+
+      if let limit {
+        LimitNotice(limit: limit, kind: .previews)
+      }
+    }
+  }
+
+  private func message(_ state: Request) -> Text {
+    switch state {
     case .unreachable:
       Text(
         "We couldn't reach the server. Check your connection.", tableName: "Plan",
@@ -113,10 +137,6 @@ struct FarTopicSheet: View {
     }
   }
 
-  private var limit: HelpLimit? {
-    if case .limit(let limit) = request { limit } else { nil }
-  }
-
   private var writing: some View {
     Label {
       Text(Self.writingLine)
@@ -128,8 +148,8 @@ struct FarTopicSheet: View {
 
   private func announcement(_ outline: Resource<SkillOutline>) -> String? {
     switch outline.state {
-    case .loaded(let value) where value.status == "ready" && !value.chapters.isEmpty:
-      nil
+    case .loaded(let value) where value.isReady:
+      Self.readyLine
     case .loaded(let value) where value.status == "writing" || request == .writing:
       Self.writingLine
     case .loaded, .empty:
@@ -137,6 +157,12 @@ struct FarTopicSheet: View {
     case .failed, .idle, .loading:
       nil
     }
+  }
+
+  private static var readyLine: String {
+    String(
+      localized: "Ready to start", table: "Onboarding",
+      comment: "Above the chapters that hold the lessons the learner asked for")
   }
 
   private static var writingLine: String {
@@ -166,10 +192,12 @@ struct FarTopicSheet: View {
   private func follow(_ outline: Resource<SkillOutline>) async {
     while !Task.isCancelled {
       try? await Task.sleep(for: .seconds(4))
+      guard !Task.isCancelled else { return }
       let revision = outline.revision
       await outline.refresh()
 
-      guard outline.revision != revision, let status = outline.value?.status, status != "writing"
+      guard !Task.isCancelled, outline.revision != revision, let status = outline.value?.status,
+        status != "writing"
       else { continue }
 
       preparation.outcome = nil
@@ -187,14 +215,6 @@ struct FarTopicSheet: View {
   }
 }
 
-private struct Subtitle: ViewModifier {
-  let text: Text?
-
-  func body(content: Content) -> some View {
-    if let text {
-      content.navigationSubtitle(text)
-    } else {
-      content
-    }
-  }
+extension SkillOutline {
+  fileprivate var isReady: Bool { status == "ready" && !chapters.isEmpty }
 }

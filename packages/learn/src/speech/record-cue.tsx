@@ -1,8 +1,8 @@
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
-import { SPEECH_LEVEL } from "@zoonk/ui/lib/microphone-level";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useRef } from "react";
+import { SPEECH_LEVEL } from "./microphone-level";
 
 const BAR_WIDTH = 4;
 const BAR_GAP = 4;

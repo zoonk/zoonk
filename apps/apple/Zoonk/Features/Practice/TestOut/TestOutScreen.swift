@@ -59,6 +59,7 @@ private struct TestOutContent: View {
   @State private var visit = TestOutVisit()
   @State private var restart = VisitRequest<Void>()
   @State private var showsSaveReport = false
+  @AccessibilityFocusState private var nothingToSkipFocused: Bool
 
   var body: some View {
     content
@@ -99,6 +100,9 @@ private struct TestOutContent: View {
           "Your plan already skips it.", tableName: "Practice",
           comment: "Why a test-out has nothing to skip.")
       }
+      .accessibilityElement(children: .combine)
+      .accessibilityFocused($nothingToSkipFocused)
+      .onAppear { nothingToSkipFocused = true }
       .lonePage()
     case .preparing:
       PracticeQuestionsPreparingView(
@@ -358,7 +362,10 @@ final class TestOutVisit {
     return max(saveFailures, finishFailures)
   }
 
-  var isPending: Bool { isFinishing || (finishesWhenSaved && isSaving) }
+  var isPending: Bool {
+    if failures > 0 { return isSaving || isFinishing }
+    return finishesWhenSaved || isFinishing
+  }
 
   func clearStartFailure() {
     startFailure = nil
