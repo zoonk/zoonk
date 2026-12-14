@@ -119,6 +119,24 @@ describe("learner store identity", () => {
     });
   });
 
+  it("checks again instead of taking an old page's learner after a read found no one signed in", async () => {
+    stubPage({ seeded: false });
+    const reads = stubSummaryReads();
+    const store = await loadStore();
+
+    store.mergeLearnerSummarySeed(seedFor(summaryOf("first")));
+    store.readLearnerSummaryAgain();
+    await settle();
+    reads[0]?.resolve({ status: "visitor" });
+    await settle();
+    const sent = reads.length;
+
+    store.mergeLearnerSummarySeed(seedFor(summaryOf("first")));
+
+    expect(heldLearner(store)).toStrictEqual({ status: "visitor" });
+    expect(reads).toHaveLength(sent + 1);
+  });
+
   it("reads again after a goal switch whose answer a session check made stale", async () => {
     stubPage({ seeded: false });
     const reads = stubSummaryReads();
@@ -207,7 +225,7 @@ describe("learner a tap was made for", () => {
 
   it.each([
     { answer: answerFor(summaryOf("second")), found: "another account" },
-    { answer: { readAt: Date.now(), status: "visitor" as const }, found: "no one signed in" },
+    { answer: { status: "visitor" as const }, found: "no one signed in" },
   ])("is someone else once a check still out when it's asked finds $found", async ({ answer }) => {
     const { reads, store } = await holdFirst();
     const stillHere = store.learnerStaying();
@@ -286,7 +304,7 @@ describe("learner a tap was made for", () => {
     reads[0]?.reject(new Error("503"));
     await settle();
     store.ensureLearnerSummary();
-    reads[1]?.resolve({ readAt: Date.now(), status: "visitor" });
+    reads[1]?.resolve({ status: "visitor" });
     await settle();
 
     await expect(store.learnerStaying("guest")()).resolves.toBe(false);

@@ -8,7 +8,7 @@ export async function GET(): Promise<NextResponse<LearnerSummaryResponse>> {
 
   const body: LearnerSummaryResponse = summary
     ? { status: "ready", summary }
-    : { readAt: Date.now(), status: "visitor" };
+    : { status: "visitor" };
 
   return NextResponse.json(body, { headers: { "Cache-Control": "private, no-store" } });
 }

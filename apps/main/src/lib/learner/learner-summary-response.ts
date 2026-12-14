@@ -1,9 +1,12 @@
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { type Snapshot } from "./learner-snapshot";
 
-/** With when the server read it, so an older answer never wins. */
+/**
+ * A learner's summary carries when the server read it, so an older answer never wins. A visitor's
+ * can be drawn at build, so the browser stamps when it arrived: a confirmed visitor, never a guess.
+ */
 export type LearnerSummaryResponse =
-  | { readAt: number; status: "visitor" }
+  | { status: "visitor" }
   | { status: "ready"; summary: LearnerSummary };
 
 const LEARNER_SUMMARY_PATH = "/api/learner/summary";
@@ -24,5 +27,5 @@ export async function fetchLearnerSummary(): Promise<Snapshot> {
 
   return body.status === "ready"
     ? { readAt: body.summary.readAt, source: "server", summary: body.summary }
-    : { readAt: body.readAt, source: "server", summary: null };
+    : { readAt: Date.now(), source: "server", summary: null };
 }
