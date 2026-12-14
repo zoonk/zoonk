@@ -3,21 +3,35 @@ name: Android App
 on:
   push:
     branches: [main]
-    paths: [apps/android/**, .github/workflows/android.yml, .github/workflows/native-changes.yml]
+    paths: &paths
+      - apps/android/**
+      - .github/workflows/android.yml
+      - .github/workflows/native-changes.yml
+      - .github/actions/android-last-build/**
   pull_request:
     branches: [main]
-    paths: [apps/android/**, .github/workflows/android.yml, .github/workflows/native-changes.yml]
+    paths: *paths
     types: [opened, synchronize, reopened]
   workflow_dispatch:
+    inputs:
+      clean:
+        description: Build from scratch instead of on top of main's last build
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  # Finding the build main saved last reads this workflow's artifacts.
+  actions: read
 
 env:
-  # Each job compiles from scratch, so Kotlin's incremental bookkeeping only slows it down.
+  # Every job builds on top of the build main saved last for it (android-last-build): Gradle skips
+  # the tasks whose inputs didn't change and Kotlin recompiles only the files a change reaches. That
+  # build carries Gradle's home too, so no job sets up a Gradle cache of its own.
+  # Gradle's build cache stays off here, because a compile restored from it has nothing to compile
+  # incrementally from, so the next change to that module would recompile all of it.
   # ParallelGC avoids G1 pause overhead during batch Kotlin, Lint, and R8 runs on 16 GB runners.
-  GRADLE_BASE_ARGUMENTS: --no-daemon --console=plain --profile -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Pkotlin.incremental=false
-  GRADLE_ARGUMENTS: --no-daemon --console=plain --profile -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Pkotlin.incremental=false
+  GRADLE_ARGUMENTS: --no-daemon --console=plain --profile --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
 
 jobs:
   changes:
@@ -34,7 +48,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    # A shard takes up to 10 minutes when the Gradle cache is cold.
+    # A shard takes 7 to 10 minutes when it has no build to start from, which downloads every
+    # dependency too.
     timeout-minutes: 15
     concurrency:
       group: ${{ github.workflow }}-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.run_id }}
@@ -57,36 +72,34 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - &gradle
-        name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Restore the last build
+        id: last
+        if: ${{ !inputs.clean }}
+        uses: ./.github/actions/android-last-build
         with:
-          # Only main writes the Gradle cache (setup-gradle's default): other branches' entries can't
-          # be restored anywhere else, and in the repository's shared 10 GB they evict main's, which
-          # every pull request can restore.
-          cache-provider: enhanced
-      - name: Read the Robolectric version
-        id: robolectric
-        run: echo "version=$(sed -n 's/^robolectric = "\(.*\)"$/\1/p' apps/android/gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
-      # Robolectric fetches its Android jars from Maven Central while the tests run, and a failed fetch fails them.
-      - name: Cache Robolectric's Android jars
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ steps.robolectric.outputs.version }}
+          build: tests-${{ matrix.shard }}
       - name: Run Gradle
         env:
-          GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8
+          # On top of the last build compiling takes seconds, so the cores and the memory are free to
+          # run four modules' tests at once. From scratch, two leave room for the compiler.
+          TEST_JVMS: ${{ steps.last.outputs.restored == 'true' && 4 || 2 }}
+          GRADLE_OPTS: -Xmx${{ steps.last.outputs.restored == 'true' && '4g' || '6g' }} -XX:+UseParallelGC -Dfile.encoding=UTF-8
         run: |
           tasks=$(node apps/android/scripts/test-shard-tasks.mts --shard "${{ matrix.shard }}/${{ strategy.job-total }}")
           echo "Shard tasks: $tasks"
-          make -C apps/android test TEST_TASKS="$tasks" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS"
+          make -C apps/android test TEST_TASKS="$tasks" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" -Pzoonk.testJvms=$TEST_JVMS"
       - name: Upload task profiles
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: profile-tests-${{ matrix.shard }}
           path: apps/android/build/reports/profile/
+      - name: Save this build
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/android-last-build
+        with:
+          build: tests-${{ matrix.shard }}
+          save: true
 
   gradle:
     name: ${{ matrix.job }}
@@ -94,7 +107,9 @@ jobs:
     # they never queue behind a separate serial compile step.
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Either takes 10 to 12 minutes when it has no build to start from, which downloads every
+    # dependency too.
+    timeout-minutes: 20
     concurrency:
       group: ${{ github.workflow }}-${{ matrix.job }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true
@@ -114,14 +129,18 @@ jobs:
     steps:
       - *checkout
       - *java
-      - *gradle
+      - name: Restore the last build
+        if: ${{ !inputs.clean }}
+        uses: ./.github/actions/android-last-build
+        with:
+          build: ${{ matrix.job }}
 
       - name: Run Gradle
         env:
           GRADLE_OPTS: -Xmx${{ matrix.heap }} -XX:+UseParallelGC -Dfile.encoding=UTF-8
         run: >-
           make -C apps/android ${{ matrix.target }}
-          GRADLE_ARGUMENTS="$GRADLE_BASE_ARGUMENTS -Dorg.gradle.jvmargs=\"-Xmx${{ matrix.heap }} -XX:+UseParallelGC -Dfile.encoding=UTF-8\" ${{ matrix.arguments }}"
+          GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" ${{ matrix.arguments }}"
           ${{ matrix.tasks && format('LINT_TASKS="{0}"', matrix.tasks) || '' }}
 
       - name: Upload task profiles
@@ -130,6 +149,12 @@ jobs:
         with:
           name: profile-${{ github.job }}-${{ matrix.job }}
           path: apps/android/build/reports/profile/
+      - name: Save this build
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/android-last-build
+        with:
+          build: ${{ matrix.job }}
+          save: true
 
   style:
     name: style
@@ -143,7 +168,11 @@ jobs:
     steps:
       - *checkout
       - *java
-      - *gradle
+      - name: Restore the last build
+        if: ${{ !inputs.clean }}
+        uses: ./.github/actions/android-last-build
+        with:
+          build: style
       - name: Check formatting and lint detectors
         run: make -C apps/android lint LINT_TASKS="spotlessCheck :lint-checks:test"
       - name: Upload task profiles
@@ -152,3 +181,38 @@ jobs:
         with:
           name: profile-style
           path: apps/android/build/reports/profile/
+      - name: Save this build
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/android-last-build
+        with:
+          build: style
+          save: true
+
+  # Each job saves its build as an artifact on main, and only the newest is ever restored. The one
+  # before it stays for a job that is still downloading it. An artifact a pull request uploaded
+  # under the same name is neither counted nor deleted.
+  prune:
+    name: prune
+    needs: [tests, gradle, style]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One at a time, so two runs never delete the same build.
+    concurrency:
+      group: ${{ github.workflow }}-prune
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the builds newer ones replaced
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[].name | select(startswith("android-build-"))' \
+            | while read -r name; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" \
+                --jq '[.artifacts[] | select(.workflow_run.head_branch == "main" and .workflow_run.head_repository_id == (env.GITHUB_REPOSITORY_ID | tonumber))]
+                  | sort_by(.created_at) | reverse | .[2:][].id' \
+                | xargs -r -I{} gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/{}"
+            done

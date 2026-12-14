@@ -1,3 +1,4 @@
+import com.zoonk.buildlogic.fixturePath
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
 plugins {
@@ -113,6 +114,15 @@ val bundleCodeLanguages =
 sourceSets.main {
     kotlin.srcDir(openApiGenerate.map { it.outputDir.dir("src/main/kotlin") })
     resources.srcDir(bundleCodeLanguages)
+}
+
+val rootDir = isolated.rootProject.projectDirectory
+val goalNextFixtures = rootDir.file("../../packages/core/fixtures/goal-next.json").asFile
+val completionStories = rootDir.file("../../packages/core/fixtures/completion-stories.json").asFile
+
+tasks.withType<Test>().configureEach {
+    fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
+    fixturePath("zoonk.completionStories", completionStories)
 }
 
 dependencies {
