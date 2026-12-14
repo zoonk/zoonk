@@ -92,8 +92,8 @@
   "mock_result_timing": "e3711f7bd8e864ff475df32dbd8d51ef5ac08cf9c941e1bb265efdd238fe4b2a",
   "mock_result_timing_area": "0513a89b9951a15de712a8242cd1346b1337b9095265091fa1a6a505e239b33d",
   "mock_result_to_pass": "7a306e7545914de08d1afef38db5788a73591bab918dc3146361b46addc18acd",
-  "mock_result_typed_estimate": "aba3bc53185ae3b1f04821d19720b4106af311b43852105f71eb2dcc38cd97d4",
-  "mock_result_typed_no_estimate": "07d011d73b6827dfff827a57134ca7029cea5df54c344b3ec00f519ed71bab3b",
+  "mock_result_typed_estimate": "82ce40c0c520bc6618b485cc6e2ba81ac6a4a6350f0bbc0a63ec7931b301c662",
+  "mock_result_typed_no_estimate": "51dfda102316471cc0f8a30fc2bc33a0b8948b5a42b1e9e644d993eec028f494",
   "mock_result_unjudged_percent": "3f9880177960344e26cac74119029272b63cd2c40d19e78ba7c3a6c18f45b41a",
   "mock_result_unjudged_points": "5303c775cc87cb3ab750757f7d0254c774be222e318863d81bb4376edb4415d9",
   "mock_result_unjudged_points_decimal": "ce246df98d274b19c2b2edb210c70f638e41de6cb1e0c47397dbe34086a99ddc",
@@ -278,9 +278,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Tahmini puan, 0 ile %1$s arasında</string>
     <string name="mock_result_not_every_task">Tüm bölümler tamamlanmadığı için bu oturumun puan tahmini yok.</string>
-    <string name="mock_result_typed_no_estimate">En az bir bölümde yazarak cevap verdin. Yazılı cevaplar nasıl konuştuğunu göstermediği için konuşma oturumunun puan tahmini yok. Puan tahmini almak için bir dahaki sefere her bölümü sesli cevapla.</string>
+    <string name="mock_result_typed_no_estimate">Yazılı cevaplarına bakarak telaffuzunu ve akıcılığını puanlayamadık. Tahmini puan almak için her bölümde konuş.</string>
     <string name="mock_result_task_not_graded">Bir bölüm değerlendirilemediği için konuşma oturumunun puanı tahmin edilemiyor.</string>
-    <string name="mock_result_typed_estimate">En az bir bölümde yazarak cevap verdin, bu yüzden puan tahmini o bölümde nasıl konuştuğunu hesaba katmıyor.</string>
+    <string name="mock_result_typed_estimate">Sadece yazarak cevap verdiğin bölümlerde telaffuzunu puanlamadık.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">Bu oturum ve dinleme oturumundan toplam en az %1$s / %2$s puan alman gerekiyor.</string>
     <string name="mock_result_pass_paper">Bu oturumdan en az %1$s puan alman gerekiyor.</string>

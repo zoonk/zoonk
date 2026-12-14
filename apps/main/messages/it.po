@@ -4983,7 +4983,7 @@ msgstr "Una domanda di ripasso da una lezione precedente."
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.BkpgO4"
 msgid "See if you're ready before it counts."
-msgstr "Scopri se sei preparato prima che il risultato conti."
+msgstr "Scopri come va la tua preparazione prima dell’esame."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/mock-exams.tsx
@@ -5121,7 +5121,7 @@ msgstr "Un attestato di completamento con il tuo nome."
 #: src/components/marketing/home-chapters.tsx
 msgctxt "BkpgO4"
 msgid "See if you're ready before it counts."
-msgstr "Scopri se sei preparato prima che il risultato conti."
+msgstr "Scopri come va la tua preparazione prima dell’esame."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "1pO1Jt"

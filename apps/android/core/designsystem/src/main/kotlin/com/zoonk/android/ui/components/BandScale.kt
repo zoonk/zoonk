@@ -1,4 +1,4 @@
-package com.zoonk.android.feature.mock.result
+package com.zoonk.android.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,9 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -31,7 +29,7 @@ import com.zoonk.android.ui.theme.zoonkType
  * read elsewhere, so it's drawn only.
  */
 @Composable
-internal fun BandScale(
+fun BandScale(
     low: Double,
     high: Double,
     min: Double,
@@ -50,11 +48,9 @@ internal fun BandScale(
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         ) {
-            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-            val offset = maxWidth * (if (rtl) 1f - start - width else start)
             Box(
                 Modifier
-                    .offset(x = offset)
+                    .offset(x = maxWidth * start)
                     .width(maxWidth * width)
                     .fillMaxHeight()
                     .clip(CircleShape)
@@ -79,8 +75,9 @@ internal fun band(
     val span = max - min
     if (span <= 0) return 0f to 1f
     val start = ((low - min) / span).coerceIn(0.0, 1.0)
-    val width = maxOf(LEAST_WIDTH, (high - low) / span).coerceAtMost(1 - start)
-    return start.toFloat() to width.toFloat()
+    val end = ((high - min) / span).coerceIn(start, 1.0)
+    val left = start.coerceAtMost(1 - LEAST_WIDTH)
+    return left.toFloat() to maxOf(LEAST_WIDTH, end - left).toFloat()
 }
 
 private const val LEAST_WIDTH = 0.02
