@@ -1,6 +1,12 @@
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 import { type ClassificationSummary, summarizeClassification } from "./classification-metrics";
-import { estimateCostPer1000Runs, getCallsCost, getFailedRunsCost, getRunCost } from "./cost";
+import {
+  audioRunCost,
+  estimateCostPer1000Runs,
+  getCallsCost,
+  getFailedRunsCost,
+  getRunCost,
+} from "./cost";
 import { summarizeLatency } from "./latency";
 import { average, sum } from "./math";
 import { getModelById } from "./models";
@@ -38,14 +44,17 @@ export function getStatsFromResults({
   const { failedRuns = [], outputs, results } = evalResults;
   const failedCost = getFailedRunsCost({ failedRuns, prices });
 
-  /**
-   * Transcription is billed per minute of audio and speech per second of audio or per character,
-   * which token prices cannot express.
-   */
-  const runCosts =
+  const audio =
     model.kind === "transcription" || model.kind === "speech"
-      ? []
-      : outputs.map((output) => getRunCost({ model, prices, run: output }));
+      ? outputs.map((run) => audioRunCost({ prices, run }))
+      : undefined;
+
+  const runCosts =
+    audio?.map((run) => run.usd) ?? outputs.map((run) => getRunCost({ model, prices, run }));
+
+  const complete =
+    !audio?.some((run) => !run.known) &&
+    !failedRuns.some((run) => run.calls?.some((call) => call.costUsd === null));
 
   const projection =
     model.kind === "generation"
@@ -70,12 +79,15 @@ export function getStatsFromResults({
     classification: summarizeClassification(
       results.flatMap((result) => (result.classification ? [result.classification] : [])),
     ),
-    costPer1000Runs: generated ? estimateCostPer1000Runs(estimated) : null,
+    costPer1000Runs: generated && complete ? estimateCostPer1000Runs(estimated) : null,
     extraCost: getCallsCost({
       calls: [...outputs, ...failedRuns].flatMap((run) => run.extraCalls ?? []),
       prices,
     }),
-    judgeCost: getCallsCost({ calls: results.flatMap((result) => result.judge ?? []), prices }),
+    judgeCost: getCallsCost({
+      calls: evalResults.scoringCalls ?? results.flatMap((result) => result.judge ?? []),
+      prices,
+    }),
     latencyP50: generated ? latency.p50 : null,
     latencyP95: generated ? latency.p95 : null,
     runCost: sum(runCosts) + failedCost,

@@ -120,6 +120,8 @@ export type ClassificationOutcome = {
 };
 
 export type ModelCall = {
+  batchItem?: string;
+  costUsd?: number | null;
   gatewayCharge?: GatewayCharge;
   modelId: string;
   serviceTier?: string;
@@ -220,6 +222,7 @@ export type TaskEvalResults = {
   taskId: TaskId;
   modelId: string;
   results: EvalResult[];
+  scoringCalls?: ModelCall[];
   outputs: OutputEntry[];
   failedRuns?: FailedRun[];
 };
@@ -263,7 +266,12 @@ export type RegisteredTask = Omit<
 
 export type OutputEntry = TokenUsage & {
   caseInputHash?: string;
-  generation?: { model: string; reasoning: Reasoning; sourceHash?: string };
+  generation?: {
+    inherited?: boolean;
+    model: string;
+    reasoning: Reasoning | "unknown" | "mixed";
+    sourceHash?: string;
+  };
   initialPromptHashes?: { system: string; user: string };
   testCaseId: string;
   output: string;
@@ -299,6 +307,7 @@ export type ScoredResult = {
   /** Unset on results saved before scores were saved; their score comes from `steps`. */
   score?: number;
   steps?: Score["steps"];
+  gradingHash?: string;
   outputHash?: string;
   categoryScores?: CategoryScore[];
   classification?: ClassificationOutcome;
@@ -311,4 +320,9 @@ export type ScoredResult = {
   problems?: JudgeProblem[];
 };
 
-export type ScoredTaskResults = { taskId: string; modelId: string; results: ScoredResult[] };
+export type ScoredTaskResults = {
+  taskId: string;
+  modelId: string;
+  results: ScoredResult[];
+  scoringCalls?: { testCaseId: string; calls: ModelCall[] }[];
+};

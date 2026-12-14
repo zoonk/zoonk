@@ -1,7 +1,7 @@
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 import { plural } from "./comparisons/words";
-import { getCallCost, getCallsCost, getRunCost, projectedTier } from "./cost";
-import { loadExistingScoredResults, outputsToScore } from "./eval-runner";
+import { audioRunCost, getCallCost, getCallsCost, getRunCost, projectedTier } from "./cost";
+import { loadScores, outputsToScore } from "./eval-runner";
 import { formatDollars } from "./format";
 import { type JudgeMode, SCORING_JUDGE_MODEL_ID } from "./judge";
 import { average } from "./math";
@@ -9,7 +9,7 @@ import { type ModelConfig } from "./models";
 import { runsToGenerate } from "./output-generator";
 import { getAllOutputsForTask } from "./output-loader";
 import { getTestCaseRunId } from "./test-case-runs";
-import { type JudgeRun, type OutputEntry, type RegisteredTask } from "./types";
+import { type ModelCall, type OutputEntry, type RegisteredTask } from "./types";
 
 type Price = { basis: string; usd: number } | null;
 
@@ -47,6 +47,14 @@ function priceRun({
   prices: GatewayPrices;
 }): Price {
   const own = outputs.get(model.id) ?? [];
+
+  if (own.length > 0 && (model.kind === "speech" || model.kind === "transcription")) {
+    const costs = own.map((run) => audioRunCost({ prices, run }));
+
+    return costs.every((cost) => cost.known)
+      ? { basis: `measured on ${own.length} runs`, usd: average(costs.map((cost) => cost.usd)) }
+      : null;
+  }
 
   if (own.length > 0) {
     const usd = tryPrice(() =>
@@ -93,31 +101,37 @@ function priceRun({
  * through OpenAI's batch; a task's own judge keeps its live price.
  */
 function priceJudgment({
-  judges,
+  attempts,
   mode,
   prices,
 }: {
-  judges: JudgeRun[];
+  attempts: ModelCall[][];
   mode: JudgeMode;
   prices: GatewayPrices;
 }): Price {
+  if (
+    attempts.length === 0 ||
+    attempts.some((calls) => calls.some((call) => call.costUsd === null))
+  ) {
+    return null;
+  }
+
   const usd = tryPrice(() =>
     average(
-      judges.map((judge) =>
-        getCallCost({
-          modelId: judge.modelId,
+      attempts.map((calls) =>
+        getCallsCost({
+          calls: calls.map((call) =>
+            call.modelId === SCORING_JUDGE_MODEL_ID
+              ? { ...call, serviceTier: mode === "batch" ? "batch" : undefined }
+              : call,
+          ),
           prices,
-          serviceTier:
-            mode === "batch" && judge.modelId === SCORING_JUDGE_MODEL_ID ? "batch" : undefined,
-          usage: judge.usage,
         }),
       ),
     ),
   );
 
-  return judges.length > 0 && usd !== null
-    ? { basis: `measured on ${judges.length} paid scores`, usd }
-    : null;
+  return usd === null ? null : { basis: `measured on ${attempts.length} paid attempts`, usd };
 }
 
 /** Counts the work with the same checks the run uses to decide what to generate and score. */
@@ -145,14 +159,16 @@ export async function forecastTask({
   );
 
   const savedResults = await Promise.all(
-    [...saved.keys()].map((modelId) => loadExistingScoredResults(task.id, modelId)),
+    [...saved.keys()].map((modelId) => loadScores(task.id, modelId)),
   );
 
   const judgment =
     judging === "off"
       ? null
       : priceJudgment({
-          judges: savedResults.flat().flatMap((result) => (result.judge ? [result.judge] : [])),
+          attempts: savedResults.flatMap((savedModel) =>
+            savedModel.scoringCalls.map((run) => run.calls),
+          ),
           mode: judging,
           prices,
         });

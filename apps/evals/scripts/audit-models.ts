@@ -246,7 +246,10 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
         return [];
       }
 
-      const levels = new Set(runs.map((output) => output.generation?.reasoning));
+      const levels = new Set(
+        runs.map((output) => output.generation?.reasoning ?? model.reasoning ?? "unknown"),
+      );
+
       const runsPerCase = new Map<string, number>();
 
       for (const output of runs) {
@@ -254,7 +257,7 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
         runsPerCase.set(caseId, (runsPerCase.get(caseId) ?? 0) + 1);
       }
 
-      const reasoningKnown = !levels.has(undefined) && levels.size === 1;
+      const reasoningKnown = !levels.has("unknown") && !levels.has("mixed") && levels.size === 1;
 
       return [
         {
@@ -262,9 +265,7 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
           gatewayModelId: model.gatewayModelId,
           kind: model.kind,
           modelId,
-          reasoning: reasoningKnown
-            ? String([...levels][0])
-            : (model.reasoning ?? DEFAULT_REASONING),
+          reasoning: levels.size === 1 ? String([...levels][0]) : "mixed",
           reasoningKnown,
           runs: runs.length,
           runsPerCase,
@@ -316,7 +317,7 @@ function describe(entry: ModelRuns): string {
   const { right, total } = entry.checked;
   const quality = total > 0 ? `${right}/${total} right` : `${entry.runs} runs`;
 
-  return `${entry.modelId}: ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatSeconds(latencyP50)} p50`;
+  return `${entry.modelId} (${entry.reasoning}): ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatSeconds(latencyP50)} p50`;
 }
 
 function rightShare({ right, total }: ModelRuns["checked"]): number {
