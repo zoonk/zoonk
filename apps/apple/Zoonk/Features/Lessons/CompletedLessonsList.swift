@@ -5,6 +5,7 @@ import SwiftUI
 /// chips over it otherwise. The filter is the same whichever group shows, so it stays while a
 /// group's lessons load.
 struct CompletedLessonsList: View {
+  @Environment(AppRouter.self) private var router
   @Environment(CompletedLessonsStore.self) private var store
   @State private var group: String?
 
@@ -48,16 +49,24 @@ struct CompletedLessonsList: View {
         }
 
         Section {
-          Text(
-            "Lessons you finish show up here, so you can do them again anytime.",
-            tableName: "CompletedLessons",
-            comment: "Explains what the Completed tab lists, before there's any"
-          )
-          .foregroundStyle(.mutedForeground)
-          .listRowBackground(Color.clear)
+          CollectionPreview(kind: .lessons) {
+            Text(
+              "Lessons you finish show up here, so you can do them again anytime.",
+              tableName: "CompletedLessons",
+              comment: "Explains what the Completed tab lists, before there's any")
+          }
         }
       }
       .lonePage()
+      .bottomBar {
+        Button {
+          router.showRoot(of: .today)
+        } label: {
+          Text("Continue learning", tableName: "Certificates")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      }
     case .failed(let error) where chips == nil:
       PracticeLoadFailureView(error: error, reports: nil) {
         Task { await lessons.refresh() }

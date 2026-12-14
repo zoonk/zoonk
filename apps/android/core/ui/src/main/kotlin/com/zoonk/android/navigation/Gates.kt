@@ -1,6 +1,5 @@
 package com.zoonk.android.navigation
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
@@ -36,7 +36,6 @@ fun SignInGate(
     padding: PaddingValues,
 ) {
     GateMessage(
-        icon = R.drawable.ic_lock,
         title = stringResource(if (ended) R.string.gate_session_ended_title else R.string.gate_sign_in_title),
         description = if (ended) stringResource(R.string.gate_session_ended_description) else null,
         padding = padding,
@@ -50,12 +49,12 @@ fun SignInGate(
 }
 
 /**
- * A gate that is the page's whole content: its words centered, and its ways in ([action], the main one
+ * A gate that is the page's whole content: its ways in ([action], the main one
  * given the `main` modifier of [TaskActions]) in the page's bottom bar.
  */
 @Composable
 fun GateMessage(
-    @DrawableRes icon: Int,
+    illustration: (@Composable () -> Unit)? = null,
     title: String,
     description: String?,
     padding: PaddingValues,
@@ -69,26 +68,37 @@ fun GateMessage(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(24.dp),
-                contentAlignment = Alignment.Center,
+                contentAlignment = if (illustration == null) Alignment.Center else Alignment.TopStart,
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    if (description != null) {
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                if (illustration != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+                        PageHeader(title, description)
+                        illustration()
+                    }
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_lock),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.headlineSmall,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        if (description != null) {
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
             }

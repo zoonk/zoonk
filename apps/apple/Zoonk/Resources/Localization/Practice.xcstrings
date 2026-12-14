@@ -8334,6 +8334,64 @@
         }
       }
     },
+    "Mistakes from your lessons and reviews show up here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier erscheinen Fehler aus deinen Lektionen und Wiederholungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí aparecen los errores de tus lecciones y repasos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les erreurs de tes leçons et de tes révisions apparaîtront ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui compaiono gli errori delle tue lezioni e dei tuoi ripassi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンや復習で間違えた問題がここに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨과 복습에서 틀린 문제가 여기에 표시돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pojawią się błędy z twoich lekcji i powtórek."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os erros das suas aulas e revisões aparecem aqui."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerde ve tekrarlarda yaptığın yanlışlar burada görünür."
+          }
+        }
+      }
+    },
     "Mistakes notebook" : {
       "localizations" : {
         "de" : {
@@ -8739,64 +8797,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz olmadı, sorun değil"
-          }
-        }
-      }
-    },
-    "Nothing to fix right now. Mistakes from your lessons and reviews show up here." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerade gibt es nichts zu korrigieren. Hier erscheinen Fehler aus deinen Lektionen und Wiederholungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay nada que corregir por ahora. Aquí aparecen los errores de tus lecciones y repasos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à corriger pour le moment. Les erreurs de tes leçons et de tes révisions apparaîtront ici."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per ora non c’è nulla da correggere. Qui compaiono gli errori delle tue lezioni e dei tuoi ripassi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今は未克服の問題はありません。レッスンや復習で間違えた問題がここに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금은 고칠 문제가 없어요. 레슨과 복습에서 틀린 문제가 여기에 표시돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na razie nie ma nic do poprawy. Tu pojawią się błędy z twoich lekcji i powtórek."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada para corrigir agora. Os erros das suas aulas e revisões aparecem aqui."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şu an düzeltecek bir yanlışın yok. Derslerde ve tekrarlarda yaptığın yanlışlar burada görünür."
           }
         }
       }

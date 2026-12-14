@@ -26,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -44,50 +45,59 @@ internal fun CertificateNamePreview(
     val sheet = RoundedCornerShape(ZoonkRadius.md)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
-    BoxWithConstraints(
+    Column(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ZoonkRadius.xl))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(12.dp)
-            .clearAndSetSemantics {},
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val unit = maxWidth / 100
-        val nameStyle = if (maxWidth < 320.dp) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(SHEET_RATIO)
-                .then(if (dark) Modifier else Modifier.shadow(10.dp, sheet, ambientColor = SHADOW, spotColor = SHADOW))
-                .clip(sheet)
-                .background(Color.White)
-                .border(1.dp, LINE, sheet)
-                .padding(unit * 8),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-        ) {
-            Icon(painterResource(R.drawable.ic_workspace_premium), null, Modifier.size(28.dp), tint = MARK)
-            Text(
-                shown.ifEmpty { stringResource(R.string.settings_profile_name_preview) },
-                color = if (shown.isEmpty()) PLACEHOLDER else INK,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = nameStyle.copy(fontWeight = FontWeight.SemiBold),
-            )
-            Spacer(
+        BoxWithConstraints(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+            val unit = maxWidth / 100
+            val nameStyle = if (maxWidth < 320.dp) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall
+            Column(
                 Modifier
-                    .fillMaxWidth(0.4f)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(LINE),
-            )
+                    .fillMaxWidth()
+                    .aspectRatio(SHEET_RATIO)
+                    .then(if (dark) Modifier else Modifier.shadow(10.dp, sheet, ambientColor = SHADOW, spotColor = SHADOW))
+                    .clip(sheet)
+                    .background(Color.White)
+                    .border(1.dp, LINE, sheet)
+                    .padding(unit * 8),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            ) {
+                Icon(painterResource(R.drawable.ic_workspace_premium), null, Modifier.size(28.dp), tint = MARK)
+                Text(
+                    shown.ifEmpty { stringResource(R.string.settings_profile_name_preview) },
+                    color = if (shown.isEmpty()) PLACEHOLDER else INK,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = nameStyle.copy(fontWeight = FontWeight.SemiBold),
+                )
+                Spacer(
+                    Modifier
+                        .fillMaxWidth(0.4f)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(LINE),
+                )
+            }
         }
+        Text(
+            stringResource(R.string.certificates_name_label),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 private const val SHEET_RATIO = 297f / 210f
 private val INK = Color(0xD9000000)
-private val PLACEHOLDER = Color(0x59000000)
+private val PLACEHOLDER = Color(0x99000000)
 private val MARK = Color(0x66000000)
 private val LINE = Color(0x1A000000)
 private val SHADOW = Color(0x38000000)

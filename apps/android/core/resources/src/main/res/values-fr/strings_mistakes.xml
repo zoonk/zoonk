@@ -7,7 +7,7 @@
   "mistakes_cause_time": "0838baba4f57ea7c35df6768f3547cd498f5e1ccd1a56c2b7af1697d0862e45b",
   "mistakes_cause_trap": "c77550171a548d3c5d429b6fbe423fb2b1f477c0f0cc17b27f594bf9a27ba388",
   "mistakes_empty_fixed": "74343964ffc040ef2ee5b1c959ecd450e601469d7717b38f928c06e22c788bb1",
-  "mistakes_empty_open": "e625c6979d6ed80a872413a2e9ac57ae0a868dacc473036d0107531d7c3c3757",
+  "mistakes_empty_open": "f7f4d2487f79c1287fae6bfb9aba4beb68a1b04a5458c52c840f8c98cb73a5ff",
   "mistakes_fixed_count": "b45d9b39be5b2a55af07710354d2e38d19b9b076889d6841d6c5f782df7fef40",
   "mistakes_more_failed": "a58db17df65abdf5bed312a0a24c0402fce355750c5d9e9a2f886f3f50ab17fc",
   "mistakes_notebook_title": "dd28a2802df57f96800bc47ef85cc0e466240497c84c059eb590382f1b24dcb2",
@@ -55,7 +55,7 @@
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corrigées</string>
     <string name="mistakes_other_questions">Autres questions</string>
-    <string name="mistakes_empty_open">Rien à corriger pour le moment. Les erreurs de tes leçons et de tes révisions apparaîtront ici.</string>
+    <string name="mistakes_empty_open">Les erreurs de tes leçons et de tes révisions apparaîtront ici.</string>
     <string name="mistakes_empty_fixed">Les erreurs que tu corriges en t’entraînant apparaissent ici.</string>
     <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Afficher plus</string>

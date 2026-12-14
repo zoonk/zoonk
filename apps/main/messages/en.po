@@ -469,15 +469,15 @@ msgid "Skip to content"
 msgstr "Skip to content"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "Start with a goal"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "_Zh44b"
 msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
 msgstr "Tell us what you want to learn, and we'll plan your lessons until you get there."
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "Start with a goal"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/mock/[blockId]/page.tsx
@@ -894,6 +894,11 @@ msgstr "Log in again"
 msgctxt "vlKhIl"
 msgid "Your name"
 msgstr "Your name"
+
+#: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
+msgctxt "CG1x0d"
+msgid "Name on your certificates"
+msgstr "Name on your certificates"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"

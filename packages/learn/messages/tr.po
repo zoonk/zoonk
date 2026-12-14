@@ -2376,6 +2376,7 @@ msgid "Your next certificate"
 msgstr "Sıradaki sertifikan"
 
 #: src/certificates/certificates-screen.tsx
+#: src/lessons/lessons-screen.tsx
 msgctxt "0X-xfW"
 msgid "Continue learning"
 msgstr "Öğrenmeye devam et"
@@ -7469,9 +7470,9 @@ msgid "Lesson maps by chapter"
 msgstr "Ünitelere göre ders haritaları"
 
 #: src/mind-maps/mind-maps-screen.tsx
-msgctxt "d5ablz"
-msgid "Nothing saved yet. Tap the bookmark on a map to keep it here."
-msgstr "Henüz kayıtlı harita yok. Bir haritayı buraya kaydetmek için üzerindeki yer imi simgesine dokun."
+msgctxt "rAR5dw"
+msgid "Tap the bookmark on a map to keep it here."
+msgstr "Bir haritayı buraya kaydetmek için üzerindeki yer imi simgesine dokun."
 
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Agu2je"
@@ -7958,9 +7959,9 @@ msgid "Mistakes you fix in practice show up here."
 msgstr "Alıştırmalarda düzelttiğin yanlışlar burada görünür."
 
 #: src/mistakes/mistakes-notebook.tsx
-msgctxt "1TA3cp"
-msgid "Nothing to fix right now. Mistakes from your lessons and reviews show up here."
-msgstr "Şu an düzeltecek bir yanlışın yok. Derslerde ve tekrarlarda yaptığın yanlışlar burada görünür."
+msgctxt "sTakQ0"
+msgid "Mistakes from your lessons and reviews show up here."
+msgstr "Derslerde ve tekrarlarda yaptığın yanlışlar burada görünür."
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "LMzcFu"

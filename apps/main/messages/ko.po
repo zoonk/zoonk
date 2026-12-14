@@ -469,15 +469,15 @@ msgid "Skip to content"
 msgstr "본문으로 바로 가기"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "목표부터 정해 보세요"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "_Zh44b"
 msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
 msgstr "배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요."
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "목표부터 정해 보세요"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/mock/[blockId]/page.tsx
@@ -894,6 +894,11 @@ msgstr "다시 로그인하기"
 msgctxt "vlKhIl"
 msgid "Your name"
 msgstr "이름"
+
+#: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
+msgctxt "CG1x0d"
+msgid "Name on your certificates"
+msgstr "인증서에 표시되는 이름"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"

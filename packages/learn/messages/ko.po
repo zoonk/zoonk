@@ -2376,6 +2376,7 @@ msgid "Your next certificate"
 msgstr "다음에 받을 인증서"
 
 #: src/certificates/certificates-screen.tsx
+#: src/lessons/lessons-screen.tsx
 msgctxt "0X-xfW"
 msgid "Continue learning"
 msgstr "계속 학습하기"
@@ -7469,9 +7470,9 @@ msgid "Lesson maps by chapter"
 msgstr "챕터별 레슨 마인드맵"
 
 #: src/mind-maps/mind-maps-screen.tsx
-msgctxt "d5ablz"
-msgid "Nothing saved yet. Tap the bookmark on a map to keep it here."
-msgstr "아직 저장한 마인드맵이 없어요. 마인드맵의 북마크를 눌러 여기에 저장하세요."
+msgctxt "rAR5dw"
+msgid "Tap the bookmark on a map to keep it here."
+msgstr "마인드맵의 북마크를 눌러 여기에 저장하세요."
 
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Agu2je"
@@ -7958,9 +7959,9 @@ msgid "Mistakes you fix in practice show up here."
 msgstr "연습하면서 고친 문제가 여기에 표시돼요."
 
 #: src/mistakes/mistakes-notebook.tsx
-msgctxt "1TA3cp"
-msgid "Nothing to fix right now. Mistakes from your lessons and reviews show up here."
-msgstr "지금은 고칠 문제가 없어요. 레슨과 복습에서 틀린 문제가 여기에 표시돼요."
+msgctxt "sTakQ0"
+msgid "Mistakes from your lessons and reviews show up here."
+msgstr "레슨과 복습에서 틀린 문제가 여기에 표시돼요."
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "LMzcFu"

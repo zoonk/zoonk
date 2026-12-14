@@ -79,6 +79,7 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.CollectionPreview
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.DisclosureRow
@@ -93,6 +94,7 @@ import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.PreviewKind
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
@@ -616,10 +618,9 @@ private fun NotebookListTitle(page: NotebookPage) {
 
 @Composable
 private fun EmptyNotebook(fixed: Boolean) {
-    Text(
+    CollectionPreview(
+        if (fixed) PreviewKind.Fixed else PreviewKind.ToFix,
         stringResource(if (fixed) R.string.mistakes_empty_fixed else R.string.mistakes_empty_open),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
     )
 }
 

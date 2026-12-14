@@ -469,15 +469,15 @@ msgid "Skip to content"
 msgstr "İçeriğe geç"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "Bir hedefle başla"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "_Zh44b"
 msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
 msgstr "Ne öğrenmek istediğini bize söyle, hedeflerine ulaşana kadar derslerini planlayalım."
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "Bir hedefle başla"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/mock/[blockId]/page.tsx
@@ -894,6 +894,11 @@ msgstr "Tekrar giriş yap"
 msgctxt "vlKhIl"
 msgid "Your name"
 msgstr "Adın"
+
+#: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
+msgctxt "CG1x0d"
+msgid "Name on your certificates"
+msgstr "Sertifikalarındaki ad"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"

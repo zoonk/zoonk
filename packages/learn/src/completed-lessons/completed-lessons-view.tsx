@@ -8,6 +8,7 @@ import { COMPLETED_LESSON_PAGE_SIZE } from "@zoonk/core/completed-lessons/page-s
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { CollectionPreview } from "../_components/collection-preview";
 import { DetailContent } from "../_components/detail-page";
 import { ListGroup } from "../_components/list-group";
 import {
@@ -215,9 +216,12 @@ export function CompletedLessonsView({
 
       <DetailContent>
         {lessons.length === 0 && (
-          <p className="text-muted-foreground text-sm">
-            {t("Lessons you finish show up here, so you can do them again anytime.")}
-          </p>
+          <>
+            <p className="text-muted-foreground text-sm">
+              {t("Lessons you finish show up here, so you can do them again anytime.")}
+            </p>
+            <CollectionPreview kind="lessons" />
+          </>
         )}
 
         <LessonMonths hrefs={hrefs} key={group} lessons={listed} saves={saves} tones={tones} />

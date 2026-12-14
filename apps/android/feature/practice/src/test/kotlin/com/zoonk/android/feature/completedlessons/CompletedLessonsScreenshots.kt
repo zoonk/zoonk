@@ -131,7 +131,7 @@ class CompletedLessonsScreenshots {
                         ) {
                             val saves = rememberLessonSaves(saved, goalId, AppSnackbars())
                             val header = @Composable { LessonsHeader(saved = false) {} }
-                            CompletedLessons(goalId, LocalDate.now(), store, saves, rememberLazyListState(), header) {}
+                            CompletedLessons(goalId, LocalDate.now(), store, saves, rememberLazyListState(), header, {}) {}
                         }
                     }
                 }

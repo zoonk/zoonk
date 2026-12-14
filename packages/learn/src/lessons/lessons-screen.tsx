@@ -5,10 +5,12 @@ import {
   type CompletedLessonFilter,
 } from "@zoonk/core/completed-lessons/contract";
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import { DetailAsideSection, DetailContent, DetailLayout } from "../_components/detail-page";
+import { EnterLink } from "../_components/enter-button";
 import { PageTab, PageTabs, PageTabsColumn, PageTabsGroup } from "../_components/page-tabs";
 import { getGroupTones } from "../completed-lessons/completed-lesson-row";
 import {
@@ -18,6 +20,7 @@ import {
   showView,
   useGroupsTitle,
 } from "../completed-lessons/completed-lessons-view";
+import { useLearnRoutes } from "../learn-context";
 import { SavedLessonsView } from "../saved-lessons/saved-lessons-view";
 import {
   type LessonSaves,
@@ -129,6 +132,7 @@ export function LessonsScreen({
   tab: LessonsTab | null;
 }) {
   const t = useExtracted();
+  const { today } = useLearnRoutes();
   const saves = useLessonSaves(save);
   const groupsTitle = useGroupsTitle(filter?.kind ?? "subjects");
   const savedLessons = useSavedLessons({ completed, saved, saves });
@@ -180,6 +184,16 @@ export function LessonsScreen({
       // The sidebar lists the page while it's shown, even once its last save is gone.
       bar={
         <LearnPageBar back={{ href: hrefs.back }} listed="learner" root title={t("Your lessons")} />
+      }
+      bottomBar={
+        current === "completed" &&
+        completed.length === 0 && (
+          <BottomBar>
+            <BottomBarActions>
+              <EnterLink href={today}>{t("Continue learning")}</EnterLink>
+            </BottomBarActions>
+          </BottomBar>
+        )
       }
       data-slot="lessons"
       measure="list"

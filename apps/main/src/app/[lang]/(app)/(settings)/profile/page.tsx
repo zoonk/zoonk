@@ -40,6 +40,7 @@ async function ProfileSkeleton() {
       <div className={PROFILE_FORM_CLASS}>
         <div className={PREVIEW_FRAME_CLASS}>
           <Skeleton className="aspect-297/210 w-full rounded-md" />
+          <Skeleton className="h-5 w-1/2 self-center" />
         </div>
         <div className="flex flex-col gap-6">
           {[

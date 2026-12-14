@@ -67,26 +67,38 @@ struct ShellGate<Content: View>: View {
         .barTitleAfterHero(String(localized: title))
     case .noGoal:
       startGoalGate
-        .described(by: description)
         .lonePage()
         .barTitleAfterHero(String(localized: title))
     }
   }
 
+  private var goalDescription: Text {
+    Text(
+      "Tell us what you want to learn, and we'll plan your lessons until you get there.",
+      tableName: "Navigation",
+      comment: "Explains what starting a goal does, on a page that needs one")
+  }
+
   private var startGoalGate: some View {
-    StateMessage {
-      Label {
-        Text(
-          "Start with a goal", tableName: "Navigation",
-          comment: "Title shown instead of a page that needs a goal, to a learner without one")
-      } icon: {
-        Image(systemName: "target")
+    ZoonkList {
+      Section {
+        PageHeader(title, supporting: goalDescription)
       }
-    } description: {
-      Text(
-        "Tell us what you want to learn, and we'll plan your lessons until you get there.",
-        tableName: "Navigation",
-        comment: "Explains what starting a goal does, on a page that needs one")
+      Section {
+        StopsLine(
+          stops: [
+            .init(.later), .init(.later, kind: .practice), .init(.later, kind: .review),
+            .init(.later, kind: .challenge),
+          ],
+          next: 0,
+          label: Text(
+            "Start with a goal", tableName: "Navigation",
+            comment: "Title shown instead of a page that needs a goal, to a learner without one")
+        )
+        .padding(8)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+      }
     }
     // Main's: the way on is the page's main action, in its bar.
     .bottomBar {
@@ -111,12 +123,7 @@ struct ShellGate<Content: View>: View {
     } content: { _ in
       ZoonkList {
         Section {
-          PageHeader(
-            title,
-            supporting: Text(
-              "Tell us what you want to learn, and we'll plan your lessons until you get there.",
-              tableName: "Navigation",
-              comment: "Explains what starting a goal does, on a page that needs one"))
+          PageHeader(title, supporting: goalDescription)
         }
 
         GoalStartEntry(part: .box, goal: $goal)

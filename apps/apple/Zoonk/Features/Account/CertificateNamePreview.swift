@@ -12,6 +12,19 @@ struct CertificateNamePreview: View {
 
   var body: some View {
     VStack(spacing: 12) {
+      sheet.accessibilityHidden(true)
+      Text("Name on your certificates", tableName: "Certificates")
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .padding(12)
+    .background(Color.muted, in: .rect(cornerRadius: 16))
+  }
+
+  private var sheet: some View {
+    VStack(spacing: 12) {
       Image(systemName: "rosette")
         .typeStyle(.readout)
         .foregroundStyle(.black.opacity(0.4))
@@ -23,7 +36,7 @@ struct CertificateNamePreview: View {
             comment:
               "Shown on a certificate where the learner's name goes, until they add one to their profile."
           )
-          .foregroundStyle(.black.opacity(0.35))
+          .foregroundStyle(.black.opacity(0.6))
         } else {
           Text(verbatim: shown)
             .foregroundStyle(.black.opacity(0.85))
@@ -47,8 +60,5 @@ struct CertificateNamePreview: View {
         .strokeBorder(.black.opacity(0.07))
         .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.12), radius: 16, y: 12)
     }
-    .padding(12)
-    .background(Color.muted, in: .rect(cornerRadius: 16))
-    .accessibilityHidden(true)
   }
 }

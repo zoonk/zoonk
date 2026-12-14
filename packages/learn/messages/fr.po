@@ -2376,6 +2376,7 @@ msgid "Your next certificate"
 msgstr "Ton prochain certificat"
 
 #: src/certificates/certificates-screen.tsx
+#: src/lessons/lessons-screen.tsx
 msgctxt "0X-xfW"
 msgid "Continue learning"
 msgstr "Continuer à apprendre"
@@ -7469,9 +7470,9 @@ msgid "Lesson maps by chapter"
 msgstr "Cartes mentales des leçons par chapitre"
 
 #: src/mind-maps/mind-maps-screen.tsx
-msgctxt "d5ablz"
-msgid "Nothing saved yet. Tap the bookmark on a map to keep it here."
-msgstr "Rien d’enregistré pour l’instant. Appuie sur le marque-page d’une carte mentale pour la garder ici."
+msgctxt "rAR5dw"
+msgid "Tap the bookmark on a map to keep it here."
+msgstr "Appuie sur le signet d’une carte pour la garder ici."
 
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Agu2je"
@@ -7958,9 +7959,9 @@ msgid "Mistakes you fix in practice show up here."
 msgstr "Les erreurs que tu corriges en t’entraînant apparaissent ici."
 
 #: src/mistakes/mistakes-notebook.tsx
-msgctxt "1TA3cp"
-msgid "Nothing to fix right now. Mistakes from your lessons and reviews show up here."
-msgstr "Rien à corriger pour le moment. Les erreurs de tes leçons et de tes révisions apparaîtront ici."
+msgctxt "sTakQ0"
+msgid "Mistakes from your lessons and reviews show up here."
+msgstr "Les erreurs de tes leçons et de tes révisions apparaîtront ici."
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "LMzcFu"

@@ -276,7 +276,7 @@ private struct MistakeListSections: View {
 
       if list.data.isEmpty {
         Section {
-          Text(emptyText).foregroundStyle(.mutedForeground)
+          CollectionPreview(kind: fixed ? .fixed : .toFix) { Text(emptyText) }
         }
       }
 
@@ -324,7 +324,7 @@ private struct MistakeListSections: View {
       ? LocalizedStringResource(
         "Mistakes you fix in practice show up here.", table: "Practice")
       : LocalizedStringResource(
-        "Nothing to fix right now. Mistakes from your lessons and reviews show up here.",
+        "Mistakes from your lessons and reviews show up here.",
         table: "Practice")
   }
 

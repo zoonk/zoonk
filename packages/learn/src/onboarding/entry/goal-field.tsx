@@ -89,7 +89,7 @@ export function GoalFieldLabel({
     <label
       className={cn(
         GOAL_FIELD_TEXT_CLASS,
-        "text-foreground shrink-0 self-start pb-0 font-medium whitespace-pre",
+        "text-foreground max-w-full shrink-0 self-start pb-0 font-medium wrap-anywhere whitespace-pre-wrap",
         className,
       )}
       htmlFor={htmlFor}
@@ -109,7 +109,7 @@ export function GoalFieldExample({ children, id }: { children: React.ReactNode; 
         aria-hidden="true"
         className={cn(
           GOAL_FIELD_TEXT_CLASS,
-          "text-muted-foreground pointer-events-none col-start-1 row-start-1 min-w-0 select-none",
+          "text-muted-foreground pointer-events-none col-start-1 row-start-1 min-w-0 wrap-anywhere select-none",
           "group-has-[textarea:not(:placeholder-shown)]/goal:invisible",
         )}
         data-slot="goal-example"

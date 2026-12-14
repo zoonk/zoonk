@@ -1,11 +1,13 @@
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
+import { redirect } from "@/i18n/navigation";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { LearnNoGoal } from "../../_components/learn-no-goal";
 import { LearnNotFound } from "../../_components/learn-not-found";
@@ -38,7 +40,11 @@ async function SubjectBody({ params }: Props) {
   const [{ subject: key }, tutor] = await Promise.all([params, getTutorViewer()]);
   const { result, subject } = await findSubject(decodeURIComponent(key));
 
-  if (result.status === "noGoal" || result.status === "unauthorized") {
+  if (result.status === "noGoal") {
+    return redirect({ href: "/plan", locale: await lang() });
+  }
+
+  if (result.status === "unauthorized") {
     const t = await getExtracted();
 
     return (

@@ -1,23 +1,14 @@
 package com.zoonk.android.feature.savedlessons
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,14 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -45,6 +30,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.completedlessons.CompletedLessonsQuery
 import com.zoonk.android.feature.completedlessons.CompletedLessonsStore
 import com.zoonk.android.feature.saves.UnavailableSaveRow
+import com.zoonk.android.ui.components.BookmarkHint
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -56,7 +42,6 @@ import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.SavedLesson
 import kotlinx.coroutines.launch
@@ -178,64 +163,6 @@ private fun NothingSaved(
                 ?.firstOrNull()
                 ?.title,
         )
-    }
-}
-
-/** A lesson's top bar, drawn small with its bookmark ringed, shows where saving happens. */
-@Composable
-private fun BookmarkHint(title: String?) {
-    val line = MaterialTheme.colorScheme.outlineVariant
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val rule = MaterialTheme.colorScheme.surfaceContainerHighest
-    val energy = MaterialTheme.zoonk.energy
-    val shape = RoundedCornerShape(ZoonkRadius.xl)
-
-    Column(
-        Modifier
-            .widthIn(max = 448.dp)
-            .fillMaxWidth()
-            .clip(shape)
-            .border(1.dp, line, shape)
-            .clearAndSetSemantics {},
-    ) {
-        Row(
-            Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(painterResource(R.drawable.ic_close), null, Modifier.size(20.dp), tint = muted)
-            Text(
-                title.orEmpty(),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Box(
-                Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(energy.copy(alpha = 0.15f))
-                    .border(2.dp, energy.copy(alpha = 0.4f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(R.drawable.ic_bookmark), null, Modifier.size(18.dp), tint = energy)
-            }
-            Icon(painterResource(R.drawable.ic_more_horiz), null, Modifier.size(20.dp), tint = muted)
-        }
-        HorizontalDivider(color = line)
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            listOf(0.66f, 0.92f, 0.8f, 0.5f).forEach { width ->
-                Box(
-                    Modifier
-                        .fillMaxWidth(width)
-                        .height(8.dp)
-                        .clip(CircleShape)
-                        .background(rule),
-                )
-            }
-        }
     }
 }
 

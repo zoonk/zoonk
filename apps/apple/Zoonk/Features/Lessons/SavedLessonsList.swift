@@ -139,66 +139,11 @@ private struct NothingSaved: View {
       }
 
       Section {
-        BookmarkHint(title: finished.value?.lessons.first?.title)
+        BookmarkHint(item: .lesson(finished.value?.lessons.first?.title))
           .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
       }
     }
-  }
-}
-
-/// A lesson's top bar, drawn small with its bookmark ringed, shows where saving happens.
-private struct BookmarkHint: View {
-  let title: String?
-
-  @ScaledMetric(relativeTo: .body) private var ring = 36.0
-
-  var body: some View {
-    let card = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
-
-    VStack(spacing: 0) {
-      HStack(spacing: 12) {
-        Image(systemName: "xmark")
-          .foregroundStyle(.mutedForeground)
-
-        Text(title ?? "")
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-          .lineLimit(1)
-          .frame(maxWidth: .infinity)
-
-        Image(systemName: "bookmark")
-          .foregroundStyle(.energy)
-          .frame(width: ring, height: ring)
-          .background(Color.energy.opacity(0.15), in: .circle)
-          .overlay(Circle().strokeBorder(Color.energy.opacity(0.4), lineWidth: 2))
-
-        Image(systemName: "ellipsis")
-          .foregroundStyle(.mutedForeground)
-      }
-      .typeStyle(.rowTitle)
-      .padding(.horizontal, 16)
-      .frame(minHeight: 56)
-
-      Divider()
-
-      Canvas { context, size in
-        for (index, share) in [0.66, 0.92, 0.8, 0.5].enumerated() {
-          context.fill(
-            Path(
-              roundedRect: CGRect(
-                x: 0, y: Double(index) * 20, width: size.width * share, height: 8),
-              cornerRadius: 4),
-            with: .color(.surface3))
-        }
-      }
-      .frame(height: 68)
-      .padding(20)
-      .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    .frame(maxWidth: 448)
-    .overlay(card.strokeBorder(Color.border))
-    .accessibilityHidden(true)
   }
 }
 
