@@ -13101,7 +13101,7 @@
       }
     },
     "Ready to start" : {
-      "comment" : "Under the goal's first lesson once it's written",
+      "comment" : "Above the chapters that hold the lessons the learner asked for\nUnder the goal's first lesson once it's written",
       "localizations" : {
         "de" : {
           "stringUnit" : {

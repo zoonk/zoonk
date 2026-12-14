@@ -7,10 +7,15 @@ import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { use, useId, useState } from "react";
+import { use, useId, useRef, useState } from "react";
 import { useMainActionVariant } from "../_components/suggestion";
+import { useFocusOnRemovedControl } from "../_components/suggestion-focus";
 import { PresentationContext } from "../_components/suggestion-presentation";
-import { AttachFailureNotice, UploadAllowance } from "../onboarding/entry/attach-notices";
+import {
+  AddedAnnouncement,
+  AttachFailureNotice,
+  UploadAllowance,
+} from "../onboarding/entry/attach-notices";
 import { AttachedChips } from "../onboarding/entry/attached-chips";
 import { GoalField } from "../onboarding/entry/goal-field";
 import { type StartAttachment } from "../onboarding/entry/material-goal";
@@ -29,12 +34,25 @@ type RequestMaterialBoxProps = {
   retained?: AttachedSource[];
 };
 
+function useMaterialFocus() {
+  const field = useRef<HTMLFormElement>(null);
+  const submitButton = useRef<HTMLButtonElement>(null);
+
+  useFocusOnRemovedControl(
+    field,
+    () => field.current?.querySelector("textarea") ?? submitButton.current,
+  );
+
+  return { field, submitButton };
+}
+
 export function useMaterialDraft({
   attach,
   language,
   retained,
 }: Pick<RequestMaterialBoxProps, "attach" | "language" | "retained">) {
   const [items, setItems] = useState<StartAttachment[]>(retained ?? []);
+  const [added, setAdded] = useState<AttachedSource | null>(null);
   const [words, setWords] = useState("");
   const [sending, setSending] = useState(false);
   const typed = words.trim();
@@ -45,7 +63,7 @@ export function useMaterialDraft({
     items,
     language,
     maxSources: retained ? MAX_GOAL_SOURCES : 1,
-    onAdded: () => null,
+    onAdded: setAdded,
     setItems,
   });
 
@@ -53,7 +71,23 @@ export function useMaterialDraft({
   const hasNew = items.some((item) => !retained?.some((source) => source.id === item.id));
   const canSend = canType && typed ? material.left > 0 : hasNew;
 
-  return { canSend, canType, items, material, sending, setSending, setWords, typed, words };
+  const send = async ({ busy, onReady }: Pick<RequestMaterialBoxProps, "busy" | "onReady">) => {
+    if (!canSend || sending || busy) {
+      return;
+    }
+
+    setSending(true);
+    const ready = await material.prepare(canType ? typed : undefined);
+    setSending(false);
+    const [source, ...rest] = ready ?? [];
+
+    // The words stay until the answer lands: the card replaces the box once it's answered.
+    if (source) {
+      onReady([source, ...rest]);
+    }
+  };
+
+  return { added, canSend, canType, items, material, send, sending, setWords, words };
 }
 
 export function RequestMaterialBox(props: RequestMaterialBoxProps) {
@@ -74,34 +108,20 @@ export function MaterialField({
   const t = useExtracted();
   const inputId = useId();
   const formId = useId();
-  const { canSend, canType, items, material, sending, setSending, setWords, typed, words } = draft;
+  const { field, submitButton } = useMaterialFocus();
+  const { added, canSend, canType, items, material, send, sending, setWords, words } = draft;
   const kept = useKeptTyping({ value: words });
   const mainVariant = useMainActionVariant();
   const panel = !retained && use(PresentationContext) === "panel";
   const variant = retained ? "default" : mainVariant;
   const size = panel ? "sm" : "lg";
 
-  const send = async () => {
-    if (!canSend || sending || busy) {
-      return;
-    }
-
-    setSending(true);
-    const ready = await material.prepare(canType ? typed : undefined);
-    setSending(false);
-    const [source, ...rest] = ready ?? [];
-
-    // The words stay until the answer lands: the card replaces the box once it's answered.
-    if (source) {
-      onReady([source, ...rest]);
-    }
-  };
-
   const submit = (
     <Button
       variant={variant}
       size={size}
       form={formId}
+      ref={submitButton}
       busy={busy || sending}
       disabled={!canSend}
       focusableWhenDisabled
@@ -115,6 +135,7 @@ export function MaterialField({
     <div className="flex flex-col gap-3">
       <GoalField
         id={formId}
+        ref={field}
         className="flex-col items-stretch"
         onDragOver={(event) => {
           if (event.dataTransfer.types.includes("Files")) {
@@ -129,7 +150,7 @@ export function MaterialField({
         }}
         onSubmit={(event) => {
           event.preventDefault();
-          void send();
+          void send({ busy, onReady });
         }}
       >
         {items.length > 0 && <AttachedChips items={items} onRemove={material.remove} />}
@@ -205,6 +226,7 @@ export function MaterialField({
         </div>
       </GoalField>
 
+      <AddedAnnouncement added={added} attached={items} />
       <AttachFailureNotice failure={material.failure} />
       <UploadAllowance capped={material.capped} failure={material.failure} />
     </div>

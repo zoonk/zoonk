@@ -1,1 +1,4 @@
 Configuration/Local.xcconfig
+ZoonkAPI/.generated-hash
+ZoonkAPI/.generated-hash.lock
+ZoonkAPI/Generated/*.swift

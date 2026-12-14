@@ -3,17 +3,12 @@
 {
   "activities_badge_before_after": "214117353394809accdf8dcce39d85c4735c6f7f6624eca3c7d65ad8ec4f2adb",
   "activities_badge_estimate_first": "688dd0dd17381e07964482e095777aa9b5946e741f917b73a6f90501fdffb064",
-  "activities_badge_find_error": "bbb1cda2c14e4286211582f948a82bbe440142e508bcdf8a4bf46406498d8788",
-  "activities_badge_read_chart": "c5d57e0bacd234bbc55de680556c62a632a6627e11431001595e88a35cab217b",
-  "activities_badge_reply": "7ed79040956633b7437351e953ff86af02be52249f0979e3b5fc093c24b2b4d3",
-  "activities_badge_spot_pattern": "5ddc7e6a5e8a9693bec4fb397358995f6ef8b0256ab07d832ed29d2b90d6d11f",
   "activities_badge_step_by_step": "b4ce2a061566fd9b590fe5f3be1eeeed68fd46c7eada4d35ab6aa46afcba37fd",
   "activities_before_after_less": "a099efeb19abd0f7d848ff053ea791edae43d8d96b22cea2975d8714f24b5893",
   "activities_before_after_more": "9be97fd1342d924751e7cb0b3f7202db56909a3de818ef43d95d19272ecb52f2",
   "activities_before_after_no_change": "66f771c8a28f3b29c2344e38b6742ab888ae5ce6ce985a907fd63709f29038a7",
   "activities_before_after_show": "9222971280568d5c71f75967fa519b2a7698058ea41f7117a588a0a184e10951",
   "activities_chart_description": "253b4683dd2b81707d5cc361ceeb5fecac6887997d98d3ebd7007f077c71a853",
-  "activities_chart_rate": "6625996054a7b1cf35a1f5e3ab917059457cb4ae12e70153cc8ec14253eb30c2",
   "activities_chart_span": "94f91c6df068c07f7dd5e75958a00a69999fe566d038e4b5a67564d01a15bb81",
   "activities_chart_spans": "34b1c8b4c74c04cbe4e4efe4569b33998b083de4ce77a8654efb8b893b877e13",
   "activities_correct_answer": "f531ef631c7be542fe6279da11e9166d1edc5735920149c81c29efe40c81618c",
@@ -64,12 +59,8 @@
 <resources>
     <!-- A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count. -->
     <string name="activities_badge_estimate_first">Deine Schätzung zählt</string>
-    <string name="activities_badge_read_chart">Lies das Diagramm</string>
     <string name="activities_badge_before_after">Vergleich vorher und nachher</string>
-    <string name="activities_badge_find_error">Finde den Fehler</string>
     <string name="activities_badge_step_by_step">Geh Schritt für Schritt vor</string>
-    <string name="activities_badge_spot_pattern">Erkenne das Muster</string>
-    <string name="activities_badge_reply">Antworte</string>
     <string name="activities_guess_scale">Eine Skala von %1$s bis %2$s.</string>
     <string name="activities_guess_scale_revealed">Eine Skala von %1$s bis %2$s. Der tatsächliche Wert ist %3$s.</string>
     <string name="activities_guess_real_value">Tatsächlicher Wert: %1$s</string>
@@ -90,7 +81,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_spans">Teile des Diagramms zum Messen</string>
-    <string name="activities_chart_rate">%1$s pro %2$s</string>
     <string name="activities_find_error_ai_asked">Jemand hat einen KI-Assistenten gefragt</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Aufgabe</string>
