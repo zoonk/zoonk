@@ -12,7 +12,8 @@ export const todayStudySessionInputSchema = z
       .optional()
       .meta({ description: "The goal to read; defaults to the active goal" }),
     timeZone: answerTimeZoneSchema.meta({
-      description: "The device's IANA time zone, used for a goal that has no saved time zone.",
+      description:
+        "The device's IANA time zone. Today previews this zone until study has started in the saved day.",
     }),
   })
   .strict()
@@ -103,6 +104,7 @@ type StudyAnswerFeedback = {
   /** Checkpoints withhold answers and explanations until the duel ends. */
   correctAnswer: QuestionAnswer | null;
   explanation: string | null;
+  formattedAnswer?: string;
   hyperdrive: { level: number; streak: number };
   isCorrect: boolean;
   /** A saved mistake this answer fixed (answered right on a later day). */

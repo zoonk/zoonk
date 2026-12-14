@@ -93,6 +93,7 @@ import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarError
@@ -167,7 +168,7 @@ fun TodayScreen(
                 TodayPlaceholder(padding)
             }
 
-            LearnerAccess.SignedIn, LearnerAccess.NoGoal, LearnerAccess.Learner -> {
+            LearnerAccess.SignedIn, is LearnerAccess.Learner -> {
                 TodayRead(app, navigator, viewModel, reveal, padding)
             }
         }
@@ -242,6 +243,7 @@ private fun TodayRead(
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
                                 isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
                                 lessons = summary.value?.places?.lessons == true,
+                                readyMistakes = summary.value?.places?.readyMistakes ?: 0,
                                 mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
@@ -411,7 +413,7 @@ private fun ExplanationContinue(
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             highlighted = true,
             leading = { androidx.compose.material3.Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null) },
-            supporting = { Text(stringResource(R.string.today_continue_draft)) },
+            supporting = listRowDescription(stringResource(R.string.today_continue_draft)),
             onClick = { navigate(AppRoute.Explain(explanation.id.toString())) },
         )
     }
@@ -454,6 +456,7 @@ private fun GoalAtRest(
     GoalAtRestPage(
         goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
         lessons = summary?.places?.lessons == true,
+        readyMistakes = summary?.places?.readyMistakes ?: 0,
         viewModel = viewModel,
         today = app.today,
         mocks = app.mocks,
@@ -469,6 +472,7 @@ private fun GoalAtRest(
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
     lessons: Boolean,
+    readyMistakes: Long,
     viewModel: TodayViewModel,
     today: TodayStore,
     mocks: MockStore,
@@ -513,6 +517,7 @@ internal fun GoalAtRestPage(
                 isExam = false,
                 isLanguage = false,
                 lessons = lessons,
+                readyMistakes = readyMistakes,
                 navigate = navigate,
             )
         }

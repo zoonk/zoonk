@@ -1,4 +1,5 @@
 import { holdScripts } from "@zoonk/e2e/hydration";
+import { LOCALE_COOKIE } from "@zoonk/utils/locale";
 import { expect, test } from "./fixtures";
 
 test.describe("Language setting saves the choice", () => {
@@ -9,6 +10,13 @@ test.describe("Language setting saves the choice", () => {
     await release();
 
     await expect(page).toHaveURL(/\/pt\/settings\/appearance$/u);
+
+    const cookies = await page.context().cookies();
+
+    expect(cookies.find(({ name }) => name === LOCALE_COOKIE)).toMatchObject({
+      httpOnly: true,
+      value: "pt",
+    });
 
     await page.goto("/courses");
 

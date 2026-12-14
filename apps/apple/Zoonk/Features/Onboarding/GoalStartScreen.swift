@@ -503,11 +503,7 @@ struct DraftView: View {
           await card.refresh()
         }
       case .idle, .loading, .empty:
-        ZoonkList {
-          ProgressView()
-            .frame(maxWidth: .infinity)
-            .listRowBackground(Color.clear)
-        }
+        PageLoading()
       }
     }
     // Hiding the system's Back also stops the edge swipe; the one in its place says Back waits.

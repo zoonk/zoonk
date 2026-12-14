@@ -38,7 +38,7 @@ const READING_TIMEOUT = { chunkMs: 60_000, firstChunkMs: 150_000 };
 
 /**
  * Gemini ends a reading that copies a long syllabus word for word as a recitation (5 Oct 2026). The
- * gateway only falls back on errors, so the task reads the documents again with the next model.
+ * gateway only falls back on errors, so the workflow can resume a recitation with a different reader.
  */
 const CONTENT_FILTER = "content-filter";
 
@@ -218,7 +218,7 @@ export async function extractExamBlueprint(
 ): Promise<
   Omit<Awaited<ReturnType<typeof readBlueprint>>, "data"> & { data: BlueprintExtraction }
 > {
-  const reading = await readWithFallback(params);
+  const reading = await readBlueprint(params);
   // The written tests the mock adds as subjects get their topics read too, as in the API's steps.
   const extraction = withWrittenTestSubjects(withEmptyTopics({ ...reading.data, formats: [] }));
 
@@ -228,29 +228,28 @@ export async function extractExamBlueprint(
   return { ...reading, data };
 }
 
-async function readWithFallback(
-  params: ExtractExamBlueprintParams,
-): Promise<Awaited<ReturnType<typeof readBlueprint>>> {
-  const { model = defaultModel, useFallback = true } = params;
-  const read = await safeAsync(() => readBlueprint({ ...params, model, useFallback }));
+export class ContentFilteredError extends Error {
+  readonly fallbackModel: string | undefined;
 
-  if (read.data) {
-    return read.data;
-  }
+  readonly model: string;
+  readonly rawFinishReason: string | undefined;
+  readonly runId: string;
 
-  const next = useFallback ? fallbackModels.find((candidate) => candidate !== model) : undefined;
+  constructor(model: string, rawFinishReason: string | undefined, runId: string) {
+    super(
+      `${model} stopped the blueprint reading for its content (${rawFinishReason ?? "unknown"}).`,
+    );
 
-  if (read.error instanceof ContentFilteredError && next) {
-    return readBlueprint({ ...params, model: next, useFallback: false });
-  }
-
-  throw read.error;
-}
-
-class ContentFilteredError extends Error {
-  constructor(model: string) {
-    super(`${model} stopped the blueprint reading for its content.`);
     this.name = "ContentFilteredError";
+    this.model = model;
+    this.rawFinishReason = rawFinishReason;
+    this.runId = runId;
+
+    this.fallbackModel =
+      rawFinishReason === "RECITATION" &&
+      (model === defaultModel || model === defaultModel.split("/")[1])
+        ? fallbackModels[0]
+        : undefined;
   }
 }
 
@@ -352,23 +351,23 @@ async function readBlueprint({
     task: "extract-exam-blueprint",
   });
 
-  try {
-    const [output, provenance, usage] = await Promise.all([
-      run.generation.output,
-      run.provenance,
-      run.generation.usage,
-    ]);
+  const result = await safeAsync(() =>
+    Promise.all([run.generation.output, run.provenance, run.generation.usage]),
+  );
 
-    return { data: output, provenance, systemPrompt: instructions, usage, userPrompt: intro };
-  } catch (error) {
-    const finish = await safeAsync(async () => run.generation.finishReason);
+  const finish = await safeAsync(async () => run.generation.finishReason);
 
-    if (finish.data === CONTENT_FILTER) {
-      throw new ContentFilteredError(model);
-    }
-
-    // A stream reports the provider's error (a rate limit, say) apart from its own "no output";
-    // the reading's only abort is its own deadline (`READING_TIMEOUT`).
-    throw toDeadlineError(streamErrors[0] ?? error);
+  if (finish.data === CONTENT_FILTER) {
+    const raw = await safeAsync(async () => run.generation.rawFinishReason);
+    const recorded = await safeAsync(async () => run.provenance);
+    throw new ContentFilteredError(recorded.data?.model ?? model, raw.data ?? undefined, run.runId);
   }
+
+  if (result.error) {
+    // A stream reports the provider's error apart from its own "no output".
+    throw toDeadlineError(streamErrors[0] ?? result.error);
+  }
+
+  const [output, provenance, usage] = result.data;
+  return { data: output, provenance, systemPrompt: instructions, usage, userPrompt: intro };
 }

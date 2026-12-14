@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { type getCourseStartHref, type getPlanLinkStartHref } from "@/lib/public/public-hrefs";
+import { type getCourseStartHref } from "@/lib/public/public-hrefs";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -9,12 +9,12 @@ import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 
 type StartPosition = "floating" | "page" | "repeat";
 type MarkState = { isAbove: boolean; isOnScreen: boolean; repeat: boolean };
-type StartHref = ReturnType<typeof getCourseStartHref> | ReturnType<typeof getPlanLinkStartHref>;
+type StartDestination = { href: ReturnType<typeof getCourseStartHref>; label: string };
 
 const marks = new Map<Element, MarkState>();
 const listeners = new Set<() => void>();
 
-const destinations: StartHref[] = [];
+const destinations: StartDestination[] = [];
 
 let observer: IntersectionObserver | null = null;
 let headerHeight = 0;
@@ -106,21 +106,22 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-function readDestination(): StartHref | null {
+function readDestination(): StartDestination | null {
   return destinations[0] ?? null;
 }
 
-/** Tells the floating start where the page's own goes (a course, its chapter and pace, or a shared plan), so both open the same thing. */
-export function PageStartDestination({ href }: { href: StartHref }) {
+/** Tells the floating start where the page's own goes (a course or its chapter), so both open the same thing. */
+export function PageStartDestination({ href, label }: StartDestination) {
   useEffect(() => {
-    destinations.push(href);
+    const destination = { href, label };
+    destinations.push(destination);
     listeners.forEach((listener) => listener());
 
     return () => {
-      destinations.splice(destinations.indexOf(href), 1);
+      destinations.splice(destinations.indexOf(destination), 1);
       listeners.forEach((listener) => listener());
     };
-  }, [href]);
+  }, [href, label]);
 
   return null;
 }
@@ -136,8 +137,8 @@ export function FloatingStartLink({
   const destination = useSyncExternalStore(subscribe, readDestination, () => null);
 
   return (
-    <Link className={className} href={destination ?? "/start"}>
-      {children}
+    <Link className={className} href={destination?.href ?? "/start"}>
+      {destination?.label ?? children}
     </Link>
   );
 }

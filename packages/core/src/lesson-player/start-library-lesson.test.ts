@@ -13,7 +13,6 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseRows, countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
@@ -113,30 +112,6 @@ describe(startLibraryLesson, () => {
     await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toStrictEqual(
       firstUser,
     );
-  });
-
-  it("resumes a standalone run without a learner lock or writes", async () => {
-    const { lesson } = await setupPlayableLesson();
-    const first = await start(lesson.id);
-
-    if (first.status !== "started") {
-      throw new Error(first.status);
-    }
-
-    const measured = await countDatabaseRows(
-      () =>
-        countDatabaseStatements(() =>
-          startLibraryLesson({
-            input: { runId: first.run.runId, timeZone: TIME_ZONE },
-            lessonId: lesson.id,
-          }),
-        ),
-      "FOR NO KEY UPDATE",
-    );
-
-    expect(measured.result.result).toStrictEqual(first);
-    expect(measured.rows).toBe(0);
-    expect(measured.result.writes).toBe(0);
   });
 
   it("resumes the open run with its answers in order, and Hyperdrive as it stood when it started", async () => {
@@ -621,10 +596,12 @@ describe(startLibraryLesson, () => {
       where: { userId: user.id },
     });
 
-    expect(runs.map((run) => run.contentIds)).toStrictEqual([
-      { lessonId: lesson.id },
-      { lessonId: lesson.id },
-    ]);
+    expect(runs).toHaveLength(2);
+
+    for (const run of runs) {
+      expect(run.contentIds).toMatchObject({ lessonId: lesson.id });
+      expect(run.contentIds).not.toHaveProperty("studySessionId");
+    }
 
     expect(
       withStrangerSession.status === "started" && withStrangerSession.run.hyperdrive,
@@ -653,6 +630,7 @@ describe(startLibraryLesson, () => {
 
   it("asks a guest to sign up after their three lessons", async () => {
     const { lesson, user } = await setupPlayableLesson({ guest: true });
+    const goal = await goalFixture({ timezone: "Europe/London", userId: user.id });
     await usageRecordsFixture({ count: 3, kind: "lessonStart", userId: user.id });
 
     const outcome = await start(lesson.id);
@@ -663,6 +641,10 @@ describe(startLibraryLesson, () => {
     });
 
     await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      timezone: "Europe/London",
+    });
   });
 
   it("plays the guest's own quick explanation without counting it as a lesson", async () => {

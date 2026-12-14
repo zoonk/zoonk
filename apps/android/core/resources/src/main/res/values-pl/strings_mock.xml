@@ -61,7 +61,6 @@
   "mock_right_answers": "092e540f98eb045059104260eae064c8367d11611981305b37ff72659af95b21",
   "mock_row_detail": "5dec8e5cfb87c97a35ef04a48edeb12eefe47066043117cf3a261c64c440b29f",
   "mock_save_retry": "783d3282bcb3f4c3f9950bc95690acb53447d35a3937fa30f17702780b2386d7",
-  "mock_section_answered_of": "66d06da377d3ceb579e38603b175e4c8805e919da8281a15f2943133f34903cd",
   "mock_section_number": "3927c9b6cec9f97e46e850f171127680e387c72f1c7ba6eba1072ccdacbb5373",
   "mock_sections": "b432884c539056bb66f7bc31a1acfe16c681d86fac00b6a03c921d9ffb567240",
   "mock_see_result": "9b3fd4effee68d2ca07db5de84d8493c8479fc1fd8fa1cbfaae71e8119198dda",
@@ -248,7 +247,6 @@
     <string name="mock_section_number">Część %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Oddana</string>
-    <string name="mock_section_answered_of">%1$s z %2$s</string>
     <string name="mock_save_retry">Spróbuj ponownie, zanim przejdziesz dalej</string>
     <string name="mock_try_again">Spróbuj ponownie</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->

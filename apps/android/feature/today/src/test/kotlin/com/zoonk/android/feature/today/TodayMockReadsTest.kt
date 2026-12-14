@@ -51,7 +51,7 @@ class TodayMockReadsTest {
         rule.setContent {
             ZoonkTheme {
                 Column {
-                    TodayPractice(today, mocks, GOAL, isExam = true, isLanguage = false, lessons = false) {}
+                    TodayPractice(today, mocks, GOAL, isExam = true, isLanguage = false, lessons = false, readyMistakes = 0) {}
                     if (examPage) mocks.options[GOAL].collectShown()
                 }
             }
@@ -61,6 +61,7 @@ class TodayMockReadsTest {
         rule.settle(mocks.options[GOAL])
 
         assertEquals(1, api.requests(MOCKS))
+        assertEquals(0, api.requests(MISTAKES))
     }
 
     @Test
@@ -75,13 +76,13 @@ class TodayMockReadsTest {
 
         rule.setContent {
             ZoonkTheme {
-                GoalAtRestPage(PAUSED_EXAM, lessons = true, viewModel, today, mocks, PaddingValues(), navigate = {})
+                GoalAtRestPage(PAUSED_EXAM, lessons = true, readyMistakes = 0, viewModel, today, mocks, PaddingValues(), navigate = {})
             }
         }
-        rule.waitFor { api.requests(MISTAKES) == 1 }
         rule.waitForIdle()
 
         assertEquals(0, api.requests(MOCKS))
+        assertEquals(0, api.requests(MISTAKES))
     }
 
     private companion object {

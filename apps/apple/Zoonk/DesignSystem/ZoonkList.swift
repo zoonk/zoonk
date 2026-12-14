@@ -14,19 +14,18 @@ let listSectionGap: CGFloat = 24
 struct ZoonkList<Content: View>: View {
   @ViewBuilder let content: Content
 
-  @Environment(\.listRowMargin) private var rowMargin
+  @Environment(\.listRowGutter) private var rowMargin
   @Environment(\.isInSheet) private var isInSheet
 
   var body: some View {
     ScrollViewReader { scroll in
       list.environment(\.listScroll, scroll)
     }
-    // In a sheet the list stands on the page's surface, as main's drawer does: below full height
-    // the sheet is glass, and its rows' words would sit on the page under it.
     .scrollContentBackground(isInSheet ? .hidden : .automatic)
+    // A pushed list paints the elevated system color over the sheet's presentation background.
     .background {
       if isInSheet {
-        Color(.systemBackground).ignoresSafeArea()
+        Color(.background).ignoresSafeArea()
       }
     }
     // A sheet's title is small, so rows scrolled under its soft edge stay readable through it at
@@ -40,9 +39,10 @@ struct ZoonkList<Content: View>: View {
 
   private var list: some View {
     let margin = rowMargin
+    // After a resize UIKit lays the separators of retained cells out from its 8pt margin,
+    // even with wider row insets. Keep the rest inside the row so its guides move with its text.
+    let cellInset: CGFloat = 8
     return List {
-      // Row and section traits reach a list's rows only from inside it. A separator tint set here
-      // would bring back the hairline a footer hides above itself, so hairlines keep the system's.
       // Main's 11pt sits outside a 20pt line, which centers Geist's own 18pt line at 14pt.
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
@@ -59,13 +59,13 @@ struct ZoonkList<Content: View>: View {
               }
               .frame(maxWidth: .infinity, alignment: .leading)
               .listRowInsets(.vertical, 12)
-              .listRowInsets(.horizontal, margin)
+              .listRowInsets(.horizontal, cellInset)
               // The list's surface is the row's, so no row bands cross a sheet.
               .listRowBackground(Color.clear)
+              .modifier(RowSeparators())
               .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
-              .alignmentGuide(.listRowSeparatorTrailing) {
-                margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
-              }
+              .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
+              .padding(.horizontal, margin - cellInset)
               .rowLabelColumn()
           }
         } header: {
@@ -76,6 +76,19 @@ struct ZoonkList<Content: View>: View {
         .sectionTraits(section.containerValues)
       }
     }
+  }
+}
+
+// SwiftUI keeps a row's own separator settings over the list's. Tint the top edge with them so
+// hiding the bottom edge before a footer still wins.
+struct RowSeparators: ViewModifier {
+  @Environment(\.colorSchemeContrast) private var contrast
+  var hidden: VerticalEdge.Set = []
+
+  func body(content: Content) -> some View {
+    content
+      .listRowSeparator(.hidden, edges: hidden)
+      .listRowSeparatorTint(contrast == .increased ? Color.border : nil, edges: .top)
   }
 }
 
@@ -258,7 +271,7 @@ private struct CurrentRow: ViewModifier {
           RowHighlight(fill: .muted, leadingIndent: rowIndent)
         }
       }
-      .listRowSeparator(hidesCurrentSeparators || hidesRowSeparators ? .hidden : .automatic)
+      .modifier(RowSeparators(hidden: hidesCurrentSeparators || hidesRowSeparators ? .all : []))
       .containerValue(\.hidesSeparatorsAround, hidesCurrentSeparators)
   }
 }
@@ -274,7 +287,7 @@ private struct HidesSeparators: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .listRowSeparator(isHidden ? .hidden : .automatic)
+      .modifier(RowSeparators(hidden: isHidden ? .all : []))
       .id(redraws)
       .containerValue(\.hidesSeparatorsAround, isHidden)
       .onChange(of: isHidden) { wasHidden, _ in

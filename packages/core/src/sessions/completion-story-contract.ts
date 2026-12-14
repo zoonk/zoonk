@@ -20,7 +20,7 @@ export const doneBeatSchema = beat.extend({
   brainPower: count,
   correct: count,
   kind: z.literal("done"),
-  marks: z.array(z.enum(["right", "wrong", "partial"])).optional(),
+  marks: z.array(z.enum(["right", "wrong", "partial", "skipped"])).optional(),
   mistakesFixed: count.optional(),
   netScore: z.int().nullable(),
   taskKind: z.enum(StudyBlockKind),

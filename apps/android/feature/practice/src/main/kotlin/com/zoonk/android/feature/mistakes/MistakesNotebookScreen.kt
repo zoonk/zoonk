@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,30 +75,27 @@ import com.zoonk.android.feature.questions.savedAnswerText
 import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.DisclosureRow
-import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.SuccessEyebrow
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.BottomBar
@@ -108,7 +106,6 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GoalMistakePatternPattern
 import com.zoonk.api.models.Mistake
@@ -129,7 +126,7 @@ fun MistakesNotebookScreen(
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val read = summary.value
-    val goal = read?.let { it.goals.firstOrNull { goal -> goal.id == it.activeGoalId } }
+    val goalId = read?.activeGoalId
 
     PageScaffold(
         onBack = { navigator.back() },
@@ -137,17 +134,13 @@ fun MistakesNotebookScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
-                goal != null -> {
-                    Notebook(goal.id, app.mistakesNotebook, navigator, read.nextChangeAt)
+                goalId != null -> {
+                    Notebook(goalId, app.mistakesNotebook, navigator, read.nextChangeAt)
                 }
 
                 summary is LoadState.Failed -> {
                     val scope = rememberCoroutineScope()
                     LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } })
-                }
-
-                read != null -> {
-                    LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
                 }
 
                 else -> {
@@ -158,12 +151,6 @@ fun MistakesNotebookScreen(
     }
 }
 
-/**
- * The notebook's two lists, what's to fix and what's fixed. Tabs switch between them; an unfolded
- * book shows both, as the open iPhone Duo does: what's to fix under the notebook's hero on the page
- * before the fold and what's fixed on the page after it, each under its own title. Where the text is
- * too large for both pages, the tabs and their list keep to the page before the fold.
- */
 @Composable
 internal fun Notebook(
     goalId: UUID,
@@ -175,69 +162,79 @@ internal fun Notebook(
     VisitOf(lesson.visit)
     ActOn(lesson.opened) { navigator.open(AppRoute.Lesson(it.toString())) }
 
-    var fixed by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable(goalId) { mutableStateOf(NotebookTab.Open) }
     // Each list keeps what's open in it and where it's scrolled, under the tabs or on its own page of a book.
     val toFix = rememberListMemory()
     val fixedOnes = rememberListMemory()
+    val unavailable = rememberListMemory()
     var span by remember { mutableStateOf<PageSpan?>(null) }
-    val ready =
-        store.notebooks[NotebookKey(goalId, false)]
-            .collectShown()
-            .value.value
-            ?.availability
-            ?.ready ?: 0L
+    val open by store.notebooks[NotebookKey(goalId, NotebookTab.Open)].collectShown()
+    val availability = open.value?.availability
+    val ready = availability?.ready ?: 0L
+    val resume = availability?.resume == true
+    val hasMainAction = ready > 0 || resume
+    val memory =
+        when (tab) {
+            NotebookTab.Open -> toFix
+            NotebookTab.Fixed -> fixedOnes
+            NotebookTab.Unavailable -> unavailable
+        }
 
     Column {
         BoxWithConstraints(Modifier.weight(1f).onPageSpan { span = it }) {
             val fold = spreadFold(maxWidth, span)
             val beforeFold = pageFold(maxWidth, span)?.start
             val wide = beforeFold == null && maxWidth >= INBOX_WIDTH
-            val first = if (fold == null && fixed) fixedOnes else toFix
+            val history = tab == NotebookTab.Unavailable
 
             // The first list keeps its place either way, so what's open in it stays as the book opens or closes.
             Row(Modifier.fillMaxSize()) {
                 NotebookList(
                     goalId = goalId,
-                    fixed = fixed && fold == null,
+                    tab = if (fold == null) tab else NotebookTab.Open,
                     store = store,
                     lesson = lesson,
                     navigator = navigator,
-                    memory = first,
+                    memory = if (fold == null) memory else toFix,
                     nextChangeAt = nextChangeAt,
                     hero = true,
-                    onTab = if (fold == null) ({ fixed = it }) else null,
+                    onTab = if (fold == null) ({ tab = it }) else null,
                     wide = wide,
-                    hasMainAction = ready > 0,
+                    hasMainAction = hasMainAction,
                     modifier = beforeFold?.let { Modifier.width(it) } ?: Modifier.weight(1f),
                 )
                 if (fold != null) {
                     NotebookList(
                         goalId = goalId,
-                        fixed = true,
+                        tab = if (history) NotebookTab.Unavailable else NotebookTab.Fixed,
                         store = store,
                         lesson = lesson,
                         navigator = navigator,
-                        memory = fixedOnes,
+                        memory = if (history) unavailable else fixedOnes,
                         nextChangeAt = nextChangeAt,
                         hero = false,
-                        onTab = null,
+                        onTab = { tab = it },
                         wide = false,
-                        hasMainAction = ready > 0,
+                        hasMainAction = hasMainAction,
                         modifier = Modifier.weight(1f).padding(start = fold.end - fold.start),
                     )
                 }
             }
         }
-        if (ready > 0) {
+        if (hasMainAction) {
             BottomBar {
                 TaskActions { main ->
                     Button(onClick = { navigator.open(AppRoute.MistakePractice()) }, modifier = main) {
                         Text(
-                            pluralStringResource(
-                                R.plurals.mistakes_practice_count,
-                                ready.toInt(),
-                                formatNumber(ready.toDouble(), currentLocale()),
-                            ),
+                            if (resume) {
+                                stringResource(R.string.mistakes_continue_practice)
+                            } else {
+                                pluralStringResource(
+                                    R.plurals.mistakes_practice_count,
+                                    ready.toInt(),
+                                    formatNumber(ready.toDouble(), currentLocale()),
+                                )
+                            },
                         )
                     }
                 }
@@ -299,24 +296,23 @@ private class NotebookLessonViewModel(
     }
 }
 
-/** One of the notebook's lists: what's to fix or what's fixed, under the tabs that switch them or under its own title. */
 @Composable
 private fun NotebookList(
     goalId: UUID,
-    fixed: Boolean,
+    tab: NotebookTab,
     store: MistakesNotebookStore,
     lesson: NotebookLessonViewModel,
     navigator: AppNavigator,
     memory: ListMemory,
     nextChangeAt: Long?,
     hero: Boolean,
-    onTab: ((Boolean) -> Unit)?,
+    onTab: ((NotebookTab) -> Unit)?,
     wide: Boolean,
     hasMainAction: Boolean,
     modifier: Modifier,
 ) {
-    val key = NotebookKey(goalId, fixed)
-    val loaded by store.notebooks[key].collectShown()
+    val key = NotebookKey(goalId, tab)
+    val loaded by key(key) { store.notebooks[key].collectShown() }
     val pattern by store.patterns[goalId].collectShown()
     val scope = rememberCoroutineScope()
     var loadingMore by remember(key) { mutableStateOf(false) }
@@ -349,8 +345,8 @@ private fun NotebookList(
             head = head,
             list = list,
             failed = loaded is LoadState.Failed,
-            fixed = fixed,
-            pattern = pattern.value?.pattern?.takeUnless { fixed },
+            tab = tab,
+            pattern = pattern.value?.pattern?.takeIf { tab == NotebookTab.Open },
             loadingMore = loadingMore,
             moreFailed = moreFailed,
         )
@@ -407,11 +403,11 @@ private fun rememberListMemory(): ListMemory {
 }
 
 private class NotebookPage(
-    /** The counts and availability: the same on both tabs, so a tab that's loading keeps showing them. */
+    /** The counts and availability: the same on every tab, so a tab that's loading keeps showing them. */
     val head: MistakeList,
     val list: MistakeList?,
     val failed: Boolean,
-    val fixed: Boolean,
+    val tab: NotebookTab,
     val pattern: GoalMistakePatternPattern?,
     val loadingMore: Boolean,
     val moreFailed: Boolean,
@@ -433,7 +429,7 @@ private class NotebookLead(
 )
 
 private class NotebookActions(
-    val onTab: (Boolean) -> Unit,
+    val onTab: (NotebookTab) -> Unit,
     val onPick: (groupKey: String, open: Boolean) -> Unit,
     val onRetry: () -> Unit,
     val onPattern: (UUID) -> Unit,
@@ -461,8 +457,8 @@ private fun NarrowNotebook(
                         title = group.skillName(),
                         expanded = groupKey in open,
                         onExpandedChange = { actions.onPick(groupKey, it) },
-                        leading = group.fixedMark(),
-                        meta = { group.Dots() },
+                        leading = null,
+                        meta = if (page.tab == NotebookTab.Unavailable) null else ({ group.Dots() }),
                     ) { Entries(group, page, actions) }
                 }
             }
@@ -498,8 +494,7 @@ private fun WideNotebook(
                             modifier = Modifier.semantics { selected = groupKey == selectedKey },
                             onClick = { actions.onPick(groupKey, true) },
                             highlighted = groupKey == selectedKey,
-                            leading = group.fixedMark(),
-                            meta = { group.Dots() },
+                            meta = if (page.tab == NotebookTab.Unavailable) null else ({ group.Dots() }),
                             chevron = false,
                         )
                     }
@@ -534,7 +529,7 @@ private fun LazyListScope.notebookBody(
                 }
 
                 page.groups.isEmpty() -> {
-                    EmptyNotebook(page.fixed)
+                    if (page.pattern == null) EmptyNotebook(page.tab)
                 }
 
                 else -> {
@@ -560,7 +555,17 @@ private fun LazyListScope.notebookHead(
             }
         }
     }
-    item { if (lead.tabs) NotebookTabs(page, actions.onTab) else NotebookListTitle(page) }
+    item { NotebookTabs(page, lead, actions.onTab) }
+    if (page.tab == NotebookTab.Unavailable && page.groups.isNotEmpty()) {
+        item {
+            Text(
+                stringResource(R.string.mistakes_unavailable_reason),
+                Modifier.padding(top = ITEM_GAP),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
     page.pattern?.let { pattern ->
         item {
             PatternRow(
@@ -593,36 +598,49 @@ private fun LazyListScope.notebookMore(
     }
 }
 
-/** Main's "To fix / Fixed" toggle, as the app's tabs, with no counts: the readout above them says. */
 @Composable
 private fun NotebookTabs(
     page: NotebookPage,
-    onTab: (Boolean) -> Unit,
+    lead: NotebookLead,
+    onTab: (NotebookTab) -> Unit,
 ) {
-    CountTabs(
-        tabs =
-            listOf(
-                CountTab(stringResource(R.string.mistakes_tab_open)),
-                CountTab(stringResource(R.string.mistakes_tab_fixed)),
-            ),
-        selected = if (page.fixed) 1 else 0,
-        onPick = { onTab(it == 1) },
-    )
+    val tabs =
+        buildList {
+            if (lead.hero) add(NotebookTab.Open)
+            if (lead.tabs) {
+                add(NotebookTab.Fixed)
+                if (page.head.counts.unavailable > 0 || page.tab == NotebookTab.Unavailable) add(NotebookTab.Unavailable)
+            }
+        }
+    val labels =
+        tabs.map {
+            when (it) {
+                NotebookTab.Open -> stringResource(R.string.mistakes_tab_open)
+                NotebookTab.Fixed -> stringResource(R.string.mistakes_tab_fixed)
+                NotebookTab.Unavailable -> stringResource(R.string.mistakes_tab_unavailable)
+            }
+        }
+    if (tabs.size == 1) {
+        Text(labels.single(), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+    } else {
+        CountTabs(
+            tabs = labels.map { CountTab(it) },
+            selected = tabs.indexOf(page.tab),
+            onPick = { onTab(tabs[it]) },
+        )
+    }
 }
 
 @Composable
-private fun NotebookListTitle(page: NotebookPage) {
+private fun EmptyNotebook(tab: NotebookTab) {
+    val message =
+        when (tab) {
+            NotebookTab.Open -> R.string.mistakes_empty_open
+            NotebookTab.Fixed -> R.string.mistakes_empty_fixed
+            NotebookTab.Unavailable -> R.string.mistakes_empty_unavailable
+        }
     Text(
-        stringResource(if (page.fixed) R.string.mistakes_tab_fixed else R.string.mistakes_tab_open),
-        Modifier.semantics { heading() },
-        style = MaterialTheme.typography.titleMedium,
-    )
-}
-
-@Composable
-private fun EmptyNotebook(fixed: Boolean) {
-    Text(
-        stringResource(if (fixed) R.string.mistakes_empty_fixed else R.string.mistakes_empty_open),
+        stringResource(message),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )
@@ -630,8 +648,6 @@ private fun EmptyNotebook(fixed: Boolean) {
 
 @Composable
 private fun List<Mistake>.Dots() = MistakeDots(size, fixed = first().status == MistakeStatus.FIXED)
-
-private fun List<Mistake>.fixedMark(): (@Composable () -> Unit)? = if (first().status == MistakeStatus.FIXED) ({ DoneMark() }) else null
 
 @Composable
 private fun Entries(
@@ -668,10 +684,23 @@ private fun MistakeEntry(
     modifier: Modifier = Modifier,
 ) {
     val snapshot = mistake.snapshot
+    val fixed = mistake.status == MistakeStatus.FIXED
+    val instant = mistake.fixedAt?.takeIf { fixed } ?: mistake.createdAt
     val skillId = mistake.skill?.id?.takeIf { mistake.practiceAvailable }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        mistake.cause?.let { CauseLabel(it) }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                mistake.cause?.let { cause ->
+                    causeLabel(cause)?.let { Eyebrow(it, icon = cause.icon, filled = true) }
+                }
+            }
+            Text(
+                formatMomentDay(instant, currentLocale()),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data,
+            )
+        }
         snapshot.set?.let { ItemSetText(it.recode(), continued = continued) }
         ItemSupport(
             context = snapshot.context,
@@ -680,7 +709,7 @@ private fun MistakeEntry(
             contextStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         )
         RichText(snapshot.question, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
-        snapshot.answer?.let { savedAnswerText(it, words, snapshot.format) }?.let {
+        snapshot.answer?.takeUnless { fixed }?.let { savedAnswerText(it, words, snapshot.format) }?.let {
             if (snapshot.format in
                 WRITTEN_ANSWER_FORMATS
             ) {
@@ -689,22 +718,28 @@ private fun MistakeEntry(
                 MistakeAnswer(right = false) { ItemLine(it) }
             }
         }
-        snapshot.correctAnswer?.let { savedAnswerText(it, words, snapshot.format) }?.let {
-            if (snapshot.format == "typed") MistakeAnswer(it, right = true) else MistakeAnswer(right = true) { ItemLine(it) }
+        val correct = snapshot.correctAnswer?.let { savedAnswerText(it, words, snapshot.format) }
+        if (!correct.isNullOrEmpty()) {
+            if (snapshot.format == "typed") MistakeAnswer(correct, right = true) else MistakeAnswer(right = true) { ItemLine(correct) }
+        } else if (fixed) {
+            SuccessEyebrow(stringResource(R.string.verdict_fixed))
         }
         snapshot.explanation?.let {
             ItemText(it, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             skillId?.let {
                 OutlinedButton(
                     onClick = { actions.onPracticeSkill(it) },
                 ) { Text(stringResource(R.string.mistakes_practice_topic)) }
             }
-            TextButton(
+            OutlinedButton(
                 onClick = { actions.lesson.open(mistake) },
                 busy = actions.lesson.busy == mistake.id,
-                edge = if (skillId == null) ButtonEdge.Start else null,
                 leadingIcon = { ButtonIcon(R.drawable.ic_menu_book) },
             ) { Text(stringResource(R.string.mistakes_open_lesson)) }
         }
@@ -715,43 +750,10 @@ private fun MistakeEntry(
 }
 
 @Composable
-private fun CauseLabel(
-    cause: MistakeCause,
-    modifier: Modifier = Modifier,
-) {
-    val label = causeLabel(cause)
-
-    MarkedLine(
-        firstLine = MaterialTheme.typography.labelMedium,
-        // A gap is something still to learn, so it gets the attention color; the others stay quiet.
-        mark = {
-            MarkIcon(
-                cause.icon,
-                tint =
-                    if (cause ==
-                        MistakeCause.GAP
-                    ) {
-                        MaterialTheme.zoonk.energy
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-            )
-        },
-        modifier = modifier,
-    ) {
-        Text(
-            label,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
-    }
-}
-
-@Composable
-private fun causeLabel(cause: MistakeCause): String {
+private fun causeLabel(cause: MistakeCause): String? {
     return stringResource(
         when (cause) {
-            MistakeCause.UNKNOWN_DEFAULT_OPEN_API -> return ""
+            MistakeCause.UNKNOWN_DEFAULT_OPEN_API -> return null
             MistakeCause.GAP -> R.string.mistakes_cause_gap
             MistakeCause.MISREAD -> R.string.mistakes_cause_misread
             MistakeCause.TRAP -> R.string.mistakes_cause_trap

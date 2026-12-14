@@ -4,10 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { importAdjudication } from "@/lib/comparisons/adjudications";
-import { caseRuns, ownerReads } from "@/lib/comparisons/case-evidence";
+import { type RunView, caseRuns, ownerReads } from "@/lib/comparisons/case-evidence";
 import { decide } from "@/lib/comparisons/decision";
 import { decisionSchema } from "@/lib/comparisons/decision-schema";
 import { canAdjudicate } from "@/lib/comparisons/evidence";
+import { hash as hashOutput } from "@/lib/comparisons/identity";
 import {
   DIRECTION_LABELS,
   OUTCOME_LABELS,
@@ -15,7 +16,7 @@ import {
   variantName,
 } from "@/lib/comparisons/labels";
 import { importVerdicts } from "@/lib/comparisons/packets";
-import { formatDecision } from "@/lib/comparisons/report";
+import { formatDecision, readerVotes } from "@/lib/comparisons/report";
 import { type Comparison, type SealedPacket, identifier } from "@/lib/comparisons/schemas";
 import {
   directory,
@@ -38,7 +39,7 @@ eval:compare runs a comparison; this shows what it found.
   list     Every comparison of the task, with its outcome (names models: never show it to the owner before a reveal)
   report   The decision as it stands now, saved to decision.json
   case     One case's runs: output files, failed checks, each reader's verdict and problems, and whether they held
-             --case <id>
+             --case <id> [--run <number>]
   page     Write the blind-read page(s) for the cases the owner hasn't read
              --case <id>   Only these cases (repeatable)
              --out <dir>   Where to write (default: a new folder in the system temp folder)
@@ -64,6 +65,7 @@ const { positionals, values: options } = parseArgs({
     out: { type: "string" },
     reason: { type: "string" },
     result: { type: "string" },
+    run: { type: "string" },
     task: { type: "string" },
   },
 });
@@ -281,7 +283,8 @@ function ownerChoice({
 
 async function reveal(taskId: string, id: string) {
   const { comparison, decision } = await saveDecision(taskId, id);
-  const unread = ownerReads(comparison).filter((entry) => !entry.read).length;
+  const owner = ownerReads(comparison);
+  const unread = owner.filter((entry) => !entry.read).length;
 
   if (unread > 0 && !options.now) {
     print(
@@ -291,35 +294,40 @@ async function reveal(taskId: string, id: string) {
     return;
   }
 
-  for (const entry of ownerReads(comparison).filter((item) => item.read && item.attempt)) {
-    const verdict = entry.attempt?.response.verdicts[0];
-    const item = decision.cases.find((caseEntry) => caseEntry.caseId === entry.caseId);
+  const reads = new Map(owner.filter((entry) => entry.read).map((entry) => [entry.caseId, entry]));
+  const revealed = decision.cases.filter((item) => item.adjudication || reads.has(item.caseId));
 
-    const votes = Object.entries(item?.votes ?? {})
-      .map(([family, vote]) => `${familyLabel(family)} ${DIRECTION_LABELS[vote]}`)
-      .join(", ");
+  for (const item of revealed) {
+    const entry = reads.get(item.caseId);
+    const verdict = entry?.attempt?.response.verdicts[0];
 
-    print(entry.caseId);
+    print(item.caseId);
 
-    print(
-      `  A was ${sideName(comparison, entry.packet, "A")}; B was ${sideName(comparison, entry.packet, "B")}`,
-    );
+    if (entry && verdict) {
+      print(
+        `  A was ${sideName(comparison, entry.packet, "A")}. B was ${sideName(comparison, entry.packet, "B")}.`,
+      );
 
-    print(
-      `  You: ${ownerChoice({ comparison, overall: verdict?.overall ?? null, packet: entry.packet })}`,
-    );
+      print(
+        `  Your blind read: ${ownerChoice({ comparison, overall: verdict.overall, packet: entry.packet })}`,
+      );
 
-    for (const problem of verdict?.observations ?? []) {
-      print(`  Problem in ${problem.output} (${problem.severity}): ${problem.claim}`);
+      for (const problem of verdict.observations) {
+        print(`  Problem in ${problem.output} (${problem.severity}): ${problem.claim}`);
+      }
     }
 
-    print(
-      `  Readers: ${votes || "none yet"} · Case result: ${item ? DIRECTION_LABELS[item.result] : "none"}`,
-    );
-
-    if (item && !item.adjudication && canAdjudicate(comparison.manifest, item)) {
+    if (item.adjudication) {
       print(
-        "  The model readers split on it, so the owner can rule on it with names shown (eval:comparison rule).",
+        `  Your ruling: ${DIRECTION_LABELS[item.adjudication.direction]}. ${item.adjudication.reason}`,
+      );
+    }
+
+    print(`  Readers: ${readerVotes(item)} · Case result: ${DIRECTION_LABELS[item.result]}`);
+
+    if (!item.adjudication && canAdjudicate(comparison.manifest, item)) {
+      print(
+        "The model readers split. You can rule with names shown (eval:comparison rule). Your ruling takes precedence over your blind read.",
       );
     }
   }
@@ -371,7 +379,37 @@ function outputLine(taskId: string, id: string, output: unknown, slot: { hash: s
     return "no output";
   }
 
-  return path.relative(process.cwd(), path.join(directory(taskId, id), "outputs", slot.hash));
+  const folder = path.relative(process.cwd(), path.join(directory(taskId, id), "outputs"));
+  const raw = path.join(folder, slot.hash);
+  const shown = typeof output === "string" ? hashOutput(output) : slot.hash;
+
+  return shown === slot.hash ? raw : `as read at ${path.join(folder, shown)}\n  Raw output: ${raw}`;
+}
+
+function printReads(reads: RunView["reads"]) {
+  for (const read of reads) {
+    print(
+      `### ${familyLabel(read.reader.family)} (${read.reader.model})${read.reverse ? ", reversed" : ""}`,
+    );
+
+    print(
+      read.overall
+        ? `${DIRECTION_LABELS[read.overall.choice]}: ${read.overall.reason ?? ""}`
+        : "Read alone",
+    );
+
+    for (const { check, observation, side } of read.observations) {
+      const finding = check?.checked ? check.finding : "unchecked";
+
+      print(
+        `- ${DIRECTION_LABELS[side]}, ${observation.severity}, ${observation.criterion}: ${observation.claim} (${check?.source === "owner" ? "owner finding" : finding})`,
+      );
+
+      for (const result of check?.results ?? []) {
+        print(`  Checked by ${familyLabel(result.family)}: ${result.finding}. ${result.reason}`);
+      }
+    }
+  }
 }
 
 async function showCase(taskId: string, id: string) {
@@ -382,7 +420,11 @@ async function showCase(taskId: string, id: string) {
   }
 
   const comparison = await loadComparison(taskId, id);
-  const runs = caseRuns(comparison, caseId);
+  const requested = z.coerce.number().int().positive().optional().parse(options.run);
+
+  const runs = caseRuns(comparison, caseId).filter(
+    (entry) => requested === undefined || requested === entry.run,
+  );
 
   for (const run of runs) {
     const slots = comparison.manifest.runsCompared.find(
@@ -404,27 +446,11 @@ async function showCase(taskId: string, id: string) {
       }
     }
 
-    for (const read of run.reads) {
-      print(
-        `### ${familyLabel(read.reader.family)} (${read.reader.model})${read.reverse ? ", reversed" : ""}`,
-      );
-
-      print(
-        read.overall
-          ? `${DIRECTION_LABELS[read.overall.choice]}: ${read.overall.reason ?? ""}`
-          : "Read alone",
-      );
-
-      for (const { check, observation, side } of read.observations) {
-        print(
-          `- ${side === "incumbent" ? "current" : "challenger"}, ${observation.severity}, ${observation.criterion}: ${observation.claim} (${check ? (check.finding ?? "unchecked") : "not sent to a verifier"})`,
-        );
-      }
-    }
+    printReads(run.reads);
   }
 
   if (runs.length === 0) {
-    print(`No runs of ${caseId} in this comparison.`);
+    print(`No ${requested ? `run ${requested}` : "runs"} of ${caseId} in this comparison.`);
   }
 }
 

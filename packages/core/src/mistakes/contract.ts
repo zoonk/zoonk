@@ -1,4 +1,4 @@
-import { type MistakeCause, type MistakeStatus } from "@zoonk/db";
+import { type MistakeCause } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_EXAM_QUESTIONS } from "../exams/mocks/mock-structure";
@@ -11,6 +11,7 @@ const MAX_PAGE_SIZE = 50;
 
 export const mistakeAvailabilitySchema = z.object({
   ready: z.number().int().min(0).meta({ description: "Open mistakes with practice material" }),
+  resume: z.boolean().meta({ description: "An unfinished practice round exists in this scope" }),
 });
 
 export type MistakeAvailability = z.infer<typeof mistakeAvailabilitySchema>;
@@ -22,7 +23,7 @@ export const mistakeListInputSchema = z
     limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
     offset: z.coerce.number().int().min(0).default(0),
     skillId: uuidSchema().optional(),
-    status: z.enum(["open", "fixed"] satisfies MistakeStatus[]).optional(),
+    status: z.enum(["open", "fixed", "unavailable"]).optional(),
     timeZone: answerTimeZoneSchema,
   })
   .strict();
@@ -64,6 +65,25 @@ export const mistakePracticeInputSchema = z
   .strict()
   .refine(hasOnePracticeScope, practiceScopeMessage);
 
+export const mistakeIdeasInputSchema = z
+  .object({ ...mistakePracticeInputSchema.shape })
+  .strict()
+  .omit({ includeAllFormats: true })
+  .extend({ mistakeId: uuidSchema(), roundId: uuidSchema() })
+  .refine(hasOnePracticeScope, practiceScopeMessage)
+  .meta({ id: "MistakeIdeasInput" });
+
+export const mistakePracticeProgressSchema = z
+  .object({
+    answerId: uuidSchema().nullable(),
+    disputed: z.boolean(),
+    fixed: z.int().nonnegative(),
+    verdict: z.enum(["read", "right", "wrong"]),
+  })
+  .meta({ id: "MistakePracticeProgress" });
+
+export type MistakePracticeProgress = z.infer<typeof mistakePracticeProgressSchema>;
+
 export type MistakePracticeInput = z.infer<typeof mistakePracticeInputSchema>;
 
 /** Normal notebook runs are short, while a mock run can hold all of its questions. */
@@ -85,6 +105,8 @@ const mistakePracticeAnswerCommon = z
           .optional()
           .meta({ description: "The goal the run practiced. Omit for a mock run." }),
         mockId: mistakePracticeInputSchema.shape.mockId,
+        roundId: uuidSchema().optional(),
+        skillId: mistakePracticeInputSchema.shape.skillId,
       })
       .strict()
       .refine(hasOnePracticeScope, practiceScopeMessage)
@@ -150,6 +172,7 @@ export const mistakePracticeFinishInputSchema = z
       .optional()
       .meta({ description: "Match the practice run's format filter" }),
     mockId: mistakePracticeInputSchema.shape.mockId,
+    roundId: uuidSchema().optional(),
     skillId: mistakePracticeInputSchema.shape.skillId,
     timeZone: answerTimeZoneSchema,
     unplayableMistakeIds: z
@@ -163,10 +186,10 @@ export const mistakePracticeFinishInputSchema = z
   })
   .strict()
   .refine(hasOnePracticeScope, practiceScopeMessage)
-  .refine(({ answerIds, blockId }) => answerIds.length > 0 || Boolean(blockId), {
-    error: "Send at least one answer or a practice block",
-    path: ["answerIds"],
-  })
+  .refine(
+    ({ answerIds, blockId, roundId }) => answerIds.length > 0 || Boolean(blockId || roundId),
+    { error: "Send at least one answer or a practice block", path: ["answerIds"] },
+  )
   .meta({ id: "MistakePracticeFinishInput" });
 
 export type MistakePracticeFinishInput = z.infer<typeof mistakePracticeFinishInputSchema>;

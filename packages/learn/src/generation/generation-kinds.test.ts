@@ -46,6 +46,11 @@ describe(isGenerationDone, () => {
     expect(isDone("placement", { goalReady: "completed", preparePlacement: "started" })).toBe(true);
   });
 
+  it("ends a written task's wait once its prompts are written", () => {
+    expect(isDone("writingPrompt", { writeWritingPrompt: "started" })).toBe(false);
+    expect(isDone("writingPrompt", { writeWritingPrompt: "completed" })).toBe(true);
+  });
+
   it("ends a wait when the run reports a step past it", () => {
     expect(isDone("firstLesson", { outlineCourses: "started" })).toBe(true);
     expect(isDone("levelTestBank", { levelTestBankReady: "completed" })).toBe(true);

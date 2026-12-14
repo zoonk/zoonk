@@ -4,7 +4,7 @@ import { type KeptFacts, keptOr } from "./blueprint-kept";
 import { toPointsScoring } from "./blueprint-points-content";
 import { toModules, toSectionDetails } from "./blueprint-section-content";
 import { toWrittenGrading } from "./blueprint-written-facts";
-import { normalizePenalty } from "./marking-penalty";
+import { getMarkingPenalty, normalizePenalty } from "./marking-penalty";
 import { findTaskSubjects } from "./written-task-subjects";
 
 type Extraction = BlueprintExtraction;
@@ -137,6 +137,32 @@ function toKeptMethod({ kept, mock }: { kept: KeptFacts; mock: NonNullable<Extra
   return kept.has("mock.scoring.wrongPenalty") ? ("wrongCancelsRight" as const) : null;
 }
 
+function wholePaperPenalty({
+  kept,
+  mock,
+  points,
+}: {
+  kept: KeptFacts;
+  mock: NonNullable<Extraction["mock"]>;
+  points: ReturnType<typeof toPointsScoring>;
+}) {
+  const [row] = points.marking ?? [];
+
+  if (
+    !row ||
+    mock.scoring.marking.length !== 1 ||
+    row.format !== null ||
+    row.select !== null ||
+    row.questions === null ||
+    row.questions !== mock.totalQuestions ||
+    !kept.has("mock.totalQuestions")
+  ) {
+    return null;
+  }
+
+  return getMarkingPenalty(row) || null;
+}
+
 function toScoring({
   kept,
   mock,
@@ -150,12 +176,22 @@ function toScoring({
 }) {
   const { description, relative, scale, wrongPenalty } = mock.scoring;
 
-  const method = toKeptMethod({ kept, mock });
+  const points = toPointsScoring({ kept, mock, partNames, subjects });
+  const stated = toKeptMethod({ kept, mock });
+
+  const fromRow =
+    stated === "scaled" || stated === "itemResponseTheory"
+      ? null
+      : wholePaperPenalty({ kept, mock, points });
+
+  const method = fromRow ? "wrongCancelsRight" : stated;
 
   const penalty =
-    method === "wrongCancelsRight" && typeof wrongPenalty === "number"
-      ? keptOr({ gap: null, id: "mock.scoring.wrongPenalty", kept, value: wrongPenalty })
-      : null;
+    method === "wrongCancelsRight" &&
+    typeof wrongPenalty === "number" &&
+    kept.has("mock.scoring.wrongPenalty")
+      ? normalizePenalty(wrongPenalty)
+      : fromRow;
 
   return {
     description:
@@ -164,9 +200,9 @@ function toScoring({
         : keptOr({ gap: "", id: "mock.scoring.description", kept, value: description }),
     method: method ?? ("other" as const),
     ...(relative && kept.has("mock.scoring.relative") ? { relative: true } : {}),
-    ...(penalty === null ? {} : { wrongPenalty: normalizePenalty(penalty) }),
+    ...(penalty !== null && { wrongPenalty: penalty }),
     ...toScale({ kept, scale }),
-    ...toPointsScoring({ kept, mock, partNames, subjects }),
+    ...points,
   };
 }
 

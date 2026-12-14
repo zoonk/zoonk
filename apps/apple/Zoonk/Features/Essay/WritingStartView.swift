@@ -117,7 +117,6 @@ struct WritingStartView: View {
         }
       }
     }
-    .lonePage()
     .bottomBar {
       BusyButton(isBusy: asking.isRunning) {
         ask()
@@ -127,6 +126,7 @@ struct WritingStartView: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   /// A guest's question needs an account first: signing up is the way on, never a retry.
@@ -136,12 +136,12 @@ struct WritingStartView: View {
         PageHeader(HelpLimit.signUpRequired.sentence())
       }
     }
-    .lonePage()
     .bottomBar {
       LimitWayOn(limit: .signUpRequired)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   private var unavailable: some View {
@@ -157,7 +157,6 @@ struct WritingStartView: View {
         }
       }
     }
-    .lonePage()
     .bottomBar {
       Button {
         router.showRoot(of: .today)
@@ -167,6 +166,7 @@ struct WritingStartView: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   private var failed: some View {
@@ -182,7 +182,6 @@ struct WritingStartView: View {
         }
       }
     }
-    .lonePage()
     .bottomBar {
       BusyButton(isBusy: asking.isRunning) {
         ask()
@@ -192,6 +191,7 @@ struct WritingStartView: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   /// The run ending asks again: its start then admits the grading.
@@ -275,7 +275,6 @@ struct WritingRefusedView: View {
         }
       }
     }
-    .lonePage()
     .bottomBar {
       BusyButton(isBusy: isBusy) {
         onContinue()
@@ -285,5 +284,6 @@ struct WritingRefusedView: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 }

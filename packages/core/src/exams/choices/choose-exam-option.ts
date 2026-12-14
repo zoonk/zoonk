@@ -19,8 +19,9 @@ import { type PlanOperationError } from "../../plans/path/plan-operations";
 import { withPlanRetry } from "../../plans/plan-conflict";
 import { type PathChangeView } from "../../plans/plan-path-view-contract";
 import { findChosenOptions } from "./choice-groups";
-import { type ExamChoiceInput } from "./exam-choice-contract";
-import { type ExamChoice, isSamePick } from "./exam-choices";
+import { type ExamChoiceInput, REPLACES_EXAM_SUBJECT } from "./exam-choice-contract";
+import { type ExamChoice, type ExamPicks, isSamePick } from "./exam-choices";
+import { resolveExamSubjects } from "./exam-scope";
 
 type ExamChoiceRefusal =
   | { error: PlanOperationError | "unknownOption"; status: "invalid" }
@@ -33,11 +34,13 @@ const EXAM_CHOICE_NOTE = "The learner picked the options they take of one of the
 export async function findOfferedChoices({
   choices,
   goal,
+  picks,
   db = prisma,
 }: {
   choices: readonly ExamChoice[];
   goal: Pick<Goal, "examBlueprintId" | "language">;
   db?: TransactionClient;
+  picks: ExamPicks;
 }): Promise<ExamChoice[] | null> {
   const blueprint = goal.examBlueprintId
     ? await loadLearnerBlueprint(
@@ -52,7 +55,20 @@ export async function findOfferedChoices({
 
   const { structure } = readLearnerExamContent(blueprint);
 
+  const { missing, named } = resolveExamSubjects({ examSubjects: picks.examSubjects, structure });
+
   const offeredIn = (choice: ExamChoice) => {
+    if (missing.includes(choice.group)) {
+      const [subject] = choice.subjects;
+
+      return subject &&
+        choice.subjects.length === 1 &&
+        !named.has(subject) &&
+        structure.subjects.some((item) => item.name === subject)
+        ? { ...choice, [REPLACES_EXAM_SUBJECT]: true }
+        : null;
+    }
+
     const options = findChosenOptions({ choice, structure });
     return options && { group: choice.group, subjects: options.map(({ name }) => name) };
   };
@@ -177,6 +193,7 @@ async function withOfferedChoice<Result>(
     const offered = await findOfferedChoices({
       choices: [{ group: input.group, subjects: input.subjects }],
       goal: context.goal,
+      picks: context.state.settings,
     });
 
     if (!offered) {

@@ -1,57 +1,9 @@
 import StoreKit
 
-struct AppStoreSubscriptionTransactionVersion: Hashable, Sendable {
-  let signedDate: Date
-  let transactionID: UInt64
-}
-
-struct AppStoreSubscriptionTransaction: Sendable {
-  let productID: String
-  let signedDate: Date
-  let signedTransaction: String
-  let transactionID: UInt64
-
-  private let finishAction: @Sendable () async -> Void
-
-  init(
-    productID: String,
-    signedDate: Date,
-    signedTransaction: String,
-    transactionID: UInt64,
-    finish: @escaping @Sendable () async -> Void
-  ) {
-    self.productID = productID
-    self.signedDate = signedDate
-    self.signedTransaction = signedTransaction
-    self.transactionID = transactionID
-    finishAction = finish
+extension AppStoreSubscriptionStore {
+  static func live() -> AppStoreSubscriptionStore {
+    AppStoreSubscriptionStore(client: StoreKitSubscriptionClient())
   }
-
-  func finish() async {
-    await finishAction()
-  }
-
-  var version: AppStoreSubscriptionTransactionVersion {
-    AppStoreSubscriptionTransactionVersion(
-      signedDate: signedDate,
-      transactionID: transactionID)
-  }
-}
-
-enum AppStoreSubscriptionPurchaseOutcome: Sendable {
-  case cancelled
-  case failed
-  case pending
-  case purchased(AppStoreSubscriptionTransaction)
-  case unverified
-}
-
-protocol AppStoreSubscriptionClient: Sendable {
-  func currentEntitlements() async -> [AppStoreSubscriptionTransaction]
-  func observeTransactionUpdates(
-    _ receive: @escaping @Sendable (AppStoreSubscriptionTransaction) async -> Void
-  ) async
-  func restorePurchases() async throws
 }
 
 struct StoreKitSubscriptionClient: AppStoreSubscriptionClient {

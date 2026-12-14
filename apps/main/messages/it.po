@@ -552,11 +552,6 @@ msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "Il tuo socio risponde alle tue domande e adatta il tuo piano."
 
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "xQ7ze5"
-msgid "A certificate for every course level, language level and plan you finish."
-msgstr "Un certificato ogni volta che completi un livello di un corso, un livello linguistico o un piano."
-
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"
 msgid "Glasses for your buddy and a medal for every challenge you win."
@@ -636,11 +631,9 @@ msgid "What you'll study until your goal, and what it covers."
 msgstr "Cosa studierai per raggiungere il tuo obiettivo e cosa comprende."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/auth-gate.tsx
-#: src/components/catalog-site/course-bar.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-start-bar.tsx
@@ -673,6 +666,7 @@ msgstr "Spiegazione rapida"
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continua"
@@ -820,8 +814,6 @@ msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
 msgstr "Questo corso è in {courseLanguage}. Le tue lezioni saranno in {language}."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/app/[lang]/(home)/page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/public/start-free-note.tsx
@@ -2733,6 +2725,11 @@ msgstr "{count, plural, one {# lezione} other {# lezioni}}"
 msgctxt "marketing.j_7RA-"
 msgid "All lessons"
 msgstr "Tutte le lezioni"
+
+#: src/components/catalog-site/course-bar.tsx
+msgctxt "qOX_mN"
+msgid "Start course"
+msgstr "Inizia il corso"
 
 #: src/components/catalog-site/course-bar.tsx
 msgctxt "vZu-i7"

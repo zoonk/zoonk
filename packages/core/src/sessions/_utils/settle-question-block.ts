@@ -4,13 +4,14 @@ import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outc
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { trackAwardedMilestones } from "../../milestones/award-milestones";
 import { loadFinishFacts } from "../../sets/_utils/finish-facts";
+import { getAnswerTimeMs } from "../../stats/_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { type ProgressChange } from "../../stats/credit-activity";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type BlockOutcome, getOutcomeBonus, isTricksterDuel } from "../brain-power";
 import { type MissionCompletionSource } from "../missions/settle-missions";
 import { oweBlockCompletion } from "../settle-owed-session-day";
-import { getBlockElapsedMs, getCreditedBlockMinutes, pausedBlockTiming } from "./block-timing";
+import { getCreditedBlockSeconds, pausedBlockTiming } from "./block-timing";
 import { creditQuestionBlock } from "./credit-question-block";
 import { getNetScore, getNetScoredItemIds } from "./net-score";
 import { completePlanItem } from "./plan-items";
@@ -23,8 +24,6 @@ import { settleQuestionStoryOpening } from "./question-story-opening";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
 import { type SessionAnswer, countOpenedCapsules } from "./session-answers";
 import { trackQuestionBlockCompleted } from "./session-events";
-
-const SECONDS_PER_MINUTE = 60;
 
 export type QuestionBlockSettlement = {
   answers: SessionAnswer[];
@@ -136,15 +135,16 @@ async function settleLockedQuestionBlock(
 
   const reward = getBlockBrainPower(prepared, rewardedCheckpoint);
 
-  const seconds = Math.round(
-    getCreditedBlockMinutes({
-      completedAt: lock.completedAt,
-      estimatedMinutes: block.estimatedMinutes ?? 0,
-      startedAt: payload.timing
-        ? new Date(lock.completedAt.getTime() - getBlockElapsedMs({ block, now: lock.completedAt }))
-        : block.startedAt,
-    }) * SECONDS_PER_MINUTE,
-  );
+  const timing = pausedBlockTiming({ block, now: lock.completedAt });
+
+  const seconds = getCreditedBlockSeconds({
+    elapsedMs: timing.elapsedMs,
+    estimatedMinutes: block.estimatedMinutes,
+    measuredMs:
+      block.kind === "produce"
+        ? own.reduce((sum, answer) => sum + answer.durationMs, 0)
+        : getAnswerTimeMs(own),
+  });
 
   const { credit, glasses } = await creditQuestionBlock(tx, {
     block,
@@ -208,7 +208,7 @@ async function settleLockedQuestionBlock(
       glasses,
       opening,
     },
-    timing: pausedBlockTiming({ block, now: lock.completedAt }),
+    timing,
   };
 
   await tx.studySessionBlock.update({

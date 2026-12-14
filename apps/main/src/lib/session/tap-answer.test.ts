@@ -1,11 +1,6 @@
+import { noteNavigationStart, untilNavigation } from "@zoonk/utils/page-visit";
 import { describe, expect, it } from "vitest";
-import {
-  answerHere,
-  noteNavigationStart,
-  openingAsGuest,
-  openingHere,
-  stayingHere,
-} from "./tap-answer";
+import { answerHere, openingAsGuest, openingHere, stayingHere } from "./tap-answer";
 
 const NEVER = new Promise<never>(() => {});
 
@@ -64,9 +59,14 @@ describe(answerHere, () => {
     await expect(waiting).resolves.toBe("left");
   });
 
-  it("lets the newest open win over one still waiting", async () => {
+  it("replaces an older open without abandoning an unrelated save on the same page", async () => {
+    const request = Promise.withResolvers<boolean>();
+    const save = untilNavigation(request.promise);
     const waiting = answerHere(NEVER, openingHere());
     const newest = openingHere();
+    request.resolve(false);
+
+    await expect(save).resolves.toBe(false);
 
     await expect(waiting).resolves.toBe("left");
     await expect(newest()).resolves.toBe(true);

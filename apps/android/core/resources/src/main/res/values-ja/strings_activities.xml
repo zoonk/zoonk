@@ -3,17 +3,12 @@
 {
   "activities_badge_before_after": "258a9c8bbb4c5112d2346f84f9e2b0ff39b109cd4834a0f3dbf33597349915f9",
   "activities_badge_estimate_first": "edf045a469f2afc9330e2f1e183a015142ef291c1772982afeda5e167855e8f3",
-  "activities_badge_find_error": "91f9423c36cf8020a710ef9126cea8367cfdc41a5a0322465d0a7157ffdbba93",
-  "activities_badge_read_chart": "1b336a25808e0bea8fd027f7452bfdf5753df83b737c30f83129451505dc0170",
-  "activities_badge_reply": "5cbdeb88cfb02474b430feda5a9ffa5e602e9c30bee91cdfafe529731e8e5897",
-  "activities_badge_spot_pattern": "f66fd023f10d5463a25028999971f8e4f2524b8358f18b0a5823304753c1f643",
   "activities_badge_step_by_step": "fc9a1e2091a7f17012e4b853bb86ae3b37ec99564eb7d5e20377f7678fb388b4",
   "activities_before_after_less": "24ec52181706b17cfeec9d3362cf68a960c2c7fc6f5951dc350c11d7bee712c0",
   "activities_before_after_more": "d90eccbb83c42b465330e936fed3a4eddcaf728d0816a09a2f1889966555847e",
   "activities_before_after_no_change": "93453252c94888df42aca56629687df2977f3e3afb4e939f0a62a545b2ded357",
   "activities_before_after_show": "9bf1965baeca9f3a2e0ffcf180e32e16d4c30f73553fce95aa634e7679d25514",
   "activities_chart_description": "ce5e190bc44853b638e9b69ca0f41762ca38ea033c65de95d56fc8d3903d2f1b",
-  "activities_chart_rate": "b9880e20e631fc3bddcafdb5d81b95742982c15bfaa96220e4211908198f70e6",
   "activities_chart_span": "99fc48870b487093a6e79e44b34be85b260cab873fb335b4620f37c2c23af7f2",
   "activities_chart_spans": "f889cb20551d3e72b1501da884aee8da45064d33cbc2b9f89e871d3374ae839d",
   "activities_correct_answer": "bceb32b2f5fcc287b91aa4784ce5df5e99ad3e15107cd53429920a1b3a40d4e3",
@@ -64,12 +59,8 @@
 <resources>
     <!-- A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count. -->
     <string name="activities_badge_estimate_first">予想も採点対象</string>
-    <string name="activities_badge_read_chart">グラフを読み取る</string>
     <string name="activities_badge_before_after">変化の前後</string>
-    <string name="activities_badge_find_error">間違いを見つける</string>
     <string name="activities_badge_step_by_step">順を追って解く</string>
-    <string name="activities_badge_spot_pattern">規則性を見つける</string>
-    <string name="activities_badge_reply">返答する</string>
     <string name="activities_guess_scale">%1$sから%2$sまでの目盛りです。</string>
     <string name="activities_guess_scale_revealed">%1$sから%2$sまでの目盛りです。実際の値は%3$sです。</string>
     <string name="activities_guess_real_value">実際の値：%1$s</string>
@@ -90,7 +81,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s：%2$s。</string>
     <string name="activities_chart_spans">グラフで測る部分</string>
-    <string name="activities_chart_rate">%1$s（%2$sあたり）</string>
     <string name="activities_find_error_ai_asked">ある人がAIアシスタントに質問しました</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">問題</string>

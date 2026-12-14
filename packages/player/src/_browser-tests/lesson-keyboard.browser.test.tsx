@@ -98,6 +98,14 @@ async function pressEnterOn(target: Locator) {
   await press("Enter");
 }
 
+async function dismissOptions() {
+  await pressEnterOn(page.getByRole("button", { name: "Screen options" }));
+
+  await expect.element(page.getByRole("menu")).toBeVisible();
+
+  await press("Escape");
+}
+
 function listeningWithAudio(): PlayableLanguageStep {
   const step = languageStep("listening");
   const { sentence } = step.exercise;
@@ -221,6 +229,28 @@ describe("lesson by keyboard", () => {
       await expect.element(summary).not.toBeInTheDocument();
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
       await expect.element(page.getByRole("link", { name: /^Continue/u })).toHaveFocus();
+    });
+  });
+
+  it("a keyboard learner can read the rest of the recap beside a question", async () => {
+    await atViewport(SHORT_DESKTOP, async () => {
+      openLesson({
+        steps: [
+          explanationStep({
+            text: "The cloud shows where an electron is likely to be. ".repeat(20),
+            title: "Electron clouds",
+          }),
+          teachingStep("check"),
+        ],
+      });
+
+      await press("Enter");
+
+      const recap = page.getByRole("region", { name: "From the lesson" });
+      await tabTo(recap);
+      await press("PageDown");
+
+      await expect.poll(() => recap.element().scrollTop).toBeGreaterThan(0);
     });
   });
 
@@ -684,6 +714,39 @@ describe("lesson by keyboard", () => {
 
       await expect.element(verdict("Correct!")).toBeVisible();
       await expect.element(page.getByRole("heading", { name: "Summary" })).not.toBeInTheDocument();
+    });
+  });
+
+  it("returns from Screen options to the line handle until Check is ready, then to the action", async () => {
+    await atViewport(SHORT_DESKTOP, async () => {
+      openLesson({ steps: [activityStep({ content: activityContentFixtures.lineCrossing })] });
+
+      const supply = page.getByRole("slider", { name: "Move the line Supply" });
+      const content = page.getByRole("main", { name: "Lesson content" }).element();
+
+      await expect.element(supply).toBeVisible();
+
+      content.scrollTop = content.scrollHeight;
+      const position = content.scrollTop;
+
+      expect(position).toBeGreaterThan(0);
+
+      await dismissOptions();
+
+      await expect.element(supply).toHaveFocus();
+      expect(content.scrollTop).toBe(position);
+
+      await press("ArrowLeft");
+      await dismissOptions();
+
+      await expect.element(page.getByRole("button", { name: /^Check/u })).toHaveFocus();
+
+      await press("Enter");
+      await expectVerdict("Correct!");
+
+      await dismissOptions();
+
+      await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
     });
   });
 

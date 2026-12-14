@@ -116,7 +116,6 @@
     <string name="mock_section_number">Section %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Handed in</string>
-    <string name="mock_section_answered_of">%1$s of %2$s</string>
     <string name="mock_save_retry">Try again before you move on</string>
     <string name="mock_try_again">Try again</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
