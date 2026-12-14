@@ -13,12 +13,27 @@ final class LessonPlayerLoadingTests: XCTestCase {
       markedLesson(), transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]))
     await store.load()
     let original = store.soundsEnabled
-    store.setSoundsEnabled(!original)
+    let soundSave = VisitRequest<Bool>()
+    store.setSoundsEnabled(!original, in: soundSave)
     XCTAssertEqual(store.soundsEnabled, !original)
-    let deadline = Date.now.addingTimeInterval(5)
-    while store.savingSounds, Date.now < deadline { await Task.yield() }
+    await waitUntil { !store.savingSounds }
     XCTAssertEqual(store.soundsEnabled, original)
-    XCTAssertTrue(store.settingSaveFailed)
+    XCTAssertEqual(soundSave.outcome, false)
+  }
+
+  func testLeavingBeforeASoundRefusalRestoresTheSwitchWithoutAnAlert() async throws {
+    let store = try openingPlayer(
+      markedLesson(), transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]))
+    await store.load()
+    let original = store.soundsEnabled
+    let soundSave = VisitRequest<Bool>()
+    store.setSoundsEnabled(!original, in: soundSave)
+    soundSave.leave()
+    store.leave()
+    await waitUntil { !store.savingSounds }
+    XCTAssertEqual(store.soundsEnabled, original)
+    XCTAssertNil(soundSave.outcome)
+    XCTAssertFalse(store.settingSaveFailed)
   }
 
   func testAnAlphabetSavedButNotReadAgainKeepsTheOldLettersAndSaysSo() async throws {

@@ -137,6 +137,7 @@ private struct LessonPlayerContent: View {
   @State private var isShowingMap = false
   /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
   @State private var reportedStep: FeedbackContext?
+  @State private var soundSave = VisitRequest<Bool>()
   @State private var soundOwner = UUID().uuidString
 
   init(store: LessonPlayerStore, ending: LessonEndSlot?, isHosted: Bool) {
@@ -229,14 +230,14 @@ private struct LessonPlayerContent: View {
     .alert(
       Text(
         "Couldn't save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
-      isPresented: $store.settingSaveFailed
+      isPresented: settingSaveFailed
     ) {
     } message: {
       Text(
         "Check your connection and try again.", tableName: "Player",
         comment: "Explains a failed save")
     }
-    .reportsShownFailure(.change, when: store.settingSaveFailed)
+    .reportsShownFailure(.change, when: settingSaveFailed.wrappedValue)
     // A lesson opened while the saved session is still being checked waits for it, so it reads once.
     .task(id: session.state == .restoring ? nil : session.authenticatedSession?.bearerToken ?? "") {
       guard session.state != .restoring else {
@@ -296,8 +297,20 @@ private struct LessonPlayerContent: View {
     }
     .onDisappear {
       store.setVisible(false)
+      soundSave.leave()
       store.leave()
       store.reportAbandonment()
+    }
+  }
+
+  private var settingSaveFailed: Binding<Bool> {
+    Binding {
+      store.settingSaveFailed || soundSave.outcome == false
+    } set: { isShown in
+      if !isShown {
+        store.settingSaveFailed = false
+        soundSave.outcome = nil
+      }
     }
   }
 
@@ -506,7 +519,7 @@ private struct LessonPlayerContent: View {
     // iOS 27's toolbar overflow menu shows a Toggle disabled, so the switch is a button whose
     // speaker says whether sounds are on.
     Button {
-      store.setSoundsEnabled(!store.soundsEnabled)
+      store.setSoundsEnabled(!store.soundsEnabled, in: soundSave)
     } label: {
       Label {
         Text("Sounds", tableName: "Player")

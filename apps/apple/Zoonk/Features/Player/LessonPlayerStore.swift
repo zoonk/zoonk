@@ -400,6 +400,7 @@ final class LessonPlayerStore {
     starting?.cancel()
     stopOpening?.cancel()
     scriptSwitch?.cancel()
+    settingSaveFailed = false
   }
 
   @discardableResult
@@ -905,21 +906,20 @@ final class LessonPlayerStore {
     ask(suggestionId: suggestion)
   }
 
-  func setSoundsEnabled(_ enabled: Bool) {
+  func setSoundsEnabled(_ enabled: Bool, in request: VisitRequest<Bool>) {
     guard !savingSounds else { return }
     let previous = soundsEnabled
     soundsEnabled = enabled
     guard !isGuest else { return }
 
     savingSounds = true
-    Task { [identity] in
+    request.run { [self, identity] in
       defer { savingSounds = false }
-      guard isCurrent(identity) else { return }
+      guard session.authenticatedSession == identity else { return nil }
       let saved = await saveSounds(enabled)
-      if !saved, isCurrent(identity) {
-        soundsEnabled = previous
-        settingSaveFailed = true
-      }
+      guard session.authenticatedSession == identity else { return nil }
+      if !saved { soundsEnabled = previous }
+      return saved
     }
   }
 
