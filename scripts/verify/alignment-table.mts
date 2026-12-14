@@ -248,7 +248,7 @@ const SURFACES =
  * page draws in its room, `Page`, and a task's body and its side pane.
  */
 const COLUMNS =
-  "[data-slot=learn-shell-main], [data-slot=page-with-aside] > div, [data-slot=page-aside], [data-slot=page-aside-note], [data-slot=page], [data-slot=task-body], [data-slot=task-aside-body], [data-slot=task-aside-content]";
+  "[data-slot=learn-shell-main], [data-slot=page-with-aside] > div, [data-slot=page-aside], [data-slot=page], [data-slot=task-body], [data-slot=task-aside-body], [data-slot=task-aside-content]";
 
 /** What `readAlignment` reads a web page by. */
 export const WEB_TABLE = {

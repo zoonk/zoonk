@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -40,9 +39,11 @@ fun SelectionChip(
         enabled = enabled,
         label = {
             if (trailingIcon == null) {
-                val checkSize = 16.dp * LocalDensity.current.fontScale
+                val checkSize = 16.dp
+                // FilterChip already gives the label 16dp per side. Leave 4dp on both sides of the check.
+                val extraPadding = checkSize * glyphScale() - 8.dp
                 Box(contentAlignment = Alignment.CenterStart) {
-                    Text(text, modifier = Modifier.padding(horizontal = checkSize - 8.dp))
+                    Text(text, modifier = Modifier.padding(horizontal = extraPadding))
                     if (selected) {
                         MarkIcon(R.drawable.ic_check, modifier = Modifier.offset(x = -12.dp), size = checkSize)
                     }
