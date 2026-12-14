@@ -51,7 +51,7 @@ function findListHeading({ passage, text }: { passage: string; text: string }): 
   return heading ?? null;
 }
 
-function resolvePassage({
+function findPassageDocument({
   documents,
   passage,
 }: {
@@ -60,25 +60,37 @@ function resolvePassage({
 }) {
   const document = documents[passage.document - 1];
 
-  if (!document) {
+  if (
+    !document ||
+    (document.text && !isPassageInDocument({ passage: passage.passage, text: document.text }))
+  ) {
     return null;
   }
 
-  const found = document.text
-    ? isPassageInDocument({ passage: passage.passage, text: document.text })
-    : true;
+  return document;
+}
+
+function resolvePassage({
+  documents,
+  passage,
+}: {
+  documents: ExtractionDocument[];
+  passage: Passage;
+}): Citation[] {
+  const document = findPassageDocument({ documents, passage });
+
+  if (!document) {
+    return [];
+  }
 
   const heading = document.text
     ? findListHeading({ passage: passage.passage, text: document.text })
     : null;
 
-  return {
-    citations: [passage.passage, ...(heading ? [heading] : [])].map((quote) => ({
-      passage: quote,
-      sourceId: document.sourceId,
-    })),
-    found,
-  };
+  return [passage.passage, ...(heading ? [heading] : [])].map((quote) => ({
+    passage: quote,
+    sourceId: document.sourceId,
+  }));
 }
 
 /** The name is in the document's own text, inside a passage quoted from it. */
@@ -93,16 +105,15 @@ function isNameQuoted({
 }): boolean {
   const names = [name];
 
-  return passages.some(({ document, passage }) => {
-    const text = documents[document - 1]?.text;
+  return passages.some((passage) => {
+    const text = findPassageDocument({ documents, passage })?.text;
 
     if (!text) {
       return false;
     }
 
     return (
-      isPassageInDocument({ passage, text }) &&
-      findNamesInDocument({ names, text: passage }).size > 0 &&
+      findNamesInDocument({ names, text: passage.passage }).size > 0 &&
       findNamesInDocument({ names, text }).size > 0
     );
   });
@@ -115,19 +126,13 @@ export function toClaimSource({
   documents: ExtractionDocument[];
   passages: Passage[];
 }): { citations: Citation[]; found: boolean } {
-  const resolved = passages.map((passage) => resolvePassage({ documents, passage }));
-  const valid = resolved.filter((item) => item !== null);
+  const citations = passages.flatMap((passage) => resolvePassage({ documents, passage }));
 
   return {
     citations: [
-      ...new Map(
-        valid
-          .flatMap((item) => item.citations)
-          .map((citation) => [JSON.stringify(citation), citation]),
-      ).values(),
+      ...new Map(citations.map((citation) => [JSON.stringify(citation), citation])).values(),
     ],
-    found:
-      valid.length > 0 && valid.length === resolved.length && valid.every((item) => item.found),
+    found: citations.length > 0,
   };
 }
 
@@ -206,11 +211,9 @@ export function listFoundPassages({
   documents: ExtractionDocument[];
   extraction: BlueprintExtraction;
 }): Passage[] {
-  const found = listExtractionPassages(extraction).filter(
-    (passage) => resolvePassage({ documents, passage })?.found,
+  return uniquePassages(listExtractionPassages(extraction)).filter((passage) =>
+    findPassageDocument({ documents, passage }),
   );
-
-  return uniquePassages(found);
 }
 
 function namesPart({ name, passage }: { name: string; passage: string }): boolean {
@@ -236,6 +239,30 @@ export function toPartPassages({
   ]);
 }
 
+function citedDocuments({
+  documents,
+  subject,
+}: {
+  documents: ExtractionDocument[];
+  subject: BlueprintSubject;
+}) {
+  const cited = subject.passages.flatMap(
+    (passage) => findPassageDocument({ documents, passage }) ?? [],
+  );
+
+  return [...new Set(cited)];
+}
+
+function statedTopics({ cited, topics }: { cited: ExtractionDocument[]; topics: string[] }) {
+  const stated = new Set(
+    cited.flatMap((document) =>
+      document.text ? [...findNamesInDocument({ names: topics, text: document.text })] : [],
+    ),
+  );
+
+  return topics.filter((topic) => stated.has(topic));
+}
+
 /** Without searchable document text, topics rely on the model's reading. */
 export function findStatedTopics({
   documents,
@@ -244,36 +271,11 @@ export function findStatedTopics({
   documents: ExtractionDocument[];
   subject: BlueprintSubject;
 }): string[] {
-  const numbers = new Set(subject.passages.map((passage) => passage.document));
-  const cited = [...numbers].flatMap((number) => documents[number - 1] ?? []);
+  const cited = citedDocuments({ documents, subject });
 
-  if (cited.some((document) => !document.text)) {
-    return subject.topics;
-  }
-
-  const stated = new Set(
-    cited.flatMap((document) =>
-      document.text ? [...findNamesInDocument({ names: subject.topics, text: document.text })] : [],
-    ),
-  );
-
-  return subject.topics.filter((topic) => stated.has(topic));
-}
-
-function hasStatedTopic({
-  documents,
-  subject,
-}: {
-  documents: ExtractionDocument[];
-  subject: BlueprintSubject;
-}) {
-  const cited = subject.passages.flatMap(({ document }) => documents[document - 1] ?? []);
-
-  return (
-    cited.length > 0 &&
-    cited.every((document) => document.text) &&
-    findStatedTopics({ documents, subject }).length > 0
-  );
+  return cited.some((document) => !document.text)
+    ? subject.topics
+    : statedTopics({ cited, topics: subject.topics });
 }
 
 export function isInLearnerNotes({
@@ -283,7 +285,16 @@ export function isInLearnerNotes({
   documents: ExtractionDocument[];
   subject: BlueprintSubject;
 }) {
-  return isNameQuoted({ documents, ...subject }) || hasStatedTopic({ documents, subject });
+  if (isNameQuoted({ documents, ...subject })) {
+    return true;
+  }
+
+  const cited = citedDocuments({ documents, subject });
+
+  return (
+    cited.every((document) => document.text) &&
+    statedTopics({ cited, topics: subject.topics }).length > 0
+  );
 }
 
 const TABLE_ROW = /^\s*\|/u;

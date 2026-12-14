@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { listCurrentUserCompletedLessons } from "@zoonk/core/completed-lessons/list-current-user-completed-lessons";
@@ -55,11 +54,7 @@ async function LessonsBody() {
   ]);
 
   if (completed.status !== "ready" || saved.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   // A switch of goal on this page starts it over: saves kept for one goal never show in another.

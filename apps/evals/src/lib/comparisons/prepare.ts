@@ -19,6 +19,7 @@ import verifierProtocol from "./protocols/verifier.md";
 import { assertReaderPlan, freezeReaders } from "./reader-selection";
 import {
   type Reader,
+  type Variant,
   controlsSchema,
   digest,
   identifier,
@@ -159,14 +160,41 @@ export async function prepare(options: PrepareOptions) {
       : variant,
   };
 
-  const packets = buildPackets({ ...frozen, runsCompared, variants }, outputs);
+  const measured = {
+    challenger: measuredVariant(
+      variants.challenger,
+      runsCompared.map((run) => run.challenger),
+    ),
+    incumbent:
+      variants.incumbent &&
+      measuredVariant(
+        variants.incumbent,
+        runsCompared.map((run) => run.incumbent),
+      ),
+  };
+
+  const packets = buildPackets(
+    { ...frozen, runsCompared, variants: measured },
+    outputs,
+    options.task.readerOutput,
+  );
 
   return writeRecord(path.join(dir, "manifest.json"), manifestSchema, {
     ...frozen,
     packets,
     runsCompared,
-    variants,
+    variants: measured,
   });
+}
+
+function measuredVariant(variant: Variant, slots: Run["challenger"][]): Variant {
+  const levels = new Set(slots.flatMap((slot) => slot?.reasoning ?? []));
+
+  if (levels.size === 0) {
+    return variant;
+  }
+
+  return { ...variant, reasoning: levels.size === 1 ? ([...levels][0] ?? "unknown") : "mixed" };
 }
 
 async function freezeChallenger({
@@ -225,6 +253,29 @@ function assertOutputType({
   }
 }
 
+function readerControls(
+  controls: z.infer<typeof controlsSchema> | null,
+  read: RegisteredTask["readerOutput"],
+) {
+  if (!controls || !read) {
+    return controls;
+  }
+
+  return {
+    pairs: controls.pairs.map((pair) => ({
+      ...pair,
+      clean:
+        typeof pair.clean === "string"
+          ? read({ input: pair.input, output: pair.clean })
+          : pair.clean,
+      flawed:
+        typeof pair.flawed === "string"
+          ? read({ input: pair.input, output: pair.flawed })
+          : pair.flawed,
+    })),
+  };
+}
+
 async function freeze(options: PrepareOptions) {
   const { task } = options;
 
@@ -270,7 +321,7 @@ async function freeze(options: PrepareOptions) {
     cases,
     challengerModel: challenger.model.id,
     codeCheck: image ? "background and frame" : task.codeChecks && "code checks",
-    controls,
+    controls: readerControls(controls, task.readerOutput),
     criteria: task.criteria ?? (image ? task.scoreCategories : []) ?? [],
     date: new Date().toISOString(),
     id: options.id,
@@ -577,6 +628,7 @@ async function generateSlot({
         durationMs: entry.duration,
         hash: hash(output),
         ...(task.output === "image" ? { mediaType: "image/webp" as const } : {}),
+        reasoning: entry.generation.reasoning,
         systemPromptHash: produced.systemPromptHash,
         userPromptHash: promptHashFor(entry),
       };

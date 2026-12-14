@@ -8,7 +8,7 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
-import { type GoalPlan, getMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
+import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
@@ -19,7 +19,7 @@ import { countSkillStates } from "../../learner/mastery-state";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { countChapterMistakes } from "../../mistakes/mistake-availability";
 import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
 import { type PathItem, readPathItems } from "../../plans/path/path-items";
 import {
@@ -204,18 +204,12 @@ export async function getPathChapterView({
     ]),
   ];
 
-  const inScope = getMistakeSkillIds(plan.skills).filter((id) => skillIds.includes(id));
-
   cacheTag(getUserSubscriptionCacheTag(goal.userId), getUserProgressCacheTag(goal.userId));
 
   const [{ mapSkills, studied }, finishedLessonIds, open, blocked] = await Promise.all([
     loadChapterProgress({ goal, nodes: location.nodes, now, skillIds }),
     listFinishedLessonIds({ lessonIds: lessons.map((lesson) => lesson.id), userId: goal.userId }),
-    inScope.length > 0
-      ? prisma.mistake.count({
-          where: { ...openVisibleMistakeWhere, skillId: { in: inScope }, userId: goal.userId },
-        })
-      : 0,
+    countChapterMistakes({ goalId: goal.id, skillIds, userId: goal.userId }),
     loadBlockedTestOutChapters({
       chapterIds: [chapterId],
       goalId: goal.id,

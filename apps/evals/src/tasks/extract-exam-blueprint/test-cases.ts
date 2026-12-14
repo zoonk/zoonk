@@ -233,9 +233,11 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "topic", subject: "Infraestrutura de TI", topic: "Engenharia de requisitos" },
         { kind: "topic", subject: "Governança de TI", topic: "Engenharia de requisitos" },
         // Item 10.7: the case study is on the specific knowledge of each candidate's own specialty.
+        // 10.7.3 e) zeroes an answer not written in blue or black pen, so it's handwritten.
         {
           count: 1,
           drawsOn: "Conhecimentos Específicos",
+          handwritten: true,
           kind: "writtenTask",
           lines: 30,
           points: 40,
@@ -270,6 +272,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "totalMinimum", minimum: { unit: "percent", value: 60 } },
         { kind: "scoredPart", minimum: { unit: "percent", value: 60 }, part: ["Air Law"] },
       ],
+      // The commercial pilot guide's supplementary tests don't divide the private exam's 100 questions.
+      separateTests: "document-2",
     },
     id: "transport-canada-private-pilot",
     language: "en",
@@ -306,7 +310,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "writtenTask", points: 2 },
         { kind: "writtenTask", points: 3 },
         { count: 1, kind: "writtenTask", points: 4 },
-        { count: 6, kind: "writtenTasks" },
+        // Every EGE form is filled in black ink, so each long answer is handwritten.
+        { count: 6, handwritten: true, kind: "writtenTasks" },
         { kind: "scale", max: 100, min: 0, scores: null },
         /** Tasks 5, 6, 9, 10, 14, 15, 17 and 18 earn 2 points. */
         { kind: "markingRow", part: [], points: 2 },
@@ -403,6 +408,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        // P4 grades written Portuguese across its two answers.
+        { kind: "noSubject", name: "Língua Portuguesa" },
+        { count: 2, kind: "writtenTasks" },
         { kind: "scoring", method: "wrongCancelsRight" },
         { groups: ["P1", "P2", "P3", "P4"], kind: "groupedSubjects" },
         { kind: "subject", name: "Prova discursiva" },
@@ -589,6 +597,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        // P4 grades written Portuguese across its two answers.
+        { kind: "noSubject", name: "Língua Portuguesa" },
+        { count: 2, kind: "writtenTasks" },
         {
           kind: "choice",
           options: [
@@ -1063,6 +1074,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
       facts: [
         { in: "mock", kind: "questionCount", value: 240 },
         { format: "trueFalse", kind: "format" },
+        { kind: "scoring", method: "wrongCancelsRight" },
         { kind: "wrongPenalty", value: 0.25 },
         { kind: "totalMinimum", minimum: { unit: "points", value: 120 } },
         { date: "2026-03-29", dateKind: "exam", kind: "date" },

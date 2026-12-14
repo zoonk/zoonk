@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
@@ -52,11 +51,7 @@ async function SubjectBody({ params }: Props) {
   }
 
   if (result.status !== "ready" || !subject) {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   return (

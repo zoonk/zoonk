@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import path from "node:path";
+import { type RegisteredTask } from "../types";
 import { matchingControls } from "./controls";
 import { hash, hashJson } from "./identity";
 import {
@@ -127,11 +128,21 @@ function toPacketOutput(
 export function buildPackets(
   selection: PacketInput,
   outputs: Comparison["outputs"],
+  readerOutput?: RegisteredTask["readerOutput"],
 ): SealedPacket[] {
   return selection.runsCompared.flatMap((run, index) => {
     const testCase = selection.cases.find((criterion) => criterion.id === run.caseId);
-    const challenger = toPacketOutput(run.challenger, outputs);
-    const incumbent = toPacketOutput(run.incumbent, outputs);
+
+    const read = (slot: typeof run.challenger) => {
+      const output = toPacketOutput(slot, outputs);
+
+      return readerOutput && testCase && typeof output === "string"
+        ? readerOutput({ input: testCase.input, output })
+        : output;
+    };
+
+    const challenger = read(run.challenger);
+    const incumbent = read(run.incumbent);
 
     if (!testCase || !challenger || (selection.variants.incumbent && !incumbent)) {
       return [];

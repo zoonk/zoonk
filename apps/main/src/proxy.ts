@@ -1,6 +1,7 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { SITE_URL } from "@zoonk/utils/url";
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
@@ -9,6 +10,15 @@ import { getBillingCurrency } from "./lib/billing-currency";
 import { getCategoryNotFound } from "./lib/category-not-found";
 
 const localizedMiddleware = createMiddleware(routing);
+
+const explicitMiddleware = createMiddleware({
+  ...routing,
+  alternateLinks: false,
+  localeCookie: false,
+  localePrefix: "always",
+});
+
+const DEFAULT_PREFIX = `/${DEFAULT_LOCALE}`;
 const HOME_PATH = new RegExp(`^/(?:${SUPPORTED_LOCALES.join("|")})?$`, "u");
 
 const CATALOG_PATH = new RegExp(
@@ -71,7 +81,9 @@ export default async function proxy(request: NextRequest) {
     return proxyApiRequest(request);
   }
 
-  const response = localizedMiddleware(request);
+  const { pathname } = request.nextUrl;
+  const explicit = pathname === DEFAULT_PREFIX || pathname.startsWith(`${DEFAULT_PREFIX}/`);
+  const response = explicit ? explicitMiddleware(request) : localizedMiddleware(request);
   dropLocaleCookie(response);
 
   // The cookie is only a routing hint; Today checks the session itself.
@@ -83,7 +95,7 @@ export default async function proxy(request: NextRequest) {
     );
 
     const prefix = resolvedUrl.pathname.replace(/\/$/u, "");
-    resolvedUrl.pathname = `${prefix === `/${DEFAULT_LOCALE}` ? "" : prefix}/today`;
+    resolvedUrl.pathname = `${!explicit && prefix === DEFAULT_PREFIX ? "" : prefix}/today`;
     return NextResponse.redirect(resolvedUrl);
   }
 
@@ -92,6 +104,10 @@ export default async function proxy(request: NextRequest) {
     PRICING_VARIANT_PATH.test(request.nextUrl.pathname)
   ) {
     response.headers.delete("link");
+  } else if (explicit && !pathname.startsWith(`${DEFAULT_PREFIX}/map/`)) {
+    // Courses, published maps and pricing variants name their own canonical in the page.
+    const path = pathname.slice(DEFAULT_PREFIX.length) || "/";
+    response.headers.set("link", `<${SITE_URL}${path}>; rel="canonical"`);
   }
 
   if (response.headers.has("location")) {

@@ -206,7 +206,7 @@ function CourseStartForm({
                 }}
                 type="submit"
               >
-                {t("Build my plan")}
+                {t("Continue")}
               </OnboardingPrimaryButton>
             </TaskActions>
           )}

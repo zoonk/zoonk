@@ -23,7 +23,7 @@ export const languageLessonTipTask: Task<LanguageLessonTipInput, LanguageLessonT
     reads: "A checker and a staff approver read the screen, then every learner of the pair does",
     reason:
       "The screen replaces the tip in a shared lesson, written once for a few hundred lessons",
-    waits: "A staff person drafting a batch of fixes",
+    waits: "The batch adds tips in the background",
   },
   score: scoreLanguageLessonTip,
   testCases: TEST_CASES,

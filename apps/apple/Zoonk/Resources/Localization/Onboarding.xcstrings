@@ -2121,7 +2121,7 @@
       }
     },
     "Build my plan" : {
-      "comment" : "Sends the typed goal to start building a plan\nStarts a course as the learner's goal",
+      "comment" : "Sends the typed goal to start building a plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13101,7 +13101,7 @@
       }
     },
     "Ready to start" : {
-      "comment" : "Under the goal's first lesson once it's written",
+      "comment" : "Above the chapters that hold the lessons the learner asked for\nUnder the goal's first lesson once it's written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14937,7 +14937,7 @@
       }
     },
     "Start free, no account needed." : {
-      "comment" : "Under a course's Build my plan for a visitor\nUnder onboarding's steps for a visitor or a guest",
+      "comment" : "Under a course's level choices for a visitor\nUnder onboarding's steps for a visitor or a guest",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -2,32 +2,14 @@
 
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { useMemo } from "react";
-import { QuestionTitle } from "../_components/question-title";
+import { QuestionLead } from "../_components/question-title";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
-import { ItemSupport } from "../questions/item-text";
 import { useSpokenText } from "../rich-text/use-spoken-text";
 import { QuestionInputs, drawsOwnTitle } from "../session/question-block/question-view";
 import { type PracticeStep as Step, getPracticeAnswer } from "./mistake-practice-state";
 import { type useMistakePractice } from "./use-mistake-practice";
 
 type Run = ReturnType<typeof useMistakePractice>;
-
-function QuestionLead({
-  graded,
-  question,
-  withTitle,
-}: {
-  graded: boolean;
-  question: NonNullable<Step["question"]>;
-  withTitle: boolean;
-}) {
-  return (
-    <>
-      <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-      {withTitle && <QuestionTitle muted={graded} text={question.question} />}
-    </>
-  );
-}
 
 export function BankPracticeQuestion({
   question,

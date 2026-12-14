@@ -22,7 +22,7 @@ export const sourceResearchPlanTask: Task<
     first: "cost",
     reads: "Code: search hints for source research",
     reason: "Search hints; two models tied, so the cheaper",
-    waits: "A learner waits on a new goal; refreshes in the background",
+    waits: "The workflow prepares source searches within minutes of a new goal",
   },
   score: scoreResearchPlan,
   testCases: TEST_CASES,

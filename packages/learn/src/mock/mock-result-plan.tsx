@@ -3,6 +3,7 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockAdaptView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CircleCheckIcon, MinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
@@ -35,7 +36,12 @@ export function usePlanChange(adapt: MockAdaptView | null) {
   return {
     accept: () =>
       startTransition(async () => {
-        const outcome = await actions.adapt().catch(() => null);
+        const outcome = await untilNavigation(actions.adapt()).catch(() => null);
+
+        if (outcome === LEFT) {
+          return;
+        }
+
         setAnswer(outcome ? { outcome } : { failed: true });
       }),
     adapt,
@@ -276,7 +282,6 @@ export function MockPlanStep({
   return (
     <StepCard className="gap-8">
       <StepHeader className="w-full gap-3">
-        {/* The moved title already says it's the plan, and "48% prepared" what it measures. */}
         {!movedIsTitle && !preparation && (
           <p className="text-muted-foreground text-sm">{t("Your plan")}</p>
         )}

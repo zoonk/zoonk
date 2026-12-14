@@ -100,6 +100,7 @@ test.describe("Mock answers on a bad connection", () => {
 
     const mockUrl = page.url();
     const blockId = new URL(mockUrl).pathname.split("/").at(-1);
+    const replay = Promise.withResolvers<null>();
     let offline = true;
 
     await page.route("**/*", async (route) => {
@@ -110,6 +111,10 @@ test.describe("Mock answers on a bad connection", () => {
       if (offline && isAction && isAnswer) {
         await route.abort();
         return;
+      }
+
+      if (isAction && isAnswer) {
+        await replay.promise;
       }
 
       await route.fallback();
@@ -134,7 +139,15 @@ test.describe("Mock answers on a bad connection", () => {
     await page.goto(mockUrl);
 
     await expect(page.getByRole("radio", { checked: true, name: right })).toBeVisible();
+
+    const progress = page.getByRole("progressbar", { name: "Questions answered in this section" });
+
+    await expect(progress).toHaveAttribute("aria-valuenow", "0");
+
+    replay.resolve(null);
+
     await expect.poll(() => countStoredAnswers(user.id)).toBe(1);
+    await expect(progress).not.toHaveAttribute("aria-valuenow", "0");
 
     await expect
       .poll(() =>

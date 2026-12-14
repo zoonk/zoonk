@@ -7,7 +7,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { CheckIcon, ChevronDownIcon, GlobeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 
 const MIDDLE_BUTTON = 1;
 const LANGUAGES_MENU_ID = "languages-menu";
@@ -23,14 +23,11 @@ const LANGUAGES_MENU_CLASS = cn(
   "supports-[anchor-name:--a]:sm:inset-auto supports-[anchor-name:--a]:sm:bottom-[calc(anchor(top)+0.5rem)] supports-[anchor-name:--a]:sm:left-[anchor(left)] supports-[anchor-name:--a]:sm:m-0 supports-[anchor-name:--a]:sm:[position-anchor:--languages-word] supports-[anchor-name:--a]:sm:[position-try-fallbacks:flip-inline]",
 );
 
-/**
- * A pick saves the choice (`rememberLocale`), a middle click included. English is unprefixed, so
- * `/en/…` only leads there: a pick that can't save (without scripts) opens the saved language.
- * The links are in the HTML, so search engines find every language's copy of the page.
- */
+/** Even before hydration the links open the right translation. Only a pick saves it. */
 function LanguageLinks({ pathname }: { pathname: string }) {
   const t = useExtracted("publicFrame");
   const current = useAppLocale();
+  const [saving, setSaving] = useState(false);
 
   return (
     <>
@@ -54,7 +51,9 @@ function LanguageLinks({ pathname }: { pathname: string }) {
           LANGUAGES_MENU_CLASS,
           "not-supports-[selector(:popover-open)]:static not-supports-[selector(:popover-open)]:flex not-supports-[selector(:popover-open)]:w-auto not-supports-[selector(:popover-open)]:flex-wrap not-supports-[selector(:popover-open)]:border-0 not-supports-[selector(:popover-open)]:bg-transparent not-supports-[selector(:popover-open)]:p-0 not-supports-[selector(:popover-open)]:shadow-none",
         )}
+        aria-busy={saving}
         id={LANGUAGES_MENU_ID}
+        inert={saving}
         popover="auto"
       >
         {SUPPORTED_LOCALES.map((locale) => (
@@ -67,11 +66,26 @@ function LanguageLinks({ pathname }: { pathname: string }) {
             lang={locale}
             onAuxClick={(event) => {
               if (event.button === MIDDLE_BUTTON) {
-                rememberLocale(locale);
+                void rememberLocale(locale);
               }
             }}
-            // oxlint-disable-next-line zoonk/held-press-control -- The link keeps native navigation, including modified clicks and opening in a new tab.
-            onClick={() => rememberLocale(locale)}
+            // oxlint-disable-next-line zoonk/held-press-control -- Keep real links for modified clicks and for readers without scripts.
+            onClick={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+                void rememberLocale(locale);
+                return;
+              }
+
+              // WebKit can cancel even a keepalive request as the document unloads.
+              event.preventDefault();
+              const { href } = event.currentTarget;
+              setSaving(true);
+
+              void rememberLocale(locale).then(() => {
+                setSaving(false);
+                globalThis.location.assign(href);
+              });
+            }}
           >
             {LOCALE_LABELS[locale]}
             {locale === current && <CheckIcon aria-hidden="true" className="size-4" />}

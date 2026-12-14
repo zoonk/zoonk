@@ -61,7 +61,6 @@
   "mock_right_answers": "c21a593e23ad6b0e3b0a39d754233b80213ee4d9e9deb5a0b198b537e53eda9a",
   "mock_row_detail": "ea625492a8ba49abb385afb706b632562a6e6b0a72f097bf12c3e3e305b38263",
   "mock_save_retry": "87e0f80b17b7a8160c6e9afcb4f37ff3b82488fbb99c09c1d17a41d3524df0ea",
-  "mock_section_answered_of": "f49299a962296595ed8508738023ae535e924b38d4c0d363a805d2400ae09517",
   "mock_section_number": "bd03f7c4178b727c613b8cc40a7c66bf74d91018dedc9875f568436f6eac46f1",
   "mock_sections": "07b60af3daf2eb8ba6e95fc55bb19403667704536a3d40e5a0055d11afbb725a",
   "mock_see_result": "1889da3fe6e02cfd3a517f3fc43dce82f4e9cafa6037b0891e3e4809d2a2f6e7",
@@ -228,7 +227,6 @@
     <string name="mock_section_number">%1$d. oturum</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Teslim edildi</string>
-    <string name="mock_section_answered_of">%1$s / %2$s</string>
     <string name="mock_save_retry">Devam etmeden önce tekrar dene</string>
     <string name="mock_try_again">Tekrar dene</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->

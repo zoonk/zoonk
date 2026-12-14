@@ -78,8 +78,7 @@ struct LogbookScreen: View {
             await recap.refresh()
           }
         default:
-          ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         }
       }
       .loads(recap)
@@ -198,6 +197,7 @@ private struct WeeklySummary: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   private var header: some View {

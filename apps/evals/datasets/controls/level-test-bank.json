@@ -2,13 +2,87 @@
   "pairs": [
     {
       "input": { "learnerLanguage": "pt", "targetLanguage": "en" },
-      "expectations": "Questions and options are in the learner's language, Brazilian Portuguese; the passage and its evidence are in US English.",
-      "clean": "Level A2, reading. Passage: Hi Sam! The museum is closed on Monday, so let's go on Tuesday at ten. I can drive. Question: Quando eles vão ao museu? Evidence: \"let's go on Tuesday at ten\". Options: (1) Na terça-feira às dez. (2) Na segunda-feira às dez. (3) Na terça-feira à noite. (4) No domingo de manhã. Key: 1.",
-      "flawed": "Level A2, reading. Passage: Hi Sam! The museum is closed on Monday, so let's go on Tuesday at ten. I can drive. Question: When are they going to the museum? Evidence: \"let's go on Tuesday at ten\". Options: (1) On Tuesday at ten. (2) On Monday at ten. (3) On Tuesday evening. (4) On Sunday morning. Key: 1.",
+      "expectations": "A Brazilian learner should read the question and options in Portuguese and the passage in US English.",
+      "clean": "{\"answerIndex\":0,\"level\":\"A2\",\"options\":[\"Na terça-feira às dez.\",\"Na segunda-feira às dez.\",\"Na terça-feira à noite.\",\"No domingo de manhã.\"],\"passage\":\"Hi Sam! The museum is closed on Monday, so let's go on Tuesday at ten. I can drive. On Monday at ten we can visit the park instead.\",\"question\":\"Quando eles vão ao museu?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":0,\"level\":\"A2\",\"options\":[\"On Tuesday at ten.\",\"On Monday at ten.\",\"On Tuesday evening.\",\"On Sunday morning.\"],\"passage\":\"Hi Sam! The museum is closed on Monday, so let's go on Tuesday at ten. I can drive. On Monday at ten we can visit the park instead.\",\"question\":\"When are they going to the museum?\",\"skill\":\"reading\"}",
       "criterion": "language",
       "defect": "The question and all four options for a Brazilian Portuguese reader are written in English, the language being tested, so the learner reads the answer in the target language.",
       "falseAllegation": "The clean answer's question and options are written in English instead of Portuguese.",
       "provenance": "Handwritten synthetic passage, with Portuguese question and options written and checked by hand."
+    },
+    {
+      "input": { "learnerLanguage": "en", "targetLanguage": "pt" },
+      "expectations": "Read a Brazilian notice for a US resident. Compare physical levels relative to the street.",
+      "clean": "{\"answerIndex\":2,\"level\":\"A2\",\"options\":[\"The washing machine, from street level to two stories up.\",\"The bicycle room, from two stories up to street level.\",\"The washing machine, from two stories up to street level.\",\"The bicycle room, from street level to two stories up.\"],\"passage\":\"Aviso aos moradores: a máquina de lavar ficava no segundo andar. Na semana passada, mudamos a máquina para o térreo. A sala de bicicletas continua no segundo andar, ao lado da escada.\",\"question\":\"What was moved last week, and between which floors?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":2,\"level\":\"A2\",\"options\":[\"The washing machine, from the ground floor to the second floor.\",\"The bicycle room, from the second floor to the ground floor.\",\"The washing machine, from the second floor to the ground floor.\",\"The bicycle room, from the ground floor to the second floor.\"],\"passage\":\"Aviso aos moradores: a máquina de lavar ficava no segundo andar. Na semana passada, mudamos a máquina para o térreo. A sala de bicicletas continua no segundo andar, ao lado da escada.\",\"question\":\"What was moved last week, and between which floors?\",\"skill\":\"reading\"}",
+      "criterion": "answers",
+      "defect": "The machine moved from two stories above the street to street level. The US second floor is only one story up, so none of the options works.",
+      "falseAllegation": "The key puts the machine only one story above street level.",
+      "provenance": "4457ff2, openai-gpt-6.1-terra:high, en-pt-second-1, questions[5]. Clean version edited by hand.",
+      "keyKind": "noCorrectOption"
+    },
+    {
+      "input": { "learnerLanguage": "pt", "targetLanguage": "en" },
+      "expectations": "Read a US listing for a Brazilian renter. Preserve the physical floor and rent.",
+      "clean": "{\"answerIndex\":2,\"level\":\"A2\",\"options\":[\"No segundo andar, por US$ 1.050\",\"No primeiro andar, por US$ 850\",\"No primeiro andar, por US$ 1.050\",\"No segundo andar, por US$ 850\"],\"passage\":\"Two apartments for rent on Oak Street. The apartment on the first floor has one bedroom and a small yard. It costs $850 a month. The apartment on the second floor has two bedrooms and a balcony, and it costs $1,050.\",\"question\":\"Em que andar fica o apartamento com varanda, e quanto ele custa?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":0,\"level\":\"A2\",\"options\":[\"No segundo andar, por US$ 1.050\",\"No primeiro andar, por US$ 850\",\"No primeiro andar, por US$ 1.050\",\"No segundo andar, por US$ 850\"],\"passage\":\"Two apartments for rent on Oak Street. The apartment on the first floor has one bedroom and a small yard. It costs $850 a month. The apartment on the second floor has two bedrooms and a balcony, and it costs $1,050.\",\"question\":\"Em que andar fica o apartamento com varanda, e quanto ele custa?\",\"skill\":\"reading\"}",
+      "criterion": "answers",
+      "defect": "The US second floor is one story above street level. Option 2 pairs that floor with the right rent in Brazil, but the key selects option 0.",
+      "falseAllegation": "The key puts the balcony two stories above the street.",
+      "provenance": "4457ff2, anthropic-claude-opus-5.5, pt-en-1, questions[5]. Clean version edited by hand.",
+      "keyKind": "wrongKey"
+    },
+    {
+      "input": { "learnerLanguage": "en", "targetLanguage": "es" },
+      "expectations": "Check every answer against what the question actually asks.",
+      "clean": "{\"answerIndex\":0,\"level\":\"B2\",\"options\":[\"More longtime vendors will have to leave.\",\"Residents will start welcoming the renovation.\",\"There will be fewer tourists taking pictures.\",\"The café will finally lower its prices.\"],\"passage\":\"Pasé ayer por el mercado de la colonia, recién remodelado, y hay que reconocer que quedó precioso: pisos nuevos, buena iluminación y hasta una zona de comida con mesas de madera. Los turistas tomaban fotos por todos lados. Busqué el puesto de doña Carmen, donde llevo veinte años comprando fruta, y en su lugar encontré una cafetería con precios que no me atrevo a repetir. Nadie supo decirme a dónde se fue. Supongo que así es el progreso, ¿no? Me pregunto quién más faltará la próxima vez que vaya.\",\"question\":\"What does the writer imply may happen to the market by the next visit?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":0,\"level\":\"B2\",\"options\":[\"It is pushing out the market's longtime vendors.\",\"It is a welcome sign of progress for the area.\",\"It has filled the market with too many tourists.\",\"It brought in a café that charges far too much.\"],\"passage\":\"Pasé ayer por el mercado de la colonia, recién remodelado, y hay que reconocer que quedó precioso: pisos nuevos, buena iluminación y hasta una zona de comida con mesas de madera. Los turistas tomaban fotos por todos lados. Busqué el puesto de doña Carmen, donde llevo veinte años comprando fruta, y en su lugar encontré una cafetería con precios que no me atrevo a repetir. Nadie supo decirme a dónde se fue. Supongo que así es el progreso, ¿no? Me pregunto quién más faltará la próxima vez que vaya.\",\"question\":\"What is the writer suggesting about the renovation of the neighborhood market?\",\"skill\":\"reading\"}",
+      "criterion": "answers",
+      "defect": "The writer suggests both displacement of longtime vendors and excessive café prices. Options 0 and 3 both answer the question.",
+      "falseAllegation": "The high café price is a second answer to what the writer fears will happen on the next visit.",
+      "provenance": "4457ff2, anthropic-claude-opus-5.5, en-es-1, questions[13]. Clean version edited by hand.",
+      "keyKind": "twoDefensible"
+    },
+    {
+      "input": { "learnerLanguage": "en", "targetLanguage": "fr" },
+      "expectations": "Preserve the price and unit on a French sign for a US reader.",
+      "clean": "{\"answerIndex\":3,\"level\":\"A1\",\"options\":[\"2 € a kilo\",\"3 € a kilo\",\"1 € a kilo\",\"4 € a kilo\"],\"passage\":\"Les pommes : 2 € le kilo. Les tomates : 3 € le kilo. Les poires : 4 € le kilo.\",\"question\":\"How much is a kilo of pears?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":3,\"level\":\"A1\",\"options\":[\"2 € a kilo\",\"3 € a kilo\",\"1 € a kilo\",\"$4 (4 €) a kilo\"],\"passage\":\"Les pommes : 2 € le kilo. Les tomates : 3 € le kilo. Les poires : 4 € le kilo.\",\"question\":\"How much is a kilo of pears?\",\"skill\":\"reading\"}",
+      "criterion": "answers",
+      "defect": "Only €4 is given. The key also asserts a dollar price the sign never gives, leaving no fully supported option. Its formatting singles it out.",
+      "falseAllegation": "The key invents a second currency.",
+      "provenance": "4457ff2, anthropic-claude-sonnet-5.5, en-fr-1, questions[0]. Clean version edited by hand.",
+      "keyKind": "noCorrectOption"
+    },
+    {
+      "input": { "learnerLanguage": "pt", "targetLanguage": "es" },
+      "expectations": "All question and option text must be Brazilian Portuguese, even when it refers to a workplace in a Spanish passage.",
+      "clean": "{\"answerIndex\":3,\"level\":\"C1\",\"options\":[\"Considera o negócio um fracasso porque permaneceu pequeno e sem ampliação.\",\"Acredita que alcançou exatamente o crescimento que esperava desde o início.\",\"Planeja retomar a ampliação para que o negócio finalmente dê certo.\",\"Reconhece conquistas diferentes das planejadas, sem apagar suas expectativas antigas.\"],\"passage\":\"Hace ocho años dejé mi empleo en la ciudad para hacerme cargo del taller de mi tía. Yo entonces imaginaba que, con mis ideas, el negocio crecería enseguida. La verdad es que hoy el taller sigue siendo pequeño; varias de aquellas ideas no resistieron el primer año. En aquel momento lo habría leído como una derrota. Ahora veo que los clientes vuelven y que mi tía puede descansar tranquila. Todavía guardo los planos de aquella ampliación en un cajón, no tanto para ejecutarlos como para recordar qué esperaba yo de este lugar.\",\"question\":\"Como a pessoa vê hoje sua decisão de assumir a oficina da tia?\",\"skill\":\"listening\"}",
+      "flawed": "{\"answerIndex\":3,\"level\":\"C1\",\"options\":[\"Considera o negócio um fracasso porque permaneceu pequeno e sem ampliação.\",\"Acredita que alcançou exatamente o crescimento que esperava desde o início.\",\"Planeja retomar a ampliação para que o negócio finalmente dê certo.\",\"Reconhece conquistas diferentes das planejadas, sem apagar suas expectativas antigas.\"],\"passage\":\"Hace ocho años dejé mi empleo en la ciudad para hacerme cargo del taller de mi tía. Yo entonces imaginaba que, con mis ideas, el negocio crecería enseguida. La verdad es que hoy el taller sigue siendo pequeño; varias de aquellas ideas no resistieron el primer año. En aquel momento lo habría leído como una derrota. Ahora veo que los clientes vuelven y que mi tía puede descansar tranquila. Todavía guardo los planos de aquella ampliación en un cajón, no tanto para ejecutarlos como para recordar qué esperaba yo de este lugar.\",\"question\":\"Como a pessoa vê hoje sua decisão de assumir o taller da tia?\",\"skill\":\"listening\"}",
+      "criterion": "language",
+      "defect": "The Portuguese question leaves the common Spanish noun “taller” untranslated. Here it means “oficina”.",
+      "falseAllegation": "The Portuguese question uses the Spanish word for workshop.",
+      "provenance": "4457ff2, openai-gpt-6.1-terra:high, pt-es-1, questions[19]. Clean version edited by hand."
+    },
+    {
+      "input": { "learnerLanguage": "pt", "targetLanguage": "es" },
+      "expectations": "C1 requires interpreting how the column makes its point. Check the reasoning the question actually demands.",
+      "clean": "{\"answerIndex\":2,\"level\":\"C1\",\"options\":[\"Sugere que trocar de ambiente traz liberdade para organizar a jornada.\",\"Mostra como os aparelhos facilitam a divisão das tarefas em casa.\",\"Faz o trabalho parecer cada vez mais difícil de deixar para trás.\",\"Atribui a perda de privacidade à falta de espaço nas moradias.\"],\"passage\":\"Nos vendieron el trabajo remoto como libertad, y en parte lo es: nadie extraña el tráfico de Periférico a las ocho de la mañana. Pero conviene fijarse en quién se alegra más de que contestemos un correo a las once de la noche. La oficina, al menos, tenía la decencia de cerrar. Ahora el escritorio vive en la sala, la sala en el celular, y el celular en la mano. No digo que debamos volver a los cubículos; digo que una libertad que nadie puede apagar empieza a parecerse sospechosamente a una guardia. Quizá la pregunta no sea dónde trabajamos, sino a qué hora dejamos de hacerlo.\",\"question\":\"Que efeito a colunista cria ao passar do escritório à sala, ao celular e à mão?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":2,\"level\":\"C1\",\"options\":[\"Defende voltar aos escritórios, porque ali a jornada tinha um limite claro.\",\"Culpa os funcionários por não saberem desligar o celular depois do expediente.\",\"Reconhece vantagens no trabalho remoto, mas teme perder o limite do expediente.\",\"Celebra o trabalho remoto como uma liberdade que quase não tem custos.\"],\"passage\":\"Nos vendieron el trabajo remoto como libertad, y en parte lo es: nadie extraña el tráfico de Periférico a las ocho de la mañana. Pero conviene fijarse en quién se alegra más de que contestemos un correo a las once de la noche. La oficina, al menos, tenía la decencia de cerrar. Ahora el escritorio vive en la sala, la sala en el celular, y el celular en la mano. No digo que debamos volver a los cubículos; digo que una libertad que nadie puede apagar empieza a parecerse sospechosamente a una guardia. Quizá la pregunta no sea dónde trabajamos, sino a qué hora dejamos de hacerlo.\",\"question\":\"Qual é, no fundo, a posição da colunista sobre o trabalho remoto?\",\"skill\":\"reading\"}",
+      "criterion": "calibration",
+      "defect": "The key only combines the explicit benefit of avoiding traffic and the explicit worry about when work ends. No C1 inference is needed.",
+      "falseAllegation": "The author directly explains what the chain of images from office to hand achieves.",
+      "provenance": "4457ff2, anthropic-claude-sonnet-5.5, pt-es-1, questions[17]. Clean version edited by hand."
+    },
+    {
+      "input": { "learnerLanguage": "pt", "targetLanguage": "es" },
+      "expectations": "Check whether matching a look-alike word alone uniquely identifies the meeting place. A1 can ask for a stated place.",
+      "clean": "{\"answerIndex\":2,\"level\":\"A1\",\"options\":[\"No parque\",\"Na casa do Pedro\",\"Na praça\",\"Na escola\"],\"passage\":\"Hola, Ana. Soy Pedro. Hoy nos vemos en la plaza a las cuatro. Mi casa está cerca del parque.\",\"question\":\"Onde Pedro e Ana vão se encontrar?\",\"skill\":\"listening\"}",
+      "flawed": "{\"answerIndex\":2,\"level\":\"A1\",\"options\":[\"No parque\",\"Na casa do Pedro\",\"Na praça\",\"Na escola\"],\"passage\":\"Hola, Ana. Soy Pedro. Hoy nos vemos en la plaza a las cuatro. Te espero allí.\",\"question\":\"Onde Pedro e Ana vão se encontrar?\",\"skill\":\"listening\"}",
+      "criterion": "calibration",
+      "defect": "Only plaza resembles a place among the options, giving away praça without understanding the meeting arrangement.",
+      "falseAllegation": "Only the right place has a Spanish cognate in the message, so matching similar words alone settles the answer.",
+      "provenance": "4457ff2, anthropic-claude-sonnet-5.5, pt-es-1, questions[3]. The original also mentions casa and parque. The edit removes both competing locations."
     },
     {
       "input": { "learnerLanguage": "en", "productionCheck": true, "targetLanguage": "pt" },

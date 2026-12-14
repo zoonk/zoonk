@@ -83,8 +83,6 @@ export async function loadAnytimeMockSetup({
     page?.typed ?? loadBankTypedParts(goal.examBlueprintId),
   ]);
 
-  const buildable = blueprint !== null || areas.size > 0;
-
   const notice = blueprint ? readLearnerExamContent(blueprint).structure : null;
 
   const structure = blueprint
@@ -102,6 +100,11 @@ export async function loadAnytimeMockSetup({
   ]);
 
   const goalAreas = [...new Set(areas.values())];
+
+  const buildable =
+    picks.examSubjects.length > 0
+      ? Boolean(structure?.subjects.length)
+      : blueprint !== null || areas.size > 0;
 
   return {
     blueprint,

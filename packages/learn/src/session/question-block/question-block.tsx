@@ -161,7 +161,13 @@ export function QuestionBlock({
   const feel = useBlockFeel({ phase });
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
   const draft = useDraftAnswer(run.state.index, question);
-  const aside = useBlockAside({ question, tutor });
+  const item = getBlockTutorItem({ blockDrill, detail, index: run.state.index, phase, question });
+
+  const aside = useBlockAside({
+    question: blockDrill.stage === "idea" ? null : question,
+    tutor: item ? tutor : null,
+  });
+
   const screen = `${blockDrill.stage === "idea"}:${run.state.index}`;
   useScreenAtTop(phase.kind === "finished" ? "finished" : screen);
 
@@ -177,7 +183,7 @@ export function QuestionBlock({
     );
   }
 
-  const askButton = tutor?.button;
+  const askButton = item && tutor?.button;
 
   const block = (
     <AnswerFeelContext value={feel}>
@@ -221,10 +227,7 @@ export function QuestionBlock({
     return block;
   }
 
-  return tutor.wrap(
-    getBlockTutorItem({ blockDrill, detail, index: run.state.index, phase, question }),
-    block,
-  );
+  return tutor.wrap(item, block);
 }
 
 function QuestionBlockBody({

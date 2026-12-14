@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -30,6 +30,12 @@ describe("naming a written part learners already study under its paper's name", 
       goalId: goal.id,
       graph: { skills: [skill("Algebra", false), skill("Exam Paper", true)] },
       settings: { skippedAreas: ["Exam Paper"] },
+    });
+
+    const lesson = await planItemFixture({
+      facts: { subject: { area: "Exam Paper", extra: false } },
+      planId: plan.id,
+      status: "testedOut",
     });
 
     const session = await studySessionFixture({ goalId: goal.id, userId });
@@ -81,6 +87,10 @@ describe("naming a written part learners already study under its paper's name", 
     await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
       graph: { skills: [{ area: "Algebra" }, { area: OWN_NAME }] },
       settings: { skippedAreas: [OWN_NAME] },
+    });
+
+    await expect(prisma.planItem.findUnique({ where: { id: lesson.id } })).resolves.toMatchObject({
+      facts: { subject: { area: OWN_NAME, extra: false } },
     });
 
     await expect(prisma.followUp.count({ where: { userId } })).resolves.toBe(0);

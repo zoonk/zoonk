@@ -1,6 +1,10 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import {
+  attemptFixture,
+  mistakeFixture,
+  playableMistakeFixture,
+} from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -91,12 +95,12 @@ describe("goal mistake counts", () => {
 
     await Promise.all([
       prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: goal.id } }),
-      mistakeFixture({
+      playableMistakeFixture({
         createdAt: new Date("2026-10-14T02:59:59Z"),
         skillId: skills[0]?.id,
         userId: user.id,
       }),
-      mistakeFixture({
+      playableMistakeFixture({
         createdAt: new Date("2026-10-14T03:00:00Z"),
         skillId: skills[0]?.id,
         userId: user.id,
@@ -178,7 +182,7 @@ describe("goal mistake counts", () => {
     await Promise.all([
       prisma.skill.update({ data: { mergedIntoId: survivor.id }, where: { id: skills[0]?.id } }),
       itemFixture({ content: choiceItemContent(), skillId: survivor.id }),
-      mistakeFixture({ createdAt: YESTERDAY, skillId: survivor.id, userId: user.id }),
+      playableMistakeFixture({ createdAt: YESTERDAY, skillId: survivor.id, userId: user.id }),
     ]);
 
     mockSession(user.id);
@@ -201,7 +205,7 @@ describe("goal mistake counts", () => {
       lessonSkillFixture({ lessonId: lesson.id, skillId: finer.id }),
       prisma.planItem.update({ data: { lessonId: lesson.id }, where: { id: planItems[0]?.id } }),
       itemFixture({ content: choiceItemContent(), skillId: finer.id }),
-      mistakeFixture({ createdAt: YESTERDAY, skillId: finer.id, userId: user.id }),
+      playableMistakeFixture({ createdAt: YESTERDAY, skillId: finer.id, userId: user.id }),
     ]);
 
     mockSession(user.id);

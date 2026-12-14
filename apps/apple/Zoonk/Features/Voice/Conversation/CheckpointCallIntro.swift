@@ -79,8 +79,7 @@ struct CheckpointCallIntro: View {
         Task { await call.refresh() }
       }
     default:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     }
   }
 

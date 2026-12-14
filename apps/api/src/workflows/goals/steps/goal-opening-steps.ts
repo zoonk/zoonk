@@ -1,9 +1,6 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type OnboardingProgress } from "@zoonk/core/analytics/onboarding-progress";
-import {
-  type CourseContentWrite,
-  collectCourseContentTags,
-} from "@zoonk/core/cache/revalidate-course-content";
+import { type CourseContentWrite } from "@zoonk/core/cache/revalidate-course-content";
 import {
   type OpeningStart,
   type SavedGoalOpening,
@@ -19,15 +16,13 @@ import {
   writeGoalOpening,
 } from "@zoonk/core/library/curriculum/goal-opening";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
-import {
-  type OutlineChapter,
-  saveOutlineChapter,
-} from "@zoonk/core/library/curriculum/save-outline-chapter";
+import { type OutlineChapter } from "@zoonk/core/library/curriculum/save-outline-chapter";
 import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "@zoonk/core/library/generation/content-analytics";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
+import { saveChapter } from "../../courses/steps/save-chapter";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
 
@@ -103,35 +98,36 @@ export async function saveOpeningChapterStep({
   startsSubject: boolean;
   userId: string;
 }): Promise<CourseContentWrite<OpeningStart | null>> {
-  "use step";
-
   const { course, skill } = opening;
+  const lookup = { opening, startsSubject, userId };
+  const started = await findOpeningStartStep(lookup);
 
-  return collectCourseContentTags(async () => {
-    const started = await findOpeningStart({ opening, startsSubject, userId });
+  if (started) {
+    return { tags: [], value: started };
+  }
 
-    if (started) {
-      return started;
-    }
+  const position = await nextOpeningPositionStep(opening);
 
-    const band = await getCourseBandContext({ courseId: course.id, level: skill.level });
-
-    await saveOutlineChapter({
-      analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
-      chapter,
-      courseId: course.id,
-      goalSkills: [skill],
-      level: skill.level,
-      position: band.nextPosition,
-      provenance,
-      scope,
-      serviceTier,
-      workflowRunId,
-    });
-
-    // The chapter can resolve to one the course already has, whose first lesson may teach another skill.
-    return findOpeningStart({ opening, startsSubject, userId });
+  const saved = await saveChapter({
+    analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
+    chapter,
+    courseId: course.id,
+    goalSkills: [skill],
+    level: skill.level,
+    position,
+    provenance,
+    scope,
+    serviceTier,
+    workflowRunId,
   });
+
+  return { tags: saved.tags, value: await findOpeningStartStep(lookup) };
+}
+
+async function nextOpeningPositionStep({ course, skill }: GoalOpeningSkill) {
+  "use step";
+  const band = await getCourseBandContext({ courseId: course.id, level: skill.level });
+  return band.nextPosition;
 }
 
 export async function saveGoalOpeningStep(input: {

@@ -7,7 +7,7 @@ export const CHALLENGE_CASE_CRITERIA: Criterion[] = [
     label: "Real work (or a fun What if)",
   },
   {
-    expectations: `Every decision matters: choices lead somewhere different (other replies, meters, endings), the strong choice isn't always the first, the longest or the most cautious one, weak choices are things a real person might do under pressure, and a balanced middle option is welcome. Meters use the job's own terms and move sensibly; time jumps bring new numbers when time passes. Notice when the right answer is obvious at every step or decisions change nothing: the learner clicks through without thinking.`,
+    expectations: `Every decision matters: choices lead somewhere different (other replies, meters, endings), the wording and position of the choices as displayed don't give away the strong choice (always first, longest or most cautious), weak choices are things a real person might do under pressure, and a balanced middle option is welcome. Meters use the job's own terms and move sensibly; time jumps bring new numbers when time passes. Notice when the right answer is obvious at every step or decisions change nothing: the learner clicks through without thinking.`,
     id: "decisions",
     label: "Decisions that matter",
   },

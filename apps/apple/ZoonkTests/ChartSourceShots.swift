@@ -155,9 +155,9 @@ private struct ChartSourceServer: ClientTransport {
     let id = "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4b61"
 
     return #"""
-      {"trueFalseLabels": "trueFalse", "practice": [
+      {"trueFalseLabels": "trueFalse", "roundId": "e24b324e-592e-4220-9d1a-169afae3867c", "progress": [], "practice": [
         {"cause": "misread", "drill": {"kind": "readCarefully", "lesson": null},
-         "mistakeId": "\#(id)", "questions": [], "showing": "mistake:\#(id):1",
+         "ideasFirst": false, "mistakeId": "\#(id)", "questions": [], "showing": "mistake:\#(id):1",
          "snapshot": {"answer": "Norte (North)", "question": "Which region had the lowest rate?"},
          "tutorAvailable": true,
          "lesson": {"language": "en", "lessonId": "\#(Self.lessonId)",

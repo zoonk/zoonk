@@ -18,7 +18,7 @@ describe(generateSpeechWithProvider, () => {
     generateSpeechMock.mockResolvedValue({ audio: { uint8Array: audio }, providerMetadata });
   });
 
-  it("sends Gemini through AI Gateway as WAV at its tier, away from providers that train on it", async () => {
+  it("sends Gemini through AI Gateway as WAV without an unsupported tier, away from providers that train on it", async () => {
     const result = await generateSpeechWithProvider({
       instructions: "The following text is Italiano.",
       language: "it",
@@ -35,7 +35,7 @@ describe(generateSpeechWithProvider, () => {
       instructions: "The following text is Italiano.",
       model: { modelId: "google/gemini-3.8-flash-tts", provider: "gateway" },
       outputFormat: "wav",
-      providerOptions: { gateway: { disallowPromptTraining: true, serviceTier: "flex" } },
+      providerOptions: { gateway: { disallowPromptTraining: true } },
       text: "Ciao, come stai?",
       voice: "Kore",
     });

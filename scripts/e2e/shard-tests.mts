@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { isJsonObject } from "../../packages/utils/src/json.ts";
+import { parseShardSpec, partitionWeightedItems } from "./shard-partition.mts";
 
 export type ShardSuite = "api" | "main" | "player";
 export type OutputFormat = "path" | "playwright-regex";
@@ -11,18 +12,6 @@ const VITEST_FILE_PATTERN = /\.test\.tsx?$/u;
 const TEST_CALL_PATTERN = /(?:^|\s)(?:test|it)(?:\.(?:skip|only|fixme|fail|slow))?\s*\(/gu;
 
 const FALLBACK_SECONDS_PER_TEST: Record<ShardSuite, number> = { api: 1, main: 4.5, player: 1.5 };
-
-function parseShardSpec(spec: string): { current: number; total: number } {
-  const match = /^(?<current>\d+)\/(?<total>\d+)$/u.exec(spec);
-  const current = Number(match?.groups?.current);
-  const total = Number(match?.groups?.total);
-
-  if (!match || current < 1 || total < 1 || current > total) {
-    throw new Error(`Invalid --shard value "${spec}". Expected "<current>/<total>" (1-based).`);
-  }
-
-  return { current, total };
-}
 
 export function toPlaywrightFileRegex(relativePath: string): string {
   const escaped = relativePath.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
@@ -50,10 +39,6 @@ export function estimateFileWeight({
   return testCount * FALLBACK_SECONDS_PER_TEST[suite];
 }
 
-function lightestBinIndex(loads: readonly number[]): number {
-  return loads.reduce((best, load, index) => (load < (loads[best] ?? Infinity) ? index : best), 0);
-}
-
 export function partitionShard({
   current,
   total,
@@ -63,20 +48,11 @@ export function partitionShard({
   total: number;
   weights: readonly { file: string; weight: number }[];
 }): string[] {
-  const bins: string[][] = Array.from({ length: total }, () => []);
-  const loads: number[] = Array.from({ length: total }, () => 0);
-
-  const ordered = weights.toSorted(
-    (left, right) => right.weight - left.weight || left.file.localeCompare(right.file),
-  );
-
-  for (const { file, weight } of ordered) {
-    const target = lightestBinIndex(loads);
-    bins[target]?.push(file);
-    loads[target] = (loads[target] ?? 0) + weight;
-  }
-
-  return (bins[current - 1] ?? []).toSorted((left, right) => left.localeCompare(right));
+  return partitionWeightedItems({
+    current,
+    items: weights.map(({ file, weight }) => ({ key: file, weight })),
+    total,
+  });
 }
 
 export async function listTestFiles({

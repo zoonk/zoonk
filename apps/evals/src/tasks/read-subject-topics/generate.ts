@@ -1,4 +1,4 @@
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
 import { preferDocumentText } from "@zoonk/ai/tasks/research/research-documents";
 import { type SubjectTopics, type TopicSubject } from "@zoonk/ai/tasks/research/subject-topics";
@@ -29,6 +29,7 @@ export async function generateSubjectTopics(
     exam: input.exam,
     model: input.model,
     reasoning: input.reasoning,
+    serviceTier: taskServiceTier("read-subject-topics"),
     subject: input.subject,
     subjects: input.subjects,
     useFallback: false,

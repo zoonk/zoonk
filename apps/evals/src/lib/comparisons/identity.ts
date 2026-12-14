@@ -7,6 +7,10 @@ export const caseRunKey = ({ caseId, run }: { caseId: string; run: number }) => 
 
 export function hashJson(value: unknown) {
   const canonical = JSON.stringify(value, (_key, nested: unknown) => {
+    if (nested instanceof RegExp) {
+      return { $regexp: nested.source, flags: nested.flags };
+    }
+
     if (!nested || typeof nested !== "object" || Array.isArray(nested)) {
       return nested;
     }

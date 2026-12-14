@@ -495,20 +495,20 @@
 
     var body: some View {
       FormField(title: Text(verbatim: "Name")) {
-        TextField(String("Name"), text: $name)
+        LabeledTextField(text: $name) { Text(verbatim: "Name") }
       } hint: {
         Text(verbatim: "How Zoonk and your buddy call you")
       }
 
       FormField(title: Text(verbatim: "Email"), isInvalid: true) {
-        TextField(String("Email"), text: $email)
+        LabeledTextField(text: $email) { Text(verbatim: "Email") }
       } hint: {
         Text(verbatim: "Enter a valid email address")
           .foregroundStyle(.destructiveText)
       }
 
       FormField(title: Text(verbatim: "Focused"), isFocused: true) {
-        TextField(String("Focused"), text: $name)
+        LabeledTextField(text: $name) { Text(verbatim: "Focused") }
       }
 
       FormField(title: Text(verbatim: "Message")) {
@@ -1441,35 +1441,35 @@
       .padding(.vertical, 8)
     }
   }
-#endif
 
-/// `ZOONK_DEBUG_GALLERY=iconButtons` draws the buttons that carry an action's icon at rest, small and
-/// regular, so the gap between an icon and its words can be seen.
-private struct DebugIconButtons: View {
-  var body: some View {
-    List {
-      ForEach([ControlSize.small, .regular], id: \.self) { size in
-        Section {
-          VStack(alignment: .leading, spacing: 12) {
-            UseDateButton {}
+  /// `ZOONK_DEBUG_GALLERY=iconButtons` draws the buttons that carry an action's icon at rest, small and
+  /// regular, so the gap between an icon and its words can be seen.
+  private struct DebugIconButtons: View {
+    var body: some View {
+      List {
+        ForEach([ControlSize.small, .regular], id: \.self) { size in
+          Section {
+            VStack(alignment: .leading, spacing: 12) {
+              UseDateButton {}
 
-            ButtonRow {
-              BusyButton(isBusy: false, icon: .undo) {
-              } label: {
-                Text(verbatim: "Undo")
+              ButtonRow {
+                BusyButton(isBusy: false, icon: .undo) {
+                } label: {
+                  Text(verbatim: "Undo")
+                }
+                BusyButton(isBusy: false, icon: .retry) {
+                } label: {
+                  Text(verbatim: "Try again")
+                }
               }
-              BusyButton(isBusy: false, icon: .retry) {
-              } label: {
-                Text(verbatim: "Try again")
-              }
+              .buttonStyle(.outline)
             }
-            .buttonStyle(.outline)
+            .controlSize(size)
+          } header: {
+            Text(verbatim: size == .small ? "Small" : "Regular")
           }
-          .controlSize(size)
-        } header: {
-          Text(verbatim: size == .small ? "Small" : "Regular")
         }
       }
     }
   }
-}
+#endif

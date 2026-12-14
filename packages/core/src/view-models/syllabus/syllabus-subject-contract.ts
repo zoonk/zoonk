@@ -37,7 +37,14 @@ const syllabusChapterSchema = z
         description:
           "Done only because the learner showed they know it: every lesson tested out, none studied, so it was skipped, not studied",
       }),
-    lessonsDone: countSchema,
+    lessonsDone: countSchema.meta({ description: "Studied or known" }),
+    lessonsKnown: countSchema
+      .optional()
+      .meta({
+        description:
+          "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
+      }),
+
     lessonsTotal: countSchema,
     plannedLessons: z
       .int()

@@ -37,31 +37,6 @@ struct BeforeAfterFields: Decodable, Hashable, Sendable {
   }
 }
 
-/// Mirrors main's `describeChange`.
-enum FactChange: Hashable {
-  case same
-  case less(Double)
-  case more(Double)
-  case percent(Double)
-
-  init(ratio: Double) {
-    if abs(ratio - 1) < 1e-9 {
-      self = .same
-    } else if ratio > 0, ratio <= 0.5 {
-      self = .less(Self.twoDigits(1 / ratio))
-    } else if ratio >= 2 {
-      self = .more(Self.twoDigits(ratio))
-    } else {
-      self = .percent(Self.twoDigits((ratio - 1) * 100))
-    }
-  }
-
-  /// Two significant digits, as JavaScript's `Number(value.toPrecision(2))`.
-  static func twoDigits(_ value: Double) -> Double {
-    Double(String(format: "%.1e", value)) ?? value
-  }
-}
-
 private struct BeforeAfterCanvas: View {
   let fields: BeforeAfterFields
   let context: ActivityCanvasContext
@@ -154,7 +129,7 @@ private struct BeforeAfterCanvas: View {
     .accessibilityElement(children: .contain)
 
     if isAfter {
-      card.background(Color.vizAccent.opacity(0.15), in: .rect(cornerRadius: Radius.xl))
+      card.background(Color.vizAccentSoft, in: .rect(cornerRadius: Radius.xl))
     } else {
       card.activityBox()
     }
@@ -188,7 +163,7 @@ private struct BeforeAfterCanvas: View {
       if let change {
         changeText(change)
           .typeStyle(.meta.weight(.semibold).monospaced())
-          .foregroundStyle(fact.id == highlightId ? Color.successText : .primary)
+          .foregroundStyle(fact.id == highlightId ? Color.successText : Color(.foreground))
           .opacity(isChecked ? 1 : 0)
           .accessibilityHidden(!isChecked)
       }

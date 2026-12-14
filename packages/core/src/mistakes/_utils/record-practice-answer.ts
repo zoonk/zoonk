@@ -3,11 +3,13 @@ import { type Attempt, type TransactionClient } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { recordAnswerOnce } from "../../learner/_utils/answer-once";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
+import { type MistakePracticeAnswerInput } from "../contract";
 import { refuseClosedMistake } from "./practice-claim";
+import { recordRoundStep } from "./practice-round";
 
 export function recordPracticeAnswer({
   answer,
-  claim,
+  claimHeld,
   mistakeId,
   platform,
   run,
@@ -16,10 +18,10 @@ export function recordPracticeAnswer({
 }: {
   answer: Omit<LearnerAnswer, "practicedMistakeId" | "purpose">;
   /** Refuses first, under the learner's lock, such as a held take another write already took. */
-  claim?: (transaction: TransactionClient) => Promise<string | null>;
+  claimHeld?: (transaction: TransactionClient) => Promise<string | null>;
   mistakeId: string;
   platform?: AnalyticsPlatform | null;
-  run?: { blockId?: string };
+  run?: MistakePracticeAnswerInput["run"];
   saved?: Attempt | null;
   withAnswer?: (transaction: TransactionClient, attempt: Attempt) => Promise<void>;
 }) {
@@ -30,10 +32,29 @@ export function recordPracticeAnswer({
   const refuseClosed = refuseClosedMistake({ mistakeId, run, userId: answer.userId });
 
   return recordAnswerOnce({
-    answer: { ...answer, practicedMistakeId: mistakeId, purpose: "learning" },
+    answer: {
+      ...answer,
+      practicedMistakeId: mistakeId,
+      purpose: "learning",
+      startsPractice: run?.blockId || claimHeld ? undefined : { goalId: run?.goalId },
+    },
     platform,
-    refuse: async (transaction: TransactionClient) =>
-      (await claim?.(transaction)) ?? refuseClosed(transaction),
+    refuse: async (transaction: TransactionClient) => {
+      const refused = (await claimHeld?.(transaction)) ?? (await refuseClosed(transaction));
+
+      if (refused) {
+        return refused;
+      }
+
+      const savedStep = await recordRoundStep(transaction, {
+        answerId: answer.attemptId ?? null,
+        mistakeId,
+        run,
+        userId: answer.userId,
+      });
+
+      return savedStep ? null : "closed";
+    },
     withAnswer,
   });
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useEffect, useEffectEvent } from "react";
 import { isRollingCap, useOpeningDay } from "../_components/comes-back-words";
 import { getLessonAllowance } from "./today-cap";
@@ -37,11 +39,42 @@ export function useRereadWhenLessonsReturn({
   today,
 }: {
   reread: () => void;
-  today: Pick<GoalTodayView, "allowance">;
+  today: Pick<GoalTodayView, "allowance" | "dayEndsAt">;
 }) {
   const returnsAt = getReturnsAt(today);
   const returned = useOpeningDay(returnsAt) === "open";
   const readAgain = useEffectEvent(reread);
+  const { dayEndsAt } = today;
+
+  useEffect(() => {
+    if (!dayEndsAt) {
+      return;
+    }
+
+    const timer = setTimeout(readAgain, Math.max(0, dayEndsAt + MS_PER_SECOND - Date.now()));
+    return () => clearTimeout(timer);
+  }, [dayEndsAt]);
+
+  useEffect(() => {
+    // Another tab may have updated the shared cookie before this one became visible.
+    let zone = getLocalTimeZone();
+
+    const onVisible = () => {
+      if (document.hidden) {
+        return;
+      }
+
+      const current = getLocalTimeZone();
+
+      if (current !== zone) {
+        zone = current;
+        readAgain();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   // Once per moment: a read that still names the same moment doesn't ask again.
   useEffect(() => {

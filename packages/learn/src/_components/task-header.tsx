@@ -20,6 +20,7 @@ import { getFormattingLocale } from "@zoonk/utils/locale";
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
+import { firstTaskControl } from "../_utils/first-task-control";
 import { useAppLocale } from "../_utils/locale";
 import {
   TASK_ASIDE_TOGGLE_CLASS,
@@ -107,16 +108,29 @@ export function getTaskMainAction(): HTMLElement | null {
  * or to the task's body: left on "…", Enter would open the menu again when the learner means "go
  * on". Anywhere else focus returns to "…", as after every menu.
  */
-function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | true {
-  if (!trigger?.closest("[data-task-header]")) {
+function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | boolean {
+  const header = trigger?.closest("[data-task-header]");
+
+  if (!header) {
     return true;
   }
 
-  return (
-    getTaskMainAction() ??
-    document.querySelector<HTMLElement>("[data-slot='task-frame-body']") ??
-    true
-  );
+  const action = getTaskMainAction();
+
+  if (action) {
+    return action;
+  }
+
+  const body = header.parentElement?.querySelector<HTMLElement>('[data-slot="task-frame-body"]');
+  const first = firstTaskControl(body);
+
+  // The menu follows the body's first tab stop but can only focus HTML elements itself.
+  if (first instanceof SVGElement) {
+    first.focus({ preventScroll: true });
+    return false;
+  }
+
+  return body ?? true;
 }
 
 /**
@@ -129,8 +143,7 @@ export function TaskHeaderMenu({
   label,
   onOpenChange,
   row = false,
-  ...content
-}: Pick<React.ComponentProps<typeof DropdownMenuContent>, "finalFocus"> & {
+}: {
   children: React.ReactNode;
   label?: string;
   onOpenChange?: (open: boolean) => void;
@@ -163,7 +176,6 @@ export function TaskHeaderMenu({
       <DropdownMenuContent
         align="end"
         finalFocus={() => getFocusAfterMenu(trigger.current)}
-        {...content}
         className="w-64"
       >
         {children}
@@ -288,12 +300,14 @@ function groupSegments<Item>(items: readonly Item[], groups: readonly number[] |
  * sizes of the task's sections in order, drawn with a wider gap between them.
  */
 export function TaskHeaderSegments({
+  count,
   groups,
   label,
   segments,
   value,
   weights,
 }: {
+  count?: React.ReactNode;
   groups?: readonly number[];
   label: string;
   segments: readonly TaskSegment[];
@@ -306,37 +320,44 @@ export function TaskHeaderSegments({
   return (
     <ProgressRoot
       aria-label={label}
-      className={cn(TASK_COLUMN_CLASS, "pb-1")}
+      className={cn(TASK_COLUMN_CLASS, "pb-1", count && "flex-nowrap items-center")}
       data-slot="task-header-segments"
       locale={getFormattingLocale(locale)}
       value={Math.min(100, Math.max(0, value))}
     >
-      <span aria-hidden="true" className="flex h-1 w-full gap-1.5">
-        {groupSegments(segments, groups).map((group) => (
-          <span
-            className={cn("flex min-w-0 basis-0", gap)}
-            key={group.start}
-            style={{ flexGrow: group.items.length }}
-          >
-            {group.items.map((segment, offset) => (
-              <span
-                className={cn(
-                  "flex min-w-0 flex-1 overflow-hidden rounded-xs transition-colors motion-reduce:transition-none",
-                  SEGMENT_CLASS[segment],
-                )}
-                data-segment={segment}
-                // oxlint-disable-next-line react/no-array-index-key -- Segments are positions, not items.
-                key={offset}
-                style={
-                  weights
-                    ? { flexGrow: Math.max(1, weights[group.start + offset] ?? 1) }
-                    : undefined
-                }
-              />
-            ))}
-          </span>
-        ))}
-      </span>
+      {count && segments.length > DENSE_SEGMENTS ? (
+        <ProgressTrack className="bg-surface-3 h-1 rounded-xs">
+          <ProgressIndicator className="bg-success rounded-xs" />
+        </ProgressTrack>
+      ) : (
+        <span aria-hidden="true" className="flex h-1 w-full gap-1.5">
+          {groupSegments(segments, groups).map((group) => (
+            <span
+              className={cn("flex min-w-0 basis-0", gap)}
+              key={group.start}
+              style={{ flexGrow: group.items.length }}
+            >
+              {group.items.map((segment, offset) => (
+                <span
+                  className={cn(
+                    "flex min-w-0 flex-1 overflow-hidden rounded-xs transition-colors motion-reduce:transition-none",
+                    SEGMENT_CLASS[segment],
+                  )}
+                  data-segment={segment}
+                  // oxlint-disable-next-line react/no-array-index-key -- Segments are positions, not items.
+                  key={offset}
+                  style={
+                    weights
+                      ? { flexGrow: Math.max(1, weights[group.start + offset] ?? 1) }
+                      : undefined
+                  }
+                />
+              ))}
+            </span>
+          ))}
+        </span>
+      )}
+      {count}
     </ProgressRoot>
   );
 }

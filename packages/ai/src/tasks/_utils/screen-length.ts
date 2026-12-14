@@ -23,6 +23,10 @@ function countMatches(text: string, pattern: RegExp): number {
   return text.match(pattern)?.length ?? 0;
 }
 
+export function countScreenCharacters(text: string): number {
+  return countMatches(text, CHARACTER) + countMatches(text, DOUBLE_WEIGHT);
+}
+
 /**
  * The target in the characters a writer in `language` counts: half for a language whose script
  * weighs two, read from the language's own name so it follows the same count.
@@ -30,7 +34,7 @@ function countMatches(text: string, pattern: RegExp): number {
 function getCharacterTarget({ characters, language }: { characters: number; language: string }) {
   const name = new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language;
   const count = countMatches(name, CHARACTER);
-  const weight = (count + countMatches(name, DOUBLE_WEIGHT)) / count;
+  const weight = countScreenCharacters(name) / count;
 
   return Math.floor(characters / weight);
 }

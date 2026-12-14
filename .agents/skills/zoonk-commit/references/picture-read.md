@@ -8,6 +8,7 @@ Before a PR that changes what a learner sees is ready, an agent that built none 
    - **The before doesn't show it,** so the change drew it. A scan finding (V1 to V3) [closes only by a redraw](../../zoonk-design/references/show-first.md#the-scan); any other is fixed when it misleads a learner or breaks a named rule.
    - **The before shows it too.** Fix it when the task covers it (the scope the user asked for, more of the same problem, drift); otherwise it goes in the issue that tracks it.
    - **The picture disproves it.** Drop it, with why.
+   - **No learner gets that screen,** such as two screens side by side that never share a window or an action shown twice by a preview or a harness. Retake the pair from the real route or drop it, whatever its before shows: a reviewer reads the whole frame as what ships.
 4. Retake the screens a fix changed and give the reader only those (`pnpm pr:read-sheet <retaken pictures>`) with its earlier findings: it says whether each is gone and whether anything got worse. When a fix fails that check, question the problem instead of reading a third time.
 
 A merge, or a fix that doesn't change what a pictured screen shows, keeps the pictures and their read.

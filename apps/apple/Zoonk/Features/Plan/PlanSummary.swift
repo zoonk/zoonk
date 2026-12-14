@@ -52,19 +52,21 @@ struct PlanSummary: View {
       Button {
         context.show(.standing)
       } label: {
-        standing
-          .multilineTextAlignment(.leading)
-          .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 8) {
+          standing
+          lessonsDone?.font(.subheadline).foregroundStyle(.mutedForeground)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
       }
       .buttonStyle(.plain)
-      .accessibilityValue(lessonsDone ?? Text(verbatim: ""))
+      .accessibilityElement(children: .combine)
     }
   }
 
-  /// What VoiceOver hears with a learning goal's share done: its lessons done of the plan's.
   private var lessonsDone: Text? {
     let numbers = context.plan.numbers
-    guard context.goal.kind == .learn, numbers.done > 0 else { return nil }
+    guard context.goal.kind == .learn, numbers.total > 0 else { return nil }
 
     return Text(
       "\(numbers.done) of \(numbers.total) lessons done", tableName: "Plan",
@@ -86,9 +88,9 @@ struct PlanSummary: View {
       return AnyView(
         FigureLine(
           AttributedString(
-            localized: "**\(percent)** prepared", table: "Plan",
+            localized: "**\(percent)** study progress", table: "Plan",
             comment:
-              "The exam preparation readout on the Plan, its share drawn large, like \"14% prepared\""
+              "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
           )))
     case .language:
       guard let language = store.languageStanding(goalId: context.goal.id).value else {

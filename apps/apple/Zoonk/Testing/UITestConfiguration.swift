@@ -101,7 +101,6 @@
       return certificates
     }
 
-    func upNext(token: String) async throws -> [CertificateUpNext] { [] }
     func claim(token: String, goalID: String) async throws -> [ClaimedCertificate] { [] }
     func markShown(token: String, code: String) async throws {}
   }
