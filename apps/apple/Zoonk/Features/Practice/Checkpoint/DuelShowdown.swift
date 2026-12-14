@@ -148,7 +148,7 @@ struct DuelShowdown: View {
 
   private func earning(_ source: Text, points: Int) -> some View {
     let amount = Text("+\(points) Brain Power", tableName: "Practice")
-    return StageReadout(label: source) {
+    return StageReadout(label: source, compact: true) {
       amount
         .typeStyle(.body)
         .fontWeight(.semibold)

@@ -382,21 +382,26 @@ fun StageReadouts(
 }
 
 /**
- * A figure over the words that say what it counts. Every figure stands in a line as tall as a number drawn in [stageFigure],
+ * A figure over the words that say what it counts. Each primary figure stands in a line as tall as a number drawn in [stageFigure],
  * so a row of marks or a badge beside a number keeps its words level with the number's.
  */
 @Composable
 fun StageReadout(
     label: String,
+    compact: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val wide = stageIsWide()
     Column(
         Modifier.semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp),
     ) {
-        Box(Modifier.heightIn(min = maxOf(if (wide) 56.dp else 44.dp, figureLine())), contentAlignment = Alignment.Center) { content() }
+        if (compact) {
+            content()
+        } else {
+            Box(Modifier.heightIn(min = maxOf(if (wide) 56.dp else 44.dp, figureLine())), contentAlignment = Alignment.Center) { content() }
+        }
         Text(
             label,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

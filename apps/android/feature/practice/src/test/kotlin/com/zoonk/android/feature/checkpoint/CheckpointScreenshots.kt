@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -485,9 +486,10 @@ class CheckpointScreenshots {
             story =
                 story(
                     """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1",
-                "brainPower":230,"prizeBrainPower":200,"correct":3,"outcome":"won","passMark":3,"seconds":185}""",
+                "brainPower":230,"prizeBrainPower":200,"correct":3,"outcome":"won","passMark":3,"seconds":185,"wins":5}""",
                 ),
             verify = {
+                rule.onNodeWithText("5").assertIsDisplayed()
                 val backLabel = rule.activity.getString(R.string.navigation_back)
                 val continueLabel = rule.activity.getString(R.string.steps_continue)
                 rule.onNodeWithContentDescription(backLabel).assertDoesNotExist()
@@ -510,6 +512,13 @@ class CheckpointScreenshots {
                 }
             },
         )
+        if (name.endsWith("font200")) {
+            val source = rule.onNodeWithText(appString(R.string.mock_result_answers))
+            source.performScrollTo()
+            rule.mainClock.advanceTimeBy(1_000)
+            source.assertIsDisplayed()
+            writeRender(File(folder, "$name-earnings.png"), rule.onRoot().captureRender().asAndroidBitmap())
+        }
         rule.onNodeWithText(label).tapForRender()
         rule.mainClock.advanceTimeBy(1_000)
         rule.onNode(isDialog()).assertExists()

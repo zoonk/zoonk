@@ -125,7 +125,7 @@ private fun Earning(
     source: String,
     points: Long,
 ) {
-    StageReadout(source) {
+    StageReadout(source, compact = true) {
         Text(
             stringResource(R.string.moment_brain_power, formatNumber(points.toDouble(), currentLocale())),
             color = MaterialTheme.zoonk.brainText,
