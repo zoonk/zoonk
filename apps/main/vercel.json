@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": false },
   "buildCommand": "cd ../.. && pnpm turbo run build --filter=main && node scripts/deploy/trim-build-cache.mts main",
-  "installCommand": "cd ../.. && rm -rf node_modules apps/*/node_modules packages/*/node_modules && pnpm install --frozen-lockfile --filter main...",
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter main...",
   "ignoreCommand": "exit 1"
 }

@@ -237,7 +237,8 @@ async function deployApp({
     },
     method: "POST",
     path: "/v13/deployments",
-    query: { forceNew: "1", withCache: "1" },
+    // Only the API restores Vercel's build cache, for the Turbopack cache it alone writes there.
+    query: { forceNew: "1", ...(project.app === "api" ? { withCache: "1" } : {}) },
   });
 
   const deployment = z.object({ id: z.string() }).parse(response);
