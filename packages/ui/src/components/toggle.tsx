@@ -4,6 +4,7 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { BusyContent } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type VariantProps, cva } from "class-variance-authority";
+import { CheckIcon } from "lucide-react";
 
 const toggleVariants = cva(
   "group/toggle hit-area hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-ring/50 aria-pressed:bg-selected-tint aria-pressed:text-foreground aria-pressed:hover:bg-selected-tint aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 data-[held=checked]:bg-selected-tint data-[held=checked]:text-foreground relative inline-flex items-center justify-center gap-1 rounded-lg text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-held:cursor-progress data-[held=unchecked]:bg-transparent! forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText] forced-colors:aria-pressed:forced-color-adjust-none forced-colors:data-[held=checked]:bg-[Highlight] forced-colors:data-[held=checked]:text-[HighlightText] forced-colors:data-[held=checked]:forced-color-adjust-none forced-colors:data-[held=unchecked]:bg-[Canvas]! forced-colors:data-[held=unchecked]:text-[CanvasText]! [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -56,7 +57,12 @@ function Toggle({
       }
       {...props}
     >
-      <BusyContent>{children}</BusyContent>
+      <BusyContent>
+        {variant === "outline" && (
+          <CheckIcon aria-hidden="true" className="invisible group-aria-pressed/toggle:visible" />
+        )}
+        {children}
+      </BusyContent>
     </TogglePrimitive>
   );
 }

@@ -3,7 +3,6 @@ package com.zoonk.android.feature.settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -106,7 +105,7 @@ class SettingsScreenshots {
                         RemindersValue(remindersOn, "19:30")
                     }),
                     SettingsPage("About you", AppRoute.AboutYou, AppRoute.Settings, R.drawable.ic_person, value = { AboutYouValue(4, 11) }),
-                    SettingsPage("Memory", AppRoute.Memory, AppRoute.Settings, R.drawable.ic_psychology, value = { Text("12") }),
+                    SettingsPage("Memory", AppRoute.Memory, AppRoute.Settings, R.drawable.ic_psychology, value = { MemoryValue(12) }),
                     SettingsPage("Privacy", AppRoute.PrivacySettings, AppRoute.Settings, R.drawable.ic_shield),
                 ),
                 onOpen = {},

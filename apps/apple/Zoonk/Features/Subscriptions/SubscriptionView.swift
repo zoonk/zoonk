@@ -706,7 +706,7 @@ private struct PlanStatus: View {
   }
 }
 
-/// Main's `PlanDateReadout`: the day Plus renews or ends, large, with the days left to it.
+/// Main's `PlanDateReadout`: the day Plus renews or ends, large, with a countdown only to an end.
 /// VoiceOver hears the plan's sentence instead.
 private struct PlanDateReadout: View {
   struct PlanDay {
@@ -782,14 +782,16 @@ private struct PlanDateReadout: View {
     .minimumScaleFactor(0.7)
   }
 
-  private func left(_ days: Int) -> some View {
-    Text(
-      "\(days) days left", tableName: "Subscriptions",
-      comment:
-        "On the Plus card of the subscription page, beside the big date: how many days are left until it."
-    )
-    .typeStyle(.data)
-    .foregroundStyle(.mutedForeground)
+  @ViewBuilder private func left(_ days: Int) -> some View {
+    if date.kind != .renews {
+      Text(
+        "\(days) days left", tableName: "Subscriptions",
+        comment:
+          "On the Plus card of the subscription page, beside the big date: how many days are left until it."
+      )
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
+    }
   }
 
   private var sentence: Text {

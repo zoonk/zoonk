@@ -1,7 +1,6 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { Page } from "@zoonk/learn/_components/page";
-import { PageAsideNote } from "@zoonk/learn/_components/side-detail";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -29,19 +28,6 @@ async function RemindersContent() {
   );
 }
 
-/** The phone note holds its place beside the rows, so they don't narrow as the reminder arrives. */
-function RemindersSkeleton() {
-  return (
-    <div className="flex flex-col gap-3">
-      <Skeleton className="h-30 rounded-lg" />
-      <PageAsideNote className="flex flex-col gap-3">
-        <Skeleton className="hidden h-5 w-36 xl:in-data-signed-in:block" />
-        <Skeleton className="h-4 w-60" />
-      </PageAsideNote>
-    </div>
-  );
-}
-
 export default async function RemindersPage() {
   const t = await getExtracted();
 
@@ -49,7 +35,7 @@ export default async function RemindersPage() {
     <Page measure="column">
       <SectionPageHeader title={t("Reminders")} />
 
-      <Suspense fallback={<RemindersSkeleton />}>
+      <Suspense fallback={<Skeleton className="h-30 rounded-lg" />}>
         <RemindersContent />
       </Suspense>
     </Page>

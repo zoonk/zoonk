@@ -1,29 +1,30 @@
 import SwiftUI
 
-/// Main's outline `Toggle`, a few words the learner turns on or off: off, the stronger line and
-/// muted words; on, the pick's fill in the line's place and ink words, so turning it never changes
-/// its width. VoiceOver reads it as a toggle that's on or off. Several wrap 8pt apart in a
-/// `FlowLayout`.
-struct ToggleChip<Label: View>: View {
+/// The check keeps its place while off so a tap never reflows the choices.
+struct ToggleChip: View {
+  let title: Text
   let isOn: Bool
-  var words = ToggleChipWords.label
+  let words: ToggleChipWords
   let action: () -> Void
-  @ViewBuilder let label: Label
 
-  var body: some View {
-    Button(action: action) {
-      label
-    }
-    .buttonStyle(ToggleChipStyle(isOn: isOn, words: words))
-    .choiceTraits(.several, isPicked: isOn)
-  }
-}
-
-extension ToggleChip where Label == Text {
   init(
     _ title: Text, isOn: Bool, words: ToggleChipWords = .label, action: @escaping () -> Void
   ) {
-    self.init(isOn: isOn, words: words, action: action) { title }
+    self.title = title
+    self.isOn = isOn
+    self.words = words
+    self.action = action
+  }
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 4) {
+        Image(systemName: "checkmark").opacity(isOn ? 1 : 0).accessibilityHidden(true)
+        title
+      }
+    }
+    .buttonStyle(ToggleChipStyle(isOn: isOn, words: words))
+    .choiceTraits(.several, isPicked: isOn)
   }
 }
 
@@ -34,7 +35,7 @@ enum ToggleChipWords {
   case answer
 }
 
-private struct ToggleChipStyle: ButtonStyle {
+struct ToggleChipStyle: ButtonStyle {
   let isOn: Bool
   let words: ToggleChipWords
 

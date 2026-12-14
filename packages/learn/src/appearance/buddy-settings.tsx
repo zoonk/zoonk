@@ -22,6 +22,7 @@ import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
 import { SheetHeader } from "../_components/sheet-header";
 import { SIDE_DETAIL_PANE_CLASS } from "../_components/side-detail";
 import { SURFACE_CLASS } from "../_components/surface";
+import { BuddyArt } from "../buddies/buddy-art";
 import { BuddyGlassesPicker } from "../buddies/buddy-glasses-picker";
 import { BUDDY_GLASSES } from "../buddies/buddy-labels";
 import { type BuddyChoice, type BuddyLook, BuddyPicker } from "../buddies/buddy-picker";
@@ -206,7 +207,16 @@ function BuddyPane({
 
         <BottomBar>
           <BottomBarActions>
-            <EnterButton disabled={!draft.changed} form={formId} type="submit">
+            <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+              <BuddyArt buddy={{ ...look, ...draft.choice }} className="size-7" view="face" />
+              {t("Your buddy")}
+            </span>
+            <EnterButton
+              aria-describedby={titleId}
+              disabled={!draft.changed}
+              form={formId}
+              type="submit"
+            >
               {t("Save")}
             </EnterButton>
           </BottomBarActions>

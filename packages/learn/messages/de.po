@@ -11786,12 +11786,6 @@ msgctxt "Awq32I"
 msgid "Push notifications"
 msgstr "Push-Benachrichtigungen"
 
-#. Stands in for the Push notifications row: name them in the same words as that row
-#: src/reminders/reminders-screen.tsx
-msgctxt "WqSlRv"
-msgid "To get push notifications, turn them on in the Zoonk phone app."
-msgstr "Um Push-Benachrichtigungen zu erhalten, aktiviere sie in der Zoonk-App auf deinem Handy."
-
 #: src/reminders/reminders-screen.tsx
 msgctxt "ClZyPb"
 msgid "Paused while you're away. Studying turns them back on."

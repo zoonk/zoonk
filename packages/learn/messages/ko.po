@@ -11786,12 +11786,6 @@ msgctxt "Awq32I"
 msgid "Push notifications"
 msgstr "푸시 알림"
 
-#. Stands in for the Push notifications row: name them in the same words as that row
-#: src/reminders/reminders-screen.tsx
-msgctxt "WqSlRv"
-msgid "To get push notifications, turn them on in the Zoonk phone app."
-msgstr "푸시 알림을 받으려면 Zoonk 휴대폰 앱에서 푸시 알림을 켜세요."
-
 #: src/reminders/reminders-screen.tsx
 msgctxt "ClZyPb"
 msgid "Paused while you're away. Studying turns them back on."

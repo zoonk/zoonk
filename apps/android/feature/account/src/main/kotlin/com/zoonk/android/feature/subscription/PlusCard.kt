@@ -55,7 +55,7 @@ internal data class PlanDate(
 
 /**
  * Main's Plus card on the subscription page: Plus with how it stands, the day it renews or ends drawn
- * large with the days left to it, then [content] (where it's managed).
+ * large with a countdown only to an end, then [content] (where it's managed).
  */
 @Composable
 internal fun PlusCard(
@@ -96,7 +96,7 @@ private fun NameRow(state: PlusState) {
     }
 }
 
-/** Main's `PlanDateReadout`: "renews Nov 27 2027" with the day big, and the days left beside it; TalkBack hears the plan's sentence. */
+/** Main's `PlanDateReadout`: "renews Nov 27 2027" with the day big; TalkBack hears the plan's sentence. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlanDateReadout(date: PlanDate) {
@@ -161,11 +161,13 @@ private fun PlanDateReadout(date: PlanDate) {
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        Text(
-            pluralStringResource(R.plurals.subscription_days_left, daysLeft, daysLeft),
-            color = muted,
-            style = MaterialTheme.zoonkType.data,
-        )
+        if (date.kind != PlanDateKind.Renews) {
+            Text(
+                pluralStringResource(R.plurals.subscription_days_left, daysLeft, daysLeft),
+                color = muted,
+                style = MaterialTheme.zoonkType.data,
+            )
+        }
     }
 }
 

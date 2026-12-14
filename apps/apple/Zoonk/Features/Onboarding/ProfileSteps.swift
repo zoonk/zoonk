@@ -342,7 +342,7 @@ private struct TypedToolChip: View {
   let remove: () -> Void
 
   var body: some View {
-    ToggleChip(isOn: true, words: .answer, action: remove) {
+    Button(action: remove) {
       HStack(spacing: 6) {
         Text(verbatim: name)
         Image(systemName: "xmark")
@@ -350,10 +350,10 @@ private struct TypedToolChip: View {
           .fontWeight(.semibold)
       }
     }
+    .buttonStyle(ToggleChipStyle(isOn: true, words: .answer))
     .accessibilityLabel(
       Text("Remove \(name)", tableName: "AboutYou", comment: "Removes a tool the learner typed")
     )
-    .accessibilityRemoveTraits([.isSelected, .isToggle])
   }
 }
 

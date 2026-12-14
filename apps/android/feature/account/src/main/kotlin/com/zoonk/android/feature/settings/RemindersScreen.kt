@@ -23,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -202,21 +201,14 @@ private fun ReminderSettings(
     navigator: AppNavigator,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    val off = !((viewModel.email ?: reminder.email.on) || (viewModel.push ?: reminder.push.on))
+    val canChange = (viewModel.email ?: reminder.email.on) || (viewModel.push ?: reminder.push.on)
 
     Column {
         EmailRow(reminder, viewModel, navigator)
         PushRows(reminder, thisPhone, viewModel)
     }
 
-    Column(
-        Modifier
-            .padding(horizontal = LIST_ITEM_INSET)
-            .alpha(if (off) OFF_ALPHA else 1f),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        TimeReadout(reminder, enabled = !off, onChange = { picking = true })
-    }
+    TimeReadout(reminder, canChange = canChange, onChange = { picking = true })
 
     if (reminder.quiet) {
         Row(
@@ -251,13 +243,13 @@ private fun ReminderSettings(
 @Composable
 private fun TimeReadout(
     reminder: StudyReminder,
-    enabled: Boolean,
+    canChange: Boolean,
     onChange: () -> Unit,
 ) {
     val time = reminderTime(reminder.time)
     val timeLabel = stringResource(R.string.reminders_time)
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -270,13 +262,14 @@ private fun TimeReadout(
                 modifier = Modifier.semantics { contentDescription = "$timeLabel $time" },
                 style = MaterialTheme.typography.displayLarge.copy(fontSize = TIME_SIZE, lineHeight = TIME_SIZE),
             )
-            OutlinedButton(
-                onClick = onChange,
-                enabled = enabled,
-                modifier = Modifier.padding(bottom = 8.dp),
-                leadingIcon = { ButtonIcon(R.drawable.ic_schedule) },
-            ) {
-                Text(stringResource(R.string.reminders_change))
+            if (canChange) {
+                OutlinedButton(
+                    onClick = onChange,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    leadingIcon = { ButtonIcon(R.drawable.ic_schedule) },
+                ) {
+                    Text(stringResource(R.string.reminders_change))
+                }
             }
         }
         Text(
@@ -289,8 +282,6 @@ private fun TimeReadout(
         }
     }
 }
-
-private const val OFF_ALPHA = 0.4f
 
 /** A guest has no address to email yet. */
 @Composable

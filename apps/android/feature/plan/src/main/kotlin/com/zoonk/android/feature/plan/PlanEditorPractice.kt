@@ -7,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -16,7 +15,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.SelectionChip
@@ -53,7 +51,6 @@ internal fun PlanActivities(
                 SelectionChip(
                     text = activityName(activity),
                     selected = selected,
-                    trailingIcon = { MarkIcon(R.drawable.ic_check, modifier = Modifier.alpha(if (selected) 1f else 0f)) },
                     onClick = {
                         val activities = listOf(activity.value)
                         val operation = if (isOn) PlanOp.SkipActivities(activities) else PlanOp.RestoreActivities(activities)

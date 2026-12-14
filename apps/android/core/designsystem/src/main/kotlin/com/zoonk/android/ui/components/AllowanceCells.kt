@@ -21,12 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/**
- * Main's `AllowanceCells`: a cell for each use, the used ones in ink (never progress blue) and the ones left pale.
- * In a row ([screen] false) more than ten are a short meter instead, and one used up draws nothing: all ink reads as
- * full, and the row's "Back on …" says it. On a screen they are rows of ten across the column. Hidden from TalkBack:
- * the words beside them say the count.
- */
+/** Ink counts what's left. A row omits a spent allowance and uses a meter above ten cells. */
 @Composable
 fun AllowanceCells(
     left: Int,
@@ -34,9 +29,9 @@ fun AllowanceCells(
     modifier: Modifier = Modifier,
     screen: Boolean = false,
 ) {
-    val used = (total - left).coerceIn(0, total)
-    if (total <= 0 || (!screen && used == total)) return
-    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = USED_ALPHA)
+    if (total <= 0 || (!screen && left <= 0)) return
+    val filled = left.coerceIn(0, total)
+    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = FILLED_ALPHA)
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val hidden = modifier.clearAndSetSemantics {}
 
@@ -54,7 +49,7 @@ fun AllowanceCells(
                                 .weight(1f)
                                 .height(8.dp)
                                 .alpha(if (shown) 1f else 0f)
-                                .background(if (start + index < used) ink else track, CELL_SHAPE),
+                                .background(if (start + index < filled) ink else track, CELL_SHAPE),
                         )
                     }
                 }
@@ -64,13 +59,13 @@ fun AllowanceCells(
     }
 
     if (total > MOST_CELLS) {
-        Meter(used.toFloat() / total, hidden.width(48.dp), color = ink)
+        Meter(filled.toFloat() / total, hidden.width(48.dp), color = ink)
         return
     }
 
     Row(hidden, horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
         repeat(total) { index ->
-            Box(Modifier.size(width = 14.dp, height = 6.dp).background(if (index < used) ink else track, CELL_SHAPE))
+            Box(Modifier.size(width = 14.dp, height = 6.dp).background(if (index < filled) ink else track, CELL_SHAPE))
         }
     }
 }
@@ -108,6 +103,6 @@ fun AllowanceReadout(
 }
 
 private const val MOST_CELLS = 10
-private const val USED_ALPHA = 0.6f
+private const val FILLED_ALPHA = 0.6f
 private val CELL_GAP = 2.dp
 private val CELL_SHAPE = RoundedCornerShape(50)

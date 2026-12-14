@@ -882,6 +882,11 @@ msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered} de {total}"
 
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+msgctxt "hH9Oht"
+msgid "{count, plural, one {# saved} other {# saved}}"
+msgstr "{count, plural, one {# salva} other {# salvas}}"
+
 #: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
 msgctxt "IPuXf7"
 msgid "Log in again"

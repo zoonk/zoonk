@@ -12,15 +12,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -50,7 +48,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummary
-import com.zoonk.api.models.StudyReminder
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 
@@ -148,7 +145,6 @@ fun SettingsScreen(
                             current,
                             R.drawable.ic_notifications,
                             value = reminder.value?.let { { RemindersValue(it.email.on || it.push.on, it.time) } },
-                            spoken = reminder.value?.let { remindersSummary(it) },
                         ),
                         SettingsPage(
                             stringResource(R.string.profile_questions_title),
@@ -163,7 +159,7 @@ fun SettingsScreen(
                             AppRoute.Memory,
                             current,
                             R.drawable.ic_psychology,
-                            value = facts?.let { { Text(formatCount(it), style = MaterialTheme.zoonkType.data) } },
+                            value = facts?.let { { MemoryValue(it) } },
                         ),
                         SettingsPage(stringResource(R.string.settings_privacy), AppRoute.PrivacySettings, current, R.drawable.ic_shield),
                     ),
@@ -206,21 +202,17 @@ fun SettingsScreen(
     }
 }
 
-/** The time reminders go out, or that none are on: what TalkBack hears for the switch drawn beside the row. */
-@Composable
-private fun remindersSummary(reminder: StudyReminder): String =
-    if (reminder.email.on || reminder.push.on) reminderTime(reminder.time) else stringResource(R.string.settings_reminders_off)
-
-/** Main's `RemindersValue`: on, its time beside the switch drawn on; off, the switch drawn off. The row opens Reminders. */
 @Composable
 internal fun RemindersValue(
     on: Boolean,
     time: String,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (on) Text(reminderTime(time), style = MaterialTheme.zoonkType.data)
-        Switch(checked = on, onCheckedChange = null, modifier = Modifier.scale(SWITCH_SCALE).clearAndSetSemantics {})
-    }
+    Text(if (on) reminderTime(time) else stringResource(R.string.settings_reminders_off), style = MaterialTheme.zoonkType.data)
+}
+
+@Composable
+internal fun MemoryValue(count: Int) {
+    Text(pluralStringResource(R.plurals.profile_questions_conditions_saved, count, count), style = MaterialTheme.zoonkType.data)
 }
 
 /** Main's `AboutYouValue`: how many About you questions have an answer, as a ring and "4 of 10". */
@@ -249,7 +241,6 @@ internal class SettingsPage(
     @param:DrawableRes val mark: Int,
     val selected: Boolean = current == route,
     val value: (@Composable () -> Unit)? = null,
-    val spoken: String? = null,
 )
 
 /** Main's `SettingsGroup`: its pages with hairlines between them, gone beside the page shown. */
@@ -280,13 +271,10 @@ private fun PageRow(
         modifier = Modifier.semantics { this.selected = page.selected },
         onClick = onClick,
         highlighted = page.selected,
-        stateDescription = page.spoken,
         leading = { MarkIcon(page.mark, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         meta = page.value,
     )
 }
-
-private const val SWITCH_SCALE = 0.7f
 
 private val SETTINGS_PAGES =
     setOf(

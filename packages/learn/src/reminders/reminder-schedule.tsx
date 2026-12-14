@@ -16,13 +16,13 @@ import { useOtherZoneName } from "./reminder-zone";
  * device's.
  */
 export function ReminderTimeReadout({
-  disabled,
+  canChange,
   namesZone,
   onChange,
   time,
   timeZone,
 }: {
-  disabled: boolean;
+  canChange: boolean;
   namesZone: boolean;
   onChange: (time: string) => void;
   time: string;
@@ -54,23 +54,24 @@ export function ReminderTimeReadout({
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <BigQuantity className="text-6xl">{formatTime(time)}</BigQuantity>
-        <span className="has-focus-visible:ring-ring/50 relative mb-1 shrink-0 rounded-lg has-focus-visible:ring-[3px]">
-          <span
-            aria-hidden="true"
-            className={buttonVariants({ size: "default", variant: "outline" })}
-          >
-            <ClockIcon aria-hidden="true" data-icon="inline-start" />
-            {change}
+        {canChange && (
+          <span className="has-focus-visible:ring-ring/50 relative mb-1 shrink-0 rounded-lg has-focus-visible:ring-[3px]">
+            <span
+              aria-hidden="true"
+              className={buttonVariants({ size: "default", variant: "outline" })}
+            >
+              <ClockIcon aria-hidden="true" data-icon="inline-start" />
+              {change}
+            </span>
+            <ReminderTimeSelect
+              aria-describedby={labelId}
+              aria-label={[change, timeLabel].join(FACT_SEPARATOR)}
+              className="absolute! inset-x-0 top-1/2 w-full -translate-y-1/2 opacity-0!"
+              onChange={onChange}
+              time={time}
+            />
           </span>
-          <ReminderTimeSelect
-            aria-describedby={labelId}
-            aria-label={[change, timeLabel].join(FACT_SEPARATOR)}
-            className="absolute! inset-x-0 top-1/2 w-full -translate-y-1/2 opacity-0!"
-            disabled={disabled}
-            onChange={onChange}
-            time={time}
-          />
-        </span>
+        )}
       </div>
       <p className="text-muted-foreground text-sm" id={labelId}>
         {zone ? [everyDay, zone].join(FACT_SEPARATOR) : everyDay}

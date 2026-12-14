@@ -477,8 +477,11 @@ private struct SettingsHubView: View {
             RowSymbol("brain")
           } trailing: {
             if let count = settings.memory.value?.facts.count, count > 0 {
-              Text(count, format: .number.locale(.appLanguage))
-                .typeStyle(.data)
+              Text(
+                "\(count) saved", tableName: "AboutYou",
+                comment: "Settings row value: how many memories are saved"
+              )
+              .typeStyle(.data)
             }
           }
         }
@@ -559,28 +562,21 @@ private struct SettingsHubView: View {
   }
 }
 
-/// On, the reminder's time beside a switch drawn on; off, the switch drawn off. The row opens
-/// Reminders.
 private struct RemindersValue: View {
   let isOn: Bool
   let time: String
 
   var body: some View {
-    HStack(spacing: 8) {
+    Group {
       if isOn {
         Text(ReminderTime.formatted(time))
-          .typeStyle(.data)
-      }
-
-      SwitchMark(isOn: isOn)
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      isOn
-        ? Text(ReminderTime.formatted(time))
-        : Text(
+      } else {
+        Text(
           "Off", tableName: "Account",
-          comment: "Study reminders are off: the value beside the Reminders row in Settings"))
+          comment: "Study reminders are off: the value beside the Reminders row in Settings")
+      }
+    }
+    .typeStyle(.data)
   }
 }
 
