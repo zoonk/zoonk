@@ -48,7 +48,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    # A shard takes 7 to 9 minutes when it has no build to start from, which downloads every
+    # A shard takes 7 to 10 minutes when it has no build to start from, which downloads every
     # dependency too.
     timeout-minutes: 15
     concurrency:
