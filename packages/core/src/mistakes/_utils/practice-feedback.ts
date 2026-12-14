@@ -15,6 +15,7 @@ type PracticeRunInput = Pick<MistakePracticeAnswerInput, "run" | "timeZone">;
 const answerFeedbackSchema = mistakePracticeFeedbackSchema.pick({
   correctAnswer: true,
   explanation: true,
+  formattedAnswer: true,
   lessonResult: true,
   trap: true,
   workedSteps: true,
@@ -22,7 +23,7 @@ const answerFeedbackSchema = mistakePracticeFeedbackSchema.pick({
 
 type AnswerFeedback = Pick<
   MistakePracticeFeedback,
-  "correctAnswer" | "explanation" | "lessonResult" | "trap" | "workedSteps"
+  "correctAnswer" | "explanation" | "formattedAnswer" | "lessonResult" | "trap" | "workedSteps"
 >;
 
 export function readPracticeFeedback(attempt: Attempt): AnswerFeedback | null {

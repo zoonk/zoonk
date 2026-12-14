@@ -18,6 +18,7 @@ import {
 import { type QuestionAnswer } from "../sessions/contract";
 import { answerMistakePractice } from "./answer-mistake-practice";
 import { getMistakePractice } from "./get-mistake-practice";
+import { readMistakeReplay } from "./mistake-replay";
 import { readMistakeSnapshot } from "./mistake-snapshot";
 
 const YESTERDAY = new Date(Date.now() - 86_400_000);
@@ -87,6 +88,24 @@ async function recordNumeric({
 }
 
 describe("exact bank question practice", () => {
+  it("refills a stale worked step from the saved draw without changing the snapshot", async () => {
+    const { item } = await numericSetup();
+    const values = { discount: 20, price: 100.001 };
+
+    const math = {
+      ...withRecordedNumbers({ ...item.content, values }),
+      steps: ["Subtract it: you pay 80."],
+    };
+
+    const replay = readMistakeReplay({ replay: { item, kind: "item", math } });
+
+    expect(replay).toMatchObject({
+      math: { steps: [expect.any(String), "Subtract it: you pay 80.0008."], values },
+    });
+
+    expect(math.steps).toStrictEqual(["Subtract it: you pay 80."]);
+  });
+
   it("keeps two numeric originals separate and replays their original numbers after source deletion", async () => {
     const setup = await numericSetup();
     const first = await recordNumeric({ ...setup, discount: 20, price: 100 });
@@ -128,6 +147,7 @@ describe("exact bank question practice", () => {
         correctAnswer: { number: 80 },
         fixed: true,
         fixedMistakeIds: [first.mistake.id],
+        formattedAnswer: "R$80",
         workedSteps: [expect.any(String), expect.any(String)],
       },
       status: "ready",

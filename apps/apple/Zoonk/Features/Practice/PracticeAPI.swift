@@ -705,7 +705,9 @@ private struct LessonMistakeAnswer: Encodable {
 extension MistakePracticeGrade {
   init(_ grade: Components.Schemas.MistakePracticeFeedback) throws {
     self.init(
-      answerId: grade.answerId, correctAnswer: try? PracticeJSON.recode(grade.correctAnswer),
+      answerId: grade.answerId,
+      correctAnswer: grade.formattedAnswer.map(PracticeAnswer.text)
+        ?? (try? PracticeJSON.recode(grade.correctAnswer)),
       explanation: grade.explanation, fixed: grade.fixed, fixedMistakeIds: grade.fixedMistakeIds,
       isCorrect: grade.isCorrect,
       reached: try PracticeJSON.recode(grade.reached), trap: grade.trap,
