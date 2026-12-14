@@ -151,21 +151,8 @@ struct PlanPathRows: View {
 }
 
 extension PlanPhase {
-  var hasPhaseTopics: Bool {
-    chapters.contains { !$0.isWritingAhead }
-  }
-
-  /// Whether its row opens what's in it, rather than only naming the phase.
   var opens: Bool {
-    hasPhaseTopics || checkpoint != nil
-  }
-
-  var mark: StatusMark.Status {
-    switch progress {
-    case .finished: .done
-    case .started: .currentPhase
-    case .notStarted: .todo
-    }
+    !chapters.isEmpty || checkpoint != nil
   }
 }
 
@@ -200,30 +187,23 @@ private struct PlanPhaseRow: View {
         route: context.goal.kind == .language
           ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
       ) {
-        header(next: own.state == .current)
+        header(next: own.state == .current ? own : nil, rail: rail.chapter(own.state))
       }
       .currentRow(own.state == .current, keepsSeparators: true)
 
-      // What follows the phase's own row sits on the rail, as its row does.
-      let eventRail = edge == .end ? nil : rail == .walked ? RailState.walked : .ahead
-
       if isOpen {
-        checkpointRow(rail: eventRail)
+        checkpointRow()
       }
     } else if !phase.opens {
-      header(next: false)
+      header()
     } else {
-      // Its chapters sit on the rail through its node, the line walked down to the next one.
-      let inner = edge == .end ? nil : rail
-
       DisclosureGroup(isExpanded: expansion) {
-        chapterRows(rail: inner)
-        checkpointRow(rail: inner?.under)
+        chapterRows()
+        checkpointRow()
       } label: {
         // Open, a phase named like one of its chapters goes by its place, so the two rows don't read
         // the same; the current phase keeps its name, as main's does.
         header(
-          next: false,
           byPlace: isExpanded && phase.state != .current && phase.milestone == nil
             && phase.chapters.contains { Self.isSameName($0.title, phase.title) },
           rail: isExpanded && rail == .place ? .walked : rail)
@@ -233,19 +213,19 @@ private struct PlanPhaseRow: View {
   }
 
   @ViewBuilder
-  private func chapterRows(rail: RailState?) -> some View {
-    let rows = phase.chapters.filter { !$0.isWritingAhead }
+  private func chapterRows() -> some View {
+    let rows = phase.chapters
     let window = planChapterWindow(states: rows.map(\.state))
     let hidden = rows.count - window.count
 
     let showsAll = disclosure.showsAllChapters
 
     ForEach(showsAll ? rows : Array(rows[window])) { chapter in
-      PlanChapterRow(context: context, chapter: chapter, rail: rail?.chapter(chapter.state))
+      PlanChapterRow(context: context, chapter: chapter, rail: rail.chapter(chapter.state))
 
       if let call = chapter.unitCall {
         PlanUnitCallRow(call: call, context: context)
-          .railNode(rail?.unitCall(chapter.state))
+          .railNode(rail.unitCall(chapter.state))
       }
     }
 
@@ -260,7 +240,7 @@ private struct PlanPhaseRow: View {
           }
         }
       )
-      .railNode(rail?.under, hasNode: false)
+      .railNode(rail.under, hasNode: false)
     }
   }
 
@@ -282,7 +262,7 @@ private struct PlanPhaseRow: View {
   }
 
   @ViewBuilder
-  private func checkpointRow(rail: RailState?) -> some View {
+  private func checkpointRow() -> some View {
     if let checkpoint = phase.checkpoint {
       PlanCheckpointRow(
         checkpoint: checkpoint, isLanguage: context.goal.kind == .language,
@@ -293,11 +273,8 @@ private struct PlanPhaseRow: View {
   }
 
   /// The phase's own chapter: a language's unit, or a course's chapter the phase is named after.
-  /// Lessons still being written for it don't count as another chapter.
   private var ownChapter: PlanChapter? {
-    let rows = phase.chapters.filter { !$0.writing || $0.far }
-
-    guard rows.count == 1, let only = rows.first, only.chapterId != nil,
+    guard phase.chapters.count == 1, let only = phase.chapters.first, only.chapterId != nil,
       Self.isSameName(only.title, phase.title)
     else {
       return nil
@@ -311,36 +288,40 @@ private struct PlanPhaseRow: View {
       == .orderedSame
   }
 
-  private func header(next: Bool, byPlace: Bool = false, rail: RailState? = nil) -> some View {
+  private func header(next: PlanChapter? = nil, byPlace: Bool = false, rail: RailState? = nil)
+    -> some View
+  {
     PlanPhaseLabel(
-      context: context, phase: phase, next: next, byPlace: byPlace, rail: (rail ?? self.rail, edge))
+      phase: phase, next: next, byPlace: byPlace, rail: rail ?? self.rail, edge: edge)
   }
 }
 /// A phase's row on the path: its mark, and what the learner can do once it's done (else its name).
-struct PlanPhaseLabel: View {
-  let context: PlanContext
+private struct PlanPhaseLabel: View {
   let phase: PlanPhase
-  var description: Text?
-  var next = false
-  /// "Phase 2", for a phase named like one of the chapters under it.
-  var byPlace = false
-  /// Its node on the path's rail, else its status mark.
-  var rail: (state: RailState, edge: RailEdge?)?
+  let next: PlanChapter?
+  let byPlace: Bool
+  let rail: RailState
+  let edge: RailEdge?
 
   var body: some View {
     let title = Text(byPlace ? phase.placeName : phase.label)
       .foregroundStyle(phase.state == .done ? Color.mutedForeground : Color(.foreground))
 
     ListRow(
-      title, titleStyle: .sectionTitle, description: description, stackedLeadingSpacing: 4
+      title, titleStyle: .sectionTitle, stackedLeadingSpacing: 4,
+      valuePart: next?.cells?.isEmpty == false ? .glyphs : .inferred
     ) {
-      if rail != nil {
-        PhaseNode(progress: phase.progress)
+      if let next {
+        PlanChapterMark(chapter: next, status: .next)
       } else {
-        StatusMark(status: next ? .next : phase.mark)
+        PhaseNode(progress: phase.progress)
+      }
+    } trailing: {
+      if let cells = next?.cells, !cells.isEmpty {
+        ChapterCells(cells: cells)
       }
     }
-    .railNode(rail?.state, edge: rail?.edge)
+    .railNode(rail, edge: edge)
     .accessibilityElement(children: .combine)
     .accessibilityValue(Text(verbatim: spokenState))
   }
@@ -369,8 +350,6 @@ struct PlanPhaseLabel: View {
 struct PlanChapterRow: View {
   let context: PlanContext
   let chapter: PlanChapter
-  /// A new plan's path only says what's there: none of its chapters opens.
-  var opens = true
   /// Its mark on the path's rail, else none.
   var rail: RailState?
 
@@ -385,8 +364,14 @@ struct PlanChapterRow: View {
   }
 
   @ViewBuilder private var row: some View {
-    if !opens {
-      content
+    if !chapter.skills.isEmpty {
+      DisclosureGroup {
+        FoldedNames(names: chapter.skills)
+          .railNode(rail?.under, hasNode: false)
+      } label: {
+        content
+      }
+      .disclosureGroupStyle(.foldOnRail)
     } else if let chapterId = chapter.chapterId {
       PlanRouteLink(route: route(chapterId)) {
         content
@@ -404,12 +389,16 @@ struct PlanChapterRow: View {
       }
       .padsItselfAsDividedRow()
     } else {
-      content
+      content.currentRow(chapter.state == .current, keepsSeparators: true)
     }
   }
 
   private var content: some View {
-    ListRow(title, valuePart: chapter.cells?.isEmpty == false ? .glyphs : .inferred) {
+    let pending = chapter.writing && !chapter.far && chapter.chapterId == nil
+    return ListRow(
+      title, description: pending ? planNotReadyLine(lessons: 0) : nil,
+      valuePart: chapter.cells?.isEmpty == false ? .glyphs : .inferred
+    ) {
       PlanChapterMark(chapter: chapter, status: mark, isNode: isNode)
     } trailing: {
       if let cells = chapter.cells, !cells.isEmpty {
@@ -466,8 +455,8 @@ struct PlanChapterRow: View {
         comment: "A chapter that goes further into an earlier one")
     }
 
-    if chapter.chapterId == nil, chapter.far || chapter.writing {
-      return planNotReadyLine(lessons: chapter.far ? chapter.lessonsTotal : 0)
+    if chapter.chapterId == nil, chapter.far {
+      return planNotReadyLine(lessons: chapter.lessonsTotal)
     }
 
     return nil
