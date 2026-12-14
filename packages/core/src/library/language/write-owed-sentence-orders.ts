@@ -5,8 +5,8 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
-import { type ArrangeBankSentence } from "../../player/contracts/arrange-bank-words";
 import { refreshSentenceMistakes } from "../../mistakes/refresh-sentence-mistakes";
+import { type ArrangeBankSentence } from "../../player/contracts/arrange-bank-words";
 import {
   type SentenceOrders,
   checkOrderCandidates,

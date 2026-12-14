@@ -2,12 +2,12 @@ import "server-only";
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { type LanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { keepOtherArrangeOrders } from "../../player/contracts/arrange-word-orders";
-import { type ArrangeText } from "../../player/contracts/arrange-words-answers";
 import {
   type ArrangeBankSentence,
   getArrangeBankWords,
 } from "../../player/contracts/arrange-bank-words";
+import { keepOtherArrangeOrders } from "../../player/contracts/arrange-word-orders";
+import { type ArrangeText } from "../../player/contracts/arrange-words-answers";
 
 export type SentenceOrders = { otherOrders: string[]; otherTranslationOrders: string[] };
 

@@ -1,5 +1,5 @@
-import { isDeepStrictEqual } from "node:util";
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
@@ -64,7 +64,10 @@ function editSentence(
   const changed = (field: "distractors" | "translation" | "translationDistractors") =>
     entry[field] !== undefined && !isDeepStrictEqual(entry[field], row[field]);
 
-  if ((changed("translation") || changed("translationDistractors")) && !entry.otherTranslationOrders) {
+  if (
+    (changed("translation") || changed("translationDistractors")) &&
+    !entry.otherTranslationOrders
+  ) {
     problems.push(
       `${path}.otherTranslationOrders: review the accepted answers for the new translation or its tiles. Send [] when there are none.`,
     );

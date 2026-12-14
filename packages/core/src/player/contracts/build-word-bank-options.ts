@@ -5,12 +5,12 @@ import {
   safeParseStepContent,
 } from "../../library/steps/contract/step-contract";
 import { getTileRomanization } from "./_utils/tile-romanization";
+import { type BankSentence, getArrangeBankWords, getReadingBankWords } from "./arrange-bank-words";
 import {
   type SerializedStep,
   type SerializedWord,
   type WordBankOption,
 } from "./prepare-lesson-data";
-import { type BankSentence, getArrangeBankWords, getReadingBankWords } from "./arrange-bank-words";
 import { stableOrder } from "./stable-order";
 import { type DistractorWord } from "./translation-options";
 import { hideAnswerOrder } from "./word-bank-order";
