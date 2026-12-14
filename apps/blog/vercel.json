@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": false },
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter blog...",
   "ignoreCommand": "exit 1"
 }

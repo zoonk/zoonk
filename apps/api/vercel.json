@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": false },
   "buildCommand": "cd ../.. && pnpm turbo run build --filter=api",
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter api...",
   "ignoreCommand": "exit 1",
   "schedules": {
     "daily-sweeps": { "schedule": "0 6 * * *", "function": "cron/daily-sweeps" },
