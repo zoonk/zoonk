@@ -4,42 +4,17 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SheetRow } from "@zoonk/learn/_components/sheet-row";
-import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, ClockIcon, XIcon } from "lucide-react";
+import { CheckIcon, ClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 
-function GrantRowParts({
-  icon,
-  muted = false,
-  title,
-  trailing,
-}: {
-  icon: React.ReactNode;
-  muted?: boolean;
-  title: string;
-  trailing?: string;
-}) {
-  return (
-    <>
-      <ListRowLeading className={cn(muted && "text-muted-foreground")}>{icon}</ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle className={cn(muted && "text-muted-foreground")}>{title}</ListRowTitle>
-        </ListRowContent>
-        {trailing && <ListRowTrailing>{trailing}</ListRowTrailing>}
-      </ListRowBody>
-    </>
-  );
-}
-
-/** What the CLI may do, marked: three things it can (each opens its detail), one it can't, how long it stays. */
 export function Grant({ email }: { email: string }) {
   const t = useExtracted("deviceLogin");
   const id = useId();
@@ -113,28 +88,29 @@ export function Grant({ email }: { email: string }) {
         </SheetRow>
 
         <ListRow>
-          <GrantRowParts
-            icon={<XIcon aria-hidden="true" />}
-            muted
-            title={t("It can't change course content by itself.")}
-          />
-        </ListRow>
-
-        <ListRow>
-          <GrantRowParts
-            icon={<ClockIcon aria-hidden="true" />}
-            title={t({
-              description:
-                "A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.",
-              message: "Stays logged in",
-            })}
-            trailing={t({
-              description:
-                "At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.",
-              message: "{count, plural, one {# day unused} other {# days unused}}",
-              values: { count: 30 },
-            })}
-          />
+          <ListRowLeading>
+            <ClockIcon aria-hidden="true" />
+          </ListRowLeading>
+          <ListRowBody>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description:
+                    "A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.",
+                  message: "Stays logged in",
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing>
+              {t({
+                description:
+                  "At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.",
+                message: "{count, plural, one {# day unused} other {# days unused}}",
+                values: { count: 30 },
+              })}
+            </ListRowTrailing>
+          </ListRowBody>
+          <ListRowChevronSpace />
         </ListRow>
       </ListGroup>
     </section>
