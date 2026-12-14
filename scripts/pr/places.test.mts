@@ -102,3 +102,19 @@ test("a line added to blank space above a changed row is kept", async () => {
 
   expect(places.some((place) => place.y < 100)).toBe(true);
 });
+
+test("a faint recolor beside a change elsewhere is kept", async () => {
+  const before = await screen([
+    { ...ROW, color: "#fafafa", y: 80 },
+    { ...ROW, y: 400 },
+  ]);
+
+  const after = await screen([
+    { ...ROW, color: "#f4f4f4", y: 80 },
+    { ...ROW, width: 240, y: 400 },
+  ]);
+
+  const { places } = await compareShots({ after, before, scale: 1 });
+
+  expect(places.some((place) => place.y < 200)).toBe(true);
+});

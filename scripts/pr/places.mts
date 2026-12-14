@@ -1,4 +1,4 @@
-import { type Box, type Pixels, offsetOf } from "./pixels.mts";
+import { type Box, type Pixels, UNSEEN_LEVELS, offsetOf } from "./pixels.mts";
 import { MARGIN, differsBy, growToBlank } from "./place-edges.mts";
 
 export { type Box } from "./pixels.mts";
@@ -19,12 +19,6 @@ const MAX_PLACES = 4;
 
 /** Past this share of the shot, the change is the whole screen and the whole shots show it best. */
 const WHOLE_SCREEN = 0.75;
-
-/**
- * Browsers and simulators draw a moved element on whole device pixels, so shifted back it matches
- * to within this much; a recolor or a new word differs by more.
- */
-const MOVE_LEVELS = 16;
 
 /** A crop's sides stay in the same column when they share more than this part of the narrower one's width. */
 const SAME_COLUMN = 0.25;
@@ -190,7 +184,7 @@ function matchesShifted({
       if (
         left === undefined ||
         right === undefined ||
-        differsBy({ first: from, left, levels: MOVE_LEVELS, right, second: to })
+        differsBy({ first: from, left, levels: UNSEEN_LEVELS, right, second: to })
       ) {
         return false;
       }
@@ -202,7 +196,8 @@ function matchesShifted({
 
 /**
  * Whether the box's before shows the same as the after, only higher or lower, as what sits below
- * a line that grew does. It must match both ways: blank space matches blank space lower down, so
+ * a line that grew does. Layout lands on whole device pixels, so it must match as closely as the
+ * comparison that found the change, and both ways: blank space matches blank space lower down, so
  * one way alone would take something added to a blank spot for a move.
  */
 function onlyMoved({

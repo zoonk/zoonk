@@ -1,10 +1,8 @@
 import { join } from "node:path";
 import { VIEWPORTS, VIEWPORT_NAMES } from "../verify/viewports.mts";
 import { type Sides, pairShots } from "./media.mts";
-import { BYTES_PER_PIXEL, type Pixels, offsetOf, readPixels } from "./pixels.mts";
+import { BYTES_PER_PIXEL, type Pixels, UNSEEN_LEVELS, offsetOf, readPixels } from "./pixels.mts";
 import { type Box, CELL, guessScale, placesOf } from "./places.mts";
-
-const UNSEEN_LEVELS = 2;
 
 /** How many device pixels make one CSS pixel in a shot taken at this viewport. */
 function viewportScale(viewport: string): number | undefined {

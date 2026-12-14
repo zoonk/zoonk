@@ -2,6 +2,9 @@ import sharp from "sharp";
 
 export const BYTES_PER_PIXEL = 4;
 
+/** A channel that moves by this much or less looks the same. */
+export const UNSEEN_LEVELS = 2;
+
 export type Box = { height: number; width: number; x: number; y: number };
 
 export async function readPixels(image: Buffer | string) {
