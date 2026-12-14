@@ -450,6 +450,45 @@ final class MockRunKeptAnswersTests: XCTestCase {
     XCTAssertTrue(unsent.read().isEmpty)
   }
 
+  func testARequiredMockSavesOnlyThePicksLeftWhenAdvancing() async throws {
+    let transport = MockTransport(itemIds: [Self.itemOne, Self.itemTwo])
+    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    defer { run.stop() }
+    run.mock.update { view in
+      var view = view
+      view.sections[0].navigation = .init(
+        answerChanges: nil, forwardOnly: true, itemSeconds: nil, mustAnswer: true)
+      view.current?.questions[0].practice?.select = .count(2)
+      return view
+    }
+    run.show(Self.itemOne)
+    let picks = run.answerBinding(for: try XCTUnwrap(run.question))
+    picks.wrappedValue = .choices([0, 1])
+    await run.queue.idle()
+
+    picks.wrappedValue = .partial([1])
+    XCTAssertEqual(run.drafts[Self.itemOne]?.answer, .choices([1]))
+    picks.wrappedValue = nil
+    run.go(to: 1)
+    XCTAssertEqual(run.position, 0)
+    await run.queue.idle()
+    let cleared = await transport.saved
+    XCTAssertNil(try XCTUnwrap(cleared.last).answer)
+
+    picks.wrappedValue = .partial([1])
+    run.go(to: 1)
+    XCTAssertEqual(run.position, 1)
+    await run.queue.idle()
+    let saved = await transport.saved
+    XCTAssertEqual(saved.last?.answer, .choices([1]))
+
+    let single = run.answerBinding(for: try XCTUnwrap(run.question))
+    single.wrappedValue = .choice(0)
+    single.wrappedValue = nil
+    XCTAssertEqual(single.wrappedValue, .choice(0))
+    await run.queue.idle()
+  }
+
   func testLeavingABlankStatementBlankPreservesTheLastReviewChange() async throws {
     let transport = MockTransport(
       itemIds: [Self.itemOne, Self.itemTwo], review: (allowed: 1, changed: []), format: "trueFalse")
