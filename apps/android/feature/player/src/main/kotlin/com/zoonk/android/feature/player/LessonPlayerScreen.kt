@@ -848,7 +848,7 @@ private fun Content(
                         ) {
                             work.Page(turn = true) { StepView(step, state, screen, actions, navigator, language, part) }
                         }
-                        HeardWords(state, step)
+                        HeardWords(state, step, viewModel.disputeFor(step.id)?.localTake)
                         if (!reading && offer != null && screen.quickCheck == null && language.languages.isLanguageLesson) {
                             StrugglePause(step, state.position, touches) { offer() }
                         }

@@ -68,7 +68,7 @@ public struct ScreenTextRewrites: Sendable {
         wordsToPractice: heard.wordsToPractice.map {
           SpokenHeard.PracticeWord(
             text: lessonWords($0.text), audioUrl: $0.audioUrl, respelling: $0.respelling,
-            tip: $0.tip)
+            tip: $0.tip, takeClip: $0.takeClip)
         })
     }
     return rewritten

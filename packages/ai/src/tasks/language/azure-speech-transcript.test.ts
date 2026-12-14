@@ -39,14 +39,20 @@ describe(transcribeWithAzureSpeech, () => {
   it("sends the recording alone, in the language's locale, and prices the audio it heard", async () => {
     setUpAzure();
 
-    const network = vi
-      .fn<typeof fetch>()
-      .mockResolvedValue(
-        Response.json({
-          combinedPhrases: [{ text: "Bill hunt put down his book." }],
-          durationMilliseconds: 3600,
-        }),
-      );
+    const network = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        combinedPhrases: [{ text: "Bill hunt put down his book." }],
+        durationMilliseconds: 3600,
+        phrases: [
+          {
+            words: [
+              { durationMilliseconds: 400, offsetMilliseconds: 0, text: "Bill" },
+              { durationMilliseconds: 300, offsetMilliseconds: 420, text: "hunt" },
+            ],
+          },
+        ],
+      }),
+    );
 
     vi.stubGlobal("fetch", network);
 
@@ -57,6 +63,12 @@ describe(transcribeWithAzureSpeech, () => {
     });
 
     expect(result?.data.text).toBe("Bill hunt put down his book.");
+
+    expect(result?.data.words).toStrictEqual([
+      { endMs: 400, startMs: 0, text: "Bill" },
+      { endMs: 720, startMs: 420, text: "hunt" },
+    ]);
+
     expect(result?.provenance).toMatchObject({ model: "azure/fast-transcription" });
     expect(result?.provenance.costUsd).toBeCloseTo(0.00036);
 
@@ -79,6 +91,34 @@ describe(transcribeWithAzureSpeech, () => {
       locales: ["en-US"],
       profanityFilterMode: "None",
     });
+  });
+
+  it.each([
+    { durationMilliseconds: 100, text: "two" },
+    { durationMilliseconds: 0, offsetMilliseconds: 300, text: "two" },
+    { durationMilliseconds: 200, offsetMilliseconds: -1, text: "two" },
+    { durationMilliseconds: 200, offsetMilliseconds: 199, text: "two" },
+    { durationMilliseconds: 200, offsetMilliseconds: 401, text: "two" },
+  ])("keeps grading without unreliable word times %j", async (second) => {
+    setUpAzure();
+
+    vi.stubGlobal("fetch", async () =>
+      Response.json({
+        combinedPhrases: [{ text: "One two." }],
+        durationMilliseconds: 600,
+        phrases: [
+          { words: [{ durationMilliseconds: 200, offsetMilliseconds: 0, text: "One" }, second] },
+        ],
+      }),
+    );
+
+    const result = await transcribeWithAzureSpeech({
+      audio,
+      language: "en",
+      mediaType: "audio/mp4",
+    });
+
+    expect(result?.data).toStrictEqual({ text: "One two.", words: [] });
   });
 
   it("throws when Azure refuses the recording", async () => {

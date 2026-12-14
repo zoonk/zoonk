@@ -27,6 +27,7 @@ import {
   recordSpokenLessonAnswer,
   toSpokenLessonAnswer,
 } from "./_utils/record-spoken-lesson-answer";
+import { TakeClips } from "./_utils/take-clips";
 import {
   type GradeSpokenAnswerResult,
   type SpokenAnswerFields,
@@ -134,12 +135,14 @@ export async function gradeSpokenAnswer({
     return usage;
   }
 
+  const clips = new TakeClips();
+
   const hear = async (): Promise<
     | Extract<GradeSpokenAnswerResult, { status: "graded" | "missedStart" | "noSpeech" }>
     | (z.infer<typeof heardRecordingSchema> & { status: "heard" })
   > => {
     const [heard, studySessionId] = await Promise.all([
-      gradeSpokenRecording({ audio, micStartupMs: fields.micStartupMs, step, userId }),
+      gradeSpokenRecording({ audio, clips, micStartupMs: fields.micStartupMs, step, userId }),
       findOwnStudySessionId({ studySessionId: fields.studySessionId, userId }),
     ]);
 
@@ -167,7 +170,7 @@ export async function gradeSpokenAnswer({
 
     return readSpokenGrade(
       heard.status === "heard" ? await countOrHold({ ...heard, step, userId }) : heard,
-      { language: step.targetLanguage, userId },
+      { clips, language: step.targetLanguage, userId },
     );
   }
 
@@ -201,13 +204,14 @@ export async function gradeSpokenAnswer({
     return { retryAfterSeconds: 1, status: "slowDown" };
   }
 
-  const { status, grade } = result.result;
-
-  return status === "noSpeech" || status === "missedStart"
-    ? { status }
+  return result.result.status === "noSpeech" || result.result.status === "missedStart"
+    ? { status: result.result.status }
     : readSpokenGrade(
-        { grade: await readCurrentLessonGrade({ grade, userId }), status: "graded" },
-        { language: step.targetLanguage, userId },
+        {
+          grade: await readCurrentLessonGrade({ grade: result.result.grade, userId }),
+          status: "graded",
+        },
+        { clips, language: step.targetLanguage, userId },
       );
 }
 

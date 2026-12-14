@@ -1,3 +1,4 @@
+import { transcribeWithAzureSpeech } from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { prisma } from "@zoonk/db";
@@ -27,6 +28,10 @@ import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload, toBlockPayload } from "./block-payload";
 import { getStudyBlock } from "./get-study-block";
 import { answerSayItListening } from "./say-it-listening";
+
+vi.mock("@zoonk/ai/tasks/language/azure-speech-transcript", () => ({
+  transcribeWithAzureSpeech: vi.fn(async () => null),
+}));
 
 const AUDIO = { bytes: ONE_SECOND_RECORDING, mediaType: "audio/webm" };
 const DAY_MS = 86_400_000;
@@ -441,7 +446,18 @@ describe("answering a say-it", () => {
     ).resolves.toBe(0);
   });
 
-  it("schedules a miss's pronunciation review with the answer, once across replay", async () => {
+  it("schedules a miss's pronunciation review once and keeps the clip off another take's saved verdict", async () => {
+    const transcript = "How much is the rain?";
+
+    vi.mocked(transcribeWithAzureSpeech).mockResolvedValueOnce({
+      data: {
+        text: transcript,
+        words: transcript
+          .split(" ")
+          .map((word, index) => ({ endMs: (index + 1) * 200, startMs: index * 200, text: word })),
+      },
+    } as Awaited<ReturnType<typeof transcribeWithAzureSpeech>>);
+
     const { block, screen, session, user } = await practiceWithSayIt();
     vi.mocked(transcribeSpeech).mockResolvedValue(heard("How much is the rain?"));
 
@@ -491,7 +507,23 @@ describe("answering a say-it", () => {
       { word: { word: expect.stringMatching(/^rent/u) } },
     ]);
 
-    await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual(result);
+    expect(result).toMatchObject({
+      grade: { disputeId: null, wordsToPractice: [{ takeClip: { endMs: 1000, startMs: 800 } }] },
+    });
+
+    const retry = await gradeSpokenAnswer({
+      ...input,
+      fields: { ...input.fields, attemptId: crypto.randomUUID() },
+    });
+
+    expect(retry).toMatchObject({
+      grade: { isCorrect: false, wordsToPractice: [{ heard: "rain" }] },
+    });
+
+    expect(retry.status === "graded" && retry.grade.wordsToPractice[0]).not.toHaveProperty(
+      "takeClip",
+    );
+
     await expect(reviews()).resolves.toHaveLength(1);
   });
 

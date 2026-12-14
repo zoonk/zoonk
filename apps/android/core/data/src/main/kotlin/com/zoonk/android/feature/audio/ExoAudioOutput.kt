@@ -8,7 +8,11 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.ClippingMediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
 import kotlin.coroutines.resume
@@ -38,6 +42,35 @@ class ExoAudioOutput(
         file: File,
         rate: Float,
         onStart: () -> Unit,
+    ): PlaybackEnd =
+        playSource(rate, onStart) {
+            player.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
+        }
+
+    @androidx.annotation.OptIn(UnstableApi::class)
+    override suspend fun playTake(
+        bytes: ByteArray,
+        startMs: Long,
+        endMs: Long,
+    ): PlaybackEnd =
+        playSource(1f, {}) {
+            val source =
+                ProgressiveMediaSource
+                    .Factory { ByteArrayDataSource(bytes) }
+                    .createMediaSource(MediaItem.fromUri("memory:///take.m4a"))
+            player.setMediaSource(
+                ClippingMediaSource
+                    .Builder(source)
+                    .setStartPositionMs(startMs)
+                    .setEndPositionMs(endMs)
+                    .build(),
+            )
+        }
+
+    private suspend fun playSource(
+        rate: Float,
+        onStart: () -> Unit,
+        prepare: () -> Unit,
     ): PlaybackEnd =
         suspendCancellableCoroutine { continuation ->
             val listener =
@@ -75,7 +108,7 @@ class ExoAudioOutput(
                 }
             player.addListener(listener)
             continuation.invokeOnCancellation { player.removeListener(listener) }
-            player.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
+            prepare()
             player.playbackParameters = PlaybackParameters(rate)
             player.prepare()
             player.playWhenReady = true

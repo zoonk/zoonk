@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
+import { transcribeWithAzureSpeech } from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import {
   NO_SPEECH_CHECK_MODEL,
@@ -32,6 +33,10 @@ import { appliedFixFixture } from "../../staff/content-fixes/_test-utils/applied
 import { toJson } from "../../staff/content-fixes/_utils/resolved-change";
 import { gradeSpokenAnswer } from "./grade-spoken-answer";
 import { matchSpokenAnswer } from "./spoken-answer-match";
+
+vi.mock("@zoonk/ai/tasks/language/azure-speech-transcript", () => ({
+  transcribeWithAzureSpeech: vi.fn(async () => null),
+}));
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u;
 
@@ -567,6 +572,43 @@ describe(gradeSpokenAnswer, () => {
     ).rejects.toThrow("Gemini is down");
 
     await expect(prisma.attempt.count({ where: { stepId: step.id } })).resolves.toBe(0);
+  });
+
+  it("returns the slip only for the graded take, never the saved verdict on a retry", async () => {
+    const [step, learner] = await Promise.all([createSpokenStep(), userFixture()]);
+    mockSession(learner.id);
+    const text = "How much is the tent?";
+    mockTranscript(text);
+    mockExplanation("Try rent.");
+
+    vi.mocked(transcribeWithAzureSpeech).mockResolvedValueOnce({
+      data: {
+        text,
+        words: text
+          .split(" ")
+          .map((word, index) => ({ endMs: (index + 1) * 200, startMs: index * 200, text: word })),
+      },
+    } as Awaited<ReturnType<typeof transcribeWithAzureSpeech>>);
+
+    const fields = { ...FIELDS, attemptId: crypto.randomUUID() };
+    const send = () => gradeSpokenAnswer({ audio: AUDIO, fields, stepId: step.id });
+    const first = await send();
+
+    expect(first).toMatchObject({
+      grade: {
+        wordsToPractice: [
+          { heard: "tent", takeClip: { endMs: 1000, startMs: 800 }, text: "rent?" },
+        ],
+      },
+    });
+
+    const replay = await send();
+
+    expect(replay).toMatchObject({ grade: { wordsToPractice: [{ heard: "tent" }] } });
+
+    expect(replay.status === "graded" && replay.grade.wordsToPractice[0]).not.toHaveProperty(
+      "takeClip",
+    );
   });
 
   it("gives each word to practice its native audio, respelling and tip", async () => {

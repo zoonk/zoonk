@@ -12,6 +12,9 @@ extension LessonAudio {
           .word(text, recording: recording, language: language), rate: rate, owner: owner,
           fallback: recording == nil ? nil : (text, language))
       },
+      playTake: { data, milliseconds, owner in
+        try await voice.player.playTake(data, milliseconds: milliseconds, owner: owner)
+      },
       stop: { owner in voice.player.stop(owner: owner) })
   }
 }
@@ -77,7 +80,12 @@ extension SpokenHeard {
           heard: $0.heard)
       },
       wordsToPractice: grade.wordsToPractice.map {
-        PracticeWord(text: $0.text, audioUrl: $0.audioUrl, respelling: $0.respelling, tip: $0.tip)
+        PracticeWord(
+          text: $0.text, audioUrl: $0.audioUrl, respelling: $0.respelling, tip: $0.tip,
+          takeClip: $0.takeClip.flatMap {
+            let clip = $0.value1
+            return clip.startMs >= 0 && clip.startMs < clip.endMs ? clip.startMs..<clip.endMs : nil
+          })
       })
   }
 }

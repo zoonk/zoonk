@@ -37994,6 +37994,13 @@
             "description": "How it sounds, spelled for the learner's language (\"rént\")",
             "type": "string"
           },
+          "takeClip": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpokenTakeClip"
+              }
+            ]
+          },
           "tip": {
             "nullable": true,
             "description": "One sound tip in the learner's language, when the word has a trap",
@@ -38008,6 +38015,27 @@
           "respelling",
           "tip"
         ]
+      },
+      "SpokenTakeClip": {
+        "type": "object",
+        "properties": {
+          "startMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "endMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 60000
+          }
+        },
+        "required": [
+          "startMs",
+          "endMs"
+        ],
+        "description": "The half-open interval in milliseconds in the audio submitted with this request. Only present for a reliably located substitution on a newly graded take."
       },
       "LanguageProgress": {
         "type": "object",

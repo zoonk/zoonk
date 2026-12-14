@@ -21,9 +21,24 @@ const TIMEOUT_MS = 5000;
 /** Changes to how the service is called; there's no prompt to version. */
 const CALL_VERSION = "1";
 
+const timedWordSchema = z
+  .object({
+    durationMilliseconds: z.int().positive(),
+    offsetMilliseconds: z.int().nonnegative(),
+    text: z.string().trim().min(1),
+  })
+  .transform(({ durationMilliseconds, offsetMilliseconds, text }) => ({
+    endMs: offsetMilliseconds + durationMilliseconds,
+    startMs: offsetMilliseconds,
+    text,
+  }));
+
+export type TimedWord = z.infer<typeof timedWordSchema>;
+
 const responseSchema = z.object({
   combinedPhrases: z.array(z.object({ text: z.string() })),
   durationMilliseconds: z.number(),
+  phrases: z.unknown(),
 });
 
 function readCredentials(): { key: string; region: string } | null {
@@ -108,5 +123,16 @@ export async function transcribeWithAzureSpeech({
     .join(" ")
     .trim();
 
-  return { data: { text }, provenance };
+  const phrases = z
+    .array(z.object({ words: z.array(timedWordSchema).min(1) }))
+    .safeParse(result.phrases);
+
+  const words = phrases.data?.flatMap((phrase) => phrase.words) ?? [];
+
+  const ordered = words.every(
+    (word, index) =>
+      word.startMs >= (words[index - 1]?.endMs ?? 0) && word.endMs <= result.durationMilliseconds,
+  );
+
+  return { data: { text, words: ordered ? words : [] }, provenance };
 }

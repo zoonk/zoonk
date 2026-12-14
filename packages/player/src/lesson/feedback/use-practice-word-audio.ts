@@ -1,88 +1,111 @@
 "use client";
 
-import { SLOW_RATE } from "@zoonk/learn/speech/speech-player-provider";
+import { type SpokenTakeClip } from "@zoonk/core/library/language/spoken-answer-contract";
+import { SLOW_RATE, useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
 import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
-import { useCallback, useRef } from "react";
-import { useWordAudio } from "../../use-word-audio";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { useEffect, useRef, useState } from "react";
+import { startActivityAudio } from "../../activities/_utils/activity-audio";
 
-type PracticeSound = { audioUrl: string | null; text: string };
+type PracticeSound = { audioUrl: string | null; text: string; takeClip?: SpokenTakeClip };
 
-export function usePracticeWordAudio({
-  audioUrls,
-  language,
+async function playClip({
+  clip,
+  signal,
+  take,
 }: {
-  audioUrls: (string | null)[];
-  language: string;
+  clip: SpokenTakeClip;
+  signal: AbortSignal;
+  take: Blob;
 }) {
-  const speech = useSpokenAudio(language);
-  const slowNextRef = useRef<PracticeSound | null>(null);
+  const context = await startActivityAudio();
+  const buffer = await context.decodeAudioData(await take.arrayBuffer());
 
-  const recording = useWordAudio({
-    onEnded: () => {
-      const slow = slowNextRef.current;
-      slowNextRef.current = null;
+  if (signal.aborted) {
+    return;
+  }
 
-      if (slow) {
-        void recording.play(slow.audioUrl, { rate: SLOW_RATE });
-      }
-    },
-    preloadUrls: audioUrls,
+  const { startMs, endMs } = clip;
+
+  if (startMs < 0 || endMs <= startMs || endMs > buffer.duration * MS_PER_SECOND) {
+    throw new RangeError("Word outside recording");
+  }
+
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+
+  await new Promise<void>((resolve) => {
+    const stop = () => source.stop();
+
+    source.addEventListener(
+      "ended",
+      () => {
+        signal.removeEventListener("abort", stop);
+        source.disconnect();
+        resolve();
+      },
+      { once: true },
+    );
+
+    signal.addEventListener("abort", stop, { once: true });
+    source.start(0, startMs / MS_PER_SECOND, (endMs - startMs) / MS_PER_SECOND);
   });
+}
 
-  const speak = useCallback(
-    (word: PracticeSound, rate: number, onDone?: () => void) =>
-      speech.speak({ onDone, rate, segments: [word.text] }),
-    [speech],
-  );
+export function usePracticeWordAudio({ language, take }: { language: string; take?: Blob | null }) {
+  const player = useSpeechPlayer();
+  const { cancel, speak } = useSpokenAudio(language);
+  const pending = useRef<AbortController | null>(null);
+  const [failed, setFailed] = useState<SpokenTakeClip | null>(null);
 
-  const playRecording = useCallback(
-    async (word: PracticeSound, rate: number) =>
-      (await recording.play(word.audioUrl, { rate })) === "started",
-    [recording],
-  );
+  useEffect(() => {
+    if (!take) {
+      return;
+    }
 
-  // Mobile Safari requires speech without a recording to start inside the tap handler.
-  const play = useCallback(
-    (word: PracticeSound, { slow }: { slow: boolean }) => {
-      const rate = slow ? SLOW_RATE : 1;
-      slowNextRef.current = null;
-      speech.cancel();
+    return () => {
+      pending.current?.abort();
+      cancel();
+    };
+  }, [cancel, take]);
 
-      if (!word.audioUrl) {
-        speak(word, rate);
-        return;
-      }
+  const canCompare = (word: PracticeSound) =>
+    Boolean(
+      take && word.takeClip && failed !== word.takeClip && typeof AudioContext === "function",
+    );
 
-      void playRecording(word, rate).then((started) => {
-        if (!started) {
-          speak(word, rate);
+  const play = async (word: PracticeSound, mode: "compare" | "take" | "normal" | "slow") => {
+    pending.current?.abort();
+    cancel();
+    const controller = new AbortController();
+    pending.current = controller;
+    const { signal } = controller;
+
+    if ((mode === "compare" || mode === "take") && take && word.takeClip && canCompare(word)) {
+      player?.silence();
+
+      try {
+        await playClip({ clip: word.takeClip, signal, take });
+      } catch {
+        if (!signal.aborted) {
+          setFailed(word.takeClip);
         }
-      });
-    },
-    [playRecording, speak, speech],
-  );
-
-  const playBoth = useCallback(
-    (word: PracticeSound) => {
-      const readBoth = () => speak(word, 1, () => speak(word, SLOW_RATE));
-      speech.cancel();
-
-      if (!word.audioUrl) {
-        readBoth();
-        return;
       }
+    }
 
-      slowNextRef.current = word;
+    if (signal.aborted || mode === "take") {
+      return;
+    }
 
-      void playRecording(word, 1).then((started) => {
-        if (!started) {
-          slowNextRef.current = null;
-          readBoth();
-        }
-      });
-    },
-    [playRecording, speak, speech],
-  );
+    const slowly = () => speak({ rate: SLOW_RATE, segments: [word] });
 
-  return { play, playBoth };
+    if (mode === "slow") {
+      slowly();
+    } else {
+      speak({ onDone: mode === "compare" ? slowly : undefined, segments: [word] });
+    }
+  };
+
+  return { canCompare, play };
 }

@@ -12,7 +12,7 @@ import { OrientationStrip } from "./_components/orientation-strip";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
-import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
+import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
 import { LessonRecapRow } from "./lesson-aside";
 import { LessonNotice } from "./lesson-notice";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
@@ -104,7 +104,12 @@ export function LessonStage({
 
       {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (
         <PlayerContentFrame className="pb-6">
-          <LessonSpokenWords heard={result.heard} language={step.content.language} />
+          <LessonSpokenWords
+            heard={result.heard}
+            language={step.content.language}
+            key={result.dispute?.takeId}
+            take={localTake(result.dispute, isChecked && !state.reviewing)}
+          />
         </PlayerContentFrame>
       )}
 

@@ -6,6 +6,7 @@ import SwiftUI
 @Observable
 final class SayItRefusal {
   var refused = false
+  var audio: Data?
 }
 
 extension SayItStepView {
@@ -156,7 +157,7 @@ struct SayItStepView: View {
       content(.turn)
 
       if case .spokenAnswer(let content, _) = step.content, let heard = state.currentResult?.heard {
-        LessonSpokenWordsView(heard: heard, language: content.language)
+        LessonSpokenWordsView(heard: heard, language: content.language, take: refusal.audio)
       }
     } actions: {
       if state.currentResult == nil, state.phase == .playing, failures > 0 {
@@ -194,7 +195,10 @@ struct SayItStepView: View {
     .onChange(of: promptURL, initial: true) { _, url in
       prompt.enter(prompt: url, audio: sounds)
     }
-    .onDisappear { sounds.stop() }
+    .onDisappear {
+      sounds.stop()
+      refusal.audio = nil
+    }
   }
 
   private var destination: PracticeFocus? {
@@ -324,7 +328,13 @@ private struct SayItRecorder: View {
 
           return outcome
         },
-        onGraded: { grade, _ in context.onGraded(SpokenAnswerVerdict(grade)) },
+        onGraded: { grade, recording in
+          guard !Task.isCancelled else { return }
+          let verdict = SpokenAnswerVerdict(grade)
+          refusal.audio =
+            verdict.heard.wordsToPractice.contains { $0.takeClip != nil } ? recording.audio : nil
+          context.onGraded(verdict)
+        },
         onCheckingChanged: context.onCheckingChanged)
     }
   }

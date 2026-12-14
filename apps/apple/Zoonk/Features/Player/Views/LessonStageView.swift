@@ -227,7 +227,9 @@ struct LessonStageView: View {
               if isChecked, case .spokenAnswer(let content, _) = step.content,
                 let heard = state.currentResult?.heard, state.currentResult?.isDisputed != true
               {
-                LessonSpokenWordsView(heard: heard, language: content.language)
+                LessonSpokenWordsView(
+                  heard: heard, language: content.language,
+                  take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
               }
 
               if spread == nil, offersDidntGetIt {

@@ -24,6 +24,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { recordPlayedClips, wavClip } from "../_test-utils/speech-clips";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { spokenAnswerStep, teachingStep } from "../preview/preview-steps";
@@ -162,6 +163,66 @@ function openSpokenLesson(adapters: Partial<LessonPlayerAdapters>) {
 describe("a wrong spoken verdict the learner says they said right", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("compares only the marked interval and cancels a pending replay when the take goes away", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+    const grade = wrongGrade(takeId);
+    const takes = spokenTakes(async () => ({ recording: "wanted", status: "disputed" }));
+    const played = recordPlayedClips();
+    const source = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+    const audio = wavClip(1);
+    const pending = Promise.withResolvers<ArrayBuffer>();
+
+    grade.wordsToPractice = [
+      {
+        audioUrl: null,
+        heard: "crowd",
+        respelling: null,
+        status: "different",
+        takeClip: { endMs: 500, startMs: 300 },
+        text: "cloud",
+        tip: null,
+      },
+    ];
+
+    openSpokenLesson({
+      gradeSpokenAnswer: async ({ audio: take }) => {
+        vi.spyOn(take, "arrayBuffer")
+          .mockImplementationOnce(() => audio.arrayBuffer())
+          .mockImplementationOnce(() => pending.promise);
+
+        return { grade, status: "graded" };
+      },
+      spokenTakes: takes,
+    });
+
+    await sayIt();
+
+    const replay = page.getByRole("button", { name: "Your answer" });
+
+    await expect.element(replay).toBeVisible();
+
+    const word = page.getByRole("button", { name: /cloud/iu });
+    await word.click();
+
+    await expect.poll(() => source.mock.calls).toContainEqual([0, 0.3, 0.2]);
+    await expect.poll(() => played.map(({ rate }) => rate)).toEqual([1, 0.7]);
+
+    await replay.click();
+    await iSaidItRight().click();
+
+    await expect.element(replay).not.toBeInTheDocument();
+
+    pending.resolve(await audio.arrayBuffer());
+
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
+
+    expect(source.mock.calls.filter((call) => call.length === 3)).toHaveLength(1);
+    expect(takes.sendRecording).not.toHaveBeenCalled();
   });
 
   it("stops counting in a lesson, then sends the same take the learner recorded", async () => {

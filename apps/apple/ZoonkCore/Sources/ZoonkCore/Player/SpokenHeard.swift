@@ -27,12 +27,17 @@ public struct SpokenHeard: Hashable, Sendable {
     public let audioUrl: String?
     public let respelling: String?
     public let tip: String?
+    public let takeClip: Range<Int>?
 
-    public init(text: String, audioUrl: String?, respelling: String?, tip: String?) {
+    public init(
+      text: String, audioUrl: String?, respelling: String?, tip: String?,
+      takeClip: Range<Int>? = nil
+    ) {
       self.text = text
       self.audioUrl = audioUrl
       self.respelling = respelling
       self.tip = tip
+      self.takeClip = takeClip
     }
   }
 

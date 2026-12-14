@@ -96,6 +96,7 @@ data class SayItTask(
 data class SayItState(
     val task: SayItTask,
     val lesson: LessonPlayerState,
+    val take: VoiceRecording? = null,
     val refused: Boolean = false,
     val failures: Int = 0,
     val isCorrect: Boolean? = null,
@@ -364,17 +365,21 @@ class QuestionBlockViewModel(
     /** The say-it said out loud. A check refused for its help limit turns it into its listening version, quietly. */
     suspend fun gradeSayIt(recording: VoiceRecording): GradeOutcome<Unit> {
         val state = saying.value ?: return GradeOutcome.Obsolete
-        if (state.answered) return GradeOutcome.Obsolete
+        if (state.answered || state.lesson.phase == LessonPhase.Checking) return GradeOutcome.Obsolete
         val step = state.task.step
         val attemptId =
             sayItSpoken?.takeIf { it.first.contentEquals(recording.audio) }?.second
                 ?: UUID.randomUUID().also { sayItSpoken = recording.audio to it }
-        saying.value = state.copy(lesson = state.lesson.copy(phase = LessonPhase.Checking))
+        val checking = state.copy(lesson = state.lesson.copy(phase = LessonPhase.Checking))
+        saying.value = checking
         val result = store.speakSayIt(key, step.id, recording, attemptId)
+        if (saying.value !== checking) return GradeOutcome.Obsolete
         return when (val outcome = result.toGradeOutcome()) {
             is GradeOutcome.Graded -> {
                 val target = (step.content as? StepContent.SpokenAnswer)?.content?.targetText.orEmpty()
-                sayItAnswered(outcome.value.toStepResult(target))
+                val grade = outcome.value
+                val take = recording.takeIf { grade.wordsToPractice.any { it.takeClip != null } }
+                sayItAnswered(grade.toStepResult(target), take)
                 GradeOutcome.Graded(Unit)
             }
 
@@ -403,7 +408,10 @@ class QuestionBlockViewModel(
         }
     }
 
-    private fun sayItAnswered(result: StepResult) {
+    private fun sayItAnswered(
+        result: StepResult,
+        take: VoiceRecording? = null,
+    ) {
         sayItHeard = null
         sayItSpoken = null
         saying.update { state ->
@@ -411,6 +419,7 @@ class QuestionBlockViewModel(
                 lesson = state.lesson.copy(phase = LessonPhase.Feedback, results = state.lesson.results + (state.task.step.id to result)),
                 failures = 0,
                 isCorrect = result.isCorrect,
+                take = take,
             )
         }
     }

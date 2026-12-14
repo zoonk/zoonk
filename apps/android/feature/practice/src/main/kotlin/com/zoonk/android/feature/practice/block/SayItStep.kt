@@ -17,6 +17,7 @@ import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mistakes.practiceVerdict
+import com.zoonk.android.feature.player.HeardWords
 import com.zoonk.android.feature.player.LocalLessonSpeech
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.screen
@@ -198,6 +199,7 @@ internal fun SayItStep(
                 PAGE_SPACING,
             ) {
                 StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
+                if (part.showsTurn) HeardWords(lesson, task.step, state.take)
             }
         }
     }

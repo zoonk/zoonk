@@ -6,11 +6,13 @@ import SwiftUI
 struct LessonSpokenWordsView: View {
   @Environment(\.lessonAudio) private var audio
   @Environment(\.colorSchemeContrast) private var contrast
+  @State private var failed: Range<Int>?
   @State private var selected = 0
   @State private var playing: Task<Void, Never>?
 
   let heard: SpokenHeard
   let language: String
+  var take: Data?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -20,7 +22,9 @@ struct LessonSpokenWordsView: View {
 
       FlowLayout(spacing: 6) {
         ForEach(Array(heard.words.enumerated()), id: \.offset) { _, word in
-          if let index = heard.wordsToPractice.firstIndex(where: { $0.text == word.text }) {
+          if word.status != .correct,
+            let index = heard.wordsToPractice.firstIndex(where: { $0.text == word.text })
+          {
             Button {
               select(index)
             } label: {
@@ -49,6 +53,11 @@ struct LessonSpokenWordsView: View {
       if heard.wordsToPractice.indices.contains(selected) {
         practice(heard.wordsToPractice[selected])
       }
+    }
+    .onChange(of: take) {
+      playing?.cancel()
+      audio.stop()
+      failed = nil
     }
     .onDisappear {
       playing?.cancel()
@@ -92,7 +101,19 @@ struct LessonSpokenWordsView: View {
   @ViewBuilder
   private func listenButtons(_ word: SpokenHeard.PracticeWord) -> some View {
     if canPlay(word) {
-      HStack(spacing: 6) {
+      FlowLayout(spacing: 6) {
+        if take != nil, let clip = word.takeClip, clip != failed {
+          Button {
+            play(word, rates: [], compare: true)
+          } label: {
+            Label {
+              Text("Your answer", tableName: "Player")
+            } icon: {
+              Image(systemName: "waveform")
+            }
+          }
+        }
+
         Button {
           play(word, rates: [1])
         } label: {
@@ -124,13 +145,25 @@ struct LessonSpokenWordsView: View {
 
   private func select(_ index: Int) {
     selected = index
-    play(heard.wordsToPractice[index], rates: [1, LessonAudio.slowRate])
+    play(heard.wordsToPractice[index], rates: [1, LessonAudio.slowRate], compare: true)
   }
 
-  private func play(_ word: SpokenHeard.PracticeWord, rates: [Float]) {
+  private func play(_ word: SpokenHeard.PracticeWord, rates: [Float], compare: Bool = false) {
     let recording = word.audioUrl.flatMap(URL.init(string:))
     playing?.cancel()
+    audio.stop()
     playing = Task {
+      guard !Task.isCancelled else { return }
+      if compare, let take, let clip = word.takeClip, clip != failed {
+        do {
+          try await audio.playTake(take, milliseconds: clip)
+        } catch is CancellationError {
+          return
+        } catch {
+          if !Task.isCancelled { failed = clip }
+        }
+      }
+
       for rate in rates {
         guard !Task.isCancelled else { return }
 

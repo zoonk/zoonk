@@ -13,6 +13,7 @@ import {
   type SpokenAudio,
   isValidSpokenAudio,
 } from "../library/language/_utils/hear-spoken-sentence";
+import { TakeClips } from "../library/language/_utils/take-clips";
 import {
   type GradeSpokenAnswerResult,
   type SpokenAnswerFields,
@@ -121,9 +122,12 @@ export async function gradeSpokenMistake({
     return { status: "invalidAudio" };
   }
 
+  const clips = new TakeClips();
+
   const result = await gradeOpenRecording({
     attemptId,
     audio,
+    clips,
     fields,
     input,
     lesson: replay.lesson,
@@ -132,7 +136,7 @@ export async function gradeSpokenMistake({
     userId,
   });
 
-  return readSpokenGrade(result, { language: replay.lesson.targetLanguage, userId });
+  return readSpokenGrade(result, { clips, language: replay.lesson.targetLanguage, userId });
 }
 
 type SpokenPractice = {
@@ -146,6 +150,7 @@ type SpokenPractice = {
 };
 
 async function gradeOpenRecording({
+  clips,
   attemptId,
   audio,
   fields,
@@ -154,7 +159,7 @@ async function gradeOpenRecording({
   mistake,
   step,
   userId,
-}: SpokenPractice & { audio: SpokenAudio }): Promise<GradeSpokenAnswerResult> {
+}: SpokenPractice & { audio: SpokenAudio; clips: TakeClips }): Promise<GradeSpokenAnswerResult> {
   const usage = await claimUsage({ kind: "assist", targetId: attemptId });
 
   if (usage.status !== "allowed") {
@@ -173,6 +178,7 @@ async function gradeOpenRecording({
       const result = await gradeSpokenRecording({
         audio,
         cacheExplanation: false,
+        clips,
         micStartupMs: fields.micStartupMs,
         step: {
           id: step.id,
