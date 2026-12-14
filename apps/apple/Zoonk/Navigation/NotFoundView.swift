@@ -65,7 +65,6 @@ struct NotFoundView: View {
       .frame(maxWidth: 384, alignment: .leading)
     } actions: {
       today
-        .buttonStyle(.mainAction)
         .padding(.top, 24)
     }
     .lonePage()
@@ -79,5 +78,7 @@ struct NotFoundView: View {
         "Today", tableName: "Navigation",
         comment: "Opens Today from a link that leads to something that doesn't exist")
     }
+    .buttonStyle(.mainAction)
+    .controlSize(.large)
   }
 }

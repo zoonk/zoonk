@@ -198,6 +198,7 @@ fun MissingPage(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 leadingIcon = { ButtonIcon(R.drawable.ic_search) },
                 size = ButtonSize.Large,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
             ) {
                 Text(stringResource(R.string.search_placeholder), Modifier.weight(1f))
             }
