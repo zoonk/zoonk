@@ -66,7 +66,7 @@ import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LocalButtonSize
 import com.zoonk.android.ui.components.barColor
 import com.zoonk.android.ui.components.fadingVerticalScroll
-import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.markColor
 import com.zoonk.android.ui.components.windowHeight
 import com.zoonk.android.ui.theme.ZoonkMotion
@@ -106,7 +106,7 @@ fun BottomBar(
     var span by remember { mutableStateOf<PageSpan?>(null) }
     var barTop by remember { mutableFloatStateOf(Float.NaN) }
     val room = noteRoom ?: remember { BarNoteRoom() }
-    val noteAtEnd = isWideLayout()
+    val noteAtEnd = isWideBar()
 
     DisposableEffect(anchors) { onDispose { anchors.remove(key) } }
     SideEffect { room.show(note) }

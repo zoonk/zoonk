@@ -33,7 +33,6 @@
   "onboarding_country_other": "97e1260d45cfa4c2201091b052231a19ad869cc6a40c0b832d325a63b1bfac21",
   "onboarding_country_title": "e1f811d86c2bf2a92fc5024f308b2a569291bb8cd21d701f1b18fa80870ec8c6",
   "onboarding_country_title_exam": "1ca12f4ae8d1118d3386a0858d9fd69a4cb9326f803a8807c7c4babb0697de13",
-  "onboarding_course_build": "b26947f2bc8e77454819d3b794ecc126e3d05c67aafc04f4df4010af4584a24f",
   "onboarding_course_chapter_description": "1d019a5524d58301babef0b2d3b1aafad82f1cbf6a4671a3c8e2882c502d4eac",
   "onboarding_course_chapters": "74f2c22e170847c6c1fb398017606d99f0e59d5b1d7c786e91a75234a149f84a",
   "onboarding_course_failed": "02ae033320d07994f8ceb68a917ba95cb9d7111dd9ca042d412c450c63d1567e",
@@ -108,7 +107,6 @@
   "onboarding_level_advanced_description": "9681bdabc2bc67c2395fcb62407c4eccc8997348c99c58fd5e3115a72085a182",
   "onboarding_level_basic": "c7bd14c408278debc93ad832bc07c046139f12985a318da6be7e46fa6aefa036",
   "onboarding_level_basic_description": "c9c577367f5dfa0a35f9b045affd93c90194abdda18ada3f0f1d1d70bc5ac806",
-  "onboarding_level_description": "551438445cad704a9c9c6b2483b9796074172d19bcbb941576706ac76804e1ad",
   "onboarding_level_intermediate": "5429f01f3f5ae7f5d471408062bd6258f020f8fe7ab336019ebcce1ebc1455dc",
   "onboarding_level_intermediate_description": "940c5e69900a99f9291b551b504d4e0328d1700a831b521ccc9e530f17eff7b2",
   "onboarding_level_label": "2b597da54ea2b67ae34711d23917d74c47545c051c93cb48e5a51db373f14a4a",
@@ -120,7 +118,7 @@
   "onboarding_library_course_fits": "1c2ef15952bac2a92386137179367eff3e6f4757a698f45474d1e1fa3598b127",
   "onboarding_limit_daily_explanations": "d22202d14ea8fb4f31609136f6b75d982b90efca94d5551b50219b8fd2925a06",
   "onboarding_limit_daily_goals": "27c2b8c2d1f629666da6dcd438aa73620eee9d0a3a96921a403821362e999182",
-  "onboarding_limit_guest": "606bf0abec1818007ca7d552499db1b8629256186f22984ef2ca6573c0f920a0",
+  "onboarding_limit_guest": "585093084c2963b4f6cbe3297e4acaee4599ac72cbbd5f7e1ec1a50f96f84656",
   "onboarding_limit_sign_up_required": "daa945d6ba31308c3e683363b0b6d5490e4aca083d7c8da92de7e565359df87a",
   "onboarding_limit_slow_down": "b16755c87171d6dfe1c6ceb47badf68b81473299481505944bd2a4d9dcc488a3",
   "onboarding_looks_right": "91f7309fa418248cff8174af20adff1d1872b88e9c238ef3d89cdbb2667c7bfb",
@@ -343,7 +341,7 @@
     <string name="onboarding_your_text">Metnin</string>
     <string name="onboarding_limit_daily_explanations">Bugünkü hızlı açıklama sınırına ulaştın. Yarın tekrar kullanabilir veya abone olup devam edebilirsin.</string>
     <string name="onboarding_limit_daily_goals">Paketinin günlük yeni hedef başlatma sınırına ulaştın. Yarın tekrar dene.</string>
-    <string name="onboarding_limit_guest">Hesap oluşturmadan tek bir hedefi takip edebilirsin. Devam etmek için ücretsiz hesap oluştur.</string>
+    <string name="onboarding_limit_guest">Hesap açmadan tek bir hedef üzerinde çalışabilirsin. Başka bir hedefe başlamak için ücretsiz hesap aç.</string>
     <string name="onboarding_limit_sign_up_required">Devam etmek için ücretsiz bir hesap oluştur.</string>
     <string name="onboarding_limit_slow_down">Kısa sürede çok hedefe başladın. Birkaç dakika sonra tekrar dene.</string>
     <string name="onboarding_read_limit_guest">Hesap oluşturmadan günde birkaç yeni hedef gönderebilirsin. Devam etmek için ücretsiz hesap oluştur.</string>
@@ -596,7 +594,6 @@
     <string name="onboarding_purpose_refresh_description">Eski seviyeme dönmek istiyorum</string>
     <string name="onboarding_purpose_other">Başka bir şey</string>
     <string name="onboarding_level_title">Şu an ne kadar bilgin var?</string>
-    <string name="onboarding_level_description">Bu sadece planının nereden başlayacağını değiştirir.</string>
     <string name="onboarding_level_label">Seviyen</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
     <string name="onboarding_you_picked">Seçimin: %1$s</string>
@@ -618,8 +615,7 @@
     </plurals>
     <!-- Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence -->
     <string name="onboarding_course_language_note">Bu kursun dili %1$s. Derslerin dili %2$s olacak.</string>
-    <string name="onboarding_course_build">Planımı oluştur</string>
-    <!-- Read out while Build my plan starts the course. -->
+    <!-- Read out while Continue starts the course. -->
     <string name="onboarding_course_starting">Planını başlatıyoruz…</string>
     <string name="onboarding_course_failed">Bu kursu başlatamadık.</string>
     <string name="onboarding_course_start_free">Ücretsiz başla, hesap gerekmez.</string>

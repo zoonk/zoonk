@@ -109,8 +109,6 @@ class CallResultScreenshots {
             listOf(
                 R.string.conversation_went_well,
                 R.string.conversation_to_improve,
-                R.string.conversation_by_criterion,
-                R.string.conversation_work_on_first,
                 R.string.conversation_next_task,
                 R.string.steps_continue,
             )

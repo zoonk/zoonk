@@ -78,7 +78,7 @@ private struct OwnedFeedbackForm: View {
   }
 }
 
-extension FeedbackFormStore: Identifiable {
+extension FeedbackFormStore {
   /// Only a visitor or a guest, whose account has no real email, types an email to be answered at.
   convenience init(
     api: any FeedbackAPIClient, context: FeedbackContext?, session: SessionStore,
@@ -88,7 +88,9 @@ extension FeedbackFormStore: Identifiable {
       api: api, context: context,
       defaultEmail: learner.summary.value?.identity.isAnonymous == true
         ? nil : session.account?.user.email,
-      token: session.authenticatedSession?.bearerToken, asksTopic: asksTopic)
+      token: session.authenticatedSession?.bearerToken, asksTopic: asksTopic,
+      initialMessage: context?.reportType == .saveFailure
+        ? String(localized: "I couldn't save my answers.", table: "Feedback") : "")
   }
 
   var asksForEmail: Bool {
@@ -264,14 +266,14 @@ private struct FeedbackForm: View {
   }
 
   private var emailField: some View {
-    TextField(
+    LabeledTextField(
       text: $store.email,
       prompt: Text(
         "you@example.com",
         tableName: "Feedback",
         comment:
           "An example email address in an empty email field. Localize \"you\" and keep example.com."
-      ).fieldPrompt()
+      )
     ) { emailLabel }
     .focused($focusedField, equals: .email)
     .textInputAutocapitalization(.never)
@@ -282,7 +284,6 @@ private struct FeedbackForm: View {
     .onSubmit {
       focusedField = .message
     }
-    .accessibilityLabel(emailLabel)
   }
 
   private var emailLabel: Text {

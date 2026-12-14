@@ -12,10 +12,6 @@ import {
 import { useExtracted } from "next-intl";
 import { useTaskExitAsk } from "./task-close";
 
-/** The set's button height for the pointer in use, growing only when a long label wraps. */
-const WAY_OUT_CLASS =
-  "h-auto min-h-control max-w-full py-1.5 text-center text-balance whitespace-normal";
-
 /**
  * A test's two ways out, behind its ✕: leave and come back to it, or end it with the answers
  * given. Offered only while stopping gives a result; before that the ✕ just leaves. `hint` takes
@@ -47,12 +43,11 @@ export function TestWaysOut({
           className="flex flex-col gap-2 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
           data-slot="test-ways-out"
         >
-          <Button className={WAY_OUT_CLASS} onClick={onLeave} size="lg">
+          <Button onClick={onLeave} size="lg">
             {t("Finish later")}
           </Button>
 
           <Button
-            className={WAY_OUT_CLASS}
             disabled={waits}
             focusableWhenDisabled
             onClick={() => {

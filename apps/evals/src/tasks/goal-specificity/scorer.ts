@@ -1,6 +1,10 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { isJsonObject } from "@zoonk/utils/json";
+import {
+  type GoalSpecificitySchema,
+  goalSpecificitySchema,
+} from "@zoonk/ai/tasks/identity/goal-specificity";
+import { isJsonObject, parseJsonOrNull } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 
 export type GoalSpecificityExpected = {
@@ -13,39 +17,6 @@ export type GoalSpecificityExpected = {
   noPersonalDetails?: boolean;
 };
 
-type GeneratedSpecificity = {
-  privateCourse: boolean | null;
-  split: { generalGoal: string | null; personalDetails: string[] } | null;
-};
-
-function getSplit(parsed: Record<string, unknown>): GeneratedSpecificity["split"] {
-  if (!Array.isArray(parsed.personalDetails)) {
-    return null;
-  }
-
-  return {
-    generalGoal: typeof parsed.generalGoal === "string" ? parsed.generalGoal : null,
-    personalDetails: parsed.personalDetails.filter(
-      (item): item is string => typeof item === "string",
-    ),
-  };
-}
-
-function getGenerated(output: string): GeneratedSpecificity {
-  try {
-    const parsed: unknown = JSON.parse(output);
-
-    if (!isJsonObject(parsed)) {
-      return { privateCourse: null, split: null };
-    }
-
-    const privateCourse = typeof parsed.privateCourse === "boolean" ? parsed.privateCourse : null;
-    return { privateCourse, split: getSplit(parsed) };
-  } catch {
-    return { privateCourse: null, split: null };
-  }
-}
-
 function includesText(haystack: string | null, needle: string): boolean {
   return normalizeString(haystack ?? "").includes(normalizeString(needle));
 }
@@ -55,7 +26,7 @@ function getSplitProblems({
   split,
 }: {
   expected: GoalSpecificityExpected;
-  split: NonNullable<GeneratedSpecificity["split"]>;
+  split: GoalSpecificitySchema;
 }): string[] {
   const details = split.personalDetails.join(" | ");
 
@@ -64,6 +35,7 @@ function getSplitProblems({
     !expected.generalKeywords.some((keyword) => includesText(split.generalGoal, keyword));
 
   return [
+    split.personalDetails.some((item) => !item.trim()) && "Blank personal detail.",
     expected.noPersonalDetails &&
       split.personalDetails.length > 0 &&
       "Invented personal details for a general audience.",
@@ -82,7 +54,7 @@ function getSplitProblems({
 }
 
 export const scoreGoalSpecificity: TaskScorer<GoalSpecificityExpected> = ({ output, testCase }) => {
-  const generated = getGenerated(output);
+  const parsed = parseJsonOrNull(output);
   const expected = testCase.expected;
 
   if (!expected) {
@@ -91,19 +63,34 @@ export const scoreGoalSpecificity: TaskScorer<GoalSpecificityExpected> = ({ outp
 
   const classification = {
     expected: String(expected.privateCourse),
-    predicted: generated.privateCourse === null ? null : String(generated.privateCourse),
+    predicted:
+      isJsonObject(parsed) && typeof parsed.privateCourse === "boolean"
+        ? String(parsed.privateCourse)
+        : null,
   };
 
-  if (generated.privateCourse !== expected.privateCourse) {
-    const conclusion = `Expected privateCourse ${String(expected.privateCourse)}.`;
-    return { ...createFixedScore({ conclusion, score: 6 }), classification };
-  }
+  const split = goalSpecificitySchema.safeParse(parsed);
 
-  const problems = generated.split ? getSplitProblems({ expected, split: generated.split }) : [];
+  const problems = split.success
+    ? getSplitProblems({ expected, split: split.data })
+    : [
+        "Expected a boolean privateCourse, a string or null generalGoal and a list of strings for personalDetails.",
+      ];
 
-  if (problems.length > 0) {
-    return { ...createFixedScore({ conclusion: problems.join(" "), score: 8 }), classification };
-  }
+  const correct = classification.expected === classification.predicted;
 
-  return { ...createFixedScore({ conclusion: "None", score: 10 }), classification };
+  const conclusion = [!correct && `Expected privateCourse ${classification.expected}.`, ...problems]
+    .filter(Boolean)
+    .join(" ");
+
+  const splitScore = problems.length === 0 ? 10 : 8;
+
+  return {
+    ...createFixedScore({
+      conclusion: conclusion || "None",
+      score: correct && split.success ? splitScore : 6,
+    }),
+    classification,
+    codeCheck: { passed: Number(problems.length === 0), problems, total: 1 },
+  };
 };

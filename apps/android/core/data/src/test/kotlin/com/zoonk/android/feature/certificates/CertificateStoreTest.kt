@@ -3,10 +3,8 @@ package com.zoonk.android.feature.certificates
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CertificateImageUrls
 import com.zoonk.api.models.OwnedCertificate
-import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -66,23 +64,6 @@ class CertificateStoreTest {
             assertEquals(1, api.reads)
         }
 
-    @Test
-    fun upNextKeepsActiveCoursesWithLessonsAndLanguagesAsMainDoes() {
-        val upNext =
-            certificateUpNext(
-                listOf(
-                    goal("Python", kind = "learn", lessons = 3 to 12),
-                    goal("Spanish", kind = "language"),
-                    goal("SAT", kind = "exam", lessons = 0 to 0),
-                    goal("Guitar", kind = "learn", status = "paused", lessons = 1 to 4),
-                    goal("Rust", kind = "learn", status = "completed", lessons = 4 to 4),
-                    goal("Why is the sky blue?", kind = "explain"),
-                ),
-            )
-
-        assertEquals(listOf("Python" to 0.25, "Spanish" to null), upNext.map { it.goal.displayName to it.progress })
-    }
-
     private fun TestScope.store(api: CertificatesApi): CertificateStore {
         val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
         return CertificateStore(api, AppCache(FakeSession(ana), scope))
@@ -111,28 +92,6 @@ private class FakeCertificatesApi(
         session: AuthenticatedSession,
         goalId: UUID,
     ) = held
-
-    override suspend fun goals(session: AuthenticatedSession) = emptyList<PathGoal>()
-}
-
-private fun goal(
-    title: String,
-    kind: String,
-    status: String = "active",
-    lessons: Pair<Int, Int>? = null,
-): PathGoal {
-    val plan =
-        lessons?.let { (done, total) ->
-            """{"currentPhase":null,"lessonsDone":$done,"lessonsTotal":$total,"phaseCount":1,"ready":true}"""
-        }
-    return ApiJson.decodeFromString(
-        """
-        {"createdAt":"2026-11-03T00:00:00.000Z","details":{},"examBlueprintId":null,
-         "id":"${UUID.randomUUID()}","isActive":false,"kind":"$kind","language":"en","plan":${plan ?: "null"},
-         "primaryCourseId":null,"prompt":"$title","status":"$status",
-         "examDate":null,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"$title","displayName":"$title"}
-        """.trimIndent(),
-    )
 }
 
 private fun owned(code: String): OwnedCertificate {

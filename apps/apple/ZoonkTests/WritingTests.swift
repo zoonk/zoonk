@@ -494,15 +494,12 @@ final class WritingDraftTests: XCTestCase {
     await writer.flush()
     XCTAssertTrue(writer.saveFailed)
 
-    var waited = 0
-    while await server.draft.text != "Typed on the train.", waited < 100 {
-      try await Task.sleep(for: .milliseconds(50))
-      waited += 1
+    try await waitForTestCondition("The retry never cleared the failed save") {
+      !writer.saveFailed
     }
 
     let stored = await server.draft
     XCTAssertEqual(stored.text, "Typed on the train.")
-    XCTAssertFalse(writer.saveFailed)
   }
 
   func testNothingTypedWhileGradingIsLost() async {

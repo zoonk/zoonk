@@ -87,6 +87,10 @@ function findNamedSubjects({
   said: string;
   subjects: readonly Subject[];
 }): Subject[] {
+  if (!said) {
+    return [];
+  }
+
   const exact = subjects.filter((subject) => namesExactly({ said, subject }));
   return exact.length > 0 ? exact : subjects.filter((subject) => namesPartly({ said, subject }));
 }
@@ -247,8 +251,7 @@ export function scopeSections({
 
 /**
  * Part of an exam has no share of the exam's points to score on, so its mock counts right answers.
- * Sections no subject is found in stay whole; without sections, the exam's size is cut to its
- * subjects' share.
+ * When no section matches, let the mock use only the selected subjects' questions.
  */
 function scopeMock({
   kept,
@@ -268,7 +271,7 @@ function scopeMock({
   const sections = scopeSections({ kept, structure });
 
   if (!sections && mock.sections.length > 0) {
-    return { ...mock, scoring };
+    return null;
   }
 
   if (!sections) {
@@ -297,11 +300,23 @@ function scopeMock({
   };
 }
 
-/**
- * The exam as far as the learner prepares it: the subjects their words name, with the parts
- * counted inside them, and the mock as far as it asks those. The whole exam when they named none,
- * or none of their words names a subject of it.
- */
+export function resolveExamSubjects({
+  examSubjects,
+  structure,
+}: {
+  examSubjects: readonly string[];
+  structure: ExamStructure;
+}) {
+  const matches = [...new Set(examSubjects)].map((said) => ({
+    said,
+    subjects: findNamedSubjects({ said: toKey(said), subjects: structure.subjects }),
+  }));
+
+  const missing = matches.flatMap(({ said, subjects }) => (subjects.length > 0 ? [] : [said]));
+  const named = new Set(matches.flatMap(({ subjects }) => subjects.map((subject) => subject.name)));
+  return { missing, named };
+}
+
 export function scopeExamStructure({
   examSubjects,
   structure,
@@ -309,32 +324,41 @@ export function scopeExamStructure({
   examSubjects: readonly string[];
   structure: ExamStructure;
 }): ExamStructure {
-  const named = new Set(
-    examSubjects.flatMap((said) =>
-      findNamedSubjects({ said: toKey(said), subjects: structure.subjects }).map(
-        (subject) => subject.name,
-      ),
-    ),
-  );
+  if (examSubjects.length === 0) {
+    return structure;
+  }
+
+  const { missing, named } = resolveExamSubjects({ examSubjects, structure });
 
   if (named.size === 0) {
-    return structure;
+    return { ...structure, formats: [], mock: null, pastQuestions: null, subjects: [] };
   }
 
   const withPicks = addFixedPicks({ named, structure });
   const kept = addParts({ named: withPicks, subjects: structure.subjects });
-  const parts = listNamedParts({ examSubjects, structure });
 
-  return (
-    (parts.length > 0 && scopeToParts({ kept, parts, structure })) ||
-    keepExamSubjects(structure, kept)
-  );
-}
+  const parts = listNamedParts({
+    examSubjects: examSubjects.filter((name) => !missing.includes(name)),
+    structure,
+  });
 
-function keepExamSubjects(structure: ExamStructure, kept: ReadonlySet<string>): ExamStructure {
+  const scoped = parts.length > 0 && scopeToParts({ kept, parts, structure });
+
+  if (scoped) {
+    return scoped;
+  }
+
+  const { pastQuestions } = structure;
+
   return {
     ...structure,
     mock: scopeMock({ kept, structure }),
+    ...(pastQuestions && {
+      pastQuestions: {
+        ...pastQuestions,
+        subjects: pastQuestions.subjects.filter(({ name }) => kept.has(name)),
+      },
+    }),
     subjects: structure.subjects.filter((subject) => kept.has(subject.name)),
   };
 }

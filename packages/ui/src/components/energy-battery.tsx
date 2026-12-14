@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { clamp } from "@zoonk/utils/clamp";
 import { useId } from "react";
 
 const BOX = { height: 52, width: 100 };
@@ -15,10 +16,6 @@ const DETAIL = {
   mark: { cells: 1, gap: 0, pad: 13, radius: 3, shell: 12, stroke: 7 },
   object: { cells: 5, gap: 3.5, pad: 9, radius: 3.5, shell: 11, stroke: 4 },
 } as const;
-
-function clamp(value: number): number {
-  return Math.min(1, Math.max(0, value));
-}
 
 /**
  * Energy as a battery on its side that fills in amber. `size="object"` is the battery as a screen's
@@ -78,8 +75,8 @@ export function EnergyBattery({
 
       {Array.from({ length: cells }, (_, index) => {
         const x = pad + index * (cell + gap);
-        const held = clamp(before * cells - index);
-        const full = clamp(share * cells - index);
+        const held = clamp(before * cells - index, 0, 1);
+        const full = clamp(share * cells - index, 0, 1);
 
         const span = (start: number, end: number) => ({
           height: height + BLEED * 2,

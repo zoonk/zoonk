@@ -150,7 +150,7 @@ struct LanguageUnitScreen: View {
             await unit.refresh()
           }
         case .idle, .loading:
-          ProgressView()
+          PageLoading()
         }
       }
       .barTitleAfterHero(
@@ -342,21 +342,8 @@ struct LanguageUnitContent: View {
         }
 
         if unit.canTestOut {
-          Button {
+          TestOutRow(title: unit.unit.title, scope: .unit) {
             router.open(.testOut(.start(.chapter(unit.unit.chapterId))))
-          } label: {
-            ListRow(
-              Text(
-                "Already know this?", tableName: "Plan", comment: "Offers the chapter's test-out")
-            ) {
-              Image(systemName: "forward")
-                .foregroundStyle(.mutedForeground)
-                .accessibilityHidden(true)
-            } trailing: {
-              Text("Take the test", tableName: "Plan", comment: "What the test-out row opens")
-                .typeStyle(.meta)
-            }
-            .disclosureChevron()
           }
         }
 

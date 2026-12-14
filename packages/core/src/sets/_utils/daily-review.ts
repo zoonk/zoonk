@@ -15,6 +15,7 @@ import { getPracticePicks } from "../../library/exams/practice-picks";
 import { getGoalField } from "../../library/items/item-field";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { getDrillKind } from "../../mistakes/mistake-drills";
+import { loadMistakeReplays } from "../../mistakes/mistake-replay";
 import { type PathItem } from "../../plans/path/path-items";
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
@@ -53,8 +54,7 @@ async function loadMistakeDrills({
 }: ReviewDay & { skillIds: readonly string[] }): Promise<Drill[]> {
   const mistakes = await prisma.mistake.findMany({
     orderBy: [{ missedAt: "asc" }, { id: "asc" }],
-    select: { cause: true, id: true, itemId: true },
-    take: QUESTION_CAP,
+
     where: {
       ...openVisibleMistakeWhere,
       NOT: { attempt: { studySession: { goalId: { not: goal.id } } } },
@@ -65,10 +65,11 @@ async function loadMistakeDrills({
     },
   });
 
+  const replay = await loadMistakeReplays({ mistakes, userId: goal.userId });
   const asked = new Set<string>();
 
   return mistakes.flatMap(({ cause, id, itemId }) => {
-    if (!itemId || asked.has(itemId)) {
+    if (!itemId || !replay.get(id) || asked.has(itemId) || asked.size >= QUESTION_CAP) {
       return [];
     }
 

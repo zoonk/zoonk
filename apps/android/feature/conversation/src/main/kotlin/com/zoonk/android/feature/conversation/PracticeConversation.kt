@@ -3,7 +3,6 @@ package com.zoonk.android.feature.conversation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -58,6 +57,7 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.glyphScale
@@ -407,11 +407,7 @@ private fun LengthChoices(
     val choices = (call.minutes + call.plusMinutes).sorted()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.conversation_call_length), style = MaterialTheme.typography.titleSmall)
-        FlowRow(
-            Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        SelectionChips(Modifier.selectableGroup()) {
             choices.forEach { minutes ->
                 SelectionChip(
                     text = formatMinutes(minutes.toInt(), locale),

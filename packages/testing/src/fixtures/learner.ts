@@ -2,6 +2,7 @@ import { type Attempt, type LearnerSkill, type Mistake, prisma } from "@zoonk/db
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
+import { choiceItemContent, itemFixture, skillFixture } from "./skills";
 
 const DEFAULT_ATTEMPT_DURATION_MS = 5000;
 
@@ -103,4 +104,15 @@ export async function mistakeFixture(
   return prisma.mistake.create({
     data: { missedAt: attrs.createdAt, snapshot: { answer: "Wrong answer", question }, ...attrs },
   });
+}
+
+export async function playableMistakeFixture(attrs: Parameters<typeof mistakeFixture>[0]) {
+  const { id: skillId } = attrs.skillId ? { id: attrs.skillId } : await skillFixture();
+
+  const item = await itemFixture({
+    content: choiceItemContent(getString(attrs.snapshot, "question") ?? undefined),
+    skillId,
+  });
+
+  return mistakeFixture({ ...attrs, itemId: item.id, skillId });
 }

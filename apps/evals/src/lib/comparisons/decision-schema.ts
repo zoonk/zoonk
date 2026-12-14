@@ -51,7 +51,13 @@ export const decisionSchema = z.object({
       votes: z.record(z.string(), direction),
     }),
   ),
-  outcome: z.enum(["switch", "retain", "neither qualifies", "insufficient evidence"]),
+  outcome: z.enum([
+    "switch",
+    "retain",
+    "neither qualifies",
+    "insufficient evidence",
+    "owner review",
+  ]),
   preferences: z.array(preferenceRow),
   readers: z.array(
     z.object({

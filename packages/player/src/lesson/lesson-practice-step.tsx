@@ -1,5 +1,6 @@
 "use client";
 
+import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
 import { QuestionMainAction } from "@zoonk/learn/_components/question-actions";
 import { VerdictExplain, VerdictExplainPanel } from "@zoonk/learn/_components/verdict-explain";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
@@ -63,7 +64,7 @@ function getPracticeResult({ answer, dispute, lesson, result, spoken }: Props) {
     return null;
   }
 
-  const answerText = answer && "text" in answer ? answer.text : "";
+  const answerText = answer && "text" in answer ? answer.text : null;
   return { ...fromServerCheck({ answerText, result }), savedMistake: false };
 }
 
@@ -91,14 +92,15 @@ function ChallengePracticeAction() {
   }
 
   return (
-    <QuestionMainAction
-      action={primary.label}
-      busy={primary.busy}
-      disabled={primary.disabled}
-      enter="host"
-      id="challenge-practice-action"
-      onPress={runPrimary}
-    />
+    <MainActionInBar>
+      <QuestionMainAction
+        action={primary.label}
+        busy={primary.busy}
+        disabled={primary.disabled}
+        id="challenge-practice-action"
+        onPress={runPrimary}
+      />
+    </MainActionInBar>
   );
 }
 

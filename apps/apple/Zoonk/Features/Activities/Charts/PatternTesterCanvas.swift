@@ -111,18 +111,14 @@ struct PatternTesterCanvas: View {
         Text(verbatim: "/").foregroundStyle(.mutedForeground)
       }
 
-      // Main names its field only to VoiceOver; a SwiftUI field would show its label as a prompt.
-      TextField(
+      LabeledTextField(
         text: Binding(get: { pattern }, set: change), selection: $selection,
-        prompt: Text(verbatim: formula?.placeholder ?? "").fieldPrompt()
+        prompt: Text(verbatim: formula?.placeholder ?? "")
       ) {
-        EmptyView()
-      }
-      .accessibilityLabel(
         isRegex
           ? Text("Your pattern", tableName: "ActivitiesCharts")
           : Text("Your formula", tableName: "ActivitiesCharts")
-      )
+      }
       .accessibilityHint(textAlternative)
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
@@ -445,7 +441,7 @@ struct PatternTesterCanvas: View {
       ForEach(Array(formula.examples.enumerated()), id: \.offset) { index, example in
         let result = results?[index]
 
-        Divider()
+        RowDivider()
 
         GridRow {
           ForEach(example.inputs, id: \.name) { input in
@@ -688,12 +684,9 @@ struct PatternTesterExplain: View {
           .typeStyle(.body.weight(.medium))
           .foregroundStyle(.mutedForeground)
 
-        Text(verbatim: formula?.shownSolution ?? "/\(fields.solution)/")
-          .typeStyle(.code)
-          .textSelection(.enabled)
+        ProgramOutputText(text: formula?.shownSolution ?? "/\(fields.solution)/")
           .padding(.horizontal, 12)
           .padding(.vertical, 10)
-          .frame(maxWidth: .infinity, alignment: .leading)
           .activityBox()
       }
     }

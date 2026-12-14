@@ -52,7 +52,10 @@ struct MaterialBox<Send: View>: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
   @State private var isFocused = false
-  @AccessibilityFocusState private var paperclipFocused: Bool
+  @FocusState private var keyboard: Control?
+  @AccessibilityFocusState private var voiceOver: Control?
+
+  private enum Control { case paperclip, send, words }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -87,13 +90,16 @@ struct MaterialBox<Send: View>: View {
       HStack(alignment: .bottom, spacing: 4) {
         if let composer, showsPaperclip(composer) {
           MaterialPaperclip(composer: composer, language: language)
-            .accessibilityFocused($paperclipFocused)
+            .focused($keyboard, equals: .paperclip)
+            .accessibilityFocused($voiceOver, equals: .paperclip)
         }
 
         Spacer(minLength: 0)
 
         // A send pressed with nothing to send puts the caret in the words, as main's does.
         send
+          .focused($keyboard, equals: .send)
+          .accessibilityFocused($voiceOver, equals: .send)
           .environment(\.focusesBoxWords, FocusesBoxWords { isFocused = true })
       }
     }
@@ -116,10 +122,25 @@ struct MaterialBox<Send: View>: View {
         providers, into: composer, language: language, canAttach: canAttach,
         isGuest: !learner.canAttachMaterial, atLimit: atUploadsLimit, onboarding: onboarding)
     }
+    .onChange(of: composer?.items.count ?? 0) { previous, count in
+      guard count > previous, let composer, composer.capacity > 1, !isFocused else { return }
+      if composer.hasRoom, showsPaperclip(composer) {
+        keyboard = .paperclip
+        voiceOver = .paperclip
+      } else {
+        keyboard = .send
+        voiceOver = .send
+      }
+    }
     .onChange(of: showsWords) { _, shows in
       // The words gave way to a chip: nothing in the box is typed in.
       if !shows {
         isFocused = false
+        keyboard = .send
+        voiceOver = .send
+      } else if composer?.failure != nil {
+        isFocused = true
+        voiceOver = .words
       }
     }
     .onChange(of: composer?.focus) { _, focus in
@@ -129,10 +150,12 @@ struct MaterialBox<Send: View>: View {
 
       composer.focus = nil
 
-      if focus == .paperclip, showsPaperclip(composer) {
-        paperclipFocused = true
+      if focus == .paperclip, composer.capacity > 1, showsPaperclip(composer) {
+        keyboard = .paperclip
+        voiceOver = .paperclip
       } else {
         isFocused = true
+        voiceOver = .words
       }
     }
     .sheet(item: opened) { item in
@@ -163,7 +186,9 @@ struct MaterialBox<Send: View>: View {
       text: $words, isFocused: $isFocused, limit: limit, prompt: prompt ?? documentPrompt,
       label: label,
       style: style, returnKey: returnKey, isReadOnly: isReadOnly, paste: takes,
-      pasteImages: takesImages, onSubmit: onSubmit)
+      pasteImages: takesImages, onSubmit: onSubmit
+    )
+    .accessibilityFocused($voiceOver, equals: .words)
   }
 
   /// The words give way to the one piece a box with room for one holds.

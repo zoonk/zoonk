@@ -223,6 +223,9 @@ struct PracticeNumericEntry: Hashable, Sendable, Decodable {
 
   let kind: Kind
   let places: Int?
+  var locale: String?
+
+  var numberLocale: Locale { locale.map { Locale(identifier: $0) } ?? .appLanguage }
 }
 
 struct PracticeNumericUnit: Hashable, Sendable, Decodable {
@@ -325,6 +328,7 @@ struct PracticeFeedback: Hashable, Sendable, Decodable {
   var blank: Bool
   /// Null in checkpoints until they end.
   var correctAnswer: PracticeAnswer?
+  var formattedAnswer: String?
   var explanation: String?
   var hyperdrive: Hyperdrive
   var isCorrect: Bool

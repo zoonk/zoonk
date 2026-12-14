@@ -205,12 +205,18 @@ export function UploadAllowance({
 }
 
 /** Read by screen readers once material is in; keyed, so a second "Your text" is heard too. */
-function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
+export function AddedAnnouncement({
+  added,
+  attached,
+}: {
+  added: AttachedSource | null;
+  attached: readonly StartAttachment[];
+}) {
   const t = useExtracted();
 
   return (
     <p className="sr-only" role="status">
-      {added && (
+      {added && attached.some((item) => item.id === added.id) && (
         <span key={added.id}>
           {t({
             description:
@@ -246,7 +252,7 @@ export function MaterialNotices({
 
   return (
     <>
-      <AddedAnnouncement added={attached.some((item) => item.id === added?.id) ? added : null} />
+      <AddedAnnouncement added={added} attached={attached} />
       <UnreadableNote items={attached} />
       <AttachFailureNotice failure={failure} />
 

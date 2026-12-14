@@ -47,6 +47,9 @@
       "kind": "local",
       "path": "ZoonkAPI",
     }, {
+      "kind": "local",
+      "path": "ZoonkCore",
+    }, {
       "kind": "remote",
       "repository": "https://github.com/apple/swift-openapi-runtime",
       "version": {
@@ -73,7 +76,7 @@
       "kind": "group",
       "name": "UI Test Resources",
       "children": [
-        { "path": "Zoonk/Resources/StoreKit/Subscriptions.storekit", "target-membership": [ "ZoonkUITests/resources" ] },
+        { "path": "Zoonk/Resources/StoreKit/Subscriptions.storekit", "target-membership": [ "ZoonkTests/resources", "ZoonkUITests/resources" ] },
         { "path": "ZoonkUITests/LearnerSummaryUITestFixture.swift", "target-membership": [ "ZoonkTests/compile-sources" ] },
       ],
     }, {
@@ -159,12 +162,20 @@
           "product-name": "ZoonkAPI",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "package": "ZoonkCore",
+          "product-name": "ZoonkCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "ZoonkCore",
+          "product-name": "ZoonkWire",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "package": "posthog-ios",
           "product-name": "PostHog",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "sentry-cocoa",
-          "product-name": "Sentry",
+          "product-name": "SentrySPM",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "swift-http-types",
@@ -232,6 +243,7 @@
         "GENERATE_INFOPLIST_FILE": "YES",
         "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
         "MARKETING_VERSION": "1.0",
+        "OTHER_SWIFT_FLAGS": "$(inherited) -Xcc -Wno-error=deprecated-declarations",
         "PRODUCT_BUNDLE_IDENTIFIER[config=Debug]": "com.zoonk.dev.ZoonkTests",
         "PRODUCT_BUNDLE_IDENTIFIER[config=Release]": "com.zoonk.ZoonkTests",
         "PRODUCT_NAME": "$(TARGET_NAME)",
