@@ -207,10 +207,25 @@ private struct SubjectWrittenAnswers: View {
           Button {
             router.open(.writingAnswer(attemptId: answer.attemptId))
           } label: {
-            ListRow(
-              Text(answer.title), description: scores(answer).map { Text(verbatim: $0) },
-              descriptionFacts: facts(answer)
-            )
+            RowLayout {
+              EmptyView()
+            } words: {
+              let title = Text(answer.title)
+              title
+                .layoutPart(.label, text: title)
+                .typeStyle(.rowTitle)
+                .foregroundStyle(Color(.foreground))
+
+              let lines = factLines(answer)
+              ForEach(lines.indices, id: \.self) { index in
+                FactSegments(lines[index])
+                  .layoutPart(.note)
+                  .typeStyle(.meta)
+                  .foregroundStyle(.mutedForeground)
+              }
+            } value: {
+              EmptyView()
+            }
             .disclosureChevron()
           }
         }
@@ -242,18 +257,19 @@ private struct SubjectWrittenAnswers: View {
 
   private typealias Answer = GoalPlan.WrittenPractice.Subject.Answer
 
-  private func scores(_ answer: Answer) -> String? {
+  private func factLines(_ answer: Answer) -> [[String]] {
     let first = result(
       answer.range, max: answer.max, decimals: answer.decimals, criteria: answer.criteria)
     guard let rewrite = answer.latestRewrite,
       let latest = result(
         rewrite.range, max: rewrite.max, decimals: rewrite.decimals, criteria: rewrite.criteria)
-    else { return first }
+    else { return [first.map { [$0] }, facts(answer)].compactMap { $0 } }
 
     return [
-      first.map { [String(localized: "First draft", table: "Essay"), $0].joinedFacts() },
-      [String(localized: "After feedback", table: "Essay"), latest].joinedFacts(),
-    ].compactMap { $0 }.joined(separator: "\n")
+      first.map { [String(localized: "First draft", table: "Essay"), $0] },
+      [String(localized: "After feedback", table: "Essay"), latest],
+      facts(answer),
+    ].compactMap { $0 }
   }
 
   private func result(
