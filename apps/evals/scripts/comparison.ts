@@ -8,6 +8,7 @@ import { caseRuns, ownerReads } from "@/lib/comparisons/case-evidence";
 import { decide } from "@/lib/comparisons/decision";
 import { decisionSchema } from "@/lib/comparisons/decision-schema";
 import { canAdjudicate } from "@/lib/comparisons/evidence";
+import { hash as hashOutput } from "@/lib/comparisons/identity";
 import {
   DIRECTION_LABELS,
   OUTCOME_LABELS,
@@ -371,7 +372,11 @@ function outputLine(taskId: string, id: string, output: unknown, slot: { hash: s
     return "no output";
   }
 
-  return path.relative(process.cwd(), path.join(directory(taskId, id), "outputs", slot.hash));
+  const folder = path.relative(process.cwd(), path.join(directory(taskId, id), "outputs"));
+  const raw = path.join(folder, slot.hash);
+  const shown = typeof output === "string" ? hashOutput(output) : slot.hash;
+
+  return shown === slot.hash ? raw : `as read at ${path.join(folder, shown)}\n  Raw output: ${raw}`;
 }
 
 async function showCase(taskId: string, id: string) {
