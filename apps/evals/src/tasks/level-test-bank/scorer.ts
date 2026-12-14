@@ -1,91 +1,121 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskScoreResult, type TaskScorer, type TestCase } from "@/lib/types";
 import { type LevelTestQuestion } from "@zoonk/ai/tasks/language/level-test-bank";
 import {
   LEVEL_TEST_LEVELS,
   LEVEL_TEST_PASSAGE_WORDS,
   LEVEL_TEST_SKILLS,
 } from "@zoonk/ai/tasks/language/level-test-levels";
+import { countWords } from "@zoonk/utils/string";
+import { type Finding, reviewedFinding } from "./reviewed-questions";
 
-type LevelTestBankQuestions = { questions: LevelTestQuestion[] };
 const OPTIONS_PER_QUESTION = 4;
 
-function countWords(text: string): number {
-  return text.split(/\s+/u).filter(Boolean).length;
-}
-
-function getQuestionProblems(question: LevelTestQuestion): string[] {
-  const maxWords = LEVEL_TEST_PASSAGE_WORDS[question.level][question.skill].max;
-  const words = countWords(question.passage);
-  const label = `${question.level} ${question.skill}`;
-
-  return [
-    question.options.length !== OPTIONS_PER_QUESTION &&
-      `${label}: ${question.options.length} options instead of ${OPTIONS_PER_QUESTION}.`,
-    new Set(question.options.map((option) => option.trim())).size !== question.options.length &&
-      `${label}: two options are the same.`,
-    (!Number.isInteger(question.answerIndex) ||
-      question.answerIndex < 0 ||
-      question.answerIndex >= question.options.length) &&
-      `${label}: answer index ${question.answerIndex} is out of range.`,
-    words > maxWords && `${label}: the text has ${words} words, over ${maxWords}.`,
-  ].filter((problem) => typeof problem === "string");
-}
-
-function getGroupProblems({
-  bank,
-  level,
-  skill,
+function checkQuestion({
+  question,
+  index,
+  userInput,
 }: {
-  bank: LevelTestBankQuestions;
-  level: LevelTestQuestion["level"];
-  skill: LevelTestQuestion["skill"];
-}): string[] {
-  const questions = bank.questions.filter(
-    (question) => question.level === level && question.skill === skill,
-  );
+  question: LevelTestQuestion;
+  index: number;
+  userInput: TestCase["userInput"];
+}) {
+  const { answerIndex, level, options, passage, skill } = question;
+  const { max, min } = LEVEL_TEST_PASSAGE_WORDS[level][skill];
+  const words = countWords(passage);
+  const itemLocator = `questions[${index}]`;
+  const label = `${itemLocator} (${level} ${skill})`;
 
-  return [
-    ...(questions.length > 0 ? [] : [`${level} ${skill}: no questions.`]),
-    ...questions.flatMap((question) => getQuestionProblems(question)),
-  ];
+  const problems = [
+    options.length !== OPTIONS_PER_QUESTION &&
+      `${label}: ${options.length} options instead of ${OPTIONS_PER_QUESTION}.`,
+    new Set(options.map((option) => option.trim())).size !== options.length &&
+      `${label}: two options are the same.`,
+    (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= options.length) &&
+      `${label}: answer index ${answerIndex} is out of range.`,
+    words < min && `${label}: the text has ${words} words, under ${min}.`,
+    words > max && `${label}: the text has ${words} words, over ${max}.`,
+  ].filter((problem) => typeof problem === "string");
+
+  const finding = reviewedFinding({ itemLocator, question, userInput });
+
+  return { finding, itemLocator, problems, question };
 }
 
-function checkBankStructure(bank: LevelTestBankQuestions) {
-  const parts = LEVEL_TEST_LEVELS.flatMap((level) =>
-    LEVEL_TEST_SKILLS.map((skill) => getGroupProblems({ bank, level, skill })),
+export function checkLevelTestBank({ output, testCase }: { output: string; testCase: TestCase }) {
+  const bank = JSON.parse(output) as { questions: LevelTestQuestion[] };
+
+  const questions = bank.questions.map((question, index) =>
+    checkQuestion({ index, question, userInput: testCase.userInput }),
   );
 
-  return {
-    passed: parts.filter((problems) => problems.length === 0).length,
-    problems: parts.flat(),
-    total: parts.length,
-  };
-}
+  const groups = LEVEL_TEST_LEVELS.flatMap((level) =>
+    LEVEL_TEST_SKILLS.map((skill) => {
+      const group = questions.filter(
+        ({ question }) => question.level === level && question.skill === skill,
+      );
 
-export const checkLevelTestBank: TaskCodeChecks = ({ output }) => {
-  const bank = JSON.parse(output) as LevelTestBankQuestions;
-
-  const questions = bank.questions.map((question, index) => ({
-    ...question,
-    itemLocator: `questions[${index}]`,
-  }));
-
-  return {
-    ...checkBankStructure(bank),
-    blockingProblems: questions.length === 0 ? ["No placement question passed its check."] : [],
-    judgedOutput: JSON.stringify({ ...bank, questions }),
-    keyFlawLocators: questions.map((question) => question.itemLocator),
-  };
-};
-
-export const scoreLevelTestBank: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => ({
-      ...checkBankStructure(JSON.parse(value) as LevelTestBankQuestions),
-      judgedOutput: value,
+      return group.length > 0
+        ? group.flatMap(({ finding, problems }) =>
+            finding ? [...problems, finding.problem] : problems,
+          )
+        : [`${level} ${skill}: no questions.`];
     }),
-    criteria,
-    output,
-    testCase,
-  });
+  );
+
+  const findings = questions.flatMap(({ finding }) => finding ?? []);
+  const problems = groups.flat();
+  const criteria = new Set(findings.map((finding) => finding.criterion));
+
+  if (problems.length > findings.length) {
+    criteria.add("calibration");
+  }
+
+  return {
+    blockingProblems: questions.length === 0 ? ["No placement question passed its check."] : [],
+    criteria: [...criteria],
+    findings,
+    judgedOutput: JSON.stringify({
+      ...bank,
+      questions: questions.map(({ itemLocator, question }) => ({ ...question, itemLocator })),
+    }),
+    keyFlawLocators: questions.map(({ itemLocator }) => itemLocator),
+    passed: groups.filter((group) => group.length === 0).length,
+    problems,
+    total: groups.length,
+  };
+}
+
+function applyFindings(judged: TaskScoreResult, findings: Finding[]): TaskScoreResult {
+  const problems = [
+    ...(judged.problems ?? []),
+    ...findings.map(({ criterion, problem, severity }) => ({ criterion, problem, severity })),
+  ];
+
+  const flaws = new Map((judged.keyFlaws ?? []).map((flaw) => [flaw.itemLocator, flaw]));
+
+  for (const { keyFlaw } of findings) {
+    if (keyFlaw) {
+      flaws.set(keyFlaw.itemLocator, keyFlaw);
+    }
+  }
+
+  const major = problems.filter(({ severity }) => severity === "major");
+  const wrongKey = flaws.size > 0 || major.some(({ criterion }) => criterion === "answers");
+  const ceiling = Math.min(wrongKey ? 4 : 10, major.length > 0 ? 5 : 10);
+
+  return {
+    ...judged,
+    itemsScored: Math.max(judged.itemsScored ?? 0, flaws.size),
+    keyFlaws: [...flaws.values()],
+    problems,
+    score: judged.score === null ? null : Math.min(judged.score, ceiling),
+  };
+}
+
+export const scoreLevelTestBank: TaskScorer = async ({ criteria, output, testCase }) => {
+  const checks = checkLevelTestBank({ output, testCase });
+  const judged = await scoreWithCodeChecks({ check: () => checks, criteria, output, testCase });
+
+  return applyFindings(judged, checks.findings);
+};

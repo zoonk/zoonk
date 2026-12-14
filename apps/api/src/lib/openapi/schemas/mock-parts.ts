@@ -1,3 +1,7 @@
+import {
+  writingPromptSchema,
+  writingResultSchema,
+} from "@zoonk/core/exams/essays/writing-contract";
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { MOCK_REVIEW_OUTCOMES } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { sectionNavigationSchema } from "@zoonk/core/library/exams/blueprint-contract";
@@ -5,6 +9,31 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { itemCitationSchema } from "./common";
 import { itemSetSchema } from "./item-set";
+
+export const mockEssaySchema = z
+  .object({
+    area: z.string().nullable(),
+    context: z.string().nullable(),
+    grade: writingResultSchema.nullable(),
+    grading: z
+      .boolean()
+      .optional()
+      .meta({
+        description: "True while automatic grading of a submitted answer is pending or running",
+      }),
+    itemId: uuidSchema(),
+    question: z.string(),
+    status: z
+      .enum(["blank", "graded", "pending"])
+      .meta({
+        description:
+          "`pending`: submitted without a grade yet. Hand-in starts grading automatically. When grading stops without a grade, POST /v1/mocks/{blockId}/essay-grades retries the missing answers. `blank`: left blank",
+      }),
+    text: z.string().nullable(),
+    unsure: z.boolean().meta({ description: "Whether the learner marked the essay as unsure" }),
+    writing: writingPromptSchema,
+  })
+  .meta({ id: "MockEssay" });
 
 export const mockScoreNotesSchema = z
   .object({

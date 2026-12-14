@@ -54,7 +54,7 @@ export const libraryIdentityDecisionTask: Task<
     first: "quality",
     reads: "Code decides whether to reuse a Library entry or write a new one",
     reason: "Each miss writes content the Library already has",
-    waits: "A learner on a new goal's path; code doesn't set the wait",
+    waits: "A learner waits while their new goal finds existing courses",
   },
   score: scoreLibraryIdentityDecision,
   testCases: TEST_CASES,

@@ -66,7 +66,7 @@ export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
   const { audioPath } = JSON.parse(output) as LanguageAudioOutput;
   const audio = await readEvalAudio(audioPath);
 
-  const [transcript, pronunciation, ending, lookAlike] = await Promise.all([
+  const listeners = [
     transcribeSpeech({ audio, language: input.language, model: TRANSCRIPTION_MODEL }),
     assessPronunciation({
       audio,
@@ -89,8 +89,16 @@ export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
           lookAlike: input.lookAlike,
           text: input.text,
         })
-      : undefined,
-  ]);
+      : Promise.resolve(null),
+  ] as const;
+
+  const [transcript, pronunciation, ending, lookAlike] = await Promise.all(listeners).catch(
+    async (error: unknown) => {
+      // The other listeners can still incur charges after one fails.
+      await Promise.allSettled(listeners);
+      throw error;
+    },
+  );
 
   const match = matchSpokenAnswer({
     expected: input.text,

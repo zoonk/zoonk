@@ -105,7 +105,7 @@ describe(createDraftSaveQueue, () => {
   });
 
   it("keeps a failed answer failed while it's sent again, until it's stored", async () => {
-    const { failed, queue, requests, stored } = setup();
+    const { failed, queue, requests, statuses, stored } = setup();
     const answer = { answer: "B", itemId: "q1" };
 
     queue.add(answer);
@@ -117,6 +117,7 @@ describe(createDraftSaveQueue, () => {
     queue.retryNow();
 
     expect(requests).toHaveLength(2);
+    expect(statuses.at(-1)).toBe("resending");
     expect(stored).toStrictEqual([]);
 
     requests[1]?.store();

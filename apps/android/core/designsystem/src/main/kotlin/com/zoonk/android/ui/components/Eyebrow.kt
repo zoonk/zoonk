@@ -1,6 +1,7 @@
 package com.zoonk.android.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -21,7 +22,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.theme.wrappedAs
 
 /**
- * Main's `Eyebrow`: the one chip for a small label over or beside a title (22dp, an outline, no fill,
+ * Main's `Eyebrow`: the one chip for a small label over or beside a title (22dp, outlined or filled,
  * 12sp words as written), with an optional [icon] before them. It holds a few words, never a sentence
  * or a control, and nothing taps it: a chip people tap is Material's `AssistChip` or `FilterChip`.
  */
@@ -30,9 +31,10 @@ fun Eyebrow(
     text: String,
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int? = null,
+    filled: Boolean = false,
 ) {
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    Chip(text, MaterialTheme.colorScheme.outline, ink, modifier) {
+    Chip(text, if (filled) null else MaterialTheme.colorScheme.outline, ink, modifier) {
         icon?.let { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(textIconSize(CHIP_ICON)), tint = ink) }
     }
 }
@@ -58,7 +60,7 @@ fun SuccessEyebrow(
 @Composable
 private fun Chip(
     text: String,
-    line: Color,
+    line: Color?,
     ink: Color,
     modifier: Modifier,
     mark: @Composable () -> Unit,
@@ -67,8 +69,13 @@ private fun Chip(
         modifier =
             modifier
                 .heightIn(min = 22.dp)
-                .border(1.dp, line, MaterialTheme.shapes.small)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+                .then(
+                    if (line == null) {
+                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
+                    } else {
+                        Modifier.border(1.dp, line, MaterialTheme.shapes.small)
+                    },
+                ).padding(horizontal = 8.dp, vertical = 3.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

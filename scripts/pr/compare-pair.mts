@@ -1,0 +1,105 @@
+/* oxlint-disable no-console -- This CLI prints where the pictures went and the panel to paste. */
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import sharp from "sharp";
+import { compareShots, describeChange } from "./compare.mts";
+import { writePairPictures } from "./focus.mts";
+import { fileName, pairPanel } from "./media.mts";
+import { guessScale } from "./places.mts";
+
+const repository = resolve(import.meta.dirname, "../..");
+
+function link(file: string): string {
+  return relative(repository, file).replaceAll("\\", "/");
+}
+
+/** `plan-after.png` is "plan" and `today/after.png` is "today", so pairs in one folder don't overwrite each other. */
+function pairName(after: string): string {
+  const words = fileName(basename(after, extname(after))).split("-");
+  const own = words.filter((word) => word !== "after").join("-");
+
+  return own || fileName(basename(dirname(after))) || "pair";
+}
+
+const USAGE = `Usage: pnpm pr:compare <before.png> <after.png> [--name <name>] [--scale <n>] [--out <dir>]
+
+For a pair pnpm pr:capture didn't take, such as Apple or Android screenshots: finds the places
+that changed, writes a sheet of them zoomed before beside after, and copies of both shots with
+those places outlined, then prints a panel for the PR body. pr:capture does this for its own pairs.
+Compare only screens a learner gets on the route the panel names, never a preview's arrangement.
+
+  --name <name>   names the files: by default the after picture's name without "after", or its
+                  folder's name when nothing else is left, so today/after.png makes "today"
+  --scale <n>     device pixels per point or dp, rounded to a whole number: 3 for a portrait
+                  shot and 2 otherwise by default
+  --out <dir>     tmp/pr-media/pairs by default`;
+
+function readArguments() {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        help: { default: false, short: "h", type: "boolean" },
+        name: { type: "string" },
+        out: { default: join(repository, "tmp/pr-media/pairs"), type: "string" },
+        scale: { type: "string" },
+      },
+    });
+  } catch (error) {
+    throw new Error(`${String(error)}\n\n${USAGE}`, { cause: error });
+  }
+}
+
+async function comparePair({ positionals, values }: ReturnType<typeof readArguments>) {
+  const [before, after] = positionals.map((path) => resolve(path));
+
+  if (!before || !after || positionals.length !== 2) {
+    throw new Error(`Name a before picture and an after picture.\n\n${USAGE}`);
+  }
+
+  const name = values.name ? fileName(values.name) : pairName(after);
+  const { height, width } = await sharp(after).metadata();
+  const scale = values.scale ? Math.round(Number(values.scale)) : guessScale({ height, width });
+
+  if (!Number.isFinite(scale) || scale < 1) {
+    throw new Error(`--scale takes a number of device pixels per point, such as 2 or 3.`);
+  }
+
+  const change = await compareShots({ after, before, scale });
+
+  if (!change.box) {
+    console.log(`${name}: nothing changed`);
+    return;
+  }
+
+  console.log(describeChange({ change, row: name }));
+
+  const pictures = await writePairPictures({
+    after,
+    before,
+    out: resolve(values.out),
+    places: change.places,
+    scale,
+    stem: name,
+  });
+
+  console.log(
+    [
+      "",
+      ...pairPanel({
+        after: link(pictures?.after ?? after),
+        before: link(pictures?.before ?? before),
+        focus: pictures && link(pictures.focus),
+        label: name,
+      }),
+    ].join("\n"),
+  );
+}
+
+const parsed = readArguments();
+
+if (parsed.values.help) {
+  console.log(USAGE);
+} else {
+  await comparePair(parsed);
+}

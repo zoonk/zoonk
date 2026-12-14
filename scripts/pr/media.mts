@@ -104,12 +104,97 @@ export function pairShots(sides: Sides, kind: Shot["kind"]): Pair[] {
   return [...pairs.values()];
 }
 
+/** Links, relative to the repository, to what a reviewer sees of one pair. */
+type PairLinks = { after?: string; before?: string; focus?: string; screen?: string };
+
+/**
+ * The zoomed sheet of each pair first, since that is where a reviewer spots the change, then the
+ * whole screens with the changed places outlined, folded away when every pair has its sheet.
+ */
+function pairsBody({ label, pairs }: { label: string; pairs: PairLinks[] }): string[] {
+  const sheets = pairs.flatMap(({ focus, screen }) =>
+    focus
+      ? [
+          ...(screen && pairs.length > 1 ? [`**${screen}**`, ""] : []),
+          `![What changed on ${[label, screen].filter(Boolean).join(" · ")}, before beside after](${focus})`,
+          "",
+        ]
+      : [],
+  );
+
+  const image = (side: Side, pair: PairLinks) => {
+    const link = pair[side];
+    const name = [label, pair.screen].filter(Boolean).join(" · ");
+    return link ? `![${SIDE_LABEL[side]}: ${name}](${link})` : "–";
+  };
+
+  const withScreens = pairs.some(({ screen }) => screen);
+
+  const table = [
+    withScreens ? "| | Before | After |" : "| Before | After |",
+    withScreens ? "| --- | --- | --- |" : "| --- | --- |",
+    ...pairs.map((pair) =>
+      withScreens
+        ? `| ${pair.screen ?? ""} | ${image("before", pair)} | ${image("after", pair)} |`
+        : `| ${image("before", pair)} | ${image("after", pair)} |`,
+    ),
+    "",
+  ];
+
+  const folded = pairs.every(({ focus }) => focus);
+
+  return folded
+    ? [
+        ...sheets,
+        "<details>",
+        "<summary>Whole screens, what changed outlined</summary>",
+        "",
+        ...table,
+        "</details>",
+        "",
+      ]
+    : [...sheets, ...table];
+}
+
+function panel({ body, open, summary }: { body: string[]; open: boolean; summary: string }) {
+  return [
+    open ? "<details open>" : "<details>",
+    `<summary>${summary}</summary>`,
+    "",
+    ...body,
+    "</details>",
+    "",
+  ];
+}
+
+/** A panel for one pair taken outside pr:capture, such as Apple or Android screenshots. */
+export function pairPanel({
+  after,
+  before,
+  focus,
+  label,
+}: {
+  after: string;
+  before: string;
+  focus?: string;
+  label: string;
+}): string[] {
+  return panel({
+    body: pairsBody({ label, pairs: [{ after, before, focus }] }),
+    open: false,
+    summary: `${label}: say what changed here`,
+  });
+}
+
 /** Each video stands alone in its paragraph: GitHub plays a video only there. */
 export function renderMedia({
+  pictures = new Map(),
   root,
   sides,
   unchanged = new Set(),
 }: {
+  /** By pair row, the sheet and outlined shots made from it, relative to `root`. */
+  pictures?: ReadonlyMap<string, { after: string; before: string; focus: string }>;
   root: string;
   sides: Sides;
   unchanged?: ReadonlySet<string>;
@@ -118,20 +203,29 @@ export function renderMedia({
   const shots = pairShots(sides, "shot").filter((pair) => !unchanged.has(pair.row));
   const videos = pairShots(sides, "video");
 
-  const image = (side: Side, pair: Pair) => {
-    const shot = pair[side];
-    return shot ? `![${SIDE_LABEL[side]}: ${pair.row}](${link(side, shot)})` : "–";
+  const linksOf = (pair: Pair): PairLinks => {
+    const made = pictures.get(pair.row);
+
+    const shotLink = (side: Side) => {
+      const shot = pair[side];
+      return shot && (made ? `${root}/${made[side]}` : link(side, shot));
+    };
+
+    return {
+      after: shotLink("after"),
+      before: shotLink("before"),
+      focus: made && `${root}/${made.focus}`,
+      screen: pair.screen,
+    };
   };
 
-  const screenPanels = [...Map.groupBy(shots, (pair) => pair.name)].map(([name, pairs]) => ({
-    body: [
-      "| | Before | After |",
-      "| --- | --- | --- |",
-      ...pairs.map(
-        (pair) => `| ${pair.screen} | ${image("before", pair)} | ${image("after", pair)} |`,
-      ),
-      "",
-    ],
+  const screens = [...Map.groupBy(shots, (pair) => pair.name)].map(([name, pairs]) => ({
+    links: pairs.map((pair) => linksOf(pair)),
+    name,
+  }));
+
+  const screenPanels = screens.map(({ links, name }) => ({
+    body: pairsBody({ label: name, pairs: links }),
     summary: name,
   }));
 
@@ -143,21 +237,23 @@ export function renderMedia({
     summary: `${pair.name} · ${pair.screen}`,
   }));
 
-  const panels = [...screenPanels, ...videoPanels].flatMap(({ body, summary }, index) => [
-    index === 0 ? "<details open>" : "<details>",
-    `<summary>${summary}</summary>`,
-    "",
-    ...body,
-    "</details>",
-    "",
-  ]);
-
-  const attachments = [...shots, ...videos].flatMap((pair) =>
-    SIDES.flatMap((side) => {
-      const shot = pair[side];
-      return shot ? [link(side, shot)] : [];
-    }),
+  const panels = [...screenPanels, ...videoPanels].flatMap(({ body, summary }, index) =>
+    panel({ body, open: index === 0, summary }),
   );
+
+  const attachments = [
+    ...screens.flatMap(({ links }) =>
+      links.flatMap(({ after, before, focus }) =>
+        [focus, before, after].flatMap((file) => file ?? []),
+      ),
+    ),
+    ...videos.flatMap((pair) =>
+      SIDES.flatMap((side) => {
+        const shot = pair[side];
+        return shot ? [link(side, shot)] : [];
+      }),
+    ),
+  ];
 
   return { attachments, markdown: ["### Before and after", "", ...panels].join("\n") };
 }

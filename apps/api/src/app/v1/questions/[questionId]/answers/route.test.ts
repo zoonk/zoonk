@@ -1084,7 +1084,7 @@ describe("lesson question answer route", () => {
         {
           answers: { right: 18, total: 30 },
           chapters: [],
-          lessonsDone: 4,
+          lessonsStudied: 4,
           lessonsTestedOut: 0,
           lessonsTotal: 22,
           moreChapters: 0,

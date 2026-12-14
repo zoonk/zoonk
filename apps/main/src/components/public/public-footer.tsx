@@ -1,5 +1,5 @@
 import { getMenuGroups, getMenuSolutions } from "@/components/marketing/marketing-menu-data";
-import { Link } from "@/i18n/navigation";
+import { LegalLink, Link } from "@/i18n/navigation";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { BLOG_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
@@ -69,13 +69,13 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
           <Link href="/support">
             {t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
           </Link>
-          <Link href="/privacy">
+          <LegalLink href="/privacy">
             {t({
               description: "[policy-link] A public footer link to Zoonk’s privacy policy.",
               message: "Privacy",
             })}
-          </Link>
-          <Link href="/terms">{t("Terms")}</Link>
+          </LegalLink>
+          <LegalLink href="/terms">{t("Terms")}</LegalLink>
           <FooterLanguages pathname={pathname} />
         </nav>
       </div>

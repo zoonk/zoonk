@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { type ResearchSearchTool } from "../research/research-search-tools";
 import { runSearchTask } from "../research/run-search-task";
@@ -19,9 +19,6 @@ const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
-
-/** The learner is waiting on the card. */
-const MAX_STEPS = 5;
 
 const schema = z.object({
   dates: z.array(z.object({ date: z.string(), label: z.string() })),
@@ -81,11 +78,11 @@ export async function findExamDate({
     abortSignal,
     analytics,
     fallbackModels,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-exam-date"),
     systemPrompt,
     task: "find-exam-date",
     useFallback,

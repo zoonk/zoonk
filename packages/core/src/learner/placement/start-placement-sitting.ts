@@ -52,7 +52,7 @@ export async function startPlacementSitting({
   }
 
   const plan = await loadPlacementPlan(goalId);
-  const open = await loadPlacementWithSummary({ goalId, plan, userId });
+  const open = await loadPlacementWithSummary({ goalId, plan, today, userId });
   const test = open.focusTest;
 
   if (!test || (test.sittingId && !test.sittingOver)) {

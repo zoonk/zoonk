@@ -35,7 +35,7 @@ struct ChapterScreen: View {
             await chapter.refresh()
           }
         case .idle, .loading:
-          ProgressView()
+          PageLoading()
         }
       }
       .barTitleAfterHero(chapter.value?.chapter.title ?? String(localized: untitledChapterTitle))

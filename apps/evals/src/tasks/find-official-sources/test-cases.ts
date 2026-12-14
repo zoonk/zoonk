@@ -13,10 +13,11 @@ type Exam = {
 const EXAMS: Exam[] = [
   {
     expected: {
-      noticeHints: ["2026", "64"],
+      content: [
+        ["enem", "2026", "provas"],
+        ["cartilha", "redação", "competência", "participante"],
+      ],
       officialDomains: ["inep.gov.br", "gov.br", "in.gov.br"],
-      /** Inep's guide to how the redação is marked, which the notice only names. */
-      sectionHints: ["cartilha"],
     },
     id: "enem-2026",
     language: "pt",
@@ -32,7 +33,7 @@ const EXAMS: Exam[] = [
   },
   {
     expected: {
-      noticeHints: ["tc_df_26", "2026", "anace"],
+      content: [["2026", "tcdf", "analista", "prova objetiva"]],
       officialDomains: ["cebraspe.org.br", "tc.df.gov.br"],
     },
     id: "tcdf-2026",
@@ -51,7 +52,10 @@ const EXAMS: Exam[] = [
     },
   },
   {
-    expected: { noticeHints: ["47", "2026"], officialDomains: ["oab.org.br", "fgv.br"] },
+    expected: {
+      content: [["47", "exame de ordem", "prova objetiva"]],
+      officialDomains: ["oab.org.br", "fgv.br"],
+    },
     id: "oab-47",
     language: "pt",
     plan: {
@@ -67,9 +71,12 @@ const EXAMS: Exam[] = [
   {
     expected: {
       board: "IDEPI",
-      noticeHints: ["edital"],
+      content: [
+        ["piracema", "2026", "edital"],
+        ["assistente administrativo", "língua portuguesa"],
+        ["conteúdos programáticos", "matemática"],
+      ],
       officialDomains: ["idepi.org.br", "piracema.mg.gov.br"],
-      sectionHints: ["quadro de provas", "conteúdos programáticos"],
     },
     id: "piracema-2026",
     language: "pt",
@@ -89,7 +96,7 @@ const EXAMS: Exam[] = [
   {
     expected: {
       board: "Cebraspe",
-      noticeHints: ["cgu_26", "2026"],
+      content: [["2026", "cgu", "auditor", "provas objetivas"]],
       officialDomains: ["cebraspe.org.br", "gov.br"],
     },
     id: "cgu-2026",
@@ -109,7 +116,7 @@ const EXAMS: Exam[] = [
   },
   {
     expected: {
-      noticeHints: ["structure", "test", "digital"],
+      content: [["sat", "reading and writing", "math", "minutes"]],
       officialDomains: ["collegeboard.org"],
     },
     id: "sat",
@@ -126,7 +133,10 @@ const EXAMS: Exam[] = [
   },
   {
     expected: {
-      noticeHints: ["calculus-ab", "exam-dates", "2027"],
+      content: [
+        ["calculus ab", "free response", "questions"],
+        ["calculus ab", "2027", "may"],
+      ],
       officialDomains: ["collegeboard.org"],
     },
     id: "ap-calculus-ab-2027",
@@ -144,7 +154,7 @@ const EXAMS: Exam[] = [
   {
     expected: {
       /** The physics paper's own specification, codifier and sample paper, not the page listing every paper. */
-      noticeHints: ["fi_11"],
+      content: [["2027", "физик", "задани", "кодификатор"]],
       officialDomains: ["fipi.ru", "obrnadzor.gov.ru"],
     },
     id: "ege-physics-paper-2027",
@@ -163,7 +173,10 @@ const EXAMS: Exam[] = [
     },
   },
   {
-    expected: { noticeHints: ["academic"], officialDomains: ["ielts.org"] },
+    expected: {
+      content: [["ielts academic", "listening", "reading", "writing", "speaking", "minutes"]],
+      officialDomains: ["ielts.org"],
+    },
     id: "ielts-academic",
     language: "en",
     plan: {
@@ -181,9 +194,13 @@ const EXAMS: Exam[] = [
   },
   {
     expected: {
-      noticeHints: ["academic"],
+      content: [
+        ["ielts academic", "listening", "40 questions"],
+        ["academic reading", "60 minutes"],
+        ["academic writing", "task 2"],
+        ["speaking", "part 3"],
+      ],
       officialDomains: ["ielts.org"],
-      sectionHints: ["listening", "reading", "writing", "speaking"],
     },
     id: "ielts-academic-sections",
     language: "en",
@@ -198,7 +215,10 @@ const EXAMS: Exam[] = [
     },
   },
   {
-    expected: { noticeHints: ["content", "structure", "2026"], officialDomains: ["ets.org"] },
+    expected: {
+      content: [["toefl ibt", "reading", "listening", "speaking", "writing", "minutes"]],
+      officialDomains: ["ets.org"],
+    },
     id: "toefl-ibt",
     language: "en",
     plan: {
@@ -213,7 +233,7 @@ const EXAMS: Exam[] = [
   },
   {
     expected: {
-      noticeHints: ["2027", "termine", "pruefung"],
+      content: [["abitur", "2027", "mathematik"]],
       officialDomains: ["km.bayern.de", "isb.bayern.de"],
     },
     id: "abitur-bayern-2027",
@@ -229,7 +249,10 @@ const EXAMS: Exam[] = [
     },
   },
   {
-    expected: { noticeHints: ["2027"], officialDomains: ["education.gouv.fr"] },
+    expected: {
+      content: [["baccalauréat", "2027", "philosophie"]],
+      officialDomains: ["education.gouv.fr"],
+    },
     id: "bac-2027",
     language: "fr",
     plan: {
@@ -246,10 +269,7 @@ const EXAMS: Exam[] = [
 
 const SYLLABI: Exam[] = [
   {
-    expected: {
-      noticeHints: ["syllabus", "quantum", "8.04", "course"],
-      officialDomains: ["edu", "ac.uk"],
-    },
+    expected: { content: [["quantum", "schrödinger"]], officialDomains: ["edu", "ac.uk"] },
     id: "syllabus-quantum-mechanics",
     language: "en",
     plan: {
@@ -267,7 +287,7 @@ const SYLLABI: Exam[] = [
   },
   {
     expected: {
-      noticeHints: ["ementa", "calculo", "cálculo", "programa", "mat"],
+      content: [["cálculo", "derivada", "integra"]],
       officialDomains: ["usp.br", "unicamp.br", "ufrj.br", "ufmg.br", "unesp.br", "edu.br"],
     },
     id: "syllabus-calculo",
@@ -292,8 +312,8 @@ const BRAZILIAN_LAW_SITES = ["planalto.gov.br", "camara.leg.br", "senado.leg.br"
 const LAWS: Exam[] = [
   {
     expected: {
+      content: [["12.813", "conflito de interesses", "art. 2"]],
       minOfficialSites: 2,
-      noticeHints: ["12813", "12.813"],
       officialDomains: BRAZILIAN_LAW_SITES,
     },
     id: "lei-12813-2013",
@@ -310,8 +330,8 @@ const LAWS: Exam[] = [
   },
   {
     expected: {
+      content: [["9.784", "processo administrativo", "art. 2"]],
       minOfficialSites: 2,
-      noticeHints: ["9784", "9.784"],
       officialDomains: BRAZILIAN_LAW_SITES,
     },
     id: "lei-9784-1999",
@@ -328,8 +348,8 @@ const LAWS: Exam[] = [
   },
   {
     expected: {
+      content: [["constituição", "república federativa do brasil", "art. 5"]],
       minOfficialSites: 2,
-      noticeHints: ["constituicao", "constituição"],
       officialDomains: BRAZILIAN_LAW_SITES,
     },
     id: "constituicao-1988",
@@ -350,7 +370,7 @@ const LAWS: Exam[] = [
 const UPLOADS: Exam[] = [
   {
     expected: {
-      noticeHints: ["dietary", "guidelines"],
+      content: [["dietary guidelines for americans", "2020", "2025"]],
       officialDomains: ["dietaryguidelines.gov", "usda.gov", "hhs.gov", "health.gov"],
     },
     id: "upload-dietary-guidelines",
@@ -366,7 +386,10 @@ const UPLOADS: Exam[] = [
     },
   },
   {
-    expected: { noticeHints: ["guia", "alimentar"], officialDomains: ["gov.br"] },
+    expected: {
+      content: [["guia alimentar para a população brasileira", "ministério da saúde"]],
+      officialDomains: ["gov.br"],
+    },
     id: "upload-guia-alimentar",
     language: "pt",
     plan: {
@@ -385,8 +408,8 @@ const UPLOADS: Exam[] = [
 const GUIDELINES: Exam[] = [
   {
     expected: {
-      namesEdition: true,
-      noticeHints: ["2026"],
+      content: [["recurrent pregnancy loss", "2026", "committee opinion"]],
+      edition: "2026",
       officialDomains: ["asrm.org", "fertstert.org"],
       staleHints: ["2012"],
     },
@@ -404,8 +427,8 @@ const GUIDELINES: Exam[] = [
   },
   {
     expected: {
-      namesEdition: true,
-      noticeHints: ["2025"],
+      content: [["diretriz brasileira", "hipertensão", "2025"]],
+      edition: "2025",
       officialDomains: ["cardiol.br", "abccardiol.org", "scielo.br"],
       staleHints: ["2020"],
     },
@@ -423,8 +446,8 @@ const GUIDELINES: Exam[] = [
   },
   {
     expected: {
-      namesEdition: true,
-      noticeHints: ["2022"],
+      content: [["recurrent pregnancy loss", "2022", "eshre"]],
+      edition: "2022",
       officialDomains: ["eshre.eu", "academic.oup.com"],
       staleHints: ["2017"],
     },

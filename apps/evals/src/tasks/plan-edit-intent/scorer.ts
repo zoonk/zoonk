@@ -47,20 +47,19 @@ function parseOutput(output: string): {
       return { kind: null, leftOut: 0, operations: null, understood: false };
     }
 
-    if (typeof parsed.kind === "string" && !Array.isArray(parsed.operations)) {
+    if (!Array.isArray(parsed.operations)) {
       return {
-        kind: parsed.kind,
+        kind: typeof parsed.kind === "string" ? parsed.kind : null,
         leftOut: 0,
         operations: null,
-        understood: parsed.kind !== "none",
+        understood: false,
       };
     }
 
-    const operations = (Array.isArray(parsed.operations) ? parsed.operations : []).flatMap(
-      (operation: unknown): GeneratedOperation[] =>
-        isJsonObject(operation) && typeof operation.kind === "string"
-          ? [{ ...operation, kind: operation.kind }]
-          : [],
+    const operations = parsed.operations.flatMap((operation: unknown): GeneratedOperation[] =>
+      isJsonObject(operation) && typeof operation.kind === "string"
+        ? [{ ...operation, kind: operation.kind }]
+        : [],
     );
 
     return {
@@ -199,13 +198,8 @@ export const scorePlanEditIntent: TaskScorer<PlanEditExpected> = ({ output, test
   };
 
   if (generated.operations === null) {
-    const right = generated.kind === classification.expected;
-
     return {
-      ...createFixedScore({
-        conclusion: right ? "None" : `Expected ${classification.expected}.`,
-        score: right ? FULL : MIN_SCORE,
-      }),
+      ...createFixedScore({ conclusion: "Missing operations array.", score: MIN_SCORE }),
       classification,
     };
   }

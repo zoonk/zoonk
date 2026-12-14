@@ -10,6 +10,7 @@ const P2 = "Conhecimentos específicos (P2)";
 const P3 = "Prova discursiva (P3)";
 
 const LINES = {
+  cacd: "A prova objetiva terá 240 itens. Cada acerto vale 1 ponto. Cada erro vale 0,25 ponto negativo.",
   formula:
     "8.6 A nota final será NF = NPO/13 + NPD/4, em que NPO é a soma das notas nas provas objetivas P1 e P2 e NPD é a nota na prova discursiva P3.",
   minimums:
@@ -168,6 +169,42 @@ const SHARE_OBJECTIVE: Share = {
 const SHARE_WRITTEN: Share = { parts: [P3], passages: cite(LINES.formula, LINES.p3), share: 0.5 };
 
 describe("the points a notice gives", () => {
+  it.each(["other", "raw"] as const)(
+    "recovers the penalty from a checked whole paper row when the reader says %s",
+    (method) => {
+      const scoring = {
+        marking: [
+          {
+            ...ROW_P1,
+            format: null,
+            part: null,
+            passages: cite(LINES.cacd),
+            questions: 240,
+            wrongPoints: 0.25,
+          },
+        ],
+        method,
+        wrongPenalty: null,
+      };
+
+      expect(readScoring({ scoring, total: 240 })).toMatchObject({
+        method: "wrongCancelsRight",
+        wrongPenalty: 0.25,
+      });
+
+      expect(readScoring({ scoring: { ...scoring, method: "scaled" }, total: 240 })?.method).toBe(
+        "scaled",
+      );
+
+      expect(readScoring({ scoring, total: 300 })?.wrongPenalty).toBeUndefined();
+
+      expect(
+        readScoring({ keep: (id) => !id.endsWith(".wrongPoints"), scoring, total: 240 })
+          ?.wrongPenalty,
+      ).toBeUndefined();
+    },
+  );
+
   it("keeps each row, test and minimum its passages state, by the subjects' own names", () => {
     const scoring = readScoring({ scoring: { marking: ROWS, parts: PARTS, totalMinimum: TOTAL } });
 

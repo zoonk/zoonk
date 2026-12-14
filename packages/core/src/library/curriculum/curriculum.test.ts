@@ -30,6 +30,7 @@ import {
   mockSearchTermsFor,
   uniqueWord,
 } from "../identity/_test-utils/identity-mocks";
+import { saveGoalSkills } from "./_test-utils/save-goal-skills";
 import {
   claimCourseOutline,
   findUntaughtSkills,
@@ -38,7 +39,6 @@ import {
 } from "./course-outline-state";
 import { findOrCreateGoalCourse } from "./find-or-create-goal-course";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
-import { saveGoalSkills } from "./save-goal-skills";
 import { type OutlineChapter, saveOutlineChapter } from "./save-outline-chapter";
 
 const provenance = {
@@ -306,7 +306,7 @@ describe(saveOutlineChapter, () => {
     });
   });
 
-  it("writes the search terms of the chapter, its skills and its lessons in one call each, and resolves a skill named twice once", async () => {
+  it("searches only lessons with a known skill and resolves a skill named twice once", async () => {
     const [course, goalSkill] = await Promise.all([
       courseFixture({ outlineStatus: "running" }),
       skillFixture(),
@@ -349,7 +349,7 @@ describe(saveOutlineChapter, () => {
 
     expect(calls.slice(1)).toStrictEqual(
       expect.arrayContaining([
-        lessonTitles.map((title) => `lesson:${title}`),
+        [`lesson:${lessonTitles[0]}`],
         [`skill:${shared}`, `skill:Add forces ${word}`, `skill:Explain friction ${word}`],
       ]),
     );

@@ -28,8 +28,7 @@ private struct ExamContent: View {
   private var content: some View {
     switch exam.state {
     case .idle, .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
         .barTitleAfterHero(
           String(localized: "Your exam", table: "Exam", comment: "Exam page title"))
     case .empty, .failed(.notFound):
@@ -539,7 +538,7 @@ private struct ExamResultSection: View {
         }
       }
 
-      TextField(text: $form.score, prompt: scoreLabel.fieldPrompt()) {
+      LabeledTextField(text: $form.score, prompt: scoreLabel) {
         scoreLabel
       }
       .keyboardType(.decimalPad)
@@ -559,7 +558,7 @@ private struct ExamResultSection: View {
 
       if scale == "points" {
         let outOf = Text("out of", tableName: "Exam", comment: "The score's maximum")
-        TextField(text: $form.maxScore, prompt: outOf.fieldPrompt()) { outOf }
+        LabeledTextField(text: $form.maxScore, prompt: outOf) { outOf }
           .keyboardType(.decimalPad)
           .focused($focusedField, equals: .maxScore)
       }

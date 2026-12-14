@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.FeedbackTone
-import com.zoonk.android.ui.components.SectionLabel
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.TASK_COLUMN_WIDTH
 import com.zoonk.android.ui.components.TextButton
@@ -269,7 +269,7 @@ private fun TaskAsideRail(aside: TaskAside) {
                                 min = TopAppBarDefaults.TopAppBarExpandedHeight,
                             ).padding(horizontal = margin),
                         contentAlignment = Alignment.CenterStart,
-                    ) { SectionLabel(title) }
+                    ) { SectionHeader(title) }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     Column(

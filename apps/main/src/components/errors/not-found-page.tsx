@@ -6,18 +6,19 @@ function NotFoundStatus(): never {
 }
 
 /**
- * A `notFound()` anywhere else leaves the message to the browser's scripts, so a static page would
- * ship an empty document. Here the message is drawn on the server, then `notFound()` throws inside
- * an empty boundary.
+ * Only a static page can still set the HTTP status. Keep its empty status boundary in noscript
+ * so React hydrates the message without retrying the throw and replacing the page.
  */
 export function NotFoundPage({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
 
-      <Suspense fallback={null}>
-        <NotFoundStatus />
-      </Suspense>
+      <noscript>
+        <Suspense fallback={null}>
+          <NotFoundStatus />
+        </Suspense>
+      </noscript>
     </>
   );
 }

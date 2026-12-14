@@ -1,7 +1,13 @@
+import { prisma } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { mergeSkills } from "../_test-utils/merge-skills";
+import { readEssayContent } from "../exams/essays/_utils/essay-content";
+import { writtenAnswerSchema } from "../exams/essays/writing-contract";
 import { readSkillClaims } from "./_utils/skill-claims";
-import { readWritingEvidence } from "./written-evidence";
+import { creditWrittenSkills, loadWritingEvidence, readWritingEvidence } from "./written-evidence";
 
 const CRITERION = { id: "argument", name: "Argument", points: null };
 
@@ -90,6 +96,72 @@ async function samplesFixture() {
 }
 
 describe("written evidence", () => {
+  it("keeps two independent strong drafts confirmed when their assessed skill is merged", async () => {
+    const [{ first, second, sample, skill }, user, survivor] = await Promise.all([
+      samplesFixture(),
+      userFixture(),
+      skillFixture(),
+    ]);
+
+    const attempts = await Promise.all(
+      [first, second].map((block, index) => {
+        const { answer, answeredAt, itemId } = sample({ block, day: 20 + index });
+        const writing = readEssayContent(block)?.writing;
+
+        if (!writing) {
+          throw new Error("Missing writing prompt");
+        }
+
+        return attemptFixture({
+          answer: { ...answer, examBlueprintId: null, itemId, writing: { ...writing, part: null } },
+          answeredAt,
+          itemId,
+          userId: user.id,
+        });
+      }),
+    );
+
+    const claims = async (...ids: string[]) =>
+      readSkillClaims(
+        await loadWritingEvidence({
+          examBlueprintId: null,
+          skillIds: new Set(ids),
+          tx: prisma,
+          userId: user.id,
+        }),
+      );
+
+    await expect(claims(skill.id)).resolves.toStrictEqual(new Map([[skill.id, "confirmed"]]));
+
+    await mergeSkills({ duplicateId: skill.id, survivorId: survivor.id });
+
+    await expect(claims(skill.id)).resolves.toStrictEqual(new Map([[skill.id, "confirmed"]]));
+    await expect(claims(survivor.id)).resolves.toStrictEqual(new Map([[survivor.id, "confirmed"]]));
+
+    const last = attempts.find((attempt) => attempt.itemId === second.id);
+
+    if (!last) {
+      throw new Error("Missing second draft");
+    }
+
+    const { conditions, grade } = writtenAnswerSchema.parse(last.answer);
+    await creditWrittenSkills({ attemptId: last.id, conditions, grade, item: second, tx: prisma });
+
+    await expect(
+      prisma.learnerSkill.findMany({
+        select: { skillId: true, state: true },
+        where: { userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ skillId: survivor.id, state: "mastered" }]);
+
+    await expect(claims(survivor.id, skill.id)).resolves.toStrictEqual(
+      new Map([
+        [survivor.id, "confirmed"],
+        [skill.id, "confirmed"],
+      ]),
+    );
+  });
+
   it("provisionally skips on a strong answer and confirms only a fresh independent later-day sample", async () => {
     const { first, sample, second, skill, third, wanted } = await samplesFixture();
     const initial = sample({ block: first, day: 20 });

@@ -27,8 +27,7 @@ struct CollectionScreen: View {
           _ = await (collection, status)
         }
       default:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       }
     }
     .barTitleAfterHero(String(localized: CollectionCopy.title))

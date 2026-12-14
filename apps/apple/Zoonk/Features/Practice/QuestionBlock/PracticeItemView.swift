@@ -591,8 +591,11 @@ struct NumericItemView: View {
   @State private var isInvalid = false
 
   var body: some View {
+    let locale = entry?.numberLocale ?? .appLanguage
     NumericAnswerBox(
-      text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
+      text: Binding(
+        get: { typedText ?? NumericEntryParser.text(for: draft, locale: locale) }, set: type),
+      locale: locale,
       unit: unit?.symbol, unitLeads: unit?.position == .prefix, rule: rule,
       invalidHint: isInvalid ? invalidHint : nil, isRight: mark.map { $0 == .right },
       isLocked: isLocked,
@@ -637,7 +640,7 @@ struct NumericItemView: View {
   }
 
   private var invalidHint: LocalizedStringResource {
-    let example = 2.5.formatted(.number.locale(.appLanguage))
+    let example = 2.5.formatted(.number.locale(entry?.numberLocale ?? .appLanguage))
 
     switch entry?.kind {
     case .fraction:
@@ -675,7 +678,7 @@ struct TypedItemView: View {
     HStack {
       FittedTextInput(text: Binding(get: { shown }, set: type), limit: 500) { text, selection in
         // As on main, the label is for VoiceOver: the question over the field says what goes in it.
-        TextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
+        LabeledTextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
           Text("Your answer", tableName: "Practice")
         }
         .typeStyle(.lessonText)
@@ -733,8 +736,9 @@ enum NumericEntryParser {
   }
 
   static func parse(
-    _ text: String, entry: PracticeNumericEntry?, locale: Locale = .appLanguage
+    _ text: String, entry: PracticeNumericEntry?, locale fallback: Locale = .appLanguage
   ) -> Double? {
+    let locale = entry?.numberLocale ?? fallback
     let trimmed = text.trimmingCharacters(in: .whitespaces)
 
     if entry?.kind == .fraction, trimmed.contains("/") {

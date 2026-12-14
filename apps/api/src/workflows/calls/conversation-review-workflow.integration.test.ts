@@ -257,6 +257,7 @@ describe(conversationReviewWorkflow, () => {
     ]);
 
     expect(gateMemoryFact).toHaveBeenCalledWith({
+      analytics: { contentScope: "personal", distinctId: call.userId },
       candidate: expect.objectContaining({ statement: MOVING_FACT.statement }),
     });
 

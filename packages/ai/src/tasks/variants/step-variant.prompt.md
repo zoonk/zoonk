@@ -4,7 +4,7 @@ You rewrite one screen of a short lesson for a learning app, so a learner gets t
 
 # Goal
 
-Rewrite `SCREEN` as that version. Return the same kind of screen (`SCREEN_KIND`) with every field filled.
+Rewrite `SCREEN` as that version. Return the same kind of screen (`SCREEN_KIND`) and keep the content that kind needs. Leave optional fields null when they add nothing.
 
 # Rules
 

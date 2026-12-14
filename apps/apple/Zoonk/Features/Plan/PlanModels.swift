@@ -38,6 +38,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
     let group: String
     let options: [Option]
+    var section: String?
+    var unavailable: [String]?
     /// The options picked, in the notice's order; empty until the learner picks, and the plan
     /// leaves the group out.
     let subjects: [String]
@@ -66,6 +68,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     /// The month the learner named has no sitting; the closest ones to switch to.
     let noSitting: ExamView.NoSitting?
     let noticeDay: NoticeDay?
+    let over: Bool
+    let overAt: Date?
   }
 
   struct Bases: Decodable, Equatable, Sendable {
@@ -358,10 +362,9 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     phases.lazy.flatMap(\.chapters).first { $0.state == .current }
   }
 
-  /// The exam's day passed and the learner hasn't said whether the plan goes on.
-  var isExamOver: Bool {
-    guard state == nil, !keepsStudying, let date = examDate?.date else { return false }
-    return date < today
+  func isExamOver(at now: Date) -> Bool {
+    guard state == nil, !keepsStudying, let examDate else { return false }
+    return examDate.over || examDate.overAt.map { $0 <= now } == true
   }
 }
 
@@ -472,9 +475,6 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
   var id: String { chapterId ?? skillId ?? title }
 
   var isSkipped: Bool { !skills.isEmpty || testedOut }
-
-  /// Lessons on the way within the sets the plan writes ahead: no row of their own.
-  var isWritingAhead: Bool { writing && !far && skills.isEmpty }
 }
 
 /// A unit's call on the Plan: tappable only while a study day holds its block.
@@ -661,7 +661,7 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
 
   /// Main's `groupSubjects`: the subjects with no group first, so none reads as part of the group
   /// above it, then the notice's groups in its order or one run of modules, then the optional study.
-  var subjectGroups: [SubjectGroup] {
+  func subjectGroups(pending: [String]) -> [SubjectGroup] {
     let modules = kind != "notice"
 
     func key(_ subject: SyllabusSubject) -> String? {
@@ -673,6 +673,8 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
     for subject in subjects where !keys.contains(key(subject)) {
       keys.append(key(subject))
     }
+
+    for section in pending where !keys.contains(section) { keys.append(section) }
 
     let ungrouped = keys.filter { $0 == "" }
     let named = keys.filter { $0 != nil && $0 != "" }

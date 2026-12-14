@@ -1199,7 +1199,7 @@ private struct MockSpeakingSection: View {
           Text(estimateDetail)
           if paper.estimate.typed, paper.estimate.points != nil {
             Text(
-              "You typed in at least one task, so the estimate leaves out how you sounded there.",
+              "We didn't score pronunciation for tasks you answered only by typing.",
               tableName: "Mock", comment: "A speaking estimate with a typed task")
           }
           if let passRule {
@@ -1264,7 +1264,7 @@ private struct MockSpeakingSection: View {
     if paper.estimate.typed {
       return String(
         localized:
-          "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one.",
+          "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate.",
         table: "Mock", comment: "A speaking paper with a typed task")
     }
 
