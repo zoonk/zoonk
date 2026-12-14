@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Main's `CountryPicker`: core's suggestions, then every country A to Z, searchable. A pick saves
+/// Main's `CountryPicker`: core's suggestions, then the remaining countries A to Z, searchable. A pick saves
 /// and closes; one that rebuilds a plan asks first, and one that fails keeps the sheet open.
 struct CountryPickerSheet: View {
   let title: Text
@@ -104,8 +104,8 @@ struct CountryPickerSheet: View {
     Section {
       switch catalog.state {
       case .loaded(let countries):
-        ForEach(countries) { choice in
-          row(home(choice))
+        ForEach(remaining(countries)) { choice in
+          row(choice)
         }
       case .idle, .loading:
         ForEach(0..<6, id: \.self) { _ in
@@ -170,19 +170,13 @@ struct CountryPickerSheet: View {
     }
   }
 
-  /// The suggestions first, each country once.
-  private func matches(_ catalog: Resource<[CountryChoice]>) -> [CountryChoice] {
-    let suggestedCodes = Set(suggested.map(\.code))
-    let all = suggested + (catalog.value ?? []).filter { !suggestedCodes.contains($0.code) }
-
-    return all.filter { countryMatches($0.name, query: query) }
+  private func remaining(_ countries: [CountryChoice]) -> [CountryChoice] {
+    let codes = Set(suggested.map(\.code))
+    return countries.filter { !codes.contains($0.code) }
   }
 
-  /// The full list carries no tag, so the country the learner lives in keeps it there too.
-  private func home(_ choice: CountryChoice) -> CountryChoice {
-    var choice = choice
-    choice.isHome = suggested.contains { $0.code == choice.code && $0.isHome }
-    return choice
+  private func matches(_ catalog: Resource<[CountryChoice]>) -> [CountryChoice] {
+    (suggested + remaining(catalog.value ?? [])).filter { countryMatches($0.name, query: query) }
   }
 
   private func resultCount(_ catalog: Resource<[CountryChoice]>) -> String? {

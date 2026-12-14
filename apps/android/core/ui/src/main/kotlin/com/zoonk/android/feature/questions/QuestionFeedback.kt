@@ -286,7 +286,7 @@ fun WorkedSteps(
     val lines =
         steps.mapIndexed { index, step ->
             val line = itemLine(step)
-            DiffLine(if (index == steps.lastIndex) DiffKind.Added else DiffKind.Context, line.text, spoken = line.spoken)
+            DiffLine(if (index == steps.lastIndex) DiffKind.Result else DiffKind.Context, line.text, spoken = line.spoken)
         }
 
     // A formula reads left to right in every language.

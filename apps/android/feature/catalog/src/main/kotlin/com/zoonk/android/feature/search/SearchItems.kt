@@ -148,10 +148,15 @@ internal fun searchGroups(
             ).takeIf { showsAccount },
             SearchGroup(
                 "help",
-                stringResource(R.string.search_group_help),
+                stringResource(if (showsAccount) R.string.app_name else R.string.search_group_help),
                 if (showsAccount) {
                     listOf(
-                        SearchItem("blog", stringResource(R.string.search_blog), SearchAction.Open(AppRoute.Blog), R.drawable.ic_newspaper),
+                        SearchItem(
+                            "blog",
+                            stringResource(R.string.search_blog),
+                            SearchAction.Open(AppRoute.Blog),
+                            R.drawable.ic_description,
+                        ),
                         sendFeedback,
                         SearchItem(
                             "support",

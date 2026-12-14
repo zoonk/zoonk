@@ -231,7 +231,16 @@ export function CountryPicker({
       ]
     : [
         { id: "suggested", items: toRows("suggested", suggested), label: t("Suggested") },
-        { id: "all", items: toRows("all", catalog.countries ?? []), label: t("All countries") },
+        {
+          id: "all",
+          items: toRows(
+            "all",
+            (catalog.countries ?? []).filter(
+              ({ code }) => !suggested.some((choice) => choice.code === code),
+            ),
+          ),
+          label: t("All countries"),
+        },
       ].filter((group) => group.items.length > 0);
 
   const results = searching ? (groups[0]?.items.length ?? 0) : null;

@@ -70,7 +70,7 @@ import java.util.Locale
 val LocalCountryCatalog = staticCompositionLocalOf<KeyedResources<String, List<CountryChoice>>?> { null }
 
 /**
- * The one country picker: a search over [suggested] then every country, named in [language], which
+ * The one country picker: a search over [suggested] then the remaining countries, named in [language], which
  * it reads once the sheet opens. A tap on a country picks it ([onPick]); on the [selected] one, it just closes.
  * While [pending], the row picked spins.
  */
@@ -141,10 +141,9 @@ fun CountrySheet(
                     label("suggested", R.string.country_suggested)
                     countries("suggested", suggested, selected, row)
                 }
-                label("all", R.string.country_all)
-                if (all is LoadState.Loaded) {
-                    countries("all", all.value, selected, row)
-                }
+                val remaining = all.value?.filterNot { country -> suggested.any { it.code == country.code } }
+                if (remaining == null || remaining.isNotEmpty()) label("all", R.string.country_all)
+                if (remaining != null) countries("all", remaining, selected, row)
                 unloaded(all) { scope.launch { catalog?.refresh() } }
             }
         }
