@@ -133,6 +133,12 @@ describe("completed lesson version replay", () => {
         }),
       ).resolves.toMatchObject(expected);
 
+      await prisma.step.deleteMany({ where: { lessonId, retiredAt: { not: null } } });
+
+      await expect(
+        completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
+      ).resolves.toMatchObject(expected);
+
       await expect(
         prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
       ).resolves.toStrictEqual(savedRun);

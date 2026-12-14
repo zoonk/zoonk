@@ -7,7 +7,6 @@ import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { readFinishedChapter } from "../../mind-maps/finished-chapters";
 import { settleLessonRedo } from "../../plans/_utils/settle-lesson-redo";
 import { assembleStory, withLiveAwards } from "../../sessions/_utils/completion-story";
-import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
 import { isOutsidePlanLesson } from "../../sessions/block-identity";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { serializeStudyBlockCompletion } from "../../sessions/completion-contract";
@@ -61,7 +60,7 @@ export async function lockRunBlock({
       : { startedAt: { lte: run.startedAt } };
 
   const lesson = { kind: "learn", lessonId, session: { userId }, status: "active" } as const;
-  const include = { session: { include: STUDY_SESSION_INCLUDE } };
+  const include = { session: true } as const;
 
   const ofStop =
     askedRedoBlockId || bound
@@ -226,24 +225,30 @@ async function keepStandaloneStory({
 export async function withStudyBlock({
   completion,
   progress,
-  runId,
+  run,
   timeZone,
   userId,
 }: {
   completion: RunCompletion;
   /** Supply only when this request closed the run. */
   progress?: LessonProgress;
-  runId: string;
+  run: LearningEvent;
   timeZone: string;
   userId: string;
 }): Promise<Omit<LibraryLessonCompletion, "planReveal">> {
-  const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+  const runId = run.id;
   const blockId = getString(run.contentIds, "studySessionBlockId");
+  const finishedChapter = await readFinishedChapter(run.contentIds);
 
-  const [studyBlock, finishedChapter] = await Promise.all([
-    blockId ? settleFinishedLesson({ blockId, energy: progress?.energy, timeZone, userId }) : null,
-    readFinishedChapter(run.contentIds),
-  ]);
+  const studyBlock = blockId
+    ? await settleFinishedLesson({
+        blockId,
+        energy: progress?.energy,
+        saved: { finish: run, finishedChapter, totalBrainPower: completion.totalBrainPower },
+        timeZone,
+        userId,
+      })
+    : null;
 
   if (studyBlock) {
     return {
