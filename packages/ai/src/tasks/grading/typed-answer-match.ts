@@ -3,6 +3,7 @@ import { isRoundedAnswer } from "@zoonk/utils/rounded-answer";
 import { removeAccents } from "@zoonk/utils/string";
 
 const APOSTROPHES = /[’‘`´]/gu;
+const MINUS_SIGN = /\u2212/gu;
 const DECIMAL_SEPARATOR = /(?<=\d),(?=\d)/gu;
 const SYMBOLS = /[^\p{L}\p{N}\p{M}\s'.-]/gu;
 const STRAY_PERIOD = /\.(?!\d)/gu;
@@ -27,6 +28,7 @@ function spaces(match: string): string {
 function separateWords(text: string): string {
   return text
     .replaceAll(APOSTROPHES, "'")
+    .replaceAll(MINUS_SIGN, "-")
     .replaceAll(DECIMAL_SEPARATOR, ".")
     .replaceAll(SYMBOLS, spaces)
     .replaceAll(STRAY_PERIOD, " ")
@@ -42,8 +44,8 @@ export function answerWordSpans(text: string) {
 }
 
 /**
- * Accents stay because they change words in several languages ("e" and "é" in Portuguese), and a
- * decimal comma becomes a point so "1,5" and "1.5" match. `locale` sets the casing rules.
+ * Accents stay because they change words in several languages ("e" and "é" in Portuguese), a
+ * decimal comma becomes a point so "1,5" and "1.5" match, and a minus sign keeps "−3" apart from "3". `locale` sets the casing rules.
  */
 export function normalizeTypedAnswer(text: string, locale = "und"): string {
   return separateWords(text.normalize("NFC").toLocaleLowerCase(locale))

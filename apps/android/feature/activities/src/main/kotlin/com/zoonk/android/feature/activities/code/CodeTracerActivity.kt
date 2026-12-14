@@ -214,7 +214,6 @@ private fun CodeTracerActivity(props: ActivityProps) {
 @Composable
 private fun TracerVariables(values: List<WatchedValue>) {
     val colors = MaterialTheme.colorScheme
-    val highlight = MaterialTheme.zoonk.vizHighlight
     val highlightText = MaterialTheme.zoonk.vizHighlightText
     val mono = GeistMono
     val label = stringResource(R.string.activities_code_variables)
@@ -229,7 +228,7 @@ private fun TracerVariables(values: List<WatchedValue>) {
             Column(
                 Modifier
                     .clip(RoundedCornerShape(ZoonkRadius.option))
-                    .then(if (item.changed) Modifier.background(highlight.copy(alpha = SOFT_ALPHA)) else Modifier)
+                    .then(if (item.changed) Modifier.background(MaterialTheme.zoonk.vizHighlightSoft) else Modifier)
                     .semantics(mergeDescendants = true) {}
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
@@ -326,7 +325,6 @@ private fun TracerInput(
     states: List<InputLineState>,
 ) {
     val colors = MaterialTheme.colorScheme
-    val highlight = MaterialTheme.zoonk.vizHighlight
     val highlightText = MaterialTheme.zoonk.vizHighlightText
     val style = MaterialTheme.zoonkType.code
     val shape = RoundedCornerShape(ZoonkRadius.xl)
@@ -358,7 +356,7 @@ private fun TracerInput(
                     Modifier
                         .bleed(ROW_BLEED)
                         .clip(RoundedCornerShape(ZoonkRadius.sm))
-                        .then(if (state == InputLineState.ReadNow) Modifier.background(highlight.copy(alpha = SOFT_ALPHA)) else Modifier)
+                        .then(if (state == InputLineState.ReadNow) Modifier.background(MaterialTheme.zoonk.vizHighlightSoft) else Modifier)
                         .semantics(mergeDescendants = true) {
                             when (state) {
                                 InputLineState.Read -> stateDescription = read
