@@ -1,5 +1,5 @@
 import { type ExamEdition } from "./blueprint-contract";
-import { mergeBasis, mergeDates } from "./blueprint-diff";
+import { mergeSchedule } from "./blueprint-diff";
 
 /**
  * A save merges before it takes the blueprint's lock, so what a lookup wrote meanwhile (the basis,
@@ -24,8 +24,7 @@ export function carryLookups({
 
   return {
     ...merged,
-    dates: mergeDates({ changedFields, current: latest, next: reading }),
-    expectedFrom: mergeBasis({ current: latest, next: reading }),
+    ...mergeSchedule({ changedFields, current: latest, next: reading }),
     sourceIds:
       lookedUp.length > 0
         ? [...new Set([...(merged.sourceIds ?? []), ...lookedUp])]
