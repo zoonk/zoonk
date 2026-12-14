@@ -1,6 +1,6 @@
 "use client";
 
-import { LABEL_FONT_SIZE, useChartSize } from "@zoonk/learn/visuals/use-chart-size";
+import { LABEL_FONT_SIZE, useChartSize } from "@zoonk/learn/visuals/_utils/use-chart-size";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LinearScale, type NumericDomain, createLinearScale } from "@zoonk/utils/plot-scale";
 import { createContext, use } from "react";
