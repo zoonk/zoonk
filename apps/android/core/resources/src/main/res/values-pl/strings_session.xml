@@ -16,6 +16,7 @@
   "session_block_what_you_know": "6c3510f4d4b285f649a139ddabadc87c453e89c9eaef8afa543a521a1e70b61f",
   "session_day_done_caption": "c920c7f0f244fc33ceb1bb0eab366e2fb3a2e1f84a7fd73b1558071aeeee3cfc",
   "session_next_continue": "385c215cdc80d2ba9ee24cdcb0ed792307e02af80c3c5228e77fd7538497b4ab",
+  "session_next_lesson_failed": "e8880c8e1b5295806e2ffefc157b850ae7efe71b54bbedd0b9b2aa7c9d903a65",
   "session_next_lesson_ready": "7017293e93ab36301a39823cfa24a0de21e4437d65d28cbb476fe0c82a20d24c",
   "session_next_review_now": "adb692af94f53648615a16b928ed18bf8bd529c9de99660bf3a06385920e6cca",
   "session_next_start": "62a20d15a89f2be1f43848b9551483416e3c4f827d4b31f4841966983c3677e6",
@@ -79,6 +80,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Zacznij</string>
     <string name="session_next_continue">Kontynuuj</string>
+    <string name="session_next_lesson_failed">Nie udało się przygotować tej lekcji.</string>
     <string name="session_review_intro_title">Jak działają powtórki</string>
     <string name="session_review_intro_forget_title">Tuż przed zapomnieniem</string>
     <string name="session_review_intro_forget">Każde zagadnienie, którego się uczysz, wraca tuż przed tym, jak zaczniesz je zapominać.</string>

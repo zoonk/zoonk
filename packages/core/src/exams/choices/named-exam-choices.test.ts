@@ -149,7 +149,7 @@ describe(findNamedChoices, () => {
     expect(named({ answered: ["examChoice"], examOption: "Inglês" }, ENEM)).toStrictEqual([]);
   });
 
-  it("picks again when the saved option is no longer one the notice offers", () => {
+  it("never replaces a removed choice with an earlier answer about the target position", () => {
     expect(
       findNamedChoices({
         goal: { details: { targetPosition: "Desenvolvimento de Sistemas" } },
@@ -159,6 +159,6 @@ describe(findNamedChoices, () => {
         },
         structure: CGU,
       }),
-    ).toStrictEqual([{ group: SPECIALTY, subjects: [SOFTWARE] }]);
+    ).toStrictEqual([]);
   });
 });

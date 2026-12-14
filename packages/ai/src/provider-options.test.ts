@@ -7,6 +7,7 @@ describe(buildProviderOptions, () => {
       buildProviderOptions({
         fallbackModels: ["google/gemini-3-flash", "anthropic/claude-haiku-4.5"],
         model: "openai/gpt-6-sol",
+        serviceTier: undefined,
         useFallback: true,
       }),
     ).toStrictEqual({
@@ -22,6 +23,7 @@ describe(buildProviderOptions, () => {
       buildProviderOptions({
         fallbackModels: ["openai/gpt-6-luna"],
         model: "google/gemini-3-flash",
+        serviceTier: undefined,
         useFallback: false,
       }),
     ).toStrictEqual({
@@ -101,6 +103,7 @@ describe(buildProviderOptions, () => {
       buildProviderOptions({
         fallbackModels: ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"],
         model: "openai/gpt-6-luna",
+        serviceTier: undefined,
         useFallback: true,
       }).gateway.models,
     ).toStrictEqual(["anthropic/claude-haiku-5.5"]);
@@ -112,6 +115,7 @@ describe(buildProviderOptions, () => {
         fallbackModels: [{ model: "anthropic/claude-sonnet-5.5", reasoning: "high" }],
         model: "openai/gpt-6.1-terra",
         reasoning: "low",
+        serviceTier: undefined,
         useFallback: true,
       }),
     ).toStrictEqual({
@@ -133,6 +137,7 @@ describe(buildProviderOptions, () => {
         ],
         model: "meta/muse-ember",
         reasoning: "high",
+        serviceTier: undefined,
         useFallback: true,
       }),
     ).toStrictEqual({
@@ -150,6 +155,7 @@ describe(buildProviderOptions, () => {
         fallbackModels,
         model: "openai/gpt-6.1-terra",
         reasoning: "low",
+        serviceTier: undefined,
         useFallback: false,
       }),
     ).toStrictEqual({
@@ -161,6 +167,7 @@ describe(buildProviderOptions, () => {
         fallbackModels: [...fallbackModels, "openai/gpt-6-luna"],
         model: "anthropic/claude-opus-5.5",
         reasoning: "high",
+        serviceTier: undefined,
         useFallback: true,
       }),
     ).toStrictEqual({
@@ -179,6 +186,7 @@ describe(buildProviderOptions, () => {
         fallbackModels: [sonnetAtHigh],
         model: "anthropic/claude-opus-5.5",
         reasoning: "low",
+        serviceTier: undefined,
         useFallback: true,
       }),
     ).toThrow("anthropic");
@@ -187,6 +195,7 @@ describe(buildProviderOptions, () => {
       buildProviderOptions({
         fallbackModels: [sonnetAtHigh],
         model: "openai/gpt-6.1-terra",
+        serviceTier: undefined,
         useFallback: true,
       }),
     ).toThrow("openai/gpt-6.1-terra");
@@ -196,6 +205,7 @@ describe(buildProviderOptions, () => {
         fallbackModels: [{ model: "meta/muse-ember", reasoning: "high" }],
         model: "openai/gpt-6.1-terra",
         reasoning: "low",
+        serviceTier: undefined,
         useFallback: true,
       }),
     ).toThrow("meta/muse-ember");

@@ -64,7 +64,7 @@ struct TestOutScreen: View {
     case .loading where summary.summary.value != nil && goalId == nil:
       PracticeRedirect { hooks.navigate(.today) }
     case .loading:
-      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     case .failed(let error):
       PracticeLoadFailureView(error: error) {
         guard let goalId else { return }

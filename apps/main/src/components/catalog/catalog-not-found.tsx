@@ -1,5 +1,6 @@
 import { CatalogPageBar } from "@/components/catalog/catalog-page-bar";
 import { PageNotFound } from "@/components/public/not-found-message";
+import { CatalogNotFoundSearch } from "@/components/public/not-found-search";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -14,7 +15,7 @@ export async function CatalogNotFound() {
   return (
     <>
       <CatalogPageBar back={{ href: "/courses", label: t("Explore courses") }} />
-      <PageNotFound />
+      <PageNotFound search={<CatalogNotFoundSearch />} />
     </>
   );
 }

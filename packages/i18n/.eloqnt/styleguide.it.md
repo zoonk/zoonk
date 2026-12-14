@@ -7,7 +7,7 @@
 - Lines saying what Zoonk is doing while it works speak as “noi” (“Stiamo preparando la pagina 3…”). The buddy speaks as “io”.
 - Buttons, links, menu actions and mission names use the “tu” imperative: “Riprova”, “Inizia un nuovo obiettivo”, “Completa la tua prima lezione”.
 - Options the learner picks to answer a question or name a goal speak as the learner, in the infinitive or the first person: “Cambiare carriera”, “Parto da zero”, “Superare la Maturità”. Plan phases and feature titles are nouns: “Recupero delle lacune”, “Esercizi sugli errori”.
-- Avoid adjectives and participles that mark the learner's or the buddy's gender, also in lines they say: “Ti diamo il benvenuto”, not “Benvenuto”. Never use “ə”, “*” or “/a”.
+- Avoid adjectives and participles that mark the learner's or the buddy's gender, also in lines they say: “Ti diamo il benvenuto”, not “Benvenuto”. For readiness, use “come va la preparazione” or “quanto ti manca” instead of “sei preparato” or “sei pronto”. Never use “ə”, “*” or “/a”.
 - Treat “Potenza Mentale” as a product name without an article in short labels and headings. Amounts in sentences take “punti”: “500 punti di Potenza Mentale”.
 
 ## Glossary

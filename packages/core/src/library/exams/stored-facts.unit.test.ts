@@ -172,6 +172,20 @@ describe(keepStoredFacts, () => {
     expect(quoted.structure.mock).toBe(read.structure.mock);
   });
 
+  it("keeps omitted sittings when the same notice marks only one of them provisional", () => {
+    const confirmed = ["2027-01-15", "2027-01-16", "2027-01-21"];
+    const stored = content({ dates: [...confirmed, "2027-02-10"], oneDatePerCandidate: true });
+    const read: BlueprintContent = content({ dates: ["2027-01-15"], oneDatePerCandidate: false });
+    read.edition.expectedFrom = { dates: content({ dates: ["2027-02-10"] }).edition.dates };
+
+    const next = keepStoredFacts({ isCited: () => true, read, stored });
+    const saved = mergeBlueprintContent({ current: stored, next }).content;
+
+    expect(saved.edition.dates.map((day) => day.date)).toStrictEqual(confirmed);
+    expect(saved.edition.expectedFrom).toStrictEqual(read.edition.expectedFrom);
+    expect(saved.edition.oneDatePerCandidate).toBe(true);
+  });
+
   it("keeps whether candidates sit one date with the test dates it keeps from the stored reading", () => {
     const stored = content({
       dates: ["2027-01-15", "2027-01-16", "2027-01-21"],

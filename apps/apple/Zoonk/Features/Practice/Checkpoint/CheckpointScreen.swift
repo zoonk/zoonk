@@ -44,6 +44,7 @@ struct CheckpointScreen: View {
         checkpoint
       }
     }
+    .trackQuestionTime($shownAt)
     .task(id: session.authenticatedSession) { await read() }
     .task { await settings.preferences.load() }
     .feedbackSheet(
@@ -56,7 +57,7 @@ struct CheckpointScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let loaded):
@@ -372,11 +373,9 @@ private struct DuelOver: View {
   var body: some View {
     if state.isDuel, let decision = state.decision {
       VStack(spacing: 16) {
-        TricksterCharacter(
-          cracks: TricksterCharacter.cracks(right: state.broken, passMark: state.plates)
-        )
-        .frame(width: 160, height: 160)
-        .accessibilityHidden(true)
+        DuelTrickster(state: state)
+          .frame(width: 160, height: 160)
+          .accessibilityHidden(true)
 
         Text(DuelCopy.decisionLine(decision))
           .typeStyle(.section)
@@ -612,7 +611,9 @@ private struct CheckpointReviewRow: View {
 
   var body: some View {
     let verdict = PracticeVerdict(isCorrect: answer.isCorrect)
-    let correct: PracticeAnswer? = try? PracticeJSON.recode(answer.correctAnswer)
+    let correct: PracticeAnswer? =
+      answer.formattedAnswer.map(PracticeAnswer.text)
+      ?? (try? PracticeJSON.recode(answer.correctAnswer))
 
     RowLayout(alignment: .top) {
       RowSymbol(verdict.tone.symbol)

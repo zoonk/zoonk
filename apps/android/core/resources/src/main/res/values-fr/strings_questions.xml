@@ -9,7 +9,7 @@
   "questions_drill_open_lesson": "1fa3e18be44e873f3b29f9e218c815ad80af39841d850ad9e8b3c53e6cffe6f4",
   "questions_drill_redo": "a49b8c7a8f16aed7b872c7a9e062331fcdc47b3148cdce067c543f647e44c6ff",
   "questions_drill_spot_the_trap": "b3ecd71166f8f01b1ed8c3dd49e3038bc6eca744c1a6429944cef933c3906fc3",
-  "questions_drill_start": "ad540da3e93e7035a77eabc7b793d8287ff78f127e2ef27d0d8cbb38f0bea86d",
+  "questions_drill_start": "2667b2df949bd4e8694b4322b610e420f789ff7093245408a9db06881c9f9be6",
   "questions_drill_trap": "6d3adab94b18c8181dbc186a845e3ac76793d99db46a021180c58a660d036261",
   "questions_entry_decimals": "c248efd4d241fc2a4aa9592d44b2f3a714b1476505870d0465f96b5b1d2dbd40",
   "questions_entry_fraction": "a2a5ba009b9604a0ad0994173a5d4a2b1cd1301838d0bbffa307f7c86f407303",
@@ -28,7 +28,6 @@
   "questions_match_paired": "21a1d5dc2ce0054dc61d8dc3a93312f8e3080140d8d4dc2ee6114dca40d02b9b",
   "questions_match_unpaired": "f6d1a914222b43d9f66bc3c64f8f689057a876aabd19100bf17215b0c297225c",
   "questions_matched_with": "7232392de3bec39a29aa07d616dea1e0c2336ffd82cc68d8bcbed6a6bb666992",
-  "questions_mistakes_fixed": "2b132a3b72ac26ffc19971ffe92e33c6cdd6bc3e30051f109b075adc78222614",
   "questions_not_quite": "d07e50f2948994559cbc9bd689e60d905acd4a44602b14fa1786622f250577b2",
   "questions_pick_all": "591aabe79ea073ab12d821200e561488db0e99332d5a74f8751390dcd7138fce",
   "questions_pick_count": "a38e9a721cf9072c1e4a8b4d97d42ed80db27e2333b78ffd313e84752bf5147f",
@@ -97,12 +96,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_dont_know_yet">Je ne sais pas encore</string>
     <string name="questions_right_answer">Bonne réponse : %1$s</string>
     <string name="questions_result">Résultat</string>
-    <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
-    <plurals name="questions_mistakes_fixed">
-        <item quantity="one">%d erreur corrigée. Elle disparaît de ton carnet.</item>
-        <item quantity="many">%d erreurs corrigées. Elles disparaissent de ton carnet.</item>
-        <item quantity="other">%d erreurs corrigées. Elles disparaissent de ton carnet.</item>
-    </plurals>
     <string name="questions_show_less">Afficher moins</string>
     <string name="questions_read_again">Tout relire</string>
     <string name="questions_set_place_audio">Question %1$d sur %2$d pour cet enregistrement</string>
@@ -113,7 +106,8 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Question d’un ancien examen · %1$s</string>
     <string name="questions_drill_spot_the_trap">Il y a un piège ici. Trouve-le avant de répondre.</string>
     <string name="questions_drill_no_guessing">Réponds seulement si tu n’as pas de doute. Tu peux dire que tu hésites.</string>
-    <string name="questions_drill_start">Passer aux questions</string>
+    <!-- [start-button] Starts the practice questions. -->
+    <string name="questions_drill_start">Commencer</string>
     <string name="questions_drill_not_sure_praise">Bien vu. Mieux vaut dire que tu n’es pas sûr que de répondre au hasard.</string>
     <string name="questions_drill_trap">Le piège :</string>
     <string name="questions_drill_not_sure">Je ne suis pas sûr</string>

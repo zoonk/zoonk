@@ -251,7 +251,7 @@ class BuddyScreenshots {
                         ),
                     ].replace(TutorThread(turns, hasMore = false, nextCursor = null))
                     today.mistakes[UUID.fromString(GOAL)]
-                        .replace(GoalMistakes(MistakeListAvailability(ready = 0), total = 1))
+                        .replace(GoalMistakes(MistakeListAvailability(resume = false, ready = 0), total = 1))
                     memory.memory.replace(Memory(enabled = true, facts = emptyList()))
                 }
             }

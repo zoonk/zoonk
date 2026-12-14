@@ -49,8 +49,8 @@ final class ResultStepsPictures: XCTestCase {
           of: #""locked": false"#, with: #""locked": true"#),
         false, []
       ),
-      ("speaking-mock", CallFixtures.speakingMock, false, ["By criterion", "Work on this first"]),
-      ("exam-task", CallFixtures.examTask, false, ["Work on this first"]),
+      ("speaking-mock", CallFixtures.speakingMock, false, ["Continue", "Continue"]),
+      ("exam-task", CallFixtures.examTask, false, ["Continue"]),
     ]
 
     for (name, json, fresh, walk) in calls {

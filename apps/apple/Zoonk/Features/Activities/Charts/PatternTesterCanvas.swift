@@ -111,18 +111,14 @@ struct PatternTesterCanvas: View {
         Text(verbatim: "/").foregroundStyle(.mutedForeground)
       }
 
-      // Main names its field only to VoiceOver; a SwiftUI field would show its label as a prompt.
-      TextField(
+      LabeledTextField(
         text: Binding(get: { pattern }, set: change), selection: $selection,
-        prompt: Text(verbatim: formula?.placeholder ?? "").fieldPrompt()
+        prompt: Text(verbatim: formula?.placeholder ?? "")
       ) {
-        EmptyView()
-      }
-      .accessibilityLabel(
         isRegex
           ? Text("Your pattern", tableName: "ActivitiesCharts")
           : Text("Your formula", tableName: "ActivitiesCharts")
-      )
+      }
       .accessibilityHint(textAlternative)
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()

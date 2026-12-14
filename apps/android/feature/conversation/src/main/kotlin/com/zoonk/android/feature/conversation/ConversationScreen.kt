@@ -301,6 +301,7 @@ private fun Conversation(
     val call = model.call
     val callState = call?.state?.collectAsStateWithLifecycle()?.value
     val save = model.save
+    val locked = conversation.locked || callState?.failure == LiveCallFailure.PlusRequired
     val problemActions =
         CallProblemActions(
             onClose = exits::close,
@@ -332,19 +333,14 @@ private fun Conversation(
             DroppedCallScreen(dropped, callState.limit, conversation.character.name, title, actions)
         }
 
-        conversation.locked || callState?.failure == LiveCallFailure.PlusRequired -> {
-            CallIntro(intro, CallIntroStart.PlusRequired, launcher = null, onSubscribe = onSubscribe, onClose = exits::close)
-        }
-
-        callState == null && examTask != null -> {
-            val prepStartedAt by model.prepStartedAt.collectAsStateWithLifecycle(null)
-            ExamTaskIntro(conversation, examTask, prepStartedAt, model::startPrep, exits::close) {
-                CallStartActions(launcher, conversation.character.name)
+        callState == null || locked -> {
+            val start = if (locked) CallIntroStart.PlusRequired else CallIntroStart.Idle
+            if (examTask != null) {
+                val prepStartedAt by model.prepStartedAt.collectAsStateWithLifecycle(null)
+                ExamTaskIntro(conversation, examTask, start, launcher, prepStartedAt, model::startPrep, exits::close, onSubscribe)
+            } else {
+                CallIntro(intro, start, launcher, onSubscribe = onSubscribe, onClose = exits::close)
             }
-        }
-
-        callState == null -> {
-            CallIntro(intro, CallIntroStart.Idle, launcher, onSubscribe = onSubscribe, onClose = exits::close)
         }
 
         save == CallSave.Ended || save == CallSave.TakenOver -> {

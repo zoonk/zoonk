@@ -1,6 +1,11 @@
+import { type MockAnswer } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import { isMockAnswerPresent } from "@zoonk/core/exams/mocks/mock-answer-presence";
 import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { type MockRunner } from "./mock-context";
+
+export function sameMockAnswer(first: MockAnswer | null, second: MockAnswer | null): boolean {
+  return first === second || JSON.stringify(first) === JSON.stringify(second);
+}
 
 export function isDraftAnswered(draft: MockDraft | undefined): boolean {
   return isMockAnswerPresent(draft?.answer);
@@ -16,9 +21,12 @@ export function countsTowardMockProgress(
 ): boolean {
   const draft = drafts[itemId];
   const failed = failedDrafts[itemId];
-  const saved = savedDrafts[itemId];
 
   return (
-    isDraftAnswered(draft) && (draft?.answer !== failed?.answer || draft?.answer === saved?.answer)
+    draft !== undefined &&
+    isDraftAnswered(draft) &&
+    (!failed ||
+      !sameMockAnswer(draft.answer, failed.answer) ||
+      sameMockAnswer(draft.answer, savedDrafts[itemId]?.answer ?? null))
   );
 }

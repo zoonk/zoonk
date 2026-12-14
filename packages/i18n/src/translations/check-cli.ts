@@ -27,6 +27,10 @@ function describeWordings(problem: Extract<Problem, { kind: "wordings" }>) {
 }
 
 function describe(problem: Problem) {
+  if (problem.kind === "gendered-ready") {
+    return `${problem.address} · ${problem.locale} · ${JSON.stringify(problem.text)} assumes the learner's gender. Use a neutral invitation, then retranslate this string.`;
+  }
+
   if (problem.kind === "wordings") {
     return describeWordings(problem);
   }
@@ -72,8 +76,12 @@ if (notices.length > 0) {
 if (problems.length > 0) {
   const noun = problems.length === 1 ? "problem" : "problems";
 
+  const help = problems.some((problem) => problem.kind !== "gendered-ready")
+    ? `\n\n${SENSE_HELP}`
+    : "";
+
   process.stderr.write(
-    `✗ ${problems.length} translation ${noun}. The same English reads the same in every catalog, on web, Apple and Android, in each language.\n\n${problems.map((problem) => describe(problem)).join("\n\n")}\n\n${SENSE_HELP}\n`,
+    `✗ ${problems.length} translation ${noun}.\n\n${problems.map((problem) => describe(problem)).join("\n\n")}${help}\n`,
   );
 
   process.exitCode = 1;

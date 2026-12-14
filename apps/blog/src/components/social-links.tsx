@@ -11,7 +11,7 @@ export function SocialLink({ link }: { link: AuthorSocial }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={link.label}
-      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex size-11 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-[3px]"
+      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 hit-area relative flex size-11 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
     >
       <link.icon size={16} />
     </a>
@@ -20,7 +20,7 @@ export function SocialLink({ link }: { link: AuthorSocial }) {
 
 export function SocialLinks() {
   return (
-    <nav className="-mx-3.5 grid w-fit grid-cols-5 sm:grid-cols-9" aria-label="Social media">
+    <nav className="-mx-3.5 grid w-fit grid-cols-5 gap-1 sm:grid-cols-9" aria-label="Social media">
       {SOCIAL_LINKS.map((link) => (
         <SocialLink key={link.label} link={{ ...link, icon: SOCIAL_ICONS[link.name] }} />
       ))}

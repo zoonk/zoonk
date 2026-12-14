@@ -80,6 +80,22 @@ describe("a session question after its check", () => {
     expect(left).not.toHaveBeenCalled();
   });
 
+  it("lets a learner leave a choice blank when a wrong answer costs a point", async () => {
+    const { answer } = openQuestionBlock({
+      block: { netScored: true },
+      question: choiceQuestion({
+        options: ["Paris", "Lyon", "Berlin", "Marseille"],
+        question: "Which city is the capital of France?",
+      }),
+    });
+
+    await page.getByRole("button", { name: "Leave blank" }).click();
+
+    expect(answer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ answer: { dontKnow: true } }),
+    );
+  });
+
   it("keeps False, Leave blank and True on a statement that can be left blank", async () => {
     openQuestionBlock({
       block: { netScored: true },

@@ -1,5 +1,4 @@
 import {
-  type ExamDaysChange,
   type ExamDaysLookup,
   findExamDaysLookup,
   recordExamDays,
@@ -8,6 +7,7 @@ import {
   researchExamDays,
   storeExamDaysSource,
 } from "@zoonk/core/library/exams/research-exam-days";
+import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { readPublicPages } from "../read-upload-workflow";
 
 export async function claimExamDaysLookupStep(
@@ -33,10 +33,8 @@ export async function storeExamDaysSourceStep(
   return storeExamDaysSource({ ...input, readScan: readPublicPages });
 }
 
-export async function recordExamDaysStep(
-  input: Parameters<typeof recordExamDays>[0],
-): Promise<ExamDaysChange> {
+export async function recordExamDaysStep(input: Parameters<typeof recordExamDays>[0]) {
   "use step";
 
-  return recordExamDays(input);
+  return checkedExamPublication(() => recordExamDays(input));
 }

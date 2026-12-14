@@ -40,8 +40,7 @@ fun findOpenPhase(phases: List<PathPhase>): Long? =
 
 /** A phase whose only chapter carries its name shows as that chapter. */
 fun PathPhase.ownChapter(name: String): PathChapter? {
-    val rows = chapters.filter { !it.writing || it.far }
-    val only = rows.singleOrNull() ?: return null
+    val only = chapters.singleOrNull() ?: return null
     return only.takeIf { it.chapterId != null && sameName(it.title, name) }
 }
 
@@ -68,9 +67,6 @@ private val COMBINING_MARKS = Regex("\\p{M}+")
 private val SPACES = Regex("\\s+")
 
 val PathChapter.isSkipped: Boolean get() = skills.isNotEmpty() || testedOut
-
-/** Lessons on the way inside the next two weeks: said in a line under the phase, not as a row. */
-val PathChapter.isWritingAhead: Boolean get() = writing && !far && skills.isEmpty()
 
 fun chapterWindow(states: List<PathChapter.State>): IntRange {
     val current = states.indexOf(PathChapter.State.CURRENT)

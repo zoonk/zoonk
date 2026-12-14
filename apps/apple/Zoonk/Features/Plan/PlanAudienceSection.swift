@@ -176,7 +176,7 @@ struct PlanAudienceRow: View {
         context.adjust(.audience)
       } label: {
         ListRow(Text(AudienceWords.name(.practitioner))) {
-          Image(systemName: AudienceWords.symbol(.practitioner))
+          RowSymbol(AudienceWords.symbol(.practitioner))
         } trailing: {
           EmptyView()
         }

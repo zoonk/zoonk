@@ -62,8 +62,8 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
 
   var body: some View {
     // A top bar around nothing takes the page's free height, so a screen without segments gets none.
-    if let segmentsBar {
-      layout.taskSegmentsBar(segmentsBar)
+    if let segments, !segments.isEmpty {
+      layout.taskProgressBar(segmentsBar(segments))
     } else {
       layout
     }
@@ -106,15 +106,22 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
     .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 
-  private var segmentsBar: TaskSegments? {
-    guard let segments, !segments.isEmpty else { return nil }
-
-    return TaskSegments(
-      segments: segments,
-      label: Text(
-        "Question \(min(index + 1, segments.count)) of \(segments.count)", tableName: "Practice",
-        comment:
-          "VoiceOver label of a run's progress: the question in view and how many there are."))
+  private func segmentsBar(_ segments: [TaskSegment]) -> some View {
+    let current = min(index + 1, segments.count)
+    let label = Text(
+      "Question \(current) of \(segments.count)", tableName: "Practice",
+      comment: "VoiceOver label of a run's progress: the question in view and how many there are.")
+    return HStack(spacing: 12) {
+      if segments.count > 40 {
+        Meter(value: Double(index), total: Double(segments.count), height: 4)
+      } else {
+        TaskSegments(segments: segments, label: label)
+      }
+      Text(verbatim: "\(current) / \(segments.count)")
+        .typeStyle(.data).monospacedDigit().foregroundStyle(.mutedForeground).fixedSize()
+    }
+    .accessibilityElement()
+    .accessibilityLabel(label)
   }
 
   @ViewBuilder private var actionsBar: some View {
@@ -231,8 +238,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
 }
 
 struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
-  @Environment(\.stacksContent) private var isStacked
-  @Environment(\.windowWidth) private var windowWidth
+  @Environment(\.isWideBar) private var isWide
 
   let readableWidth: CGFloat
   let spacing: CGFloat
@@ -244,8 +250,6 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   @ViewBuilder let header: () -> Header
   @ViewBuilder let content: () -> Content
   @ViewBuilder let actions: () -> Actions
-
-  private var isWide: Bool { WideBar.isWide(windowWidth: windowWidth, isStacked: isStacked) }
 
   var body: some View {
     ScrollingPage(
@@ -490,6 +494,38 @@ struct PracticeSecondaryButton: View {
   }
 }
 
+struct PracticeNotSureButton: View {
+  let drill: PracticeDrill?
+  var question: PracticeQuestion?
+  var netScored = false
+  var freeResponse = false
+  let isBusy: Bool
+  let isDisabled: Bool
+  let action: () -> Void
+
+  private var title: LocalizedStringResource {
+    if drill?.kind == .noGuessing {
+      return LocalizedStringResource("I'm not sure", table: "Practice")
+    }
+    if netScored { return LocalizedStringResource("Leave blank", table: "Practice") }
+    return LocalizedStringResource("I don't know yet", table: "Practice")
+  }
+
+  var body: some View {
+    let noGuessing = drill?.kind == .noGuessing
+    let canLeaveBlank = netScored && question?.format != .trueFalse
+    if noGuessing || canLeaveBlank || question?.format == .typed || question?.checksEachPair == true
+      || freeResponse
+    {
+      QuestionDontKnowButton(
+        title: title,
+        isBusy: isBusy, isDisabled: isDisabled, action: action
+      )
+      .practiceFocus(.notSure)
+    }
+  }
+}
+
 /// Main's `QuestionDontKnow`: the quieter of a question's two answers, its words alone and, on a
 /// phone's bar, with tighter padding, so the main action beside it keeps the larger part of the row.
 struct QuestionDontKnowButton: View {
@@ -681,8 +717,7 @@ struct PracticeRedirect: View {
   let open: () -> Void
 
   var body: some View {
-    ProgressView()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    PageLoading()
       .onAppear(perform: open)
   }
 }

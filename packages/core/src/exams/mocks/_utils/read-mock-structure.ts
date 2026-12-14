@@ -31,10 +31,16 @@ export function readMockStructure({
 }): ExamStructure {
   const { edition, structure } = readLearnerExamContent(blueprint);
 
+  const scoped = toChosenStructure({ includePendingWriting, picks, structure });
+
+  if (picks.examSubjects.length > 0 && scoped.subjects.length === 0) {
+    return scoped;
+  }
+
   return toMockStructure({
-    noticeQuestions: edition.questionCount,
+    noticeQuestions: picks.examSubjects.length > 0 ? null : edition.questionCount,
     ownerId: blueprint.ownerId,
-    structure: toChosenStructure({ includePendingWriting, picks, structure }),
+    structure: scoped,
   });
 }
 

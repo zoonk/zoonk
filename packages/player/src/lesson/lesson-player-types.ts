@@ -78,7 +78,6 @@ export type LessonStartOutcome =
   | LessonRunRefusal
   | {
       answers: LessonRunAnswers;
-      /** Null for a lesson outside a study block: there's no clock to pause. */
       clockId: string | null;
       hyperdrive: LessonRunHyperdrive;
       /** Whose run it is: answers not saved yet are kept on the device under this learner. */

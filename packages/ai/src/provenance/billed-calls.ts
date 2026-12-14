@@ -12,7 +12,8 @@ type StreamPart = ProviderStream extends ReadableStream<infer Part> ? Part : nev
 export type BilledCall = ReturnType<typeof describeStep> & { extra: boolean };
 
 /** Each list belongs to the innermost run or meter around the call, so a nested one keeps its own. */
-type Listeners = { extra?: boolean; meter?: BilledCall[]; run?: GenerationStep[] };
+type Run = { start: (model: string) => Promise<void>; steps: GenerationStep[] };
+type Listeners = { extra?: boolean; meter?: BilledCall[]; run?: Run };
 
 const listeners = new AsyncLocalStorage<Listeners>();
 
@@ -51,7 +52,7 @@ function record({
     usage: toLanguageModelUsage(usage),
   };
 
-  heard?.run?.push(step);
+  heard?.run?.steps.push(step);
   heard?.meter?.push({ ...describeStep(step), extra: heard.extra === true });
 }
 
@@ -63,6 +64,7 @@ function record({
 export const billedCallMiddleware: LanguageModelMiddleware = {
   wrapGenerate: async ({ doGenerate, model }) => {
     const heard = listeners.getStore();
+    await heard?.run?.start(model.modelId);
     const result = await doGenerate();
 
     record({
@@ -77,6 +79,7 @@ export const billedCallMiddleware: LanguageModelMiddleware = {
   },
   wrapStream: async ({ doStream, model }) => {
     const heard = listeners.getStore();
+    await heard?.run?.start(model.modelId);
     const result = await doStream();
     let responseModelId: string | undefined;
 
@@ -106,14 +109,8 @@ export const billedCallMiddleware: LanguageModelMiddleware = {
   },
 };
 
-/** `steps` gets each call `work` makes, whether it resolves or throws. */
-export function collectRunCalls<T>(steps: GenerationStep[], work: () => Promise<T>): Promise<T> {
-  return listeners.run({ ...listeners.getStore(), run: steps }, work);
-}
-
-/** For a stream, which makes its calls later, while it's read. */
-export function collectStreamCalls<T>(steps: GenerationStep[], start: () => T): T {
-  return listeners.run({ ...listeners.getStore(), run: steps }, start);
+export function collectRunCalls<T>(run: Run, work: () => T): T {
+  return listeners.run({ ...listeners.getStore(), run }, work);
 }
 
 /** `calls` gets each call `work` makes, whether it resolves or throws. */

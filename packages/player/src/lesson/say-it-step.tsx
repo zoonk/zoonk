@@ -11,10 +11,11 @@ import {
 import { QuestionActions, QuestionMainAction } from "@zoonk/learn/_components/question-actions";
 import { AnswersSaveError } from "@zoonk/learn/_components/save-error";
 import { TaskActionBar, TaskBody } from "@zoonk/learn/_components/task-layout";
+import { useQuestionClock } from "@zoonk/learn/_utils/use-activity-clock";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { type SayItListenOutcome, type StudySayIt } from "@zoonk/learn/session/session-types";
 import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { type LessonPlayerAdapters, type SpokenAnswerOutcome } from "./lesson-player-types";
 import { LessonPracticeStep } from "./lesson-practice-step";
 import { CANT_TALK_TODAY, useTodayChoice } from "./use-today-choice";
@@ -81,10 +82,6 @@ function SayItMainAction({
   );
 }
 
-function getElapsedMs(since: number): number {
-  return Math.round(performance.now() - since);
-}
-
 function getListeningReason({
   cantTalk,
   refused,
@@ -121,13 +118,9 @@ export function SayItStep({
   const [phase, setPhase] = useState<Phase>({ kind: "answering", selected: null });
   const [failures, setFailures] = useState(0);
   const [recordIssue, setRecordIssue] = useState<PracticeProps["recordIssue"]>(null);
-  const shownAt = useRef(0);
+  const clock = useQuestionClock();
   const checkNote = useCheckNote({ checking: phase.kind === "checking" });
   const placedNote = usePlacedMainActionNote();
-
-  useEffect(() => {
-    shownAt.current = performance.now();
-  }, []);
 
   const { listening } = lesson.step;
 
@@ -151,7 +144,7 @@ export function SayItStep({
       .listen({
         answer,
         attemptId,
-        durationMs: getElapsedMs(shownAt.current),
+        durationMs: clock.durationMs(),
         reason: getListeningReason({ cantTalk, refused }),
         stepId: lesson.step.id,
       })
