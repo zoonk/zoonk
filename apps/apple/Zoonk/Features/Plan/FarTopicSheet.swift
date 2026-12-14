@@ -82,12 +82,16 @@ struct FarTopicSheet: View {
   }
 
   private func requestSection(_ state: Request, action: @escaping () async -> Void) -> some View {
-    Section {
-      message(state)
-        .foregroundStyle(.mutedForeground)
+    let limit: HelpLimit? = if case .limit(let value) = state { value } else { nil }
+    return Section {
+      OpeningClock(availableAt: limit?.availableAt) { now in
+        let blocked = limit?.letsTry(at: now) == false
+        if !blocked {
+          message(state)
+            .foregroundStyle(.mutedForeground)
+        }
 
-      if state != .unavailable {
-        OpeningClock(availableAt: limit?.availableAt) { now in
+        if state != .unavailable {
           Button {
             Task { await action() }
           } label: {
@@ -101,11 +105,11 @@ struct FarTopicSheet: View {
                 comment: "Writes the lessons of a topic that aren't ready yet")
             }
           }
-          .disabled(limit?.letsTry(at: now) == false)
+          .disabled(blocked)
         }
       }
 
-      if case .limit(let limit) = state {
+      if let limit {
         LimitNotice(limit: limit, kind: .previews)
       }
     }
@@ -126,10 +130,6 @@ struct FarTopicSheet: View {
         "Getting these lessons ready takes about half a minute.", tableName: "Plan",
         comment: "Explains a topic whose lessons aren't ready yet")
     }
-  }
-
-  private var limit: HelpLimit? {
-    if case .limit(let limit) = request { limit } else { nil }
   }
 
   private var writing: some View {

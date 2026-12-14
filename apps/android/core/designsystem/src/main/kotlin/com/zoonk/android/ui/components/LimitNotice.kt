@@ -246,10 +246,13 @@ private val Limit.Reached.freeLessons: Boolean
  * or when the API gave no day (never a guessed one).
  */
 @Composable
-fun comesBackLine(limit: Limit.Reached): String? {
+fun comesBackLine(
+    limit: Limit.Reached,
+    mentionSubscription: Boolean = true,
+): String? {
     val daily = limit.period == null || limit.period == LimitPeriod.Day
     val day = if (daily) OpeningDay.Tomorrow else rememberOpeningDay(limit.availableAt.takeIf { limit.rolling })
-    val free = limit.subscribing
+    val free = mentionSubscription && limit.subscribing
     return when {
         limit.tier == LimitTier.Guest || day == null -> {
             null
@@ -393,7 +396,7 @@ fun limitWords(
                 }
 
                 else -> {
-                    val line = comesBackLine(limit)
+                    val line = comesBackLine(limit, mentionSubscription = subject != LimitSubject.Outlines)
                     if (limitLifted(limit)) {
                         LimitWords(title = null, line = line, opened = true)
                     } else {

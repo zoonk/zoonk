@@ -29,11 +29,11 @@ fun BuddyTabIcon(
     missions: LearnerSummaryMissions?,
     modifier: Modifier = Modifier,
 ) {
-    val scale = glyphScale().coerceAtMost(MAX_TAB_SCALE)
-    Box(modifier.size(ICON_SIZE * scale), contentAlignment = Alignment.Center) {
+    Box(modifier.size(ICON_SIZE), contentAlignment = Alignment.Center) {
         if (missions == null) {
             Buddy(buddy.look(), Modifier.fillMaxSize(), crop = BuddyCrop.Face)
         } else {
+            val scale = glyphScale().coerceAtMost(MAX_TAB_SCALE)
             MissionsRing(missions.done.toInt(), missions.total.toInt(), Modifier.requiredSize(RING_SIZE * scale)) {
                 Buddy(buddy.look(), Modifier.size(RINGED_FACE_SIZE * scale), crop = BuddyCrop.Face)
             }

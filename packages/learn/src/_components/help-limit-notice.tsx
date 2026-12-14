@@ -178,7 +178,7 @@ type CapTitles = {
  */
 function useCapWords(limit: HelpLimit, titles: CapTitles): LimitWords {
   const t = useExtracted();
-  const comesBack = useComesBackLine(limit);
+  const comesBack = useComesBackLine(limit, titles.label !== undefined);
   const slowDown = useSlowDownWords(limit.status === "slowDown" ? limit : null);
 
   if (limit.status === "slowDown") {

@@ -171,13 +171,15 @@ function AccountTrigger({
 }) {
   return (
     <SidebarTooltip label={name}>
-      <DropdownMenuTrigger className={SIDEBAR_ACCOUNT_CLASS}>
+      <DropdownMenuTrigger className={cn(SIDEBAR_ACCOUNT_CLASS, "h-auto min-h-11")}>
         <span aria-hidden="true" className="flex size-6 shrink-0 overflow-hidden rounded-full">
           <LearnerAvatar />
         </span>
-        <span className="min-w-0 flex-1 truncate">{name}</span>
-        <span className="sr-only">{`, ${said.join(", ")}`}</span>
-        {children}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate">{name}</span>
+          <span className="sr-only">{`, ${said.join(", ")}`}</span>
+          {children}
+        </span>
       </DropdownMenuTrigger>
     </SidebarTooltip>
   );
@@ -199,7 +201,7 @@ function AccountTriggerWithLevel({
 
   return (
     <AccountTrigger name={name} said={said}>
-      <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs font-normal tabular-nums">
+      <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-normal tabular-nums">
         <BeltLevel color={level.color} level={accountLevel} />
       </span>
     </AccountTrigger>
