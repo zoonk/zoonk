@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -137,6 +138,7 @@ fun OutlinedTextField(
             }
         }
     val left = rememberCharactersLeft(state, maxLength)
+    val scroll = rememberScrollState()
     val textColor =
         textStyle.color.takeOrElse {
             when {
@@ -179,7 +181,13 @@ fun OutlinedTextField(
     CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
         BasicTextField(
             state = state,
-            modifier = modifier.fieldSemantics(label, isError).charactersLeftSemantics(left).ringInView(),
+            modifier =
+                modifier
+                    .fieldSemantics(label, isError)
+                    .charactersLeftSemantics(left)
+                    .ringInView()
+                    .then(if (lineLimits == TextFieldLineLimits.SingleLine) Modifier else Modifier.editorScrollSign(scroll)),
+            scrollState = scroll,
             enabled = enabled,
             readOnly = readOnly,
             textStyle = textStyle.copy(color = textColor).forEditing(),
@@ -224,11 +232,20 @@ fun OutlinedTextField(
                         trailing = trailingIcon?.let { { CompositionLocalProvider(LocalContentColor provides trailingIconColor, it) } },
                         endAction = endAction,
                     ) {
+                        val words: @Composable () -> Unit = {
+                            if (lineLimits ==
+                                TextFieldLineLimits.SingleLine
+                            ) {
+                                inner()
+                            } else {
+                                EditorViewport(scroll, textStyle.lineHeight, inner)
+                            }
+                        }
                         if (maxLength == null) {
-                            with(materialDecorator) { Decoration(inner) }
+                            with(materialDecorator) { Decoration(words) }
                         } else {
                             CharactersLeftBeside(left, lineLimits == TextFieldLineLimits.SingleLine, textStyle, padding) {
-                                with(materialDecorator) { Decoration(inner) }
+                                with(materialDecorator) { Decoration(words) }
                             }
                         }
                     }

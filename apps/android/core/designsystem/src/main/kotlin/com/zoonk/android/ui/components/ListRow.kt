@@ -232,7 +232,7 @@ fun ListRow(
             EndGlyph(if (open) R.drawable.ic_row_fold_open else R.drawable.ic_row_fold, quiet)
         }
 
-        trailing?.let { end -> Box(Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.End).reachIntoRowPadding()) { end() } }
+        trailing?.let { end -> Box(Modifier.reachIntoRowPadding().layoutPart(LayoutPart.LIST, LayoutPart.Part.End)) { end() } }
 
         when {
             chevron -> BusyContent(busy) { ListRowChevron() }

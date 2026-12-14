@@ -67,6 +67,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.api.models.LessonTutorSuggestion
 import kotlinx.coroutines.launch
@@ -163,7 +164,8 @@ fun TutorPanel(
     quote: TutorQuote? = null,
 ) {
     val suggestions = page?.suggestions ?: tutorSuggestions(vm.scope, lessonSuggestions, asksWhy)
-    val composerPadding = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
+    val edge = if (page == null) 16.dp else pageMargin()
+    val composerPadding = Modifier.padding(start = edge, end = edge, top = 8.dp, bottom = 16.dp)
 
     Column(modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 720.dp)) {
         if (access != TutorAccess.Ask && page != null) {

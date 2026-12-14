@@ -185,8 +185,13 @@ export function useCharactersLeft<T extends Field>(
     style: {
       ...style,
       "--characters-left-room": roomFor({ blockEnd, inlineEnd, lines }),
+      "--count-row": left !== null && lines === "many" ? COUNT_ROW : undefined,
       anchorName: anchor,
-      ...(left !== null && heldHeight !== null && { maxHeight: heldHeight }),
+      ...(left !== null &&
+        heldHeight !== null && {
+          "--held-height": `${heldHeight}px`,
+          maxHeight: "var(--whole-lines, var(--held-height))",
+        }),
     },
   };
 
