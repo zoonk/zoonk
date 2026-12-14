@@ -3,7 +3,7 @@
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { getFromBrowser } from "@/lib/api/browser-api";
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { noteAppWrite, noteSettledAppWrite } from "@/lib/http/app-write-ledger";
 import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockActions, MockScreen } from "@zoonk/learn/mock/mock-screen";
@@ -46,6 +46,7 @@ function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
       endBreak: () => noteAppWrite(endMockBreakAction(blockId)),
       finish: () => finishMockAction(blockId, getLocalTimeZone()),
       gradeEssays: () => gradeMockEssaysAction(blockId, getLocalTimeZone()),
+      onEssayGraded: noteSettledAppWrite,
       play: (setId) => noteAppWrite(recordMockPlayAction(blockId, setId)),
       readResult: () => readResult(blockId),
       refresh: () => refresh(),

@@ -30,8 +30,9 @@ export type MockActions = {
   endBreak: () => Promise<MockView | null>;
   finish: () => Promise<MockView | null>;
   gradeEssays: () => Promise<MockEssayGrading | null>;
-  readResult: () => Promise<MockView | null>;
+  onEssayGraded: () => void;
   play: (setId: string) => Promise<MockPlayOutcome | null>;
+  readResult: () => Promise<MockView | null>;
   /** A GET, for when the deadline may now be abandoned; never scores the mock. */
   refresh?: () => void;
   /** The run writing the paper when it isn't written yet. */

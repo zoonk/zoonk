@@ -69,6 +69,10 @@ async function countPlay({
   return outcome.status === "counted";
 }
 
+function countGradedEssays(view: MockView) {
+  return view.essays.filter((essay) => essay.status === "graded").length;
+}
+
 function useEssayGrading({
   actions,
   setView,
@@ -88,6 +92,10 @@ function useEssayGrading({
       const next = await actions.readResult().catch(() => null);
 
       if (!signal.aborted && next?.status === "finished" && next.mockId === view.mockId) {
+        if (countGradedEssays(next) > countGradedEssays(view)) {
+          actions.onEssayGraded();
+        }
+
         setView(next);
       }
     },
