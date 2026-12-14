@@ -67,7 +67,7 @@ function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
     // screen as it was.
     <MockScreen
       actions={actions}
-      ask={<MainAskTutor {...tutor} size="task" target={target} />}
+      ask={<MainAskTutor {...tutor} appearance="row" target={target} />}
       buddy={tutor.buddy}
       hrefs={hrefs}
       key={`${bfcacheId}:${mock.status === "expired"}`}

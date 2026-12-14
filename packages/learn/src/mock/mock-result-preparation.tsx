@@ -2,14 +2,11 @@
 
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { GainMeter } from "../_components/gain-meter";
 import { useFormatShare } from "../_utils/percent";
 
 type Preparation = NonNullable<MockResult["preparation"]>;
-
-const PERCENT = 100;
 
 export function PreparationReadout({
   change,
@@ -19,10 +16,8 @@ export function PreparationReadout({
   className?: string;
 }) {
   const t = useExtracted();
-  const format = useFormatter();
   const formatShare = useFormatShare();
   const before = formatShare(change.before);
-  const points = Math.round((change.after - change.before) * PERCENT);
 
   return (
     <span className="flex w-full flex-wrap items-baseline gap-x-3">
@@ -33,20 +28,7 @@ export function PreparationReadout({
           values: { percent: formatShare(change.after) },
         })}
       </BigQuantity>
-      {points !== 0 && (
-        <span
-          aria-hidden="true"
-          className={
-            points > 0
-              ? "text-success-text flex items-center gap-1 text-base font-medium tabular-nums [&_svg]:size-4"
-              : "text-muted-foreground flex items-center gap-1 text-base font-medium tabular-nums [&_svg]:size-4"
-          }
-        >
-          {points > 0 ? <ArrowUpIcon /> : <ArrowDownIcon />}
-          {format.number(Math.abs(points))}
-        </span>
-      )}
-      <span className="sr-only">
+      <span className="text-muted-foreground text-sm tabular-nums">
         {change.after < change.before
           ? t("Down from {before}", { before })
           : t("Up from {before}", { before })}

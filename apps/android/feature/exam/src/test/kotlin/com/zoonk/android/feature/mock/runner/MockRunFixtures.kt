@@ -26,7 +26,10 @@ internal fun question(
     text: String,
     options: List<String> = listOf("2", "3", "4"),
     format: String = "multipleChoice",
-) = """{"area":"Mathematics","context":null,"entry":null,"format":"$format","image":null,"itemId":"$item","number":$number,
+    wrongPenalty: Double? = null,
+) = """{"area":"Mathematics","context":null,"entry":null,${wrongPenalty?.let {
+    """"wrongPenalty":$it,"""
+}.orEmpty()}"format":"$format","image":null,"itemId":"$item","number":$number,
     "options":[${options.joinToString(
     ",",
 ) { "\"$it\"" }}],"question":"$text","select":null,"set":null,"skillId":"$SKILL","unit":null,"visual":null}"""

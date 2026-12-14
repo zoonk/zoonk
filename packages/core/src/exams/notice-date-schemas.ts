@@ -5,6 +5,11 @@ const logicalDateSchema = z.iso.date().meta({ description: "Learner-local calend
 export const noticeDaySchema = z
   .object({
     date: logicalDateSchema,
+    dayNumber: z
+      .int()
+      .positive()
+      .optional()
+      .meta({ description: "One-based day of this sitting when the exam spans several days" }),
     estimated: z
       .boolean()
       .meta({ description: "The likely day, while the edition's notice isn't out" }),

@@ -18,7 +18,6 @@ import {
 } from "../_components/list-group";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
-import { TaskMainButton } from "../shell/task-frame";
 import { type MockPlanOfferOutcome, useMockScreen } from "./mock-context";
 import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
 
@@ -137,19 +136,14 @@ function SkipRows({ topics }: { topics: readonly string[] }) {
   );
 }
 
-/**
- * `answers={false}` leaves the open question's answers to the result's bar (`MockPlanDecline`,
- * `MockPlanAccept`), where the step that asks it is the last one.
- */
 export function MockPlanChange({
-  answers = true,
   change,
   showTitle = true,
 }: {
-  answers?: boolean;
   change: OpenPlanChange;
   showTitle?: boolean;
 }) {
+  const t = useExtracted();
   const titleId = useId();
   const copy = useOfferCopy(change.adapt);
 
@@ -170,56 +164,25 @@ export function MockPlanChange({
           )}
           <SkipRows topics={change.adapt.skip.topics} />
 
-          {answers && (
-            <div className="flex flex-wrap gap-2">
-              <Button busy={change.isPending} size="sm" onClick={change.accept} variant="outline">
-                {copy.accept}
-              </Button>
-              <Button
-                disabled={change.isPending}
-                focusableWhenDisabled
-                onClick={change.decline}
-                size="sm"
-                variant="ghost"
-              >
-                {copy.decline}
-              </Button>
-            </div>
-          )}
+          <p className="text-muted-foreground text-sm">
+            {t("You can undo this in your plan until it changes again.")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              disabled={change.isPending}
+              focusableWhenDisabled
+              onClick={change.decline}
+              variant="outline"
+            >
+              {copy.decline}
+            </Button>
+            <Button busy={change.isPending} onClick={change.accept} variant="outline">
+              {copy.accept}
+            </Button>
+          </div>
         </div>
       )}
     </div>
-  );
-}
-
-/**
- * The open question's answers in the result's bar, in place of its way on: "Continue" there would
- * leave the question unanswered as if it were an answer. The way on comes back once it's answered.
- * Declining is the bar's second action and accepting its main one.
- */
-export function MockPlanDecline({ change }: { change: OpenPlanChange }) {
-  const copy = useOfferCopy(change.adapt);
-
-  return (
-    <Button
-      disabled={change.isPending}
-      focusableWhenDisabled
-      onClick={change.decline}
-      size="xl"
-      variant="outline"
-    >
-      {copy.decline}
-    </Button>
-  );
-}
-
-export function MockPlanAccept({ change }: { change: OpenPlanChange }) {
-  const copy = useOfferCopy(change.adapt);
-
-  return (
-    <TaskMainButton busy={change.isPending} onClick={change.accept}>
-      {copy.accept}
-    </TaskMainButton>
   );
 }
 
@@ -282,24 +245,23 @@ export function MockPlanStep({
   return (
     <StepCard className="gap-8">
       <StepHeader className="w-full gap-3">
-        {!movedIsTitle && !preparation && (
+        {!movedIsTitle && !preparation && change.open && (
           <p className="text-muted-foreground text-sm">{t("Your plan")}</p>
         )}
         <StepTitle className="w-full">
           {preparation && <PreparationReadout change={preparation} />}
           {movedIsTitle && movedTitle()}
-          {!preparation && !movedTopics && change.adapt && <OfferTitle adapt={change.adapt} />}
+          {!preparation && !movedTopics && !change.open && t("Your plan")}
+          {!preparation && !movedTopics && change.open && change.adapt && (
+            <OfferTitle adapt={change.adapt} />
+          )}
         </StepTitle>
         {preparation && <PreparationMeter change={preparation} />}
       </StepHeader>
 
       {movedTopics && <MockMovedTopics showTitle={!movedIsTitle} topics={movedTopics} />}
       {hasPlanChange(change) && (
-        <MockPlanChange
-          answers={false}
-          change={change}
-          showTitle={Boolean(preparation || movedTopics)}
-        />
+        <MockPlanChange change={change} showTitle={Boolean(preparation || movedTopics)} />
       )}
     </StepCard>
   );

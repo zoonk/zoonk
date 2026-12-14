@@ -65,6 +65,7 @@
   "mock_result_question": "d0951198c80beed5fe9b58fd4a1fda17d08b914ed5e34643e13a7180cc9b1656",
   "mock_result_range": "bc347268e03dff0d8e7f7391bda9f5b579eca04237ce67e821312e91389a3a68",
   "mock_result_range_estimated": "9d66b093ab8ef2e28b67d2142ef1e931f4ab41c35972389f571d49667953fd1f",
+  "mock_result_range_help": "18ad081307cf3efd1d7e5177f3fdfb0ab27d8d6d089dc40d0b9b6e5ae43ada41",
   "mock_result_raw_points": "13d9d2a07c099baf8553dcf515a0620fa244c8a2f13474bbbcf3e4bde5cff360",
   "mock_result_relative": "1d21401307e0c545554bacd1aaa571fb34ace970307fe069ab1b8ac1250f6d62",
   "mock_result_repeats": "96a9f59aa5c1dcfbd8d026408dcbf03965196a6245a31d115065350aa38b0db1",
@@ -85,6 +86,7 @@
   "mock_result_skip_done": "7c08680990acb4d302ad0ee9a06ee5efe8851edde15c25064085cd1f5e62bc09",
   "mock_result_skip_them": "dd883ab2cd6aa86e5d7a9f20c13922af4b17a09200d41146e09feb48ddd13337",
   "mock_result_skip_title": "c38b46b19c1d5aa45f9d9c5d5f64c5b0dc378d913a96e70a760e5d64330d8020",
+  "mock_result_skip_undo": "36aa60e0e21b4c797da3418530768ecdaf11845f65dcfebd17763e20c43c1df4",
   "mock_result_strongest": "8b133fa879fd4448673839e5340fd3a450afee7efcd829cca08cb22a826a0005",
   "mock_result_strongest_only": "2499f40e2ff8f466af953195212793c202ac61e10ccd0ed68bb4e3436d9d18eb",
   "mock_result_task_not_graded": "7f886803152b86042d8a0e82a6902ed4916b05ba3f4c95f3914b28232813676d",
@@ -337,4 +339,6 @@
     </plurals>
     <string name="mock_result_after">Po tym egzaminie próbnym</string>
     <string name="mock_result_continue">Kontynuuj</string>
+    <string name="mock_result_range_help">Szacunek uwzględnia poziom trudności pytań, na które udało ci się odpowiedzieć. Nawet jeśli odpowiesz poprawnie na wszystkie, trudniejszy test może dać wyższy wynik.</string>
+    <string name="mock_result_skip_undo">Możesz cofnąć tę zmianę w planie, zanim plan zmieni się ponownie.</string>
 </resources>

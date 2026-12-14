@@ -53,6 +53,7 @@ import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.essay.MAX_WRITING_CHARACTERS
 import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.WritingQuestionBody
+import com.zoonk.android.feature.exam.wrongAnswerCost
 import com.zoonk.android.feature.player.language.countWords
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.ItemLine
@@ -164,10 +165,16 @@ private fun Options(
                     }
 
                     null -> {
-                        Text(
-                            stringResource(R.string.questions_leave_blank),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Column {
+                            Text(stringResource(R.string.questions_leave_blank), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            question.wrongPenalty?.let {
+                                Text(
+                                    wrongAnswerCost(it),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
 
                     else -> {

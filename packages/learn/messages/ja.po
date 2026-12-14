@@ -284,7 +284,6 @@ msgstr "{days, plural, other {あと約#日}}"
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/unit/practice-conversation.tsx
 #: src/mistakes/practice-done.tsx
-#: src/mock/mock-entry.tsx
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
@@ -3490,6 +3489,7 @@ msgstr "所要時間は{time}"
 
 #: src/exam/exam-format-section.tsx
 #: src/exam/exam-hero.tsx
+#: src/plan/notice-day.tsx
 msgctxt "Yym2vP"
 msgid "Day {number, number}"
 msgstr "{number, number}日目"
@@ -3741,17 +3741,6 @@ msgid "Answer only when you're more than {share} sure."
 msgstr "正解する自信が{share}を超えるときだけ回答しましょう。"
 
 #: src/exam/exam-scoring-section.tsx
-msgctxt "CtVWjT"
-msgid "A wrong answer cancels a right one"
-msgstr "1問間違えると、正解1問分のスコアが引かれます"
-
-#. {share} is a percentage, like "25%".
-#: src/exam/exam-scoring-section.tsx
-msgctxt "lJLTFK"
-msgid "A wrong answer costs {share} of a right one"
-msgstr "1問間違えると、正解1問分のスコアの{share}が引かれます"
-
-#: src/exam/exam-scoring-section.tsx
 msgctxt "5WNCuK"
 msgid "Missing an easy question costs more than missing a hard one, so solve the easy ones first."
 msgstr "簡単な問題での間違いは、難しい問題での間違いよりも得点に響くので、簡単な問題から解きましょう。"
@@ -3798,6 +3787,7 @@ msgid "To pass: {score} or more."
 msgstr "合格ラインは{score}以上です。"
 
 #: src/exam/exam-scoring-section.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "XffT_n"
 msgid "How the score works"
 msgstr "スコアの仕組み"
@@ -3854,17 +3844,18 @@ msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
 msgstr "{answered, number} / {total, number}問に回答済み"
 
-#: src/exam/mock-columns.tsx
-msgctxt "oLkLww"
-msgid "Score"
-msgstr "スコア"
-
 #. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr "正解率"
+
+#: src/exam/mock-columns.tsx
+#: src/mock/mock-result-score.tsx
+msgctxt "oLkLww"
+msgid "Score"
+msgstr "スコア"
 
 #: src/exam/target-cutoff.tsx
 msgctxt "sFQuMA"
@@ -3934,6 +3925,17 @@ msgstr "合計には加算されません"
 msgctxt "FX6NJh"
 msgid "{share} of your final score"
 msgstr "最終スコアの{share}"
+
+#: src/exam/use-wrong-answer-cost.ts
+msgctxt "CtVWjT"
+msgid "A wrong answer cancels a right one"
+msgstr "1問間違えると、正解1問分のスコアが引かれます"
+
+#. {share} is a percentage, like "25%".
+#: src/exam/use-wrong-answer-cost.ts
+msgctxt "lJLTFK"
+msgid "A wrong answer costs {share} of a right one"
+msgstr "1問間違えると、正解1問分のスコアの{share}が引かれます"
 
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
@@ -8161,6 +8163,7 @@ msgstr "休憩が終わると、次のセクションが自動で始まります
 
 #: src/mock/mock-chooser-last-mock.tsx
 #: src/mock/mock-chooser-page.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "fdQ7Q-"
 msgid "Your last mock exam"
 msgstr "前回の模試"
@@ -8266,9 +8269,10 @@ msgid "Still handing it in. This is taking longer than usual."
 msgstr "提出しています。いつもより時間がかかっています。"
 
 #: src/mock/mock-frame.tsx
-msgctxt "EWTtfJ"
-msgid "Try again before you move on"
-msgstr "次に進む前にもう一度試してください"
+#: src/writing/writing-write-screen.tsx
+msgctxt "g2F3WK"
+msgid "Your answer isn't saved yet"
+msgstr "回答はまだ保存されていません"
 
 #: src/mock/mock-frame.tsx
 msgctxt "hM4teD"
@@ -8698,6 +8702,11 @@ msgctxt "SvO1ek"
 msgid "Skip {count, plural, one {# lesson} other {# lessons}} you already know?"
 msgstr "すでに知っている内容の{count, plural, other {#レッスン}}をスキップしますか？"
 
+#: src/mock/mock-result-plan.tsx
+msgctxt "XE580d"
+msgid "You can undo this in your plan until it changes again."
+msgstr "学習計画が次に変更されるまでは、元に戻せます。"
+
 #. On a mock exam's result: the plan now studies these topics sooner, since the learner got questions on them wrong. The topics follow, one per line.
 #: src/mock/mock-result-plan.tsx
 msgctxt "tnPFPM"
@@ -8806,6 +8815,11 @@ msgstr "前回から+{change}"
 msgctxt "ReJFaN"
 msgid "{range} estimated"
 msgstr "{range}（推定）"
+
+#: src/mock/mock-result-score.tsx
+msgctxt "P1OH13"
+msgid "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test."
+msgstr "推定スコアは、回答した問題の難易度をもとに算出されます。すべて正解していても、より難しいテストならさらに高いスコアを取れる余地があります。"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "VFOaix"
@@ -13593,9 +13607,9 @@ msgid "No more grading today"
 msgstr "今日はこれ以上採点できません"
 
 #: src/writing/writing-refused.tsx
-msgctxt "rMmqh8"
-msgid "You'll have more tomorrow."
-msgstr "明日また採点できます。"
+msgctxt "5gWCSO"
+msgid "You can write your answer tomorrow."
+msgstr "明日、答えを書けます。"
 
 #: src/writing/writing-result.tsx
 msgctxt "LNSVOW"
@@ -13754,11 +13768,6 @@ msgstr "続きを書く"
 msgctxt "0kG74Q"
 msgid "It's kept on this device and saves when you're back online."
 msgstr "この端末に保存されており、オンラインに戻ると同期されます。"
-
-#: src/writing/writing-write-screen.tsx
-msgctxt "g2F3WK"
-msgid "Your answer isn't saved yet"
-msgstr "回答はまだ保存されていません"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "osZlj7"

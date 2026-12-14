@@ -233,7 +233,8 @@ export function MockChooserScreen({
   // A free learner sees the chooser as a subscriber does; Start is where the gate shows.
   const [gated, setGated] = useState(false);
   const rowLimit = useRowLimit(status);
-  const blocked = option !== null && rowLimit(option) !== null;
+  const reason = option && rowLimit(option);
+  const blocked = reason !== null;
   const pickedChoice = option && getPendingChoice(option, status);
 
   // A pick that can't start today, or waits on an exam choice, says so on its row and is never being prepared.
@@ -262,6 +263,7 @@ export function MockChooserScreen({
         <ChooserBar
           busy={busy}
           choose={Boolean(pickedChoice)}
+          refusal={pickedChoice ? null : reason}
           disabled={!option || blocked}
           gated={gated}
           onStart={start}

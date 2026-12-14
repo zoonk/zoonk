@@ -11,14 +11,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -33,7 +31,6 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.StepTitle
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GainMeter
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -41,11 +38,9 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -58,7 +53,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.roundToLong
 
 sealed interface OfferAnswer {
@@ -127,21 +121,28 @@ internal fun PlanStep(
     preparation: MockResultPreparation?,
     movedTopics: List<String>?,
     offers: PlanOffers,
+    onAccept: (Offer) -> Unit,
+    onDecline: (Offer) -> Unit,
 ) {
-    val question = offers.open(adapt) ?: planOffers(adapt).firstOrNull()
+    val question = offers.open(adapt)
     val movedIsTitle = preparation == null && movedTopics != null
 
     Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (preparation == null && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
+        if (preparation == null && !movedIsTitle && question != null) StepLabel(stringResource(R.string.mock_result_your_plan))
         when {
             preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
             movedIsTitle -> StepTitle(stringResource(R.string.mock_result_plan_moved))
-            else -> question?.let { StepTitle(offerTitle(it, adapt)) }
+            question != null -> StepTitle(offerTitle(question, adapt))
+            else -> StepTitle(stringResource(R.string.mock_result_your_plan))
         }
     }
     preparation?.let { PreparationMeter(it) }
     movedTopics?.let { MovedTopics(it, showTitle = !movedIsTitle) }
-    if (adapt != null && planOffers(adapt).isNotEmpty()) PlanChange(adapt, offers, showTitle = preparation != null || movedTopics != null)
+    if (adapt != null &&
+        planOffers(adapt).isNotEmpty()
+    ) {
+        PlanChange(adapt, offers, showTitle = preparation != null || movedTopics != null, onAccept, onDecline)
+    }
 }
 
 /** The plan already moved these earlier when the mock finished: there's nothing to answer. */
@@ -163,10 +164,6 @@ private fun StepLabel(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
-/**
- * Main's `PreparationReadout`: "18% study progress", then the points it moved on its baseline with an up or down arrow, the way a
- * day's end writes its gain; TalkBack hears where it came from.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PreparationReadout(
@@ -178,34 +175,18 @@ internal fun PreparationReadout(
     val shown = stringResource(R.string.plan_readout_study, formatPercent(preparation.after, locale))
     val from =
         stringResource(if (preparation.after < preparation.before) R.string.mock_result_down_from else R.string.mock_result_up_from, before)
-    val points = ((preparation.after - preparation.before) * PERCENT).roundToLong()
 
     FlowRow(
-        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$shown, $from" },
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Readout(shown, Modifier.alignByBaseline(), style = style)
-        if (points != 0L) {
-            val tint = if (points > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-            Row(
-                Modifier.alignByBaseline(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(if (points > 0) R.drawable.ic_arrow_upward else R.drawable.ic_arrow_downward),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = tint,
-                )
-                Text(
-                    formatNumber(abs(points).toDouble(), locale),
-                    color = tint,
-                    style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-        }
+        Text(
+            from,
+            Modifier.alignByBaseline(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+        )
     }
 }
 
@@ -255,7 +236,8 @@ internal fun PlanChange(
     adapt: MockAdapt,
     offers: PlanOffers,
     showTitle: Boolean,
-    answers: (@Composable (Offer) -> Unit)? = null,
+    onAccept: (Offer) -> Unit,
+    onDecline: (Offer) -> Unit,
 ) {
     val open = offers.open(adapt)
 
@@ -266,7 +248,12 @@ internal fun PlanChange(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (showTitle) Text(copy.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 SkipRows(adapt.skip.topics)
-                answers?.invoke(offer)
+                Text(
+                    stringResource(R.string.mock_result_skip_undo),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                InlinePlanAnswers(adapt, offer, offers, onAccept, onDecline)
             }
         }
     }
@@ -283,9 +270,8 @@ private fun SkipRows(topics: List<String>) {
     }
 }
 
-/** The open question's answers inside the page, where the aside asks it. */
 @Composable
-internal fun InlinePlanAnswers(
+private fun InlinePlanAnswers(
     adapt: MockAdapt,
     offer: Offer,
     offers: PlanOffers,
@@ -294,8 +280,8 @@ internal fun InlinePlanAnswers(
 ) {
     val copy = offerCopy(offer, adapt)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(busy = offers.applying, onClick = { onAccept(offer) }, size = ButtonSize.Small) { Text(copy.accept) }
-        TextButton(onClick = { onDecline(offer) }, enabled = !offers.applying, size = ButtonSize.Small) { Text(copy.decline) }
+        OutlinedButton(onClick = { onDecline(offer) }, enabled = !offers.applying) { Text(copy.decline) }
+        OutlinedButton(busy = offers.applying, onClick = { onAccept(offer) }) { Text(copy.accept) }
     }
 }
 

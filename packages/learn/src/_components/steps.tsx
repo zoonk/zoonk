@@ -51,7 +51,7 @@ function getFinalActions({
   isLastHere: boolean;
   item: StepsItem;
 }) {
-  return isLastHere && item.finalAction
+  return isLastHere && item.finalAction !== undefined
     ? { main: item.finalAction, second: item.finalSecondAction }
     : { main: finalAction, second: finalSecondAction };
 }

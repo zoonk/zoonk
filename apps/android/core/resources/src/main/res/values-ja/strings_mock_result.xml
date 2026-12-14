@@ -65,6 +65,7 @@
   "mock_result_question": "8c02c5d1d1759bc65218f0d27b6b2983ed74f9cbab461089c83c30fc648ad263",
   "mock_result_range": "45d35bdf1114052dddaaa5ab5044a5e1484514e3f89225a41273cfe52d73dfa9",
   "mock_result_range_estimated": "b821587734da0c84b51e25a66e55c24eadd0dbf6001f85a4ebd532a7940aece0",
+  "mock_result_range_help": "ceca290c558dfff33e0b22b94132aa839a1a697214c6d884f1b198831d8029a5",
   "mock_result_raw_points": "6cf8cd6877f7e4f2ee961b617213ea8dc19bb691adcdc37e8cc02b6b6c55e98e",
   "mock_result_relative": "f619db7a1bc35869d56e233c196d1d70c0416e0bf5826c5cfd4acbc9e83f02df",
   "mock_result_repeats": "7a278baedd2f97d6058503a52c912010d5cc431d605a989e6be69eca3c371db2",
@@ -85,6 +86,7 @@
   "mock_result_skip_done": "eb52ea678b88e7c80fb2757d8e4dc2206ee973b03cc3f7cba0574649514ff8a2",
   "mock_result_skip_them": "cc316095962d9e1511a8c033246cd32e7120a6607ae55aea2b4b93ba43c1d440",
   "mock_result_skip_title": "8a89e2d53834433b3c1df64203c72dcc8a45bd1478f4705fc8873f8555769dd3",
+  "mock_result_skip_undo": "2adea51a0d245fac7c3778c5e1b53d5be6f116a08e6a4b89342573b5dd1e6b88",
   "mock_result_strongest": "021fb2dd8bd80daba6f692fe0ce442e0b4c7d5f1f5784de88a9bd5e8df41f8c8",
   "mock_result_strongest_only": "4bb4b91ac6f334b13bdf84d4ad10ebd870805cecac7c8c7e0264d421d5f5ba8f",
   "mock_result_task_not_graded": "3679ca7e171f844882dce9f6b97be62f23d39ff28c91a03602faba8a24fb06a0",
@@ -295,4 +297,6 @@
     </plurals>
     <string name="mock_result_after">今回の模試のあと</string>
     <string name="mock_result_continue">続ける</string>
+    <string name="mock_result_range_help">推定スコアは、回答した問題の難易度をもとに算出されます。すべて正解していても、より難しいテストならさらに高いスコアを取れる余地があります。</string>
+    <string name="mock_result_skip_undo">学習計画が次に変更されるまでは、元に戻せます。</string>
 </resources>

@@ -96,14 +96,25 @@ function getNoticeDay({
     findLearnerSitting({ days, from: tomorrow, goalDate: isPassed ? null : goalDate }) ??
     findMovedSitting({ days, goalDate, isNoticeDated: isNoticeDated && !isPassed, tomorrow });
 
-  const next = sitting?.find((day) => day.date >= tomorrow)?.date ?? null;
-  const isKept = next !== null && (kept.includes(next) || next === readOfferedNoticeDay(details));
+  const offered = sitting?.find((day) => day.date >= tomorrow);
 
-  if (!next || next === goalDate || isKept || (estimated && !isNoticeDated)) {
+  if (!offered || offered.date === goalDate || (estimated && !isNoticeDated)) {
     return null;
   }
 
-  return { date: next, estimated };
+  const next = offered.date;
+
+  if (kept.includes(next) || next === readOfferedNoticeDay(details)) {
+    return null;
+  }
+
+  const full = days.filter((day) => day.sitting === offered.sitting);
+
+  return {
+    date: next,
+    ...(full.length > 1 && { dayNumber: full.findIndex((day) => day.date === next) + 1 }),
+    estimated,
+  };
 }
 
 export function getNoSitting({

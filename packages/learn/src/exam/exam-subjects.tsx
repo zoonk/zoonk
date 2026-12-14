@@ -12,6 +12,7 @@ import {
   ListRowTrailing,
 } from "../_components/list-group";
 import { useExamScreen } from "./exam-context";
+import { useRightAnswers } from "./mock-columns";
 
 const PERCENT = 100;
 
@@ -39,6 +40,7 @@ function SubjectTrendRow({ name, percents }: { name: string; percents: number[] 
 export function ExamSubjects() {
   const t = useExtracted();
   const { exam } = useExamScreen();
+  const rightAnswers = useRightAnswers();
   const trends = exam.progress?.subjects ?? [];
 
   if (trends.length === 0) {
@@ -47,6 +49,7 @@ export function ExamSubjects() {
 
   return (
     <DetailAsideSection title={t("By subject")} titleId="exam-subjects-title">
+      <p className="text-muted-foreground text-sm">{rightAnswers}</p>
       <ListGroup data-slot="exam-subjects" role="list">
         {trends.map((trend) => (
           <SubjectTrendRow key={trend.name} name={trend.name} percents={trend.percents} />

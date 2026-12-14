@@ -62,7 +62,7 @@ function useMockStatusNote(): React.ReactNode {
     return (
       <div className="flex items-center gap-2" role="status">
         <span className="text-destructive-text min-w-0 flex-1 text-start">
-          {t("Try again before you move on")}
+          {t("Your answer isn't saved yet")}
         </span>
         <Button className="shrink-0" onClick={runner.retrySaves} size="sm" variant="outline">
           {t("Try again")}

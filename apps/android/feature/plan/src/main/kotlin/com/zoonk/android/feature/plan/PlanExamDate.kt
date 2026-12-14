@@ -193,12 +193,18 @@ internal fun ExamDateSheet(
         examDate.noticeDay?.let { day ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.Start) {
                 Text(
-                    noticeDayText(day.date.toJavaLocalDate(), day.estimated),
+                    noticeDayText(day.date.toJavaLocalDate(), day.estimated, day.dayNumber?.toInt()),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedButton(onClick = { onPick(day.date.toJavaLocalDate()) }, size = ButtonSize.Large) {
-                    Text(stringResource(R.string.plan_use_this_date))
+                    Text(
+                        if (day.dayNumber == null) {
+                            stringResource(R.string.plan_use_this_date)
+                        } else {
+                            stringResource(R.string.exam_use_date, longDate(day.date.toJavaLocalDate()))
+                        },
+                    )
                 }
             }
         }

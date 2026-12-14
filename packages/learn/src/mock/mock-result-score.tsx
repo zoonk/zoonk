@@ -3,8 +3,19 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockScoreNotes } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  FoldChevron,
+} from "@zoonk/ui/components/collapsible";
 import { TrendingUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import {
+  LIST_ROW_INTERACTIVE_CLASS,
+  ListRowTitle,
+  ROW_FOLD_CLASS,
+} from "../_components/list-group";
 import {
   StepDetail,
   StepHeader,
@@ -68,7 +79,7 @@ function useScore({ counts, result }: { counts: Counts; result: MockResult }): {
 function DeltaLine({ result }: { result: MockResult }) {
   const t = useExtracted();
   const number = useMockNumber();
-  const current = result.irt?.score ?? result.net?.net ?? null;
+  const current = result.net?.net ?? null;
 
   // `previous` measures net answers, never points, so a points headline can't take its delta.
   if (current === null || result.previous === null || result.points) {
@@ -82,7 +93,7 @@ function DeltaLine({ result }: { result: MockResult }) {
   }
 
   return (
-    <p className="text-muted-foreground flex items-center gap-1.5 font-mono text-xs tabular-nums [&>svg]:size-3.5 [&>svg]:shrink-0">
+    <p className="text-muted-foreground flex items-center gap-1.5 text-sm tabular-nums [&>svg]:size-3.5 [&>svg]:shrink-0">
       <TrendingUpIcon aria-hidden="true" />
       {t("+{change} since the last one", { change: number(change) })}
     </p>
@@ -99,11 +110,13 @@ function ScoreTitle({ children, title }: { children: React.ReactNode; title: str
 }
 
 function RangeHeading({
+  examName,
   objective,
   irt,
   result,
   title,
 }: {
+  examName?: string | null;
   objective: string | null;
   irt: NonNullable<MockResult["irt"]>;
   result: MockResult;
@@ -111,11 +124,12 @@ function RangeHeading({
 }) {
   const t = useExtracted();
   const range = useMockRange();
+  const number = useMockNumber();
 
   return (
-    <StepHeader className="w-full gap-4">
+    <StepHeader className="@container w-full gap-4">
       <ScoreTitle title={title}>
-        <BigQuantity className="text-5xl sm:text-6xl">
+        <BigQuantity className="text-[min(3rem,16cqw)] sm:text-[min(3.75rem,16cqw)]">
           {t({
             description:
               'A mock exam\'s estimated score range, like "450–570 estimated": the range large, the word small after it.',
@@ -133,7 +147,28 @@ function RangeHeading({
         size="page"
       />
       {objective && <StepDetail>{objective}</StepDetail>}
-      <DeltaLine result={result} />
+      <Collapsible className="w-full">
+        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
+          <ListRowTitle>
+            {[examName, t("How the score works")].filter(Boolean).join(" · ")}
+          </ListRowTitle>
+          <FoldChevron />
+        </CollapsibleTrigger>
+        <CollapsibleContent className={ROW_FOLD_CLASS}>
+          <p className="text-muted-foreground text-sm">
+            {t(
+              "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.",
+            )}
+          </p>
+          {result.previous !== null && !result.points && irt.score > result.previous && (
+            <p className="text-sm tabular-nums">
+              {t("Your last mock exam")} {number(result.previous)}
+              {" · "}
+              {t("Score")} {number(irt.score)}
+            </p>
+          )}
+        </CollapsibleContent>
+      </Collapsible>
     </StepHeader>
   );
 }
@@ -185,12 +220,14 @@ function useObjectiveLabel(points: MockResult["points"]) {
 
 export function ScoreHeading({
   counts,
+  examName,
   result,
   scale,
   title,
   total,
 }: {
   total?: MockScoreNotes["total"];
+  examName?: string | null;
   counts: Counts;
   scale?: MockScoreNotes["scale"];
   result: MockResult;
@@ -204,7 +241,15 @@ export function ScoreHeading({
   const objective = useObjectiveLabel(result.points);
 
   if (result.irt) {
-    return <RangeHeading irt={result.irt} result={result} title={title} objective={objective} />;
+    return (
+      <RangeHeading
+        examName={examName}
+        irt={result.irt}
+        result={result}
+        title={title}
+        objective={objective}
+      />
+    );
   }
 
   const converted =

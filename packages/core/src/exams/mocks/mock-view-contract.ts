@@ -16,6 +16,7 @@ import { type MockAnswer } from "./mock-answer-contract";
 type MockQuestionFormat = "multipleChoice" | "numeric" | "trueFalse" | "typed";
 
 export type MockQuestion = {
+  wrongPenalty?: number;
   area: string | null;
   context: string | null;
   entry: NumericEntry | null;

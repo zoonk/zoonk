@@ -35347,6 +35347,13 @@
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
                 "description": "Learner-local calendar date"
               },
+              "dayNumber": {
+                "description": "One-based day of this sitting when the exam spans several days",
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
               "estimated": {
                 "type": "boolean",
                 "description": "The likely day, while the edition's notice isn't out"
@@ -51930,6 +51937,13 @@
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
                 "description": "Learner-local calendar date"
               },
+              "dayNumber": {
+                "description": "One-based day of this sitting when the exam spans several days",
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
               "estimated": {
                 "type": "boolean",
                 "description": "The likely day, while the edition's notice isn't out"
@@ -56578,6 +56592,12 @@
                           "$ref": "#/components/schemas/WritingPromptOutput"
                         }
                       ]
+                    },
+                    "wrongPenalty": {
+                      "description": "In a net score, the fraction of a right answer lost for getting this question wrong. Zero means no penalty.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
                     }
                   },
                   "required": [

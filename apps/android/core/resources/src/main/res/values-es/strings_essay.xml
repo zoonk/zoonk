@@ -56,7 +56,6 @@
   "essay_lines_used": "6bc63abed7ffecde19714c655f03c59a99c8d701e0e2116b41511e4e427b9902",
   "essay_minus": "70b808a757a569e2092594073a442dd5c999a911882927fe6b945c172b7e7df9",
   "essay_minus_range": "5fee3ddae2985ff67cab6486dddb7ec70b0dfccb608e6bdb8ebf40edf63b7c42",
-  "essay_more_tomorrow": "8295a67734f277d31cba03cf1b1800c9e251e15746e0b78f375aeab227574f4a",
   "essay_next_step": "87aaa385e883d99cb56ba90dc623febe7471309d3dfd75b765a7409e75a05f8b",
   "essay_no_more_grading": "a53838b420d5c340fac94dc87cb0c0bc1951e3a19509f96aad2077b09af47758",
   "essay_no_points_in_notice": "b61f33d1ac26c273244f7d6178ab715358a4820e0f41ffc954ce2442487dd0fa",
@@ -104,6 +103,7 @@
   "essay_write_lines_question": "62d3088e2949dde02ecb0678d923c766856c7e39b9dfc2e351862094ef44a797",
   "essay_write_question_number": "1f5a217d069d565f9d05d270a3203eb36354624894d3bb01b04293c9c5ca49fd",
   "essay_write_the_question": "5a9c25933b2dbd1c910bf2bf4995fe3e8c7fb11b261d858ead4a8ad55a8424c7",
+  "essay_write_tomorrow": "d416eb5c80a6251d9308cb6c43a3372f382f765b921f5f4c557e4e90199f09bc",
   "essay_writing_exercise": "9ccf9aafdd4c1347f02c0e17f5fed170f6458342d6994f3b64f13a1f4c994e49",
   "essay_writing_exercise_detail": "461e9c0ea00eb8d7b6d1025c20bdcb3c2c7b609a3847d8385e0baf028e320332",
   "essay_writing_practice": "9f3ecb92b21fb39625b1a081750bf92dfe3b292b9cbd382c29ed3f495b842a85",
@@ -233,7 +233,7 @@
     <string name="essay_removed">Esta pregunta ya no está en tu examen</string>
     <string name="essay_removed_detail">El aviso de tu examen cambió, así que ya no está en tu plan. No se calificó nada.</string>
     <string name="essay_no_more_grading">Ya no puedes calificar más respuestas hoy</string>
-    <string name="essay_more_tomorrow">Mañana tendrás más.</string>
+    <string name="essay_write_tomorrow">Puedes escribir tu respuesta mañana.</string>
     <string name="essay_left_for_tomorrow">Pendiente para mañana</string>
     <string name="essay_part_minimum">Puntaje mínimo para aprobar la prueba escrita: %1$s de los puntos</string>
     <string name="essay_part_minimum_points">Puntaje mínimo para aprobar la prueba escrita: %1$s puntos en total</string>

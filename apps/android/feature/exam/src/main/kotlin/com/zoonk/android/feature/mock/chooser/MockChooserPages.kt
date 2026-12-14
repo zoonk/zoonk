@@ -89,7 +89,7 @@ internal fun PracticeChooser(
     readAgain: suspend () -> Unit = {},
 ) {
     val busy by viewModel.busy.collectAsStateWithLifecycle()
-    val refusal by viewModel.refusal.collectAsStateWithLifecycle()
+    val refusal = viewModel.refusal.collectAsStateWithLifecycle().value
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     // Every mock exam is the real paper, so half of one isn't offered.
     val options = view.options.filterNot { it.kind == MockOption.Kind.UNKNOWN_DEFAULT_OPEN_API || it.kind == MockOption.Kind.HALF }
@@ -185,6 +185,12 @@ internal fun PracticeChooser(
                                 readAgain,
                             )
                         }
+                    }
+                )
+
+                blocked && pickedChoice == null -> (
+                    {
+                        Text(gradingReturnsLine(refusal.returnsOn), style = MaterialTheme.typography.bodyMedium)
                     }
                 )
 

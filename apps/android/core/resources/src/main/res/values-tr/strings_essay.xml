@@ -56,7 +56,6 @@
   "essay_lines_used": "b6d15f7ecd63042025cb983e85e99ad47b4d800a7c2f1d2df8d9cef87d03c514",
   "essay_minus": "d551e510e48abe7a5435c62240c7b2a3a38b7a1f2de36d91d4934a0282d592d2",
   "essay_minus_range": "5e2a69bf458d6faa7dcf3e65792bdc642d715d4f0a6dff65ff7cc9fcbc2e83ce",
-  "essay_more_tomorrow": "0432d8d7e66d0c537983dff831174de920bb4ee6a2c9828445e6dee9513d642b",
   "essay_next_step": "c99aca494c63df9f4f4ba2f16f459351b448e9e8ce334547afd8735309ae7137",
   "essay_no_more_grading": "8020e000b194e6db4c5b376ee87887f449be9d1856acc501cd2eb8ddf9462fef",
   "essay_no_points_in_notice": "9a4782fb11b98b5190c7c833c4044146fa340c8ac58fd3835b7475cfe436993f",
@@ -104,6 +103,7 @@
   "essay_write_lines_question": "d4e7133c6d3b601594e356abef33fd66e3f2a1016aba95f375e6ce562dd9d834",
   "essay_write_question_number": "3d61224cb3c2c3c36bee8aa9a8db33ed4d43a2874be3e12130b5615f66107571",
   "essay_write_the_question": "f626a4a2399519c6327af067cb275a9f4d9e23673183c74ce1c0dff8fccb39cb",
+  "essay_write_tomorrow": "1e17b7a39d46b8a0556a55f2d9bbf6bcd76636954b581ac476e80c69dde3e84f",
   "essay_writing_exercise": "e03ea0dd02cf9fd723519ffbd59cd0e36713c9f5b710ff66c982de34a862e9d5",
   "essay_writing_exercise_detail": "9f1a6e8f25fc13b7f5ee786a4f3168befd79adc2498043fcee2db1254bfb951e",
   "essay_writing_practice": "83739401d821f62a43e6cdc765bb1ce1a222fdd5c2a04213457b455daa1220d4",
@@ -227,7 +227,7 @@
     <string name="essay_removed">Bu soru artık sınavında yok</string>
     <string name="essay_removed_detail">Sınav ilanı değiştiği için planından çıktı. Puanlama yapılmadı.</string>
     <string name="essay_no_more_grading">Bugünlük değerlendirme sınırına ulaştın</string>
-    <string name="essay_more_tomorrow">Yarın daha fazla değerlendirme yapabileceksin.</string>
+    <string name="essay_write_tomorrow">Cevabını yarın yazabilirsin.</string>
     <string name="essay_left_for_tomorrow">Yarına kalanlar</string>
     <string name="essay_part_minimum">Yazılı sınavı geçmek için gereken en düşük puan oranı: %1$s</string>
     <string name="essay_part_minimum_points">Yazılı sınavı geçmek için gereken minimum toplam puan: %1$s puan</string>

@@ -10,7 +10,6 @@
   "mock_break_time_left": "d0d583ef1f721ef6afe5cd51cc304dac780c65f961537e6a431ab24fc3e09616",
   "mock_cell_answered": "54c0769e569f82484ed0630821996817e51dea945cb8faa40ac1f4766a843f70",
   "mock_cell_unsure": "519cc892e500fd82654cbe44eacaf0d28c811639e34f367ee4571d51fb55b6f3",
-  "mock_continue": "8070e48e065069e0eea5e6091113ae8af12721bd7b3de437712a0c01fb68c95c",
   "mock_continue_section": "f4c54908fdc13388c7c72283863cdbbcc07d605292dda053a726bb0e1553a721",
   "mock_every_answered": "e1e118db165191d00883314a79ffda807dc90b8d8a260afbe54d625c3be2b254",
   "mock_expired_detail": "f375b0d65761a801a23d90717b1c73ed5e40e3a87dbf34c81432588f2c4747aa",
@@ -60,7 +59,6 @@
   "mock_result_minimum": "84f4c0e49cb59c4bef12ed0c7b9614b28ede4edc0ad2744cad04e0ff26aa330f",
   "mock_right_answers": "5bdb63343ae2db38e62cacba72fb07e2b739b3deff3413eadee1e71bc2065c16",
   "mock_row_detail": "abc5cff8c99e6cfa684594cdf6bf22e96ba48ae1aafe7040a045cea91c5a4b7e",
-  "mock_save_retry": "3b1094e0b371ed60103d6adf005759b107f2bacc2e0dae309a89c6c115fa32bb",
   "mock_section_answered_of": "aa92c116bbaa804d7a1e0fe5cc2ef72540a1e7cc35d58fd6ed44137c9b24e8b1",
   "mock_section_number": "7c3633c60daf84654f01c89a46ec7459a200bcdc770cc799a7b63e535285734f",
   "mock_sections": "f36acda51d0064f05a85b878b3e3ac8cae92c00a19e8963d0134361fdb880e61",
@@ -129,7 +127,6 @@
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Neue Probeprüfung</string>
     <string name="mock_take_exam">Probeprüfung machen</string>
-    <string name="mock_continue">Weiter</string>
     <string name="mock_label">Probeprüfung</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->
     <string name="mock_label_shape">Probeprüfung · %1$s</string>
@@ -229,7 +226,6 @@
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Abgegeben</string>
     <string name="mock_section_answered_of">%1$s von %2$s</string>
-    <string name="mock_save_retry">Versuch es noch einmal, bevor du weitermachst</string>
     <string name="mock_try_again">Noch einmal versuchen</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">Eine Antwort wurde nicht gespeichert.</string>

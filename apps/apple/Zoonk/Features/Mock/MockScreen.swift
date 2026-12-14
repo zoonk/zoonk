@@ -186,7 +186,7 @@ extension MockRun {
     switch save {
     case .retrying, .resending:
       return BarNote(
-        String(localized: "Try again before you move on", table: "Mock"),
+        String(localized: "Your answer isn't saved yet", table: "Essay"),
         tone: .waiting,
         action: BarNote.Action(
           label: Text("Try again", tableName: "Mock"), isEnabled: save == .retrying,
@@ -491,7 +491,7 @@ private struct MockSpeakingView: View {
         } label: {
           handInLabel
         }
-        .buttonStyle(.mainAction)
+        .buttonStyle(left > 0 ? .outline : .mainAction)
         .disabled(run.pending(besides: .submit))
       }
     }
@@ -546,7 +546,9 @@ private struct MockSpeakingView: View {
         } label: {
           Text("Start", tableName: "Mock", comment: "[start-button] Starts a speaking task's call")
         }
-        .buttonStyle(.outline)
+        .buttonStyle(
+          view.speaking?.tasks.first(where: { $0.status != .completed })?.id == task.id
+            ? .mainAction : .outline)
       }
     }
     // The Done label would otherwise start the row's separator under its title.

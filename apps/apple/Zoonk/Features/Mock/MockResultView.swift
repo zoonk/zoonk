@@ -107,8 +107,13 @@ struct MockResultView: View {
   let run: MockRun
   let view: MockView
 
-  private var ask: TutorScope? {
-    view.purpose == .placement ? nil : .mock(blockId: view.blockId)
+  @ViewBuilder private var ask: some View {
+    if view.purpose != .placement {
+      Section {
+        TutorAskButton(scope: .mock(blockId: view.blockId), showsLabel: true)
+          .labelStyle(.titleAndIcon)
+      }
+    }
   }
 
   /// A task's own result opens over the mock's, as main's link does, so its buddy can open over it.
@@ -121,7 +126,7 @@ struct MockResultView: View {
     ResultStory(
       earned: StoryBeat.earned(from: view.day, id: "mock:\(view.blockId)"), goalID: view.goalId
     ) { page in
-      ResultSteps(page: page, steps: steps, ask: ask, aside: aside) {
+      ResultSteps(page: page, steps: steps, aside: aside) {
         actions
       }
       .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
@@ -155,6 +160,7 @@ struct MockResultView: View {
           MockScoreStep(review: view.review, place: $choices.reviewPlace) {
             scoreSections
             diagnosisSections
+            ask
           } review: {
             reviewSections
           }
@@ -165,6 +171,7 @@ struct MockResultView: View {
       steps.append(
         ResultStep(id: "essay-\(essay.itemId)") {
           MockEssaySections(run: run, essay: essay, number: index + 1, total: view.essays.count)
+          ask
         })
     }
 
@@ -172,6 +179,7 @@ struct MockResultView: View {
       steps.append(
         ResultStep(id: "speaking") {
           MockSpeakingSection(paper: speaking, open: openTask)
+          ask
         })
     }
 
@@ -180,9 +188,10 @@ struct MockResultView: View {
         ResultStep(
           id: "plan", beside: true,
           finalAction: choices.plan.isAsking(view.adapt)
-            ? AnyView(MockPlanAnswerButtons(run: run, inBar: true, answers: $choices.plan)) : nil
+            ? AnyView(EmptyView()) : nil
         ) {
-          planSections(answersInBar: true)
+          planSections(standalone: true)
+          ask
         })
     }
 
@@ -196,7 +205,7 @@ struct MockResultView: View {
 
     return AnyView(
       ReviewList(review: view.review, place: $choices.reviewPlace) {
-        planSections(answersInBar: false)
+        planSections(standalone: false)
         if review {
           reviewSections
         }
@@ -204,7 +213,7 @@ struct MockResultView: View {
   }
 
   private var hasPlan: Bool {
-    view.result?.preparation.map { $0.after != $0.before } == true
+    view.result?.preparation?.hasMoved == true
       || view.adapt != nil || !(view.result?.movedTopics?.isEmpty ?? true)
   }
 
@@ -290,14 +299,14 @@ struct MockResultView: View {
   /// Main's `MockPlanStep` on a phone: one step, titled by the preparation it measured, else the
   /// topics the plan moved, else the skip question under "Your plan". Beside the result, main's
   /// aside: the preparation on its own, then "Your plan" with the moved topics and the question.
-  private func planSections(answersInBar: Bool) -> some View {
-    let preparation = view.result?.preparation.flatMap { $0.after != $0.before ? $0 : nil }
+  private func planSections(standalone: Bool) -> some View {
+    let preparation = view.result?.preparation.flatMap { $0.hasMoved ? $0 : nil }
     let moved = view.result?.movedTopics.flatMap { $0.isEmpty ? nil : $0 }
     let skip = view.adapt.map {
-      MockSkipRows(run: run, adapt: $0, answersInBar: answersInBar, answers: $choices.plan)
+      MockSkipRows(run: run, adapt: $0, answers: $choices.plan)
     }
 
-    if answersInBar {
+    if standalone {
       if preparation != nil || moved != nil || skip != nil {
         Section {
           if let preparation {
@@ -574,6 +583,25 @@ struct MockScoreSections: View {
             low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page
           )
           .padding(.vertical, 10)
+          DisclosureGroup {
+            VStack(alignment: .leading, spacing: 6) {
+              Text(
+                "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.",
+                tableName: "Mock",
+                comment: "Why all correct answers may still score below the top of the scale")
+              if let previous = result.previous, result.points == nil, irt.score > previous {
+                let last = String(localized: "Your last mock exam", table: "Mock")
+                let score = String(localized: "Score", table: "Exam")
+                Text(
+                  verbatim:
+                    "\(last) \(MockLabels.number(previous)) · \(score) \(MockLabels.number(irt.score))"
+                )
+              }
+            }.typeStyle(.note)
+          } label: {
+            let how = String(localized: "How the score works", table: "Exam")
+            Text(verbatim: [view.examName, how].compactMap { $0 }.joined(separator: " · "))
+          }
           if let objective {
             Text(objective).typeStyle(.note).foregroundStyle(.mutedForeground)
           }
@@ -618,7 +646,7 @@ struct MockScoreSections: View {
           } icon: {
             Image(systemName: "chart.line.uptrend.xyaxis")
           }
-          .typeStyle(.data)
+          .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
         }
 
@@ -781,7 +809,7 @@ struct MockScoreSections: View {
   /// What the learner gained since their last mock exam; a lower score says nothing.
   private var gain: String? {
     // The change measures right answers, never points, so a points headline can't take it.
-    guard let change = result.change, result.points == nil, change > 0 else {
+    guard result.irt == nil, let change = result.change, result.points == nil, change > 0 else {
       return nil
     }
 
@@ -903,12 +931,19 @@ private struct MockAreaSection: View {
   @ViewBuilder
   private func row(_ area: MockResult.Area) -> some View {
     let name = Text(area.name)
+    let label = VStack(alignment: .leading, spacing: 2) {
+      name.layoutPart(.label, text: name)
+      if area.score != nil {
+        Text(MockLabels.questionCount(area.total))
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
 
     Group {
       if isStacked {
         VStack(alignment: .leading, spacing: 8) {
-          name
-            .layoutPart(.label, text: name)
+          label
 
           figure(area)
 
@@ -919,8 +954,7 @@ private struct MockAreaSection: View {
         }
       } else {
         HStack(spacing: 12) {
-          name
-            .layoutPart(.label, text: name)
+          label
             .frame(maxWidth: .infinity, alignment: .leading)
 
           if let score = area.score {
@@ -1174,8 +1208,10 @@ private struct MockEssaySections: View {
           run.start { await run.gradeEssays() }
         } label: {
           Text("Grade it", tableName: "Mock", comment: "Grades a mock's essays")
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.outline)
+        .buttonStyle(.mainAction)
+        .controlSize(.large)
       }
     }
   }
@@ -1334,15 +1370,15 @@ private struct MockMovedTopics: View {
   }
 }
 
-/// Main's `PreparationReadout` over its `PreparationMeter`: study progress, large,
-/// with the points it moved beside it as a day's end writes its gain, an arrow and the points; the
-/// meter's lighter part is what this mock added.
+extension MockResult.Preparation {
+  fileprivate var hasMoved: Bool { (after * 100).rounded() != (before * 100).rounded() }
+}
+
 private struct MockPreparationRow: View {
   let preparation: MockResult.Preparation
   var style = TypeStyle.momentReadout
 
   var body: some View {
-    let points = Int(((preparation.after - preparation.before) * 100).rounded())
 
     VStack(alignment: .leading, spacing: 12) {
       let figure = BigQuantity(
@@ -1354,12 +1390,12 @@ private struct MockPreparationRow: View {
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline, spacing: 12) {
           figure
-          gain(points)
+          gain
         }
 
         VStack(alignment: .leading, spacing: 4) {
           figure
-          gain(points)
+          gain
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -1371,28 +1407,23 @@ private struct MockPreparationRow: View {
     .padding(.vertical, 4)
     .layoutBlock(.readout)
     .accessibilityElement(children: .combine)
-    .accessibilityValue(
-      preparation.after < preparation.before
-        ? Text(
-          "Down from \(percent(preparation.before))", tableName: "Mock",
-          comment: "Preparation went down from this percent")
-        : Text(
-          "Up from \(percent(preparation.before))", tableName: "Mock",
-          comment: "Preparation went up from this percent"))
   }
 
-  @ViewBuilder private func gain(_ points: Int) -> some View {
-    if points != 0 {
-      Label {
-        Text(abs(points), format: .number.locale(.appLanguage))
-      } icon: {
-        Image(systemName: points > 0 ? "arrow.up" : "arrow.down")
+  private var gain: some View {
+    Group {
+      if preparation.after < preparation.before {
+        Text(
+          "Down from \(percent(preparation.before))", tableName: "Mock",
+          comment: "Preparation went down from this percent")
+      } else {
+        Text(
+          "Up from \(percent(preparation.before))", tableName: "Mock",
+          comment: "Preparation went up from this percent")
       }
-      .typeStyle(.body.weight(.medium))
-      .monospacedDigit()
-      .foregroundStyle(points > 0 ? Color.successText : .mutedForeground)
-      .accessibilityHidden(true)
     }
+    .typeStyle(.note)
+    .monospacedDigit()
+    .foregroundStyle(.mutedForeground)
   }
 
   private func percent(_ share: Double) -> String {
@@ -1422,7 +1453,6 @@ private struct MockPlanAnswers {
 private struct MockPlanAnswerButtons: View {
   @Environment(ExamStore.self) private var exam
   let run: MockRun
-  let inBar: Bool
   @Binding var answers: MockPlanAnswers
 
   var body: some View {
@@ -1439,7 +1469,7 @@ private struct MockPlanAnswerButtons: View {
     } label: {
       Text("Skip them", tableName: "Mock", comment: "Takes the known lessons off the plan")
     }
-    .modifier(MockPlanYesStyle(inBar: inBar))
+    .buttonStyle(.outline)
   }
 
   private func apply() async {
@@ -1459,23 +1489,10 @@ private struct MockPlanAnswerButtons: View {
   }
 }
 
-private struct MockPlanYesStyle: ViewModifier {
-  let inBar: Bool
-
-  func body(content: Content) -> some View {
-    if inBar {
-      content.buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
-    } else {
-      content.buttonStyle(.outline)
-    }
-  }
-}
-
 /// The skip question, its answers and what they did, as rows of the plan's section.
 private struct MockSkipRows: View {
   let run: MockRun
   let adapt: MockAdapt
-  let answersInBar: Bool
   @Binding var answers: MockPlanAnswers
 
   var body: some View {
@@ -1505,12 +1522,16 @@ private struct MockSkipRows: View {
               comment: "Applying the plan change failed"))
         }
 
-        if !answersInBar {
-          ButtonRow {
-            MockPlanAnswerButtons(run: run, inBar: false, answers: $answers)
-          }
-          .layoutCellControl("button")
+        Text(
+          "You can undo this in your plan until it changes again.", tableName: "Mock",
+          comment: "Where the latest lesson skip can be undone"
+        )
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        ButtonRow {
+          MockPlanAnswerButtons(run: run, answers: $answers)
         }
+        .layoutCellControl("button")
       }
 
       if let statusLine {
@@ -1556,10 +1577,9 @@ private struct MockReviewSection: View {
 
         DisclosureGroup(isExpanded: expanded) {
           VStack(alignment: .leading, spacing: 8) {
-            FactSegments(facts: facts(item))
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-              .accessibilityHidden(true)
+            if let set = item.set {
+              ItemSetStimulusView(set: set)
+            }
             if let context = item.context {
               LessonTextBlocks(context).typeStyle(.reading).foregroundStyle(.mutedForeground)
             }
@@ -1586,16 +1606,20 @@ private struct MockReviewSection: View {
             }
           }
         } label: {
-          // The mark says how it went at a glance; which question it was shows once it opens, and
-          // VoiceOver hears it with the question.
           HStack(spacing: 12) {
             OutcomeMark(outcome: item.outcome)
               .layoutPart(.mark)
-            LessonRichText(item.question)
-              .lineLimit(expanded.wrappedValue ? nil : (isStacked ? 3 : 2))
-              .multilineTextAlignment(.leading)
-              .fixedSize(horizontal: false, vertical: true)
-              .layoutPart(.label, text: Text(verbatim: LessonRichText.spoken(item.question)))
+            VStack(alignment: .leading, spacing: 4) {
+              LessonRichText(item.question)
+                .lineLimit(expanded.wrappedValue ? nil : (isStacked ? 3 : 2))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+              FactSegments(facts: facts(item))
+                .typeStyle(.note)
+                .foregroundStyle(.mutedForeground)
+                .accessibilityHidden(true)
+            }
+            .layoutPart(.label, text: Text(verbatim: LessonRichText.spoken(item.question)))
           }
           .layoutRow(.listGroup)
           .accessibilityElement(children: .combine)
@@ -1664,7 +1688,7 @@ private struct OutcomeMark: View {
 
   var body: some View {
     switch outcome {
-    case .blank: RowSymbol("circle.dashed").foregroundStyle(.mutedForeground)
+    case .blank: RowSymbol("circle").foregroundStyle(.mutedForeground)
     case .partial: RowSymbol("circle.lefthalf.filled").foregroundStyle(.mutedForeground)
     case .right: RowSymbol("checkmark").foregroundStyle(Color.successText)
     case .wrong: RowSymbol("xmark").foregroundStyle(Color.destructiveText)

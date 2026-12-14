@@ -102,6 +102,10 @@ private fun AreaRow(
     Column {
         ListRow(
             headline = { Text(area.name, fontWeight = FontWeight.Medium) },
+            supporting =
+                area.score?.let {
+                    { Text(pluralStringResource(R.plurals.exam_questions, area.total.toInt(), area.total.toInt())) }
+                },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = if (folds) ({ onToggle(key) }) else null,
             expanded = open.takeIf { folds },

@@ -56,7 +56,6 @@
   "essay_lines_used": "515543acb7eaf85227dae1f8e404f35bfb3bb55461a8cdfae073b5b12d7ba423",
   "essay_minus": "ee0f5375ee112a6ea1f3ef7b35535eedf10321801f4cfeba36479709752e8856",
   "essay_minus_range": "1098a00b9206b520100eb81a4a0361c9b8749e6010772d2a7a967a1bbf85078c",
-  "essay_more_tomorrow": "6e3c42751ffd9fb1904b52a63fbba3baf698c20fea62e86fe676c7037f4c4ae7",
   "essay_next_step": "59fef5bc255c8a8e5bd5dde690d8910f6e8e02e9db868f03f36cca82182b70d3",
   "essay_no_more_grading": "e1a118804343d1c8065d66b51ddfd2f6ed2cbee2a32222eb015863632078bedb",
   "essay_no_points_in_notice": "5e53cf0b349889f52bb3d4aa998be9454e8317afca2b44aad5e43c73bd26b223",
@@ -104,6 +103,7 @@
   "essay_write_lines_question": "967deb444be628c92a0c22c32e9f6ae91be5213eaeb45bb08a3b73e9d32f6e69",
   "essay_write_question_number": "93c2136446428c11930e70ec3dbf01d1f96d283c7bee1a0ab0fe373fd4321c21",
   "essay_write_the_question": "41b0de0af8e4c166a0c8597cce7a4c0880003f4ee595418a1d15b6e4256687cb",
+  "essay_write_tomorrow": "c548e8f02b2b091bf17b2391f7d711fa12873710ad201949d0aaa713d81ca715",
   "essay_writing_exercise": "82207c7b1133ad7f002d2a5c76824adfab10ca8fa4e3b607bb682cb3f46ab864",
   "essay_writing_exercise_detail": "45fceb67e385d6fc2102bb168e6e70a9a81bba03f4edfae0e50a057ff9a3d910",
   "essay_writing_practice": "8fde6c04e1bf094eba1bd275a86138c49b6d55a4e12f9bf4c2c9ef83058b6124",
@@ -221,7 +221,7 @@
     <string name="essay_removed">この問題は、もう試験に出ません</string>
     <string name="essay_removed_detail">試験の要項が変更されたため、学習計画に含まれなくなりました。採点は行われていません。</string>
     <string name="essay_no_more_grading">今日はこれ以上採点できません</string>
-    <string name="essay_more_tomorrow">明日また採点できます。</string>
+    <string name="essay_write_tomorrow">明日、答えを書けます。</string>
     <string name="essay_left_for_tomorrow">明日に残したタスク</string>
     <string name="essay_part_minimum">筆記試験の合格に必要な点数：全体の%1$s</string>
     <string name="essay_part_minimum_points">筆記試験に合格するための最低点：合計%1$s点</string>

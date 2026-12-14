@@ -207,7 +207,7 @@ private fun ExamScoringRow(exam: ExamView) {
             cutoff?.let { { CutoffRow(it, exam.targetScore) } },
         )
 
-    SheetRow(R.drawable.ic_balance, rule?.first ?: stringResource(R.string.exam_scoring_title)) {
+    SheetRow(R.drawable.ic_balance, stringResource(R.string.exam_scoring_title)) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) HorizontalDivider()
@@ -228,12 +228,7 @@ private fun scoringRule(scoring: ExamViewScoring): Pair<String, String>? {
         }
 
         ExamViewScoring.Rule.NET -> {
-            val title =
-                if (penalty == 1.0) {
-                    stringResource(R.string.exam_rule_net_cancels)
-                } else {
-                    stringResource(R.string.exam_rule_net_costs, formatPercent(penalty, locale))
-                }
+            val title = wrongAnswerCost(penalty)
             // Core's `getBreakEven`: answering pays above this chance of being right.
             title to stringResource(R.string.exam_rule_net, formatPercent(penalty / (1 + penalty), locale))
         }
@@ -356,3 +351,11 @@ private fun Line(text: AnnotatedString) {
 }
 
 private const val SECONDS_PER_MINUTE = 60L
+
+@Composable
+internal fun wrongAnswerCost(penalty: Double): String =
+    if (penalty == 1.0) {
+        stringResource(R.string.exam_rule_net_cancels)
+    } else {
+        stringResource(R.string.exam_rule_net_costs, formatPercent(penalty, currentLocale(), maximumFractionDigits = 2))
+    }

@@ -103,7 +103,7 @@
     <string name="essay_removed">This question is no longer on your exam</string>
     <string name="essay_removed_detail">Your exam notice changed, so it\'s out of your plan. Nothing was graded.</string>
     <string name="essay_no_more_grading">No more grading today</string>
-    <string name="essay_more_tomorrow">You\'ll have more tomorrow.</string>
+    <string name="essay_write_tomorrow">You can write your answer tomorrow.</string>
     <string name="essay_left_for_tomorrow">Left for tomorrow</string>
     <string name="essay_part_minimum">Minimum to pass the written test: %1$s of the points</string>
     <string name="essay_part_minimum_points">Minimum to pass the written test: %1$s points in total</string>

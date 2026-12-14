@@ -1,5 +1,9 @@
 import SwiftUI
 
+var mockRightAnswers: Text {
+  Text("Right answers", tableName: "Exam", comment: "[accuracy-rate] What a mock's column measures")
+}
+
 /// Main's `MockColumnsChart`: the exam's mocks in the order they come, each taken one a column
 /// filled to its share and opening its result, the running one with a play mark, and the exam's
 /// flag at the chart's end edge.
@@ -22,24 +26,33 @@ struct MockColumns: View {
     let taken = exam.mocks.sorted { $0.finishedAt < $1.finishedAt }
     let labeled = taken.count + exam.runningMocks.count <= Self.labeledColumns
 
-    HStack(alignment: .top, spacing: 10) {
-      ForEach(taken) { mock in
-        TakenColumn(
-          mock: mock, labeled: labeled || mock.id == taken.last?.id,
-          dated: labeled || exam.runningMocks.isEmpty, crowded: !labeled, metrics: metrics,
-          open: open)
+    VStack(alignment: .leading, spacing: 4) {
+      if !taken.isEmpty {
+        (taken.allSatisfy { $0.scoring == .net }
+          ? Text("Score", tableName: "Exam", comment: "What a mock's column measures")
+          : mockRightAnswers)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
       }
+      HStack(alignment: .top, spacing: 10) {
+        ForEach(taken) { mock in
+          TakenColumn(
+            mock: mock, labeled: labeled || mock.id == taken.last?.id,
+            dated: labeled || exam.runningMocks.isEmpty, crowded: !labeled, metrics: metrics,
+            open: open)
+        }
 
-      ForEach(exam.runningMocks) { running in
-        RunningColumn(running: running, crowded: !labeled, metrics: metrics, open: open)
-      }
+        ForEach(exam.runningMocks) { running in
+          RunningColumn(running: running, crowded: !labeled, metrics: metrics, open: open)
+        }
 
-      if let first = exam.days.first {
-        Spacer(minLength: 0)
-        flag(first)
+        if let first = exam.days.first {
+          Spacer(minLength: 0)
+          flag(first)
+        }
       }
+      .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
-    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
   }
 
   private var metrics: ColumnMetrics {
@@ -188,7 +201,8 @@ private struct TakenColumn: View {
     let subject = mock.shape?.kind == .area ? mock.shape?.area : nil
 
     let column = ColumnBody(
-      top: ColumnLabel(text: labeled ? percent : nil, isStrong: true, height: metrics.label),
+      top: ColumnLabel(
+        text: labeled ? percent : nil, isStrong: true, isSans: true, height: metrics.label),
       bottom: ColumnLabel(
         text: axis?.day, year: axis?.year,
         height: metrics.label),

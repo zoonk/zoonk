@@ -173,16 +173,17 @@ struct ExamList: View {
 
   @ViewBuilder
   private func bar(at now: Date) -> some View {
-    if let options, options.offersMock, !exam.isLastDays {
+    let runningId = exam.runningMocks.first?.id ?? options?.running?.id
+    if let options, runningId != nil || options.offersMock, !exam.isLastDays {
       Button {
-        if let running = options.running {
-          router.open(.mock(blockId: running.id))
+        if let runningId {
+          router.open(.mock(blockId: runningId))
         } else {
           router.open(.mockChooser)
         }
       } label: {
-        if options.running != nil {
-          Text("Continue", tableName: "Exam", comment: "A running mock")
+        if runningId != nil {
+          Text("Continue your mock exam", tableName: "Mock", comment: "A running mock")
         } else {
           Text("Take a mock exam", tableName: "Exam")
         }
@@ -213,7 +214,7 @@ struct ExamList: View {
 
   private var pinsSpeakingAction: Bool {
     exam.speakingMock != nil && !exam.speakingMockPaused
-      && (exam.isLastDays || options?.offersMock == false)
+      && (exam.isLastDays || (exam.runningMocks.isEmpty && options?.offersMock == false))
   }
 
   /// The limit a start from the bar ran into.
@@ -287,7 +288,8 @@ private struct ExamHero: View {
     }
 
     let noticeDay = exam.noticeDay.flatMap { day in
-      studyDate(day.date) == nil ? nil : (date: day.date, estimated: day.estimated)
+      studyDate(day.date) == nil
+        ? nil : (date: day.date, dayNumber: day.dayNumber, estimated: day.estimated)
     }
 
     if !exam.isLastDays, noticeDay != nil || exam.noSitting != nil {
@@ -336,8 +338,8 @@ private struct ExamDays: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        countdown
         ExamDateTag(exam: exam)
+        countdown
       }
     } else if exam.stage == .dayBefore || exam.stage == .examDay, !exam.daysEstimated,
       let coming = comingDay(days)
@@ -346,8 +348,8 @@ private struct ExamDays: View {
     } else if !days.isEmpty {
       VStack(alignment: .leading, spacing: 12) {
         leaves(days, size: .row)
-        countdown
         ExamDateTag(exam: exam)
+        countdown
       }
     }
   }
@@ -666,17 +668,7 @@ private struct ExamMocksSection: View {
           .padding(.vertical, 4)
           .layoutBlock(.graphic)
       } header: {
-        SectionTitle(Text("Mock exams", tableName: "Exam", comment: "The exam's mocks")) {
-          if !exam.mocks.isEmpty {
-            if exam.scoring.method == .net {
-              Text("Score", tableName: "Exam", comment: "What a mock's column measures")
-            } else {
-              Text(
-                "Right answers", tableName: "Exam",
-                comment: "[accuracy-rate] What a mock's column measures")
-            }
-          }
-        }
+        SectionTitle(Text("Mock exams", tableName: "Exam", comment: "The exam's mocks"))
       }
     }
   }
@@ -696,6 +688,7 @@ private struct ExamSubjectsSection: View {
   var body: some View {
     if !exam.isLastDays, let subjects = exam.progress?.subjects, !subjects.isEmpty {
       Section {
+        mockRightAnswers.typeStyle(.note).foregroundStyle(.mutedForeground)
         ForEach(subjects) { subject in
           ExamAreaRow(name: subject.name, share: Double(subject.percents.last ?? 0) / 100)
         }
@@ -1111,8 +1104,6 @@ private struct ExamSpeakingMockAction: View {
   }
 }
 
-/// Main's scoring row: titled by the rule, else "How the score works"; the rule, the scale and
-/// what it takes to pass open in its sheet.
 private struct ExamScoringRow: View {
   let exam: ExamView
   @State private var isOpen = false
@@ -1124,8 +1115,7 @@ private struct ExamScoringRow: View {
   var body: some View {
     if Self.has(exam) {
       ExamSheetRow(
-        title: scoringRule.map { Text($0.title) }
-          ?? Text("How the score works", tableName: "Exam", comment: "The exam's scoring"),
+        title: Text("How the score works", tableName: "Exam", comment: "The exam's scoring"),
         systemImage: "scalemass", isOpen: $isOpen
       ) {
         Section {
@@ -1202,13 +1192,7 @@ private struct ExamScoringRow: View {
     case .net:
       let breakEven = penalty / (1 + penalty)
       return (
-        penalty == 1
-          ? String(
-            localized: "A wrong answer cancels a right one", table: "Exam", comment: "Net scoring")
-          : String(
-            localized:
-              "A wrong answer costs \(penalty.formatted(.percent.precision(.fractionLength(0...1)).locale(.appLanguage))) of a right one",
-            table: "Exam", comment: "Net scoring with a partial penalty"),
+        wrongAnswerCost(penalty),
         String(
           localized:
             "Answer only when you're more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
@@ -1265,4 +1249,14 @@ private enum ExamPart: Hashable {
     isBeside
       ? [.moment, .mocks, .map, .speaking] : [.moment, .mocks, .map, .speaking, .subjects, .about]
   }
+}
+
+func wrongAnswerCost(_ penalty: Double) -> String {
+  penalty == 1
+    ? String(
+      localized: "A wrong answer cancels a right one", table: "Exam", comment: "Net scoring")
+    : String(
+      localized:
+        "A wrong answer costs \(penalty.formatted(.percent.precision(.fractionLength(0...2)).locale(.appLanguage))) of a right one",
+      table: "Exam", comment: "Net scoring with a partial penalty")
 }

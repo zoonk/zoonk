@@ -198,4 +198,6 @@
     </plurals>
     <string name="mock_result_after">After this mock exam</string>
     <string name="mock_result_continue">Continue</string>
+    <string name="mock_result_range_help">The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.</string>
+    <string name="mock_result_skip_undo">You can undo this in your plan until it changes again.</string>
 </resources>

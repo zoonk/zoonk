@@ -11693,6 +11693,65 @@
         }
       }
     },
+    "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test." : {
+      "comment" : "Why all correct answers may still score below the top of the scale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schätzung berücksichtigt den Schwierigkeitsgrad der Fragen, die du beantwortet hast. Selbst wenn du alle richtig beantwortest, kannst du bei einem schwierigeren Test noch einen höheren Score erreichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La estimación toma en cuenta la dificultad de las preguntas que respondiste. Aunque las respondas todas correctamente, aún podrías obtener un puntaje más alto en un examen más difícil."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette estimation tient compte de la difficulté des questions auxquelles tu as répondu. Même avec toutes les bonnes réponses, un examen plus difficile peut encore te permettre d’obtenir un score plus élevé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La stima tiene conto della difficoltà delle domande a cui hai risposto. Anche rispondendo correttamente a tutte, puoi ottenere un punteggio più alto in una prova più difficile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推定スコアは、回答した問題の難易度をもとに算出されます。すべて正解していても、より難しいテストならさらに高いスコアを取れる余地があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상 점수는 답한 문제의 난이도를 반영해요. 모든 문제를 맞혔더라도 더 어려운 시험에서는 점수가 더 높을 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szacunek uwzględnia poziom trudności pytań, na które udało ci się odpowiedzieć. Nawet jeśli odpowiesz poprawnie na wszystkie, trudniejszy test może dać wyższy wynik."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A estimativa considera a dificuldade das questões que você respondeu. Mesmo acertando todas, ainda dá para alcançar uma pontuação maior em uma prova mais difícil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmin, cevapladığın soruların zorluk düzeyini dikkate alır. Hepsini doğru cevaplasan bile, daha zor bir testte daha yüksek puan alabilirsin."
+          }
+        }
+      }
+    },
     "The exam" : {
       "comment" : "Mock exams of a whole exam or exam day",
       "localizations" : {
@@ -13873,64 +13932,6 @@
         }
       }
     },
-    "Try again before you move on" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versuch es noch einmal, bevor du weitermachst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vuelve a intentarlo antes de continuar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réessaie avant de continuer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Riprova prima di continuare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次に進む前にもう一度試してください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계속하기 전에 다시 시도해 보세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spróbuj ponownie, zanim przejdziesz dalej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tente de novo antes de continuar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Devam etmeden önce tekrar dene"
-          }
-        }
-      }
-    },
     "Unanswered" : {
       "localizations" : {
         "de" : {
@@ -14698,6 +14699,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "yanlış"
+          }
+        }
+      }
+    },
+    "You can undo this in your plan until it changes again." : {
+      "comment" : "Where the latest lesson skip can be undone",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst das in deinem Plan rückgängig machen, bis sich dein Plan wieder ändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes deshacer este cambio en tu plan hasta que vuelva a cambiar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux annuler ce changement dans ton plan jusqu’à ce qu’il change à nouveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi annullare questa modifica nel tuo piano finché non cambia di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画が次に変更されるまでは、元に戻せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계획이 다시 바뀌기 전까지는 이 변경을 되돌릴 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz cofnąć tę zmianę w planie, zanim plan zmieni się ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode desfazer isso no seu plano até ele mudar de novo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planın tekrar değişene kadar bunu geri alabilirsin."
           }
         }
       }

@@ -63,7 +63,6 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamMockSummary
 import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.ExamViewRunningMocksInner
-import com.zoonk.api.models.ExamViewScoring
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import java.time.ZoneId
@@ -72,30 +71,14 @@ import kotlin.time.toJavaInstant
 
 internal val ExamView.hasMockColumns: Boolean get() = mocks.isNotEmpty() || runningMocks.isNotEmpty()
 
-/** Main's `MockColumns`: the mock exams as a section of the page, once there's one taken, running or planned. */
+/** Main's `MockColumns`: the mock exams as a section of the page, once there's one taken or running. */
 @Composable
 internal fun MockColumnsSection(
     exam: ExamView,
     navigator: AppNavigator,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(
-            stringResource(R.string.exam_mocks_title),
-            detail =
-                if (exam.mocks.isEmpty()) {
-                    null
-                } else {
-                    stringResource(
-                        if (exam.scoring.method ==
-                            ExamViewScoring.Method.NET
-                        ) {
-                            R.string.exam_mocks_score
-                        } else {
-                            R.string.exam_mocks_right_answers
-                        },
-                    )
-                },
-        )
+        SectionHeader(stringResource(R.string.exam_mocks_title))
         MockColumnsChart(exam, navigator)
     }
 }
@@ -112,33 +95,51 @@ internal fun MockColumnsChart(
     val taken = exam.mocks.sortedBy { it.finishedAt }
     val labeled = taken.size + exam.runningMocks.size <= LABELED_COLUMNS
 
-    Layout(
-        contents =
-            listOf(
-                {
-                    taken.forEachIndexed { index, mock ->
-                        TakenColumn(
-                            mock,
-                            labeled = labeled || index == taken.lastIndex,
-                            dated = labeled || exam.runningMocks.isEmpty(),
-                            crowded = !labeled,
-                        ) {
-                            mock.blockId?.let { navigator.open(AppRoute.Mock(it.toString())) }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (taken.isNotEmpty()) {
+            Text(
+                stringResource(
+                    if (taken.all {
+                            it.scoring == ExamMockSummary.Scoring.NET
                         }
-                    }
-                    exam.runningMocks.forEach { mock ->
-                        RunningColumn(mock, crowded = !labeled) { navigator.open(AppRoute.Mock(mock.id.toString())) }
-                    }
-                },
-                {
-                    exam.days.firstOrNull()?.let { first ->
-                        ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }, exam.daysEstimated)
-                    }
-                },
-            ),
-        modifier = Modifier.fillMaxWidth(),
-        measurePolicy = MockRow,
-    )
+                    ) {
+                        R.string.exam_mocks_score
+                    } else {
+                        R.string.exam_mocks_right_answers
+                    },
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Layout(
+            contents =
+                listOf(
+                    {
+                        taken.forEachIndexed { index, mock ->
+                            TakenColumn(
+                                mock,
+                                labeled = labeled || index == taken.lastIndex,
+                                dated = labeled || exam.runningMocks.isEmpty(),
+                                crowded = !labeled,
+                            ) {
+                                mock.blockId?.let { navigator.open(AppRoute.Mock(it.toString())) }
+                            }
+                        }
+                        exam.runningMocks.forEach { mock ->
+                            RunningColumn(mock, crowded = !labeled) { navigator.open(AppRoute.Mock(mock.id.toString())) }
+                        }
+                    },
+                    {
+                        exam.days.firstOrNull()?.let { first ->
+                            ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }, exam.daysEstimated)
+                        }
+                    },
+                ),
+            modifier = Modifier.fillMaxWidth(),
+            measurePolicy = MockRow,
+        )
+    }
 }
 
 /**
@@ -220,7 +221,7 @@ private fun TakenColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ColumnLabel(if (labeled) percent else "", strong = true, crowded = crowded)
+        ColumnLabel(if (labeled) percent else "", strong = true, sans = true, crowded = crowded)
         Box(
             Modifier
                 .barBottom()

@@ -65,6 +65,7 @@
   "mock_result_question": "d5031e2f5b735f3f59f7752d2dede1f6a6e64dcb8ae3fa89090f5abf0891fe50",
   "mock_result_range": "aa3416c344a2ccff8dd3b9dfef92c2bd08c0cdae6e9394ad6931164859d0c64a",
   "mock_result_range_estimated": "9bed35286434d499c881ad842550f2177360b5938d4bf65511a0f5da1b4656da",
+  "mock_result_range_help": "11ca168be507e915a72c3c2a8bcca3090d5fa5a92d4b5387465b516825eb84ef",
   "mock_result_raw_points": "cb3670891306b5afd676870f059f43b7c58ee438e6b3b1163a937e1a5b8841b1",
   "mock_result_relative": "701404e498b28e9f9bad7e7f4b1e6a1fef24883d60deadd6e1a7769723a0c0c6",
   "mock_result_repeats": "28cdfa9dbec19dd3070a453fd97e0b7bb8dbab44a2049fd8d7b738e3aa3f78d0",
@@ -85,6 +86,7 @@
   "mock_result_skip_done": "897d88f715085e611ca8069c5ffeb820c0af572a932570c171013aa05ed2f51f",
   "mock_result_skip_them": "7d19efe8a74d9191666498cd114c872c4ab311c2c79922fbae79aacb15793966",
   "mock_result_skip_title": "00b2c65d49164ba8244b98bb8b6a37567ec996179f73006a32bda036e9144383",
+  "mock_result_skip_undo": "8c285fc12f0c86f7240a661ee90c275123ac432ded55aeb20cb804edb75e37b0",
   "mock_result_strongest": "1963c2817c1fb76df9952d442f63fbe26bc062c158410c3ef9a63abcf306b346",
   "mock_result_strongest_only": "eb1091262a1b7179a8f7a778ca43ddad0195e96c13c72bb3a6c7a96b58d60567",
   "mock_result_task_not_graded": "82e0c3e531c5e13b6df6bc351a1f103ed0068a9179721ba71d895a9571ecd194",
@@ -323,4 +325,6 @@
     </plurals>
     <string name="mock_result_after">Dopo questa simulazione</string>
     <string name="mock_result_continue">Continua</string>
+    <string name="mock_result_range_help">La stima tiene conto della difficoltà delle domande a cui hai risposto. Anche rispondendo correttamente a tutte, puoi ottenere un punteggio più alto in una prova più difficile.</string>
+    <string name="mock_result_skip_undo">Puoi annullare questa modifica nel tuo piano finché non cambia di nuovo.</string>
 </resources>

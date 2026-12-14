@@ -33,6 +33,11 @@ internal fun ExamSubjects(exam: ExamView) {
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.exam_by_subject))
+        Text(
+            stringResource(R.string.exam_mocks_right_answers),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             trends.forEachIndexed { index, trend ->
                 if (index > 0) ListDivider()

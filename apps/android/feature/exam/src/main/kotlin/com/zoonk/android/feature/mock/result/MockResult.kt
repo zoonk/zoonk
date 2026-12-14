@@ -221,7 +221,14 @@ internal fun MockResult(
                             MockResultPart.Plan -> {
                                 listOf(
                                     ResultStep(PLAN, part.beside) {
-                                        PlanStep(view.adapt, preparation, movedTopics, offers)
+                                        PlanStep(
+                                            view.adapt,
+                                            preparation,
+                                            movedTopics,
+                                            offers,
+                                            offersViewModel::accept,
+                                            offersViewModel::decline,
+                                        )
                                     },
                                 )
                             }
@@ -235,10 +242,7 @@ internal fun MockResult(
                 // Where the step reached is beside, the step before it shows with the aside.
                 val current = shown.lastOrNull { steps.indexOf(it) <= reached } ?: shown.firstOrNull()
                 val position = shown.indexOf(current).coerceAtLeast(0)
-                val asking =
-                    view.adapt
-                        ?.let { adapt -> offers.open(adapt)?.let { offerCopy(it, adapt) to it } }
-                        ?.takeIf { current?.id == PLAN && position == shown.lastIndex }
+                val asking = current?.id == PLAN && position == shown.lastIndex && offers.open(view.adapt) != null
                 val heading = remember { FocusRequester() }
                 var announced by rememberSaveable { mutableStateOf(current?.id) }
 
@@ -259,24 +263,12 @@ internal fun MockResult(
                                 current?.let { if (it.id !in left) left = left + it.id }
                                 reachedId = shown[to].id
                             },
-                            ask = { TutorAskButton(TutorScope.Mock(blockId), app, navigator) },
                         ) { main ->
-                            if (asking != null) {
-                                val (copy, offer) = asking
-                                OutlinedButton(
-                                    onClick = { offersViewModel.decline(offer) },
-                                    enabled = !offers.applying,
-                                ) { Text(copy.decline) }
-                                Button(
-                                    busy = offers.applying,
-                                    onClick = { offersViewModel.accept(offer) },
-                                    modifier = main,
-                                ) { Text(copy.accept) }
-                            } else if (page.next != null) {
+                            if (!asking && page.next != null) {
                                 Button(onClick = { page.next?.invoke(shown.size) }, modifier = main) {
                                     Text(stringResource(R.string.steps_continue))
                                 }
-                            } else {
+                            } else if (!asking) {
                                 if (secondary != null) OutlinedButton(onClick = onContinue) { Text(secondary) }
                                 MainAction(practice, navigator, onContinue, main)
                             }
@@ -289,6 +281,7 @@ internal fun MockResult(
                             StepColumn(step = it.id) {
                                 CelebrationScope(play = it.id !in left) {
                                     it.content()
+                                    if (!placement) TutorAskButton(TutorScope.Mock(blockId), app, navigator, showLabel = true)
                                 }
                             }
                         }
@@ -329,15 +322,7 @@ internal fun MockResult(
                                             AsideSection(stringResource(R.string.mock_result_your_plan)) {
                                                 movedTopics?.let { MovedTopics(it) }
                                                 view.adapt?.takeIf { offered.isNotEmpty() }?.let { adapt ->
-                                                    PlanChange(adapt, offers, true) { offer ->
-                                                        InlinePlanAnswers(
-                                                            adapt,
-                                                            offer,
-                                                            offers,
-                                                            offersViewModel::accept,
-                                                            offersViewModel::decline,
-                                                        )
-                                                    }
+                                                    PlanChange(adapt, offers, true, offersViewModel::accept, offersViewModel::decline)
                                                 }
                                             }
                                         }

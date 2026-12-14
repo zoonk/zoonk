@@ -65,6 +65,7 @@
   "mock_result_question": "824f18f4ba50d37ae948d20c6a795a915def874b1639e0705b8429ca06bd5ba1",
   "mock_result_range": "01ad869a7062268e7a2ab77e3ac72b2ffe786f7fa5c50d97e4303e20aa2b1e3d",
   "mock_result_range_estimated": "110b95795e320ec13a7976763784f7bb87d0bd80dd26bfd4abda40d75f2750ae",
+  "mock_result_range_help": "a89c98bfc6ee56fb6cfd79563a3731bc7c5ce9d18e7fe8f8d6badf7adfe68119",
   "mock_result_raw_points": "c780f856f1029c1802d0368ced7709e4b5dd4fbe095ba772660a1fbc04ad2870",
   "mock_result_relative": "a9b7e459da82ae989889dbd0f8d1c749df5ee232ee90cf4fca47d4f80babc804",
   "mock_result_repeats": "ed548b0c0701a31352d5021d445c24a2a818fce11c1b8a2b884c830b36c49e5d",
@@ -85,6 +86,7 @@
   "mock_result_skip_done": "001260a3e5853dd5fdf9e88cdd38e6fbd13ec11715d9e1203eb7e9d0ec994b38",
   "mock_result_skip_them": "7abcb58644d23aa7412a92849b6f5a1432bdf93a20571f0100fb90e485d7907a",
   "mock_result_skip_title": "42d9d9e26efdb787b3e1a3a52c103ffa6d8fc41440e642481675bafaf18debb2",
+  "mock_result_skip_undo": "41a28849c2503802a3c350d7402f37c4d49e224eca34e1eee3305a13a2733220",
   "mock_result_strongest": "2d24f2df3b365961b2f4c8cd6bf5c5a653a3f41b202b551617abd9eb2b8f605d",
   "mock_result_strongest_only": "f0584afb42aa2ea04ca78bd07b518015c0669a60ac57ceec69ba845a6a91a759",
   "mock_result_task_not_graded": "d0ddcb3bfaf7dfc931b759c2c8c431d29370ccf5ba1d6d3dfe48fb331c8af0b2",
@@ -309,4 +311,6 @@
     </plurals>
     <string name="mock_result_after">Bu deneme sınavından sonra</string>
     <string name="mock_result_continue">Devam et</string>
+    <string name="mock_result_range_help">Tahmin, cevapladığın soruların zorluk düzeyini dikkate alır. Hepsini doğru cevaplasan bile, daha zor bir testte daha yüksek puan alabilirsin.</string>
+    <string name="mock_result_skip_undo">Planın tekrar değişene kadar bunu geri alabilirsin.</string>
 </resources>

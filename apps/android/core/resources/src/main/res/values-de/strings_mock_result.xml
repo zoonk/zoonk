@@ -65,6 +65,7 @@
   "mock_result_question": "f4656bc925827e27795ab38659520e49d2d0a022df00028a95355dd877a74b29",
   "mock_result_range": "8f36ee05597f0fa726cd0d40f04d04d2db81a51e5beef083613d08e57cfb7c0e",
   "mock_result_range_estimated": "7d89dc6ef35d325afe6b144bbc72b73d9649a48e9e55c75f44f305e3cf078662",
+  "mock_result_range_help": "ed1bd68ce140ab9ba0c08a0d9a8b97713b1b565efc921aac2db59ab0136ab418",
   "mock_result_raw_points": "c7044fd8ea85317395179d5bd48bac713f8648c64320bfaf9a7a9e1b9d7094b6",
   "mock_result_relative": "684add3e67132ffc713095fbb4fa2505d0e89c15bff631ea8b95aa9c431ff25e",
   "mock_result_repeats": "6c25a3b8b0e00361f1990d0a74890e312dc9a9d9a35a5fea0523a3fdfde053f3",
@@ -85,6 +86,7 @@
   "mock_result_skip_done": "dfa1712992651dbe2d8a9647fbb046e53cdba7ce7822ea7730e4b4375918dfd9",
   "mock_result_skip_them": "c8783bb73763cd3d9748387d84090f6df278cf456804d24896b75292919d0167",
   "mock_result_skip_title": "96099004744191311f5fa5ff23e5e6f8669f22ea0a848efa12eae85752ac3531",
+  "mock_result_skip_undo": "e6a07208a41c370fea676bfda1c55ab894900ee281d709d59c7544d2c44e0330",
   "mock_result_strongest": "e0090e020b88a5e66188b29a92df6f47e6f39ccb000754c54a53617f7255706d",
   "mock_result_strongest_only": "062d72f71bdbbe273df409ac21a02f67408e327c6de4579252739bcd380d58dc",
   "mock_result_task_not_graded": "7f5c268ec05cd1f9f7da67f75db05af5979558e483adab33890f53cd3a9abbc2",
@@ -309,4 +311,6 @@
     </plurals>
     <string name="mock_result_after">Nach dieser Probeprüfung</string>
     <string name="mock_result_continue">Weiter</string>
+    <string name="mock_result_range_help">Die Schätzung berücksichtigt den Schwierigkeitsgrad der Fragen, die du beantwortet hast. Selbst wenn du alle richtig beantwortest, kannst du bei einem schwierigeren Test noch einen höheren Score erreichen.</string>
+    <string name="mock_result_skip_undo">Du kannst das in deinem Plan rückgängig machen, bis sich dein Plan wieder ändert.</string>
 </resources>

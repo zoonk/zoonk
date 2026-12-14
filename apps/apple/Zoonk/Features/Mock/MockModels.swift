@@ -89,11 +89,12 @@ struct MockQuestion: Identifiable, Hashable, Sendable, Decodable {
   var writing: WritingPrompt?
   /// Nil for an essay.
   var practice: PracticeQuestion?
+  var wrongPenalty: Double?
 
   var id: String { itemId }
 
   private enum CodingKeys: String, CodingKey {
-    case area, context, format, itemId, number, question, set, writing
+    case area, context, format, itemId, number, question, set, writing, wrongPenalty
   }
 
   init(from decoder: any Decoder) throws {
@@ -106,6 +107,7 @@ struct MockQuestion: Identifiable, Hashable, Sendable, Decodable {
     question = try container.decode(String.self, forKey: .question)
     set = try container.decodeIfPresent(PracticeItemSet.self, forKey: .set)
     writing = try container.decodeIfPresent(WritingPrompt.self, forKey: .writing)
+    wrongPenalty = try container.decodeIfPresent(Double.self, forKey: .wrongPenalty)
     practice = format == .essay ? nil : try PracticeQuestion(from: decoder)
   }
 }
@@ -399,6 +401,7 @@ struct MockReviewItem: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var outcome: Outcome
   var question: String
   var section: Int?
+  var set: PracticeItemSet?
   var total: Int?
   /// The learner marked it "Not sure"; a right answer is reviewed only when marked.
   var unsure: Bool
@@ -571,6 +574,7 @@ extension MockView {
 }
 
 struct MockView: Hashable, Decodable, Sendable {
+  var examName: String?
   enum Status: String, Decodable, Sendable {
     case ready
     case running

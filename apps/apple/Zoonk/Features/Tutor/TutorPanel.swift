@@ -172,11 +172,13 @@ struct TutorAskButton: View {
 
   let scope: TutorScope
   var quote: String?
+  var showsLabel = false
 
   var body: some View {
     // The router presents the panel over the screen: the button can sit in a pane or a bar that a
     // resize draws again, and the panel stays.
-    TutorAskControl(spoken: Text(scope.askLabel(summary.buddyDisplayName))) {
+    TutorAskControl(spoken: Text(scope.askLabel(summary.buddyDisplayName)), showsLabel: showsLabel)
+    {
       let sheet = AppSheet.tutor(scope, quote: quote)
 
       if let opensTutor {
@@ -192,6 +194,7 @@ struct TutorAskControl: View {
   @Environment(LearnerSummaryStore.self) private var summary
 
   var spoken: Text?
+  var showsLabel = false
   var offers = false
   let action: () -> Void
 
@@ -209,7 +212,7 @@ struct TutorAskControl: View {
 
     Button(action: action) {
       Label {
-        title
+        showsLabel ? (spoken ?? title) : title
       } icon: {
         let buddy = summary.summary.value?.buddy ?? BuddyLook()
         BuddyFace(

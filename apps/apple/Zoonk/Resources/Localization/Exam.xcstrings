@@ -5018,7 +5018,7 @@
       }
     },
     "Use %@" : {
-      "comment" : "[date-button] Moves the plan to one of the closest sittings\n[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'",
+      "comment" : "[date-button] Moves the plan to one of the closest sittings\n[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'\n[date-button] The date the plan will use",
       "localizations" : {
         "de" : {
           "stringUnit" : {

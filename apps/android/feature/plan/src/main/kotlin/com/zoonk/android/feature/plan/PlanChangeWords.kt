@@ -149,11 +149,15 @@ private fun estimatedDateQuestion(ops: List<PlanOp>): String? {
 fun noticeDayText(
     date: LocalDate,
     estimated: Boolean,
-): String =
-    stringResource(
+    dayNumber: Int?,
+): String {
+    val day = longDate(date).replace('\u00A0', ' ')
+    val label = dayNumber?.let { stringResource(R.string.exam_day_time, stringResource(R.string.exam_format_day, it), day) } ?: day
+    return stringResource(
         if (estimated) R.string.plan_change_likely_date else R.string.plan_change_notice_says,
-        longDate(date).replace('\u00A0', ' '),
+        label,
     )
+}
 
 /** Main's `useOperationQuestion`: a change nobody applied yet is a question; null when the operation has none of its own. */
 @Composable

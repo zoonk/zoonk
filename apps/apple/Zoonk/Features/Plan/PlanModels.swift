@@ -50,6 +50,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   struct ExamDate: Decodable, Equatable, Sendable {
     /// The exam's day its notice gives, when the learner's date is another.
     struct NoticeDay: Decodable, Equatable, Sendable {
+      var dayNumber: Int?
       let date: String
       /// The likely day, while the edition's notice isn't out.
       let estimated: Bool

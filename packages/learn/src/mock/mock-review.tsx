@@ -12,7 +12,7 @@ import {
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, CircleDashedIcon, ContrastIcon, XIcon } from "lucide-react";
+import { CheckIcon, CircleIcon, ContrastIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { AnswerPair } from "../_components/answer-pair";
@@ -104,7 +104,7 @@ function useEntryFacts(section: MockSectionView | undefined) {
 }
 
 const OUTCOME_MARKS = {
-  blank: { className: "text-muted-foreground", icon: CircleDashedIcon },
+  blank: { className: "text-muted-foreground", icon: CircleIcon },
   partial: { className: "text-muted-foreground", icon: ContrastIcon },
   right: { className: "text-success-text", icon: CheckIcon },
   wrong: { className: "text-destructive-text", icon: XIcon },
@@ -122,20 +122,11 @@ function OutcomeMark({ outcome }: { outcome: MockReviewEntry["outcome"] }) {
   );
 }
 
-function ReviewEntryBody({
-  children,
-  entry,
-  labels,
-}: {
-  children: React.ReactNode;
-  entry: MockReviewEntry;
-  labels: TrueFalseLabels;
-}) {
+function ReviewEntryBody({ entry, labels }: { entry: MockReviewEntry; labels: TrueFalseLabels }) {
   const t = useExtracted();
 
   return (
     <div className="flex flex-col gap-3 pt-1 pb-3">
-      {children}
       {entry.set && <ItemSetStimulus continued={false} set={entry.set} />}
       {entry.context && (
         <ItemText className="text-muted-foreground text-reading" text={entry.context} />
@@ -171,29 +162,23 @@ function ReviewEntry({
   const facts = useEntryFacts(section);
   const unsure = entry.unsure ? <UnsureFact /> : null;
 
-  // The mark says how it went at a glance; which question it is shows once it opens, and a screen
-  // reader hears it with the question.
   return (
     <li data-slot="mock-review-entry">
       <Collapsible>
         <CollapsibleTrigger className={cn(LIST_ROW_INTERACTIVE_CLASS, "items-center")}>
           <OutcomeMark outcome={entry.outcome} />
           <ListRowContent>
-            <ListRowTitle className="font-normal">
+            <ListRowTitle className="line-clamp-2 font-normal text-wrap in-aria-expanded:line-clamp-none">
               <ItemLine text={entry.question} />
             </ListRowTitle>
-            <span className="sr-only">
+            <ListRowDescription>
               <FactSegments extra={unsure} facts={facts(entry)} />
-            </span>
+            </ListRowDescription>
           </ListRowContent>
           <FoldChevron />
         </CollapsibleTrigger>
         <CollapsibleContent className={ROW_FOLD_CLASS}>
-          <ReviewEntryBody entry={entry} labels={labels}>
-            <ListRowDescription aria-hidden="true">
-              <FactSegments extra={unsure} facts={facts(entry)} />
-            </ListRowDescription>
-          </ReviewEntryBody>
+          <ReviewEntryBody entry={entry} labels={labels} />
         </CollapsibleContent>
       </Collapsible>
     </li>

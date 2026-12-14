@@ -65,6 +65,7 @@
   "mock_result_question": "0ab27e3132dd02552996107f90adb6171bb8f9351e59082badedfaf2177711c7",
   "mock_result_range": "df8b90eb065e19b9c747c64c9c4fffc7c8deeba3bc70d6d7276ad234a7317d56",
   "mock_result_range_estimated": "019d12d07346290fd45a75040b7188bdca67cb7bb88753c40744819926651c8d",
+  "mock_result_range_help": "1a09aeea25d7491e14b1d7f376167584732ef90dd96fb9ac5387f8c18b88629e",
   "mock_result_raw_points": "d60e99291915a42c58cc511677837ac7b7693939c0fc8a54046b9e565b250126",
   "mock_result_relative": "1d0744513f058b29eaeb2d11ded9e0911e08f4e56cdd07988b6636ca7def72aa",
   "mock_result_repeats": "0cc9ba06d527ce929af031a7aa19861cb5cf068098872c5e4a2fc0647e4e602a",
@@ -85,6 +86,7 @@
   "mock_result_skip_done": "e98ecb62bb47a35babc919e0e37a925c256e42009d3b223c7994cbdab7dc07d4",
   "mock_result_skip_them": "ec6311d1afa2e2b435a56ce9d5b348edacad8a06fe71c53389706bae4253748a",
   "mock_result_skip_title": "dd05d2597240bb519e357273ce0c5e91525888b116a0ea36f62ad457378bc9d9",
+  "mock_result_skip_undo": "18caa6223f37cf13037138db3b08a860ba0d26affc1c6bfdcee98056bb33856d",
   "mock_result_strongest": "2acefc8831bb2133244cb68ec36dff3ba0fa42850f749a6871536eba636ca12e",
   "mock_result_strongest_only": "ae2469e4b5af1d459944cd0199f88aa386530b2bd03b8ece63d77bef87e7a663",
   "mock_result_task_not_graded": "7a16de435163b53a9a6585c4be79b4ebad85406ad9400a6558e16824b56485f2",
@@ -323,4 +325,6 @@
     </plurals>
     <string name="mock_result_after">Après cet examen blanc</string>
     <string name="mock_result_continue">Continuer</string>
+    <string name="mock_result_range_help">Cette estimation tient compte de la difficulté des questions auxquelles tu as répondu. Même avec toutes les bonnes réponses, un examen plus difficile peut encore te permettre d’obtenir un score plus élevé.</string>
+    <string name="mock_result_skip_undo">Tu peux annuler ce changement dans ton plan jusqu’à ce qu’il change à nouveau.</string>
 </resources>

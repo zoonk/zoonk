@@ -316,8 +316,47 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
     expect(next.current?.questions).toHaveLength(next.sections[1]?.questions ?? -1);
   });
 
+  it("shows each question's own penalty, including zero, before the learner answers", async () => {
+    const { id } = await breakSetup();
+    const mock = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const conditions = mockConditionsSchema.parse(mock.conditions);
+    const [first, second] = conditions.sections[0]?.itemIds ?? [];
+
+    if (!first || !second) {
+      throw new Error("Expected two questions");
+    }
+
+    await prisma.mockExam.update({
+      data: {
+        conditions: {
+          ...conditions,
+          marking: {
+            items: {
+              [first]: { part: null, points: 1, wrongPenalty: 0 },
+              [second]: { part: null, points: 1, wrongPenalty: 1 },
+            },
+            maxPoints: null,
+            parts: [],
+            totalMinimum: null,
+          },
+        },
+      },
+      where: { id },
+    });
+
+    const { current } = await readMock(id);
+
+    expect(current?.questions.slice(0, 3).map((question) => question.wrongPenalty)).toStrictEqual([
+      0, 1, 0.25,
+    ]);
+  });
+
   it("takes a quarter point for each wrong answer, as the notice's +4 and -1 do", async () => {
     const { id } = await breakSetup();
+
+    const { current } = await readMock(id);
+
+    expect(current?.questions[0]).toMatchObject({ wrongPenalty: 0.25 });
 
     await answer({ id, right: -1 });
     await submitMockSection({ blockId: id, input: { timeZone: UTC }, section: 0 });

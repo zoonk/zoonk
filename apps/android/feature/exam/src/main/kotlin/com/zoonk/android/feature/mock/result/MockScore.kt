@@ -16,6 +16,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +37,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockTitle
+import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
@@ -278,6 +283,27 @@ private fun ScoreHeader(
         result.irt?.let { irt ->
             BandScale(irt.low, irt.high, irt.scale.min, irt.scale.max, Modifier.fillMaxWidth().padding(vertical = 8.dp), page = true)
         }
+        result.irt?.let { irt ->
+            var expanded by rememberSaveable { mutableStateOf(false) }
+            DisclosureRow(
+                title = listOfNotNull(view.examName, stringResource(R.string.exam_scoring_title)).factsLine(),
+                expanded = expanded,
+                onExpandedChange = { expanded = it },
+                leading = null,
+            ) {
+                Text(stringResource(R.string.mock_result_range_help), style = MaterialTheme.typography.bodyMedium)
+                val previous = result.previous
+                if (previous != null && result.points == null && irt.score > previous) {
+                    val last = stringResource(R.string.mock_chooser_last_mock)
+                    val scoreLabel = stringResource(R.string.exam_mocks_score)
+                    val locale = currentLocale()
+                    Text(
+                        "$last ${formatNumber(previous, locale)} · $scoreLabel ${formatNumber(irt.score, locale)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
         val objective =
             result.points?.takeIf { !it.written.isNullOrEmpty() }?.let {
                 stringResource(if (it.parts.size > 1) R.string.mock_result_tests_together else R.string.plan_written_objective)
@@ -338,7 +364,7 @@ private fun ScoreHeader(
 @Composable
 private fun Delta(result: MockResult) {
     if (result.points != null) return
-    val current = result.irt?.score ?: result.net?.net ?: return
+    val current = result.net?.net ?: return
     val previous = result.previous ?: return
     val change = (current - previous).roundToInt()
     if (change <= 0) return

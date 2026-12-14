@@ -110,9 +110,17 @@ test.describe("Exam goal", () => {
 
       const review = page.getByRole("region", { name: "To review" });
 
-      await expect(
-        review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u }),
-      ).toBeVisible();
+      const wrongAnswer = review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u });
+
+      await expect(wrongAnswer).toHaveAttribute("aria-expanded", "false");
+
+      await wrongAnswer.click();
+
+      await expect(wrongAnswer).toHaveAttribute("aria-expanded", "true");
+
+      await wrongAnswer.click();
+
+      await expect(wrongAnswer).toHaveAttribute("aria-expanded", "false");
 
       await expect(
         review.getByRole("button", { name: /Question 2\b.+Right.+Not sure$/u }),

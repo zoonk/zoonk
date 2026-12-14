@@ -281,6 +281,10 @@ private struct MockChooser: View {
 
     if isWaitingForChoice { return nil }
 
+    if let pickedOption, let reason = rowLimit(pickedOption) {
+      return BarNote(reason, tone: .status)
+    }
+
     if isPreparing {
       return BarNote {
         MockPreparingNote(

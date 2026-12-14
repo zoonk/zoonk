@@ -10,7 +10,6 @@
   "mock_break_time_left": "4f3cc9021ee629acb5e30d0f2abaaedbf3a808342fc020104ba9aee719d3db32",
   "mock_cell_answered": "c8ed966eca1cd9288568b83c9f9c855baa712384d1625ce046460c2a82b825d7",
   "mock_cell_unsure": "c8fe9eb46ad328e78c950bef1ad9e5cff000b05b6bfc956b2c9e3d92dacf053d",
-  "mock_continue": "cb8e76efe8f9b23401880463ef9f50e993998a3160387527bb307fd8db64fad9",
   "mock_continue_section": "083f7983129b6f1e9a8b4b8ee0dd5f8ece3efbd544a363a83c872a4595f90a6e",
   "mock_every_answered": "5475446ac8498b987139bf1fcbece7737d00a97d09a26feee8b247458c7ef96c",
   "mock_expired_detail": "f43a3e596c2a0608ba58c8d975bdd6f7480e7e9594ceceb91538e5c995a772fa",
@@ -60,7 +59,6 @@
   "mock_result_minimum": "855de2ed7acefe6306efa0dc39b4e7cdc4be75e9db8e92fdcdfc40fd3090cfcf",
   "mock_right_answers": "c63387822c4181e8153b77b260f279ffa46f38a20768fb13f0cbdfa0796eee55",
   "mock_row_detail": "5639a0ea828bd304ede08c5fd8bbd15d1e16ac14b541d5560aa5aa98b75bace0",
-  "mock_save_retry": "0da122c96481116c1274731b540c854cff8991f5d298f04d9c800b2f83e00b4f",
   "mock_section_answered_of": "287fc5e0729e0979d8a32c89d6b0fd4680721f4ae2369e796ec3d460cc6ccd78",
   "mock_section_number": "829d14b85c570bf10b4bf6bc1ef9175114fd43109e80e3ba82f50e26d4819a8f",
   "mock_sections": "21e603daee1bed825c8b9abad208232337fd9f1dd638a193eeb16faf7410a13a",
@@ -131,7 +129,6 @@
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Nuova simulazione</string>
     <string name="mock_take_exam">Fai una simulazione</string>
-    <string name="mock_continue">Continua</string>
     <string name="mock_label">Simulazione d’esame</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->
     <string name="mock_label_shape">Simulazione · %1$s</string>
@@ -239,7 +236,6 @@
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Consegnata</string>
     <string name="mock_section_answered_of">%1$s su %2$s</string>
-    <string name="mock_save_retry">Riprova prima di continuare</string>
     <string name="mock_try_again">Riprova</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">Una risposta non è stata salvata.</string>

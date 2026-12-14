@@ -56,7 +56,6 @@
   "essay_lines_used": "d63055ff5b916a05a7e560622d35a61e1d0407a172086c0f4f0597cb055c27bc",
   "essay_minus": "9d608b1ea4ff2ea5f72c30961f555d5156dc695052f4e835bd4b022063ad03f1",
   "essay_minus_range": "b95927f90bfaefbb0c46b72dc04ff98d286b1f173ff3a7cdfa01b6d61f921da6",
-  "essay_more_tomorrow": "7747ad86c093dd3a0d1dd1d9287bf298334900e7ba07e1fa37b2590e1a82f6c3",
   "essay_next_step": "31dde27f24eacd3fd5cf37ae194db8490cb271bad4004d0e711362cb8214e593",
   "essay_no_more_grading": "5caeccb28027161c9c637c95ef5789417defc18d06b3b7cbdb7affb450e9c4c5",
   "essay_no_points_in_notice": "6f178238cd7c1101678db80509757fb2f4baa0cb9aae5b504a26197727ac75fc",
@@ -104,6 +103,7 @@
   "essay_write_lines_question": "bface8f058ecbcbadc5b182f41566cf46b8e94a493cdeb1dd0fafc735ea0b781",
   "essay_write_question_number": "9dcf224f43cda614867046ce5933430aaef7a5268da72bc182dbccae2ce27cef",
   "essay_write_the_question": "84f20341db2da0a681fb4ae7db1c5e63f64911c99934e2b3744f47604b41f559",
+  "essay_write_tomorrow": "6058c0c62ec45eda1f45038d25bd328c111f761ca4f7172a3124ab3b8a7835ac",
   "essay_writing_exercise": "fc5e80a019ee12e9abc238db7623ac1eaa177280db92a0aab78d4d6288454ccf",
   "essay_writing_exercise_detail": "2813cd33c00aa7eb24a5eba9c1163bcff5222796d3c28f3984c1b7c5dd8bd994",
   "essay_writing_practice": "4030b4834ff203ba72c258769614407fe24e42be9c426fcd1320e56434621b25",
@@ -239,7 +239,7 @@
     <string name="essay_removed">Tego pytania nie ma już na twoim egzaminie</string>
     <string name="essay_removed_detail">Informator egzaminacyjny się zmienił, więc tego pytania nie ma już w twoim planie. Nie zostało ocenione.</string>
     <string name="essay_no_more_grading">Dziś nie ocenimy już więcej prac</string>
-    <string name="essay_more_tomorrow">Jutro będzie można ocenić więcej prac.</string>
+    <string name="essay_write_tomorrow">Możesz napisać odpowiedź jutro.</string>
     <string name="essay_left_for_tomorrow">Na jutro</string>
     <string name="essay_part_minimum">Minimum do zdania części pisemnej: %1$s punktów</string>
     <string name="essay_part_minimum_points">Minimum do zaliczenia testu pisemnego: %1$s pkt łącznie</string>

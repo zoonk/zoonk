@@ -12,6 +12,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatRange } from "../_utils/range";
+import { useExamQuestionCount } from "../exam/use-exam-question-count";
 import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
@@ -106,23 +107,33 @@ function TopicRows({ counts, topics }: { counts: Counts; topics: readonly Topic[
 function AreaFacts({ area, counts }: { area: Area; counts: Counts }) {
   const tallyOf = useTallyOf(counts);
   const range = useMockRange();
+  const questions = useExamQuestionCount();
 
   return (
-    <>
-      <span className="min-w-0 flex-1 font-medium">{area.name}</span>
-      {area.score && (
-        <BandScale
-          className="w-20 shrink-0 sm:w-36"
-          high={area.score.high}
-          low={area.score.low}
-          max={area.score.scale.max}
-          min={area.score.scale.min}
-        />
-      )}
-      <span className="w-[8ch] shrink-0 text-right font-mono text-xs tabular-nums">
-        {area.score ? range(area.score) : tallyOf(area)}
+    <span className="@container flex min-w-0 flex-1">
+      <span className="flex w-full flex-col gap-1 @xs:flex-row @xs:items-center @xs:gap-3">
+        <span className="min-w-0 flex-1 font-medium wrap-break-word">
+          {area.name}
+          {area.score && (
+            <span className="text-muted-foreground block text-xs font-normal">
+              {questions(area.total)}
+            </span>
+          )}
+        </span>
+        {area.score && (
+          <BandScale
+            className="w-full @xs:w-20 @md:w-36"
+            high={area.score.high}
+            low={area.score.low}
+            max={area.score.scale.max}
+            min={area.score.scale.min}
+          />
+        )}
+        <span className="shrink-0 font-mono text-xs tabular-nums @xs:w-[8ch] @xs:text-right">
+          {area.score ? range(area.score) : tallyOf(area)}
+        </span>
       </span>
-    </>
+    </span>
   );
 }
 

@@ -181,7 +181,15 @@ class MockRunnerScreenshots {
             runningMock(
                 current =
                     currentSection(
-                        questions = question(ITEM_ONE, 1, "Water boils at 100 °C at sea level.", emptyList(), "trueFalse"),
+                        questions =
+                            question(
+                                ITEM_ONE,
+                                1,
+                                "Water boils at 100 °C at sea level.",
+                                emptyList(),
+                                "trueFalse",
+                                wrongPenalty = 0.25,
+                            ),
                         questionTotal = 1,
                     ),
                 extra = """"scoring":"net"""",

@@ -3,6 +3,7 @@ package com.zoonk.android.feature.mock.result
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +28,8 @@ import com.zoonk.android.feature.essay.toGrade
 import com.zoonk.android.feature.mock.runner.EssayGrading
 import com.zoonk.android.feature.mock.runner.StepDetail
 import com.zoonk.android.feature.mock.runner.StepTitle
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.api.models.MockEssay
 import com.zoonk.api.models.MockExam
@@ -107,7 +109,9 @@ private fun PendingGrade(
         stringResource(if (failed) R.string.mock_result_grading_failed else R.string.mock_result_not_graded),
         if (failed) Modifier.semantics { liveRegion = LiveRegionMode.Assertive } else Modifier,
     )
-    OutlinedButton(onClick = onGrade) { Text(stringResource(R.string.mock_result_grade_it)) }
+    Button(onClick = onGrade, modifier = Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+        Text(stringResource(R.string.mock_result_grade_it))
+    }
 }
 
 private val SLOW_GRADING = 30.seconds

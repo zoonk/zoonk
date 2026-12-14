@@ -18,9 +18,7 @@ import { MockResultDetails } from "./mock-result-details";
 import { useEssayItems } from "./mock-result-essays";
 import {
   MockMovedTopics,
-  MockPlanAccept,
   MockPlanChange,
-  MockPlanDecline,
   MockPlanStep,
   type PlanChange,
   hasPlanChange,
@@ -67,6 +65,7 @@ function MockResultSummary({
  */
 export function MockScoreCard({
   children,
+  examName,
   counts,
   result,
   scale,
@@ -75,6 +74,7 @@ export function MockScoreCard({
   verdict,
 }: {
   children?: React.ReactNode;
+  examName?: string | null;
   counts: MockView["scoreNotes"]["counts"];
   result: MockResult;
   scale?: MockView["scoreNotes"]["scale"];
@@ -85,7 +85,14 @@ export function MockScoreCard({
   return (
     <StepCard className="gap-8">
       <div className="flex w-full flex-col items-start gap-6">
-        <ScoreHeading counts={counts} result={result} scale={scale} title={title} total={total} />
+        <ScoreHeading
+          examName={examName}
+          counts={counts}
+          result={result}
+          scale={scale}
+          title={title}
+          total={total}
+        />
 
         {verdict && (
           <p className="text-reading font-medium" data-slot="mock-verdict">
@@ -125,6 +132,7 @@ function ScoreStep({ result }: { result: MockResult }) {
 
   return (
     <MockScoreCard
+      examName={runner.view.examName}
       counts={runner.view.scoreNotes.counts}
       result={result}
       scale={runner.view.scoreNotes.scale}
@@ -193,7 +201,7 @@ function useResultAside({
  * the screen's width.
  */
 function useResultSteps(result: MockResult) {
-  const { runner } = useMockScreen();
+  const { ask, runner } = useMockScreen();
   const essays = useEssayItems();
   const speaking = useSpeakingItems();
   const change = usePlanChange(runner.view.adapt);
@@ -221,10 +229,7 @@ function useResultSteps(result: MockResult) {
             preparation={preparation}
           />
         ),
-        finalAction: change.open && hasPlanChange(change) && <MockPlanAccept change={change} />,
-        finalSecondAction: change.open && hasPlanChange(change) && (
-          <MockPlanDecline change={change} />
-        ),
+        finalAction: change.open ? false : undefined,
         id: "plan",
       },
     ],
@@ -233,7 +238,16 @@ function useResultSteps(result: MockResult) {
   };
 
   const items = getResultSteps(has).flatMap((step) =>
-    parts[step.part].map((item) => ({ ...item, beside: step.beside })),
+    parts[step.part].map((item) => ({
+      ...item,
+      beside: step.beside,
+      content: (
+        <>
+          {item.content}
+          {ask}
+        </>
+      ),
+    })),
   );
 
   return { aside, items };
@@ -241,7 +255,7 @@ function useResultSteps(result: MockResult) {
 
 function MockResultSteps({ result }: { result: MockResult }) {
   const title = useMockTitle();
-  const { ask, buddy, hrefs, runner } = useMockScreen();
+  const { buddy, hrefs, runner } = useMockScreen();
   const { aside, items } = useResultSteps(result);
   const { view } = runner;
 
@@ -266,7 +280,6 @@ function MockResultSteps({ result }: { result: MockResult }) {
         <Steps
           after={page.after}
           aside={aside}
-          ask={ask}
           exitHref={hrefs.exit}
           finalAction={page.next ?? <MockResultActions />}
           finalSecondAction={page.next ? null : <MockResultContinue />}

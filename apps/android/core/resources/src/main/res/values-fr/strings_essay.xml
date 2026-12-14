@@ -56,7 +56,6 @@
   "essay_lines_used": "839f5ec178c9129cfc7ed62dd119779834bca0d392e2942cda9f312d90d6dbf4",
   "essay_minus": "689cf8e60ffbb92537f64ca18a72ba1e885c8c0983564573161ad47e57f99a13",
   "essay_minus_range": "43eb8409bbe35cad07b17b7e1e896308fb1758b57c4e5bcc7f1d278d6ed1d671",
-  "essay_more_tomorrow": "a7dd232cdece0728957aa2705f87dce0ae6ce9d46311634086b1d3e9d5c14e6a",
   "essay_next_step": "18068718a297baa71dd8ef8f341cfa9a53f0891b1bf433fad3a7f847bf7fe958",
   "essay_no_more_grading": "cb3775cce85ca157e4362fd8244fe3629aed316f5f61ee8f841d45d3ebe34152",
   "essay_no_points_in_notice": "29081a919bb1e8d98ec0357672885da5ee327f2df2d4f4ee5eb3b7f9ea37b3da",
@@ -104,6 +103,7 @@
   "essay_write_lines_question": "d5d971f3469566640d1d1532cd9c3039c890d44e1eca08d774e6896b971bc28d",
   "essay_write_question_number": "50937c7167e37d20cae0d4ab55ee14c87c0b36919e90200d3410f09425492e31",
   "essay_write_the_question": "0ca10de576e3fee88d6fa825e22829a1c3103fe1e16f129cc87628259c759d88",
+  "essay_write_tomorrow": "cac5b1375ef7c2e789509be4f7e374bee57a9fbc66ad5c89d617a05f2f1f589c",
   "essay_writing_exercise": "949338e6087fadede7b3781b5436157b15de4626c400df6d0f9a2685caa4433b",
   "essay_writing_exercise_detail": "bd364549907c937c6284f368c1221531c20a35045590f6a17ad6cd01d62aedaa",
   "essay_writing_practice": "39a5206ee4328f47249ddb99c6029323075d2caadadbdc4d1397b5b15d4463f0",
@@ -233,7 +233,7 @@
     <string name="essay_removed">Cette question ne figure plus à ton examen</string>
     <string name="essay_removed_detail">L’avis d’examen a changé : cette question ne fait plus partie de ton plan. Rien n’a été évalué.</string>
     <string name="essay_no_more_grading">Plus de copies corrigées aujourd’hui</string>
-    <string name="essay_more_tomorrow">Tu pourras en faire corriger d’autres demain.</string>
+    <string name="essay_write_tomorrow">Tu peux écrire ta réponse demain.</string>
     <string name="essay_left_for_tomorrow">Pour demain</string>
     <string name="essay_part_minimum">Minimum requis pour réussir l’épreuve écrite : %1$s des points</string>
     <string name="essay_part_minimum_points">Minimum pour réussir l’épreuve écrite : %1$s points au total</string>

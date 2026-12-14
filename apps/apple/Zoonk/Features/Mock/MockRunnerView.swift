@@ -295,16 +295,24 @@ private struct MockQuestionCard: View {
     let isLocked = run.timeUp || run.pending || !run.moves.canChange(run.position)
 
     if let practice = question.practice {
+      let allowsBlank =
+        view.scoring == .net && question.format == .trueFalse && !run.moves.mustAnswer
       let asked = PracticeQuestionView(
         question: practice, labels: view.trueFalseLabels,
-        allowsBlank: view.scoring == .net && question.format == .trueFalse, result: nil,
+        allowsBlank: allowsBlank, result: nil,
         isLocked: isLocked, continuesSet: previous?.set?.id == question.set?.id,
         askedIn: view.blockId, recordingQuestions: recordingQuestions, served: served,
         draft: run.answerBinding(for: question))
 
       switch part {
       case .stimulus: asked.stimulus
-      case .response: asked.response
+      case .response:
+        VStack(alignment: .leading, spacing: 8) {
+          asked.response
+          if allowsBlank, let penalty = question.wrongPenalty {
+            Text(wrongAnswerCost(penalty)).typeStyle(.note).foregroundStyle(.mutedForeground)
+          }
+        }
       }
     } else {
       switch (part, isPaneSplit) {

@@ -61,7 +61,7 @@ test.describe("Mock answers on a bad connection", () => {
 
     await answerShown(page, answers);
 
-    const retrying = page.getByRole("status").filter({ hasText: "Try again before you move on" });
+    const retrying = page.getByRole("status").filter({ hasText: "Your answer isn't saved yet" });
 
     await expect(retrying).toBeVisible();
     await expect(retrying.getByRole("button", { name: "Try again" })).toBeEnabled();
@@ -117,7 +117,7 @@ test.describe("Mock answers on a bad connection", () => {
 
     const right = await answerShown(page, answers);
 
-    const retrying = page.getByRole("status").filter({ hasText: "Try again before you move on" });
+    const retrying = page.getByRole("status").filter({ hasText: "Your answer isn't saved yet" });
 
     await expect(retrying).toBeVisible();
     expect(await countStoredAnswers(user.id)).toBe(0);

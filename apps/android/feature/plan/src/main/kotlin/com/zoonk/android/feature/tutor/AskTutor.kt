@@ -28,6 +28,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedIconButton
 
 /**
@@ -42,11 +43,20 @@ fun TutorAskButton(
     navigator: AppNavigator,
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     quote: String? = null,
+    showLabel: Boolean = false,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val summary by app.learnerSummary.summary.collectShown()
     val identity = tutorIdentity(summary.value)
-    TutorAskButton(scope, identity) { open = true }
+    if (showLabel) {
+        ListRow(
+            headline = { Text(askLabel(scope, identity)) },
+            leading = { TutorAskIcon(identity) },
+            onClick = { open = true },
+        )
+    } else {
+        TutorAskButton(scope, identity) { open = true }
+    }
     if (open) {
         TutorConversation(
             scope,

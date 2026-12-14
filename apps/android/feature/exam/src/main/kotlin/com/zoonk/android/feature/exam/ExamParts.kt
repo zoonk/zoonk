@@ -153,7 +153,7 @@ internal fun NoticeDatesCard(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (noticeDay != null) {
                     Text(
-                        noticeDayText(noticeDay.date.toJavaLocalDate(), noticeDay.estimated),
+                        noticeDayText(noticeDay.date.toJavaLocalDate(), noticeDay.estimated, noticeDay.dayNumber?.toInt()),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     OutlinedButton(
@@ -161,7 +161,13 @@ internal fun NoticeDatesCard(
                         busy = pending,
                         leadingIcon = { ButtonIcon(R.drawable.ic_event_available) },
                     ) {
-                        Text(stringResource(R.string.exam_use_this_date))
+                        Text(
+                            if (noticeDay.dayNumber == null) {
+                                stringResource(R.string.exam_use_this_date)
+                            } else {
+                                stringResource(R.string.exam_use_date, formatDate(noticeDay.date.toJavaLocalDate(), locale, DateStyle.Long))
+                            },
+                        )
                     }
                 } else if (noSitting != null) {
                     val month = formatDate(noSitting.month.toJavaLocalDate(), locale, DateStyle.Month)

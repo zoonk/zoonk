@@ -55,6 +55,7 @@ data class MockQuestion(
     val essay: Boolean,
     /** A written test's question: its line limit, counted as the answer is typed. */
     val writing: WritingPromptOutput? = null,
+    val wrongPenalty: Double? = null,
 ) {
     val itemId: String get() = question.itemId
 }
@@ -67,7 +68,7 @@ fun MockExamCurrentQuestionsInner.toMockQuestion(): MockQuestion {
         ApiJson.decodeFromJsonElement<Question>(
             JsonObject(json + ("format" to JsonPrimitive(if (essay) "typed" else format.value))),
         )
-    return MockQuestion(question, number.toInt(), essay, writing)
+    return MockQuestion(question, number.toInt(), essay, writing, wrongPenalty)
 }
 
 enum class MockStep { Submit, EndBreak, StartSpeaking, Finish }

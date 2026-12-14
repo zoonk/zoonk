@@ -262,7 +262,7 @@ private fun MockStepStatus(
         DraftSaveStatus.Retrying -> {
             Row(live, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.mock_save_retry),
+                    stringResource(R.string.essay_unsaved_title),
                     Modifier.weight(1f, fill = false),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,

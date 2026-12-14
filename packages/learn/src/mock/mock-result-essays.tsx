@@ -38,7 +38,7 @@ function PendingState() {
           ? t("It hasn't been graded yet.")
           : t("That didn't go through. Try again in a moment.")}
       </StepDetail>
-      <Button onClick={() => void runner.gradeEssays()} size="sm" variant="outline">
+      <Button className="w-full" size="xl" onClick={() => void runner.gradeEssays()}>
         {t("Grade it")}
       </Button>
     </>
