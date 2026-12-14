@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { type ResearchSearchTool } from "../research/research-search-tools";
 import { runSearchTask } from "../research/run-search-task";
@@ -82,6 +82,7 @@ export async function findExamDate({
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-exam-date"),
     systemPrompt,
     task: "find-exam-date",
     useFallback,

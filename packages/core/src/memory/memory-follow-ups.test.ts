@@ -275,6 +275,7 @@ describe(proposeCallMemory, () => {
         source: "call",
         targetLanguage: "en",
         turns: CALL_TURNS,
+        wait: "later",
       }),
     );
 

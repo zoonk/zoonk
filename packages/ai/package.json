@@ -22,6 +22,7 @@
     "./provenance/combine-task-provenance": "./src/provenance/combine-task-provenance.ts",
     "./provenance/task-provenance": "./src/provenance/task-provenance.ts",
     "./provider-options": "./src/provider-options.ts",
+    "./task-waits": "./src/task-waits.ts",
     "./tasks/_utils/answer-deadline": "./src/tasks/_utils/answer-deadline.ts",
     "./tasks/_utils/fit-options": "./src/tasks/_utils/fit-options.ts",
     "./tasks/_utils/novice-rules": "./src/tasks/_utils/novice-rules.ts",

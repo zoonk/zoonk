@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { toCourseWeightsFinding } from "./course-weights-finding";
 import systemPrompt from "./find-course-weights.prompt.md";
 import { type ResearchSearchTool } from "./research-search-tools";
@@ -74,6 +74,7 @@ export async function findCourseWeights({
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-course-weights"),
     systemPrompt,
     task: "find-course-weights",
     useFallback,

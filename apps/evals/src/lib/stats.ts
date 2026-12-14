@@ -47,6 +47,20 @@ export function getStatsFromResults({
       ? []
       : outputs.map((output) => getRunCost({ model, prices, run: output }));
 
+  const projection =
+    model.kind === "generation"
+      ? { modelId: model.gatewayModelId, taskId: evalResults.taskId }
+      : undefined;
+
+  const estimated = projection
+    ? {
+        failedCost: getFailedRunsCost({ failedRuns, prices, projection }),
+        runCosts: outputs.map((run) =>
+          getRunCost({ model, prices, projectFor: projection.taskId, run }),
+        ),
+      }
+    : { failedCost, runCosts };
+
   const latency = summarizeLatency(outputs.map((output) => output.duration));
   const generated = outputs.length > 0;
 
@@ -56,7 +70,7 @@ export function getStatsFromResults({
     classification: summarizeClassification(
       results.flatMap((result) => (result.classification ? [result.classification] : [])),
     ),
-    costPer1000Runs: generated ? estimateCostPer1000Runs({ failedCost, runCosts }) : null,
+    costPer1000Runs: generated ? estimateCostPer1000Runs(estimated) : null,
     extraCost: getCallsCost({
       calls: [...outputs, ...failedRuns].flatMap((run) => run.extraCalls ?? []),
       prices,
