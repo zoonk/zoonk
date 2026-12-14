@@ -28,7 +28,7 @@ import {
   useStandingTitle,
 } from "./standing-sheet";
 
-/** How far: "3% done", "14% prepared", or a language's level "A1 → B1+". Opens what it counts. */
+/** How far: "3% done", "14% study progress", or a language's level "A1 → B1+". Opens what it counts. */
 function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: JourneyStanding }) {
   const t = useExtracted();
   const formatShare = useFormatShare();
@@ -42,7 +42,7 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
         <BigQuantity>
           {t({
             description: 'The exam preparation readout. {percent} is like "14%".',
-            message: "{percent} prepared",
+            message: "{percent} study progress",
             values: { percent: formatShare(standing.preparation.value) },
           })}
         </BigQuantity>
