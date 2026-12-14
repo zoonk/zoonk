@@ -464,13 +464,24 @@ final class OnboardingStore {
     }
   }
 
-  /// Like `attachFile`, it saves even when the screen that asked goes away first.
+  /// Saves even if the screen leaves. Registration can spend the upload before its response is lost.
+  private func addMaterial(
+    _ write: @escaping @MainActor (AuthenticatedSession) async throws -> AttachedSource
+  ) async throws -> AttachedSource {
+    do {
+      return try await Task { [cache] in
+        try await cache.onboardingWrite(invalidating: [.allowance], write)
+      }.value
+    } catch let error as OnboardingError where !error.isAnswer {
+      cache.invalidate([.allowance])
+      throw error
+    }
+  }
+
   func attach(_ material: MaterialInput) async throws -> AttachedSource {
-    try await Task { [cache, api] in
-      try await cache.onboardingWrite(invalidating: [.allowance]) { identity in
-        try await api.attach(material, token: identity.bearerToken)
-      }
-    }.value
+    try await addMaterial { [api] identity in
+      try await api.attach(material, token: identity.bearerToken)
+    }
   }
 
   /// The file's name stays out of its path, as on the web (`getSourceUploadPathname`): Blob's SDK
@@ -488,13 +499,11 @@ final class OnboardingStore {
     let pathname = "sources/\(userID)/\(id)\(Self.uploadExtension(fileName))"
 
     do {
-      return try await Task { [cache, api] in
-        try await cache.onboardingWrite(invalidating: [.allowance]) { identity in
-          try await api.upload(file: file, pathname: pathname, token: identity.bearerToken)
-          return try await api.attach(
-            .file(pathname, fileName: fileName, language: language), token: identity.bearerToken)
-        }
-      }.value
+      return try await addMaterial { [api] identity in
+        try await api.upload(file: file, pathname: pathname, token: identity.bearerToken)
+        return try await api.attach(
+          .file(pathname, fileName: fileName, language: language), token: identity.bearerToken)
+      }
     } catch OnboardingError.guestMaterialBound(let bound, _) {
       // Named here, so its chip says which file it was.
       throw OnboardingError.guestMaterialBound(bound, title: fileName)

@@ -550,10 +550,23 @@ class OnboardingStore(
     /** Adding material a read failed on reads it again, so the answer replaces how that earlier read ended. */
     private suspend fun attach(upload: suspend (AuthenticatedSession) -> Source): WriteOutcome<AttachedSource> =
         when (val outcome = write(setOf(DataDomain.Allowance), replacing = ::replacingSource, write = upload)) {
-            is WriteOutcome.Done -> WriteOutcome.Done(outcome.value.attached())
-            is WriteOutcome.Refused -> outcome
-            WriteOutcome.Failed -> WriteOutcome.Failed
-            WriteOutcome.Obsolete -> WriteOutcome.Obsolete
+            is WriteOutcome.Done -> {
+                WriteOutcome.Done(outcome.value.attached())
+            }
+
+            is WriteOutcome.Refused -> {
+                outcome
+            }
+
+            WriteOutcome.Failed -> {
+                // Registration can spend the upload before its response is lost.
+                cache.invalidate(setOf(DataDomain.Allowance))
+                WriteOutcome.Failed
+            }
+
+            WriteOutcome.Obsolete -> {
+                WriteOutcome.Obsolete
+            }
         }
 
     private fun replacingDraft(draft: PathOnboardingDraft) = listOf(drafts[draft.id.toString()].replacing(draft))

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useSpendAllowance } from "../../_components/allowance-context";
+import { useAllowanceActions } from "../../_components/allowance-context";
 import {
   type AttachBound,
   type AttachOutcome,
@@ -91,7 +91,7 @@ export function useMaterialAdding({
   const removed = useRef(new Set<string>());
   // The box as last drawn, so material added while a send waits goes with it too.
   const shown = useRef(items);
-  const spend = useSpendAllowance();
+  const { refresh, spendUpload } = useAllowanceActions();
 
   useEffect(() => {
     shown.current = items;
@@ -109,7 +109,12 @@ export function useMaterialAdding({
 
     if (outcome.status !== "attached") {
       if (takesUpload(item)) {
-        spend("upload", -1);
+        // Registration may have committed before the response was lost.
+        if (outcome.status === "failed") {
+          refresh();
+        } else {
+          spendUpload(-1);
+        }
       }
 
       if (outcome.status === "overBound") {
@@ -127,7 +132,7 @@ export function useMaterialAdding({
 
     if (takesUpload(item)) {
       if (uploaded.current.has(outcome.source.id)) {
-        spend("upload", -1);
+        spendUpload(-1);
       }
 
       uploaded.current.add(outcome.source.id);
@@ -162,7 +167,7 @@ export function useMaterialAdding({
   /** A file or a link that couldn't be added leaves the box; the line under it says why. */
   const start = ({ item, run }: { item: StartAttachment; run: () => Promise<AttachOutcome> }) => {
     // A file or a link takes one of the learner's uploads as it starts, so the count moves once.
-    spend("upload");
+    spendUpload();
 
     const added = settle({ item, run }).then((result) => {
       if (!result) {
@@ -181,7 +186,7 @@ export function useMaterialAdding({
 
   const registerHeld = (item: StartAttachment) => {
     if (takesUpload(item)) {
-      spend("upload");
+      spendUpload();
     }
 
     return settle({

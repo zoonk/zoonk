@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
+import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { prisma } from "@zoonk/db";
 import { type SourceReadState } from "@zoonk/db/enums";
 import { holdScripts } from "@zoonk/e2e/hydration";
@@ -439,6 +440,34 @@ test.describe("Material that's read after it's added", () => {
     await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
     await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(words);
     await expect(page).toHaveURL(/\/start$/u);
+  });
+
+  test("a lost response after registration leaves the last upload counted", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const upload = () => ({
+      countedAt: new Date(),
+      kind: "upload" as const,
+      targetId: randomUUID(),
+      userId: user.id,
+    });
+
+    const limit = getFreePlanLimits().uploadsPerDay ?? 0;
+    await prisma.usageRecord.createMany({ data: Array.from({ length: limit - 2 }, upload) });
+    await page.goto("/start");
+
+    await page.route("**/v1/uploads", async (route) => {
+      // Another device took one slot and this request took the last before its response failed.
+      await prisma.usageRecord.createMany({ data: [upload(), upload()] });
+      await route.fulfill({ json: {}, status: 503 });
+    });
+
+    await pasteInto(page.getByRole("textbox", { name: "I want to" }), "https://example.com/notes");
+
+    await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
+    await expect(page.getByText("No more material today")).toBeVisible();
+    await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
   });
 
   test("a failed link leaves the box and its upload is available for a retry after coming back to Start", async ({

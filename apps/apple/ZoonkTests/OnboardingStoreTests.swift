@@ -24,6 +24,31 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertEqual(audience?.rebuild, .preparing)
   }
 
+  func testAnUploadWhoseAnswerWasLostReadsWhatIsLeftAgain() async {
+    let session = SessionStore.preview(account: .onboardingStoreTest)
+    let cache = AppCache(session: session)
+    let server = DraftServer(Self.draft(prompt: "notes", goalsLeft: 2))
+    let store = OnboardingStore(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      cache: cache, session: session)
+    let uploads = cache.resource(audience: .signedIn, domains: [.allowance]) { _ in
+      await server.uploadsLeft
+    }
+    await uploads.load()
+    XCTAssertEqual(uploads.value, 1)
+
+    do {
+      _ = try await store.attach(.link("https://example.com/notes"))
+      XCTFail("The upload response was lost")
+    } catch {
+      XCTAssertEqual(error as? OnboardingError, .failed(.unavailable))
+    }
+
+    await uploads.load()
+    XCTAssertEqual(uploads.value, 0)
+  }
+
   func testAnUploadKeepsOnlyTheFileExtensionSoItsPathIsASCII() {
     XCTAssertEqual(OnboardingStore.uploadExtension("한국사 프린트.PDF"), ".pdf")
     XCTAssertEqual(OnboardingStore.uploadExtension("  Résumé final.docx  "), ".docx")
@@ -464,6 +489,7 @@ private struct DeckEventTransport: ClientTransport {
 /// Answers draft reads with the draft it serves now. A held edit or read waits to answer until
 /// released, so another request can land meanwhile.
 actor DraftServer: ClientTransport {
+  private(set) var uploadsLeft = 1
   enum CreateAnswer {
     case created
     case refused
@@ -494,6 +520,11 @@ actor DraftServer: ClientTransport {
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
+    if operationID == "createUpload" {
+      uploadsLeft = 0
+      return (HTTPResponse(status: .internalServerError), nil)
+    }
+
     var answer = served
 
     if operationID == "saveStartMaterial", let body {

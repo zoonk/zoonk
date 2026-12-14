@@ -86,7 +86,7 @@ export function StartClient({
   const menuStartsGoal = useMenuStartsGoal();
 
   const flow = (
-    <AllowanceProvider allowance={allowance}>
+    <AllowanceProvider allowance={allowance} refresh={navigation.refreshPages}>
       <GenerationFollowerProvider follower={WorkflowRunFollower}>
         <StartFlow
           key={reset.key}
