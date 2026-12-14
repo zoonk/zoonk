@@ -36,7 +36,7 @@ export function useAnswerQueue({
   onboarding,
   onBackToCard,
 }: {
-  actions: Pick<OnboardingActions, "answer">;
+  actions: Pick<OnboardingActions, "answer" | "startOver">;
   navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
   onboarding: PathOnboardingView;
   onBackToCard?: () => void;
@@ -191,6 +191,13 @@ export function useAnswerQueue({
     leaving: leaving !== null,
     retry: () => setState(retryAnswers),
     setState,
+    startOver: async (goalIds: string[]) => {
+      await actions.startOver(goalIds);
+
+      for (const goalId of goalIds) {
+        followUpDraft(goalId).clear();
+      }
+    },
     state,
   };
 }

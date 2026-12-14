@@ -20,7 +20,6 @@ import {
   isStepScreen,
   isWaitingForAnswers,
 } from "./_utils/answered-step";
-import { followUpDraft } from "./_utils/follow-up-draft";
 import { AnswersWait, getStepFailure } from "./answers-wait";
 import {
   type InitialTest,
@@ -183,12 +182,10 @@ function StepsFlowFrame({
 /** Start over drops the answers still on their way, then sets the goals aside. */
 function useStartOver({
   actions,
-  dropAnswers,
   goalIds,
   navigation,
 }: {
-  actions: Pick<OnboardingActions, "startOver">;
-  dropAnswers: () => void;
+  actions: Pick<ReturnType<typeof useAnswerQueue>, "dropAnswers" | "startOver">;
   goalIds: string[];
   navigation: Pick<OnboardingNavigation, "toStart">;
 }) {
@@ -197,7 +194,7 @@ function useStartOver({
 
   const startOver = () => {
     setFailed(false);
-    dropAnswers();
+    actions.dropAnswers();
 
     startTransition(async () => {
       const { error } = await safeAsync(() => actions.startOver(goalIds));
@@ -230,20 +227,7 @@ export function StepsFlow({
   const queue = useAnswerQueue({ actions, navigation, onBackToCard, onboarding });
   const { setState, state } = queue;
 
-  async function startOver(goalIds: string[]) {
-    await actions.startOver(goalIds);
-
-    for (const goalId of goalIds) {
-      followUpDraft(goalId).clear();
-    }
-  }
-
-  const restart = useStartOver({
-    actions: { startOver },
-    dropAnswers: queue.dropAnswers,
-    goalIds: state.view.goalIds,
-    navigation,
-  });
+  const restart = useStartOver({ actions: queue, goalIds: state.view.goalIds, navigation });
 
   // Current only while the plan is as the page read it; after an answer the reveal reads it fresh.
   const pagePlan = state.view === onboarding ? initialPlan : null;
