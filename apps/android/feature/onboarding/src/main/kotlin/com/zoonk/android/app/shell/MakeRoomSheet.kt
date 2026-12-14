@@ -36,12 +36,14 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.goalSpokenName
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.CloseButton
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LearnerSummaryGoal
 import java.util.UUID
@@ -101,7 +103,7 @@ internal fun MakeRoomContent(
     ) {
         Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.weight(1f).semantics { heading() })
                 CloseButton(onDismiss, Modifier.iconButtonEdge(ButtonEdge.End).offset(x = CLOSE_INK), stringResource(R.string.close_sheet))
             }
             if (held.onePauseMakesRoom) {

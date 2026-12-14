@@ -79,7 +79,14 @@ enum AppRoute: Hashable, Identifiable {
     case none
     case account
     case history
-    case goal
+    case followedGoal
+
+    func isMet(by summary: LearnerSummary) -> Bool {
+      switch self {
+      case .none, .account, .history: true
+      case .followedGoal: !summary.followedGoals.isEmpty
+      }
+    }
   }
 
   var id: Self { self }
@@ -99,10 +106,10 @@ enum AppRoute: Hashable, Identifiable {
   /// `AuthGateScreen`).
   var requirement: Requirement {
     switch self {
-    case .lessons, .mistakes:
+    case .mistakes, .lessons:
       .history
     case .subject, .exam, .mockChooser, .speaking:
-      .goal
+      .followedGoal
     // Every learner makes maps of their own, whatever their goal.
     case .chapter, .languageUnit, .mindMaps, .statistics, .certificates, .certificate,
       .collection, .ownMindMap:

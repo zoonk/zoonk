@@ -65,7 +65,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentAreaModelFields.Pl
 
 val areaModelRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_math_badge_split_it, R.drawable.ic_window) },
+        badge = { null },
         canvas = { AreaModelActivity(it) },
     )
 

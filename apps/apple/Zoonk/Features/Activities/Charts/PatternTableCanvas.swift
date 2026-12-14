@@ -181,7 +181,7 @@ struct PatternTableCanvas: View {
   /// Main's line between the table's rows, across the whole card. It takes the width it's offered,
   /// so the table fills the card as main's `w-full` table does.
   private var rowLine: some View {
-    Divider()
+    RowDivider()
       .padding(.horizontal, -12)
   }
 
@@ -220,7 +220,7 @@ struct PatternTableCanvas: View {
           HStack(spacing: 2) {
             Text(verbatim: stem)
             RoundedRectangle(cornerRadius: 2)
-              .fill(isActive ? Color.vizAccent.opacity(0.25) : .clear)
+              .fill(isActive ? Color.vizAccentSoft : .clear)
               .overlay(alignment: .bottom) {
                 Rectangle().fill(isActive ? Color.vizAccent : Color.mutedForeground)
                   .frame(height: 2)

@@ -14,7 +14,6 @@
   "player_already_knew": "ea7cdd1a89d9979fcf2e153dfd24945d2f43fc9561307a67907a63d7e18fa9e1",
   "player_also_correct_label": "689f540528983d09072a7dbd27e56470d207fae5cf9b5830db4fb9f884d163d0",
   "player_answer_options": "60c900f851047ce70d7af0b0e4fa1de4d1a9c02efeef9084dea1e4a14ba5fd69",
-  "player_ask_something_else": "497c2552906568196186f3c72a4f21fca0e67a38aac54d61205a71b4d9fb1c36",
   "player_back": "0b35ae88d3b6a0a2ce1d32955404917d15c29a252a2fdb181135bfa2f9ca0ae9",
   "player_back_to_chapter": "e42f1bc9d787999f980711b92845b5df766c8a04b0ebd269d2429d44ed5303e7",
   "player_back_to_unit": "bf95351079063f4273fee41fec9c3fd0409699c5fe977b6ce001fa4d2f4ef08f",
@@ -250,8 +249,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_from_the_lesson">レッスンの内容</string>
     <string name="player_offer_taking_time">じっくり考えていますか？%1$sが別の言い方で説明してくれます。</string>
     <string name="player_offer_no_thanks">見送る</string>
-    <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
-    <string name="player_ask_something_else">別の質問をする</string>
     <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
     <string name="player_unchecked_already_checked">今日はこの問題の答え合わせがすでに何度か行われているため、この答えはカウントされません。</string>
     <plurals name="player_key_points">

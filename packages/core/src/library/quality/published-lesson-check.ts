@@ -1,7 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
   type CheckedVersion,
@@ -27,16 +26,16 @@ import {
   toProvenance,
 } from "./_utils/published-versions";
 import { stageFixedVersion } from "./_utils/stage-fixed-version";
+import { toReviewedLesson } from "./lesson-code-checks";
 import { recordLessonQualityDecision } from "./lesson-quality-decision";
 import { runLessonQualityGate } from "./lesson-quality-gate";
 import { repairWrittenLesson } from "./lesson-repairs";
-
-type PublishedHeldBackDraft = HeldBackDraft & { repairBase?: string };
+import { wasFlagged } from "./lesson-review-problems";
 
 export type PublishedLessonOutcome =
   | { status: "passed" | "replaced" }
   | { savedAt: number; status: "republished"; version: number }
-  | { draft: PublishedHeldBackDraft; status: "heldBack" };
+  | { draft: HeldBackDraft & { repairBase: string }; status: "heldBack" };
 
 /** A step run again after staging its fix answers with that fix instead of writing another. */
 async function readStagedFix(lessonId: string): Promise<PublishedLessonOutcome | null> {
@@ -124,16 +123,23 @@ export async function fixPublishedDraft({
   state: PublishedDraftState;
 }): Promise<PublishedFix> {
   const version = await fixVersionDraft({ draft: state.version, first, gate: state.gate });
-  const before = state.version.lesson;
-  const after = version.lesson;
+  const lesson = state.version.lesson;
+  const unchanged = isDeepStrictEqual(lesson, version.lesson);
+
+  if (state.live && unchanged) {
+    return { status: "passed" };
+  }
 
   const flaggedScreens = first.blocking
     .filter((problem) => problem.source === "review")
     .map((problem) => problem.screen);
 
-  return state.live && isDeepStrictEqual(before, after)
-    ? { status: "passed" }
-    : { before, flaggedScreens, state: { ...state, version }, status: "fixed" };
+  return {
+    before: unchanged ? null : toReviewedLesson({ lesson, screens: first.screens }).screens,
+    flaggedScreens,
+    state: { ...state, version },
+    status: "fixed",
+  };
 }
 
 export async function checkPublishedDraft({
@@ -186,11 +192,7 @@ export async function recheckPublishedDraft({
   before,
   flaggedScreens,
   state,
-}: {
-  before: WrittenLesson;
-  flaggedScreens: (number | null)[];
-  state: PublishedDraftState;
-}): Promise<
+}: Omit<Extract<PublishedFix, { status: "fixed" }>, "status">): Promise<
   Extract<PublishedDraftOutcome, { status: "checked" | "heldBack" }> | { status: "replaced" }
 > {
   if ((await readCurrentLessonVersion(state.context.lessonId)) !== state.replaces) {
@@ -200,20 +202,20 @@ export async function recheckPublishedDraft({
   const checked = await checkFixedLesson({
     fixed: state.version.lesson,
     gate: state.gate,
-    review: !isDeepStrictEqual(before, state.version.lesson),
+    review: before !== null,
   });
 
-  // A finding the writer saw on a screen it left unchanged is final, matched by screen, not wording.
-  // A lesson-wide finding always blocks: nothing ties it to what the writer kept.
+  const after = toReviewedLesson({
+    lesson: state.version.lesson,
+    screens: checked.screens,
+  }).screens;
+
   const blocking = checked.blocking.filter(
     (problem) =>
       problem.source === "code" ||
       problem.screen === null ||
-      !flaggedScreens.includes(problem.screen) ||
-      !isDeepStrictEqual(
-        before.screens[problem.screen],
-        state.version.lesson.screens[problem.screen],
-      ),
+      !before ||
+      !wasFlagged({ after, before, flaggedScreens, screen: problem.screen }),
   );
 
   return blocking.length > 0
@@ -254,7 +256,7 @@ export async function redraftPublishedLesson({
   version,
   ...context
 }: CheckContext & {
-  heldBackDrafts: PublishedHeldBackDraft[];
+  heldBackDrafts: (HeldBackDraft & { repairBase?: string })[];
   version: number;
 }): Promise<PublishedDraftOutcome> {
   const [staged, reuse] = await Promise.all([

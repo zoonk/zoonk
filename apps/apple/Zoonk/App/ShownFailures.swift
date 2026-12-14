@@ -11,6 +11,21 @@ enum ShownFailure: String, Sendable {
   case signIn = "a sign-in that didn't go through"
 }
 
+extension AccountFailure {
+  /// What a learner was shown when the failure is on our side, not what they gave or an offline device.
+  var shown: ShownFailure? {
+    switch self {
+    case .signIn:
+      .signIn
+    case .emailCodeDelivery, .accountDeletion:
+      .change
+    case .accountMismatch, .disposableEmail, .invalidCode, .invalidEmail, .network, .rateLimited,
+      .usernameTaken, .validation:
+      nil
+    }
+  }
+}
+
 /// The first segment of main's path for the same screen, so a failure on web and on the app lands in
 /// one place when they share a cause.
 enum FailureScreen: String, Sendable {
@@ -168,6 +183,7 @@ extension AppSheet {
   var failureScreen: FailureScreen {
     switch self {
     case .account: .settings
+    case .examDateNote: .exam
     case .feedback: .support
     case .makeRoom, .makeRoomForPlan: .plan
     case .mindMapMaker: .mindMaps

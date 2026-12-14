@@ -14,6 +14,7 @@ import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { Button } from "@zoonk/ui/components/button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useRef, useState, useTransition } from "react";
 import { TOOL_BAR_CLASS_NAMES, ToolBar } from "./tool-bar";
@@ -23,6 +24,33 @@ import { ToolAttachmentsSlot } from "./use-tool-attachments";
 type Refusal = Exclude<MakeMindMapOutcome, { status: "made" | "materialUnavailable" }>;
 
 type Ask = { clientKey: string; sourceIds: string[]; words: string };
+
+/** An ask with no answer keeps its key, so sending it again makes one map. */
+function useMapAnswer<T>() {
+  const router = useRouter();
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const unansweredRef = useRef<T | null>(null);
+
+  const answer = (outcome: MakeMindMapOutcome | typeof LEFT, missing: (ids: string[]) => void) => {
+    if (outcome === LEFT) {
+      return;
+    }
+
+    if (outcome.status !== "failed") {
+      unansweredRef.current = null;
+    }
+
+    if (outcome.status === "made") {
+      router.push(`/mind-maps/${outcome.id}`);
+    } else if (outcome.status === "materialUnavailable") {
+      missing(outcome.sourceIds);
+    } else {
+      setRefusal(stampRefusal(outcome));
+    }
+  };
+
+  return { answer, refusal, setRefusal, unansweredRef };
+}
 
 function isSameAsk(ask: Ask | null, { sourceIds, words }: Omit<Ask, "clientKey">): ask is Ask {
   return (
@@ -104,10 +132,7 @@ export function MapMaker({
 }) {
   const t = useExtracted("mindMapMaker");
   const locale = useAppLocale();
-  const router = useRouter();
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
-  // An ask whose answer never came keeps its key, so sending the same box again makes one map.
-  const unanswered = useRef<Ask | null>(null);
+  const { answer, refusal, setRefusal, unansweredRef } = useMapAnswer<Ask>();
 
   const box = useToolBox({
     attach: TOOL_ATTACH_ACTIONS,
@@ -118,38 +143,30 @@ export function MapMaker({
       setRefusal(null);
       const sent = { sourceIds, words };
 
-      const ask = isSameAsk(unanswered.current, sent)
-        ? unanswered.current
+      const ask = isSameAsk(unansweredRef.current, sent)
+        ? unansweredRef.current
         : { ...sent, clientKey: crypto.randomUUID() };
 
-      unanswered.current = ask;
-      const guest = await ensureGuestSession().catch(() => null);
+      unansweredRef.current = ask;
+      const guest = await untilNavigation(ensureGuestSession()).catch(() => null);
 
-      const outcome: MakeMindMapOutcome =
+      if (guest === LEFT) {
+        return;
+      }
+
+      const outcome: MakeMindMapOutcome | typeof LEFT =
         guest?.status === "ready"
-          ? await makeMindMapAction({
-              clientKey: ask.clientKey,
-              language: locale,
-              sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
-              words: words || undefined,
-            }).catch((): MakeMindMapOutcome => ({ status: "failed" }))
+          ? await untilNavigation(
+              makeMindMapAction({
+                clientKey: ask.clientKey,
+                language: locale,
+                sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
+                words: words || undefined,
+              }),
+            ).catch((): MakeMindMapOutcome => ({ status: "failed" }))
           : { status: "failed" };
 
-      if (outcome.status !== "failed") {
-        unanswered.current = null;
-      }
-
-      if (outcome.status === "made") {
-        router.push(`/mind-maps/${outcome.id}`);
-        return;
-      }
-
-      if (outcome.status === "materialUnavailable") {
-        box.markMissing(outcome.sourceIds);
-        return;
-      }
-
-      setRefusal(stampRefusal(outcome));
+      answer(outcome, (ids) => box.markMissing(ids));
     },
   });
 
@@ -196,12 +213,9 @@ export function MapMaker({
 export function MapRetry({ mapId, words }: { mapId: string; words: string | null }) {
   const t = useExtracted();
   const tMaker = useExtracted("mindMapMaker");
-  const router = useRouter();
+  const { answer, refusal, setRefusal, unansweredRef } = useMapAnswer<string>();
   const [pending, startRetry] = useTransition();
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [missing, setMissing] = useState(false);
-  // A press whose answer never came keeps its key, so pressing again makes one request.
-  const unanswered = useRef<string | null>(null);
 
   if (missing) {
     return (
@@ -219,28 +233,14 @@ export function MapRetry({ mapId, words }: { mapId: string; words: string | null
   const retry = () =>
     startRetry(async () => {
       setRefusal(null);
-      const clientKey = unanswered.current ?? crypto.randomUUID();
-      unanswered.current = clientKey;
+      const clientKey = unansweredRef.current ?? crypto.randomUUID();
+      unansweredRef.current = clientKey;
 
-      const outcome = await retryMindMapAction({ clientKey, id: mapId }).catch(
+      const outcome = await untilNavigation(retryMindMapAction({ clientKey, id: mapId })).catch(
         (): MakeMindMapOutcome => ({ status: "failed" }),
       );
 
-      if (outcome.status !== "failed") {
-        unanswered.current = null;
-      }
-
-      if (outcome.status === "made") {
-        router.push(`/mind-maps/${outcome.id}`);
-        return;
-      }
-
-      if (outcome.status === "materialUnavailable") {
-        setMissing(true);
-        return;
-      }
-
-      setRefusal(stampRefusal(outcome));
+      answer(outcome, () => setMissing(true));
     });
 
   return (

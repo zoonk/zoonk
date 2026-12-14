@@ -1460,10 +1460,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+              "description": "The device's IANA time zone, used to determine the local study day",
               "type": "string"
             },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+            "description": "The device's IANA time zone, used to determine the local study day"
           }
         ],
         "responses": {
@@ -3677,10 +3677,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+              "description": "The device's IANA time zone, used to determine the local study day",
               "type": "string"
             },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+            "description": "The device's IANA time zone, used to determine the local study day"
           }
         ],
         "responses": {
@@ -3874,10 +3874,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+              "description": "The device's IANA time zone, used to determine the local study day",
               "type": "string"
             },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+            "description": "The device's IANA time zone, used to determine the local study day"
           }
         ],
         "responses": {
@@ -3977,10 +3977,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+              "description": "The device's IANA time zone, used to determine the local study day",
               "type": "string"
             },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+            "description": "The device's IANA time zone, used to determine the local study day"
           }
         ],
         "requestBody": {
@@ -8115,6 +8115,17 @@
         "tags": [
           "Account"
         ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "timeZone",
+            "schema": {
+              "description": "The device's IANA time zone, used to determine the local study day",
+              "type": "string"
+            },
+            "description": "The device's IANA time zone, used to determine the local study day"
+          }
+        ],
         "responses": {
           "200": {
             "description": "The learner summary",
@@ -8122,6 +8133,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LearnerSummaryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -15558,10 +15579,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+              "description": "The device's IANA time zone, used to determine the local study day",
               "type": "string"
             },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+            "description": "The device's IANA time zone, used to determine the local study day"
           }
         ],
         "responses": {
@@ -17663,10 +17684,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+              "description": "The device's IANA time zone, used to determine the local study day",
               "type": "string"
             },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+            "description": "The device's IANA time zone, used to determine the local study day"
           }
         ],
         "responses": {
@@ -17952,10 +17973,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+              "description": "The device's IANA time zone, used to determine the local study day",
               "type": "string"
             },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+            "description": "The device's IANA time zone, used to determine the local study day"
           },
           {
             "in": "query",
@@ -20295,10 +20316,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+              "description": "The device's IANA time zone, used to determine the local study day",
               "type": "string"
             },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+            "description": "The device's IANA time zone, used to determine the local study day"
           }
         ],
         "responses": {
@@ -20521,10 +20542,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+              "description": "The device's IANA time zone, used to determine the local study day",
               "type": "string"
             },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
+            "description": "The device's IANA time zone, used to determine the local study day"
           },
           {
             "in": "query",
@@ -20780,7 +20801,7 @@
     },
     "/goals/{goalId}/mock-writing": {
       "get": {
-        "description": "The run writing the paper of a mock that is being prepared, for the wait on the mock chooser and on a mock stop: the mock the learner last asked to start. A supply run can write several papers. Each paper has its own stream namespace, whether supply started in the background or after a learner asked to start. Ask again every few seconds while `status` is `starting`. Only reads: it never starts a run. Uncached.",
+        "description": "The run writing a requested mock paper. A planned mock keeps its own stream when a learner chooses another paper. A supply run can write several papers. Each paper has its own stream namespace, whether supply started in the background or after a learner asked to start. Ask again every few seconds while `status` is `starting`. Only reads: it never starts a run. Uncached.",
         "operationId": "getMockWriting",
         "security": [
           {
@@ -20806,6 +20827,19 @@
             },
             "required": true,
             "description": "Goal ID"
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "description": "The planned mock when set to `plan`, otherwise the latest mock the learner requested.",
+              "type": "string",
+              "enum": [
+                "latest",
+                "plan"
+              ]
+            },
+            "description": "The planned mock when set to `plan`, otherwise the latest mock the learner requested."
           }
         ],
         "responses": {
@@ -24515,6 +24549,15 @@
             },
             "required": true,
             "description": "Study session block ID"
+          },
+          {
+            "in": "query",
+            "name": "timeZone",
+            "schema": {
+              "description": "The device's IANA time zone, used to determine the local study day",
+              "type": "string"
+            },
+            "description": "The device's IANA time zone, used to determine the local study day"
           }
         ],
         "responses": {
@@ -24853,10 +24896,10 @@
             "in": "query",
             "name": "timeZone",
             "schema": {
-              "description": "The device's IANA time zone, used for a goal that has no saved time zone.",
+              "description": "The device's IANA time zone. Today previews this zone until study has started in the saved day.",
               "type": "string"
             },
-            "description": "The device's IANA time zone, used for a goal that has no saved time zone."
+            "description": "The device's IANA time zone. Today previews this zone until study has started in the saved day."
           }
         ],
         "responses": {
@@ -25528,7 +25571,7 @@
             "type": "boolean"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -25623,7 +25666,7 @@
             "maxLength": 48000
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -25699,7 +25742,7 @@
             "description": "The options the learner takes, by name: from one to the choice's `take` of its subjects, or one option's whole `fixedPick`"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -25769,7 +25812,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
           "audio": {
@@ -25876,7 +25919,7 @@
             "description": "The drill's own id, made when it starts. Sending the same pattern's drill again with it (a retry) returns what it already counted instead of counting it twice."
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -25918,7 +25961,7 @@
             "maximum": 1260
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
           "turns": {
@@ -26070,7 +26113,7 @@
             "description": "Groups the answers of one round, for its completion"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
           "audio": {
@@ -26098,7 +26141,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -26326,7 +26369,7 @@
             }
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
           "unplayableStepIds": {
@@ -26361,7 +26404,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -26407,7 +26450,7 @@
             "description": "The lesson run returned by the start, which answers count toward"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
           "usedHelp": {
@@ -27020,7 +27063,7 @@
             "description": "The area to practice, as the goal's preparation lists it"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -27083,7 +27126,7 @@
             ]
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -27207,7 +27250,7 @@
             "type": "boolean"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -27224,7 +27267,7 @@
             ]
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -27266,7 +27309,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -27462,7 +27505,7 @@
         "type": "object",
         "properties": {
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -27483,7 +27526,7 @@
             "description": "The stop's `key`"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone for the day shown. Skipping does not save a zone change.",
             "type": "string"
           }
         },
@@ -27508,7 +27551,7 @@
             "description": "The stop's `key`"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "Starting a stop saves the device's IANA time zone unless study has already started in the goal's day.",
             "type": "string"
           },
           "afterWriting": {
@@ -27534,7 +27577,7 @@
             }
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -27649,7 +27692,7 @@
             "description": "Accept or decline a proposed change, undo an applied one (a proposal the learner applied then waits for their answer again, status proposed, as before Apply; replaced when a newer proposal asks about the same thing)"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -27682,7 +27725,7 @@
             ]
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -27714,7 +27757,7 @@
             ]
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
           "tools": {
@@ -28029,7 +28072,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
           "unplayableMistakeIds": {
@@ -28125,7 +28168,7 @@
         "type": "object",
         "properties": {
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -28142,7 +28185,7 @@
             "description": "`skip`: the plan skips the lessons of the topics the mock showed the learner knows (`adapt.skip`), with an undo"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -28314,7 +28357,7 @@
             }
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -28841,7 +28884,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -28856,7 +28899,7 @@
         "type": "object",
         "properties": {
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -28896,7 +28939,7 @@
             "description": "The say-it's speaking screen (`sayIt.step.id`)"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },
@@ -36503,6 +36546,28 @@
             "minimum": 0,
             "exclusiveMinimum": true
           },
+          "objectiveScale": {
+            "description": "Unit of an objective range without a points maximum",
+            "type": "string",
+            "enum": [
+              "irt",
+              "percent",
+              "ap",
+              "sat",
+              "toefl",
+              "__unknown_api_value__"
+            ]
+          },
+          "objectiveSource": {
+            "description": "Complete objective papers, shortened mocks only, or other recent evidence. Only complete papers can contribute to the combined score.",
+            "type": "string",
+            "enum": [
+              "full",
+              "short",
+              "recent",
+              "__unknown_api_value__"
+            ]
+          },
           "parts": {
             "type": "array",
             "items": {
@@ -36557,6 +36622,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "pending": {
+            "description": "A submitted answer in this part still awaits grading",
+            "type": "boolean"
           },
           "range": {
             "nullable": true,
@@ -52721,7 +52790,7 @@
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                "description": "That goal's learner-local study day, the night before's while it carries over"
+                "description": "The current calendar date in the goal's time zone"
               },
               "missions": {
                 "type": "array",
@@ -55257,7 +55326,7 @@
               "none",
               "__unknown_api_value__"
             ],
-            "description": "`writing`: the paper has a generation ID and stream namespace. `starting`: its run starts in a few seconds; ask again. `none`: nothing is writing it now (the mock is ready, or what was written fell short and the daily preparation goes on with it)"
+            "description": "`writing`: the paper has a generation ID and stream namespace. `starting`: its run is queued or its writer cannot be reached yet. `none`: nothing is writing it now (the mock is ready, or what was written fell short and the daily preparation goes on with it)"
           }
         },
         "required": [
@@ -58194,6 +58263,13 @@
               "targetLanguage": {
                 "nullable": true,
                 "type": "string"
+              },
+              "tutorSuggestions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/LessonTutorSuggestion"
+                },
+                "description": "The tutor's suggestions for the lesson's screens, worded in the lesson's language: `label` is the suggestion's words, and `id` is what `POST /v1/lessons/{lessonId}/questions` takes as `suggestion` when the learner picks it. The question is stored in these same words"
               }
             },
             "required": [
@@ -58207,7 +58283,8 @@
               "skills",
               "steps",
               "summary",
-              "targetLanguage"
+              "targetLanguage",
+              "tutorSuggestions"
             ]
           },
           "outline": {
@@ -59688,6 +59765,12 @@
       "Today": {
         "type": "object",
         "properties": {
+          "dayEndsAt": {
+            "description": "The start of the next study day, in milliseconds since the epoch",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "examChoice": {
             "nullable": true,
             "description": "One of the exam's choices the learner hasn't picked yet, such as ENEM's foreign language: the plan studies none of its options before. Null when every choice is picked or the exam has none",
@@ -62912,7 +62995,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
           "attemptId": {
@@ -63027,7 +63110,7 @@
             "additionalProperties": false
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
           "answer": {
@@ -63569,7 +63652,7 @@
             ]
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           }
         },

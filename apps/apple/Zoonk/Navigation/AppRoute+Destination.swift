@@ -193,7 +193,7 @@ extension AppTab {
       TodayScreen()
     case .plan:
       ShellGate(
-        requirement: .goal, title: title, description: AppRoute.planDescription,
+        requirement: .followedGoal, title: title, description: AppRoute.planDescription,
         startsGoalHere: true
       ) {
         PlanScreen()

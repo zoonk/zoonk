@@ -4,13 +4,17 @@ enum LearnerAccess {
   case restoring
   case visitor
   case sessionEnded
-  /// Summary not read yet: screens load as for a learner with a goal.
-  case signedIn
+  case loadingGoal
   case noGoal
-  case learner
+  case allowed
 
   @MainActor
-  init(session: SessionStore, summary: LearnerSummary?) {
+  init(session: SessionStore, summary: LearnerSummary?, requirement: AppRoute.Requirement) {
+    guard requirement != .none else {
+      self = .allowed
+      return
+    }
+
     switch session.state {
     case .restoring where session.authenticatedSession == nil:
       self = .restoring
@@ -19,11 +23,11 @@ enum LearnerAccess {
     // A restored token reads as signed in while launch validates it.
     case .restoring, .signedIn, .unavailable:
       guard let summary else {
-        self = .signedIn
+        self = requirement == .history ? .loadingGoal : .allowed
         return
       }
 
-      self = summary.followedGoals.isEmpty ? .noGoal : .learner
+      self = requirement.isMet(by: summary) ? .allowed : .noGoal
     }
   }
 }
@@ -42,25 +46,26 @@ struct ShellGate<Content: View>: View {
   @ViewBuilder let content: Content
 
   var body: some View {
-    let access = LearnerAccess(session: session, summary: learner.summary.value)
+    let access = LearnerAccess(
+      session: session, summary: learner.summary.value, requirement: requirement)
 
-    switch (requirement, access) {
-    case (.history, .signedIn):
+    switch access {
+    case .loadingGoal:
       GoalLoading()
-    case (.none, _), (_, .signedIn), (_, .learner), (.account, .noGoal), (.history, .noGoal):
+    case .allowed:
       content
-    case (_, .restoring):
+    case .restoring:
       Color.clear
         .barTitleAfterHero(String(localized: title))
-    case (_, .visitor), (_, .sessionEnded):
+    case .visitor, .sessionEnded:
       SignInGate(sessionEnded: access == .sessionEnded)
         .described(by: description)
         .lonePage()
         .barTitleAfterHero(String(localized: title))
-    case (.goal, .noGoal) where startsGoalHere:
+    case .noGoal where startsGoalHere:
       goalBox
         .barTitleAfterHero(String(localized: title))
-    case (.goal, .noGoal):
+    case .noGoal:
       startGoalGate
         .described(by: description)
         .lonePage()

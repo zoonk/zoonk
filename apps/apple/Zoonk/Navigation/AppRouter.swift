@@ -4,6 +4,7 @@ import SwiftUI
 enum AppSheet: Hashable, Identifiable {
   case account(AccountPage? = nil)
   case feedback(screen: String)
+  case examDateNote(label: String, text: String)
   case makeRoom(LearnerWaitingGoal)
   case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
@@ -242,21 +243,23 @@ final class AppRouter {
       return stack.top[index].studyTab.map { ($0, Array(stack.top[(index + 1)...])) }
     }
 
-    // A place a link pushed, which the stack doesn't know.
-    guard !stack.path.isEmpty else {
+    // A NavigationLink can have pushed the place just below the routes the router pushed.
+    guard stack.path.count > stack.top.count else {
       return nil
     }
 
     var below = stack.path
+    below.removeLast(stack.top.count)
+    let linked = below
     below.removeLast()
 
     let place = places.first { route in
       var candidate = below
       candidate.append(route)
-      return candidate == stack.path
+      return candidate == linked
     }
 
-    return place?.studyTab.map { ($0, []) }
+    return place?.studyTab.map { ($0, stack.top) }
   }
 
   @discardableResult

@@ -22,6 +22,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.listRowDescription
 import java.util.UUID
 
 /** How many reviews of each goal were started here: the first ones say what a review is. */
@@ -90,6 +91,6 @@ private fun IntroRow(
     ListRow(
         headline = { Text(title) },
         leading = { MarkIcon(icon) },
-        supporting = { Text(description) },
+        supporting = listRowDescription(description),
     )
 }
