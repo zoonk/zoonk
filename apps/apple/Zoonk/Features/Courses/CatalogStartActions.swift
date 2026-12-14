@@ -9,7 +9,6 @@ struct CatalogStartActions: View {
   @Environment(GoalSwitch.self) private var goalSwitch
 
   let courseID: String
-  let courseTitle: String
   /// The chapter a chapter page starts the plan from; nil for the whole course.
   var chapterID: String?
   /// The learner's goal that follows this course, which they continue instead of starting again.
@@ -17,12 +16,12 @@ struct CatalogStartActions: View {
     learner.summary.value?.goals.first { $0.opens(for: courseID) }
   }
 
-  private var goals: [LearnerGoal] {
-    learner.summary.value?.followedGoals.filter { $0.status == .active } ?? []
+  private var hasGoals: Bool {
+    learner.summary.value?.followedGoals.contains { $0.status == .active } == true
   }
 
   private var limit: GoalLimitReason? {
-    guard goal == nil, !goals.isEmpty else { return nil }
+    guard goal == nil, hasGoals else { return nil }
     if learner.summary.value?.identity.isAnonymous == true { return .guest }
     return settings.allowance.value?.goalStartLimit == .activeGoals ? .activeGoals : nil
   }
@@ -35,8 +34,8 @@ struct CatalogStartActions: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       if goal == nil {
-        if !goals.isEmpty {
-          CourseGoals(goals: goals, courseTitle: courseTitle, limit: limit)
+        if hasGoals {
+          CourseStartNote(limit: limit)
             .loads(settings.allowance, refreshable: false)
         } else if let planStart {
           PlanLine(start: planStart)
@@ -60,7 +59,7 @@ struct CatalogStartActions: View {
         note
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-      } else if session.authenticatedSession == nil && goals.isEmpty {
+      } else if session.authenticatedSession == nil && !hasGoals {
         Text(
           "Start free, no account needed.",
           tableName: "Courses",
@@ -90,11 +89,8 @@ struct CatalogStartActions: View {
       } label: {
         if limit != nil {
           Text("Continue", tableName: "Onboarding", comment: "Saves an onboarding answer")
-        } else if goals.isEmpty {
-          Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
         } else {
-          Text(
-            "Add course", tableName: "Courses", comment: "Starts another course as a separate goal")
+          Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
         }
       }
       .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
@@ -127,41 +123,24 @@ struct CatalogStartActions: View {
   }
 }
 
-struct CourseGoals: View {
-  let goals: [LearnerGoal]
-  let courseTitle: String
+struct CourseStartNote: View {
   var limit: GoalLimitReason?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
-        ForEach(goals) { goal in
-          GridRow {
-            GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
-            Text(verbatim: goal.displayName)
-          }
-        }
-        GridRow {
-          Image(systemName: "plus").accessibilityHidden(true)
-          Text(verbatim: courseTitle)
-        }
-        .fontWeight(.semibold)
+      if let gate = GoalLimitGate(limit, at: .now) {
+        gate.title
+        gate.line
+      } else if let limit {
+        Text(limit.message)
+      } else {
+        Text(
+          "Today will show this course. Select its name to switch back without losing progress.",
+          tableName: "Courses", comment: "The goal menu on Today opens from the course name")
       }
-      Group {
-        if let gate = GoalLimitGate(limit, at: .now) {
-          gate.title
-          gate.line
-        } else if let limit {
-          Text(limit.message)
-        } else {
-          Text(
-            "Today will show this course. Select its name to switch back without losing progress.",
-            tableName: "Courses", comment: "The goal menu on Today opens from the course name")
-        }
-      }
-      .foregroundStyle(.mutedForeground)
     }
     .typeStyle(.note)
+    .foregroundStyle(.mutedForeground)
   }
 }
 

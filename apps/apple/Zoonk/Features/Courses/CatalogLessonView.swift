@@ -234,7 +234,7 @@ private struct LessonPlanDay: View {
       EmptyView()
     } start: {
       CatalogStartActions(
-        courseID: lesson.chapter.courseID, courseTitle: lesson.chapter.courseTitle,
+        courseID: lesson.chapter.courseID,
         chapterID: startsAtChapter ? lesson.chapter.id : nil,
         planStart: startsAtChapter ? .chapter : .course, tryLessonID: nil)
     }

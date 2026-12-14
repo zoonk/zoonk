@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_add_course": "74b8e871cd16e555f5011bdb4219bb53d49d812e78a744c851050ac5cfafc407",
   "catalog_after_this_chapter": "0fd080286612f0f61c64ad4d211a4eac350060ee601db03637923811edb63c66",
   "catalog_all": "54a7ccc41b9a2c70bff5de7c5afae09b77f78d913e6ae793266b1841e2e8647a",
   "catalog_answer_starts_lesson": "b31eb7e433501221d061326b26a7fd99cec020e3fb1aaf311b2247087c67f0ff",
@@ -174,7 +173,6 @@
     <string name="catalog_plan_line_chapter">Ułożymy dla ciebie plan nauki, który zaczyna się od tego rozdziału, i podamy ci po kilka lekcji naraz.</string>
     <string name="catalog_plan_line_exam">Ułożymy dla ciebie plan nauki do egzaminu. Zacznie się od tego, co już znasz, i będzie obejmować po kilka lekcji naraz.</string>
     <string name="catalog_start_course">Rozpocznij kurs</string>
-    <string name="catalog_add_course">Dodaj kurs</string>
     <string name="catalog_switch_back">Na karcie Dziś pojawi się ten kurs. Wybierz jego nazwę, aby wrócić do poprzedniego celu bez utraty postępów.</string>
     <string name="catalog_continue_plan">Kontynuuj swój plan</string>
     <string name="catalog_try_lesson">Wypróbuj lekcję</string>

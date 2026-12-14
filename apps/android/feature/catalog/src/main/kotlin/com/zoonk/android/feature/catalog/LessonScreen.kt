@@ -337,7 +337,6 @@ private fun LessonCourseStart(
             app = app,
             navigator = navigator,
             courseId = detail.course.id.toString(),
-            courseTitle = detail.course.title,
             planLine = { PlanLine(startsHere = startsHere) },
             chapterId =
                 place.chapter.id

@@ -199,11 +199,12 @@ test.describe("Starting a course from its page", () => {
 
     await page.goto(coursePath);
 
-    await expect(
-      page.getByRole("region", { name: course.title }).getByText(goal.title),
-    ).toBeVisible();
+    const hero = page.getByRole("region", { name: course.title });
 
-    await startFromHero(page, { link: "Add course", name: course.title });
+    await expect(hero.getByText(/switch back without losing progress/u)).toBeVisible();
+    await expect(hero.getByText(goal.title)).toHaveCount(0);
+
+    await startFromHero(page, { name: course.title });
 
     await expect(page.getByRole("radio")).toHaveCount(5);
 
@@ -211,7 +212,7 @@ test.describe("Starting a course from its page", () => {
 
     await expect(profile()).resolves.toMatchObject({ activeGoalId: goal.id });
 
-    await startCourseWithLevel(page);
+    await startCourseWithLevel(page, { button: "Start a new goal" });
     const added = await readGoalId(page);
 
     await expect(profile()).resolves.toMatchObject({ activeGoalId: added });

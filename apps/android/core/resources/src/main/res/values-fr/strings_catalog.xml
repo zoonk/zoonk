@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_add_course": "02f445d9e78c72763315c6684a8f9f02a69ee5139f84dc1bda5a5c712e63496b",
   "catalog_after_this_chapter": "25556a6d73980a3e2c2a3a594b1ec6d89299310c930ee37bf2b54e4a88eccc4a",
   "catalog_all": "24cf3b505c001343bcac181a19f0dc024b30dc484e2c25a58df3f58f3c541b07",
   "catalog_answer_starts_lesson": "6cf72f8919be6a0de97b3c9dfec57cb494e1f2d2ff1312e9f26d6020780f0a98",
@@ -173,7 +172,6 @@
     <string name="catalog_plan_line_chapter">Nous préparons un plan d’étude qui commence à ce chapitre, avec quelques leçons à la fois.</string>
     <string name="catalog_plan_line_exam">Nous préparons un plan d’étude pour ton examen. Il commence par ce que tu connais déjà, avec quelques leçons à la fois.</string>
     <string name="catalog_start_course">Commencer le cours</string>
-    <string name="catalog_add_course">Ajouter un cours</string>
     <string name="catalog_switch_back">L’onglet Aujourd’hui affichera ce cours. Sélectionne son nom pour revenir à ton objectif précédent sans perdre ta progression.</string>
     <string name="catalog_continue_plan">Continuer ton plan</string>
     <string name="catalog_try_lesson">Essayer une leçon</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_add_course": "1f9be597241c701dc8265608a3d356f740d397f2168e0db60628987a2de3f398",
   "catalog_after_this_chapter": "a4579816e47b60b4d93115dd99cd1ebbd119d1b161759092e0bdf2c90ca7304e",
   "catalog_all": "43b58d2471eeb171aa90d107377c4ca9a5566dd69b083124a42d9667008ba450",
   "catalog_answer_starts_lesson": "c134ef123e1914ebd73794d132b27e9cbd32507212c6395a6f6f5a9e4394b354",
@@ -172,7 +171,6 @@
     <string name="catalog_plan_line_chapter">Bu üniteden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz.</string>
     <string name="catalog_plan_line_exam">Sınavın için bir çalışma planı hazırlıyoruz. Plan zaten bildiklerinden başlıyor ve sana her seferinde birkaç ders sunuyor.</string>
     <string name="catalog_start_course">Kursa başla</string>
-    <string name="catalog_add_course">Kurs ekle</string>
     <string name="catalog_switch_back">Bugün sekmesinde bu kurs görünecek. İlerlemeyi kaybetmeden önceki hedefe dönmek için kursun adına dokun.</string>
     <string name="catalog_continue_plan">Planına devam et</string>
     <string name="catalog_try_lesson">Bir ders dene</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_add_course": "cde9a433ed0695e1eb07ec1f273b5fd595b0de7c6451629996abef8484d51a8a",
   "catalog_after_this_chapter": "fa95cb1474030a38739072d14dee4c9bebcb219e5f3220f4507a8fb2c2212fa1",
   "catalog_all": "a3a206528629484a7a1269894f8a6405573cee445b98d59062ebd45c68242684",
   "catalog_answer_starts_lesson": "03decf3163ccb4b0fff401124d1811deec4952420e3b095df399543fb30fa438",
@@ -173,7 +172,6 @@
     <string name="catalog_plan_line_chapter">Ti prepariamo un piano di studio che parte da questo capitolo, con poche lezioni alla volta.</string>
     <string name="catalog_plan_line_exam">Ti prepariamo un piano di studio per il tuo esame. Parte da ciò che sai già, con poche lezioni alla volta.</string>
     <string name="catalog_start_course">Inizia il corso</string>
-    <string name="catalog_add_course">Aggiungi corso</string>
     <string name="catalog_switch_back">Nella scheda Oggi comparirà questo corso. Seleziona il suo nome per tornare all’obiettivo precedente senza perdere i progressi.</string>
     <string name="catalog_continue_plan">Continua il tuo piano</string>
     <string name="catalog_try_lesson">Prova una lezione</string>

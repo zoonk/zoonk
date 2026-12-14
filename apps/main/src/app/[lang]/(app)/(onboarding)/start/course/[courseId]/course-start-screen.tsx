@@ -1,7 +1,7 @@
 "use client";
 
 import { startCourseFormAction } from "@/app/[lang]/(app)/(onboarding)/start/course-start-actions";
-import { CourseGoals, useCourseGoals } from "@/components/catalog/course-goals";
+import { CourseStartNote, useCourseGoals } from "@/components/catalog/course-goals";
 import {
   CourseStartBlockedAction,
   CourseStartFailureNote,
@@ -171,8 +171,9 @@ function CourseStartForm({
   const locale = useAppLocale();
   const isMounted = useIsMounted();
   const { goals } = useCourseGoals();
-  const current = goals.find((goal) => goal.isActive);
-  const accountNote = hasAccount(useLearnerSummary()) ? null : note;
+  const hasCurrentGoal = goals.some((goal) => goal.isActive);
+  const learner = useLearnerSummary();
+  const accountNote = hasAccount(learner) ? null : note;
 
   const { failure, pending, start, startWithLevel } = useCourseStart({
     chapterId: chapter?.id,
@@ -208,6 +209,7 @@ function CourseStartForm({
             <TaskActions>
               <OnboardingPrimaryButton
                 busy={pending}
+                className={learner.status === "not-loaded" ? "signed-in:invisible" : undefined}
                 disabled={isMounted && level === null}
                 form={formId}
                 onClick={(event) => {
@@ -216,7 +218,7 @@ function CourseStartForm({
                 }}
                 type="submit"
               >
-                {t("Continue")}
+                {hasCurrentGoal ? t("Start a new goal") : t("Continue")}
               </OnboardingPrimaryButton>
             </TaskActions>
           )}
@@ -237,7 +239,7 @@ function CourseStartForm({
         {chapter && <input name={CHAPTER_PARAM} type="hidden" value={chapter.id} />}
 
         {!blocked && children}
-        {!blocked && current && <CourseGoals courseTitle={course.title} goals={[current]} />}
+        {!blocked && hasCurrentGoal && <CourseStartNote />}
 
         {pending && (
           <span className="sr-only" role="status">

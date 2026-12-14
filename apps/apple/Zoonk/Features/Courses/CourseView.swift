@@ -95,7 +95,7 @@ private struct CourseLandingList: View {
         courseID: detail.course.id),
       disclosures: $outline)
 
-    CourseClosingSection(courseID: detail.course.id, courseTitle: detail.course.title, goal: goal)
+    CourseClosingSection(courseID: detail.course.id, goal: goal)
   }
 
   /// The learner's goal that follows this course. Its page offers "Continue your plan" then, since
@@ -160,7 +160,7 @@ private struct CourseHeroSection: View {
         }
 
         CatalogStartActions(
-          courseID: detail.course.id, courseTitle: detail.course.title,
+          courseID: detail.course.id,
           planStart: detail.course.isExam ? .examCourse : .course,
           tryLessonID: detail.course.tryLessonID
         )
@@ -310,7 +310,6 @@ extension CheckLine where Content == Text {
 
 private struct CourseClosingSection: View {
   let courseID: String
-  let courseTitle: String
   let goal: LearnerGoal?
 
   var body: some View {
@@ -322,7 +321,7 @@ private struct CourseClosingSection: View {
       ) {
         EmptyView()
       } start: {
-        CatalogStartActions(courseID: courseID, courseTitle: courseTitle, tryLessonID: nil)
+        CatalogStartActions(courseID: courseID, tryLessonID: nil)
       }
     } else {
       CatalogClosing(
@@ -333,7 +332,7 @@ private struct CourseClosingSection: View {
           "A few quick questions, then your plan and your first lesson.", tableName: "Courses",
           comment: "Under a course page's last call")
       } start: {
-        CatalogStartActions(courseID: courseID, courseTitle: courseTitle, tryLessonID: nil)
+        CatalogStartActions(courseID: courseID, tryLessonID: nil)
       }
     }
   }

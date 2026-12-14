@@ -42,6 +42,10 @@ struct CourseStartScreen: View {
     }
   }
 
+  private var hasCurrentGoal: Bool {
+    learner.summary.value?.shownGoal?.status == .active
+  }
+
   private var existingGoal: LearnerGoal? {
     learner.summary.value?.goals.first { $0.opens(for: courseId) }
   }
@@ -107,6 +111,7 @@ struct CourseStartScreen: View {
         } else if error?.needsAccount != true {
           StepButtons(
             canContinue: startChapterID != nil || level != nil,
+            continueLabel: hasCurrentGoal ? Text("Start a new goal", tableName: "Tutor") : nil,
             onContinue: start
           )
           .environment(\.isSavingAnswer, isStarting)
@@ -145,8 +150,8 @@ struct CourseStartScreen: View {
       ) { level = $0 }
     }
 
-    if let current = learner.summary.value?.shownGoal, current.status == .active, let course {
-      CourseGoals(goals: [current], courseTitle: course.course.title)
+    if hasCurrentGoal {
+      CourseStartNote()
     }
 
     if let error {

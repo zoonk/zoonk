@@ -70,7 +70,6 @@
     <string name="catalog_plan_line_chapter">We build you a study plan that starts at this chapter, a few lessons at a time.</string>
     <string name="catalog_plan_line_exam">We build you a study plan for your exam. It starts from what you already know, a few lessons at a time.</string>
     <string name="catalog_start_course">Start course</string>
-    <string name="catalog_add_course">Add course</string>
     <string name="catalog_switch_back">Today will show this course. Select its name to switch back without losing progress.</string>
     <string name="catalog_continue_plan">Continue your plan</string>
     <string name="catalog_try_lesson">Try a lesson</string>

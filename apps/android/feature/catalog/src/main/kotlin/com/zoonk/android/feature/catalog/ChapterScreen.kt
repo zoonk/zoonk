@@ -150,7 +150,7 @@ private fun chapterBlocks(
                         Spacer(Modifier.size(12.dp))
                         Text(chapter.description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
                         Spacer(Modifier.size(16.dp))
-                        ChapterStart(app, navigator, courseId, detail.course.title, startChapterId, hasLesson) {
+                        ChapterStart(app, navigator, courseId, startChapterId, hasLesson) {
                             PlanLine(startsHere = startChapterId != null)
                         }
                     }
@@ -232,7 +232,7 @@ private fun chapterBlocks(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Spacer(Modifier.size(24.dp))
-                    ChapterStart(app, navigator, courseId, detail.course.title, startChapterId, hasLesson)
+                    ChapterStart(app, navigator, courseId, startChapterId, hasLesson)
                 }
             },
         )
@@ -256,7 +256,6 @@ private fun ChapterStart(
     app: AppContainer,
     navigator: AppNavigator,
     courseId: String,
-    courseTitle: String,
     startChapterId: String?,
     hasLesson: Boolean,
     planLine: (@Composable () -> Unit)? = null,
@@ -265,7 +264,6 @@ private fun ChapterStart(
         app = app,
         navigator = navigator,
         courseId = courseId,
-        courseTitle = courseTitle,
         planLine = planLine,
         chapterId = startChapterId,
         note = if (hasLesson) null else stringResource(R.string.catalog_chapter_writes_lessons),

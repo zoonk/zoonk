@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_add_course": "c1099c2c93522d8aa3ddc29f56be142c7f954700dfcdd4e30a7de9c3c5f499c2",
   "catalog_after_this_chapter": "7b0f80434295cbbc0b53278a6805294ce46580d64c78815fe324a61d4ef3dd94",
   "catalog_all": "6896cd8657aa1ccea454f4012976fb8a3e47f138400c3541d1081c3cfef93d73",
   "catalog_answer_starts_lesson": "142631cc47f2796bced6b513613851cbd2de44d74f4033ce6462c44cc195a997",
@@ -171,7 +170,6 @@
     <string name="catalog_plan_line_chapter">이 챕터부터 시작하는 학습 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요.</string>
     <string name="catalog_plan_line_exam">시험에 맞는 학습 계획을 세워 드려요. 이미 아는 내용부터 시작해 레슨을 한 번에 몇 개씩 공부해요.</string>
     <string name="catalog_start_course">코스 시작하기</string>
-    <string name="catalog_add_course">코스 추가</string>
     <string name="catalog_switch_back">오늘 탭에 이 코스가 표시돼요. 코스 이름을 선택해 메뉴를 열고 진도를 유지한 채 이전 목표로 돌아갈 수 있어요.</string>
     <string name="catalog_continue_plan">계획 이어가기</string>
     <string name="catalog_try_lesson">레슨 체험하기</string>

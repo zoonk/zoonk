@@ -12377,7 +12377,7 @@ msgid "Review"
 msgstr "복습"
 
 #. Read by screen readers right after a goal's name. {variety} is the language and country the learner chose, such as “Spanish (Argentina)”.
-#: src/shell/goal-country-name.tsx
+#: src/shell/goal-mark.tsx
 msgctxt "goalSwitcher.4dyYDe"
 msgid ", {variety}"
 msgstr ", {variety}"

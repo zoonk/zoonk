@@ -106,8 +106,8 @@ fun CourseStartScreen(
                 ?.id
                 ?.toString(),
         navigator = navigator,
-        currentGoal =
-            summary.value?.goals?.firstOrNull {
+        hasCurrentGoal =
+            summary.value?.goals.orEmpty().any {
                 it.isActive && it.kind != LearnerSummaryGoal.Kind.EXPLAIN &&
                     it.status == LearnerSummaryGoal.Status.ACTIVE
             },
@@ -115,7 +115,7 @@ fun CourseStartScreen(
     )
 }
 
-/** Opening it creates nothing: only Continue starts the course, and a course a goal already follows opens that goal. */
+/** Opening it creates nothing: only submitting starts the course, and a course a goal already follows opens that goal. */
 @Composable
 internal fun CourseStartScreen(
     route: AppRoute.CourseStart,
@@ -126,7 +126,7 @@ internal fun CourseStartScreen(
     existingGoalId: String?,
     navigator: AppNavigator,
     existingGoalActive: Boolean = true,
-    currentGoal: LearnerSummaryGoal? = null,
+    hasCurrentGoal: Boolean = false,
 ) {
     val vm = viewModel { CourseStartViewModel(store, createSavedStateHandle()) }
     VisitOf(vm.visit)
@@ -171,7 +171,7 @@ internal fun CourseStartScreen(
                                     },
                                     vm,
                                     caps.value?.goalStartLimit(),
-                                    currentGoal,
+                                    hasCurrentGoal,
                                     signedIn,
                                     navigator,
                                 )
@@ -209,7 +209,7 @@ private fun CourseStartForm(
     languageNote: String?,
     vm: CourseStartViewModel,
     upFront: GoalLimitReason?,
-    currentGoal: LearnerSummaryGoal?,
+    hasCurrentGoal: Boolean,
     signedIn: Boolean,
     navigator: AppNavigator,
 ) {
@@ -234,8 +234,8 @@ private fun CourseStartForm(
             } else {
                 LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick, readOnly = vm.isStarting)
             }
-            if (currentGoal != null) {
-                CourseGoals(listOf(currentGoal), course.title)
+            if (hasCurrentGoal) {
+                CourseStartNote()
             }
         }
 
@@ -276,7 +276,9 @@ private fun CourseStartForm(
                             if (vm.isStarting) stateDescription = starting
                         },
                     enabled = chapter != null || vm.level != null,
-                ) { Text(stringResource(R.string.onboarding_continue)) }
+                ) {
+                    Text(stringResource(if (hasCurrentGoal) R.string.search_start_new_goal else R.string.onboarding_continue))
+                }
                 if (!signedIn && vm.failure == null) {
                     Text(
                         stringResource(R.string.onboarding_course_start_free),

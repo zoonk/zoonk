@@ -182,7 +182,7 @@ private struct ChapterStart: View {
 
   var body: some View {
     CatalogStartActions(
-      courseID: chapter.courseID, courseTitle: chapter.courseTitle,
+      courseID: chapter.courseID,
       chapterID: startsHere ? chapter.id : nil,
       planStart: planStart, tryLessonID: tryLessonID,
       note: hasLesson

@@ -153,10 +153,14 @@
   }
 }
 
-/* Hold two goal rows and the switching hint while the learner summary loads. */
+/* Hold the switching hint while the learner summary loads. */
 :where([data-signed-in]) .st-cbar .st-bar-say {
   box-sizing: content-box;
-  min-height: 6rem;
+  min-height: 2.5rem;
+
+  @container (width < 330px) {
+    min-height: 3.75rem;
+  }
 }
 
 .st-cbar-go {

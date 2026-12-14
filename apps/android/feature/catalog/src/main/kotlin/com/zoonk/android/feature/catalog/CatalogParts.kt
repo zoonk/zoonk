@@ -51,7 +51,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.GoalLimitReason
-import com.zoonk.android.feature.onboarding.course.CourseGoals
+import com.zoonk.android.feature.onboarding.course.CourseStartNote
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -285,7 +285,6 @@ internal fun StartActions(
     app: AppContainer,
     navigator: AppNavigator,
     courseId: String,
-    courseTitle: String,
     modifier: Modifier = Modifier,
     chapterId: String? = null,
     note: String? = null,
@@ -294,13 +293,13 @@ internal fun StartActions(
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val goal = summary.value?.goalOnCourse(courseId)
-    val goals =
-        summary.value?.goals.orEmpty().filter {
+    val hasGoals =
+        summary.value?.goals.orEmpty().any {
             it.status == LearnerSummaryGoal.Status.ACTIVE &&
                 it.kind != LearnerSummaryGoal.Kind.EXPLAIN
         }
     val limit =
-        if (goal == null && goals.isNotEmpty()) {
+        if (goal == null && hasGoals) {
             val allowance by app.subscriptions.allowance.collectShown()
             allowance.value?.goalStartLimit()?.takeIf { it == GoalLimitReason.ActiveGoals || it == GoalLimitReason.Guest }
         } else {
@@ -310,8 +309,7 @@ internal fun StartActions(
         when {
             goal != null -> R.string.catalog_continue_plan
             limit != null -> R.string.onboarding_continue
-            goals.isEmpty() -> R.string.catalog_start_course
-            else -> R.string.catalog_add_course
+            else -> R.string.catalog_start_course
         }
     val visitorNote = if (isVisitor(app)) stringResource(R.string.catalog_start_free) else null
     val saving by app.goalSwitch.saving.collectAsStateWithLifecycle()
@@ -319,7 +317,7 @@ internal fun StartActions(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (goal == null) {
-            if (goals.isEmpty()) planLine?.invoke() else CourseGoals(goals, courseTitle, limit)
+            if (hasGoals) CourseStartNote(limit) else planLine?.invoke()
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val start: () -> Unit = {

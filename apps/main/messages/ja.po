@@ -205,6 +205,7 @@ msgid "Ask {buddy}…"
 msgstr "{buddy}に聞く…"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "QTg-WT"
 msgid "Start a new goal"
 msgstr "新しい目標を始める"
@@ -3156,11 +3157,6 @@ msgstr "「今日」タブにこのコースが表示されます。コース名
 msgctxt "YdCF9O"
 msgid "Continue your plan"
 msgstr "学習計画を続ける"
-
-#: src/components/catalog/course-progress.tsx
-msgctxt "0vi0UH"
-msgid "Add course"
-msgstr "コースを追加"
 
 #. Chip above the lesson's opening question, which the learner answers before being taught. Guesses are never scored.
 #: src/components/catalog/first-question.tsx

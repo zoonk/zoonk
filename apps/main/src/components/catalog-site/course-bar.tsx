@@ -53,7 +53,7 @@ export async function CourseBar({
 
       <div className="st-bar-form">
         <p className="st-bar-say">
-          <CourseBarLabel courseId={course.id} title={course.title}>
+          <CourseBarLabel courseId={course.id}>
             {words ? (
               <span className="st-bar-label st-cbar-words">{words}</span>
             ) : (

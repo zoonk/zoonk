@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_add_course": "7dfa683f2576cc8fcd2a24a041594a150d496f57797aef6b508ed8bcaa7502ac",
   "catalog_after_this_chapter": "a96c3feab3e9c7b552e9e9d3796c669fae43d9b0f2d836334f8d6d7d07ea54e7",
   "catalog_all": "5aad467d5f0f3c0eb0f1a179816fd52179e3e7158cb3f0fac709953e247e7b4c",
   "catalog_answer_starts_lesson": "4364e654cc984b230390e2e9ac7045158ede586f86e10eccfa4149f6606a16e9",
@@ -172,7 +171,6 @@
     <string name="catalog_plan_line_chapter">Wir erstellen dir einen Plan, der bei diesem Kapitel beginnt, immer mit ein paar Lektionen auf einmal.</string>
     <string name="catalog_plan_line_exam">Wir erstellen dir einen Plan für deine Prüfung. Er setzt bei dem an, was du schon weißt, und umfasst immer ein paar Lektionen auf einmal.</string>
     <string name="catalog_start_course">Kurs starten</string>
-    <string name="catalog_add_course">Kurs hinzufügen</string>
     <string name="catalog_switch_back">Unter „Heute“ siehst du diesen Kurs. Wähle seinen Namen aus, um zurückzuwechseln, ohne Fortschritt zu verlieren.</string>
     <string name="catalog_continue_plan">Deinen Plan fortsetzen</string>
     <string name="catalog_try_lesson">Lektion ausprobieren</string>

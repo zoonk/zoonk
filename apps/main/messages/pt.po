@@ -205,6 +205,7 @@ msgid "Ask {buddy}…"
 msgstr "Pergunte para {buddy}…"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "QTg-WT"
 msgid "Start a new goal"
 msgstr "Começar um novo objetivo"
@@ -3156,11 +3157,6 @@ msgstr "A aba Hoje vai mostrar este curso. Selecione o nome do curso para voltar
 msgctxt "YdCF9O"
 msgid "Continue your plan"
 msgstr "Continuar seu plano"
-
-#: src/components/catalog/course-progress.tsx
-msgctxt "0vi0UH"
-msgid "Add course"
-msgstr "Adicionar curso"
 
 #. Chip above the lesson's opening question, which the learner answers before being taught. Guesses are never scored.
 #: src/components/catalog/first-question.tsx

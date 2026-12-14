@@ -23,7 +23,7 @@ import {
   useSyncExternalStore,
   useTransition,
 } from "react";
-import { CourseGoals, useCourseGoals } from "./course-goals";
+import { CourseStartNote, useCourseGoals } from "./course-goals";
 import { type CourseProgress } from "./course-progress-contract";
 
 type ProgressScope = { courseId: string; lessonId: string | null };
@@ -224,25 +224,17 @@ export function CourseGoalSwitch({
   );
 }
 
-export function CourseBarLabel({
-  children,
-  courseId,
-  title,
-}: {
-  children: ReactNode;
-  courseId: string;
-  title: string;
-}) {
+export function CourseBarLabel({ children, courseId }: { children: ReactNode; courseId: string }) {
   const state = useCourseGoals();
   const learner = useLearnerSummary();
   const goal = courseGoal(state.goals, courseId);
 
   if (learner.status === "not-loaded") {
-    return <span className="signed-in:invisible contents">{children}</span>;
+    return <span className="signed-in:hidden contents">{children}</span>;
   }
 
   return !goal && state.goals.length > 0 ? (
-    <CourseGoals {...state} courseTitle={title} />
+    <CourseStartNote full={state.full} guest={state.guest} />
   ) : (
     children
   );
@@ -250,13 +242,7 @@ export function CourseBarLabel({
 
 export function CourseStartLabel() {
   const t = useExtracted();
-  const { full, goals } = useCourseGoals();
-
-  if (full) {
-    return t("Continue");
-  }
-
-  return goals.length > 0 ? t("Add course") : t("Start course");
+  return useCourseGoals().full ? t("Continue") : t("Start course");
 }
 
 const LESSON_VERSION_CLASS = "col-start-1 row-start-1 flex min-w-0 flex-col";

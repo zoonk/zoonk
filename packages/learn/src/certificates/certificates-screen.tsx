@@ -14,7 +14,7 @@ import { DetailContent, DetailLayout } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
 import { useFormatProgressShare } from "../_utils/percent";
 import { LearnLink } from "../learn-link";
-import { GoalCountryName } from "../shell/goal-country-name";
+import { GoalCountryName } from "../shell/goal-mark";
 import { LearnPageBar } from "../shell/learn-bar";
 import { CertificateDrawing, DrawnCertificate } from "./certificate-drawing";
 import {
