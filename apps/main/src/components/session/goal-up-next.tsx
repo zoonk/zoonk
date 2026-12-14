@@ -144,6 +144,7 @@ export function GoalUpNext({
 
   // What was read about the stop the screen opened with says nothing about the one that came back.
   const shown = came ? { extra, hosted, story } : facts;
+  const availability = shown.availability ?? stop.hold;
   const setId = next.set.id;
 
   return (
@@ -166,10 +167,11 @@ export function GoalUpNext({
           ),
       }}
       alternative={
-        (shown.lesson && shown.lesson !== "ready") || shown.availability || writing || stop.wait
+        (shown.lesson && shown.lesson !== "ready") || availability || writing || stop.wait
           ? getAlternative(next, stop)
           : null
       }
+      availability={availability}
       exitHref={EXIT_HREF}
       goalId={goalId}
       key={stop.key}
