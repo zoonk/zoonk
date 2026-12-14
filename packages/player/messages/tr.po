@@ -2300,16 +2300,6 @@ msgid "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {#
 msgstr "{passing, plural, =0 {# / {total} başarılı} other {# / {total} başarılı}}"
 
 #: src/activities/process-order/process-order-activity.tsx
-msgctxt "GrWzzA"
-msgid "Step {position}, where you had it:"
-msgstr "Adım {position}, senin sıralamanda:"
-
-#: src/activities/process-order/process-order-activity.tsx
-msgctxt "thuXXq"
-msgid "Step {position}, you had it {had, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}:"
-msgstr "Adım {position}, senin sıralamanda {had, selectordinal, other {#.}} sıradaydı:"
-
-#: src/activities/process-order/process-order-activity.tsx
 msgctxt "YPgZJh"
 msgid "Steps, in your order"
 msgstr "Senin sıraladığın adımlar"

@@ -2300,16 +2300,6 @@ msgid "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {#
 msgstr "{passing, plural, =0 {# z {total} przechodzi test} few {# z {total} przechodzą test} other {# z {total} przechodzi test}}"
 
 #: src/activities/process-order/process-order-activity.tsx
-msgctxt "GrWzzA"
-msgid "Step {position}, where you had it:"
-msgstr "Krok {position}, według twojej kolejności:"
-
-#: src/activities/process-order/process-order-activity.tsx
-msgctxt "thuXXq"
-msgid "Step {position}, you had it {had, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}:"
-msgstr "Krok {position}, w twojej kolejności był na {had, selectordinal, other {#.}} miejscu:"
-
-#: src/activities/process-order/process-order-activity.tsx
 msgctxt "YPgZJh"
 msgid "Steps, in your order"
 msgstr "Kroki w twojej kolejności"

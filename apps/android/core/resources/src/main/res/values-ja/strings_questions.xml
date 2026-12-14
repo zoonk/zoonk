@@ -32,8 +32,6 @@
   "questions_not_quite": "483a3850f38401bbf8c591eb1e09b15be4f6feb87700d8e0eb97f54eb2be2bea",
   "questions_pick_all": "b243c73a143410df84faea675eb40ac9a33296249cb0e4cdeea94f23804f0420",
   "questions_pick_count": "294a260c9774c85614feb4fcd1d7a9ca927ac87f39e2bdef824276feaa407400",
-  "questions_place_right": "f7be98884c9c2868ed4d228f7931331b637fc7f9dbd9ad8b4bd90e8600267e0f",
-  "questions_place_wrong": "bab336ae6b2d73c4689cd62330e7a04a708e96527e1b0dac24df328f9c174779",
   "questions_quoted_source": "42a708c5b6a56368dc4d4531a663c02ae995fa7f0dd889ba0377f1d6ab0519b5",
   "questions_read_again": "fca8c8165d46b7f45dde6c486ea37bd611908ae055264b02cf7089801457f2a3",
   "questions_result": "8e4def5ae20f6d0aa55ab0d72c22b65ec1f2db5bf0101003a4751335cc76832a",
@@ -62,9 +60,6 @@
     <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">誤り</string>
     <string name="questions_leave_blank">空欄にする</string>
-    <!-- The place a step was put in, read aloud. -->
-    <string name="questions_place_right">%1$d番目、正しい位置です</string>
-    <string name="questions_place_wrong">%1$d番目、位置が違います</string>
     <string name="questions_matched_with">%1$s、%2$sと組み合わせ済み</string>
     <string name="questions_match_paired">「%1$s」と「%2$s」を組み合わせました。組み合わせたペア：%4$d組中%3$d組。</string>
     <string name="questions_match_not_a_pair">%1$sと%2$sは組み合わせが違います。</string>

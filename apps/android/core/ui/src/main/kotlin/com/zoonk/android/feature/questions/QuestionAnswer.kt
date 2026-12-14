@@ -78,11 +78,10 @@ fun QuestionAnswer(
         }
 
         QuestionFormat.Order -> {
-            val order = check?.answer as? Answer.Order
             OrderQuestion(
                 steps = question.options.orEmpty(),
-                order = order?.order ?: (draft as? Answer.Order)?.order ?: question.initialAnswer?.order.orEmpty(),
-                check = order?.let { (check.marked as? Answer.Order)?.order.orEmpty() },
+                order = (draft as? Answer.Order)?.order,
+                check = check,
                 enabled = enabled && check == null,
                 onAnswer = onAnswer,
                 modifier = answer,

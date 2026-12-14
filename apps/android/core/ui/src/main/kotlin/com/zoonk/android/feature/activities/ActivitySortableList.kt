@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,9 +54,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -65,6 +67,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.sorting.StepResult
+import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -73,17 +77,6 @@ import kotlin.math.abs
 data class SortableItem(
     val id: String,
     val label: String,
-)
-
-/**
- * A checked list (main's `SortedRow`s): the rows slide to where they belong ([ids]), each the size it was. A row there all along
- * is drawn right; one that had to move ([moved]) gets a dashed line, so the miss stays in sight after the slide. [lead] takes the
- * handle's place, for the mark the check gives the row.
- */
-class SortedRows(
-    val ids: List<String>,
-    val moved: (String) -> Boolean,
-    val lead: @Composable (String) -> Unit,
 )
 
 /**
@@ -99,10 +92,12 @@ fun ActivitySortableList(
     onReorder: (List<String>) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    sorted: SortedRows? = null,
+    sorted: List<StepResult>? = null,
     row: @Composable RowScope.(SortableItem, Int) -> Unit,
 ) {
     val movable = enabled && sorted == null
+    val revealed = !sorted.isNullOrEmpty()
+    val title = if (revealed) stringResource(R.string.activities_sorting_right_order) else label
     val resources = LocalResources.current
     val haptics = LocalHapticFeedback.current
     val gap = with(LocalDensity.current) { GAP.toPx() }
@@ -176,12 +171,19 @@ fun ActivitySortableList(
         LookaheadScope {
             Column(
                 Modifier.semantics {
-                    contentDescription = label
+                    contentDescription = title
                     collectionInfo = CollectionInfo(rowCount = items.size, columnCount = 1)
                 },
                 verticalArrangement = Arrangement.spacedBy(GAP),
             ) {
-                (sorted?.ids ?: keyed?.order ?: ids).forEachIndexed { index, id ->
+                val shownIds =
+                    when {
+                        revealed -> sorted.map { it.id }
+                        movable -> keyed?.order ?: ids
+                        else -> ids
+                    }
+                shownIds.forEachIndexed { index, id ->
+                    val result = sorted?.getOrNull(index)
                     val item = items.firstOrNull { it.id == id } ?: return@forEachIndexed
                     key(id) {
                         val from = ids.indexOf(id)
@@ -193,7 +195,7 @@ fun ActivitySortableList(
                                 else -> 0f
                             }
                         val shown by animateFloatAsState(shift, if (dragged == null) snap() else tween(SHIFT_MILLIS), label = "shift")
-                        val lifted = id == dragged || keyed?.id == id
+                        val lifted = movable && (id == dragged || keyed?.id == id)
                         var focused by remember { mutableStateOf(false) }
                         val moves =
                             listOfNotNull(
@@ -232,43 +234,47 @@ fun ActivitySortableList(
                                 Modifier
                             }
 
+                        val semantics =
+                            if (movable) {
+                                Modifier.semantics(mergeDescendants = true) {
+                                    collectionItemInfo = CollectionItemInfo(index, 1, 0, 1)
+                                    customActions = moves
+                                }
+                            } else {
+                                val place = stepLabel(index + 1, result?.learnerPosition)
+                                val spoken = spokenItemLine(item.label)
+                                Modifier.clearAndSetSemantics {
+                                    collectionItemInfo = CollectionItemInfo(index, 1, 0, 1)
+                                    contentDescription = "$place $spoken"
+                                }
+                            }
+
                         SortableRow(
                             lifted = lifted,
                             focused = focused,
-                            look = sorted?.let { if (it.moved(id)) RowLook.Moved else RowLook.Right } ?: RowLook.Plain,
-                            lead =
+                            look =
                                 when {
-                                    sorted != null -> {
-                                        { sorted.lead(id) }
-                                    }
-
-                                    enabled -> {
-                                        { DragHandle() }
-                                    }
-
-                                    else -> {
-                                        null
-                                    }
+                                    result == null -> RowLook.Plain
+                                    result.position == result.learnerPosition -> RowLook.Right
+                                    else -> RowLook.Moved
                                 },
+                            lead = { if (movable) DragHandle() else StepMark(index + 1, result) },
                             modifier =
                                 Modifier
-                                    .slideToPlace(this@LookaheadScope, slide = sorted != null)
+                                    .slideToPlace(this@LookaheadScope, slide = revealed)
                                     .onGloballyPositioned {
                                         tops[id] = it.positionInParent().y
                                         heights[id] = it.size.height.toFloat()
                                     }.then(handling)
                                     .zIndex(if (lifted) 1f else 0f)
                                     .graphicsLayer { translationY = if (id == dragged) dragOffset else shown }
-                                    .semantics(mergeDescendants = true) {
-                                        collectionItemInfo = CollectionItemInfo(index, 1, 0, 1)
-                                        if (movable) customActions = moves
-                                    },
+                                    .then(semantics),
                         ) { row(item, index) }
                     }
                 }
             }
         }
-        ActivityAnnouncement(announcement)
+        if (movable) ActivityAnnouncement(announcement)
     }
 }
 
@@ -284,12 +290,18 @@ private fun SortableRow(
     lifted: Boolean,
     focused: Boolean,
     look: RowLook,
-    lead: (@Composable () -> Unit)?,
+    lead: @Composable () -> Unit,
     modifier: Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.option)
     val colors = MaterialTheme.colorScheme
+    // The handle reserves both numbers so the list stays the same height when the steps move.
+    val type = MaterialTheme.typography
+    val leadHeight =
+        with(LocalDensity.current) {
+            type.labelSmall.lineHeight.toDp() + type.labelLarge.lineHeight.toDp()
+        }
     val right = answerTone(picked = false, result = AnswerResult.Right)
     val line =
         when {
@@ -319,7 +331,7 @@ private fun SortableRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        lead?.let { Box(Modifier.width(LEAD).heightIn(min = 32.dp), contentAlignment = Alignment.Center) { it() } }
+        Box(Modifier.widthIn(min = LEAD).heightIn(min = leadHeight), contentAlignment = Alignment.Center) { lead() }
         content()
     }
 }

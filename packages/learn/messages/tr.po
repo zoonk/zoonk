@@ -112,6 +112,27 @@ msgctxt "dw3XKv"
 msgid "Still checking. This is taking longer than usual."
 msgstr "Hâlâ kontrol ediyoruz. Normalden uzun sürüyor."
 
+#: src/_components/checked-order.tsx
+msgctxt "GrWzzA"
+msgid "Step {position}, where you had it:"
+msgstr "Adım {position}, senin sıralamanda:"
+
+#: src/_components/checked-order.tsx
+msgctxt "thuXXq"
+msgid "Step {position}, you had it {had, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}:"
+msgstr "Adım {position}, senin sıralamanda {had, selectordinal, other {#.}} sıradaydı:"
+
+#: src/_components/checked-order.tsx
+msgctxt "--Klds"
+msgid "The right order"
+msgstr "Doğru sıralama"
+
+#: src/_components/checked-order.tsx
+#: src/session/question-block/order-question.tsx
+msgctxt "YPgZJh"
+msgid "Steps, in your order"
+msgstr "Senin sıraladığın adımlar"
+
 #: src/_components/checklist.tsx
 #: src/collection/glasses-preview-sheet.tsx
 msgctxt "hd07WZ"
@@ -12076,24 +12097,9 @@ msgid "What the question is about"
 msgstr "Sorunun konusu"
 
 #: src/session/question-block/order-question.tsx
-msgctxt "NGRcqI"
-msgid "Right place"
-msgstr "Doğru yerde"
-
-#: src/session/question-block/order-question.tsx
-msgctxt "PMF4W4"
-msgid "Wrong place"
-msgstr "Yanlış yerde"
-
-#: src/session/question-block/order-question.tsx
 msgctxt "QE2rXb"
 msgid "Drag the steps into order."
 msgstr "Adımları sürükleyerek sırala."
-
-#: src/session/question-block/order-question.tsx
-msgctxt "YPgZJh"
-msgid "Steps, in your order"
-msgstr "Senin sıraladığın adımlar"
 
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"

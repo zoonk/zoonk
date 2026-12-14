@@ -20,18 +20,10 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,27 +32,22 @@ import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.collectionItemInfo
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import com.zoonk.android.R
-import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.ActivityResultMark
 import com.zoonk.android.feature.activities.ActivitySortableList
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.SortableItem
-import com.zoonk.android.feature.activities.SortedRows
 import com.zoonk.android.feature.activities.orderAnswer
 import com.zoonk.android.feature.activities.orderIds
-import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -95,7 +82,7 @@ private fun ProcessOrderActivity(props: ActivityProps) {
     val content = (props.content as ProcessOrderContent).value
     val steps = content.fields.steps
     val shuffled = remember(content) { shuffleSteps(steps, "${content.prompt}:${steps.joinToString(",") { it.id }}") }
-    var order by rememberSaveable { mutableStateOf(props.answer.orderIds ?: shuffled.map { it.id }) }
+    val order = props.answer.orderIds ?: shuffled.map { it.id }
     val byId = steps.associateBy { it.id }
 
     if (props.isExploring) {
@@ -110,26 +97,17 @@ private fun ProcessOrderActivity(props: ActivityProps) {
         return
     }
 
-    val results = stepResults(steps.map { it.id }, order).associateBy { it.id }
-    val sorted =
-        SortedRows(
-            ids = steps.map { it.id },
-            moved = { id -> results[id]?.let { it.learnerPosition != it.position } == true },
-            lead = { id -> results[id]?.let { CheckedLead(it) } },
-        ).takeIf { props.isChecked }
+    val sorted = if (props.isChecked) stepResults(steps.map { it.id }, props.answer.orderIds.orEmpty()) else null
 
     ActivityCanvas(gap = 8.dp) {
         ActivitySortableList(
             items = order.mapNotNull { id -> byId[id]?.let { SortableItem(id, it.text) } },
             label = stringResource(R.string.activities_sorting_steps_in_your_order),
-            onReorder = { ids ->
-                order = ids
-                props.onAnswerChange(orderAnswer(ids))
-            },
+            onReorder = { ids -> props.onAnswerChange(orderAnswer(ids)) },
             enabled = !props.isLocked,
             sorted = sorted,
         ) { item, _ ->
-            StepFace(byId[item.id]?.icon, item.label, sorted?.let { checkedLabel(results[item.id]) })
+            StepFace(byId[item.id]?.icon, item.label)
         }
         Text(
             stringResource(R.string.activities_sorting_drag_steps),
@@ -140,26 +118,13 @@ private fun ProcessOrderActivity(props: ActivityProps) {
     }
 }
 
-/** What TalkBack hears before a checked step: where it goes, and where the learner had it. */
-@Composable
-private fun checkedLabel(result: StepResult?): String? {
-    result ?: return null
-    val had = result.learnerPosition
-    return if (had == null || had == result.position) {
-        stringResource(R.string.activities_sorting_step_where_you_had_it, result.position)
-    } else {
-        stringResource(R.string.activities_sorting_step_you_had_it_at, result.position, had)
-    }
-}
-
 @Composable
 private fun RowScope.StepFace(
     icon: ProcessIconName?,
     text: String,
-    spoken: String?,
 ) {
     Row(
-        Modifier.weight(1f).then(if (spoken == null) Modifier else Modifier.semantics { contentDescription = spoken }),
+        Modifier.weight(1f),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         icon?.let(::processIcon)?.let {
@@ -179,59 +144,6 @@ private fun RowScope.StepFace(
         )
     }
 }
-
-/**
- * The mark in the handle's place: ✓ for a step the learner had there, or the place they gave it, small and struck through,
- * over the place it goes.
- */
-@Composable
-private fun CheckedLead(result: StepResult) {
-    val had = result.learnerPosition
-    if (had == result.position) {
-        ActivityResultMark(AnswerResult.Right)
-        return
-    }
-    val digits = MaterialTheme.typography.labelSmall.withTabularFigures()
-    // The place the learner gave it sits over the right one and takes no room, so the row keeps its height.
-    Layout(
-        content = {
-            Text(
-                "${result.position}",
-                color = MaterialTheme.colorScheme.tertiary,
-                style =
-                    MaterialTheme.typography.labelLarge
-                        .withTabularFigures()
-                        .copy(fontWeight = FontWeight.SemiBold),
-            )
-            had?.let {
-                Text(
-                    "$it",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = digits.copy(lineHeight = digits.fontSize),
-                    modifier = Modifier.struckThrough(MaterialTheme.zoonk.destructive),
-                )
-            }
-        },
-        modifier = Modifier.clearAndSetSemantics {},
-    ) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val position = measurables[0].measure(loose)
-        val gave = measurables.getOrNull(1)?.measure(loose)
-        val width = maxOf(position.width, gave?.width ?: 0)
-        layout(width, position.height) {
-            position.place((width - position.width) / 2, 0)
-            gave?.place((width - gave.width) / 2, -gave.height)
-        }
-    }
-}
-
-/** The type scale's hairline through a number, in [color], whatever the number's own color. */
-private fun Modifier.struckThrough(color: Color): Modifier =
-    drawWithContent {
-        drawContent()
-        val y = size.height / 2
-        drawLine(color, Offset(0f, y), Offset(size.width, y), STRIKE.toPx())
-    }
 
 /** Where the right order is, in Explain: each step with why it comes there, and where the learner had put it. */
 @Composable
@@ -330,7 +242,6 @@ private fun StepMarks(
 }
 
 private val MARKS = 32.dp
-private val STRIKE = 1.dp
 private val BADGE = 28.dp
 
 /** The step text sits this far below the top of its marks, so both share one first line. */

@@ -198,7 +198,7 @@ export function bankQuestion(format: Format): Question {
   }
 
   if (format === "order") {
-    return { ...base, context: null, entry: null, format, options: ["First step", "Second step"] };
+    return { ...base, context: null, entry: null, format, options: ["Wait", "Plant", "Wait"] };
   }
 
   return {

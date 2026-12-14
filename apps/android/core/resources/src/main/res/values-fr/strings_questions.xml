@@ -32,8 +32,6 @@
   "questions_not_quite": "d07e50f2948994559cbc9bd689e60d905acd4a44602b14fa1786622f250577b2",
   "questions_pick_all": "591aabe79ea073ab12d821200e561488db0e99332d5a74f8751390dcd7138fce",
   "questions_pick_count": "a38e9a721cf9072c1e4a8b4d97d42ed80db27e2333b78ffd313e84752bf5147f",
-  "questions_place_right": "275cbb41d1613a6479840374007eed8fd7a1b8735c50fc7833447fa7372b16eb",
-  "questions_place_wrong": "3fc92688ac7a9b92fb270f6684983aa171a55b9b6d7d14401de45a90f834ccdb",
   "questions_quoted_source": "4132d2fdbd0ac2f5145c37daff179f174ebe8df290f6fdab5199269031b9824c",
   "questions_read_again": "ce237de3f66d8cbe7fb72324efb822f4cda885d5d82fe7aae94b9d0f838f2216",
   "questions_result": "6c2fd67873d286f56a1f1fd8ade4f984cd5c6006bc05f57a6000f4318dbb9fa7",
@@ -64,9 +62,6 @@
     <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Faux</string>
     <string name="questions_leave_blank">Ne pas répondre</string>
-    <!-- The place a step was put in, read aloud. -->
-    <string name="questions_place_right">Position %1$d, bonne place</string>
-    <string name="questions_place_wrong">Position %1$d, mauvaise place</string>
     <string name="questions_matched_with">%1$s, associé à %2$s</string>
     <string name="questions_match_paired">Tu as associé %1$s à %2$s. Paires associées : %3$d sur %4$d.</string>
     <string name="questions_match_not_a_pair">%1$s et %2$s ne vont pas ensemble.</string>

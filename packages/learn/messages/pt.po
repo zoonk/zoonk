@@ -112,6 +112,27 @@ msgctxt "dw3XKv"
 msgid "Still checking. This is taking longer than usual."
 msgstr "Ainda estamos conferindo. Está demorando mais que o normal."
 
+#: src/_components/checked-order.tsx
+msgctxt "GrWzzA"
+msgid "Step {position}, where you had it:"
+msgstr "Passo {position}, na posição que você marcou:"
+
+#: src/_components/checked-order.tsx
+msgctxt "thuXXq"
+msgid "Step {position}, you had it {had, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}:"
+msgstr "Passo {position}, você colocou na {had, selectordinal, other {#ª}} posição:"
+
+#: src/_components/checked-order.tsx
+msgctxt "--Klds"
+msgid "The right order"
+msgstr "A ordem certa"
+
+#: src/_components/checked-order.tsx
+#: src/session/question-block/order-question.tsx
+msgctxt "YPgZJh"
+msgid "Steps, in your order"
+msgstr "Etapas na sua ordem"
+
 #: src/_components/checklist.tsx
 #: src/collection/glasses-preview-sheet.tsx
 msgctxt "hd07WZ"
@@ -12076,24 +12097,9 @@ msgid "What the question is about"
 msgstr "Sobre o que é a questão"
 
 #: src/session/question-block/order-question.tsx
-msgctxt "NGRcqI"
-msgid "Right place"
-msgstr "Lugar certo"
-
-#: src/session/question-block/order-question.tsx
-msgctxt "PMF4W4"
-msgid "Wrong place"
-msgstr "Lugar errado"
-
-#: src/session/question-block/order-question.tsx
 msgctxt "QE2rXb"
 msgid "Drag the steps into order."
 msgstr "Arraste as etapas para colocá-las em ordem."
-
-#: src/session/question-block/order-question.tsx
-msgctxt "YPgZJh"
-msgid "Steps, in your order"
-msgstr "Etapas na sua ordem"
 
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"

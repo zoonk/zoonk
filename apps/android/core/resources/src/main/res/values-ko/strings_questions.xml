@@ -32,8 +32,6 @@
   "questions_not_quite": "419e640cf09838368ef1d5708a66e8295a21e7bcac5d3ae060ff43f89e60a49e",
   "questions_pick_all": "5e40865407ecf31cbfc49eac61c494a52e310ca3cd145cc89ca351ab251a8c02",
   "questions_pick_count": "8c1ed8704c4aeb379ded3c51dcdd981221aa00471fa00b31a6258888d5f50e9a",
-  "questions_place_right": "c41f5afd11de1b794f173d9615462f73586c693c5b4d72c7acb05ed3e1ebd032",
-  "questions_place_wrong": "6dcca0bfa1e4a49352af9de46850a67fcc6077e9dd92adb4c3cb9b6012f43314",
   "questions_quoted_source": "c08a57ac069cd059dce48026b8bc77721b379e19f0721b5f15de77a0812774ef",
   "questions_read_again": "252d98da77e1c60db147bc8b9530bb507507279572e71d8135235eac86ab9df9",
   "questions_result": "9853c749c88a4707296b70b3ec70d90129b0d250b7a5106d35f9fc6f0656c57f",
@@ -62,9 +60,6 @@
     <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">틀림</string>
     <string name="questions_leave_blank">답하지 않기</string>
-    <!-- The place a step was put in, read aloud. -->
-    <string name="questions_place_right">%1$d번째 위치, 올바른 위치</string>
-    <string name="questions_place_wrong">%1$d번째 위치, 잘못된 위치</string>
     <string name="questions_matched_with">%1$s, %2$s와(과) 연결됨</string>
     <string name="questions_match_paired">%1$s와(과) %2$s을(를) 연결했어요. 맞춘 짝: %4$d개 중 %3$d개.</string>
     <string name="questions_match_not_a_pair">%1$s와(과) 짝인 카드는 %2$s이(가) 아니에요.</string>

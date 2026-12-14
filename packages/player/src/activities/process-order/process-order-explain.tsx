@@ -1,10 +1,10 @@
 "use client";
 
+import { stepResults } from "@zoonk/learn/_components/step-results";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { ExplainLine, ExplainLines } from "../_components/activity-explain-lines";
 import { type ActivityCheckedProps } from "../activity-renderer";
-import { stepResults } from "./process-order-model";
 
 /** Each step in the right order with why it comes there, and where the learner had put it. */
 export function ProcessOrderExplain({ answer, content }: ActivityCheckedProps<"processOrder">) {

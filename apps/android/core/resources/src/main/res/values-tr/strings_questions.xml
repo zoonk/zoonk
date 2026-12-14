@@ -32,8 +32,6 @@
   "questions_not_quite": "73554ed2b99b75ac002c57ec525c0ce71ae0361f3975c0f8126257d46d05a004",
   "questions_pick_all": "b00b8afaacce418cbbe2ccbb3253b9918c984e4471f38b5106327ba082b803a5",
   "questions_pick_count": "19c7e25d95bc10f24bda080bac04176be841890abbbe27f253c72db96f743c88",
-  "questions_place_right": "ea40b8c702c32cb2469b90ecd499f9e770a6e98e0c4d488ef830e4499c0c4fdd",
-  "questions_place_wrong": "544cc054f4f75010fe608f6c3828ef0343c09aea0ea91f91397b68d037cef6e4",
   "questions_quoted_source": "7dba51bea84a04c54f92091b762ee6c6a46d510cdb3cd2b3ea5e580409bb776b",
   "questions_read_again": "8a13de5c38a297d1aec818a781d0aaac2d277034f8026c71886de59b6a329c2f",
   "questions_result": "f2a4506856cfcddec6ad7c8b8ebb3e032568f3e5aa73fea9ad659136d443e582",
@@ -63,9 +61,6 @@
     <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Yanlış</string>
     <string name="questions_leave_blank">Boş bırak</string>
-    <!-- The place a step was put in, read aloud. -->
-    <string name="questions_place_right">%1$d. sıra, doğru yerde</string>
-    <string name="questions_place_wrong">%1$d. sıra, yanlış yerde</string>
     <string name="questions_matched_with">%1$s, %2$s ile eşleştirildi</string>
     <string name="questions_match_paired">%1$s ile %2$s eşleşti. Eşleşen çiftler: %3$d / %4$d.</string>
     <string name="questions_match_not_a_pair">%1$s ile %2$s eşleşmiyor.</string>

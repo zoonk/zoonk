@@ -92,13 +92,17 @@ describe("exact standalone bank mistake practice", () => {
     );
   });
 
-  it("keeps the bank ordering controls and sends the selected order", async () => {
+  it("shows the right order and where each step started, even when two read alike", async () => {
     const answer = vi
       .fn<Actions["answer"]>()
-      .mockResolvedValue({ ...bankFeedback(), correctAnswer: { order: [1, 0] } });
+      .mockResolvedValue({
+        ...practiceFeedback(false),
+        correctAnswer: { order: [2, 0, 1] },
+        lessonResult: null,
+      });
 
     openPractice(null, { answer }, question("order"));
-    await moveWithKeyboard({ from: 2, item: "Second step", to: 1 });
+    await moveWithKeyboard({ from: 2, item: "Plant", to: 1 });
 
     expect(answer).not.toHaveBeenCalled();
 
@@ -106,14 +110,15 @@ describe("exact standalone bank mistake practice", () => {
 
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
-    const places = page.getByRole("listitem").filter({ hasText: "Right place" });
+    const places = page.getByRole("listitem");
 
-    await expect.element(places.first()).toHaveTextContent("1Second stepRight place");
-    await expect.element(places.last()).toHaveTextContent("2First stepRight place");
+    await expect.element(places.first()).toMatchTextContent(/Step 1, you had it 3rd:Wait$/u);
+    await expect.element(places.nth(1)).toMatchTextContent(/Step 2, where you had it:Wait$/u);
+    await expect.element(places.last()).toMatchTextContent(/Step 3, you had it 1st:Plant$/u);
     await expect.element(page.getByRole("radio")).not.toBeInTheDocument();
 
     expect(answer).toHaveBeenCalledWith(
-      expect.objectContaining({ answer: { order: [1, 0] }, itemId: "original-bank-item" }),
+      expect.objectContaining({ answer: { order: [1, 0, 2] }, itemId: "original-bank-item" }),
     );
   });
 
