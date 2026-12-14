@@ -471,7 +471,7 @@ private fun ChapterRowMark(
     val spoken = Modifier.clearAndSetSemantics { words?.let { contentDescription = it } }
     when {
         chapter.deeper && !isNext && chapter.state != PathChapter.State.DONE -> {
-            Box(Modifier.size(markSize()).then(spoken), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(rowMarkSize()).then(spoken), contentAlignment = Alignment.Center) {
                 Icon(
                     painterResource(R.drawable.ic_replay),
                     contentDescription = null,
