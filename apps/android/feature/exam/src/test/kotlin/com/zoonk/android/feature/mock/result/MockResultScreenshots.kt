@@ -559,12 +559,21 @@ class MockResultScreenshots {
         captureDetails("result-details-converted")
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneWrittenPending() {
+        val pending = COMBINED_POINTS.replace(""""range":{"low":8,"high":12}""", """"range":null,"pending":true""")
+        show(finishedMock(result = result(extra = pending), extra = RAW_POINTS_NOTES))
+        capture("result-pending")
+    }
+
     private fun writtenDetails(
         standing: String,
         range: String,
         name: String,
     ) {
         show(finishedMock(result = result(extra = writtenPoints(standing, range)), extra = POINTS_NOTES))
+        capture(name.replace("details-", ""))
         captureDetails(name)
     }
 

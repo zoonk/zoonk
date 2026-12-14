@@ -1,7 +1,10 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
+import { getActivityDay } from "../../learner/_utils/activity-day";
+import { getRequestInstant } from "../../learner/facts/request-instant";
 import { GLASSES_TARGETS } from "../../milestones/milestone-rules";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { loadLearnerWeek } from "../../progress/_utils/learner-week";
 import { LEARNING_DAY_WHERE } from "../../progress/progress-metrics";
 import { findReminderAsk } from "../../reminders/_utils/reminder-offer";
@@ -141,17 +144,32 @@ function isLessonDone(story: CompletionStory): boolean {
 export async function findLiveWeek({
   completedAt,
   story,
+  timeZone,
   userId,
 }: {
   completedAt: Date | null;
   story: CompletionStory;
+  timeZone: string;
   userId: string;
 }): Promise<StoryBeat | null> {
   const week = story.beats.find((beat) => beat.kind === "week") ?? null;
 
+  const lesson = isLessonDone(story);
+
+  if (!week && !lesson) {
+    return null;
+  }
+
+  const now = await getRequestInstant();
+  const today = getActivityDay({ finishedAt: now, goal: null, timeZone });
+
+  if (week && week.today !== toIsoDate(today)) {
+    return null;
+  }
+
   const reminder =
-    completedAt && isLessonDone(story)
-      ? await findReminderAsk({ finishedAt: completedAt, userId })
+    completedAt && lesson
+      ? await findReminderAsk({ finishedAt: completedAt, now, timeZone, userId })
       : null;
 
   if (!reminder) {
@@ -165,7 +183,7 @@ export async function findLiveWeek({
   const { completionId } = story;
   const day = await findActivityDay({ activityId: completionId, userId });
 
-  return day
+  return day?.localDate.getTime() === today.getTime()
     ? { ...(await loadWeekBeat({ completionId, localDate: day.localDate, userId })), reminder }
     : null;
 }
