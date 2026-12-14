@@ -283,6 +283,8 @@ class MockRunStore(
 
     suspend fun finish(blockId: String): MutationResult<MockExam?> = step(blockId, FINISHING) { api.finish(it, blockId, timeZone()) }
 
+    fun gradesReceived() = cache.invalidate(setOf(DataDomain.LearnerModel))
+
     /** Grading writes the essays' grades and records them as the learner's answers. */
     suspend fun gradeEssays(blockId: String): MutationResult<MockExam?> =
         cache.mutate(invalidating = setOf(DataDomain.LearnerModel)) { session ->

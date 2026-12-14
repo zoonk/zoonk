@@ -2,10 +2,12 @@
 
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { getFromBrowser } from "@/lib/api/browser-api";
+import { noteAppWrite, noteSettledAppWrite } from "@/lib/http/app-write-ledger";
 import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockActions, MockScreen } from "@zoonk/learn/mock/mock-screen";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import {
@@ -22,6 +24,16 @@ import { MockSkeleton } from "./mock-skeleton";
 
 type MockProps = { againHref: string; continueHref: string; mock: MockView; tutor: TutorViewer };
 
+function isResult(body: unknown): body is MockView {
+  return isJsonObject(body) && body.status === "finished" && Array.isArray(body.essays);
+}
+
+async function readResult(blockId: string): Promise<MockView | null> {
+  const response = await getFromBrowser(`/v1/mocks/${encodeURIComponent(blockId)}`);
+  const body: unknown = response?.ok ? await response.json() : null;
+  return isResult(body) ? body : null;
+}
+
 function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
   const { blockId } = mock;
   const { bfcacheId, refresh } = useRouter();
@@ -34,7 +46,9 @@ function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
       endBreak: () => noteAppWrite(endMockBreakAction(blockId)),
       finish: () => finishMockAction(blockId, getLocalTimeZone()),
       gradeEssays: () => gradeMockEssaysAction(blockId, getLocalTimeZone()),
+      onEssayGraded: noteSettledAppWrite,
       play: (setId) => noteAppWrite(recordMockPlayAction(blockId, setId)),
+      readResult: () => readResult(blockId),
       refresh: () => refresh(),
       startSpeaking: () => noteAppWrite(startMockSpeakingAction(blockId)),
       submit: (section) =>
