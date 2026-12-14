@@ -23,9 +23,9 @@ export function ActivityOutputReadouts({ items }: { items: readonly Readout[] })
       {items.map((item) => (
         <div className="flex min-w-0 flex-col gap-0.5" key={item.id}>
           <dt>
-            <ActivityCanvasLabel className="flex items-center gap-1.5 text-sm wrap-anywhere">
+            <ActivityCanvasLabel className="flex items-start gap-1.5 text-sm wrap-anywhere">
               {item.isPrimary && items.length > 1 && (
-                <span className="bg-viz-accent h-0.5 w-4 shrink-0 rounded-full" />
+                <span className="bg-viz-accent mt-[0.5lh] h-0.5 w-4 shrink-0 -translate-y-1/2 rounded-full" />
               )}
               {item.label}
             </ActivityCanvasLabel>

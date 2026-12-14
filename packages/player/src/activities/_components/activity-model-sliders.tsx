@@ -16,6 +16,7 @@ type Variable = {
 };
 
 export function ActivityModelSliders({
+  baseline,
   disabled,
   onChange,
   output,
@@ -23,6 +24,7 @@ export function ActivityModelSliders({
   values,
   variables,
 }: {
+  baseline: ModelValues | undefined;
   disabled: boolean;
   onChange: (name: string, value: number) => void;
   plot: { name: string; left: number; right: number };
@@ -39,7 +41,7 @@ export function ActivityModelSliders({
         const value = values[variable.name] ?? variable.initial;
         const formatInput = (input: number) => format(input, { unit: variable.unit });
 
-        const start = formatInput(variable.initial);
+        const start = formatInput(baseline?.[variable.name] ?? value);
         const current = formatInput(value);
         const reading = start === current ? current : `${start} → ${current}`;
 

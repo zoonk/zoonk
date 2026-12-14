@@ -184,6 +184,7 @@ function FormulaModelBoard({
       </div>
 
       <ActivityModelSliders
+        baseline={view.readoutBaseline?.values}
         plot={{ left: axisLabels.left, name: axis.name, right: axisLabels.right }}
         disabled={isChecked}
         onChange={(name, value) => update({ ...sliders, [name]: value }, events)}

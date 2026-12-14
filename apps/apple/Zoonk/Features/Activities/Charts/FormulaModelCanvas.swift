@@ -291,7 +291,8 @@ struct FormulaModelCanvas: View {
   private func slider(_ variable: FormulaModelFields.Variable, view: FormulaModelView) -> some View
   {
     let value = sliders[variable.name] ?? variable.initial
-    let start = ActivityNumberFormat.format(variable.initial, unit: variable.unit)
+    let baseline = view.readoutBaseline?.values[variable.name] ?? value
+    let start = ActivityNumberFormat.format(baseline, unit: variable.unit)
     let current = ActivityNumberFormat.format(value, unit: variable.unit)
     let reading = start == current ? current : "\(start) → \(current)"
     let output =

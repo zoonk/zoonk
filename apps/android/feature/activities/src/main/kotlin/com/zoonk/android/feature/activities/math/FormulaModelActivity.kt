@@ -176,7 +176,7 @@ private fun FormulaModelBoard(
             fields.variables.forEach { variable ->
                 val value = sliders[variable.name] ?: variable.initial
                 val formatInput = { input: Double -> formatAmount(input, locale, variable.unit) }
-                val start = formatInput(variable.initial)
+                val start = formatInput(view.readoutBaseline?.values?.get(variable.name) ?: value)
                 val current = formatInput(value)
                 val reading = if (start == current) current else "$start → $current"
                 ActivitySlider(
