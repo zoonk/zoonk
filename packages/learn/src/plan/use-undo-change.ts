@@ -1,8 +1,8 @@
 "use client";
 
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { useStillMounted } from "../_utils/use-still-mounted";

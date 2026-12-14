@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import {
   startTransition,

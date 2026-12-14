@@ -5,7 +5,7 @@ import {
   type LevelTestAnswerInput,
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
 import { type TestPressed } from "../../placement-test/test-offer";

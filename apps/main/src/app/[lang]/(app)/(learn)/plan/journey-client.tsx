@@ -31,8 +31,8 @@ import {
 } from "@zoonk/learn/journey/journey-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
-import { currentVisit } from "@zoonk/ui/lib/page-visit";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
+import { currentVisit } from "@zoonk/utils/page-visit";
 
 function useGoalStatus({
   goalId,

@@ -6,8 +6,8 @@ import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions"
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { cn } from "@zoonk/ui/lib/utils";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CircleCheckIcon, CircleXIcon, ShieldAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";

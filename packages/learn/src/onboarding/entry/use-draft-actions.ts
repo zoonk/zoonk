@@ -2,8 +2,8 @@
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type GoalError, useStartError } from "../goal-errors";
 import { type StartUnderstandingOutcome, type UnderstandingActions } from "../onboarding-actions";

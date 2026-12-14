@@ -1,8 +1,8 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { currentVisit } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { type LimitText } from "../../_components/comes-back-words";

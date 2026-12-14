@@ -1,6 +1,6 @@
 "use client";
 
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { type RefObject, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useShortcut } from "./use-keyboard";
 

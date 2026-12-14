@@ -1,5 +1,5 @@
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState } from "react";
 

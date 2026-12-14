@@ -7,9 +7,9 @@ import {
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";

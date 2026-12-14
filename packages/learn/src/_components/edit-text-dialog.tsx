@@ -11,8 +11,8 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { EnterButton } from "./enter-button";

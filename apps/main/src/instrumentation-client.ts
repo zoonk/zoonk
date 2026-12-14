@@ -3,7 +3,7 @@ import { noteRouterTransition } from "@/lib/http/refresh-stale-pages";
 import { noteStudyNavigation, trackUserActivation } from "@/lib/lessons/wait-for-user-activation";
 import { waitForSharedProperties } from "@zoonk/core/analytics/posthog-browser";
 import { startSentryAfterPageLoad } from "@zoonk/core/analytics/sentry-browser";
-import { noteNavigationStart } from "@zoonk/ui/lib/page-visit";
+import { noteNavigationStart } from "@zoonk/utils/page-visit";
 import { initBotId } from "botid/client/core";
 import { type RouterTransitionType } from "next";
 import { installTranslationResilience } from "translation-resilience";

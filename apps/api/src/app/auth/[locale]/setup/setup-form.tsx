@@ -5,7 +5,7 @@ import { isNameChangeTooLong } from "@zoonk/auth/name-rules";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useId, useState } from "react";

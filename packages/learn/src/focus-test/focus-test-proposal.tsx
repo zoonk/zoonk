@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import {

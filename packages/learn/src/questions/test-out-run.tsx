@@ -5,7 +5,7 @@ import { type FinishedChapter } from "@zoonk/core/sessions/completion-contract";
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";

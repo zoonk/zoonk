@@ -14,7 +14,7 @@ import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { Button } from "@zoonk/ui/components/button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useRef, useState, useTransition } from "react";
 import { TOOL_BAR_CLASS_NAMES, ToolBar } from "./tool-bar";

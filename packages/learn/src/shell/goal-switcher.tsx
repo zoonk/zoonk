@@ -15,9 +15,9 @@ import {
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { ChevronDownIcon, LayoutGridIcon, LightbulbIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useOptimistic, useSyncExternalStore, useTransition } from "react";

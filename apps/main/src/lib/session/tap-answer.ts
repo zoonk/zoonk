@@ -1,6 +1,6 @@
 import { type GuestSession } from "@/lib/guest/ensure-guest-session";
 import { learnerStaying } from "@/lib/learner/learner-store";
-import { LEFT, currentVisit, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, currentVisit, untilNavigation } from "@zoonk/utils/page-visit";
 
 let nextOpen = Promise.withResolvers<"left">();
 

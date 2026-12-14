@@ -7,8 +7,8 @@ import {
   type MemoryView,
 } from "@zoonk/core/memory/memory-contract";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
 import { ListGroup } from "../_components/list-group";

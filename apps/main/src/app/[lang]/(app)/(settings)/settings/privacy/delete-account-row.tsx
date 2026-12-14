@@ -16,8 +16,8 @@ import {
 } from "@zoonk/ui/components/alert-dialog";
 import { Button } from "@zoonk/ui/components/button";
 import { InputError } from "@zoonk/ui/components/input";
-import { currentVisit } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { SignInAgainDialog } from "../../_components/sign-in-again-dialog";

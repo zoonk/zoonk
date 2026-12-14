@@ -3,9 +3,9 @@
 import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { type ReactNode, useEffect, useState, useTransition } from "react";
 import { AnswersSaveError, ChangeSaveError } from "../_components/save-error";
 import { usePoll } from "../_utils/use-poll";

@@ -2,8 +2,8 @@
 
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { SignpostIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";

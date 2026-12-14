@@ -2,9 +2,9 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { downloadFile } from "@zoonk/utils/download";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";

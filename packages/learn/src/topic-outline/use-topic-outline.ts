@@ -1,7 +1,7 @@
 "use client";
 
 import { type SkillOutline } from "@zoonk/core/lookahead/skill-outline-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useEffect, useState, useTransition } from "react";
 import { type OutlineLimit } from "../_components/help-limit-notice";
 import { usePoll } from "../_utils/use-poll";

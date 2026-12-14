@@ -3,9 +3,9 @@
 import { AuthField, AuthForm, AuthStatus, AuthSubmit } from "@/components/auth-form";
 import { LoginEmailInput, LoginEmailLabel } from "@/components/login";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { parseFormField } from "@zoonk/utils/form";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useState } from "react";

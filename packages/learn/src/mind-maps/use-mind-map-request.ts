@@ -4,7 +4,7 @@ import {
   type ChapterMindMapView,
   type MindMapStatus,
 } from "@zoonk/core/mind-maps/mind-map-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState, useTransition } from "react";
 import { type MindMapLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { usePoll } from "../_utils/use-poll";

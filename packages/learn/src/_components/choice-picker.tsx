@@ -15,8 +15,8 @@ import {
   PopoverTrigger,
 } from "@zoonk/ui/components/popover";
 import { useIsMobile } from "@zoonk/ui/hooks/use-mobile";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState, useTransition } from "react";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { ChangeSaveError } from "./save-error";

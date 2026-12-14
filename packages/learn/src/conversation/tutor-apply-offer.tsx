@@ -1,8 +1,8 @@
 "use client";
 
 import { Flag, isFlagCode } from "@zoonk/ui/components/language-flag";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useRef, useState, useTransition } from "react";
 import { ChangeSaveError } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";

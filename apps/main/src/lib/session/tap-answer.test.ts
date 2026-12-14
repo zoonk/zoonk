@@ -1,4 +1,4 @@
-import { noteNavigationStart, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { noteNavigationStart, untilNavigation } from "@zoonk/utils/page-visit";
 import { describe, expect, it } from "vitest";
 import { answerHere, openingAsGuest, openingHere, stayingHere } from "./tap-answer";
 

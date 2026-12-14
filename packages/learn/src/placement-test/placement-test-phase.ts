@@ -1,5 +1,5 @@
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import {
   type PlacementAttemptView,
   type PlacementOutcome,

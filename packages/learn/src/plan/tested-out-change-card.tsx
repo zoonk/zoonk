@@ -1,7 +1,7 @@
 "use client";
 
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";

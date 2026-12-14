@@ -36,7 +36,7 @@ import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
-import { currentVisit } from "@zoonk/ui/lib/page-visit";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { useCallback, useState } from "react";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";

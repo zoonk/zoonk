@@ -2,8 +2,8 @@
 
 import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CircleMinusIcon, ListPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";

@@ -1,5 +1,5 @@
 import { signWithPasskey } from "@zoonk/auth/passkeys/passkey-browser";
-import { currentVisit } from "@zoonk/ui/lib/page-visit";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { APPROVAL_FIELD, type StaffWriteOutcome } from "./staff-approval-contract";
 
 const NOT_SIGNED = "Your passkey didn't confirm, so nothing changed. Try again.";

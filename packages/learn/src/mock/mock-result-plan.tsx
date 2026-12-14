@@ -3,7 +3,7 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockAdaptView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CircleCheckIcon, MinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";

@@ -1,8 +1,8 @@
 "use client";
 
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { TriangleAlertIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import {

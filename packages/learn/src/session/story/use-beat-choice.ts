@@ -1,6 +1,6 @@
 "use client";
 
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useStillMounted } from "../../_utils/use-still-mounted";
 import { toBuddyGlasses } from "../../ceremonies/use-ceremony-copy";

@@ -1,7 +1,7 @@
 "use client";
 
 import { type GoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { ChangeSaveError } from "../_components/save-error";

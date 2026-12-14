@@ -2,8 +2,8 @@
 
 import { LANGUAGE_AIMS } from "@zoonk/core/language/aims/language-aims";
 import { type NextLevelOffer } from "@zoonk/core/sets/set-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";

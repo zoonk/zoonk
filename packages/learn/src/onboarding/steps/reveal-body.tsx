@@ -2,8 +2,8 @@
 
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";

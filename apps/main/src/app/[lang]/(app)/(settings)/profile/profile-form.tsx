@@ -21,8 +21,8 @@ import {
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { parseFormField } from "@zoonk/utils/form";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { profileFormAction } from "./actions";

@@ -1,8 +1,8 @@
 "use client";
 
 import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contract";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { WrittenCadenceChoice } from "../plan/written-cadence";

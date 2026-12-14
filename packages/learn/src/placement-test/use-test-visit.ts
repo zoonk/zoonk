@@ -1,7 +1,7 @@
 "use client";
 
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { type TestPressed } from "./test-offer";
 

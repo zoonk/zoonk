@@ -69,6 +69,7 @@
     "./number-format-flaws": "./src/number-format-flaws.ts",
     "./org": "./src/org.ts",
     "./origin": "./src/origin.ts",
+    "./page-visit": "./src/page-visit.ts",
     "./plain-powers": "./src/plain-powers.ts",
     "./plot-scale": "./src/plot-scale.ts",
     "./posthog": "./src/posthog.ts",

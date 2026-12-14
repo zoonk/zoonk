@@ -14,7 +14,7 @@ import {
   TestOutRun,
   type TestOutTest,
 } from "@zoonk/learn/questions/test-out-run";
-import { LEFT, untilNavigation } from "@zoonk/ui/lib/page-visit";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useState, useTransition } from "react";
 import { answerTestOutAction, finishTestOutAction } from "./test-out-actions";

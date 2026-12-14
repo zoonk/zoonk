@@ -10,4 +10,4 @@ if (process.env.NODE_ENV === "production") {
   startSentryAfterPageLoad();
 }
 
-export { noteNavigationStart as onRouterTransitionStart } from "@zoonk/ui/lib/page-visit";
+export { noteNavigationStart as onRouterTransitionStart } from "@zoonk/utils/page-visit";
