@@ -19,7 +19,10 @@ struct ZoonkList<Content: View>: View {
 
   var body: some View {
     ScrollViewReader { scroll in
-      list.environment(\.listScroll, scroll)
+      Group(sections: content) { sections in
+        list(sections)
+      }
+      .environment(\.listScroll, scroll)
     }
     .scrollContentBackground(isInSheet ? .hidden : .automatic)
     // A pushed list paints the elevated system color over the sheet's presentation background.
@@ -37,7 +40,7 @@ struct ZoonkList<Content: View>: View {
     .headsPage()
   }
 
-  private var list: some View {
+  private func list(_ sections: SectionCollection) -> some View {
     let margin = rowMargin
     // After a resize UIKit lays the separators of retained cells out from its 8pt margin,
     // even with wider row insets. Keep the rest inside the row so its guides move with its text.
@@ -46,8 +49,27 @@ struct ZoonkList<Content: View>: View {
       // Main's 11pt sits outside a 20pt line, which centers Geist's own 18pt line at 14pt.
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
-      ForEach(sections: content) { section in
+      ForEach(sections) { section in
+        let spokenOnly = section.header.first?.containerValues.spokenHeadingOnly == true
+        let opensSheet = isInSheet && section.id == sections.first?.id
+
         Section {
+          // A plain list pins its header. Keep the title in the scrollable rows, with any
+          // actions in the title responding independently of the rest of the row.
+          if !section.header.isEmpty && !spokenOnly {
+            VStack(alignment: .leading, spacing: 0) {
+              section.header
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.borderless)
+            .layoutSectionText()
+            .listRowInsets(.horizontal, margin)
+            .listRowInsets(.top, opensSheet ? listSectionGap + 8 : 10)
+            .listRowInsets(.bottom, 10)
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+          }
+
           ForEach(subviews: section.content) { row in
             row
               .background {
@@ -69,7 +91,7 @@ struct ZoonkList<Content: View>: View {
               .rowLabelColumn()
           }
         } header: {
-          section.header
+          if spokenOnly { section.header }
         } footer: {
           section.footer
         }
@@ -105,6 +127,7 @@ private struct SectionSeparator {
 }
 
 extension ContainerValues {
+  @Entry var spokenHeadingOnly = false
   @Entry fileprivate var sectionSpacing: ListSectionSpacing?
   @Entry fileprivate var sectionMargins: SectionMargins?
   @Entry fileprivate var sectionSeparator: SectionSeparator?
