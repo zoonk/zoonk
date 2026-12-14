@@ -368,7 +368,11 @@ describe("mistake patterns", () => {
     });
 
     await expect(
-      getStudyBlockStory({ blockId: block.id, sessionId: session.id }),
+      getStudyBlockStory({
+        blockId: block.id,
+        sessionId: session.id,
+        timeZone: "America/Sao_Paulo",
+      }),
     ).resolves.toMatchObject({
       status: "ready",
       story: {

@@ -7,8 +7,10 @@ import {
 } from "@zoonk/ui/components/alert-dialog";
 import { NativeSelectButton } from "@zoonk/ui/components/native-select";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
+import { PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { type CountryChoice } from "../country/country-choice";
 import { CountryPicker } from "../country/country-picker";
@@ -82,7 +84,11 @@ function ContentCountryControl({ country }: { country: PlanContentCountry }) {
     const { code } = asking;
 
     startSaving(async () => {
-      const { data: saved } = await safeAsync(() => country.onChange(code));
+      const { data: saved } = await safeAsync(() => untilNavigation(country.onChange(code)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       // Updates after an `await` join the transition only when started in one again.
       startSaving(() => {
@@ -99,9 +105,7 @@ function ContentCountryControl({ country }: { country: PlanContentCountry }) {
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium" id={titleId}>
-        {t("Country")}
-      </h3>
+      <PageSectionTitle id={titleId}>{t("Country")}</PageSectionTitle>
 
       <NativeSelectButton
         aria-haspopup="dialog"

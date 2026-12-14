@@ -121,31 +121,26 @@ private struct SubjectContent: View {
   let subject: SyllabusSubject
 
   var body: some View {
-    PaneSplit(primaryShare: 0.55) {
+    PaneBeside(
+      isAvailable: written != nil || subject.hasDetails, paneEdge: .trailing, primaryShare: 0.55
+    ) {
+      ZoonkList {
+        writtenSections
+        if subject.hasDetails {
+          SubjectDetails(subject: subject, edition: syllabus.questionsSource?.edition)
+        }
+      }
+    } content: { beside in
       ZoonkList {
         header
+        if !beside { writtenSections }
         coversSection
         chaptersSection
         moreSection
         cadenceSection
         matrixSection
       }
-    } secondary: {
-      // As on the web, only the side pane holds the written part's standing and the exam's details.
-      ZoonkList {
-        writtenSections
-        SubjectDetails(subject: subject, edition: syllabus.questionsSource?.edition)
-      }
-    } single: {
-      ZoonkList {
-        header
-        writtenSections
-        coversSection
-        chaptersSection
-        moreSection
-        cadenceSection
-        matrixSection
-      }
+      .lonePage(!beside)
     }
     .farTopicSheet($farTopic, goal: goal) { router.open($0) }
     .sheet(isPresented: $showsTopics) {
@@ -240,17 +235,15 @@ private struct SubjectContent: View {
 
   private var sharedExams: [GoalSyllabus.SharedExam] { syllabus.sharedExams(of: subject) }
 
-  /// Main's `SubjectFacts`: where the subject comes from when its name doesn't say, and its weight
-  /// when the exam gives no question count. How far in it is, the readouts under it say.
   private var facts: [String] {
+    let score = subjectScore(share: subject.share, qualifyingParts: subject.qualifyingParts)
     if let written {
-      return writtenFacts(written)
+      return writtenFacts(written) + score
     }
 
-    return [origin, examShare].compactMap(\.self)
+    return [origin].compactMap { $0 } + score
   }
 
-  /// A written part says how many questions, its official time and its share of the exam.
   private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
     [
       written.questions.map {
@@ -259,15 +252,12 @@ private struct SubjectContent: View {
           comment: "[assessment-count] A written part's questions")
       },
       written.minutes.map { studyDuration(minutes: $0) },
-      written.share.map {
-        String(
-          localized: "\(WritingLabels.share($0)) of the exam",
-          table: "Exam", comment: "A subject's weight")
-      },
     ].compactMap(\.self)
   }
 
   private var origin: String? {
+    if subject.qualifyingParts?.isEmpty == false { return nil }
+
     if subject.isExtra {
       return syllabus.extraLabel
     }
@@ -278,17 +268,6 @@ private struct SubjectContent: View {
 
     return subject.source == "notice" && syllabus.fromMaterial
       ? String(localized: "From your material", table: "Plan") : nil
-  }
-
-  private var examShare: String? {
-    guard (subject.questions ?? 0) == 0, let share = subject.share else {
-      return nil
-    }
-
-    return String(
-      localized:
-        "\(share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) of the exam",
-      table: "Exam", comment: "A subject's weight")
   }
 
   private var knownLine: Text? {
@@ -688,7 +667,7 @@ private struct FarTopicSheets: ViewModifier {
   }
 }
 
-/// Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40%
+/// Main's `SubjectReadouts`: how far into the subject as the headline ("36% study progress", or "40%
 /// done" where nothing is tested), what it rests on at the line's end ("11 of 15 right"), and the
 /// bar under both. An exam subject out of the plan keeps its preparation, since the exam still
 /// tests it; any other subject out of it has nothing to show.
@@ -746,14 +725,17 @@ private struct SubjectReadouts: View {
     let percent = preparation.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
 
     return AttributedString(
-      localized: "**\(percent)** prepared", table: "Plan",
+      localized: "**\(percent)** study progress", table: "Plan",
       comment:
-        "The exam preparation readout on the Plan, its share drawn large, like \"14% prepared\"")
+        "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
+    )
   }
 }
 
-/// Main's `SubjectDetails`: the subject's questions on the exam, when the plan studies it next and
-/// the lessons it skips.
+extension SyllabusSubject {
+  fileprivate var hasDetails: Bool { (questions ?? 0) > 0 || lessonsKnown > 0 }
+}
+
 private struct SubjectDetails: View {
   let subject: SyllabusSubject
   let edition: String?
@@ -761,29 +743,27 @@ private struct SubjectDetails: View {
   var body: some View {
     let questions = subject.questions ?? 0
 
-    if questions > 0 || subject.lessonsKnown > 0 {
-      Section {
-        if questions > 0 {
-          row(questionsLabel) {
-            Text(questions, format: .number)
-              .typeStyle(.data)
-          }
+    Section {
+      if questions > 0 {
+        row(questionsLabel) {
+          Text(questions, format: .number)
+            .typeStyle(.data)
         }
-
-        if subject.lessonsKnown > 0 {
-          row(
-            Text(
-              "Skipped", tableName: "Plan",
-              comment: "[lesson-count-label] Label of a subject's lessons the learner already knew")
-          ) {
-            Text(
-              "\(subject.lessonsKnown) lessons", tableName: "Plan",
-              comment: "How many lessons a chapter has")
-          }
-        }
-      } header: {
-        SectionTitle(Text("Details", tableName: "Plan"))
       }
+
+      if subject.lessonsKnown > 0 {
+        row(
+          Text(
+            "Skipped", tableName: "Plan",
+            comment: "[lesson-count-label] Label of a subject's lessons the learner already knew")
+        ) {
+          Text(
+            "\(subject.lessonsKnown) lessons", tableName: "Plan",
+            comment: "How many lessons a chapter has")
+        }
+      }
+    } header: {
+      SectionTitle(Text("Details", tableName: "Plan"))
     }
   }
 
@@ -1147,8 +1127,6 @@ private struct TopicGroupRow: View {
     .accessibilityValue(mark?.words ?? Text(verbatim: ""))
   }
 
-  /// Main's `TopicChapters`: a chapter under its topic, its book before its words; one not
-  /// written yet says when it comes, and a far one opens its sheet.
   @ViewBuilder
   private func chapterRow(_ chapter: SyllabusSubject.Chapter) -> some View {
     if let chapterId = chapter.chapterId {
@@ -1180,19 +1158,13 @@ private struct TopicGroupRow: View {
     ListRow(
       Text(chapter.title)
         .typeWeight(.regular, legibility: legibility)
-        .foregroundStyle(.mutedForeground)
+        .foregroundStyle(.mutedForeground),
+      description: chapter.chapterId == nil
+        ? writingLine(far: chapter.far, lessons: chapter.plannedLessons) : nil
     ) {
       Image(systemName: "book")
         .accessibilityHidden(true)
-    } trailing: {
-      if chapter.chapterId == nil,
-        let line = writingLine(far: chapter.far, lessons: chapter.plannedLessons)
-      {
-        line
-          .typeStyle(.meta)
-      }
     }
-    .lineLimit(2)
     .accessibilityElement(children: .combine)
   }
 }

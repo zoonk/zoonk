@@ -14,14 +14,17 @@ import { type SubjectTopics, type TopicSubject, toReadableTopics } from "./subje
 /**
  * Each subject's syllabus is read on its own: a long notice's whole syllabus (787 topics in the
  * TJPB's) and Gemini 3.8 Flash's thinking overran its 65,535 output tokens in one reading (5 Dec
- * 2026). On 8 cases run three times from the documents' text (6 Dec 2026), Gemini 3.8 Flash at low
- * reasoning scored 10.00 at $14.63/1k. Luna at low scored 9.81 at $2.59/1k (5 Dec), leaving out the
- * TI specialties' shared fundamentals and, once, two of the Judiciária specialty's disciplines.
- * Claude Haiku 5.5 scored 9.73 at $6.34/1k, copying the ENEM matrix's skill statements instead of
- * its contents in 2 of 3 runs. A topic left out is lost to every learner of the exam, so Flash.
+ * 2026). On 9 cases run three times from the documents' text (12 Dec 2026), Gemini 3.8 Flash and
+ * GPT-6.1 Terra at low reasoning were right in all 27 runs, at $21.46/1k and $28.50/1k, and copied
+ * the ЕГЭ physics codifier's 50 topics word for word (Flash once 49). Luna at low listed the ENEM
+ * humanities matrix's description items as topics under its contents in 2 of 3 runs, copied as few
+ * as 32 of the codifier's topics word for word, and once left out parts of the Judiciária and TI
+ * specialties. On the earlier prompt, Luna at medium, Claude Haiku 5.5 and Claude Sonnet 5.5 all
+ * got the matrix wrong too. A topic left out is lost to every learner of the exam, so Flash, with
+ * Terra when Flash fails or refuses.
  */
 const defaultModel = "google/gemini-3.8-flash";
-const fallbackModels = ["openai/gpt-6-luna"] as const;
+const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 const defaultReasoning: Reasoning = "low";
 /**
  * A notice's subjects are read at once, so one long syllabus waits on the provider's load: a TJPB

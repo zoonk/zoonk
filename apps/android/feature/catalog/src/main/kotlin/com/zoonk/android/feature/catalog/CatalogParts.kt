@@ -58,6 +58,7 @@ import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -67,13 +68,12 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PickKeyOptions
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.layoutTarget
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatDuration
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.format.varietyName
@@ -87,9 +87,7 @@ import com.zoonk.api.models.CatalogTryLesson
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.util.Locale
 import java.util.UUID
-import kotlin.math.roundToLong
 
 /** Main's readable column (`max-w-column`) on any window. */
 internal val COLUMN_WIDTH = 640.dp
@@ -156,18 +154,6 @@ internal class SwitchThenToday(
             switched.send(started, saved)
         }
     }
-}
-
-/** Main's `getTotalDuration`: minutes under an hour, rounded hours ("~3 hr") after. */
-internal fun formatTotalDuration(
-    totalMinutes: Double,
-    locale: Locale,
-): String {
-    val minutes = totalMinutes.roundToLong()
-    if (minutes < MINUTES_PER_HOUR) return formatMinutes(minutes.toInt(), locale)
-
-    val hours = (minutes.toDouble() / MINUTES_PER_HOUR).roundToLong()
-    return "~" + formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale)
 }
 
 /** Scales with the text, as main's `size-10` mark does with the page's font. */
@@ -248,13 +234,13 @@ internal fun LineWithIcon(
     style: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(
-            painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.glyphInk(icon).padding(top = 2.dp).size(markDp(ICON_SIZE)),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        FirstLineIcon(
+            icon,
+            style,
+            markDp(ICON_SIZE),
+            modifier = Modifier.glyphInk(icon),
         )
-        Text(text, color = color, style = style)
+        ReadingText(text, Modifier.alignByBaseline(), color = color, style = style)
     }
 }
 
@@ -540,5 +526,3 @@ internal fun CheckLines(
 
 private const val MARK_SIZE = 40
 private const val ICON_SIZE = 16
-private const val MINUTES_PER_HOUR = 60L
-private const val SECONDS_PER_MINUTE = 60L

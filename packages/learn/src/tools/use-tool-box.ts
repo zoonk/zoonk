@@ -2,8 +2,8 @@
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { startTransition, useState, useTransition } from "react";
-import { useShownUploads } from "../onboarding/entry/attach-notices";
 import { useGoalFieldAction } from "../onboarding/entry/goal-field";
 import { type StartAttachment } from "../onboarding/entry/material-goal";
 import { useAttachMaterial } from "../onboarding/entry/use-attach-material";
@@ -44,7 +44,6 @@ export function useToolBox({
   // The form resets to these as it sends, so words that don't go stay in the box.
   const [heldWords, setHeldWords] = useState<string | null>(null);
   const [sending, startSending] = useTransition();
-  const capped = Boolean(useShownUploads()?.limit);
   const hasMaterial = attached.some((item) => isSendable(item));
 
   useFollowReading({
@@ -58,7 +57,6 @@ export function useToolBox({
     canAttach: true,
     items: attached,
     language,
-    linksCapped: capped,
     maxSources: MAX_GOAL_SOURCES,
     onAdded: setAdded,
     setItems: setAttached,
@@ -68,14 +66,19 @@ export function useToolBox({
     startTransition(() => setHeldWords(words));
 
     startSending(async () => {
-      const ready = await material.prepare().catch(() => null);
+      const ready = await untilNavigation(material.prepare()).catch(() => null);
+
+      if (ready === LEFT) {
+        return;
+      }
+
       const sourceIds = ready?.filter((item) => isSendable(item)).map((item) => item.id);
 
       if (!sourceIds || (sourceIds.length === 0 && !words)) {
         return;
       }
 
-      const { error } = await safeAsync(() => onSend({ sourceIds, words }));
+      const { error } = await safeAsync(() => untilNavigation(onSend({ sourceIds, words })));
 
       if (error) {
         onFailed();
@@ -92,7 +95,7 @@ export function useToolBox({
   return {
     added,
     attached,
-    capped,
+    capped: material.capped,
     /** What the box holds after a send that didn't leave the page. */
     defaultValue: shownWords,
     field,

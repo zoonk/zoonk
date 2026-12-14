@@ -135,7 +135,7 @@ export async function recordSpokenPracticeAnswer({
       timeZone: answer.timeZone,
       userId,
     },
-    claim: heldTakeId
+    claimHeld: heldTakeId
       ? async (transaction) =>
           (await claimHeldTake(transaction, heldTakeId, { keepForSettlement, userId }))
             ? null

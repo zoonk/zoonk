@@ -5,7 +5,7 @@ import { hashSeed } from "./seeded-random";
 import { MAIN_URL } from "./url";
 
 /** Bump when the certificate's design changes, so shared images aren't served from old caches. */
-const CERTIFICATE_DESIGN_VERSION = 1;
+const CERTIFICATE_DESIGN_VERSION = 2;
 
 const ISSUER = "Zoonk";
 

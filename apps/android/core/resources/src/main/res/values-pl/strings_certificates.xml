@@ -42,7 +42,7 @@
   "certificates_level_complete": "f9861a5ced569dc935964c6af4cbdab7bd001d75f207e64da90433cb0a756e34",
   "certificates_level_on_zoonk": "19fb4baa77e53553656742e59c27a196985497c6fedc6511fe15757203f5fa20",
   "certificates_link_copied": "23da9fddf6487a6f877e44f3ec9b9672e34e851e05ab9b52436038a2354087bb",
-  "certificates_link_note": "8762baacb20e3c289ee6a37b45dc76a5d8f960840eb4d93307081a04651cd722",
+  "certificates_link_note": "3855aea6cb1ca85a14b24df2dd50807798297f42ec7b42f183ea5e494219c39f",
   "certificates_linkedin_credential_id": "d847da7c505e6f8082774a439e8b2a89767377b0d334bf9b717991af0d34a1c9",
   "certificates_linkedin_credential_url": "d8a252eeb9a959118239adff8c192e0d0235d9a5601f5bf53ad5522f2c9435f9",
   "certificates_linkedin_description": "e5ce8786fb1620d3f2fec3c73d27462ae784ad77d4646fd0af80c3c9c0a81b3c",
@@ -71,6 +71,7 @@
   "certificates_print": "05a53fb51e5754cb9ed914de11d38f91c156bb0a17a7cbb6d5979bfd26239195",
   "certificates_recipient_name": "0c4252ce26785e2bd937943fad0ada06c6632caade6e4c79a67e3d4b3f490d3f",
   "certificates_save": "381ce59d54b04f03564d581f1a64baf37f31e1d8e951611bc20d023af1a905b5",
+  "certificates_see_full": "06230a4b00d6b22ad02a5e9532b26c6ea161fa5259216c401960187d787711b6",
   "certificates_share": "dcfcf6a13d789b6f2ef1ac7915646a63265f438b98256508e98d04b1bd776d37",
   "certificates_title": "28b3e99cab61d01238f1f0266858ac40f4727e64cc98e1bdc9225f0e350c67a0",
   "certificates_topics_covered": "43899ea75e1f3d160f5d4795b1cb3d2fab3afab73dcc5fb79e90f4024d3cf3b3",
@@ -97,6 +98,7 @@
     <string name="certificates_gate_title">Certyfikaty wymagają subskrypcji</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Zobacz certyfikat</string>
+    <string name="certificates_see_full">Zobacz certyfikat w pełnym rozmiarze</string>
     <string name="certificates_view_several">Zobacz certyfikaty</string>
     <!-- On a finished plan's card: issues the course's certificate, which wasn't issued yet. -->
     <string name="certificates_get">Odbierz certyfikat</string>
@@ -125,7 +127,7 @@
     <!-- Saves the certificate's picture to the phone's Pictures. -->
     <string name="certificates_download">Pobierz</string>
     <string name="certificates_link_copied">Skopiowano link</string>
-    <string name="certificates_link_note">Każdy, kto ma link, może zobaczyć ten certyfikat. Jego strona nie pojawia się w wynikach wyszukiwania.</string>
+    <string name="certificates_link_note">Każdy, kto ma link, może zobaczyć ten certyfikat.</string>
     <!-- A short message after the certificate's picture was saved to the phone's Pictures. -->
     <string name="certificates_downloaded">Zapisano w folderze Obrazy</string>
     <string name="certificates_picture_failed">Nie udało się wczytać certyfikatu. Spróbuj ponownie.</string>

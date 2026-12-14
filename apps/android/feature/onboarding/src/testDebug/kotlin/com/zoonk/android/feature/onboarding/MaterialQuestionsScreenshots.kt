@@ -94,6 +94,7 @@ class MaterialQuestionsScreenshots {
         }
         if (open) compose.unfoldBook(folds)
         compose.waitForIdle()
+        write("material-start-empty-$name")
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.setAttached(listOf(AttachedSource(UUID.randomUUID().toString(), "Cell cycle.pdf")))
@@ -109,6 +110,12 @@ class MaterialQuestionsScreenshots {
             compose.waitForIdle()
         }
         write("material-questions-filled-$name")
+        compose.runOnUiThread {
+            vm.question.setTextAndPlaceCursorAtEnd("Why does mitosis have four phases?")
+            vm.leaveQuestions()
+        }
+        compose.waitForIdle()
+        write("material-questions-back-$name")
     }
 
     private fun write(name: String) {

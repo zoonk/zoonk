@@ -32,7 +32,7 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.busyClickable
-import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.api.models.StudyMission
 
 @Composable
@@ -42,13 +42,14 @@ fun MissionRows(
     buddyName: String,
     onOpen: (MissionOpens) -> Unit,
     modifier: Modifier = Modifier,
+    startsEnabled: Boolean = true,
     opening: (DayMission) -> Boolean = { false },
     openFailed: (DayMission) -> Boolean = { false },
 ) {
     Column(modifier) {
         missions.forEachIndexed { index, mission ->
             if (index > 0) HorizontalDivider()
-            MissionRow(mission, buddy, buddyName, opening(mission), openFailed(mission), onOpen)
+            MissionRow(mission, buddy, buddyName, opening(mission), startsEnabled, openFailed(mission), onOpen)
         }
     }
 }
@@ -59,6 +60,7 @@ private fun MissionRow(
     buddy: BuddyLook,
     buddyName: String,
     busy: Boolean,
+    startsEnabled: Boolean,
     openFailed: Boolean,
     onOpen: (MissionOpens) -> Unit,
 ) {
@@ -71,6 +73,7 @@ private fun MissionRow(
         openLabel = missionOpenLabel(mission, buddyName),
         onOpen = opens?.let { { onOpen(it) } },
         busy = busy,
+        waiting = !busy && opens is MissionOpens.Stop && !startsEnabled,
         openFailed = openFailed,
     )
 }
@@ -84,8 +87,8 @@ fun MissionMark(
 ) {
     when {
         done -> DoneMark()
-        kind == StudyMission.Kind.CHALLENGE || kind == StudyMission.Kind.WEEKLY_CHALLENGE -> Trickster(Modifier.size(20.dp))
-        kind == StudyMission.Kind.ASK_BUDDY -> Buddy(buddy, Modifier.size(16.dp), crop = BuddyCrop.Face)
+        kind == StudyMission.Kind.CHALLENGE || kind == StudyMission.Kind.WEEKLY_CHALLENGE -> Trickster(Modifier.size(rowMarkSize()))
+        kind == StudyMission.Kind.ASK_BUDDY -> Buddy(buddy, Modifier.size(rowMarkSize()), crop = BuddyCrop.Face)
         else -> KindMark(kind.learnKind)
     }
 }
@@ -98,6 +101,7 @@ private fun MissionListRow(
     openLabel: String?,
     onOpen: (() -> Unit)?,
     busy: Boolean,
+    waiting: Boolean,
     openFailed: Boolean,
 ) {
     val doneLabel = stringResource(R.string.today_step_done)
@@ -106,14 +110,25 @@ private fun MissionListRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .then(if (onOpen != null) Modifier.busyClickable(busy, onClickLabel = openLabel, onClick = onOpen) else Modifier)
-                .semantics { if (done) stateDescription = doneLabel }
+                .then(
+                    if (onOpen != null) {
+                        Modifier.busyClickable(
+                            busy,
+                            enabled = !waiting,
+                            focusableWhenDisabled = waiting,
+                            onClickLabel = openLabel,
+                            onClick = onOpen,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ).semantics { if (done) stateDescription = doneLabel }
                 .heightIn(min = 48.dp)
                 .padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { mark() }
+        Box(Modifier.width(rowMarkSize()), contentAlignment = Alignment.Center) { mark() }
 
         Column(Modifier.weight(1f)) {
             Text(

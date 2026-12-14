@@ -30,7 +30,6 @@ import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.PointsValue
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
-import com.zoonk.android.feature.writing.formatPoints
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.feature.writing.readableMinimum
@@ -181,21 +180,7 @@ private fun WrittenPracticeSubjectsInner.inPoints(): Boolean =
 @Composable
 private fun minimumLine(points: WrittenPartPoints): String? {
     val minimum = points.readableMinimum() ?: return null
-    val locale = currentLocale()
-    val max = points.max
-    return when {
-        minimum.unit == WrittenPartPointsMinimum.Unit.PERCENT -> {
-            stringResource(R.string.goalcontent_written_minimum_share, formatPercent(minimum.value / PERCENT, locale))
-        }
-
-        max != null -> {
-            stringResource(R.string.goalcontent_written_minimum_of, formatPoints(minimum.value, locale), formatPoints(max, locale))
-        }
-
-        else -> {
-            stringResource(R.string.goalcontent_written_minimum, formatPoints(minimum.value, locale))
-        }
-    }
+    return minimumLine(minimum.value, minimum.unit == WrittenPartPointsMinimum.Unit.PERCENT, points.max)
 }
 
 /**
@@ -349,7 +334,6 @@ internal fun writtenTrendBarShares(values: List<Double?>): List<Float> {
 }
 
 private const val TREND_SAMPLES = 4
-private const val PERCENT = 100.0
 private const val MIN_BAR_SHARE = 0.2f
 private const val OLDER_ALPHA = 0.4f
 private val BAR_HEIGHT = 20.dp

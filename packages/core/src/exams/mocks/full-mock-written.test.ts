@@ -12,9 +12,11 @@ import { loadWrittenSamples } from "../../learner/facts/written-samples";
 import { loadWritingEvidence } from "../../learner/written-evidence";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
+import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
-import { readSetId } from "../../sets/_test-utils/play-stop";
+import { expectSet } from "../../sets/_test-utils/play-stop";
 import { finishedSets } from "../../sets/_test-utils/set-goal";
+import { getGoalNext } from "../../sets/get-goal-next";
 import { startStop } from "../../sets/start-stop";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import {
@@ -26,7 +28,7 @@ import { readEssayContent } from "../essays/_utils/essay-content";
 import { type WritingCalibration } from "../essays/_utils/writing-calibration";
 import { getWritingAttempt } from "../essays/get-writing-attempt";
 import { WRITING_MAX_CHARACTERS_PER_LINE } from "../essays/writing-lines";
-import { loadWrittenProjection } from "../estimates/written-projection";
+import { loadWrittenProjection } from "../estimates/load-goal-estimates";
 import { loadExamHistory } from "../view/_utils/exam-history";
 import { CGU, CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
 import { getMock } from "./get-mock";
@@ -602,7 +604,14 @@ describe("written mock sittings", () => {
     await expect(
       loadWrittenProjection({
         goalId: goal.id,
-        objective: { calibrated: false, high: 82, low: 76, mocks: 1, scale: "percent" },
+        objective: {
+          calibrated: false,
+          high: 82,
+          low: 76,
+          mocks: 1,
+          scale: "percent",
+          source: "full",
+        },
         structure: CGU,
         userId: user.id,
       }),
@@ -837,7 +846,7 @@ describe("written mock sittings", () => {
 
     await expect(view(id)).resolves.toMatchObject({
       essays: [{ status: "pending" }, { status: "pending" }],
-      result: { total: 170 },
+      result: { points: { written: [{ pending: true, range: null }] }, total: 170 },
       status: "finished",
     });
 
@@ -862,9 +871,51 @@ describe("written mock sittings", () => {
     const graded = await view(id);
 
     expect(graded.essays).toMatchObject([{ status: "graded" }, { status: "graded" }]);
+
+    await expect(getPathGoalPreparation(goal.id)).resolves.toMatchObject({
+      preparation: {
+        writtenProjection: { objective: expect.any(Object), objectiveSource: "full" },
+      },
+    });
+
     expect(graded.review.map(({ itemId }) => itemId)).toContain(objectiveId);
     expect(graded.review.map(({ itemId }) => itemId)).not.toContain(short.id);
     expect(graded.review.map(({ itemId }) => itemId)).not.toContain(long?.id);
+  });
+
+  it("starts the written day the chooser lists, with its own clock and prompts", async () => {
+    const structure = structuredClone(CGU);
+
+    for (const section of structure.mock?.sections ?? []) {
+      section.day = section.kind === "written" ? 2 : 1;
+    }
+
+    const { goal, short, long } = await setup({ structure });
+    const options = await getMockOptions({ goalId: goal.id });
+
+    if (options.status !== "ready") {
+      throw new Error(options.status);
+    }
+
+    const days = options.view.options.filter(({ day }) => day === 2);
+    const [day] = days;
+
+    if (!day) {
+      throw new Error("Expected a written day");
+    }
+
+    expect(days).toMatchObject([
+      { areas: [], kind: "full", minutes: 210, written: ["Written test"] },
+    ]);
+
+    const shape = { area: day.area, day: day.day, kind: day.kind };
+    const id = await start(goal.id, shape);
+
+    await expect(view(id)).resolves.toMatchObject({
+      current: { questions: [{ itemId: short.id }, { itemId: long?.id }] },
+      sections: [{ essays: 2, minutes: 210, questions: 0 }],
+      shape: { area: null, day: 2, kind: "full" },
+    });
   });
 
   it("sits an exam with only a written test as a full mock", async () => {
@@ -1064,15 +1115,15 @@ describe("written mock sittings", () => {
     const { goal, user } = await setup({ structure: writtenOnly() });
 
     await finishedSets({ count: 5, goalId: goal.id });
+    const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
+    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
+
+    expect(set.stops).toMatchObject([{ kind: "mock", minutes: 210, questions: 2 }]);
+
     await useExtraWriting(user.id);
 
     await expect(
-      startStop({
-        goalId: goal.id,
-        setId: await readSetId(goal.id),
-        stopKey: "mock",
-        timeZone: "UTC",
-      }),
+      startStop({ goalId: goal.id, setId: set.id, stopKey: "mock", timeZone: "UTC" }),
     ).resolves.toMatchObject({ opening: { kind: "mock" }, status: "started" });
 
     const mock = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });

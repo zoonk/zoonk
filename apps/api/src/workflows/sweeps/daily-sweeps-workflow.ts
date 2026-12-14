@@ -29,6 +29,7 @@ import { listSilentAudioStep } from "../language/steps/silent-audio-steps";
 import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
 import { listLessonsOwingClipsStep } from "../lessons/steps/lesson-clips-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
+import { releaseEndedMapsStep } from "../mind-maps/steps/chapter-mind-map-steps";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import {
@@ -256,6 +257,7 @@ async function sweep(): Promise<SweepCounts> {
     levelTestAudio: voiceOwedLevelTestAudio(),
     levelTestBanks: checkOwedLevelTestBanks(),
     mindMapRedraws: startOwedMindMapRedraws(),
+    mindMapRuns: releaseEndedMapsStep(),
     mockSupply: listDueMockGoalsStep().then((goals) =>
       Promise.all(goals.map((goal) => startMockSupply(goal))),
     ),

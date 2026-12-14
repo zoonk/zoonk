@@ -6,6 +6,8 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { parsePlanGraph } from "../plans/path/plan-state";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
+import { startedStop } from "./_test-utils/play-stop";
 import { SET_NOW, finishedSets, pick, setGoalFixture } from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { type GoalNext, goalNextSchema } from "./set-contract";
@@ -191,6 +193,44 @@ describe(getGoalNext, () => {
       following: { lessons: 2, title: "When ownership is diluted" },
       set: { title: "When ownership is diluted" },
     });
+  });
+
+  it("names the same set next once a set opens and after a lesson of it is finished", async () => {
+    setClock();
+
+    const { goal, items, lessons } = await setGoalFixture({
+      chapters: [
+        { lessons: 2, title: "How shares work" },
+        { lessons: 6, title: "Picking dividend payers" },
+      ],
+    });
+
+    await prisma.planItem.updateMany({
+      data: { status: "done" },
+      where: { id: { in: items.slice(0, 2).map((item) => item.id) } },
+    });
+
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${lessons[2]?.id}` });
+
+    // A lesson left to study in an earlier chapter, as one the learner skipped leaves it.
+    await prisma.planItem.update({ data: { status: "todo" }, where: { id: items[1]?.id } });
+
+    const opened = await readNext(goal.id);
+
+    await refreshGoalPath({ goalId: goal.id });
+    const refreshed = await readNext(goal.id);
+
+    await prisma.planItem.update({
+      data: { completedAt: SET_NOW, status: "done" },
+      where: { id: items[2]?.id },
+    });
+
+    await refreshGoalPath({ goalId: goal.id });
+    const studied = await readNext(goal.id);
+
+    expect(opened.following).not.toBeNull();
+    expect(refreshed.following).toStrictEqual(opened.following);
+    expect(studied.following).toStrictEqual(opened.following);
   });
 
   it("reads preparing while the next lesson isn't outlined, and finished with its offer", async () => {
@@ -407,7 +447,7 @@ describe(getGoalNext, () => {
   it("holds a new lesson once the free lesson starts are used up, never one already started", async () => {
     setClock();
     const { lessons, goal, user } = await setGoalFixture();
-    const started = pick(lessons, 0);
+    const started = pick(lessons, 1);
 
     await prisma.usageRecord.createMany({
       data: Array.from({ length: FREE_LESSON_LIMIT }, (_, index) => ({
@@ -422,16 +462,18 @@ describe(getGoalNext, () => {
     const next = await readNext(goal.id);
 
     expect(next.set.stops.slice(0, 2)).toMatchObject([
-      { hold: null, lessonId: started.id, status: "todo" },
       {
         hold: {
           limit: { limit: FREE_LESSON_LIMIT, resource: "lessonStart", tier: "free" },
           status: "limitReached",
         },
-        lessonId: pick(lessons, 1).id,
+        lessonId: pick(lessons, 0).id,
         status: "todo",
       },
+      { hold: null, lessonId: started.id, status: "todo" },
     ]);
+
+    expect(next.nextKey).toBe(pick(next.set.stops, 1).key);
   });
 
   it("answers only the goal's own learner, and only for an active goal with a plan", async () => {

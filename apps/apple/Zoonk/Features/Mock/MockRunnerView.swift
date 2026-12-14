@@ -382,7 +382,7 @@ private struct MockEssayBox: View {
   let view: MockView
   let question: MockQuestion
   let isLocked: Bool
-  @FocusState private var isFocused: Bool
+  @State private var isFocused = false
 
   private var label: Text {
     Text("Your answer", tableName: "Essay", comment: "The box for a written answer")
@@ -401,11 +401,8 @@ private struct MockEssayBox: View {
       FittedTextInput(
         text: text, limit: EssayWriter.maxLength, axis: .vertical, growsWithText: true
       ) { text, selection in
-        TextEditor(text: text, selection: selection)
-          .typeStyle(.writing)
+        ScrollingTextField(text: text, selection: selection, isFocused: $isFocused, style: .writing)
           .frame(minHeight: 280)
-          .scrollContentBackground(.hidden)
-          .focused($isFocused)
           .disabled(isLocked)
           .accessibilityLabel(label)
           .accessibilityHint(Text(count?.words ?? ""))
