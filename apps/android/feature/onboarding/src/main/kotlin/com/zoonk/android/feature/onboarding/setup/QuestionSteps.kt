@@ -37,10 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -53,6 +51,7 @@ import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.plan.ExamOptionChecks
 import com.zoonk.android.feature.plan.ExamPickLimit
+import com.zoonk.android.feature.plan.examChoiceQuestion
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.components.Button
@@ -64,6 +63,7 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.readOnlyFieldState
@@ -796,7 +796,6 @@ internal fun ColumnScope.ExamChoiceStep(
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     var picks by rememberSaveable { mutableStateOf(choices.filter { it.subjects.isNotEmpty() }.associate { it.group to it.subjects }) }
-    val takes = choices.sumOf { it.take }
     val answer = { picked: Map<String, List<String>> ->
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputExamChoiceValue(
@@ -810,7 +809,7 @@ internal fun ColumnScope.ExamChoiceStep(
     }
 
     StepForm(
-        title = stringResource(if (takes == 1L) R.string.onboarding_exam_choice_title_one else R.string.onboarding_exam_choice_title_other),
+        title = stringResource(R.string.onboarding_row_subjects),
         subject = subject,
         canContinue = choices.all { !picks[it.group].isNullOrEmpty() },
         skipLabel = stringResource(R.string.onboarding_decide_later),
@@ -837,12 +836,7 @@ internal fun ColumnScope.ExamChoiceStep(
                     Choice(option.name, option.shortName ?: option.name)
                 }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    choice.group,
-                    modifier = Modifier.semantics { heading() },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                SectionHeader(examChoiceQuestion(choice))
                 if (choice.take > 1) {
                     ExamPickLimit(choice.take)
                     ExamOptionChecks(
@@ -901,16 +895,18 @@ internal fun ColumnScope.BuddyStep(
 
 /** Only a screen's first field takes focus as it opens. */
 @Composable
-private fun AnswerField(
+internal fun AnswerField(
     label: String,
     placeholder: String?,
     state: TextFieldState,
     focusFirst: Boolean = true,
+    enabled: Boolean = true,
     onDone: (() -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
     OutlinedTextField(
         state = state,
+        enabled = enabled,
         maxLength = MAX_ANSWER_LENGTH,
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
         label = label,
@@ -928,7 +924,7 @@ private fun AnswerField(
                         ImeAction.Next
                     },
             ),
-        onKeyboardAction = onDone?.let { { it() } },
+        onKeyboardAction = onDone?.let { submit -> { submit() } },
     )
     if (focusFirst) LaunchedEffect(Unit) { focus.requestFocus() }
 }

@@ -575,29 +575,15 @@ private struct ReasonQuestion: View {
   private func row(_ reason: LanguageAimView.Reason) -> some View {
     let copy = Self.copy(reason.reason)
 
-    return HStack(spacing: 12) {
-      ChoiceWords(
-        title: Text(copy.label),
-        detail: (reason.reason == "certificate" ? certificateExample : copy.description).map {
-          Text(verbatim: $0)
-        }
-      )
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      VStack(alignment: .trailing, spacing: 2) {
-        if let aim = reason.aim {
-          Text(verbatim: aim)
-            .foregroundStyle(Color(.foreground))
-        } else {
+    return ChoiceWords(
+      title: Text(verbatim: copy.label),
+      detail: reason.reason == "certificate"
+        ? certificateExample.map { example in
           Text(
-            "Exam", tableName: "Onboarding",
-            comment: "Beside a language goal's reason: a certificate's plan follows its exam"
-          )
-          .foregroundStyle(Color(.foreground))
+            "For example: \(example)", tableName: "Onboarding",
+            comment: "An exam a language learner might want to pass")
         }
-      }
-      .typeStyle(.data)
-    }
+        : copy.description.map { Text(verbatim: $0) })
   }
 
   @ViewBuilder
@@ -605,8 +591,8 @@ private struct ReasonQuestion: View {
     if reason == "certificate" {
       LabeledField(
         label: Text(
-          "Which certificate?", tableName: "Onboarding",
-          comment: "Box for the certificate a language learner wants to pass"),
+          "Which exam?", tableName: "Onboarding",
+          comment: "Box for the exam a language learner wants to pass"),
         prompt: nil, text: $words, limit: onboardingAnswerLimit)
     } else {
       LabeledField(
@@ -1193,21 +1179,13 @@ private struct ExamChoiceQuestion: View {
 
   var body: some View {
     QuestionForm {
-      let takes = choices.map(\.take).reduce(0, +)
-
       StepHeader(
         subject: subject,
-        title: takes == 1
-          ? Text(
-            "Which one will you take?", tableName: "Onboarding",
-            comment: "Asks which of an exam's optional subjects the learner takes")
-          : Text(
-            "Which ones will you take?", tableName: "Onboarding",
-            comment:
-              "Asks which of an exam's optional subjects the learner takes, for several choices"),
-        description: nil)
+        title: Text("Subjects", tableName: "Onboarding", comment: "Exam subjects the learner named")
+      )
 
       ForEach(choices, id: \.group) { choice in
+        let question = Text.examChoiceQuestion(group: choice.group, take: choice.take)
         let options = choice.options.map {
           GoalPlan.ExamChoice.Option(
             fixedPick: $0.fixedPick, name: $0.name, shortName: $0.shortName)
@@ -1225,7 +1203,7 @@ private struct ExamChoiceQuestion: View {
                 get: { picks[choice.group] ?? [] },
                 set: { picks[choice.group] = $0 }))
           } header: {
-            SectionTitle(Text(choice.group))
+            SectionTitle(question)
           }
         } else {
           ChoiceRows(
@@ -1236,7 +1214,7 @@ private struct ExamChoiceQuestion: View {
                 detail: nil)
             },
             picked: picks[choice.group]?.first,
-            header: Text(choice.group)
+            header: question
           ) { name in
             picks[choice.group] = [name]
           }

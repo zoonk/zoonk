@@ -24,13 +24,13 @@ const NEXT_TONE: Readonly<Record<NextStopState, string>> = {
     "bg-success/10 text-success-text ring-success shadow-[0_0_0_8px_color-mix(in_oklab,var(--success)_15%,transparent)]",
 };
 
-const NEXT_ICON_CLASS = "size-8 text-current [@media(width<20em)]:size-5";
+const NEXT_ICON_CLASS = "size-2/5 text-current";
 
 function NextStop({ kind, state }: { kind: LearnKind; state: NextStopState }) {
   return (
     <span
       className={cn(
-        "flex size-20 shrink-0 items-center justify-center rounded-full ring-2 ring-inset [@media(width<20em)]:size-12",
+        "flex size-20 shrink-0 items-center justify-center rounded-full ring-2 ring-inset @max-[21rem]/stops:size-[min(3rem,40cqw)]",
         NEXT_TONE[state],
       )}
       data-slot="stops-line-next"
@@ -61,8 +61,8 @@ const MOST_LARGE = 6;
 type StopSize = "dot" | "large" | "small";
 
 const DISC_SIZE: Readonly<Record<Exclude<StopSize, "dot">, string>> = {
-  large: "size-12 [&_svg]:size-5 [@media(width<20em)]:size-7 [@media(width<20em)]:[&_svg]:size-3.5",
-  small: "size-7 [&_svg]:size-3.5 [@media(width<20em)]:size-2.5 [@media(width<20em)]:*:hidden",
+  large: "w-12 [&_svg]:size-5 @max-[21rem]/stops:w-7 @max-[21rem]/stops:[&_svg]:size-1/2",
+  small: "w-7 [&_svg]:size-3.5 @max-[21rem]/stops:w-2.5 @max-[21rem]/stops:*:hidden",
 };
 
 const DISC_TONE: Readonly<Record<Exclude<LineStop["state"], "next">, string>> = {
@@ -107,7 +107,7 @@ function Stop({
   if (size === "dot") {
     return (
       <span
-        className={cn("size-2.5 shrink-0 rounded-full", DOT_TONE[state])}
+        className={cn("aspect-square w-2.5 rounded-full", DOT_TONE[state])}
         data-slot="stops-line-stop"
         data-state={state}
       />
@@ -119,7 +119,7 @@ function Stop({
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full",
+        "flex aspect-square min-w-0 items-center justify-center rounded-full",
         DISC_SIZE[isLarge ? "large" : "small"],
         DISC_TONE[state],
         arrives && isLarge && "animate-settle",
@@ -161,6 +161,7 @@ function Track({
       className={cn(
         "bg-surface-3 relative h-0.5 flex-1 overflow-hidden",
         dense ? "min-w-1" : "min-w-2",
+        "@max-[21rem]/stops:min-w-[min(0.25rem,2cqw)]",
       )}
     >
       {fill && (
@@ -216,7 +217,11 @@ export function StopsLine({
   return (
     <div
       aria-label={label}
-      className={cn("flex w-full items-center", size === "large" && "justify-center", className)}
+      className={cn(
+        "@container/stops flex w-full items-center",
+        size === "large" && "justify-center",
+        className,
+      )}
       data-slot="stops-line"
       role="img"
     >

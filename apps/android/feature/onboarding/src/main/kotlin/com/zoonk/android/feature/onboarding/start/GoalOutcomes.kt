@@ -35,9 +35,9 @@ import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -293,7 +293,7 @@ internal fun ColumnScope.InstrumentGoal(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = onCreateAccount) { Text(stringResource(R.string.onboarding_create_account)) }
+                LinkButton(stringResource(R.string.onboarding_create_account), onClick = onCreateAccount)
             }
         }
 

@@ -66,7 +66,9 @@ export function ReasonStep({
       view.reason === reason && asksWords(reason) ? (
         <ReasonWords onChange={setWords} reason={view.reason} value={words} />
       ) : undefined,
-    ...(view.reason === "certificate" && { description: example }),
+    ...(view.reason === "certificate" && {
+      description: example ? t("For example: {example}", { example }) : null,
+    }),
     value: view.reason,
   }));
 

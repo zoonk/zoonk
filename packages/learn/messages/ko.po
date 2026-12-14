@@ -2932,6 +2932,7 @@ msgstr "챌린지 승리 횟수"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
+#: src/onboarding/steps/exam-choice-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
@@ -9751,11 +9752,6 @@ msgctxt "K8LmJV"
 msgid "Decide later"
 msgstr "나중에 정하기"
 
-#: src/onboarding/steps/exam-choice-step.tsx
-msgctxt "y_efbE"
-msgid "{count, plural, one {Which one will you take?} other {Which ones will you take?}}"
-msgstr "{count, plural, other {어떤 시험을 볼 건가요?}}"
-
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "BY-vT3"
 msgid "I know it well"
@@ -10027,6 +10023,12 @@ msgstr "조금 더 알려 주세요"
 msgctxt "22M_i9"
 msgid "Which exam?"
 msgstr "어떤 시험인가요?"
+
+#: src/onboarding/steps/reason-step.tsx
+#: src/writing/writing-next-step.tsx
+msgctxt "HiVJjN"
+msgid "For example: {example}"
+msgstr "예: {example}"
 
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "j4_o5O"
@@ -13511,11 +13513,6 @@ msgstr "더 다듬을 부분이 없어요"
 msgctxt "xpK1rU"
 msgid "Every criterion is complete."
 msgstr "모든 기준을 충족했어요."
-
-#: src/writing/writing-next-step.tsx
-msgctxt "HiVJjN"
-msgid "For example: {example}"
-msgstr "예: {example}"
 
 #: src/writing/writing-points-header.tsx
 msgctxt "0ZJgEc"

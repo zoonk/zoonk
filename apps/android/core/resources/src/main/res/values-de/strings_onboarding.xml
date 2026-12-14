@@ -56,8 +56,6 @@
   "onboarding_error_could_not_read": "ad735f44bb63cfa14219a258b87b85f4d37c2e84942303d775918271bf72fdc6",
   "onboarding_error_could_not_save": "d543733c5cbc67da37e76c27f09d6755e808b0d5c45a617f3dd3edb7700cfd84",
   "onboarding_error_one_moment": "a0bd75621bae3f72d13d3d6257be248c2aafd51b0d88393d2dec7eb6177786cc",
-  "onboarding_exam_choice_title_one": "8d506ea516671016dead431b9a7465c38d01b979d686bc309c7a1e09637da585",
-  "onboarding_exam_choice_title_other": "490b85e0aac594ffd853ceb5256463f103c360ea44d8913d9a9a10ee4c18dcfa",
   "onboarding_exam_date_confirm": "3dc30afd4143b7cf17773f8049e1603bb6090d2646c573142ebd561ec22a9926",
   "onboarding_exam_date_label": "f286e68edce9c1292a987424cbcff3d570ab8e1735ad8cab2396d6f1e4660f0d",
   "onboarding_exam_date_pick": "8c913bf64cbcba260303a5547f3c61f9627614868a013d154cd879acd96b6102",
@@ -185,10 +183,8 @@
   "onboarding_read_limit_free_day": "7f4650a4c869335d30064f398f73fe6146f20c55a24968d72fc0cbaa9ec16e29",
   "onboarding_read_limit_guest": "cd8c64d6e706096b03331a7b2b14779fbd9d6e1c0c19073e8cc94e1da2ab5c7e",
   "onboarding_read_limit_plus": "4a2680293ade9c8c5c7be6c03422d0ee66db7223044d78bf116238c2dff0e983",
-  "onboarding_reason_certificate": "17d6e8726741ca3f612befdb3ae17b95d281bd615269dcc5778f8315df340959",
+  "onboarding_reason_certificate": "d75ada6f9dec1cb41754e76723aceb0dd93ff10f61a59fbf0793f90186f8949e",
   "onboarding_reason_choices": "a7583a982bbf58a03ed7d3a340f070c445299544aa6ef0f9b877796fc7cc08ea",
-  "onboarding_reason_description": "c1a321708333a4116c3e9dd66335ebc9cd04e7ba42b27e5b87a73616502cb5d1",
-  "onboarding_reason_exam_plan": "9cceec8e2e697adc176aa2ab92a63ce584e433b92b4d7e7801371f7fdf781568",
   "onboarding_reason_fluent": "b663b1e2fe8acd34ef941729b42aca9ada14b0ce45c262e1595e1d216486b423",
   "onboarding_reason_fluent_description": "a6437a7a34039db96289fdbf1a8911885eb02f78cde7c8bbd3eff129bdd9677d",
   "onboarding_reason_other_description": "29b858d5364da40218eb3dc225eae626254f4f0233414e5250db3c16250fd835",
@@ -197,7 +193,7 @@
   "onboarding_reason_title": "7f0b3af1a32a1e0e363efef96244d5910cc56f497aa1b110655c3854cb484ce9",
   "onboarding_reason_travel": "a8ce2875089dff11ba3ffa99f5c3ffbe727ecbfab567d3002cb22908d2cfaae7",
   "onboarding_reason_travel_description": "8a74ff9c5e4d61e625de35472d5b3e0800fc02915e64b35f02c2ae2108f26156",
-  "onboarding_reason_which_exam": "6d86ae4fe440da369db9ec54ef25a717f4e02cbbf36a71be94158bca0c8db808",
+  "onboarding_reason_which_exam": "e3e5ee4f34f8f9d605420cc8a831f2828707bf9ae417f00a8d9b8cb860bc7e0c",
   "onboarding_reason_work": "684ceeffbae4c0b6521176f7e636c1b8e02db08cc064883692e1fd9af2f30de8",
   "onboarding_reason_work_description": "b5349a55f5fce6992148dab11a0466b877455c323a6bdae9034bdfb7f59b34c7",
   "onboarding_reason_your_words": "4f5a4295ce4d66eaba465b0533e1ee73249559ac01448156a39d3f6a9334ad3c",
@@ -643,7 +639,6 @@
     <string name="onboarding_position_title">Für welche Stelle bewirbst du dich?</string>
     <string name="onboarding_position_label">Stelle</string>
     <string name="onboarding_reason_title">Warum lernst du diese Sprache?</string>
-    <string name="onboarding_reason_description">Deine Antwort bestimmt, bis zu welchem Level dein Kurs geht.</string>
     <string name="onboarding_score_title">Welchen Score brauchst du?</string>
     <string name="onboarding_score_placeholder">Z. B. Band 7, 100 Punkte</string>
     <string name="onboarding_follow_ups_title">Erzähl uns etwas mehr</string>
@@ -664,8 +659,6 @@
     <string name="onboarding_date_not_booked">Noch nicht gebucht</string>
     <string name="onboarding_date_remove">Termin entfernen</string>
     <string name="onboarding_date_label">Datum</string>
-    <string name="onboarding_exam_choice_title_one">Welche Prüfung wirst du ablegen?</string>
-    <string name="onboarding_exam_choice_title_other">Welche Prüfungen wirst du ablegen?</string>
     <string name="onboarding_decide_later">Später entscheiden</string>
     <string name="onboarding_buddy_title">Wähle deinen Buddy</string>
     <string name="onboarding_buddy_description">Dein Buddy wächst, während du lernst.</string>
@@ -712,10 +705,9 @@
     <string name="onboarding_reason_work_description">Besprechungen, Vorstellungsgespräche und Unterricht</string>
     <string name="onboarding_reason_fluent">Fließend sprechen</string>
     <string name="onboarding_reason_fluent_description">Mühelos über fast alles sprechen</string>
-    <string name="onboarding_reason_certificate">Zertifikatsprüfung bestehen</string>
+    <string name="onboarding_reason_certificate">Prüfung bestehen</string>
     <string name="onboarding_reason_other_description">In deinen eigenen Worten</string>
-    <string name="onboarding_reason_which_exam">Welche?</string>
-    <string name="onboarding_reason_exam_plan">Dein Plan richtet sich nach den Prüfungsteilen und dem Score dieser Prüfung.</string>
+    <string name="onboarding_reason_which_exam">Welche Prüfung?</string>
     <string name="onboarding_reason_your_words">In deinen eigenen Worten</string>
     <string name="onboarding_reason_choices">Warum du die Sprache lernst</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->

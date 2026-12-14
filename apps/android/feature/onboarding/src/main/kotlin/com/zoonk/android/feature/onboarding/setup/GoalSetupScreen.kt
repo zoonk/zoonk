@@ -80,6 +80,7 @@ import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
@@ -319,7 +320,13 @@ fun GoalSetupScreen(
                             }
                         }
 
-                        else -> {}
+                        LoadState.Idle, LoadState.Loading -> {
+                            PageLoading()
+                        }
+
+                        LoadState.Empty -> {
+                            SetupContent { NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }) }
+                        }
                     }
                 }
             }

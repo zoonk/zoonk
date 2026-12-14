@@ -2932,6 +2932,7 @@ msgstr "Wygrane wyzwania"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
+#: src/onboarding/steps/exam-choice-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
@@ -9751,11 +9752,6 @@ msgctxt "K8LmJV"
 msgid "Decide later"
 msgstr "Zdecyduję później"
 
-#: src/onboarding/steps/exam-choice-step.tsx
-msgctxt "y_efbE"
-msgid "{count, plural, one {Which one will you take?} other {Which ones will you take?}}"
-msgstr "{count, plural, one {Który egzamin będziesz zdawać?} other {Które egzaminy będziesz zdawać?}}"
-
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "BY-vT3"
 msgid "I know it well"
@@ -10027,6 +10023,12 @@ msgstr "Opowiedz nam trochę więcej"
 msgctxt "22M_i9"
 msgid "Which exam?"
 msgstr "Jaki egzamin?"
+
+#: src/onboarding/steps/reason-step.tsx
+#: src/writing/writing-next-step.tsx
+msgctxt "HiVJjN"
+msgid "For example: {example}"
+msgstr "Na przykład: {example}"
 
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "j4_o5O"
@@ -13511,11 +13513,6 @@ msgstr "Nie ma już nic do poprawy"
 msgctxt "xpK1rU"
 msgid "Every criterion is complete."
 msgstr "Wszystkie kryteria są spełnione."
-
-#: src/writing/writing-next-step.tsx
-msgctxt "HiVJjN"
-msgid "For example: {example}"
-msgstr "Na przykład: {example}"
 
 #: src/writing/writing-points-header.tsx
 msgctxt "0ZJgEc"

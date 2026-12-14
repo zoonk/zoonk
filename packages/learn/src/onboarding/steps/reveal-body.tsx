@@ -246,9 +246,9 @@ export function RevealBody({
         )
       }
     >
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-6">
         {(first || preparing) && (
-          <div className="flex h-40 items-center ps-2">
+          <div className="flex items-center ps-2">
             {first ? <FirstSetLine {...first} /> : <PreparingLine />}
           </div>
         )}

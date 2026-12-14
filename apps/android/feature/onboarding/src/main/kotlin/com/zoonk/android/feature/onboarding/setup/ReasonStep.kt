@@ -1,27 +1,14 @@
 package com.zoonk.android.feature.onboarding.setup
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.plan.reasonTitleResource
-import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingAnswerInputReason
 import com.zoonk.api.models.PathOnboardingLanguageAim
@@ -39,12 +26,12 @@ internal fun ColumnScope.ReasonStep(
     val reason = words.values[0]
     val typed = words.values[1]
     val certificate = reason == "certificate"
+    val canContinue = reason.isNotEmpty() && (!certificate || typed.isNotBlank())
     StepForm(
         title = stringResource(R.string.onboarding_reason_title),
         subject = subject,
-        description = stringResource(R.string.onboarding_reason_description),
         pending = pending,
-        canContinue = reason.isNotEmpty() && (!certificate || typed.isNotBlank()),
+        canContinue = canContinue,
         onContinue = {
             reason.takeIf { it.isNotEmpty() }?.let { chosen ->
                 onAnswer(
@@ -58,7 +45,7 @@ internal fun ColumnScope.ReasonStep(
                 )
             }
         },
-    ) {
+    ) { continueStep ->
         ChoiceList(
             choices =
                 aim?.reasons.orEmpty().map { row ->
@@ -67,7 +54,7 @@ internal fun ColumnScope.ReasonStep(
                         key,
                         stringResource(requireNotNull(reasonTitleResource(key))),
                         if (key == "certificate") {
-                            certificateExample
+                            certificateExample?.let { stringResource(R.string.essay_for_example, it) }
                         } else {
                             stringResource(
                                 when (key) {
@@ -90,35 +77,17 @@ internal fun ColumnScope.ReasonStep(
                     words.fields[1].clearText()
                 }
             },
-            afterChoice = { key ->
-                if (reason == key && (certificate || key == "other")) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            state = words.fields[1],
-                            maxLength = MAX_ANSWER_LENGTH,
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            keyboardOptions =
-                                KeyboardOptions(
-                                    capitalization = KeyboardCapitalization.Sentences,
-                                    imeAction = ImeAction.Next,
-                                ),
-                            enabled = !pending,
-                            label =
-                                stringResource(
-                                    if (certificate) R.string.onboarding_reason_which_exam else R.string.onboarding_reason_your_words,
-                                ),
-                        )
-                        if (certificate) {
-                            Text(
-                                stringResource(R.string.onboarding_reason_exam_plan),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            },
         )
+        if (certificate || reason == "other") {
+            AnswerField(
+                label = stringResource(if (certificate) R.string.onboarding_reason_which_exam else R.string.onboarding_reason_your_words),
+                placeholder = null,
+                state = words.fields[1],
+                focusFirst = false,
+                enabled = !pending,
+                onDone = { if (canContinue && !pending) continueStep() },
+            )
+        }
     }
 }
 

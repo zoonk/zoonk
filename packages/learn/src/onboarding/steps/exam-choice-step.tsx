@@ -6,6 +6,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PageSectionTitle } from "../../_components/page";
 import { ExamOptionChecks, ExamPickLimit } from "../../plan/exam-choice-picks";
+import { useExamChoiceQuestion } from "../../plan/exam-choice-question";
 import { ChoiceList } from "../choice-list";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
@@ -31,7 +32,7 @@ export function ExamChoiceStep({
 
   const isComplete = choices.every((choice) => (picks[choice.group] ?? []).length > 0);
   const required = choices.some((choice) => choice.required);
-  const takes = choices.reduce((sum, choice) => sum + choice.take, 0);
+  const question = useExamChoiceQuestion();
 
   const answerWith = (picked: Picks) =>
     onAnswer({
@@ -56,10 +57,7 @@ export function ExamChoiceStep({
       pending={pending}
       skipLabel={t("Decide later")}
       subject={subject}
-      title={t(
-        "{count, plural, one {Which one will you take?} other {Which ones will you take?}}",
-        { count: takes },
-      )}
+      title={t("Subjects")}
     >
       {choices.map((choice) => {
         const options = choice.options.map((option) => ({
@@ -69,7 +67,7 @@ export function ExamChoiceStep({
 
         return (
           <section className="flex flex-col gap-1" key={choice.group}>
-            <PageSectionTitle>{choice.group}</PageSectionTitle>
+            <PageSectionTitle>{question(choice)}</PageSectionTitle>
 
             {choice.take > 1 ? (
               <>

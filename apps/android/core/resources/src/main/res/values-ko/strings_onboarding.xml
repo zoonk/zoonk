@@ -56,8 +56,6 @@
   "onboarding_error_could_not_read": "04385fcf59d24117d8edce3128fe319def97abcafc0920722c2193127f94a371",
   "onboarding_error_could_not_save": "fce8fda0cb8709956f7df5067d23bc4120f8f2a01f7f7562a81d407448472187",
   "onboarding_error_one_moment": "413a5e7d31a60d813b48d6c4599f7dd81cbc3b7c8f91201b4fa418ea09dab9db",
-  "onboarding_exam_choice_title_one": "d0efda3edd1e56e987dc5211e86e534fd7448dc38edee8ae1eed465c851d48d5",
-  "onboarding_exam_choice_title_other": "936bccc3021b4007134104c09ffa01a055c10900ac811cd107f91d7c014d175a",
   "onboarding_exam_date_confirm": "15052f67d8a63d2facce1827b73351550126daf2083a1a24883f9d548b5cb87c",
   "onboarding_exam_date_label": "9379d4f7d6b98a83f8d27391350cdc36b2312a5753d5b3acdec25b5ee92cbfa2",
   "onboarding_exam_date_pick": "ad7cae5abfc8e47709013dab08974c860e56ffcb6865eff177dbac73ab57920a",
@@ -185,10 +183,8 @@
   "onboarding_read_limit_free_day": "6925a1da2a87078bf06677c619592ac8978806bbde245e33bdd1efc575c11a55",
   "onboarding_read_limit_guest": "73391b71e2fbb9876a579f01864e25fd8324d5b48aaadacf9190e55eb9ba1c73",
   "onboarding_read_limit_plus": "b6ee871f2468115c69c8cd9b5ade0f8e3f40ad6c95afd50e3490870ce7805b6b",
-  "onboarding_reason_certificate": "6b64bd63bf03cb8820711b5e4f9dcaa845bb29d68c780a727bd1bfcd92caaeda",
+  "onboarding_reason_certificate": "0211b6121fe6c787da4d13cbc4662ffd4500022f50aade990828320b55f3f56f",
   "onboarding_reason_choices": "0269456a1529b47b517f6588c3400da014cd73868589f31b2df098e2a523d30d",
-  "onboarding_reason_description": "883081788963ff2227fabfa190138512f456431088187e15b928873550ae4cc8",
-  "onboarding_reason_exam_plan": "cafe676456becc71a08cf863ec6280e12e4b491e86d6e0952e136494236ecf83",
   "onboarding_reason_fluent": "a1179e0117f5b1f20df368cb661853986a9f8b6c1e431b524fbef3fe60c281b8",
   "onboarding_reason_fluent_description": "4aa21d9b0c1c1abd9c1e434c435e1098a0f620fcb1dcd012acead788b519bfc8",
   "onboarding_reason_other_description": "635e7bf4ae558a20b449bbf8671cc7bffdf5e7a4dbc0654e6454b5c61b612aa1",
@@ -197,7 +193,7 @@
   "onboarding_reason_title": "a1778c16dfa6e4366c77666e77c378b1f9975d7dcb242e58ac39d663b2c559ef",
   "onboarding_reason_travel": "719a9fb7adda658572ff1acb660af40138aa846c8610391381ad15b28b88a208",
   "onboarding_reason_travel_description": "f7ceb40c860c20fdb09122f6977f3f002e1bca525eee61dd0c1d113b292f3096",
-  "onboarding_reason_which_exam": "2b21e6303bb5a3f78fe98d705d920e4eab5546bd51fb326ab5eeb669b32ecaf2",
+  "onboarding_reason_which_exam": "1c385ad57af66c95b3bbf08893bc611d1754be9e16a5d4619ed7f46c3143ab89",
   "onboarding_reason_work": "0780b56f5b02d6cf1691c1c9ff579f40df5930e3bb27acdb2b4acdcf360bc594",
   "onboarding_reason_work_description": "fc9355ac6f8489cdf9d8285d5aa76f3e98cb7ff4faec69ecd1959d6c1453330c",
   "onboarding_reason_your_words": "7786c7c95f3d8b4c64bd13b5bd7d0c19ed46b9a4b70c57dad0aa7584e3d1293e",
@@ -638,7 +634,6 @@
     <string name="onboarding_position_title">어떤 모집 분야에 지원하나요?</string>
     <string name="onboarding_position_label">모집 분야</string>
     <string name="onboarding_reason_title">배우는 이유가 무엇인가요?</string>
-    <string name="onboarding_reason_description">답변에 따라 코스에서 어디까지 배울지 정해져요.</string>
     <string name="onboarding_score_title">몇 점이 필요해요?</string>
     <string name="onboarding_score_placeholder">예: 밴드 7, 100점</string>
     <string name="onboarding_follow_ups_title">조금 더 알려 주세요</string>
@@ -659,8 +654,6 @@
     <string name="onboarding_date_not_booked">아직 날짜 미정</string>
     <string name="onboarding_date_remove">날짜 지우기</string>
     <string name="onboarding_date_label">날짜</string>
-    <string name="onboarding_exam_choice_title_one">어떤 시험을 볼 건가요?</string>
-    <string name="onboarding_exam_choice_title_other">어떤 시험을 볼 건가요?</string>
     <string name="onboarding_decide_later">나중에 정하기</string>
     <string name="onboarding_buddy_title">짝꿍 고르기</string>
     <string name="onboarding_buddy_description">배울수록 짝꿍도 자라요.</string>
@@ -706,10 +699,9 @@
     <string name="onboarding_reason_work_description">회의, 면접, 수업</string>
     <string name="onboarding_reason_fluent">유창하게 말하기</string>
     <string name="onboarding_reason_fluent_description">거의 모든 주제로 편하게 대화하기</string>
-    <string name="onboarding_reason_certificate">어학시험 합격하기</string>
+    <string name="onboarding_reason_certificate">시험에 합격하기</string>
     <string name="onboarding_reason_other_description">내 말로 설명하기</string>
     <string name="onboarding_reason_which_exam">어떤 시험인가요?</string>
-    <string name="onboarding_reason_exam_plan">그 시험의 구성과 점수에 맞춰 계획을 세워요.</string>
     <string name="onboarding_reason_your_words">내 말로 설명하기</string>
     <string name="onboarding_reason_choices">배우는 이유</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->

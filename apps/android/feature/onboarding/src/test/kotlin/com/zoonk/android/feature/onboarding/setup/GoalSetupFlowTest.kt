@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -199,9 +200,18 @@ class GoalSetupFlowTest {
 
         rule.onNodeWithText(appString(R.string.onboarding_reason_title)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.onboarding_reason_certificate)).performScrollTo().performClick()
+        rule.onNode(hasSetTextAction()).performScrollTo().performClick()
+        rule.onNode(hasSetTextAction()).performImeAction()
+        rule.runOnIdle { assertEquals(0, api.answers.size) }
         rule.onNode(hasSetTextAction()).performTextInput("DELE B2 in May")
         api.generationReads.clear()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        val saving = CompletableDeferred<Unit>()
+        api.answerGate = saving
+        rule.onNode(hasSetTextAction()).performImeAction()
+        rule.runOnIdle { assertEquals(listOf(GOAL_ID), api.answers.map { it.first }) }
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
+        saving.complete(Unit)
 
         rule.onNodeWithText(appString(R.string.onboarding_date_title_booked)).assertIsDisplayed()
         assertEquals(listOf(EXAM_GOAL_ID), api.generationReads.distinct())

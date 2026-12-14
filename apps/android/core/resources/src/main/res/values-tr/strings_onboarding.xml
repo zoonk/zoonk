@@ -56,8 +56,6 @@
   "onboarding_error_could_not_read": "0df012cdc1046ab7f4b194a96de7fa07d7df6db2b417ebe0b529cd4685f82f7b",
   "onboarding_error_could_not_save": "e0aa3ddcb0df279dd1f8a41104b50bbcd5a5492cb47f996234378b075582ec01",
   "onboarding_error_one_moment": "0a33d5eff996f065a55b48ae48f960b20a56e7a90deb9851e28ab7392b8d8d9f",
-  "onboarding_exam_choice_title_one": "5952e4d86e5dc1778c432b0f884fe4e6ae2b3d6aa887f6e634055aa22574f50e",
-  "onboarding_exam_choice_title_other": "0d4e13bff5a88f4b644a47479bf8979cc164606a52c712c3be4bc739b9ec83a8",
   "onboarding_exam_date_confirm": "b25b60a5e042eb096588abbd4d3ded38fdfe0271a93e4f08516beda34a00a62f",
   "onboarding_exam_date_label": "8fd8490260aad5f08cc708c11e906391b35c017f53a54d89c41fa4ca5d85e499",
   "onboarding_exam_date_pick": "a23009b14a85b536fed8ea1aa10168d61eb148fc636f71f81f89c7ecd087a7b6",
@@ -185,10 +183,8 @@
   "onboarding_read_limit_free_day": "8b15b25f268cc435fa6210c9a834e6300ebc8aa0babc32f2a1cdd0f3210281e7",
   "onboarding_read_limit_guest": "48863644abd2217a2cba30f52d8d5a09b9034920711e284a6f49f0cbc7c16b60",
   "onboarding_read_limit_plus": "19e8f81cb2f96fe656e886edcd4e480717c11ff294fb39c92c8b1fc667e207e2",
-  "onboarding_reason_certificate": "3dc65bd9b6565810b17bb348ce8003a6fa7cce4f98917240b718dd326f643742",
+  "onboarding_reason_certificate": "84fb3fc1deb244a783572c43cf8f558060129d6e197c767b0b3b74157af3a8b9",
   "onboarding_reason_choices": "373e79ce7269665c1ab57ae8bd34e9677dfb2512f48f1b32deb0d24f1168d546",
-  "onboarding_reason_description": "919c91740ee844ad833a0ef4ce8481279a9f55ef1322f23a7f8f79f799239fa6",
-  "onboarding_reason_exam_plan": "411643c373cbd5b55f985f656df0ff85a6b1b38e172685f5c2a1e43cb33f479d",
   "onboarding_reason_fluent": "a516dd33e3af73b3c5562b86e47cbc6f13fd15f8583e5ea97b9699bd1451f8df",
   "onboarding_reason_fluent_description": "eca106fa39ea3b16a330252ee015b879a656e8406f03e0631ebb14f0e19e8cf2",
   "onboarding_reason_other_description": "dda01ec158772b526f04b616447e0046ca6ce07d83435955801ffe2bb6fe202b",
@@ -197,7 +193,7 @@
   "onboarding_reason_title": "a8420cdee5c7a0b7e52b3919bb0aaebf193cd20e265eca783fdf2a823927258a",
   "onboarding_reason_travel": "5ca50b7e1270214c78eec5483b22c137a812b11c43fe824a708c337e13edaae2",
   "onboarding_reason_travel_description": "75b12e694571c099b4d47015f1bffdca4d3b6d3a909e8f2d7b88395a56c6f978",
-  "onboarding_reason_which_exam": "f32f1d9c5aec894c6626a589e5679abbaaf7583dcc3b02e1bfc258d4447f9c02",
+  "onboarding_reason_which_exam": "9da4553f4263a8afe073006bd40b9f8bf053831274167c5448458de6ab2f13ab",
   "onboarding_reason_work": "990e2cf766acc6415010f135d3ff73c9e7680cec9bad982e26c56ccec581e38f",
   "onboarding_reason_work_description": "fd213e139d12f6e4d6e001ca3b9142e6e9e68702296537e384a1377e74999b25",
   "onboarding_reason_your_words": "4031454296d9d7386c921184d5da31abd3072b61dbb87fafecda522c00cff39e",
@@ -643,7 +639,6 @@
     <string name="onboarding_position_title">Hangi kadroya başvuruyorsun?</string>
     <string name="onboarding_position_label">Kadro</string>
     <string name="onboarding_reason_title">Bu dili neden öğreniyorsun?</string>
-    <string name="onboarding_reason_description">Cevabın, kursunun hedef seviyesini belirler.</string>
     <string name="onboarding_score_title">Kaç puan alman gerekiyor?</string>
     <string name="onboarding_score_placeholder">Örn. 7 puan, 100 puan</string>
     <string name="onboarding_follow_ups_title">Bize biraz daha anlat</string>
@@ -664,8 +659,6 @@
     <string name="onboarding_date_not_booked">Henüz tarih almadım</string>
     <string name="onboarding_date_remove">Tarihi kaldır</string>
     <string name="onboarding_date_label">Tarih</string>
-    <string name="onboarding_exam_choice_title_one">Hangi sınava gireceksin?</string>
-    <string name="onboarding_exam_choice_title_other">Hangi sınavlara gireceksin?</string>
     <string name="onboarding_decide_later">Sonra karar ver</string>
     <string name="onboarding_buddy_title">Arkadaşını seç</string>
     <string name="onboarding_buddy_description">Öğrendikçe arkadaşın da büyür.</string>
@@ -712,10 +705,9 @@
     <string name="onboarding_reason_work_description">Toplantılar, mülakatlar ve dersler</string>
     <string name="onboarding_reason_fluent">Akıcı konuşmak</string>
     <string name="onboarding_reason_fluent_description">Hemen her konuda rahatça konuşmak</string>
-    <string name="onboarding_reason_certificate">Sertifika sınavını geçmek</string>
+    <string name="onboarding_reason_certificate">Bir sınavı geçmek</string>
     <string name="onboarding_reason_other_description">Kendi cümlelerinle</string>
-    <string name="onboarding_reason_which_exam">Hangisi?</string>
-    <string name="onboarding_reason_exam_plan">Planın, o sınavın bölümlerine ve puanlamasına göre hazırlanır.</string>
+    <string name="onboarding_reason_which_exam">Hangi sınav?</string>
     <string name="onboarding_reason_your_words">Kendi cümlelerinle</string>
     <string name="onboarding_reason_choices">Bu dili öğrenme nedenin</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->

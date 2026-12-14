@@ -331,7 +331,6 @@
     <string name="onboarding_position_title">Which position are you applying for?</string>
     <string name="onboarding_position_label">Position</string>
     <string name="onboarding_reason_title">Why are you learning it?</string>
-    <string name="onboarding_reason_description">Your answer sets how far your course goes.</string>
     <string name="onboarding_score_title">What score do you need?</string>
     <string name="onboarding_score_placeholder">E.g., band 7, 100 points</string>
     <string name="onboarding_follow_ups_title">Tell us a bit more</string>
@@ -352,8 +351,6 @@
     <string name="onboarding_date_not_booked">Not booked yet</string>
     <string name="onboarding_date_remove">Remove date</string>
     <string name="onboarding_date_label">Date</string>
-    <string name="onboarding_exam_choice_title_one">Which one will you take?</string>
-    <string name="onboarding_exam_choice_title_other">Which ones will you take?</string>
     <string name="onboarding_decide_later">Decide later</string>
     <string name="onboarding_buddy_title">Choose your buddy</string>
     <string name="onboarding_buddy_description">Your buddy grows as you learn.</string>
@@ -400,10 +397,9 @@
     <string name="onboarding_reason_work_description">Meetings, interviews and classes</string>
     <string name="onboarding_reason_fluent">Speak it fluently</string>
     <string name="onboarding_reason_fluent_description">Talk about almost anything with ease</string>
-    <string name="onboarding_reason_certificate">Pass a certificate</string>
+    <string name="onboarding_reason_certificate">Pass an exam</string>
     <string name="onboarding_reason_other_description">In your own words</string>
-    <string name="onboarding_reason_which_exam">Which one?</string>
-    <string name="onboarding_reason_exam_plan">Your plan follows that exam\'s papers and score.</string>
+    <string name="onboarding_reason_which_exam">Which exam?</string>
     <string name="onboarding_reason_your_words">In your own words</string>
     <string name="onboarding_reason_choices">Why you\'re learning it</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
