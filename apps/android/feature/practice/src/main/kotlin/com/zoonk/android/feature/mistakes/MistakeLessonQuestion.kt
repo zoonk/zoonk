@@ -28,6 +28,8 @@ import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
+import com.zoonk.android.feature.catalog.toUuidOrNull
+import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.HeardWords
 import com.zoonk.android.feature.player.LessonExplain
@@ -88,6 +90,7 @@ import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.focusReadingAction
+import com.zoonk.api.models.FeedbackSubmissionContext
 
 @Composable
 internal fun MistakeSegments(state: PracticeState) {
@@ -218,7 +221,14 @@ internal fun MistakeLessonQuestion(
         app = app,
         onClose = viewModel::leave,
         mainAction = actions::runPrimary,
-        report = null,
+        report =
+            if (ideas) {
+                null
+            } else {
+                task.step.id
+                    .toUuidOrNull()
+                    ?.let { FeedbackTarget("mistake-practice", FeedbackSubmissionContext.ContentKind.STEP, it) }
+            },
         progress = { MistakeSegments(state) },
         note =
             when {

@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.niceDomain
@@ -116,6 +117,7 @@ private fun ChartReaderActivity(props: ActivityProps) {
     ActivityCanvas(description = description.joinSentences()) {
         val ink = MaterialTheme.colorScheme.onSurface
         val ring = MaterialTheme.colorScheme.surface
+        val background = activityCanvasColor()
         ActivityPlot(
             xDomain = xDomain,
             yDomain = yDomain,
@@ -134,7 +136,13 @@ private fun ChartReaderActivity(props: ActivityProps) {
                 dot(span.to, pointAt(fields, span.to), accent, ring, radius = ENDPOINT_RADIUS)
             }
             measures.forEach { (span, measure) ->
-                label(measure, (span.from + span.to) / 2, maxOf(pointAt(fields, span.from), pointAt(fields, span.to)), accent)
+                label(
+                    measure,
+                    (span.from + span.to) / 2,
+                    maxOf(pointAt(fields, span.from), pointAt(fields, span.to)),
+                    accent,
+                    halo = background,
+                )
             }
         }
         ActivitySelectGrid(fields.spans, label = stringResource(R.string.activities_chart_spans)) { span ->
@@ -145,11 +153,12 @@ private fun ChartReaderActivity(props: ActivityProps) {
                 onClick = { selected = if (span.id in selected) selected - span.id else selected + span.id },
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(span.label)
+                    Text(span.label, textAlign = TextAlign.Center)
                     Text(
                         reading(pointAt(fields, span.from), locale, fields.yUnit) + " → " +
                             reading(pointAt(fields, span.to), locale, fields.yUnit),
                         style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

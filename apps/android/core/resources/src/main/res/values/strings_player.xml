@@ -181,6 +181,9 @@ Marks the learner's answer as wrong. -->
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">Starting figures</string>
     <string name="player_challenge_team">Your team</string>
+    <string name="player_challenge_out_of_100">out of 100</string>
+    <string name="player_challenge_higher_is_better">higher is better</string>
+    <string name="player_challenge_lower_is_better">lower is better</string>
     <string name="player_challenge_meters">How the case is going</string>
     <string name="player_challenge_no_change">no change</string>
     <string name="player_challenge_much_higher">much higher</string>
@@ -199,7 +202,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_good">Nicely done</string>
     <string name="player_challenge_improve">To improve</string>
     <string name="player_challenge_skills">What you practiced</string>
-    <string name="player_challenge_practice">Try it yourself</string>
+    <string name="player_challenge_practice">Next time, try…</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Done</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

@@ -53,7 +53,6 @@
   "activities_math_formula_slider_value": "cbe41050336ee26ba44a00d0cb4a779a65ea9d3dd91ed4c764aa36db26c3fae0",
   "activities_math_formula_what_if_events": "0bdbbfd562db415f2d57b29e60f534037348689dd9028821e087a0496c81f56a",
   "activities_math_formula_what_ifs_on": "42bd3f2d55a633be0169f9dfb021387ec535fd83ee670e96c3aa939f5cd0df0d",
-  "activities_math_formula_with_what_ifs": "38f2acec37a76302a2ce8501e67e83d98e57b0361ffc84c5cecfba462b17d955",
   "activities_math_number_line_answer": "0898c60adc1305c8483a00c56f51c0487dd05b3d45cfd453b7cb82ee3e0121f9",
   "activities_math_number_line_description": "3c6a3568d33d9bad9fe1b4837d5ab91330da0399cc18d8a96ade1f905169798e",
   "activities_math_number_line_explore_description": "e6104e1bfee9c9f576c3219fb934ed8ac406fe66db30e2814055a5d58bc41be6",
@@ -103,8 +102,6 @@
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
     <string name="activities_math_formula_comparison">Dla porównania: przy wartości %1$s wynik to %2$s.</string>
     <string name="activities_math_formula_what_if_events">Scenariusze „co by było, gdyby”</string>
-    <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">Z uwzględnieniem scenariuszy</string>
     <string name="activities_math_formula_now">Teraz</string>
     <string name="activities_math_formula_before_curve">Wcześniej</string>
     <string name="activities_math_formula_at_start">Na początku</string>

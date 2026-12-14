@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.steps
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -123,24 +124,27 @@ fun StepView(
     // Language lessons keep their look; a knowledge lesson's screens read the map its strip and opening draw.
     val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map)
 
-    when (val content = step.content) {
-        is StepContent.Guess -> GuessHookView(step, content, answer, result, locked, actions, part, marking)
-        is StepContent.Fact -> FactHookView(step, content, part, marking)
-        is StepContent.Explanation -> ExplanationView(step, content, actions, navigator, part, marking)
-        is StepContent.WorkedExample -> WorkedExampleView(step, content, revealed = state.revealed[step.id] ?: 1, part, marking)
-        is StepContent.Check -> CheckView(content, answer, result, locked, screen, actions, part, marking)
-        is StepContent.Summary -> if (part.showsScreen) SummaryView(content)
-        is StepContent.Map -> if (part.showsScreen) LessonMapStepView(content)
-        is StepContent.TypedAnswer -> TypedAnswerView(step, content, answer, state, screen, actions, part, marking, writingOptions)
-        is StepContent.SpokenAnswer -> SpokenAnswerView(step, content, answer, state, actions, navigator, language, part)
-        is StepContent.Activity -> ActivityView(step, content, answer, result, state, actions, navigator, part)
-        is StepContent.Challenge -> ChallengeView(step, content, answer, result, state, actions, part)
-        is StepContent.Language -> LanguageStepView(content, answer, result, locked, language, actions, part)
-        is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()
+    val checked = state.phase == LessonPhase.Feedback
+    CompositionLocalProvider(LocalStepChecked provides checked) {
+        when (val content = step.content) {
+            is StepContent.Guess -> GuessHookView(step, content, answer, result, locked, actions, part, marking)
+            is StepContent.Fact -> FactHookView(step, content, part, marking)
+            is StepContent.Explanation -> ExplanationView(step, content, actions, navigator, part, marking)
+            is StepContent.WorkedExample -> WorkedExampleView(step, content, revealed = state.revealed[step.id] ?: 1, part, marking)
+            is StepContent.Check -> CheckView(content, answer, result, locked, screen, actions, part, marking)
+            is StepContent.Summary -> if (part.showsScreen) SummaryView(content)
+            is StepContent.Map -> if (part.showsScreen) LessonMapStepView(content)
+            is StepContent.TypedAnswer -> TypedAnswerView(step, content, answer, state, screen, actions, part, marking, writingOptions)
+            is StepContent.SpokenAnswer -> SpokenAnswerView(step, content, answer, state, actions, navigator, language, part)
+            is StepContent.Activity -> ActivityView(step, content, answer, result, state, actions, navigator, part)
+            is StepContent.Challenge -> ChallengeView(step, content, answer, result, state, actions, part)
+            is StepContent.Language -> LanguageStepView(content, answer, result, locked, language, actions, part)
+            is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()
+        }
     }
 
     // Once checked, the source moves into Explain with the rest of what the verdict leaves out; a challenge's debrief keeps it.
-    val explained = LocalStepChecked.current && step.kind != StepKind.Challenge
+    val explained = checked && step.kind != StepKind.Challenge
     if (part.showsScreen && !explained && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
 

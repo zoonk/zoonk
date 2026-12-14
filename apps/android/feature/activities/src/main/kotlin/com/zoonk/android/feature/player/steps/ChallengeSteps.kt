@@ -77,10 +77,13 @@ import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -535,16 +538,8 @@ private fun ChallengePick(text: String) {
     val you = stringResource(R.string.player_challenge_you, text)
 
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(0.85f).clearAndSetSemantics { contentDescription = you },
-            color = MaterialTheme.colorScheme.primary,
-            shape = MaterialTheme.shapes.large,
-        ) {
-            RichText(
-                text = text,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onPrimary),
-            )
+        LearnerBubble(Modifier.clearAndSetSemantics { contentDescription = you }) {
+            RichText(text = text, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -610,7 +605,13 @@ private fun MeterChange(meter: ChallengeMeterState) {
 
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp), tint = color)
-        Text(stringResource(words), color = color, style = MaterialTheme.typography.labelMedium)
+        val description = stringResource(words)
+        Text(
+            formatNumber(meter.change.toDouble(), currentLocale(), signed = true),
+            Modifier.clearAndSetSemantics { contentDescription = description },
+            color = color,
+            style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+        )
     }
 }
 
@@ -637,16 +638,56 @@ private fun ChallengeMeters(
             meters.forEach { meter ->
                 val share by animateFloatAsState(meter.value / METER_MAX, label = "challenge meter")
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(names.fill(meter.meter.label), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        if (moved) MeterChange(meter)
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            names.fill(meter.meter.label),
+                            Modifier.padding(end = 12.dp).alignByBaseline(),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        FlowRow(
+                            Modifier.alignByBaseline(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    formatNumber(meter.value.toDouble(), currentLocale()),
+                                    Modifier.alignByBaseline(),
+                                    style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                                )
+                                Text(
+                                    stringResource(R.string.player_challenge_out_of_100),
+                                    Modifier.alignByBaseline(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (moved) MeterChange(meter)
+                        }
                     }
                     LinearProgressIndicator(
                         progress = { share },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         trackColor = MaterialTheme.colorScheme.surface,
                         drawStopIndicator = {},
+                    )
+                    val direction =
+                        if (meter.meter.goodWhen ==
+                            GoodWhen.HIGH
+                        ) {
+                            R.string.player_challenge_higher_is_better
+                        } else {
+                            R.string.player_challenge_lower_is_better
+                        }
+                    Text(
+                        stringResource(direction),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
@@ -696,22 +737,13 @@ private fun ChallengeDebriefView(
             ChallengeLabel(stringResource(R.string.player_challenge_skills), heading = true)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 content.skills.forEach { skill ->
-                    val practiced = skill.id == debrief.practice?.id
                     Surface(
-                        color =
-                            if (practiced) {
-                                MaterialTheme.zoonk.warning.copy(
-                                    alpha = 0.12f,
-                                )
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
-                            },
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shape = MaterialTheme.shapes.small,
                     ) {
                         Text(
                             names.fill(skill.name),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            color = if (practiced) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }

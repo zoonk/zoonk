@@ -28,13 +28,16 @@
   "player_challenge_case": "c1a8492fdea03d588d751e3aa1480518f5350e6c9f963134b4a12e0076f892c9",
   "player_challenge_complete": "0ad8a20e6797c7497fe5d49c3e1ddd5b4d4f88da51dc38c570c876de8d66c76f",
   "player_challenge_good": "5941e242608d1ea941c46bbf34b4be3d917658117f8cd1cae52de12c1b606473",
+  "player_challenge_higher_is_better": "21c2573b24d42e8ed40943a9b9fff4fd184ff1e2f0fb14ba86b52140545ec4de",
   "player_challenge_improve": "3c915b96f96c1ecd454ddfa2b635174b1f21085aaf681eaf7cc126fb00aedcdf",
+  "player_challenge_lower_is_better": "966543785637cd7ce7ca0bdf611dad7bbdcffa3173bc32bcd4c5a4733e89c8c7",
   "player_challenge_meters": "a21fefaecb61cdeb0a7b9641b4f6e6a910cd8910ec55348514d261b81b629e49",
   "player_challenge_mission": "0f9fc221410a9625feb405e901bc468ef38a82de44217e03bfa5548be83174c7",
   "player_challenge_much_higher": "e654869e1da1699f2438156d8d8c1eb98734d204b4e00bbf72a2e819c0340f19",
   "player_challenge_much_lower": "b51acec1fbde9ef5210b9fe3a5c13b11e216b5fbfc1ad1a9546f2aac5727aff1",
   "player_challenge_no_change": "63cf8bd9cd8b2b594bf6ae6ef4c69f2e2601880387d1b46d743f87b517ceb48c",
   "player_challenge_not_written_title": "28931263a9a28b6e5a1d0baa7eb0c7b1d4582ca8d92484924a71b6ce7a247377",
+  "player_challenge_out_of_100": "d7a6965515ccf3062ccd7fb79b715f93e40b4762cc6f3bd40052b3e1591b7663",
   "player_challenge_phase_fix": "552d62c59ba6bacf029332cd039c482a05b77861b7cc96e58179bee80d2a5199",
   "player_challenge_phase_fix_line_1": "5eab0027faef085078a8426e989401661a1a2a4169cf5096fec742418b886e3e",
   "player_challenge_phase_plan": "292f5a7eafc90d49168f5734cd8adbcfb9d5b9ffae2f237d987f5b44afea86cb",
@@ -43,7 +46,7 @@
   "player_challenge_phase_write": "d1cc42e22fee27980cb79e8ac553358e09e7bd762e40112ef26352838b101b24",
   "player_challenge_phase_write_line_1": "0fb8505d023824ad77f1ca8e0608791785ec3ff69c523f40f7e59f7a9746514c",
   "player_challenge_phase_write_line_2": "380e76b440c6a3f4d59ff82a58ce9a394f23f6842be1f079f46594610d2a3f4b",
-  "player_challenge_practice": "0896dc5220d87df0a1a8efb0700e095262585d1ece2da04ede1a9672cf05372b",
+  "player_challenge_practice": "6e1a693b3eae1e5e5760a9c8adba8c0650fc66262bbfb4460dbf4c8bda023812",
   "player_challenge_ready": "78e4e9c8d97b50f7e141ff3a8becc8394d611f960cf4cc7d6a24460fc3f85829",
   "player_challenge_said": "6bff46ca30a231daa77e87394c18d19311cc7fbb7600d0c7a503f9f0525bdf2b",
   "player_challenge_scenario_complete": "dd4d791fa69210f0cfddf3cc28a9288ceaf6f4c0e2346db49ab96c065d2998fa",
@@ -359,6 +362,9 @@ Marks the learner's answer as wrong. -->
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">Dati iniziali</string>
     <string name="player_challenge_team">La tua squadra</string>
+    <string name="player_challenge_out_of_100">su 100</string>
+    <string name="player_challenge_higher_is_better">più è alto, meglio è</string>
+    <string name="player_challenge_lower_is_better">più è basso, meglio è</string>
     <string name="player_challenge_meters">Come procede la situazione</string>
     <string name="player_challenge_no_change">nessun cambiamento</string>
     <string name="player_challenge_much_higher">in forte aumento</string>
@@ -377,7 +383,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_good">Ben fatto</string>
     <string name="player_challenge_improve">Da migliorare</string>
     <string name="player_challenge_skills">Su cosa hai fatto pratica</string>
-    <string name="player_challenge_practice">Provaci tu</string>
+    <string name="player_challenge_practice">La prossima volta, prova…</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Fine</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->

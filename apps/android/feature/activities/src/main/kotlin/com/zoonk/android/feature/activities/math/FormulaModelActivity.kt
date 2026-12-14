@@ -51,6 +51,7 @@ import com.zoonk.android.ui.components.niceTicks
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -169,7 +170,7 @@ private fun FormulaModelBoard(
                 },
             formatX = formatX,
         )
-        view.baseline?.let { ModelLegend(it.kind) }
+        view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val drives = formatOutput(charted, view.chartedNow)
             fields.variables.forEach { variable ->
@@ -186,6 +187,7 @@ private fun FormulaModelBoard(
                             Modifier
                         },
                     label = variable.label,
+                    initialValueLabel = "${stringResource(R.string.activities_math_formula_at_start)}  ${formatInput(variable.initial)}",
                     range = SnapRange(variable.min, variable.max, variable.step),
                     value = value,
                     valueLabel = formatInput(value),
@@ -255,7 +257,7 @@ private fun description(
         when {
             fields.events.isNullOrEmpty() -> null
             view.activeLabels.isEmpty() -> stringResource(R.string.activities_math_formula_no_what_ifs)
-            else -> stringResource(R.string.activities_math_formula_what_ifs_on, view.activeLabels.joinToString(", "))
+            else -> stringResource(R.string.activities_math_formula_what_ifs_on, formatList(view.activeLabels, currentLocale()))
         },
         *readouts
             .map {
@@ -371,8 +373,8 @@ private fun FormulaChart(
     val density = LocalDensity.current
     val minDelta = with(density) { MIN_DELTA.toPx() }
 
-    // The readouts and sliders name both values, so the chart repeats neither as an axis title.
     ActivityPlot(
+        yTitle = charted.label.takeIf { view.readouts.size > 1 },
         xDomain = axis.min..axis.max,
         yDomain = view.yDomain,
         yTicks = ticks,
@@ -404,7 +406,10 @@ private fun FormulaChart(
 }
 
 @Composable
-private fun ModelLegend(kind: BaselineKind) {
+private fun ModelLegend(
+    kind: BaselineKind,
+    activeLabels: List<String>,
+) {
     val accent = MaterialTheme.zoonk.vizAccent
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     FlowRow(
@@ -414,15 +419,13 @@ private fun ModelLegend(kind: BaselineKind) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         LegendItem(
-            stringResource(
-                if (kind ==
-                    BaselineKind.WhatIf
-                ) {
-                    R.string.activities_math_formula_with_what_ifs
-                } else {
-                    R.string.activities_math_formula_now
-                },
-            ),
+            if (kind ==
+                BaselineKind.WhatIf
+            ) {
+                formatList(activeLabels, currentLocale())
+            } else {
+                stringResource(R.string.activities_math_formula_now)
+            },
         ) {
             drawLine(accent, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx())
         }

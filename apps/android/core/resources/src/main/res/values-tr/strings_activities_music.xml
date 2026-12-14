@@ -7,7 +7,7 @@
   "activities_music_bar_notes": "ea6b2467bef81b39244603dbb5957c3c7e1f1a6ed65eff783863009693129a7d",
   "activities_music_bar_of": "86f59299cacce89fb6813587ddc42513defcec4b13a8f600272c0e78b46ee286",
   "activities_music_bars": "501879b3ed07844b944d15ef27599f4245863ba9c607ade74b49750344c67285",
-  "activities_music_bpm": "ffb81c62825f7a55ac456093fef780438df0afb4c6f90d9a27bf6f9bab67799a",
+  "activities_music_bpm": "39704a79acb50ad3d01e19a23796de81e385f9ba0fe6361f97d96e9bd6bccc71",
   "activities_music_can_listen_now": "8c6ba7f2a6673105115f0b44b2ea3c270fee30f7f0001a560a9c167e37cc0efe",
   "activities_music_cant_listen_now": "a96f8e10212bca0007cddd1d69bd18ec73f9037f8ed09b649ff26c857a3430f3",
   "activities_music_check_sound_again": "092d6f03ee6d3157cdff62a089ec7b1c1d2c75ae6ba15f505e6c40594e685abe",
@@ -65,14 +65,14 @@
   "activities_music_sound_check_title": "61fb4073e72f2c3b820821aa1538a9984d5cac13f6696b4d27b63e3576a05465",
   "activities_music_sound_notes": "73ea87a55951f5b00c1ad16c4c246d7a2e3b97687d64bc88008fa29f3ea30a9e",
   "activities_music_sound_unavailable": "e04e4182cf3748e54792b43847316e0bd3d071d449da690e284cab6845025709",
-  "activities_music_staff": "32aae5c5d5bac4abdd4eadf590a670b351303629c17e8f3a92cffcf0b8bd539a",
+  "activities_music_staff": "0fae32a9e38de1da0562c4a15a8fad020c66d22445a074f6213f4e360a4643b6",
   "activities_music_start_tapping": "6e28f83d6a29ff0e369ff8c43a760c1dd0899e0829056941d09d6ee2aaabbbf3",
   "activities_music_stop": "f9eff1aa17e6e8fc70701459f24e0bb5ad902257f46d9ae692b0d122d520287d",
   "activities_music_string": "4acc703f5840622582607d458b54169c0ef92dc83fc03868e04e7fda9f13e85e",
   "activities_music_string_high_e": "9270af44060bf764371700eb133e54f78246f08d4fc0486fbd93a6f590fe0b0d",
   "activities_music_string_low_e": "96a7dca6add05eaad63802841be93b8495bc5ece4835d8d92f47ee4ee3855338",
   "activities_music_string_position": "94fae8cefe7bc814d22c2db86d63ff3ed3c4ccc4ea6b7384a6ac3431066c7072",
-  "activities_music_tab": "528f194396703296de060829b8bc53b65555a825ca81559a18539ebf01a2c402",
+  "activities_music_tab": "0ba593ac758133e9a626c893e6c195fb5f3b48c2cac0bd0ecafa87e92ddc6206",
   "activities_music_tap_early": "a24038403c8bd2d8e6be40bc1b758508fcef6fb9f4f3fad724bfa99837897ca6",
   "activities_music_tap_here": "dea88577739e7c3cec0957aeab95c84b7d1eaff7b4954a84438fa43699a40b0e",
   "activities_music_tap_late": "6e31ac39791e9eaa3fc36de2d92511a5f62d19cf022b8108aafadfa5728a8c95",
@@ -137,9 +137,9 @@
     <string name="activities_music_melody">Melodi</string>
     <string name="activities_music_show_as">Nota gösterimi</string>
     <!-- Music written on the five-line staff. -->
-    <string name="activities_music_staff">Porte</string>
+    <string name="activities_music_staff">Notalar</string>
     <!-- Guitar tablature: music written as fret numbers on the guitar's strings. -->
-    <string name="activities_music_tab">Gitar tabı</string>
+    <string name="activities_music_tab">Gitar perdeleri</string>
     <string name="activities_music_play_melody">Melodiyi çal</string>
     <string name="activities_music_stop">Durdur</string>
     <string name="activities_music_bar_of">Ölçü %1$d / %2$d</string>
@@ -150,8 +150,8 @@
     </plurals>
     <!-- For TalkBack: the tempo menu with its choice, like "Tempo: 80 bpm". -->
     <string name="activities_music_tempo">Tempo: %1$s</string>
-    <!-- Beats per minute, like "80 bpm". -->
-    <string name="activities_music_bpm">Dakikada %1$d vuruş</string>
+    <!-- Beats per minute, like "80 beats/min". -->
+    <string name="activities_music_bpm" tools:ignore="PluralsCandidate">Dakikada %1$d vuruş</string>
     <string name="activities_music_bar_notes">%1$d. ölçü: %2$s.</string>
     <string name="activities_music_rhythm_round" tools:ignore="PluralsCandidate">Dakikada %1$d vuruş · Tur %2$d / %3$d</string>
     <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->

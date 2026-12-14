@@ -53,7 +53,6 @@
   "activities_math_formula_slider_value": "77c8f92c64f9073f68c8ac4ecf89ae646066e24a355b977c076f3bbf38bca09c",
   "activities_math_formula_what_if_events": "a42f23d6a6ba02b542f4373a74733fb96f8892e99e38fc095917aa399cb5f48e",
   "activities_math_formula_what_ifs_on": "9ef6eb39c9d9bffbaf72a15262790de3a5a4b3342b026a47bc4e45006146a04b",
-  "activities_math_formula_with_what_ifs": "c20530bf85be2caef521fb049769ebbd4d57877e480f2675e8de7e88b07110f1",
   "activities_math_number_line_answer": "0e970184f00fe2943da34f2a8493a13e11acd8b38158837c1d367d35146bdd54",
   "activities_math_number_line_description": "e10cb87ffac02d86d20974ada864cd3ea2056af7b1aff699826ffd8953f16fcd",
   "activities_math_number_line_explore_description": "90bc7bb36a8cab8235b9e92b5223495330f0127b9db35132acc27b9f204f9ab2",
@@ -103,8 +102,6 @@
     <string name="activities_math_formula_readout_note">%1$s：%2$s、%3$s。</string>
     <string name="activities_math_formula_comparison">参考として、%1$sのときは%2$sです。</string>
     <string name="activities_math_formula_what_if_events">想定する出来事</string>
-    <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">想定を加えた場合</string>
     <string name="activities_math_formula_now">現在</string>
     <string name="activities_math_formula_before_curve">変更前</string>
     <string name="activities_math_formula_at_start">開始時</string>

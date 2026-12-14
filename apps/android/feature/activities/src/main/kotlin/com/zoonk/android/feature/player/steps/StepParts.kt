@@ -138,7 +138,7 @@ fun splitQuestionData(text: String): Pair<String?, String> {
 }
 
 /** Whether the lesson shows the current screen's verdict, as main's `data-phase="feedback"`. */
-val LocalStepChecked = compositionLocalOf { false }
+internal val LocalStepChecked = compositionLocalOf { false }
 
 /**
  * A question as a TalkBack heading, with any table of data or code above it; a reveal scrolls it away whole ([keptWhole]).

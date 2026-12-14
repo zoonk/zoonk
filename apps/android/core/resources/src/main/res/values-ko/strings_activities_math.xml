@@ -53,7 +53,6 @@
   "activities_math_formula_slider_value": "ef7e67e29750b2096ce4fcff790820cf7ce5273133f8ee31bae45fc30c0209c5",
   "activities_math_formula_what_if_events": "dfd2952c8164602e3c78ca1f787657ced3462aeef4f794552d53758a6a254271",
   "activities_math_formula_what_ifs_on": "a66c9bba3c4105db2736c61c5c1ae8ee4eb86ffed9e7b7054a7ca090fdb4a6a3",
-  "activities_math_formula_with_what_ifs": "e1cd1f6aed2dd051023fdeef5da59a1dd0a148cd39abdf298a2649be74a7a30d",
   "activities_math_number_line_answer": "04264c7459874a2614caf117ce3982779b0f115cf5707349c4d7ab059c4e822c",
   "activities_math_number_line_description": "8df206b72ea82123a4e410899b9c3213a2c23caa214dea22eb87a05fb30a72f9",
   "activities_math_number_line_explore_description": "75b3f68617caa08d1067405dec87a937773e814ed0b6a7a65af24908372087d4",
@@ -103,8 +102,6 @@
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
     <string name="activities_math_formula_comparison">비교해 보면 %1$s일 때는 %2$s(이)가 나와요.</string>
     <string name="activities_math_formula_what_if_events">가상 상황</string>
-    <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">가정을 적용한 경우</string>
     <string name="activities_math_formula_now">현재</string>
     <string name="activities_math_formula_before_curve">변경 전</string>
     <string name="activities_math_formula_at_start">처음 상태</string>

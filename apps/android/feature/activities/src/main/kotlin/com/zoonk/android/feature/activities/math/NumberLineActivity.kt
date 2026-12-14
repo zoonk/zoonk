@@ -168,7 +168,7 @@ private fun NumberLinePlot(
             .copy(fontWeight = FontWeight.SemiBold)
     val jumpLabelHeight = measurer.measure("0", jumpStyle).size.height
     val tickLabelHeight = measurer.measure("0", tickStyle).size.height
-    val baseline = with(density) { (TOP + TICK + MAX_ARC + ARROW_HEAD).toPx() } + jumpLabelHeight
+    val baseline = with(density) { (TOP + JUMP_CLEARANCE + MAX_ARC + ARROW_HEAD).toPx() } + jumpLabelHeight
     val height = baseline + with(density) { (ZERO_TICK + LABEL_GAP + BOTTOM).toPx() } + tickLabelHeight
     val range = SnapRange(fields.min, fields.max, fields.step)
     val colors =
@@ -184,10 +184,10 @@ private fun NumberLinePlot(
     val right = MaterialTheme.colorScheme.tertiary
 
     BoxWithConstraints(Modifier.fillMaxWidth().height(with(density) { height.toDp() })) {
-        val side = with(density) { SIDE.toPx() }
-        val x = LinearScale(fields.min..fields.max, side to constraints.maxWidth - side)
         val ticks = numberLineTicks(fields.min, fields.max, fields.step)
         val widest = ticks.maxOf { measurer.measure(format(it.value), tickStyle).size.width } + with(density) { LABEL_SPACE.toPx() }
+        val side = maxOf(with(density) { SIDE.toPx() }, widest / 2)
+        val x = LinearScale(fields.min..fields.max, side to constraints.maxWidth - side)
         val spacing = (x.range.second - x.range.first) / (ticks.size - 1).coerceAtLeast(1)
         val labelled = numberLineTicks(fields.min, fields.max, fields.step, minEvery = ceil(widest / spacing).toInt())
         val trackHalf = with(density) { TRACK_HALF.toPx() }
@@ -195,7 +195,13 @@ private fun NumberLinePlot(
         Canvas(Modifier.matchParentSize().clearAndSetSemantics {}) {
             drawAxis(x, baseline, labelled, format, measurer, tickStyle, colors)
             jumps.forEach { jump ->
-                drawJump(x.toPixel(jump.from), x.toPixel(jump.to), baseline - TICK.toPx(), jump, measurer.measure(jump.label, jumpStyle))
+                drawJump(
+                    x.toPixel(jump.from),
+                    x.toPixel(jump.to),
+                    baseline - JUMP_CLEARANCE.toPx(),
+                    jump,
+                    measurer.measure(jump.label, jumpStyle),
+                )
             }
             val start = Offset(x.toPixel(fields.start), baseline)
             drawCircle(colors.ring, (START_RADIUS + START_RING).toPx(), start)
@@ -325,5 +331,6 @@ private val START_RING = 1.dp
 private val DOT = 10.dp
 private val DOT_RING = 1.25.dp
 private val HALO = 15.dp
+private val JUMP_CLEARANCE = HALO + JUMP_STROKE
 private val LANDING = 14.dp
 private val LANDING_STROKE = 3.dp

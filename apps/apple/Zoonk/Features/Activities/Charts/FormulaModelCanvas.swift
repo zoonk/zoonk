@@ -88,10 +88,13 @@ struct FormulaModelCanvas: View {
         .accessibilityHidden(true)
       }
 
+      if fields.outputs.count > 1 {
+        ChartsCaption(view.charted.label)
+      }
       chart(view)
 
       if let baseline = view.baseline {
-        legend(baseline.kind)
+        legend(baseline.kind, activeLabels: view.activeLabels)
       }
 
       ForEach(fields.variables, id: \.name) { variable in
@@ -259,14 +262,12 @@ struct FormulaModelCanvas: View {
     )
   }
 
-  private func legend(_ kind: FormulaModelView.BaselineKind) -> some View {
-    HStack(spacing: 16) {
+  private func legend(_ kind: FormulaModelView.BaselineKind, activeLabels: [String]) -> some View {
+    FlowLayout(spacing: 16, rowSpacing: 4) {
       HStack(spacing: 6) {
         Capsule().fill(.vizAccent).frame(width: 16, height: 3)
         kind == .whatIf
-          ? Text(
-            "With the what-ifs", tableName: "ActivitiesCharts", comment: "Legend of the solid curve"
-          )
+          ? Text(verbatim: activeLabels.formatted(.list(type: .and)))
           : Text("Now", tableName: "ActivitiesCharts")
       }
       HStack(spacing: 6) {
@@ -292,13 +293,19 @@ struct FormulaModelCanvas: View {
       view.chartedNow.map { ActivityNumberFormat.format($0, unit: view.charted.unit) } ?? ""
 
     return VStack(alignment: .leading, spacing: 4) {
-      HStack(alignment: .firstTextBaseline) {
+      AccessibilityStack(alignment: .firstTextBaseline, spacing: 8, stackedSpacing: 2) {
         Text(verbatim: variable.label).typeStyle(.body)
-        Spacer()
+          .frame(maxWidth: .infinity, alignment: .leading)
         Text(verbatim: ActivityNumberFormat.format(value, unit: variable.unit))
           .typeStyle(.body.weight(.semibold).monospacedDigit())
       }
       .accessibilityHidden(true)
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        Text("At the start", tableName: "ActivitiesCharts")
+        Text(verbatim: ActivityNumberFormat.format(variable.initial, unit: variable.unit))
+      }
+      .typeStyle(.meta.monospacedDigit())
+      .foregroundStyle(.mutedForeground)
 
       Slider(
         value: Binding(
@@ -356,7 +363,7 @@ struct FormulaModelCanvas: View {
           ? String(
             localized: "No what ifs switched on.", table: "ActivitiesCharts")
           : String(
-            localized: "What ifs switched on: \(view.activeLabels.joined(separator: ", ")).",
+            localized: "What ifs switched on: \(view.activeLabels.formatted(.list(type: .and))).",
             table: "ActivitiesCharts"))
     }
 

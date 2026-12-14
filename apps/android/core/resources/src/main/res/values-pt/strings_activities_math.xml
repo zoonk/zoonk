@@ -53,7 +53,6 @@
   "activities_math_formula_slider_value": "3aeb956d78714fc26631a986c6b746d526f0bb8dd8bfb8152e2a699a659ba676",
   "activities_math_formula_what_if_events": "40c058d0b9e4f2630384ceeaa63743ab4f47d8e1d16e86c229723f030fd3301f",
   "activities_math_formula_what_ifs_on": "79f29a40d92f190f3dfcb83bd7666218e1b32c23b740bdcae02ab7b5e3695396",
-  "activities_math_formula_with_what_ifs": "126039b3a483c6316bea8315ae6cad8a4e2f1229701c379b22eb67c12c1c31df",
   "activities_math_number_line_answer": "0f273b480615b2cbd25e900eca629276d1afaefc0abea7b5567c9a3b887fe5ce",
   "activities_math_number_line_description": "8356afd9528bc635e13345165e3a53617dcd883bd4b3702a82812985110f8f58",
   "activities_math_number_line_explore_description": "5bdf3adea4115a57cceb195dd252961f7578ec4c224e302314de9087c5ec1b58",
@@ -103,8 +102,6 @@
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
     <string name="activities_math_formula_comparison">Para comparar, em %1$s o valor é %2$s.</string>
     <string name="activities_math_formula_what_if_events">Eventos hipotéticos</string>
-    <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">Com as hipóteses</string>
     <string name="activities_math_formula_now">Agora</string>
     <string name="activities_math_formula_before_curve">Antes</string>
     <string name="activities_math_formula_at_start">No início</string>

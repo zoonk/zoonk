@@ -52,6 +52,7 @@ fun ActivitySlider(
     modifier: Modifier = Modifier,
     disabled: Boolean = false,
     trackModifier: Modifier = Modifier,
+    initialValueLabel: String? = null,
     scale: @Composable () -> Unit = {},
 ) {
     Column(modifier) {
@@ -68,6 +69,13 @@ fun ActivitySlider(
                     MaterialTheme.typography.bodyMedium
                         .withTabularFigures()
                         .copy(fontWeight = FontWeight.SemiBold),
+            )
+        }
+        initialValueLabel?.let {
+            Text(
+                it,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
         }
         ActivitySliderTrack(
@@ -103,7 +111,7 @@ internal fun ActivitySliderTrack(
     fill: Color? = null,
     marks: DrawScope.() -> Unit = {},
 ) {
-    val track = MaterialTheme.colorScheme.surfaceContainerHigh
+    val track = MaterialTheme.colorScheme.outline
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val twoStops = if (positions == 1 && enabled) Modifier.betweenTwoStops(position, rtl, onPositionChange) else Modifier
     val slider =

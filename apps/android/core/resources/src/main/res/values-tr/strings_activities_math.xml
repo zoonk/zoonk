@@ -53,7 +53,6 @@
   "activities_math_formula_slider_value": "b2acc23fcfb3c2ed61eddea1269ee8a1c7a98b7877f321fab83ce1fa5887d878",
   "activities_math_formula_what_if_events": "788ac447bf3d54d99fc85aac04d21ea0765e83130794734584347c35c9f40776",
   "activities_math_formula_what_ifs_on": "201d57a0f52a80d66fd32e3b33449ec0f319f3b659cc6276c3d8c67fd6aa6ce3",
-  "activities_math_formula_with_what_ifs": "cf4addcc7217df107a6af9185af0a7e748f14961cd0d8f9ebb934e138b1c4f02",
   "activities_math_number_line_answer": "6101c1f3a826bbd0a6fb5b59295a903470abddd997435bd38afc5da5149a3ab3",
   "activities_math_number_line_description": "608f2bbccaaea54d855325acefae20644a4c78391549416e563e8b9e4b73ae07",
   "activities_math_number_line_explore_description": "c2c3ae7e64f8dd9d509915640c2e75688bd12634b4b31acaa73249d68ebdca65",
@@ -103,8 +102,6 @@
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
     <string name="activities_math_formula_comparison">Karşılaştırmak gerekirse, %1$s için sonuç %2$s.</string>
     <string name="activities_math_formula_what_if_events">Varsayımsal olaylar</string>
-    <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">Varsayımsal olaylarla</string>
     <string name="activities_math_formula_now">Şu an</string>
     <string name="activities_math_formula_before_curve">Öncesi</string>
     <string name="activities_math_formula_at_start">Başlangıç</string>

@@ -142,7 +142,7 @@ extension ActivityStepView {
   fileprivate var checkedText: String? {
     guard let result = context.result, let value = answer?.number else { return nil }
     let checked = LessonGrading.checkedNumber(value, in: content, isCorrect: result.isCorrect)
-    return ActivityNumberFormat.format(checked.value, digits: checked.digits, grouping: false)
+    return ActivityNumberFormat.format(checked.value, digits: checked.digits)
   }
 }
 
