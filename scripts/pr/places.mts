@@ -170,43 +170,40 @@ function cellBoxes({ cells, columns, rows }: { cells: Uint8Array; columns: numbe
   return boxes;
 }
 
-/** How many of the box's pixels clearly differ from the after's `shift` pixels lower, counting up to `most`. */
-function mismatches({
-  after,
-  before,
+/** Whether every pixel of `from` in the box matches `to` `shift` pixels lower. */
+function matchesShifted({
   box,
-  most,
+  from,
   shift,
+  to,
 }: {
-  after: Pixels;
-  before: Pixels;
   box: Box;
-  most: number;
+  from: Pixels;
   shift: number;
-}): number {
-  let different = 0;
-
-  for (let y = box.y; y < box.y + box.height && different <= most; y += 1) {
+  to: Pixels;
+}): boolean {
+  for (let y = box.y; y < box.y + box.height; y += 1) {
     for (let x = box.x; x < box.x + box.width; x += 1) {
-      const left = offsetOf(before, x, y);
-      const right = offsetOf(after, x, y + shift);
+      const left = offsetOf(from, x, y);
+      const right = offsetOf(to, x, y + shift);
 
       if (
         left === undefined ||
         right === undefined ||
-        differsBy({ first: before, left, levels: MOVE_LEVELS, right, second: after })
+        differsBy({ first: from, left, levels: MOVE_LEVELS, right, second: to })
       ) {
-        different += 1;
+        return false;
       }
     }
   }
 
-  return different;
+  return true;
 }
 
 /**
  * Whether the box's before shows the same as the after, only higher or lower, as what sits below
- * a line that grew does.
+ * a line that grew does. It must match both ways: blank space matches blank space lower down, so
+ * one way alone would take something added to a blank spot for a move.
  */
 function onlyMoved({
   box,
@@ -224,7 +221,11 @@ function onlyMoved({
   const farthest = MOST_MOVED * scale;
 
   for (let shift = -farthest; shift <= farthest; shift += 1) {
-    if (shift !== 0 && mismatches({ after, before, box, most: 0, shift }) === 0) {
+    if (
+      shift !== 0 &&
+      matchesShifted({ box, from: before, shift, to: after }) &&
+      matchesShifted({ box, from: after, shift: -shift, to: before })
+    ) {
       return true;
     }
   }

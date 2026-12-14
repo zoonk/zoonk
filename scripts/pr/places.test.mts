@@ -89,3 +89,16 @@ test("a row that moved down and also changed is kept", async () => {
 
   expect(places.some((place) => place.y > 200)).toBe(true);
 });
+
+test("a line added to blank space above a changed row is kept", async () => {
+  const before = await screen([{ ...ROW, y: 400 }]);
+
+  const after = await screen([
+    { ...ROW, y: 16 },
+    { ...ROW, width: 240, y: 400 },
+  ]);
+
+  const { places } = await compareShots({ after, before, scale: 1 });
+
+  expect(places.some((place) => place.y < 100)).toBe(true);
+});
