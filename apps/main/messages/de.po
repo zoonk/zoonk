@@ -2172,11 +2172,6 @@ msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "Es kann die Reparaturen ausführen, die ein Release zu den Plänen und Fortschritten der Lernenden hinzufügt. Jede Reparatur wird deinem Konto zugeordnet."
 
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.z06lTS"
-msgid "It can't change course content by itself."
-msgstr "Kursinhalte kann es nicht selbst ändern."
-
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.hTEHLL"
@@ -4456,7 +4451,7 @@ msgstr "Die Veränderung von 10.000 geteilt durch den Ausgangswert von 40.000."
 #: src/components/demo/demo-study-story.ts
 msgctxt "marketing.K6MS1P"
 msgid "A jacket costs 80 after a 20% discount. What did it cost before?"
-msgstr "Eine Jacke kostet nach einem Rabatt von 20 % noch 80. Was hat sie vorher gekostet?"
+msgstr "Eine Jacke kostet nach einem Rabatt von 20 % noch 80. Was hat sie vorher gekostet?"
 
 #. The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.
 #: src/components/demo/demo-practice-story.ts
@@ -4572,7 +4567,7 @@ msgstr "Lineare Algebra"
 #: src/components/demo/demo-study-story.ts
 msgctxt "marketing.B5IqsF"
 msgid "A price goes up 10%, then down 10%. Where does it end?"
-msgstr "Ein Preis steigt um 10 % und sinkt dann um 10 %. Wo landet er?"
+msgstr "Ein Preis steigt um 10 % und sinkt dann um 10 %. Wo landet er?"
 
 #. The study buddy's greeting at the top of an example conversation on a public page.
 #: src/components/demo/demo-tutor-story.ts
@@ -6715,7 +6710,7 @@ msgstr "Die heutigen Lektionen im Prüfungsvorbereitungsplan, darunter eine Wied
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.lrKA2O"
 msgid "A review question from an earlier lesson: a shirt's price after a 10% rise."
-msgstr "Eine Wiederholungsfrage aus einer früheren Lektion: der Preis eines Hemds nach einer Erhöhung um 10 %."
+msgstr "Eine Wiederholungsfrage aus einer früheren Lektion: der Preis eines Hemds nach einer Erhöhung um 10 %."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.eUahzk"

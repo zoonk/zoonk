@@ -225,7 +225,7 @@ function buildStepReadingPromptWords({
   });
 }
 
-function serializeStep(step: StepDataInput): SerializedStep | null {
+export function serializeStep(step: StepDataInput): SerializedStep | null {
   if (!isExerciseKind(step.kind)) {
     return null;
   }

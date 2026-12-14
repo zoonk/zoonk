@@ -8,11 +8,11 @@
   "certificates_alt_level": "81aa804bdf79fce6306ff026c9efae3a70d862652cbc52ad404a2647ce6486c6",
   "certificates_can_do": "1ef6307bd0352df556da0c36847b49874a0fef86a6b094c2cc289d028284f0e6",
   "certificates_cancel": "3293056d52d0eb8080356716a45e86c1770d3085d72f8da10a58cd1a9fe50b4b",
-  "certificates_caption_course": "f48c367114f57c93f65ae860f04ff35c3a438d08c10be4b75756b886d9b7cee5",
-  "certificates_caption_course_hours": "b43a231dc1d3df8b0506dc775343d963a4099f57e05df8a90fa136f06120bb47",
-  "certificates_caption_course_minutes": "7bc241e6215f25dd1b2147162ef770281bdd58258f09b8b56221dfed23b9de66",
-  "certificates_caption_course_tested_out": "63fa04dfc49d60259963db3880b3f52f20958c226567214a7bc808bf684dd7d2",
-  "certificates_caption_level": "fef94ce232d63b2b5962e999a7b59d2db478d972e3a94f18359abce5685b0539",
+  "certificates_caption_course": "91157d6b0dd8b7279d348a5b201fa87f39dba4a3e0a33076bd5cde5487f9c24d",
+  "certificates_caption_course_hours": "c810f3e6fa239261cc79cf6671630c31581fc947bad1345e5cdbc86aae85dfd1",
+  "certificates_caption_course_minutes": "fc5280b8a9c643762b504d0d5ab4d6f3d79d30533fcc28db4f7fa94b04e14a11",
+  "certificates_caption_course_tested_out": "0f0822f3f4f15a3ee4231745a2be007eb77881d907835c326fa831d720dbbb54",
+  "certificates_caption_level": "41941ed42bfc581cda390cf930079ede4d77cf38bb7b42b0e07b40f86fcc62f5",
   "certificates_certificate": "c3414c7078917413f6e6c188c096791635b8c3c3e313055b62d5493f69de0910",
   "certificates_challenges": "80b60064e5dcaf441f64139b6ec61c5262fb8c6666f1f63e554b8773a3d4144c",
   "certificates_change": "1bf894900e3f398680706b1dd898d74834bf12cd4bb239f75e6399e4c5ed33e4",
@@ -23,7 +23,7 @@
   "certificates_copy_field": "6956b6c4dce412634d20fca76bf0ea7f03c787fe7539075dbc32205cd636c5fa",
   "certificates_course_complete": "7b21144f429ffb037b20560d445475d4f45ea47a2c707c121c5231ae4ccea59c",
   "certificates_course_level": "56aabf65326c140a4b9d137ac1cd620412bc5f88aadadbb57cc81e814dfd129f",
-  "certificates_course_on_zoonk": "1f6d92794ac507733661bfc6c0cf98e7319647b1b036dc50c10edc9a8d314058",
+  "certificates_course_on_zoonk": "21a551166af5b8f844732a0aaa807a2407938630df148f74190852552f68028b",
   "certificates_detail_completed": "88aaa91c08063d2345e0283913de3efa43553843318185372fcd0d999fc9b58a",
   "certificates_detail_id": "ab87c40603b1be46fc375db9465fc06c24ebf435dfab77eed169aba5206c474d",
   "certificates_detail_lessons_studied": "990b1b8082bd44bd66899bb2dd5b19a21d3b60362314f4520f440455557fd8ba",
@@ -33,7 +33,7 @@
   "certificates_detail_study_time": "de2116b8e25530c5f36ff021ea32d097368c706ba7cb7409675a3d24fdf3a84e",
   "certificates_details": "d77ede04d1f39e3333ba709e640f8beb0f06cd7a7f77164964f6b9a8ccdda9e5",
   "certificates_download": "52c55888606c761eb9a61efff943e615dd49457bd34f394d53bc9ada5bc58514",
-  "certificates_downloaded": "92df27fbe844d06cb7f91773a9481a0c6f885af2005812984c870bcfe5fde656",
+  "certificates_downloaded": "83191bd78746357faaee523a06b085d8a4e914ac703979372fe26a55fa68ef94",
   "certificates_empty_title": "84311c3c49732fb7eb8b3d42184fcf50acd4fd91c9f03066437c15dc7050692f",
   "certificates_finish": "f7855cc3f46ee3caec58572dd9028693c740bc29f2d274c84feca59d3cd90643",
   "certificates_gate_title": "169d3f2b20b1264e96603e8553024bce9edb897bde54da5d45c6d3b960bfc3b3",
@@ -42,39 +42,39 @@
   "certificates_language_level": "3ee9f0404dc69531a128e1d435eadd3b0c82417f2f76b0c654a8a9b88d7dd764",
   "certificates_lessons": "f3327f1a9cc956117dac4ef83c29e4a3e1f2ff166f7d14f1e3219c670cdc0836",
   "certificates_level_complete": "f9861a5ced569dc935964c6af4cbdab7bd001d75f207e64da90433cb0a756e34",
-  "certificates_level_on_zoonk": "19fb4baa77e53553656742e59c27a196985497c6fedc6511fe15757203f5fa20",
+  "certificates_level_on_zoonk": "2dbb58b58056693dbfa1187eab5a7ebe3fa56123b73e353faf9fd1f08467452f",
   "certificates_link_copied": "23da9fddf6487a6f877e44f3ec9b9672e34e851e05ab9b52436038a2354087bb",
   "certificates_link_note": "3855aea6cb1ca85a14b24df2dd50807798297f42ec7b42f183ea5e494219c39f",
   "certificates_linkedin_credential_id": "d847da7c505e6f8082774a439e8b2a89767377b0d334bf9b717991af0d34a1c9",
   "certificates_linkedin_credential_url": "d8a252eeb9a959118239adff8c192e0d0235d9a5601f5bf53ad5522f2c9435f9",
-  "certificates_linkedin_description": "e5ce8786fb1620d3f2fec3c73d27462ae784ad77d4646fd0af80c3c9c0a81b3c",
+  "certificates_linkedin_description": "9ac670cbd1daaa2d4b64a7e186a567e365d010ec2775bb7a2b38d37ea66d2f6c",
   "certificates_linkedin_issue_date": "5da10228353f6c5f7a50c9879abfdd9f74d03f1d29a7fe9762082cd15977aad8",
   "certificates_linkedin_name": "1727930b0028b26fddd76cc6a1f7be8d2e66b1f1ec6a19564d5392584633a4a4",
   "certificates_linkedin_open": "74fcadf2803cdbfa971cb8bb42701fe1350948d31754793638a3fc3eb0198bf4",
   "certificates_linkedin_organization": "13be8ae3795b8dbdecf8cb2a5e086bb1e62c84fd1bfb57923f897eba820b6831",
   "certificates_linkedin_title": "fd27ed0ece1d672d0391a42afacba1d580d8ac5822872f24c633057f323d8bbe",
-  "certificates_meaning_cefr": "076acf3d5535584fb3db704ace44af5b4e5460ba03a5fa7f96a9aa718ba53272",
-  "certificates_meaning_language": "da91de9dfe29738590d834f6726b30146370ec309a7324bff04b506ba2f96ca8",
-  "certificates_meaning_level": "f0b96b54b043c7e12521ec503e83ef8ea12c09df5fc21da114bfffce64b1a807",
-  "certificates_meaning_name": "9f1cee0d6e800e31553ad13382e6541e07192024562337f3cb59539ced931862",
-  "certificates_meaning_plan": "ad0a541c989c21bc67864dd7f7912cc1d9e2e6a1fa0af7abfc53b12896244003",
-  "certificates_meaning_record": "d21c6dfce55a216e42ab838e397ff57ee484dd40a306e3845e5396f13c0d7552",
+  "certificates_meaning_cefr": "a181766a97a0b3aba8593ae79f630be0c5d1b4b0a496fba466929b52defa4de7",
+  "certificates_meaning_language": "746796672f80e7ed54a1e8726ac41b0fe6dd374bbf59e0531871a6b3a5698349",
+  "certificates_meaning_level": "3914ae6fd6305af0837cf83c1355cde632f286dbcf75f30851d19c832a7e3dd8",
+  "certificates_meaning_name": "b51522e93868a18a0787899af285b7f2945ddbd53dc0f1569dc96db01fa2c3d2",
+  "certificates_meaning_plan": "85aabdf912d8f951fcb01094dc46b244f498efa7989a7043bc1e3551ffeb7e90",
+  "certificates_meaning_record": "5b4b47cb22831f4ee1435b9137c13fd63367c1f0959d441a5317650f64a16ee5",
   "certificates_meaning_title": "fe1ac978b97de92f9b0e322859bbbdfb3adc97208f0a58bde1941fe4a583b5a5",
-  "certificates_name_hint": "dee02b8fb6da6ba3199a6650828bccb3048bb60da5d3bae807d9538a231414ba",
-  "certificates_name_hint_new": "e42f9263f2ec5d42c73a565cd847542e7f6b982ea919141373b16b75f4663e02",
-  "certificates_name_label": "24e97ede324c16776efe4b963c68247497c396fb39dfbf330d564afa6c5ef425",
-  "certificates_name_label_new": "9efefbde5175ea117c9b2301731d35ebb0155ba7937e0150d9643eb5a6d2e328",
-  "certificates_name_placeholder": "9d91fa4d6cf2717e1af17fb84f90a12dd813f48974a75d9ea77d3b003a684a82",
+  "certificates_name_hint": "3fd7a01f3cc88ec596be4b26a838351e4b40fd0547dca2431d301a1da6be86cb",
+  "certificates_name_hint_new": "2100f9ec900e09bd3436a6d91d7530828a7c197ef65de06d6d53435fde5e9438",
+  "certificates_name_label": "310549d0b2f873f2dc4d3f7784f8337a2f8aa6767a1bc504380be7350f84576f",
+  "certificates_name_label_new": "681b4db0caf5a06945b81d27338e5c3bb8fc8fc60ebefe78c3d2b2b931329c71",
+  "certificates_name_placeholder": "97f8fd80a06881070d413b8c879df4740bfdc21b9bc476a974a121b49c2c601f",
   "certificates_name_save_failed": "c2f9852f4c2cf3166a45862524798ba1fadc3bc7e52f36b600e533ce2803e2dd",
   "certificates_not_found": "c35ebc2ef2663cc3bbce27ab52b249c69f58a4bf012c53a2777d3dcde9f9dd29",
   "certificates_picture_failed": "763ac38ac5fd1dd8b4d9c30188c03dea13ab0824bbb1163973a6879e8f7e7efb",
   "certificates_print": "05a53fb51e5754cb9ed914de11d38f91c156bb0a17a7cbb6d5979bfd26239195",
-  "certificates_recipient_name": "0c4252ce26785e2bd937943fad0ada06c6632caade6e4c79a67e3d4b3f490d3f",
+  "certificates_recipient_name": "525cdd5204852a7053e3dc7aabe753ab1ab4f23540cd37582aba37cc5d18c826",
   "certificates_save": "381ce59d54b04f03564d581f1a64baf37f31e1d8e951611bc20d023af1a905b5",
-  "certificates_see_full": "06230a4b00d6b22ad02a5e9532b26c6ea161fa5259216c401960187d787711b6",
+  "certificates_see_full": "4800aae572b87a2a7cbbed4ce54e68a061e1d52f192da91c07abe6614588df2a",
   "certificates_share": "dcfcf6a13d789b6f2ef1ac7915646a63265f438b98256508e98d04b1bd776d37",
   "certificates_study": "6cd64e1f0f25efdf89bc1235a2c27c7000f7d66ffe046355a1c18ae3a156e7cd",
-  "certificates_tested_out": "bf3d9b4c71ecad3c536332e0968d3840c8317124f32e932d3d141b64f2d83a0d",
+  "certificates_tested_out": "b05eba4a02faee87cf21975017e6c496e6cb7abfcff32f2108bcbcdb2d46af4e",
   "certificates_title": "28b3e99cab61d01238f1f0266858ac40f4727e64cc98e1bdc9225f0e350c67a0",
   "certificates_topics_covered": "43899ea75e1f3d160f5d4795b1cb3d2fab3afab73dcc5fb79e90f4024d3cf3b3",
   "certificates_verified": "cbf0672d4bfd0e66f3d26f6baf3b2f0c32b1b245d7a99737fc7645f0e38e70af",
@@ -93,12 +93,12 @@
     <string name="certificates_continue_learning">Ucz się dalej</string>
     <string name="certificates_finish">Ukończ poziom lub plan</string>
     <string name="certificates_study">Przerób co najmniej połowę lekcji</string>
-    <string name="certificates_tested_out">Lekcje pominięte w teście nie liczą się jako przerobione.</string>
+    <string name="certificates_tested_out">Lekcje pominięte w teście nie liczą się jako przerobione.</string>
     <string name="certificates_challenges">Wygraj wymagane wyzwania</string>
     <string name="certificates_gate_title">Certyfikaty wymagają subskrypcji</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Zobacz certyfikat</string>
-    <string name="certificates_see_full">Zobacz certyfikat w pełnym rozmiarze</string>
+    <string name="certificates_see_full">Zobacz certyfikat w pełnym rozmiarze</string>
     <string name="certificates_view_several">Zobacz certyfikaty</string>
     <!-- On a finished plan's card: issues the course's certificate, which wasn't issued yet. -->
     <string name="certificates_get">Odbierz certyfikat</string>
@@ -108,12 +108,12 @@
     <!-- A short button beside the learner's name, to edit the name printed on their certificates. -->
     <string name="certificates_change">Zmień</string>
     <!-- The label of a field where a learner without a name types it for the first time. -->
-    <string name="certificates_name_label_new">Imię i nazwisko, które mają widnieć na certyfikacie</string>
+    <string name="certificates_name_label_new">Imię i nazwisko, które mają widnieć na certyfikacie</string>
     <!-- The label of the field with the learner's current name, when they change it. -->
-    <string name="certificates_name_label">Imię i nazwisko na certyfikatach</string>
-    <string name="certificates_name_placeholder">Twoje imię i nazwisko</string>
-    <string name="certificates_name_hint_new">To imię i nazwisko widnieją na twoich certyfikatach. Tak też zwraca się do ciebie twój kumpel. Możesz je zmienić w każdej chwili.</string>
-    <string name="certificates_name_hint">To imię i nazwisko widnieją na twoich certyfikatach. Tak też zwraca się do ciebie twój kumpel.</string>
+    <string name="certificates_name_label">Imię i nazwisko na certyfikatach</string>
+    <string name="certificates_name_placeholder">Twoje imię i nazwisko</string>
+    <string name="certificates_name_hint_new">To imię i nazwisko widnieją na twoich certyfikatach. Tak też zwraca się do ciebie twój kumpel. Możesz je zmienić w każdej chwili.</string>
+    <string name="certificates_name_hint">To imię i nazwisko widnieją na twoich certyfikatach. Tak też zwraca się do ciebie twój kumpel.</string>
     <string name="certificates_save">Zapisz</string>
     <string name="certificates_cancel">Anuluj</string>
     <string name="certificates_name_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
@@ -129,7 +129,7 @@
     <string name="certificates_link_copied">Skopiowano link</string>
     <string name="certificates_link_note">Każdy, kto ma link, może zobaczyć ten certyfikat.</string>
     <!-- A short message after the certificate's picture was saved to the phone's Pictures. -->
-    <string name="certificates_downloaded">Zapisano w folderze Obrazy</string>
+    <string name="certificates_downloaded">Zapisano w folderze Obrazy</string>
     <string name="certificates_picture_failed">Nie udało się wczytać certyfikatu. Spróbuj ponownie.</string>
     <string name="certificates_not_found">Nie udało nam się znaleźć tego certyfikatu</string>
     <string name="certificates_check_the_link">Sprawdź link. Kończy się kodem takim jak %1$s.</string>
@@ -138,9 +138,9 @@
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name, %2$s the CEFR level, such as "B1", and %3$s the language, such as "Spanish". -->
     <string name="certificates_alt_level">%1$s ma ukończony poziom %2$s (%3$s)</string>
     <!-- A certificate page's headline before the learner gave a name. %1$s is the certificate's name, such as "Python · Beginner". -->
-    <string name="certificates_course_on_zoonk">%1$s, kurs ukończony w Zoonku</string>
+    <string name="certificates_course_on_zoonk">%1$s, kurs ukończony w Zoonku</string>
     <!-- A certificate page's headline before the learner gave a name. %1$s is the CEFR level, such as "B1", and %2$s the language, such as "Spanish". -->
-    <string name="certificates_level_on_zoonk">Poziom %1$s (%2$s), ukończony w Zoonku</string>
+    <string name="certificates_level_on_zoonk">Poziom %1$s (%2$s), ukończony w Zoonku</string>
     <!-- Above a certificate's headline on its page, beside a check mark. -->
     <string name="certificates_verified">Zweryfikowany certyfikat · wystawca: Zoonk</string>
     <!-- Under a certificate's headline on its page. %1$s is the day it was issued, such as "October 28, 2026". -->
@@ -148,7 +148,7 @@
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Szczegóły</string>
     <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->
-    <string name="certificates_recipient_name">Imię i nazwisko</string>
+    <string name="certificates_recipient_name">Imię i nazwisko</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">Poziom</string>
     <!-- [certificate-fact] Labels the day a certificate was earned. -->
@@ -164,12 +164,12 @@
     <!-- An approximate study time. %1$s is a duration, such as "41 hr". -->
     <string name="certificates_about_duration">około %1$s</string>
     <string name="certificates_meaning_title">Co oznacza ten certyfikat</string>
-    <string name="certificates_meaning_language">Zoonk wydaje ten certyfikat po ukończeniu poziomu i przerobieniu co najmniej połowy jego lekcji.</string>
-    <string name="certificates_meaning_level">Zoonk wydaje ten certyfikat osobom, które ukończą wszystkie rozdziały danego poziomu kursu, przerabiając każdą lekcję lub zdając jej test, i wygrają wszystkie wyzwania na tym poziomie.</string>
-    <string name="certificates_meaning_plan">Zoonk wydaje ten certyfikat po ukończeniu wszystkich lekcji z planu kursu i wygraniu wszystkich wyzwań w tym planie. Lekcje można ukończyć, przerabiając je lub zdając ich testy.</string>
-    <string name="certificates_meaning_record">To potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni.</string>
-    <string name="certificates_meaning_cefr">Poziomy są zgodne z CEFR, czyli Europejskim Systemem Opisu Kształcenia Językowego. To nie jest wynik oficjalnego egzaminu.</string>
-    <string name="certificates_meaning_name">Na certyfikacie widnieją imię i nazwisko podane na koncie w Zoonku; Zoonk nie sprawdza dokumentów tożsamości.</string>
+    <string name="certificates_meaning_language">Zoonk wydaje ten certyfikat po ukończeniu poziomu i przerobieniu co najmniej połowy jego lekcji.</string>
+    <string name="certificates_meaning_level">Zoonk wydaje ten certyfikat osobom, które ukończą wszystkie rozdziały danego poziomu kursu, przerabiając każdą lekcję lub zdając jej test, i wygrają wszystkie wyzwania na tym poziomie.</string>
+    <string name="certificates_meaning_plan">Zoonk wydaje ten certyfikat po ukończeniu wszystkich lekcji z planu kursu i wygraniu wszystkich wyzwań w tym planie. Lekcje można ukończyć, przerabiając je lub zdając ich testy.</string>
+    <string name="certificates_meaning_record">To potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni.</string>
+    <string name="certificates_meaning_cefr">Poziomy są zgodne z CEFR, czyli Europejskim Systemem Opisu Kształcenia Językowego. To nie jest wynik oficjalnego egzaminu.</string>
+    <string name="certificates_meaning_name">Na certyfikacie widnieją imię i nazwisko podane na koncie w Zoonku; Zoonk nie sprawdza dokumentów tożsamości.</string>
     <!-- Heading over the chapters a course certificate covers -->
     <string name="certificates_topics_covered">Omówione tematy</string>
     <!-- Heading over what a language certificate's learner can do -->
@@ -177,22 +177,22 @@
     <!-- TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026". -->
     <string name="certificates_alt_dated">%1$s, %2$s</string>
     <!-- Text the learner can post with their certificate. %1$s is the course's title and %2$s the lessons they studied, such as "148 lessons". -->
-    <string name="certificates_caption_course">Kurs „%1$s” w Zoonku już za mną: %2$s.</string>
+    <string name="certificates_caption_course">Kurs „%1$s” w Zoonku już za mną: %2$s.</string>
     <!-- Text the learner can post with a course certificate whose lessons were all passed by test. %1$s is the course's title. -->
-    <string name="certificates_caption_course_tested_out">Właśnie udało mi się ukończyć kurs w Zoonku: %1$s.</string>
+    <string name="certificates_caption_course_tested_out">Właśnie udało mi się ukończyć kurs w Zoonku: %1$s.</string>
     <!-- Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "148 lessons", and %3$d about how many hours they studied. -->
     <plurals name="certificates_caption_course_hours">
-        <item quantity="one">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d godzina nauki.</item>
-        <item quantity="few">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d godziny nauki.</item>
-        <item quantity="many">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d godzin nauki.</item>
-        <item quantity="other">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d godziny nauki.</item>
+        <item quantity="one">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d godzina nauki.</item>
+        <item quantity="few">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d godziny nauki.</item>
+        <item quantity="many">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d godzin nauki.</item>
+        <item quantity="other">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d godziny nauki.</item>
     </plurals>
     <!-- Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "12 lessons", and %3$d about how many minutes they studied, under an hour. -->
     <plurals name="certificates_caption_course_minutes">
-        <item quantity="one">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d minuta nauki.</item>
-        <item quantity="few">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d minuty nauki.</item>
-        <item quantity="many">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d minut nauki.</item>
-        <item quantity="other">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d minuty nauki.</item>
+        <item quantity="one">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d minuta nauki.</item>
+        <item quantity="few">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d minuty nauki.</item>
+        <item quantity="many">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d minut nauki.</item>
+        <item quantity="other">Kurs „%1$s” w Zoonku już za mną: %2$s i mniej więcej %3$d minuty nauki.</item>
     </plurals>
     <!-- Part of the text the learner posts: how many lessons they studied. %1$s is the number. -->
     <plurals name="certificates_lessons">
@@ -202,9 +202,9 @@
         <item quantity="other">%1$s lekcji</item>
     </plurals>
     <!-- Text the learner can post with their certificate. %1$s is the CEFR level, such as "B1", and %2$s the language, such as "Spanish". -->
-    <string name="certificates_caption_level">Poziom %1$s (%2$s) w Zoonku już za mną.</string>
+    <string name="certificates_caption_level">Poziom %1$s (%2$s) w Zoonku już za mną.</string>
     <string name="certificates_linkedin_title">Dodaj do profilu na LinkedIn</string>
-    <string name="certificates_linkedin_description">LinkedIn otworzy formularz dodawania licencji lub certyfikatu. Skopiuj do niego dane z każdego pola.</string>
+    <string name="certificates_linkedin_description">LinkedIn otworzy formularz dodawania licencji lub certyfikatu. Skopiuj do niego dane z każdego pola.</string>
     <!-- [item-name] The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
     <string name="certificates_linkedin_name">Nazwa</string>
     <string name="certificates_linkedin_organization">Organizacja wydająca</string>

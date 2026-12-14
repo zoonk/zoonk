@@ -8,6 +8,7 @@ import { normalizePunctuation, segmentWords } from "@zoonk/utils/string";
 import { MAX_TIP_STEPS } from "./grammar-tip";
 import { isRomanizationOf, toStoredRomanization } from "./romanization";
 import { cleanMarks } from "./tip-marks";
+import { readingKey } from "./word-reading";
 
 const BLANK = "[BLANK]";
 
@@ -76,16 +77,36 @@ function hasMeaning({
 
 function cleanWords({
   content,
+  knownReadings,
   knownWords,
   sameLanguage,
   targetLanguage,
 }: {
   content: LanguageLessonContent;
+  knownReadings?: readonly { word: string; readingKey: string }[];
   knownWords: readonly string[];
   sameLanguage: boolean;
   targetLanguage: string;
 }): LanguageLessonContent["words"] {
   const known = new Set(knownWords.map((word) => normalizeDistractorKey(word)));
+
+  function alreadyKnown(card: LanguageLessonContent["words"][number]) {
+    const key = normalizeDistractorKey(card.word);
+
+    if (!known.has(key) || !knownReadings) {
+      return known.has(key);
+    }
+
+    const reading = readingKey({
+      language: targetLanguage,
+      readingIpa: card.readingIpa,
+      romanization: card.romanization,
+    });
+
+    return knownReadings.some(
+      (row) => normalizeDistractorKey(row.word) === key && row.readingKey === reading,
+    );
+  }
 
   const words = uniqueBy(
     content.words.map((word) => ({
@@ -94,9 +115,7 @@ function cleanWords({
       word: cleanText(word.word),
     })),
     (word) => normalizeDistractorKey(word.word),
-  ).filter(
-    (word) => hasMeaning({ sameLanguage, word }) && !known.has(normalizeDistractorKey(word.word)),
-  );
+  ).filter((word) => hasMeaning({ sameLanguage, word }) && !alreadyKnown(word));
 
   const lessonKeys = new Set(words.map((word) => normalizeDistractorKey(word.word)));
 
@@ -282,11 +301,13 @@ export function cleanLanguageActivities(
 
 export function cleanLanguageLesson({
   content,
+  knownReadings,
   knownWords,
   sameLanguage,
   targetLanguage,
 }: {
   content: LanguageLessonContent;
+  knownReadings?: readonly { word: string; readingKey: string }[];
   knownWords: readonly string[];
   sameLanguage: boolean;
   targetLanguage: string;
@@ -297,7 +318,7 @@ export function cleanLanguageLesson({
     sentences: cleanSentences({ content, targetLanguage }),
     summary: content.summary.map(cleanText).filter(Boolean),
     tip: cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
-    words: cleanWords({ content, knownWords, sameLanguage, targetLanguage }),
+    words: cleanWords({ content, knownReadings, knownWords, sameLanguage, targetLanguage }),
     writing: cleanWriting(content),
   };
 }

@@ -906,7 +906,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilka krótkich pytań, a potem twój plan i pierwsza lekcja."
+            "value" : "Kilka krótkich pytań, a potem twój plan i pierwsza lekcja."
           }
         },
         "pt" : {
@@ -965,7 +965,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan z krótkimi lekcjami, zaczynający się na twoim poziomie"
+            "value" : "Plan z krótkimi lekcjami, zaczynający się na twoim poziomie"
           }
         },
         "pt" : {
@@ -1443,7 +1443,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozdział %1$@ z %2$@ · %3$@"
+            "value" : "Rozdział %1$@ z %2$@ · %3$@"
           }
         },
         "pt" : {
@@ -1738,7 +1738,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -2505,7 +2505,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kursy z kategorii: %@"
+            "value" : "Kursy z kategorii: %@"
           }
         },
         "pt" : {
@@ -3862,7 +3862,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lekcje w rozdziale: %@"
+            "value" : "Lekcje w rozdziale: %@"
           }
         },
         "pt" : {
@@ -4333,7 +4333,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy ułożysz plan, przygotujemy lekcje z tego kursu, zaczynając od tego, co już wiesz."
+            "value" : "Gdy ułożysz plan, przygotujemy lekcje z tego kursu, zaczynając od tego, co już wiesz."
           }
         },
         "pt" : {
@@ -4510,7 +4510,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wróć do katalogu i wybierz inny kurs."
+            "value" : "Wróć do katalogu i wybierz inny kurs."
           }
         },
         "pt" : {
@@ -5633,7 +5633,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lekcje z tego rozdziału przygotujemy, gdy zaczniesz."
+            "value" : "Lekcje z tego rozdziału przygotujemy, gdy zaczniesz."
           }
         },
         "pt" : {
@@ -5751,7 +5751,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten kurs jest też dostępny w twoim języku."
+            "value" : "Ten kurs jest też dostępny w twoim języku."
           }
         },
         "pt" : {
@@ -5927,7 +5927,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ułożymy dla ciebie plan nauki, który zaczyna się od tego rozdziału, i podamy ci po kilka lekcji naraz."
+            "value" : "Ułożymy dla ciebie plan nauki, który zaczyna się od tego rozdziału, i podamy ci po kilka lekcji naraz."
           }
         },
         "pt" : {
@@ -6222,7 +6222,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Napisz w polu powyżej, czego chcesz się nauczyć, a przygotujemy dla ciebie plan."
+            "value" : "Napisz w polu powyżej, czego chcesz się nauczyć, a przygotujemy dla ciebie plan."
           }
         },
         "pt" : {
@@ -6458,7 +6458,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uczysz się kolejnych lekcji, a potem krótko je powtarzasz. Plan pomija to, co już znasz."
+            "value" : "Uczysz się kolejnych lekcji, a potem krótko je powtarzasz. Plan pomija to, co już znasz."
           }
         },
         "pt" : {
@@ -6517,7 +6517,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak połączenia z internetem"
+            "value" : "Brak połączenia z internetem"
           }
         },
         "pt" : {
@@ -6871,7 +6871,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zdać egzamin z algebry liniowej"
+            "value" : "zdać egzamin z algebry liniowej"
           }
         },
         "pt" : {
@@ -6930,7 +6930,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mówić po angielsku w Londynie"
+            "value" : "mówić po angielsku w Londynie"
           }
         },
         "pt" : {

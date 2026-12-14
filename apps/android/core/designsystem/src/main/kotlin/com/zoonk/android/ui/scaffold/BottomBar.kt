@@ -263,6 +263,7 @@ internal data class SlottedBand(
 @Stable
 class BarBandSlot {
     internal var band by mutableStateOf<SlottedBand?>(null)
+    val hasBand get() = band != null
 }
 
 val LocalBarBandSlot = staticCompositionLocalOf<BarBandSlot?> { null }

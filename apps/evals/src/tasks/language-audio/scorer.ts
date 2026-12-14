@@ -3,6 +3,7 @@ import { assertJudging } from "@/lib/judge";
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer, type TokenUsage, toTokenUsage } from "@/lib/types";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
+import { checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import {
   type WordPronunciationCheck,
@@ -60,13 +61,53 @@ function countWords({ language, text }: { language: string; text: string }): num
   return [...segmenter.segment(text)].filter((segment) => segment.isWordLike).length;
 }
 
+function collectVerdicts<const T extends readonly Promise<unknown>[]>(listeners: T) {
+  return Promise.all(listeners).catch(async (error: unknown) => {
+    // The other listeners can still incur charges after one fails.
+    await Promise.allSettled(listeners);
+    throw error;
+  });
+}
+
+async function compareReadings(
+  audio: Uint8Array,
+  { language, opposite, reading, text }: LanguageAudioInput,
+) {
+  if (!reading || !opposite) {
+    return;
+  }
+
+  const request = {
+    audio,
+    language,
+    mediaType: "audio/mpeg",
+    model: PRONUNCIATION_MODEL,
+    text,
+    useFallback: false,
+  };
+
+  const [same, swapped] = await collectVerdicts([
+    checkClipReading({ ...request, reading }),
+    checkClipReading({ ...request, reading: opposite }),
+  ]);
+
+  return {
+    conclusion: ` Requested /${reading.ipa}/, heard /${same.data.heard}/. Matching verdict ${same.data.reading}, swapped verdict ${swapped.data.reading}.`,
+    matches:
+      same.data.reading === "right" &&
+      Boolean(same.data.heard) &&
+      swapped.data.reading === "otherSounds",
+    usage: addUsage(toTokenUsage(same.usage), toTokenUsage(swapped.usage)),
+  };
+}
+
 export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
   assertJudging();
   const input = testCase.userInput as LanguageAudioInput;
   const { audioPath } = JSON.parse(output) as LanguageAudioOutput;
   const audio = await readEvalAudio(audioPath);
 
-  const listeners = [
+  const [transcript, pronunciation, ending, lookAlike, reading] = await collectVerdicts([
     transcribeSpeech({ audio, language: input.language, model: TRANSCRIPTION_MODEL }),
     assessPronunciation({
       audio,
@@ -90,15 +131,8 @@ export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
           text: input.text,
         })
       : Promise.resolve(null),
-  ] as const;
-
-  const [transcript, pronunciation, ending, lookAlike] = await Promise.all(listeners).catch(
-    async (error: unknown) => {
-      // The other listeners can still incur charges after one fails.
-      await Promise.allSettled(listeners);
-      throw error;
-    },
-  );
+    compareReadings(audio, input),
+  ]);
 
   const match = matchSpokenAnswer({
     expected: input.text,
@@ -119,6 +153,7 @@ export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
   const { readRight, score, status, unconfirmed } = listeningVerdict({
     flags: [
       { model: TRANSCRIPTION_MODEL, words: misheard },
+      { model: PRONUNCIATION_MODEL, words: reading?.matches === false ? [input.text] : [] },
       { model: PRONUNCIATION_MODEL, words: unclear },
       {
         model: PRONUNCIATION_MODEL,
@@ -139,7 +174,7 @@ export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
     ? ` As a look-alike it sounded ${lookAlike.verdict.soundsNative ? "native" : "english"} (called ${lookAlike.verdict.pronunciation}, /${lookAlike.verdict.heard}/).`
     : "";
 
-  const conclusion = `${listening} Read "${input.text}". gpt-transcribe heard "${transcript.data.text}" (misheard ${JSON.stringify(misheard)}); the pronunciation check heard "${pronunciation.data.transcript}" (unclear ${JSON.stringify(unclear)}); the ending check heard "${ending.data.heard}" (added: ${ending.data.added}).${lookAlikeConclusion}`;
+  const conclusion = `${listening} Read "${input.text}". gpt-transcribe heard "${transcript.data.text}" (misheard ${JSON.stringify(misheard)}); the pronunciation check heard "${pronunciation.data.transcript}" (unclear ${JSON.stringify(unclear)}); the ending check heard "${ending.data.heard}" (added: ${ending.data.added}).${lookAlikeConclusion}${reading?.conclusion ?? ""}`;
 
   const judge = {
     modelId: PRONUNCIATION_MODEL,
@@ -147,6 +182,7 @@ export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
       toTokenUsage(pronunciation.usage),
       toTokenUsage(ending.usage),
       lookAlike?.usage,
+      reading?.usage,
     ),
   };
 

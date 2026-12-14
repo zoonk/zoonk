@@ -1,9 +1,11 @@
 import com.zoonk.buildlogic.fixturePath
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
 plugins {
     id("zoonk.jvm.library")
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.openapi.generator)
+    // Only its task is registered: applying the plugin (7.28.0) calls Gradle's deprecated `Configuration.setVisible`.
+    alias(libs.plugins.openapi.generator) apply false
 }
 
 kotlin {
@@ -26,80 +28,81 @@ val inlineVisuals =
         "PlayableLibraryStepWorkedExample_content_visual" to "WorkedExampleStepVisual",
     )
 
-openApiGenerate {
-    generatorName = "kotlin"
-    library = "jvm-retrofit2"
-    inputSpec = layout.projectDirectory.file("openapi.json")
-    outputDir = layout.buildDirectory.dir("generated/openapi")
-    templateDir = layout.projectDirectory.dir("templates")
-    packageName = "com.zoonk.api"
-    // The contract marks base64 strings with `contentEncoding`, a 3.1 keyword the 3.0 validator
-    // rejects and the generator ignores.
-    skipValidateSpec = true
-    configOptions =
-        mapOf(
-            "serializationLibrary" to "kotlinx_serialization",
-            "useCoroutines" to "true",
-            "generateOneOfAnyOfWrappers" to "true",
-            "dateLibrary" to "kotlinx-datetime",
-            // An enum value is named `context`, a Kotlin soft keyword.
-            "enumPropertyNaming" to "UPPERCASE",
-            "enumUnknownDefaultCase" to "true",
-        )
-    // The contract's integers have no format, and epoch milliseconds (`readAt`) overflow an Int. An
-    // empty object (some language exercises' `content`) would be `kotlin.Any`, which can't decode.
-    typeMappings = mapOf("AnyType" to "JsonElement", "object" to "JsonElement", "integer" to "kotlin.Long", "number" to "kotlin.Double")
-    importMappings = mapOf("JsonElement" to "kotlinx.serialization.json.JsonElement")
-    // Unions of JSON values the generator can't express; a new one fails compilation, so add it here.
-    schemaMappings =
-        listOf(
-            // Its `level` is null for a quick test and absent to ask it in the setup, which the model can't tell apart.
-            "CourseGoalStartInput",
-            "ExamTopicFrequency",
-            // Its `targetRegion: null` clears a language goal's country, which the model can't tell from absent.
-            "GoalUpdateInput",
-            // Its explicit nulls mean "clear it" (no active goal), which the model can't tell from absent.
-            "LearningProfileUpdate",
-            "MeDeletion",
-            "PronunciationAnswerRequest",
-            "SpokenAnswerRequest",
-            "__schema0",
-            "__schema1",
-            // The app reads a visual itself, so a kind it doesn't know yet draws nothing instead of failing the response.
-            "LessonVisual",
-            *inlineVisuals.values.toTypedArray(),
-        ).associateWith { "kotlinx.serialization.json.JsonElement" } +
-        // A new reason still means outside the plan; the UI gives it the plain label.
-        mapOf("NotPlannedReason" to "kotlin.String")
-    // The generator maps an inline schema only once it has a name.
-    inlineSchemaNameMappings = inlineVisuals
-    // The plugin passes its own supporting-file list, which skips any ignore file; the app builds its
-    // own client, so only the serializers the models use are listed.
-    globalProperties =
-        mapOf(
-            "apis" to "",
-            "models" to "",
-            "supportingFiles" to
-                listOf(
-                    "AtomicBooleanAdapter.kt",
-                    "AtomicIntegerAdapter.kt",
-                    "AtomicLongAdapter.kt",
-                    "BigDecimalAdapter.kt",
-                    "BigIntegerAdapter.kt",
-                    "CollectionFormats.kt",
-                    "Serializer.kt",
-                    "StringBuilderAdapter.kt",
-                    "URIAdapter.kt",
-                    "URLAdapter.kt",
-                    "UUIDAdapter.kt",
-                ).joinToString(","),
-        )
-    cleanupOutput = true
-    generateApiDocumentation = false
-    generateApiTests = false
-    generateModelDocumentation = false
-    generateModelTests = false
-}
+val openApiGenerate =
+    tasks.register<GenerateTask>("openApiGenerate") {
+        generatorName = "kotlin"
+        library = "jvm-retrofit2"
+        inputSpec = layout.projectDirectory.file("openapi.json")
+        outputDir = layout.buildDirectory.dir("generated/openapi")
+        templateDir = layout.projectDirectory.dir("templates")
+        packageName = "com.zoonk.api"
+        // The contract marks base64 strings with `contentEncoding`, a 3.1 keyword the 3.0 validator
+        // rejects and the generator ignores.
+        skipValidateSpec = true
+        configOptions =
+            mapOf(
+                "serializationLibrary" to "kotlinx_serialization",
+                "useCoroutines" to "true",
+                "generateOneOfAnyOfWrappers" to "true",
+                "dateLibrary" to "kotlinx-datetime",
+                // An enum value is named `context`, a Kotlin soft keyword.
+                "enumPropertyNaming" to "UPPERCASE",
+                "enumUnknownDefaultCase" to "true",
+            )
+        // The contract's integers have no format, and epoch milliseconds (`readAt`) overflow an Int. An
+        // empty object (some language exercises' `content`) would be `kotlin.Any`, which can't decode.
+        typeMappings = mapOf("AnyType" to "JsonElement", "object" to "JsonElement", "integer" to "kotlin.Long", "number" to "kotlin.Double")
+        importMappings = mapOf("JsonElement" to "kotlinx.serialization.json.JsonElement")
+        // Unions of JSON values the generator can't express; a new one fails compilation, so add it here.
+        schemaMappings =
+            listOf(
+                // Its `level` is null for a quick test and absent to ask it in the setup, which the model can't tell apart.
+                "CourseGoalStartInput",
+                "ExamTopicFrequency",
+                // Its `targetRegion: null` clears a language goal's country, which the model can't tell from absent.
+                "GoalUpdateInput",
+                // Its explicit nulls mean "clear it" (no active goal), which the model can't tell from absent.
+                "LearningProfileUpdate",
+                "MeDeletion",
+                "PronunciationAnswerRequest",
+                "SpokenAnswerRequest",
+                "__schema0",
+                "__schema1",
+                // The app reads a visual itself, so a kind it doesn't know yet draws nothing instead of failing the response.
+                "LessonVisual",
+                *inlineVisuals.values.toTypedArray(),
+            ).associateWith { "kotlinx.serialization.json.JsonElement" } +
+            // A new reason still means outside the plan; the UI gives it the plain label.
+            mapOf("NotPlannedReason" to "kotlin.String")
+        // The generator maps an inline schema only once it has a name.
+        inlineSchemaNameMappings = inlineVisuals
+        // The plugin passes its own supporting-file list, which skips any ignore file; the app builds its
+        // own client, so only the serializers the models use are listed.
+        globalProperties =
+            mapOf(
+                "apis" to "",
+                "models" to "",
+                "supportingFiles" to
+                    listOf(
+                        "AtomicBooleanAdapter.kt",
+                        "AtomicIntegerAdapter.kt",
+                        "AtomicLongAdapter.kt",
+                        "BigDecimalAdapter.kt",
+                        "BigIntegerAdapter.kt",
+                        "CollectionFormats.kt",
+                        "Serializer.kt",
+                        "StringBuilderAdapter.kt",
+                        "URIAdapter.kt",
+                        "URLAdapter.kt",
+                        "UUIDAdapter.kt",
+                    ).joinToString(","),
+            )
+        cleanupOutput = true
+        generateApiDocumentation = false
+        generateApiTests = false
+        generateModelDocumentation = false
+        generateModelTests = false
+    }
 
 // `pnpm openapi:generate` writes the code language catalog next to the contract; the app ships it so code colors offline.
 val bundleCodeLanguages =
@@ -109,7 +112,7 @@ val bundleCodeLanguages =
     }
 
 sourceSets.main {
-    kotlin.srcDir(tasks.openApiGenerate.map { it.outputDir.dir("src/main/kotlin") })
+    kotlin.srcDir(openApiGenerate.map { it.outputDir.dir("src/main/kotlin") })
     resources.srcDir(bundleCodeLanguages)
 }
 

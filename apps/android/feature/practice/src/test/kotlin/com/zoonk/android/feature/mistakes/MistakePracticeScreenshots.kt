@@ -136,7 +136,7 @@ class MistakePracticeScreenshots {
     ) {
         val app =
             if (signedIn) {
-                signedInApp(
+                rule.signedInApp(
                     rule.activity,
                     TutorThreadKey.Lesson(IDEAS_LESSON),
                     TutorThreadKey.Item(PLANET, FIRST_MISTAKE),

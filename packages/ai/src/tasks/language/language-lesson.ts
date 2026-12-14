@@ -94,7 +94,7 @@ export type LanguageLessonInputs = {
   lessonTitle: string;
   lessonDescription: string;
   lessonCanDo?: string | null;
-  /** Words taught earlier in the course: reused in sentences, never taught again. */
+  /** Words taught earlier in the course: another reading can still be new. */
   knownWords?: string[];
 };
 

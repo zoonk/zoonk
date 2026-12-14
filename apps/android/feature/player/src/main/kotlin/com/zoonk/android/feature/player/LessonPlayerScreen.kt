@@ -1166,13 +1166,14 @@ private fun ScreenMenu(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.settings_preferences_sounds)) },
                     onClick = { viewModel.setSoundsEnabled(!enabled) },
+                    enabled = !viewModel.savingSounds,
                     modifier =
                         Modifier.semantics {
                             role = Role.Switch
                             toggleableState = ToggleableState(enabled)
                         },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
-                    trailingIcon = { Switch(checked = enabled, onCheckedChange = null) },
+                    trailingIcon = { Switch(checked = enabled, onCheckedChange = null, enabled = !viewModel.savingSounds) },
                 )
             }
             scriptSwitch?.let { latin ->

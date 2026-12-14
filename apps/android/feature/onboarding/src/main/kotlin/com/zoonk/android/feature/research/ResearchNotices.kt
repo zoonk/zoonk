@@ -24,6 +24,7 @@ import com.zoonk.android.feature.onboarding.start.AttachFailure
 import com.zoonk.android.feature.onboarding.start.ComposerAnnouncements
 import com.zoonk.android.feature.onboarding.start.ComposerNotes
 import com.zoonk.android.feature.onboarding.start.MaterialChips
+import com.zoonk.android.feature.onboarding.start.canUpload
 import com.zoonk.android.feature.onboarding.start.followedChips
 import com.zoonk.android.feature.onboarding.start.shownReadStatus
 import com.zoonk.android.feature.onboarding.start.shownUploads
@@ -86,7 +87,7 @@ fun UploadRequestNotice(
     val hint = unreadable?.let { unreadHint(listOf(it)) }
     val idle = vm.work == null
     val uploads = vm.composer.shownUploads(allowance)
-    val canUpload = uploads?.limit == null && vm.composer.uploadsOpen
+    val canUpload = vm.composer.canUpload(uploads)
 
     Suggestion(
         label = stringResource(R.string.research_upload_label),

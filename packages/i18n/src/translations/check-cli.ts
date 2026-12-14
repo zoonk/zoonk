@@ -2,6 +2,7 @@
 import { readCatalogs } from "./catalogs.ts";
 import { type Notice, type Problem, checkCatalogs } from "./check.ts";
 import { addressOf } from "./groups.ts";
+import { checkPolishCopy } from "./polish-copy.ts";
 
 const SENSE_HELP =
   'If these places need different words, start each one\'s translator comment with the same [sense] tag on every platform, such as "[mission] …" in the web description, the Swift comment and the Android XML comment.';
@@ -40,6 +41,10 @@ function describe(problem: Problem) {
     return `"${copy.native.message.english}" · ${locale}\n  ${addressOf(copy.native)} reads ${JSON.stringify(actual)}, but the web plural it stands for (${addressOf(copy.web)}) reads ${JSON.stringify(expected)} at ${copy.count}.\n      copy the web's: pnpm i18n:align --from "${addressOf(copy.web)}" --locale ${locale}\n      or, if the app's reads better, change that branch in the web catalog first, then run the same command.`;
   }
 
+  if (problem.kind === "spacing") {
+    return `${problem.address} · ${problem.locale} needs a nonbreaking space. Run pnpm --filter @zoonk/i18n i18n:spacing`;
+  }
+
   if (problem.kind === "unmarked") {
     const copies = problem.unmarked.map((occurrence) => `  ${addressOf(occurrence)}`);
     return `"${problem.english}" has senses ${problem.senses.map((sense) => `[${sense}]`).join(", ")}, but these copies name none. Start each one's translator comment with one of them:\n${copies.join("\n")}`;
@@ -50,6 +55,16 @@ function describe(problem: Problem) {
 
 function describeNotice(notice: Notice) {
   return `"${notice.english}" has senses ${notice.senses.map((sense) => `[${sense}]`).join(", ")} that read the same in every language. Keep them only if the places mean different things.`;
+}
+
+const copyProblems = await checkPolishCopy();
+
+if (copyProblems.length > 0) {
+  process.stderr.write(
+    `Use nonbreaking spaces after Polish one-letter words in:\n${copyProblems.join("\n")}\n`,
+  );
+
+  process.exitCode = 1;
 }
 
 const { problems, notices } = checkCatalogs(await readCatalogs());

@@ -28,8 +28,11 @@ import {
 } from "@zoonk/core/library/exams/reading-check";
 import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
+import { type DocumentPin, fetchPinnedDocument } from "./pinned-document";
 
-export type EvalDocument = { title: string; url: string } | { text: string; title: string };
+export type EvalDocument =
+  | { pin?: DocumentPin; title: string; url: string }
+  | { text: string; title: string };
 
 export type ExtractionEvalInput = {
   exam: string;
@@ -51,8 +54,8 @@ export async function loadDocument(document: EvalDocument): Promise<ResearchDocu
     return { file: null, images: [], text: document.text, title: document.title, url: null };
   }
 
-  const { title, url } = document;
-  const fetched = await fetchDocument(url);
+  const { pin, title, url } = document;
+  const fetched = pin ? await fetchPinnedDocument({ pin, url }) : await fetchDocument(url);
 
   const parsed = await parseDocument({
     bytes: fetched.bytes,
