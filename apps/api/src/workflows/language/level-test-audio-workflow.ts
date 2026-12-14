@@ -30,7 +30,12 @@ async function voiceLevelTestAudio({
     return;
   }
 
-  const passages = await listLevelTestPassagesStep(pair);
+  // A run that ends here stops making the bank's recordings: the test stops waiting for them, and
+  // the bank still owes them to the next run.
+  const passages = await listLevelTestPassagesStep(pair).catch(async (error: unknown) => {
+    await settleLevelTestAudioStep({ countFailure: false, owed, pair });
+    throw error;
+  });
 
   const voiced = await settle(
     "levelTestPassages",
