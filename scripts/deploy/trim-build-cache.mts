@@ -29,8 +29,9 @@ function* manifests(directory: string): Generator<string> {
 
 function linkBuildPackages(keep: Set<string>) {
   // Vercel packs node_modules across the whole repo. Its cache glob records links without
-  // following them, so leave each build-only package reachable at its original path.
-  const staging = mkdtempSync(".build-deps-");
+  // following them, so leave each build-only package reachable at its original path. It still
+  // walks every folder in the repo to match, so the packages go beside the repo, not inside it.
+  const staging = mkdtempSync(join("..", ".build-deps-"));
 
   const packages = globSync(["*/node_modules/*", "*/node_modules/@*/*"], {
     cwd: store,
