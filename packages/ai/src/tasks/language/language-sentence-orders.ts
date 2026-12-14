@@ -20,14 +20,16 @@ import basePrompt from "./language-sentence-orders.prompt.md";
  * keep 1 wrong order against 8 at its default, and kept 127 of 147 right orders against 135 on the
  * 47 runs both finished, at $7.89 against $16.57 per 1k lessons and a 14 s p95 against 48 s. A
  * wrong order a learner is told is right counts three times a right one refused, so low runs.
- * Carbon's 2 Dec runs used Google's default, about 600 reasoning tokens a call, and a fallback must
- * name its level. Named (14 Dec 2026, through the review), medium reasoned about 460 tokens and
- * kept no wrong order in 16 runs, passing 111 of 116 checks at $20.64 per 1k lessons and 16 s p50;
- * low skipped reasoning and kept "in the morning I only drink tea" in one run, at $13.90; high
- * reasoned about 19k tokens and passed 168 of 174 in 24 runs at $381 and 192 s p50, so Carbon backs
- * Terra up at medium. Haiku 5.5 at low (9 Dec 2026, 8 lessons × 2 runs through the review) passed
- * 44 of 56 order checks to Terra's 41 of 48 and kept 2 wrong orders in one run at $6.37 per 1k
- * against $8.88, too small a saving to risk one.
+ * Haiku 5.5 at low (9 Dec 2026, 8 lessons × 2 runs through the review) passed 44 of 56 order checks
+ * to Terra's 41 of 48 and kept 2 wrong orders in one run at $6.37 per 1k against $8.88, too small a
+ * saving to risk one. With answers that leave out a word or use a distractor tile (14 Dec 2026, 11
+ * lessons x 3 runs through the review), Terra passed 200 of 222 order checks at $8.48 per 1k,
+ * keeping "É alta" for "Ela é alta" in 2 runs. Carbon was chosen at Google's default reasoning,
+ * about 550 tokens a call, but a fallback must name its level. On those 11 lessons, medium reasoned
+ * about 530 tokens, passed 208 of 222 and kept no wrong order at $22.87 per 1k and 16 s p50; high
+ * reasoned about 19k tokens and passed 207 of 215 at $393 and 205 s p50. Low (8 lessons x 2 runs)
+ * skipped reasoning and kept "in the morning I only drink tea" in one run, so Carbon backs Terra up
+ * at medium.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";
@@ -49,13 +51,23 @@ export type LanguageSentenceOrders = {
 export type LanguageSentenceOrdersParams = {
   learnerLanguage: string;
   targetLanguage: string;
-  sentences: readonly { sentence: string; translation: string }[];
+  /** The bank's other tiles: `distractors` beside the sentence's words, `translationDistractors` beside the translation's. */
+  sentences: readonly {
+    distractors?: readonly string[];
+    sentence: string;
+    translation: string;
+    translationDistractors?: readonly string[];
+  }[];
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
   reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
+
+function tiles(label: string, words: readonly string[] = []): string {
+  return words.length > 0 ? `\n       ${label}: ${words.join(" | ")}` : "";
+}
 
 function buildUserPrompt({
   params,
@@ -73,10 +85,10 @@ function buildUserPrompt({
     .map((item, index) =>
       sameLanguage
         ? `
-    ${index + 1}. sentence: ${item.sentence}`
+    ${index + 1}. sentence: ${item.sentence}${tiles("distractors", item.distractors)}`
         : `
-    ${index + 1}. sentence: ${item.sentence}
-       translation: ${item.translation}`,
+    ${index + 1}. sentence: ${item.sentence}${tiles("distractors", item.distractors)}
+       translation: ${item.translation}${tiles("translationDistractors", item.translationDistractors)}`,
     )
     .join("");
 
