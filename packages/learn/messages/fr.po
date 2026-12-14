@@ -5189,7 +5189,7 @@ msgstr "Score estimé"
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "zK_gOm"
 msgid "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once."
-msgstr "Chaque matière compte selon son poids à l’examen. Sa part augmente à mesure que tu l’étudies et que tu réponds mieux, et reste sous les 75 % jusqu’à ce que tu aies révisé chaque sujet une fois."
+msgstr "Chaque matière compte selon son poids à l’examen. Sa part augmente à mesure que tu l’étudies et que tu réponds mieux, et reste sous les 75 % jusqu’à ce que tu aies révisé chaque sujet une fois."
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "xxx7_8"

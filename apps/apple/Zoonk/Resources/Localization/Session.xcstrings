@@ -43,7 +43,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", w przygotowaniu"
+            "value" : ", w przygotowaniu"
           }
         },
         "pt" : {
@@ -399,7 +399,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · z %2$@ do %3$@"
+            "value" : "%1$@ · z %2$@ do %3$@"
           }
         },
         "pt" : {
@@ -458,7 +458,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wkracza w kolejny etap rozwoju!"
+            "value" : "%@ wkracza w kolejny etap rozwoju!"
           }
         },
         "pt" : {
@@ -834,25 +834,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dni w tym tygodniu"
+                  "value" : "%lld dni w tym tygodniu"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dni w tym tygodniu"
+                  "value" : "%lld dni w tym tygodniu"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dzień w tym tygodniu"
+                  "value" : "%lld dzień w tym tygodniu"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dnia w tym tygodniu"
+                  "value" : "%lld dnia w tym tygodniu"
                 }
               }
             }
@@ -1817,7 +1817,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ukończono %arg z %2$lld"
+                      "value" : "Ukończono %arg z %2$lld"
                     }
                   }
                 }
@@ -2078,25 +2078,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -3791,7 +3791,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary z podnoszonymi szkłami!"
+            "value" : "Okulary z podnoszonymi szkłami!"
           }
         },
         "pt" : {
@@ -4204,7 +4204,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za poprawną odpowiedź na wcześniejszy błąd w innym dniu."
+            "value" : "Za poprawną odpowiedź na wcześniejszy błąd w innym dniu."
           }
         },
         "pt" : {
@@ -4499,7 +4499,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za wygranie ostatniego wyzwania w twoim planie."
+            "value" : "Za wygranie ostatniego wyzwania w twoim planie."
           }
         },
         "pt" : {
@@ -4558,7 +4558,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po poprawnej odpowiedzi zagadnienie wraca po kilku dniach, potem po kilku tygodniach, a w końcu po kilku miesiącach. Po pomyłce wraca szybciej."
+            "value" : "Po poprawnej odpowiedzi zagadnienie wraca po kilku dniach, potem po kilku tygodniach, a w końcu po kilku miesiącach. Po pomyłce wraca szybciej."
           }
         },
         "pt" : {
@@ -4853,7 +4853,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie serca!"
+            "value" : "Okulary w kształcie serca!"
           }
         },
         "pt" : {
@@ -6269,7 +6269,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać."
+            "value" : "Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać."
           }
         },
         "pt" : {
@@ -6859,7 +6859,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jutro o tej samej porze?"
+            "value" : "Jutro o tej samej porze?"
           }
         },
         "pt" : {
@@ -6977,7 +6977,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary z żaluzjami!"
+            "value" : "Okulary z żaluzjami!"
           }
         },
         "pt" : {
@@ -7036,7 +7036,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie gwiazdek!"
+            "value" : "Okulary w kształcie gwiazdek!"
           }
         },
         "pt" : {
@@ -7337,7 +7337,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test z każdego tematu"
+            "value" : "Test z każdego tematu"
           }
         },
         "pt" : {
@@ -8866,7 +8866,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje pierwsze podsumowanie tygodnia pojawi się w tę niedzielę"
+            "value" : "Twoje pierwsze podsumowanie tygodnia pojawi się w tę niedzielę"
           }
         },
         "pt" : {
@@ -8984,7 +8984,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zwykle przygotowujemy lekcję w kilka minut."
+            "value" : "Zwykle przygotowujemy lekcję w kilka minut."
           }
         },
         "pt" : {

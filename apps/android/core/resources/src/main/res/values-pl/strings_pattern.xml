@@ -9,7 +9,7 @@
   "pattern_rule": "8402de96e275072a3e6a28040af298ff2505cb96204d0acd559f72ae9b2ba4b9",
   "pattern_see_how_it_went": "4e33567e273cc488de351b691a1b3918851d52262f41d966591e226c01b8a4cb",
   "pattern_see_rule": "f49a834b03675bae4a09960afaac364bb2c3aae32d03d276be1971253fe9f51a",
-  "pattern_seen_times": "58dd55fcfe79b9990682b1167116a484426e10493b1df3a2bb14a1a02ed18f72",
+  "pattern_seen_times": "2b97628e60f1bd9fad4d724b0443f613df25ba13079809e895a57fe926475492",
   "pattern_times": "d345df44fce6d9999373112121d5f9bc66ed2ff3549a1fdeeab920e721e87ab3",
   "pattern_title": "193d236236bc24725d5fa93a1c09fca3c568b5c1e03fd39fed57df3ed1a5f9bd",
   "pattern_typos_detail": "47e3194be5b31e0aea6fa5ed782285a9045a78c0fa5a26616ea0c012e91cb44f",
@@ -20,10 +20,10 @@
     <string name="pattern_title">Powtarzający się błąd</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
-        <item quantity="one">Pojawił się raz w twoich ostatnich odpowiedziach.</item>
-        <item quantity="few">Pojawił się %d razy w twoich ostatnich odpowiedziach.</item>
-        <item quantity="many">Pojawił się %d razy w twoich ostatnich odpowiedziach.</item>
-        <item quantity="other">Pojawił się %d razy w twoich ostatnich odpowiedziach.</item>
+        <item quantity="one">Pojawił się raz w twoich ostatnich odpowiedziach.</item>
+        <item quantity="few">Pojawił się %d razy w twoich ostatnich odpowiedziach.</item>
+        <item quantity="many">Pojawił się %d razy w twoich ostatnich odpowiedziach.</item>
+        <item quantity="other">Pojawił się %d razy w twoich ostatnich odpowiedziach.</item>
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s×</string>
