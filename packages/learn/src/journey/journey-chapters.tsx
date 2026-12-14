@@ -187,6 +187,8 @@ export function JourneyChapters({
   const range = getChapterWindow({ states: chapters.map((chapter) => chapter.state) });
   const hidden = chapters.length - (range.end - range.start);
 
+  const t = useExtracted();
+
   const rows = chapters.map((chapter, index) => ({
     chapter,
     rail: getChapterRail({ chapters, index, phaseRail }),
@@ -197,9 +199,15 @@ export function JourneyChapters({
 
   return (
     <ul className="flex flex-col" id={listId}>
-      {shown.map(({ chapter, rail }) => (
+      {shown.map(({ chapter, rail }, position) => (
         <Fragment key={getChapterKey(chapter)}>
-          <li>
+          <li className="relative">
+            {chapter.far && !shown[position - 1]?.chapter.far && (
+              <div className="relative py-2 ps-7 text-sm font-semibold">
+                <RailLine state={rail} />
+                {t("Coming up")}
+              </div>
+            )}
             <ChapterRow chapter={chapter} links={links} rail={rail} />
           </li>
           {chapter.unitCall && (
@@ -220,6 +228,7 @@ export function JourneyChapters({
           <FoldRow
             controls={listId}
             label={showMoreLabel}
+            mark={phaseRail ? "rail" : undefined}
             onToggle={() => setShowAll((open) => !open)}
             open={showAll}
           />

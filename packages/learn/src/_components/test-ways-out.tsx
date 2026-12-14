@@ -12,6 +12,11 @@ import {
 import { useExtracted } from "next-intl";
 import { useTaskExitAsk } from "./task-close";
 
+export function useStopTestLine() {
+  const t = useExtracted();
+  return t("If you stop now, questions you haven't answered won't count.");
+}
+
 /**
  * A test's two ways out, behind its ✕: leave and come back to it, or end it with the answers
  * given. Offered only while stopping gives a result; before that the ✕ just leaves. `hint` takes
@@ -27,6 +32,7 @@ export function TestWaysOut({
   waits?: boolean;
 }) {
   const t = useExtracted();
+  const stopLine = useStopTestLine();
   const { onLeave, onOpenChange, open } = useTaskExitAsk();
 
   return (
@@ -34,9 +40,7 @@ export function TestWaysOut({
       <DrawerPopup>
         <DrawerHeader closeLabel={t("Close")}>
           <DrawerTitle>{t("Leave the test?")}</DrawerTitle>
-          <DrawerDescription>
-            {hint ?? t("If you stop now, questions you haven't answered won't count.")}
-          </DrawerDescription>
+          <DrawerDescription>{hint ?? stopLine}</DrawerDescription>
         </DrawerHeader>
 
         <DrawerContent

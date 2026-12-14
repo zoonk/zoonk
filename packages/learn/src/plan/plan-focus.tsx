@@ -14,7 +14,7 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CrosshairIcon, TargetIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
 import {
   ListRowBody,
@@ -34,6 +34,7 @@ import { useSharedState } from "./layout-shared";
 import { PlanChangeApplied } from "./plan-change-applied";
 import { type PlanChangeOutcome, usePlanScreen } from "./plan-context";
 import { usePlanChange } from "./use-plan-change";
+import { useRevealChoice } from "./use-reveal-choice";
 
 const CARD_ROW_CLASS =
   "border-border bg-card hover:bg-muted/60 flex min-h-14 items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors motion-reduce:transition-none";
@@ -96,15 +97,17 @@ function AreaChoice({
   checked: boolean;
   disabled: boolean;
   name: string;
-  onCheckedChange: (checked: boolean) => void;
+  onCheckedChange: (checked: boolean, row: HTMLLabelElement | null) => void;
   part: string | null;
   parts: readonly string[];
 }) {
   const t = useExtracted();
   const format = useFormatter();
 
+  const row = useRef<HTMLLabelElement>(null);
+
   return (
-    <label className={AREA_ROW_CLASS}>
+    <label className={AREA_ROW_CLASS} ref={row}>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-base font-medium">{name}</span>
         {parts.length > 0 && (
@@ -120,7 +123,7 @@ function AreaChoice({
         checked={checked}
         className="size-5"
         disabled={disabled}
-        onCheckedChange={onCheckedChange}
+        onCheckedChange={(next) => onCheckedChange(next, row.current)}
       />
     </label>
   );
@@ -130,6 +133,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const t = useExtracted();
   const format = useFormatter();
   const formId = useId();
+  const choice = useRevealChoice();
   const { focusTestHref, plan } = usePlanScreen();
   const testHref = plan.focusTest ? focusTestHref : undefined;
   const { change, isPending } = usePlanChange();
@@ -137,7 +141,8 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const current = areas.filter((area) => area.focused).map((area) => area.name);
   const [picked, setPicked] = useState<string[] | null>(null);
   const [outcome, setOutcome] = useState<PlanChangeOutcome | "refused" | null>(null);
-  const chosen = picked ?? current;
+  const unchanged = outcome !== "refused" && outcome?.status === "unchanged";
+  const chosen = unchanged ? current : (picked ?? current);
 
   const save = () =>
     change(
@@ -161,11 +166,9 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
     return <PlanChangeApplied change={outcome.change} icon={CrosshairIcon} onDone={onSaved} />;
   }
 
-  const unchanged = outcome !== "refused" && outcome?.status === "unchanged";
-
   return (
     <>
-      <DrawerContent className="flex flex-col gap-5 pt-2">
+      <DrawerContent className="flex flex-col gap-5 pt-2" ref={choice.observe}>
         {plan.focusTest && testHref && <FocusTestLink focusTest={plan.focusTest} href={testHref} />}
         <form
           id={formId}
@@ -182,7 +185,8 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
                 disabled={isPending}
                 key={area.name}
                 name={area.name}
-                onCheckedChange={(checked) => {
+                onCheckedChange={(checked, row) => {
+                  choice.select(row);
                   setOutcome(null);
 
                   setPicked(
@@ -200,10 +204,10 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
       <DrawerFooter
         note={
           <>
-            {unchanged && chosen.length > 0 && (
+            {unchanged && picked && picked.length > 0 && (
               <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
                 {t("Nothing changed. Your plan already puts {areas} as early as it can.", {
-                  areas: format.list(chosen, { type: "conjunction" }),
+                  areas: format.list(picked, { type: "conjunction" }),
                 })}
               </p>
             )}
@@ -222,7 +226,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
       >
         <EnterButton
           busy={isPending}
-          disabled={sameAreas(chosen, current) || unchanged}
+          disabled={sameAreas(chosen, current)}
           form={formId}
           size="lg"
           type="submit"

@@ -11,7 +11,6 @@ import {
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
 import { DropdownMenuGroup, DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { ArchiveIcon, PauseIcon, PencilIcon, PlayIcon } from "lucide-react";
@@ -19,7 +18,6 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { RenameGoalDialog } from "./rename-goal-dialog";
-import { useGoalLimitText } from "./resume-goal-bar";
 
 type GoalStatusChange = "active" | "archived" | "paused";
 
@@ -30,27 +28,14 @@ export type GoalStatusOutcome = "failed" | "limitReached" | "saved";
  * change answers null when the learner left before it did: the screen they left has nothing to say.
  */
 export type GoalStatusControl = {
+  activeGoals: React.ReactNode;
   onRename?: (displayName: string) => Promise<boolean>;
   onSetStatus: (status: GoalStatusChange) => Promise<GoalStatusOutcome | null>;
   status: "active" | "completed" | "paused";
 };
 
-/** Said in a toast: the menu has closed by then. */
-function useStatusError() {
-  const saveFailed = useChangeSaveFailed();
-  const limitText = useGoalLimitText();
-
-  return (outcome: GoalStatusOutcome) => {
-    if (outcome === "limitReached") {
-      showErrorToast(limitText);
-    } else {
-      saveFailed();
-    }
-  };
-}
-
 export function useSetGoalStatus(onSetStatus: GoalStatusControl["onSetStatus"] | null) {
-  const showError = useStatusError();
+  const saveFailed = useChangeSaveFailed();
   const [isPending, startTransition] = useTransition();
 
   const setStatus = (status: GoalStatusChange) => {
@@ -65,10 +50,8 @@ export function useSetGoalStatus(onSetStatus: GoalStatusControl["onSetStatus"] |
         return;
       }
 
-      if (error) {
-        showError("failed");
-      } else if (outcome && outcome !== "saved") {
-        showError(outcome);
+      if (error || outcome === "failed") {
+        saveFailed();
       }
     });
   };
@@ -122,7 +105,7 @@ export function GoalMenuItems({ menu }: { menu: GoalMenu }) {
         </DropdownMenuItem>
       )}
 
-      {control.status === "paused" && (
+      {control.status === "paused" && !control.activeGoals && (
         <DropdownMenuItem onClick={() => menu.setStatus("active")}>
           <PlayIcon aria-hidden="true" />
           {t("Resume goal")}

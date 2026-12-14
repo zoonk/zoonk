@@ -182,7 +182,7 @@ private struct TestOutResultView: View {
 
   private func resultPage(next: (() -> Void)?) -> some View {
     PracticeTaskLayout(isResult: true) {
-      PracticeResultTitle(title: title, detail: detail)
+      PracticeResultTitle(title: undone ? detail : title, detail: undone ? nil : detail)
       PracticeResultNumbers(facts: facts)
     } response: {
       if undo == .failed {

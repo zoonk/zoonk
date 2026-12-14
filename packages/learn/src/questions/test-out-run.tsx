@@ -115,8 +115,8 @@ function ResultStep({ outcome, undone }: { outcome: GradedTestOut; undone: boole
   return (
     <StepCard aria-live="polite" role="status">
       <StepHeader>
-        <StepTitle>{title}</StepTitle>
-        <StepDetail>{detail}</StepDetail>
+        <StepTitle>{undone ? detail : title}</StepTitle>
+        {!undone && <StepDetail>{detail}</StepDetail>}
       </StepHeader>
 
       <TaskMeta facts={facts} />

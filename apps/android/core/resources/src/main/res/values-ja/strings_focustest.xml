@@ -22,7 +22,6 @@
   "focustest_not_now": "3497046a36a99ff43b97424fd27a6180d44fba16c081efe1022c59239c0b04b1",
   "focustest_offer_line": "45d6bf9676841fd41446b1dbcda11962b2efb97fc38a2d9e984f62177f8a2969",
   "focustest_offer_sentence": "9ad11e00db26f8e0c9d86d8797a19671cdcda7c6cbdca14d0ed7d8bfa9d29ff9",
-  "focustest_other_subjects": "45ae4b30bbc3935fdfecf6d9788537f6b0ac60513d19698cdff6678c954c9030",
   "focustest_plan_focus": "1bb11714a15176b8821afd3697cf361f8dcd815a5f6d1de135dc3657dedc9625",
   "focustest_practical_not_checked": "1b115796cb95487f946303cc2af9f09f304d3e0310d126ea1e7cc04651b8f60c",
   "focustest_proposal_applied": "a53a08a92d5a86cebdb86897cc75d5f344f5834fc236aa1f98f31c7059fa4209",
@@ -40,7 +39,6 @@
   "focustest_speaking_not_checked": "17613384c33a6bc8356feb2e6fbce37c4551a369d193bfd40df914a1601bfbc1",
   "focustest_start": "981a3c1cfb728429a2883cf8ea0ae8cbc0b194368ed546ebb1eb7368c863039d",
   "focustest_subject_right": "193baa5d3f097549be5f3f107c220d80beb34e17a8d92baad990d9b2dad5a198",
-  "focustest_subjects": "619e5d1ec9e793e72f4ffaac23063ae386c68418cbd96d02420740ff8b44145e",
   "focustest_suggestion_body": "0e5fe18b5eaa42a6f04768ddc8f804f219066d8e9e59b5c07915541dc347ae26",
   "focustest_suggestion_dismissed": "96a78b6c56613c2893aed99666ff7e4a75f720c94462568781cea867cdcfda96",
   "focustest_suggestion_line": "2587e1497523100687c1e95f8b274a069b2046701ba0927398532f1ba27adf1a",
@@ -76,7 +74,6 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">学習計画は今のままです。</string>
     <string name="focustest_change_focus">重点科目を変える</string>
-    <string name="focustest_subjects">科目</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">完了</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -122,8 +119,6 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">学習計画は基礎から始まります</string>
-    <!-- Over the subjects outside the focus on the Focus test's result. -->
-    <string name="focustest_other_subjects">その他の科目</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">このテストの対象外</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->

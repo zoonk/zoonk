@@ -22,7 +22,6 @@
   "focustest_not_now": "93a19b9a5c0a98311503b5193b34a86f39004141819d37f6fa392d3d1c5bd523",
   "focustest_offer_line": "0b161f076dc0e8f3f5dbf44df0aa59681e1b25086ab495ef15359bcc2a14d87c",
   "focustest_offer_sentence": "5c2bfd445b43f9e8d1ecbf4a4d89f9665936ef69c03dbe81b3fc4783a36fb465",
-  "focustest_other_subjects": "d153fbd5a351aa0a5a7e09b6fca81ae089bda20c32c41577a09a8bafc98eb456",
   "focustest_plan_focus": "6407b0a20d8f01db9f64180e7a767141de3b9ef0aef11760c47add77fb998fc8",
   "focustest_practical_not_checked": "6de288cc4c0bd19cbb74c82982e8d7ed3770f4031e97676114583c5261204846",
   "focustest_proposal_applied": "7595ccafe93e204a9d052c812c76db3a15627c82335aa3cb28cbf1d9b5e562b8",
@@ -40,7 +39,6 @@
   "focustest_speaking_not_checked": "214be0eca4eb33becfd8a42e8a5cfe95f51721f966d817013616b8816c152cc7",
   "focustest_start": "12f3b7e323e4efeeafaf355ab6a070b491cecef80d1d54d5a42b539b93c7212d",
   "focustest_subject_right": "2a85408acfbf11bea514b433c9516600af51ad4b5e2c913f6afcae3eef209523",
-  "focustest_subjects": "ffd3c647e5ea88232ea8ad9d4a1934623bdf8fe381cda5829f9279fc492d6363",
   "focustest_suggestion_body": "ec3bb04b800cba686e8ec0ed4f55060df990aec30e9c637f179f91ef5b3df904",
   "focustest_suggestion_dismissed": "f7e994f60528f9d4535dc49f8098cf701aa135de16e51971d5d6df68f1a70873",
   "focustest_suggestion_line": "f2c33e6cf869b04a2eb0686c085e7874f96bece25d0afffeb924706aadb1e505",
@@ -78,7 +76,6 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">Il tuo piano resta com’è.</string>
     <string name="focustest_change_focus">Cambia priorità</string>
-    <string name="focustest_subjects">Materie</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Fine</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -132,8 +129,6 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Il tuo piano parte dalle basi</string>
-    <!-- Over the subjects outside the focus on the Focus test's result. -->
-    <string name="focustest_other_subjects">Altre materie</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">non inclusa in questo test</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->

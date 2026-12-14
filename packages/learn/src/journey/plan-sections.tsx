@@ -139,7 +139,7 @@ export function MoreSection({
 
   return (
     <PageSection aria-labelledby="plan-more-title" className={cn(!hasChildren && "lg:hidden")}>
-      <PageSectionHeader>
+      <PageSectionHeader className={hasLinks ? "lg:sr-only" : "sr-only"}>
         <PageSectionTitle id="plan-more-title">
           {t({
             description:
@@ -153,7 +153,7 @@ export function MoreSection({
         {children}
         {links.mocks && (
           <MoreRow href={links.mocks} icon={<TimerIcon />}>
-            {t("Mock exams")}
+            {t("Mock exam")}
           </MoreRow>
         )}
         {links.lessons && (
@@ -168,7 +168,7 @@ export function MoreSection({
         )}
         {links.exam && (
           <MoreRow href={links.exam} icon={<GraduationCapIcon />}>
-            {t("About the exam")}
+            {t("Your exam")}
           </MoreRow>
         )}
       </ListGroup>

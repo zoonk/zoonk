@@ -4,13 +4,16 @@ import { type FocusTestSummary } from "@zoonk/core/learner/placement/focus-test-
 import { CrosshairIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
+  ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import { useFocusTestTitle } from "../focus-test/use-focus-test-texts";
 import { useTestFacts } from "../placement-test/use-test-facts";
 import { usePlanScreen } from "./plan-context";
 
@@ -36,6 +39,7 @@ function useFocusTestEnd() {
 
 export function PlanFocusTest() {
   const t = useExtracted();
+  const title = useFocusTestTitle();
   const focusTestEnd = useFocusTestEnd();
   const { focusTestHref, plan } = usePlanScreen();
   const { focusTest } = plan;
@@ -51,10 +55,15 @@ export function PlanFocusTest() {
           <CrosshairIcon />
         </ListRowIcon>
       </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{t("Focus test")}</ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing className="font-sans">{focusTestEnd(focusTest)}</ListRowTrailing>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>{t("Focus test")}</ListRowTitle>
+          {focusTest.state === "notStarted" && (
+            <ListRowDescription>{title(focusTest.suggestsFocus)}</ListRowDescription>
+          )}
+        </ListRowContent>
+        <ListRowTrailing className="font-sans">{focusTestEnd(focusTest)}</ListRowTrailing>
+      </ListRowBody>
     </ListRowLink>
   );
 }

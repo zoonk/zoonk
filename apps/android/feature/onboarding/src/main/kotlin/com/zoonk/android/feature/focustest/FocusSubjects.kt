@@ -65,19 +65,15 @@ internal fun FocusSubjects(
     }
 }
 
-/** Main's `OtherSubjects`: every subject outside the focus, a dot for each, a pen for a part the test can't ask. */
 @Composable
-internal fun OtherSubjects(
-    focusKeys: List<String>,
-    subjects: List<FocusTestSubject>,
-) {
-    val others = subjects.filter { it.key !in focusKeys }
-    if (others.isEmpty()) return
+internal fun SubjectAnswers(subjects: List<FocusTestSubject>) {
+    val results = subjects.filterNot { it.state == FocusTestSubject.State.NOT_ASKED }
+    if (results.isEmpty()) return
 
     Column {
-        SectionHeader(stringResource(if (focusKeys.isEmpty()) R.string.focustest_subjects else R.string.focustest_other_subjects))
+        SectionHeader(stringResource(R.string.goalcontent_written_answers))
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            others.forEachIndexed { index, subject ->
+            results.forEachIndexed { index, subject ->
                 if (index > 0) ListDivider()
                 val unchecked = subject.state == FocusTestSubject.State.NOT_CHECKED
                 ListRow(

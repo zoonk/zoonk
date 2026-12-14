@@ -51,8 +51,6 @@ export type { GoalStatusControl, GoalStatusOutcome } from "./goal-actions";
 
 const OUTLINE_REFRESH_MS = 10_000;
 
-const IN_ASIDE_CLASS = "hidden min-[72rem]:flex";
-
 export type JourneyLinks = JourneyPathLinks & {
   course: (course: { brandSlug: string; courseSlug: string }) => string;
   focusTest: string;
@@ -116,22 +114,27 @@ function JourneyBody({
   const course = getPlanLibraryCourse(plan);
   const courseHref = course && links.course(course);
 
-  const hasTestRow = usePlacementTestRow() !== null || plan.focusTest !== null;
+  const placementTest = usePlacementTestRow();
+  const hasTestRow = placementTest !== null || plan.focusTest !== null;
+
+  const testRow = (
+    <PlanPlacementTest levelTestHref={links.levelTest} placementTestHref={links.placementTest} />
+  );
 
   const tests = (
     <>
       <PlanFocusTest />
-      <PlanPlacementTest levelTestHref={links.levelTest} placementTestHref={links.placementTest} />
+      {testRow}
     </>
   );
 
-  const summary = (className: string, suggestion?: React.ReactNode) => (
+  const summary = (
     <PlanSummary
-      className={className}
       examHref={links.exam}
+      levelTest={placementTest?.kind === "language" && !placementTest.result && testRow}
       onAdjust={editor.open}
       standing={standing}
-      suggestion={suggestion}
+      suggestion={<PlanSuggestionSlot className="mt-4 min-[72rem]:hidden" />}
     />
   );
 
@@ -143,7 +146,6 @@ function JourneyBody({
       <PageWithAside
         aside={
           <>
-            {summary(IN_ASIDE_CLASS)}
             <PageHasMainAction value={hasMainAction}>
               <PlanSuggestionSlot className="hidden min-[72rem]:block" />
             </PageHasMainAction>
@@ -165,9 +167,7 @@ function JourneyBody({
           <PlanRebuildNotice />
           <PlanTestedOutChange />
 
-          <div className="flex flex-col gap-4 empty:hidden min-[72rem]:hidden">
-            {summary("", <PlanSuggestionSlot />)}
-          </div>
+          {summary}
 
           <PendingRedoSection />
 
@@ -266,7 +266,12 @@ function JourneyBottomBar({
   goalStatus: GoalStatusControl;
 }) {
   if (goalStatus.status === "paused") {
-    return <ResumeGoalBar onResume={() => goalStatus.onSetStatus("active")} />;
+    return (
+      <ResumeGoalBar
+        activeGoals={goalStatus.activeGoals}
+        onResume={() => goalStatus.onSetStatus("active")}
+      />
+    );
   }
 
   return examOver ? <PlanExamOverBar goalStatus={goalStatus} /> : null;

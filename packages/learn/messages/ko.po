@@ -551,6 +551,7 @@ msgid "<strong>{left}</strong> of {total} left"
 msgstr "전체 {total}개 중 <strong>{left}</strong>개 남음"
 
 #: src/_components/lesson-list.tsx
+#: src/journey/journey-chapters.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
 msgstr "학습 예정"
@@ -1178,14 +1179,14 @@ msgid "Start the test"
 msgstr "테스트 시작하기"
 
 #: src/_components/test-ways-out.tsx
-msgctxt "RR9rGR"
-msgid "Leave the test?"
-msgstr "테스트를 그만둘까요?"
-
-#: src/_components/test-ways-out.tsx
 msgctxt "jT-5QR"
 msgid "If you stop now, questions you haven't answered won't count."
 msgstr "지금 그만두면 답하지 않은 문제는 점수에 반영되지 않아요."
+
+#: src/_components/test-ways-out.tsx
+msgctxt "RR9rGR"
+msgid "Leave the test?"
+msgstr "테스트를 그만둘까요?"
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -2478,6 +2479,7 @@ msgid "Rematch"
 msgstr "재대결"
 
 #: src/challenge/challenge-intro.tsx
+#: src/journey/journey-phase-events.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
 msgstr "학습한 내용에 관한 문제."
@@ -2931,7 +2933,6 @@ msgid "Challenge wins"
 msgstr "챌린지 승리 횟수"
 
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/focus-test/focus-test-subjects.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
@@ -3809,7 +3810,6 @@ msgstr "시험 메뉴"
 
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
-#: src/journey/plan-sections.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/mock/mock-chooser.tsx
 msgctxt "zP4GPk"
@@ -3830,7 +3830,6 @@ msgstr "새 모의고사"
 
 #: src/exam/exam-screen.tsx
 #: src/journey/journey-menu.tsx
-#: src/journey/plan-sections.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "시험 정보"
@@ -4161,12 +4160,6 @@ msgctxt "nWvvzY"
 msgid "Give these subjects more time?"
 msgstr "이 과목들에 시간을 더 쓸까요?"
 
-#. How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.
-#: src/focus-test/focus-test-proposal.tsx
-msgctxt "o00v_m"
-msgid "Picked from your answers and how much your exam asks about each."
-msgstr "내 답변과 시험에서 각 과목이 얼마나 다뤄지는지를 바탕으로 선정했어요."
-
 #: src/focus-test/focus-test-result.tsx
 msgctxt "qI81MQ"
 msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
@@ -4189,10 +4182,17 @@ msgctxt "896vht"
 msgid "{right} of {total}"
 msgstr "{right}/{total}"
 
+#. How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.
 #: src/focus-test/focus-test-subjects.tsx
-msgctxt "_y7g74"
-msgid "Other subjects"
-msgstr "다른 과목"
+msgctxt "o00v_m"
+msgid "Picked from your answers and how much your exam asks about each."
+msgstr "내 답변과 시험에서 각 과목이 얼마나 다뤄지는지를 바탕으로 선정했어요."
+
+#: src/focus-test/focus-test-subjects.tsx
+#: src/syllabus/subject-written-score.tsx
+msgctxt "5m07cc"
+msgid "Your answers"
+msgstr "내 답변"
 
 #. A short fact beside a subject in a list: every answer the learner gave on it was “I don't know yet”. It is not a grade.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5090,6 +5090,13 @@ msgid "More"
 msgstr "더 보기"
 
 #: src/journey/plan-sections.tsx
+#: src/mock/mock-frame.tsx
+#: src/session/use-block-copy.ts
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "모의고사"
+
+#: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
 #: src/topic-outline/far-topic-sheet.tsx
@@ -5107,6 +5114,12 @@ msgstr "내 레슨"
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "마인드맵"
+
+#: src/journey/plan-sections.tsx
+#: src/today/today-exam-moment.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "내 시험"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -5289,6 +5302,7 @@ msgstr "수준별 채점"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "dau4p7"
 msgid "Not measured yet"
 msgstr "아직 측정되지 않았어요"
@@ -8255,12 +8269,6 @@ msgid "This one doesn't count."
 msgstr "이번 모의고사는 기록에 반영되지 않아요."
 
 #: src/mock/mock-frame.tsx
-#: src/session/use-block-copy.ts
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "모의고사"
-
-#: src/mock/mock-frame.tsx
 msgctxt "9UlLLH"
 msgid "Still handing it in. This is taking longer than usual."
 msgstr "아직 제출하고 있어요. 평소보다 오래 걸리고 있어요."
@@ -10327,6 +10335,7 @@ msgid "First lesson"
 msgstr "첫 레슨"
 
 #: src/placement-test/placement-test-offers.tsx
+#: src/plan/plan-placement-test.tsx
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "테스트로 건너뛸 수 있는 레슨을 찾아요."
@@ -12467,11 +12476,6 @@ msgid "New goal"
 msgstr "새 목표"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.JIzivc"
-msgid "We couldn't switch goals. Try again."
-msgstr "목표를 바꾸지 못했어요. 다시 시도해 보세요."
-
-#: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.9_0KQP"
 msgid "We couldn't start this goal. Try again."
@@ -12545,6 +12549,11 @@ msgstr "또는 구독하면 목표를 더 많이 동시에 공부할 수 있어�
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "구독하기"
+
+#: src/shell/use-goal-switch.ts
+msgctxt "goalSwitcher.JIzivc"
+msgid "We couldn't switch goals. Try again."
+msgstr "목표를 바꾸지 못했어요. 다시 시도해 보세요."
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"
@@ -12906,11 +12915,6 @@ msgctxt "a0Vmlb"
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, other {#개 버전}}"
 
-#: src/syllabus/subject-written-score.tsx
-msgctxt "5m07cc"
-msgid "Your answers"
-msgstr "내 답변"
-
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
 msgid "Your answers are graded by level. A points estimate isn't available for this test yet."
@@ -13023,11 +13027,6 @@ msgstr "결과 입력하기"
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "내 시험 보기"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "내 시험"
 
 #: src/today/today-finished.tsx
 msgctxt "bGbW_K"

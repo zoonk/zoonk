@@ -42,7 +42,7 @@ struct TestStop: Equatable {
   /// The question it stops at.
   let id: String
   /// Said over the ways out, such as the Focus test's after many "I don't know yet".
-  var hint: LocalizedStringResource?
+  var hint: String? = nil
   /// An answer is saving: stopping waits for it, while leaving doesn't.
   var waits = false
   let action: () -> Void
@@ -114,7 +114,11 @@ struct TestClose: View {
         .disabled(stop.waits)
       }
     } message: {
-      Text(question?.stop?.hint ?? TestCopy.stopKeepsAnswered)
+      if let hint = question?.stop?.hint {
+        Text(verbatim: hint)
+      } else {
+        Text(TestCopy.stopKeepsAnswered)
+      }
     }
     .onChange(of: question?.stop == nil) {
       if question?.stop == nil {

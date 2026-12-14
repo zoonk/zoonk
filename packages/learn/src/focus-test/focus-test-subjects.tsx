@@ -20,6 +20,7 @@ import {
 } from "../_components/list-group";
 import { PageSection, PageSectionTitle } from "../_components/page";
 import { AreaDot } from "../exam/exam-areas";
+import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { useSubjectStateText } from "./use-focus-test-texts";
 
 function subjectName(subject: Pick<FocusTestSubject, "name" | "shortName">): string {
@@ -82,17 +83,31 @@ function findSubject(subjects: readonly FocusTestSubject[], key: string) {
   return subjects.find((subject) => subject.key === key);
 }
 
+export function FocusReason() {
+  const t = useExtracted();
+
+  return (
+    <OnboardingDescription>
+      {t({
+        description:
+          "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.",
+        message: "Picked from your answers and how much your exam asks about each.",
+      })}
+    </OnboardingDescription>
+  );
+}
+
 export function FocusSubjects({
   rows,
   subjects,
 }: {
   rows: readonly FocusRow[];
-  subjects: readonly FocusTestSubject[];
+  subjects?: readonly FocusTestSubject[];
 }) {
   return (
     <ol className="flex flex-col gap-2" data-slot="focus-subjects">
       {rows.map((row) => {
-        const subject = findSubject(subjects, row.subject.key);
+        const subject = subjects && findSubject(subjects, row.subject.key);
 
         return (
           <li key={row.subject.key}>
@@ -145,28 +160,21 @@ function SubjectRow({ subject }: { subject: FocusTestSubject }) {
   );
 }
 
-export function OtherSubjects({
-  focusKeys,
-  subjects,
-}: {
-  focusKeys: readonly string[];
-  subjects: readonly FocusTestSubject[];
-}) {
+export function SubjectAnswers({ subjects }: { subjects: readonly FocusTestSubject[] }) {
   const t = useExtracted();
   const titleId = useId();
-  const others = subjects.filter((subject) => !focusKeys.includes(subject.key));
 
-  if (others.length === 0) {
+  const results = subjects.filter((subject) => subject.state !== "notAsked");
+
+  if (results.length === 0) {
     return null;
   }
 
   return (
     <PageSection aria-labelledby={titleId} className="w-full gap-0">
-      <PageSectionTitle id={titleId}>
-        {focusKeys.length > 0 ? t("Other subjects") : t("Subjects")}
-      </PageSectionTitle>
+      <PageSectionTitle id={titleId}>{t("Your answers")}</PageSectionTitle>
       <ListGroup role="list">
-        {others.map((subject) => (
+        {results.map((subject) => (
           <SubjectRow key={subject.key} subject={subject} />
         ))}
       </ListGroup>

@@ -199,7 +199,12 @@ internal fun ColumnScope.PlacementTestFlow(
     val question = shown as? PlacementTestPhase.Question
     val title = (question?.attempt?.chapter?.takeIf { it.isNotBlank() } ?: subject).labelCase()
     val open = shown !in OUTSIDE_THE_TEST
-    LaunchedEffect(question?.attempt?.answered, question?.attempt?.id, open, vm.busy) {
+    val stopHint =
+        listOf(
+            stringResource(R.string.placementtest_stop_keeps_answered),
+            stringResource(R.string.focustest_offer_line),
+        ).joinToString(" ")
+    LaunchedEffect(question?.attempt?.answered, question?.attempt?.id, open, vm.busy, stopHint) {
         onSitting(
             when {
                 question != null -> {
@@ -208,7 +213,11 @@ internal fun ColumnScope.PlacementTestFlow(
                         title,
                         question.attempt.answered,
                         question.attempt.questions,
-                        stop = TestStop(enabled = !vm.busy) { vm.stop(question) }.takeIf { question.number > 1 },
+                        stop =
+                            TestStop(
+                                hint = stopHint,
+                                enabled = !vm.busy,
+                            ) { vm.stop(question) }.takeIf { question.number > 1 },
                     )
                 }
 

@@ -242,7 +242,7 @@ struct PlacementQuestionScreen<Media: View>: View {
   let failures: Int
   var saveFailure: LocalizedStringResource?
   /// Said over the ways out behind ✕, when stopping is worth suggesting.
-  var stopHint: LocalizedStringResource?
+  var stopHint: String?
   /// What ✕ reports while this question shows.
   var context: AnalyticsEvent.TestContext?
   let onReport: () -> Void
@@ -346,7 +346,7 @@ extension PlacementQuestionScreen where Media == EmptyView {
     isSaving: Bool,
     failures: Int,
     saveFailure: LocalizedStringResource? = nil,
-    stopHint: LocalizedStringResource? = nil,
+    stopHint: String? = nil,
     context: AnalyticsEvent.TestContext? = nil,
     onReport: @escaping () -> Void,
     onAnswer: @escaping (PracticeAnswer) -> Void,

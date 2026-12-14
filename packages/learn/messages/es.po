@@ -551,6 +551,7 @@ msgid "<strong>{left}</strong> of {total} left"
 msgstr "Quedan <strong>{left}</strong> de {total}"
 
 #: src/_components/lesson-list.tsx
+#: src/journey/journey-chapters.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
 msgstr "Más adelante"
@@ -1178,14 +1179,14 @@ msgid "Start the test"
 msgstr "Iniciar la prueba"
 
 #: src/_components/test-ways-out.tsx
-msgctxt "RR9rGR"
-msgid "Leave the test?"
-msgstr "¿Salir de la prueba?"
-
-#: src/_components/test-ways-out.tsx
 msgctxt "jT-5QR"
 msgid "If you stop now, questions you haven't answered won't count."
 msgstr "Si te detienes ahora, las preguntas que no respondiste no contarán."
+
+#: src/_components/test-ways-out.tsx
+msgctxt "RR9rGR"
+msgid "Leave the test?"
+msgstr "¿Salir de la prueba?"
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -2478,6 +2479,7 @@ msgid "Rematch"
 msgstr "Revancha"
 
 #: src/challenge/challenge-intro.tsx
+#: src/journey/journey-phase-events.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
 msgstr "Preguntas sobre lo que estudiaste."
@@ -2931,7 +2933,6 @@ msgid "Challenge wins"
 msgstr "Victorias en desafíos"
 
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/focus-test/focus-test-subjects.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
@@ -3809,7 +3810,6 @@ msgstr "Opciones del examen"
 
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
-#: src/journey/plan-sections.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/mock/mock-chooser.tsx
 msgctxt "zP4GPk"
@@ -3830,7 +3830,6 @@ msgstr "Nuevo simulacro"
 
 #: src/exam/exam-screen.tsx
 #: src/journey/journey-menu.tsx
-#: src/journey/plan-sections.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "Sobre el examen"
@@ -4161,12 +4160,6 @@ msgctxt "nWvvzY"
 msgid "Give these subjects more time?"
 msgstr "¿Dedicar más tiempo a estas materias?"
 
-#. How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.
-#: src/focus-test/focus-test-proposal.tsx
-msgctxt "o00v_m"
-msgid "Picked from your answers and how much your exam asks about each."
-msgstr "Se eligieron según tus respuestas y la cantidad de preguntas del examen sobre cada materia."
-
 #: src/focus-test/focus-test-result.tsx
 msgctxt "qI81MQ"
 msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
@@ -4189,10 +4182,17 @@ msgctxt "896vht"
 msgid "{right} of {total}"
 msgstr "{right} de {total}"
 
+#. How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.
 #: src/focus-test/focus-test-subjects.tsx
-msgctxt "_y7g74"
-msgid "Other subjects"
-msgstr "Otras materias"
+msgctxt "o00v_m"
+msgid "Picked from your answers and how much your exam asks about each."
+msgstr "Se eligieron según tus respuestas y la cantidad de preguntas del examen sobre cada materia."
+
+#: src/focus-test/focus-test-subjects.tsx
+#: src/syllabus/subject-written-score.tsx
+msgctxt "5m07cc"
+msgid "Your answers"
+msgstr "Tus respuestas"
 
 #. A short fact beside a subject in a list: every answer the learner gave on it was “I don't know yet”. It is not a grade.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5090,6 +5090,13 @@ msgid "More"
 msgstr "Más"
 
 #: src/journey/plan-sections.tsx
+#: src/mock/mock-frame.tsx
+#: src/session/use-block-copy.ts
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Simulacro de examen"
+
+#: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
 #: src/topic-outline/far-topic-sheet.tsx
@@ -5107,6 +5114,12 @@ msgstr "Tus lecciones"
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "Mapas mentales"
+
+#: src/journey/plan-sections.tsx
+#: src/today/today-exam-moment.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Tu examen"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -5289,6 +5302,7 @@ msgstr "Calificado por nivel"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "dau4p7"
 msgid "Not measured yet"
 msgstr "Aún no se mide"
@@ -8255,12 +8269,6 @@ msgid "This one doesn't count."
 msgstr "Este no cuenta."
 
 #: src/mock/mock-frame.tsx
-#: src/session/use-block-copy.ts
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "Simulacro de examen"
-
-#: src/mock/mock-frame.tsx
 msgctxt "9UlLLH"
 msgid "Still handing it in. This is taking longer than usual."
 msgstr "Aún se está enviando. Está tardando más de lo habitual."
@@ -10327,6 +10335,7 @@ msgid "First lesson"
 msgstr "Primera lección"
 
 #: src/placement-test/placement-test-offers.tsx
+#: src/plan/plan-placement-test.tsx
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "Una prueba identifica las lecciones que puedes saltarte."
@@ -12467,11 +12476,6 @@ msgid "New goal"
 msgstr "Nuevo objetivo"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.JIzivc"
-msgid "We couldn't switch goals. Try again."
-msgstr "No pudimos cambiar de objetivo. Inténtalo de nuevo."
-
-#: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.9_0KQP"
 msgid "We couldn't start this goal. Try again."
@@ -12545,6 +12549,11 @@ msgstr "O suscríbete para estudiar más objetivos a la vez."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Suscribirte"
+
+#: src/shell/use-goal-switch.ts
+msgctxt "goalSwitcher.JIzivc"
+msgid "We couldn't switch goals. Try again."
+msgstr "No pudimos cambiar de objetivo. Inténtalo de nuevo."
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"
@@ -12906,11 +12915,6 @@ msgctxt "a0Vmlb"
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, one {# versión} other {# versiones}}"
 
-#: src/syllabus/subject-written-score.tsx
-msgctxt "5m07cc"
-msgid "Your answers"
-msgstr "Tus respuestas"
-
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
 msgid "Your answers are graded by level. A points estimate isn't available for this test yet."
@@ -13023,11 +13027,6 @@ msgstr "Agregar tu resultado"
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "Ver tu examen"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "Tu examen"
 
 #: src/today/today-finished.tsx
 msgctxt "bGbW_K"

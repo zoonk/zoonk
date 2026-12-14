@@ -22,7 +22,6 @@
   "focustest_not_now": "08f4f413a76c9e000b861de351b53c945539dfd3e020d9ffa328e015f398db0f",
   "focustest_offer_line": "ce280336ff20360b642dec51f12238b1a3b9ab6633e6046c64f4297743aef7d1",
   "focustest_offer_sentence": "69c99e568db4e2adfbce6b2e01214fa82bbf397e044585ec66e30bf37962d4af",
-  "focustest_other_subjects": "21376fd32919dafe8bebdae1a97275fad7f39e0b8502a172c9fc5fe940bb8e3f",
   "focustest_plan_focus": "c596a68a850c4939100a35d63817b74d6fa2a9d77f46da44200e17ff52bf9291",
   "focustest_practical_not_checked": "3449cf629eaa0c40c7499ab34412fac286115eab7253153539da6ce0ef08c68a",
   "focustest_proposal_applied": "123000d6321e365d210186f657b1f2deca12fc11d59ac3e318dfd4d7820193e5",
@@ -40,7 +39,6 @@
   "focustest_speaking_not_checked": "8ca64bea99c9da56176a09e0fc79534a225ba3d949f814f7ab2a5575a8600a3a",
   "focustest_start": "ba991c3960bbbe5908a3543ef78291355ae58367340c968e26259fe220de6850",
   "focustest_subject_right": "5a507bfcac86c225d15fd1f910a18983e1c5b9e343036fb413c7db64a35b1e97",
-  "focustest_subjects": "0937038f7bc9a1fc23df0fa39511f2b8a3a1eda1a93346ac0f3bf681e1a2f810",
   "focustest_suggestion_body": "13c8dbc1985bf8d6369da8e44ec137fd70c25e91eca82ae869a08c9490daca52",
   "focustest_suggestion_dismissed": "9ee7789ae7e1c0bfd414370f0d97f14228b320f4b7691dff13bc99090ffff837",
   "focustest_suggestion_line": "4aba6999ca1718b2ebfef5fc6cda210936eb188f4afc6d592f0a061026a000b4",
@@ -78,7 +76,6 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">Seu plano continua como está.</string>
     <string name="focustest_change_focus">Mudar o foco</string>
-    <string name="focustest_subjects">Matérias</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Concluir</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -132,8 +129,6 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Seu plano começa pelo básico</string>
-    <!-- Over the subjects outside the focus on the Focus test's result. -->
-    <string name="focustest_other_subjects">Outras matérias</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">não está neste teste</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->

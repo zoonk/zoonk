@@ -22,7 +22,6 @@
   "focustest_not_now": "3afdfb59d213354fea1c2d983369693f807ce0cf6346fb05e7fef04bd7dd6528",
   "focustest_offer_line": "ca491ceb27c46c5a9baab9c8dfbe023a89bb6e6bc6c11b7224c167db59830afe",
   "focustest_offer_sentence": "27fcd0620bfa31662f758a1a047753d4571d3f97f44e77e593c2dd6600293ca6",
-  "focustest_other_subjects": "0c85381e5e4426f7d9f1e1ae77178e691c33a020b567eb5de12b49adc06ba0de",
   "focustest_plan_focus": "06b2e5d20f0a63573fcefc45e7b643d4d70a356ded26cf924e5ca4c1a713c999",
   "focustest_practical_not_checked": "58ec21c9f0a1025d6b94554ebcdc563cec00f3612ba30ad88455838bd5e1af82",
   "focustest_proposal_applied": "3b1bccff0c77b154ba74062b003e9006d4f4214d2b934175d455a600b18bcfc4",
@@ -40,7 +39,6 @@
   "focustest_speaking_not_checked": "fef00e3e9c47ecc8c8f82aa9bfb6b8d266d389e6f34b6934b67b679dccc84bdd",
   "focustest_start": "0308074ec88cd75391ee099fe3ebffb26aab0a219c9e6aeaef32d6b8e439dc7e",
   "focustest_subject_right": "7a1264d64719ad530a74f4998cb3475e9a98c93f4d474b020a503f1a2935585e",
-  "focustest_subjects": "070e03166d4f13df9930e82793b5616a350832412240de0b2d5f0332a008c9f2",
   "focustest_suggestion_body": "c9d6083b16b0d190825c96c90fce3e4e13b3992e94964855df68e4d538a18185",
   "focustest_suggestion_dismissed": "63beaeab7e497fefd7e68e3399dfcf6d565d0ff09ad0704594cad515bb60c1a4",
   "focustest_suggestion_line": "262380fcfe4ff72c6df2e980f96c122a294b7fe71b5455e3588a07ab282ec332",
@@ -76,7 +74,6 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">계획은 그대로 유지돼요.</string>
     <string name="focustest_change_focus">집중 과목 바꾸기</string>
-    <string name="focustest_subjects">과목</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">완료</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -122,8 +119,6 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">기초부터 시작하는 계획이에요</string>
-    <!-- Over the subjects outside the focus on the Focus test's result. -->
-    <string name="focustest_other_subjects">다른 과목</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">이 테스트에 포함되지 않음</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->

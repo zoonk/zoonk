@@ -227,6 +227,7 @@ struct GoalSwitcher: View {
   let summary: LearnerSummary
   let isCompact: Bool
   let maxTitleWidth: CGFloat
+  var activeOnly = false
 
   private var nameWidth: CGFloat {
     shownGoal == nil ? maxTitleWidth : max(1, maxTitleWidth - markWidth - 4)
@@ -283,7 +284,18 @@ struct GoalSwitcher: View {
     let followed = summary.followedGoals
     let explanations = summary.openExplanations
 
-    if GoalSwitcher.startsPlainly(
+    if activeOnly {
+      Menu {
+        ForEach(followed.filter { $0.status == .active }, id: \.id) { goal in
+          Toggle(isOn: isShown(goal)) {
+            Text(goal.displayName)
+          }
+        }
+      } label: {
+        Text("Your goals", tableName: "Navigation")
+      }
+      .buttonStyle(.mainAction)
+    } else if GoalSwitcher.startsPlainly(
       followed: followed.count, waiting: summary.waitingGoals.count,
       explanations: explanations.count)
     {

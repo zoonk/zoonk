@@ -161,8 +161,13 @@ struct PlanSummary: View {
           .accessibilityHidden(true)
       }
     } else if !context.plan.walkedPhases.isEmpty {
-      PhasesMeter(phases: context.plan.walkedPhases)
-        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 6) {
+        PhasesMeter(phases: context.plan.walkedPhases)
+          .accessibilityHidden(true)
+        if let current = context.plan.walkedPhases.first(where: { $0.state == .current }) {
+          Text(verbatim: current.label).typeStyle(.note).foregroundStyle(.mutedForeground)
+        }
+      }
     }
   }
 }

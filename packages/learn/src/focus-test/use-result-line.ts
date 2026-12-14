@@ -6,7 +6,7 @@ import { type Decision } from "./focus-test-proposal";
 
 /** The plan gives a focus more time only when it follows it: these it doesn't. */
 function isOnlySuggested(state: FocusTestFocus["state"]): boolean {
-  return state === "handPicked" || state === "declined";
+  return state !== "current";
 }
 
 /** The result's headline is the result; a line under it only says what the plan did with it. */

@@ -15,7 +15,7 @@ import {
   type ProposalAnswer,
   useProposalAnswer,
 } from "./focus-test-proposal";
-import { FocusSubjects, OtherSubjects } from "./focus-test-subjects";
+import { FocusReason, FocusSubjects, SubjectAnswers } from "./focus-test-subjects";
 import { useResultWords } from "./use-result-line";
 
 export type FocusTestHost = "onboarding" | "plan";
@@ -94,12 +94,17 @@ function FocusTestResult({
       }
       disabled={pressed === "other"}
       failed={failed}
-      lead={answer && <AnswerLead answer={answer} onUndo={onUndo} undoing={undoing} />}
+      lead={
+        <>
+          {answer && <AnswerLead answer={answer} onUndo={onUndo} undoing={undoing} />}
+          {focus && <FocusReason />}
+        </>
+      }
       onContinue={onDone}
       subject={t("Focus test")}
       title={words.title({ focus, lessonsSkipped })}
     >
-      {focus && <FocusSubjects rows={focus.rows} subjects={focusTest.subjects} />}
+      {focus && <FocusSubjects rows={focus.rows} />}
 
       {focus && lessonsSkipped > 0 && (
         <p className="text-muted-foreground text-sm">
@@ -110,10 +115,7 @@ function FocusTestResult({
         </p>
       )}
 
-      <OtherSubjects
-        focusKeys={focus?.rows.map((row) => row.subject.key) ?? []}
-        subjects={focusTest.subjects}
-      />
+      <SubjectAnswers subjects={focusTest.subjects} />
 
       {plan && (
         <ListGroup>

@@ -1,10 +1,8 @@
 package com.zoonk.android.feature.plan
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,9 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -53,7 +49,6 @@ import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.rowMarkSize
@@ -167,7 +162,7 @@ private fun PhaseItem(
             phase,
             onClick = { expanded = !expanded },
             expanded = expanded,
-            byPlace = phase.isNamedLikeAChapter(name) && phase.state != PathPhase.State.CURRENT,
+            byPlace = expanded && phase.isNamedLikeAChapter(name),
             rail = if (rail == RailState.Place) RailState.Walked else rail,
             edge = edge,
         )
@@ -213,58 +208,11 @@ internal fun PhaseRow(
     )
 }
 
-/**
- * Main's `ChapterCells`: the chapter the learner is in, a cell per lesson: done, the next one outlined, the rest on the
- * track.
- */
 @Composable
 internal fun ChapterCells(cells: List<PathChapter.Cells>) {
     val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
-    val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
-    val fill = MaterialTheme.colorScheme.tertiary
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val size = CELL * glyphScale()
-
-    FlowRow(
-        Modifier.clearAndSetSemantics { contentDescription = spoken },
-        horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
-        verticalArrangement = Arrangement.spacedBy(CELL_GAP),
-    ) {
-        cells.forEach { cell ->
-            Canvas(Modifier.size(size)) {
-                val radius = CornerRadius(CELL_RADIUS.toPx())
-                when (cell) {
-                    PathChapter.Cells.DONE, PathChapter.Cells.KNOWN -> {
-                        drawRoundRect(fill, cornerRadius = radius)
-                    }
-
-                    PathChapter.Cells.NEXT -> {
-                        val stroke = 1.dp.toPx()
-                        drawRoundRect(
-                            fill,
-                            topLeft =
-                                androidx.compose.ui.geometry
-                                    .Offset(stroke / 2, stroke / 2),
-                            size =
-                                androidx.compose.ui.geometry
-                                    .Size(this.size.width - stroke, this.size.height - stroke),
-                            cornerRadius = radius,
-                            style = Stroke(stroke),
-                        )
-                    }
-
-                    else -> {
-                        drawRoundRect(track, cornerRadius = radius)
-                    }
-                }
-            }
-        }
-    }
+    Text(lessonsDoneSpoken(done.toLong(), cells.size.toLong()), style = MaterialTheme.typography.bodySmall)
 }
-
-private val CELL = 8.dp
-private val CELL_GAP = 3.dp
-private val CELL_RADIUS = 2.dp
 
 @Composable
 internal fun ChapterMark(
@@ -305,7 +253,8 @@ internal fun MoreChaptersRow(
         onClick = onClick,
         indent = indent,
         chevron = false,
-        leading = { FoldChevron(open) },
+        leading = { if (rail == null) FoldChevron(open) else Box(Modifier.size(markSize())) },
+        meta = if (rail != null) ({ FoldChevron(open) }) else null,
     )
 }
 
@@ -358,7 +307,14 @@ internal fun PhaseChapters(
     val units = page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE
 
     Column {
-        shown.forEach { chapter ->
+        shown.forEachIndexed { index, chapter ->
+            if (chapter.far && shown.getOrNull(index - 1)?.far != true) {
+                ListRow(
+                    headline = { Text(stringResource(R.string.lessons_coming_up), style = MaterialTheme.typography.labelLarge) },
+                    modifier = Modifier.railLine(rail.under()),
+                    leading = { Box(Modifier.size(markSize())) },
+                )
+            }
             ChapterRow(chapter, links, indent = 0.dp, rail = rail)
             chapter.unitCall?.let { UnitCallRow(it, links, unitCallRail(rail, chapter.state)) }
         }
@@ -524,7 +480,8 @@ internal fun CheckpointRow(
     phaseRail: RailState?,
 ) {
     val done = checkpoint.state == PathPhaseCheckpoint.State.DONE
-    val isPlace = phaseRail == RailState.Place && checkpoint.startable == true
+    val locked = checkpoint.locked && !done
+    val isPlace = phaseRail == RailState.Place && checkpoint.startable == true && !locked
     val rail =
         when {
             phaseRail == null -> null
@@ -547,9 +504,31 @@ internal fun CheckpointRow(
                 color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
         },
+        supporting =
+            if (done ||
+                page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE
+            ) {
+                null
+            } else {
+                ({ Text(stringResource(R.string.challenge_weekly_detail)) })
+            },
         onClick = planItemId?.let { { links.challenge(it) } },
         leading = { PhaseCheckpointMark(page, Modifier.size(rowMarkSize())) },
         meta = if (done) ({ TrailingText(stringResource(R.string.plan_challenge_won)) }) else null,
+        trailing =
+            if (locked) {
+                (
+                    {
+                        Icon(
+                            painterResource(R.drawable.ic_lock),
+                            contentDescription = stringResource(R.string.conversation_challenge_gate_title),
+                            Modifier.size(16.dp),
+                        )
+                    }
+                )
+            } else {
+                null
+            },
     )
 }
 

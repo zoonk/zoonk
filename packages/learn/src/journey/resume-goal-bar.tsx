@@ -7,7 +7,7 @@ import { EnterButton } from "../_components/enter-button";
 import { ChangeSaveError } from "../_components/save-error";
 import { type GoalStatusOutcome } from "./goal-actions";
 
-export function useGoalLimitText() {
+function useGoalLimitText() {
   const t = useExtracted();
   return t("That's as many goals as you can study at once. Pause another goal to resume this one.");
 }
@@ -26,14 +26,12 @@ function ResumeError({ outcome }: { outcome: Exclude<GoalStatusOutcome, "saved">
   );
 }
 
-/**
- * A paused goal's bar: `children` (another way on), then Resume. Once `onResume` saves, the host
- * renders the goal again; the button stays busy until then.
- */
 export function ResumeGoalBar({
+  activeGoals,
   children,
   onResume,
 }: {
+  activeGoals?: React.ReactNode;
   children?: React.ReactNode;
   onResume: () => Promise<GoalStatusOutcome | null>;
 }) {
@@ -47,13 +45,17 @@ export function ResumeGoalBar({
     });
   };
 
+  const failure = activeGoals ? "limitReached" : outcome;
+
   return (
-    <BottomBar note={outcome !== null && outcome !== "saved" && <ResumeError outcome={outcome} />}>
+    <BottomBar note={failure !== null && failure !== "saved" && <ResumeError outcome={failure} />}>
       <BottomBarActions>
         {children}
-        <EnterButton busy={isPending} disabled={outcome === "saved"} onClick={resume}>
-          {t("Resume")}
-        </EnterButton>
+        {activeGoals || (
+          <EnterButton busy={isPending} disabled={outcome === "saved"} onClick={resume}>
+            {t("Resume")}
+          </EnterButton>
+        )}
       </BottomBarActions>
     </BottomBar>
   );

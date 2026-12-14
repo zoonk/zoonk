@@ -14,8 +14,6 @@ struct PlanTestRow: View {
   /// A language goal's language, which names its level test.
   let language: String?
 
-  @Environment(AppRouter.self) private var router
-
   /// The plan's test row, when it has one to show.
   init?(goalId: String, plan: GoalPlan) {
     if let focusTest = plan.focusTest {
@@ -30,24 +28,32 @@ struct PlanTestRow: View {
     language = plan.languageAim?.targetLanguage
   }
 
+  private var route: AppRoute {
+    switch test {
+    case .focus: .focusTest(goalId: goalId)
+    case .placement(let test):
+      test.kind == .language ? .levelTest(goalId: goalId) : .placementTest(goalId: goalId)
+    }
+  }
+
   var body: some View {
-    Button {
-      switch test {
-      case .focus: router.open(.focusTest(goalId: goalId))
-      case .placement(let test):
-        router.open(
-          test.kind == .language ? .levelTest(goalId: goalId) : .placementTest(goalId: goalId))
-      }
-    } label: {
-      ListRow(Text(name)) {
+    PlanRouteLink(route: route) {
+      ListRow(Text(name), description: invitation) {
         Image(systemName: symbol)
       } trailing: {
         end.map { Text($0).typeStyle(.meta).foregroundStyle(.mutedForeground) }
       }
-      .disclosureChevron()
-      .paddedAsDividedRow()
     }
-    .padsItselfAsDividedRow()
+  }
+
+  private var invitation: Text? {
+    guard end == nil else { return nil }
+    switch test {
+    case .focus(let summary):
+      return Text(FocusTestCopy.title(findsFocus: summary.suggestsFocus))
+    case .placement(let test):
+      return test.kind == .learn ? Text(TestCopy.findsSkips) : nil
+    }
   }
 
   private var name: LocalizedStringResource {

@@ -214,6 +214,20 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(calls.plan, 2)
   }
 
+  func testAFocusThatCannotMoveLessonsReturnsToTheSavedSelection() async {
+    let api = PlanAPIStub()
+    let store = makeStore(api: api)
+    await store.plan(goalId: "goal").load()
+    await api.setChangeOutcome(.unchanged(.cantMove))
+    let editor = PlanEditor(goalId: "goal", store: store)
+
+    let resetSelection = await editor.focus(on: ["Algebra"])
+
+    XCTAssertTrue(resetSelection)
+    XCTAssertTrue(
+      PlanEditorLatestSection.announcement(of: editor.latest)?.contains("Algebra") == true)
+  }
+
   func testARefusedFocusShowsThePlanAsItIsNowAndSaysWhy() async {
     let api = PlanAPIStub()
     let store = makeStore(api: api)

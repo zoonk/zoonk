@@ -30,7 +30,9 @@ function PendingAppGoalMenu(props: GoalMenuProps) {
   );
 }
 
-function GoalMenu({ placement, visitor }: GoalMenuProps) {
+type MenuProps = GoalMenuProps & { activeOnly?: boolean };
+
+function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
   const learner = useFrameLearner();
   const navigation = useOnboardingNavigation();
 
@@ -85,6 +87,7 @@ function GoalMenu({ placement, visitor }: GoalMenuProps) {
   return (
     <GoalSwitcher
       activeGoalId={learner.summary.activeGoalId}
+      activeOnly={activeOnly}
       explanationHref="/explain"
       exploreHref="/courses"
       goals={toSwitcherGoals(learner.summary.goals)}
@@ -99,7 +102,7 @@ function GoalMenu({ placement, visitor }: GoalMenuProps) {
 }
 
 /** An explanation read to the end leaves the switcher: search finds it again. */
-export function LearnGoalMenu(props: GoalMenuProps) {
+export function LearnGoalMenu(props: MenuProps) {
   return (
     <Suspense fallback={<PendingAppGoalMenu {...props} />}>
       <GoalMenu {...props} />

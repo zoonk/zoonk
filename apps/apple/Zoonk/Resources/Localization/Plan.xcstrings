@@ -4524,7 +4524,7 @@
       }
     },
     "%lld of %lld lessons done" : {
-      "comment" : "Spoken for a chapter's or a unit's lessons meter\nSpoken for the current chapter's cells: lessons done of its lessons\nSpoken on a started chapter, before its title\nSpoken with the plan's share done: lessons done of the plan's lessons",
+      "comment" : "Lessons done in the current chapter\nSpoken for a chapter's or a unit's lessons meter\nSpoken on a started chapter, before its title\nSpoken with the plan's share done: lessons done of the plan's lessons",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17894,64 +17894,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Karma"
-          }
-        }
-      }
-    },
-    "Mock exams" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probeprüfungen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulacros de examen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Examens blancs"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulazioni d’esame"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模試"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모의고사"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzaminy próbne"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulados"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneme sınavları"
           }
         }
       }

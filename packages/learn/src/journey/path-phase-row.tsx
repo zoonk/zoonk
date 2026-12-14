@@ -71,7 +71,7 @@ export function PhaseName({
         phase.state === "done" && "text-muted-foreground",
       )}
     >
-      {byPlace && !phase.milestone && phase.state !== "current" ? (
+      {byPlace && !phase.milestone ? (
         <>
           <span className="in-data-panel-open:hidden">
             <PhaseTitleText name={name} />

@@ -551,6 +551,7 @@ msgid "<strong>{left}</strong> of {total} left"
 msgstr "残り<strong>{left}</strong>/{total}"
 
 #: src/_components/lesson-list.tsx
+#: src/journey/journey-chapters.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
 msgstr "これから"
@@ -1178,14 +1179,14 @@ msgid "Start the test"
 msgstr "テストを始める"
 
 #: src/_components/test-ways-out.tsx
-msgctxt "RR9rGR"
-msgid "Leave the test?"
-msgstr "テストを終了しますか？"
-
-#: src/_components/test-ways-out.tsx
 msgctxt "jT-5QR"
 msgid "If you stop now, questions you haven't answered won't count."
 msgstr "今終了すると、答えていない問題は採点されません。"
+
+#: src/_components/test-ways-out.tsx
+msgctxt "RR9rGR"
+msgid "Leave the test?"
+msgstr "テストを終了しますか？"
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -2478,6 +2479,7 @@ msgid "Rematch"
 msgstr "再戦"
 
 #: src/challenge/challenge-intro.tsx
+#: src/journey/journey-phase-events.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
 msgstr "学習した内容の問題です。"
@@ -2931,7 +2933,6 @@ msgid "Challenge wins"
 msgstr "チャレンジ勝利数"
 
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/focus-test/focus-test-subjects.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
@@ -3809,7 +3810,6 @@ msgstr "試験のメニュー"
 
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
-#: src/journey/plan-sections.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/mock/mock-chooser.tsx
 msgctxt "zP4GPk"
@@ -3830,7 +3830,6 @@ msgstr "新しい模試"
 
 #: src/exam/exam-screen.tsx
 #: src/journey/journey-menu.tsx
-#: src/journey/plan-sections.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "試験について"
@@ -4161,12 +4160,6 @@ msgctxt "nWvvzY"
 msgid "Give these subjects more time?"
 msgstr "これらの科目の学習時間を増やしますか？"
 
-#. How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.
-#: src/focus-test/focus-test-proposal.tsx
-msgctxt "o00v_m"
-msgid "Picked from your answers and how much your exam asks about each."
-msgstr "回答と、試験で各科目がどれくらい出題されるかをもとに選びました。"
-
 #: src/focus-test/focus-test-result.tsx
 msgctxt "qI81MQ"
 msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
@@ -4189,10 +4182,17 @@ msgctxt "896vht"
 msgid "{right} of {total}"
 msgstr "{right}/{total}"
 
+#. How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.
 #: src/focus-test/focus-test-subjects.tsx
-msgctxt "_y7g74"
-msgid "Other subjects"
-msgstr "その他の科目"
+msgctxt "o00v_m"
+msgid "Picked from your answers and how much your exam asks about each."
+msgstr "回答と、試験で各科目がどれくらい出題されるかをもとに選びました。"
+
+#: src/focus-test/focus-test-subjects.tsx
+#: src/syllabus/subject-written-score.tsx
+msgctxt "5m07cc"
+msgid "Your answers"
+msgstr "解答一覧"
 
 #. A short fact beside a subject in a list: every answer the learner gave on it was “I don't know yet”. It is not a grade.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5090,6 +5090,13 @@ msgid "More"
 msgstr "その他"
 
 #: src/journey/plan-sections.tsx
+#: src/mock/mock-frame.tsx
+#: src/session/use-block-copy.ts
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "模試"
+
+#: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
 #: src/topic-outline/far-topic-sheet.tsx
@@ -5107,6 +5114,12 @@ msgstr "レッスン一覧"
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "マインドマップ"
+
+#: src/journey/plan-sections.tsx
+#: src/today/today-exam-moment.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "試験"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -5289,6 +5302,7 @@ msgstr "レベルで評価"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "dau4p7"
 msgid "Not measured yet"
 msgstr "まだ測定されていません"
@@ -8255,12 +8269,6 @@ msgid "This one doesn't count."
 msgstr "今回の模試はカウントされません。"
 
 #: src/mock/mock-frame.tsx
-#: src/session/use-block-copy.ts
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "模試"
-
-#: src/mock/mock-frame.tsx
 msgctxt "9UlLLH"
 msgid "Still handing it in. This is taking longer than usual."
 msgstr "提出しています。いつもより時間がかかっています。"
@@ -10327,6 +10335,7 @@ msgid "First lesson"
 msgstr "最初のレッスン"
 
 #: src/placement-test/placement-test-offers.tsx
+#: src/plan/plan-placement-test.tsx
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "テストで、スキップできるレッスンがわかります。"
@@ -12467,11 +12476,6 @@ msgid "New goal"
 msgstr "新しい目標"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.JIzivc"
-msgid "We couldn't switch goals. Try again."
-msgstr "目標を切り替えられませんでした。もう一度試してください。"
-
-#: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.9_0KQP"
 msgid "We couldn't start this goal. Try again."
@@ -12545,6 +12549,11 @@ msgstr "または、登録して一度にもっと多くの目標を学べます
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
+
+#: src/shell/use-goal-switch.ts
+msgctxt "goalSwitcher.JIzivc"
+msgid "We couldn't switch goals. Try again."
+msgstr "目標を切り替えられませんでした。もう一度試してください。"
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"
@@ -12906,11 +12915,6 @@ msgctxt "a0Vmlb"
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, other {#回分}}"
 
-#: src/syllabus/subject-written-score.tsx
-msgctxt "5m07cc"
-msgid "Your answers"
-msgstr "解答一覧"
-
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
 msgid "Your answers are graded by level. A points estimate isn't available for this test yet."
@@ -13023,11 +13027,6 @@ msgstr "結果を入力する"
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "試験を見る"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "試験"
 
 #: src/today/today-finished.tsx
 msgctxt "bGbW_K"

@@ -45,18 +45,14 @@ struct FocusSubjectRows: View {
   }
 }
 
-/// Main's `OtherSubjects`: every other subject with its dot, or a pen for a part the test can't
-/// ask, and how its answers went.
-struct FocusOtherSubjects: View {
-  let focusKeys: [String]
+struct FocusSubjectAnswers: View {
   let subjects: [FocusTest.Subject]
 
   var body: some View {
-    let others = subjects.filter { !focusKeys.contains($0.key) }
-
-    if !others.isEmpty {
+    let results = subjects.filter { $0.state != .notAsked }
+    if !results.isEmpty {
       Section {
-        ForEach(others) { subject in
+        ForEach(results) { subject in
           let unchecked = subject.state == .notChecked
 
           MarkedRow(alignment: .center, stackedSpacing: 8, endWraps: true) {
@@ -77,13 +73,7 @@ struct FocusOtherSubjects: View {
           .accessibilityElement(children: .combine)
         }
       } header: {
-        SectionTitle(
-          focusKeys.isEmpty
-            ? Text(
-              "Subjects", tableName: "FocusTest", comment: "Title of the Focus test's subject list")
-            : Text(
-              "Other subjects", tableName: "FocusTest",
-              comment: "Over the Focus test's subjects that aren't in the focus"))
+        SectionTitle(Text("Your answers", tableName: "Plan"))
       }
     }
   }

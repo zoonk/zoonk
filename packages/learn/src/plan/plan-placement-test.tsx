@@ -6,6 +6,7 @@ import { useExtracted } from "next-intl";
 import {
   ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
@@ -80,6 +81,9 @@ export function PlanPlacementTest({
               ? levelTestName(languageAim?.targetLanguage ?? null)
               : t("Test what you know")}
           </ListRowTitle>
+          {test.kind === "learn" && !end && (
+            <ListRowDescription>{t("A test finds the lessons you can skip.")}</ListRowDescription>
+          )}
         </ListRowContent>
         {end && <ListRowTrailing className="font-sans">{end}</ListRowTrailing>}
       </ListRowBody>

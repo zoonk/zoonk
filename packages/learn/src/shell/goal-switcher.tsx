@@ -1,6 +1,7 @@
 "use client";
 
 import { FINAL_STRETCH_DAYS } from "@zoonk/core/exams/final-stretch/final-stretch-rules";
+import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,16 +18,17 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { ChevronDownIcon, LayoutGridIcon, LightbulbIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useOptimistic, useSyncExternalStore, useTransition } from "react";
 import { DaysLeft } from "../_components/days-left";
 import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark, NoGoalMark } from "./goal-mark";
 import { type GoalKind, type WaitingGoal, WaitingOption } from "./goal-menu-row";
 import { hasNothingToSwitch } from "./goal-switch-options";
 import { type WaitingStart, useMakeRoom } from "./make-room";
+import { useGoalSwitch } from "./use-goal-switch";
+
+export { useGoalSwitchPending, useGoalSwitchTransition } from "./use-goal-switch";
 
 const makeRoomSheet = createOnDemand(() => import("./make-room-sheet"));
 
@@ -41,48 +43,6 @@ type SwitcherGoal = {
   targetRegion: string | null;
   displayName: string;
 };
-
-const goalSwitches = { listeners: new Set<() => void>(), pending: 0 };
-
-function subscribeToGoalSwitches(listener: () => void): () => void {
-  goalSwitches.listeners.add(listener);
-  return () => goalSwitches.listeners.delete(listener);
-}
-
-function addGoalSwitch(change: 1 | -1) {
-  goalSwitches.pending += change;
-
-  for (const listener of goalSwitches.listeners) {
-    listener();
-  }
-}
-
-export function useGoalSwitchTransition() {
-  const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    if (!isPending) {
-      return;
-    }
-
-    addGoalSwitch(1);
-    return () => addGoalSwitch(-1);
-  }, [isPending]);
-
-  return [isPending, startTransition] as const;
-}
-
-/**
- * While a switch is on its way the page still shows the previous goal, so it dims: a tap on its
- * Continue would open that goal's session.
- */
-export function useGoalSwitchPending(): boolean {
-  return useSyncExternalStore(
-    subscribeToGoalSwitches,
-    () => goalSwitches.pending > 0,
-    () => false,
-  );
-}
 
 function useGoalLine(goal: SwitcherGoal): React.ReactNode {
   const t = useExtracted("goalSwitcher");
@@ -168,8 +128,16 @@ function NoGoalLink({
   );
 }
 
+function groupGoals(goals: SwitcherGoal[]) {
+  return {
+    explanations: goals.filter((goal) => goal.kind === "explain"),
+    followed: goals.filter((goal) => goal.kind !== "explain"),
+  };
+}
+
 export function GoalSwitcher({
   activeGoalId,
+  activeOnly,
   explanationHref,
   exploreHref,
   goals,
@@ -181,6 +149,7 @@ export function GoalSwitcher({
   waitingGoals,
 }: {
   activeGoalId: string | null;
+  activeOnly?: boolean;
   explanationHref: string;
   exploreHref: string;
   goals: SwitcherGoal[];
@@ -195,12 +164,10 @@ export function GoalSwitcher({
   waitingGoals: WaitingGoal[];
 }) {
   const t = useExtracted("goalSwitcher");
-  const switchFailed = t("We couldn't switch goals. Try again.");
   const startFailed = t("We couldn't start this goal. Try again.");
-  const [isPending, startTransition] = useGoalSwitchTransition();
-  const followed = goals.filter((goal) => goal.kind !== "explain");
-  const explanations = goals.filter((goal) => goal.kind === "explain");
-  const [selectedId, setSelectedId] = useOptimistic(activeGoalId);
+  const { isPending, select, selectedId, startTransition } = useGoalSwitch(activeGoalId, onSelect);
+  const { followed, explanations } = groupGoals(goals);
+
   const room = useMakeRoom({ isStarting: isPending, onStartWaiting, startTransition });
   const MakeRoomSheet = makeRoomSheet.useModule({ enabled: room.state !== null })?.MakeRoomSheet;
   const selected = followed.find((goal) => goal.id === selectedId);
@@ -220,25 +187,24 @@ export function GoalSwitcher({
     }
   };
 
-  const select = (goalId: string) => {
-    if (goalId === selectedId) {
-      return;
-    }
-
-    startTransition(async () => {
-      setSelectedId(goalId);
-      const { data: switched } = await safeAsync(() => untilNavigation(onSelect(goalId)));
-
-      if (switched === LEFT) {
-        return;
-      }
-
-      // Said in a toast: the menu has closed by then.
-      if (!switched) {
-        showErrorToast(switchFailed);
-      }
-    });
-  };
+  if (activeOnly) {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button busy={isPending} size="lg" />}>
+          {t("Your goals")}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-72 max-w-[calc(100vw-2rem)]">
+          <DropdownMenuRadioGroup onValueChange={select} value="">
+            {followed
+              .filter((goal) => goal.status === "active")
+              .map((goal) => (
+                <GoalOption goal={goal} key={goal.id} />
+              ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
 
   return (
     <>

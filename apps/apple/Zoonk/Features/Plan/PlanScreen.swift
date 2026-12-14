@@ -207,8 +207,6 @@ private struct PlanContent: View {
       if PaneSpace(proxy).pages(primaryShare: 0.5, stacked: isStacked) != nil {
         ZoonkList {
           rebuildNotice
-          // Main's wide page: the plan in the column, and beside it the aside with the numbers,
-          // the suggestion, the plan's settings and the other places.
           BlockGridSection(asideWidth: 300) {
             VStack(alignment: .leading, spacing: 32) {
               PageSection {
@@ -218,6 +216,8 @@ private struct PlanContent: View {
                   PlanHeaderActions(context: context)
                 }
                 .rowSeparatorHiddenBelow()
+                PlanSummary(context: context)
+                  .rowSeparatorHiddenBelow()
               } header: {
                 EmptyView()
               }
@@ -227,8 +227,6 @@ private struct PlanContent: View {
 
             VStack(alignment: .leading, spacing: 32) {
               PageSection {
-                PlanSummary(context: context)
-                  .rowSeparatorHiddenBelow()
                 PlanPausedRow(context: context)
                 PlanAudienceRow(context: context)
               } header: {

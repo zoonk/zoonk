@@ -22,7 +22,6 @@
   "focustest_not_now": "82a2fd49edcb0cb31625362dda2aa399230f7df9d05d4159e630501b2c4e828f",
   "focustest_offer_line": "028ea6e484a6eda3e7a8706810fc04f0ecd66552ed4dc2e15987cc274d1c59e3",
   "focustest_offer_sentence": "bd4933f3b17e16c046b5c5d025de92d718b32437e063a246664356478de25a86",
-  "focustest_other_subjects": "0e784c45894685216d732ff6c952ef210a484e526a8d87969e728e5ecabba2bd",
   "focustest_plan_focus": "414a03340ecbaa9d6f4f1a1db0615ffb9c97156612c7cb1c8e618a5b850413de",
   "focustest_practical_not_checked": "cc4cf6ba3e0a917d27a270aec4a559d23ee3ac14a0579cd1e6902a4aa9d1cb4c",
   "focustest_proposal_applied": "be855d0681da6cec1ffa0a27b040ae2f27a616d47ddddcf2b940684118883bd5",
@@ -40,7 +39,6 @@
   "focustest_speaking_not_checked": "87676ccbcf6d89c7a3bc7af5b356e5c89d51c2837916529dd6c6890659940101",
   "focustest_start": "d0bf6e205cdb52925956906304ef287ea00c0e4e622d75745845b445e0e9f5c7",
   "focustest_subject_right": "dd9ae875db6708a3719d58b0368431bf861080627403069f98fa61a30787cc8e",
-  "focustest_subjects": "c812afb6dfda2e49a1c6b915d0f34894c2f0ef1f5ccd615ba504d15d36c7cc63",
   "focustest_suggestion_body": "abfbdfb8a4d360f0cf8a23aa3b1ca88652d5d449872af071b1cb6b2963bb0f2c",
   "focustest_suggestion_dismissed": "271a42b1b05dae6f68bd1ae7bfee102b1bbee6c253631442e7d2a8ebd10614c3",
   "focustest_suggestion_line": "db14df5e7aee36571dffebd8875c4e7c9d436c73cdab888a9c30a5d21153a984",
@@ -77,7 +75,6 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">Planın olduğu gibi kalıyor.</string>
     <string name="focustest_change_focus">Odağını değiştir</string>
-    <string name="focustest_subjects">Branşlar</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Tamam</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -127,8 +124,6 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Planın temelden başlıyor</string>
-    <!-- Over the subjects outside the focus on the Focus test's result. -->
-    <string name="focustest_other_subjects">Diğer branşlar</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">Bu testte yok</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->

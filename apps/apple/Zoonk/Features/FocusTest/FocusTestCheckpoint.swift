@@ -54,6 +54,15 @@ struct FocusTestCheckpoint: View {
 
   // MARK: - Proposal
 
+  private var reason: Text {
+    Text(
+      "Picked from your answers and how much your exam asks about each.",
+      tableName: "FocusTest",
+      comment:
+        "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has."
+    )
+  }
+
   /// Main's `FocusProposal`: a question, so its answers are the screen's buttons.
   private func proposalScreen(_ proposal: TodayView.PlanChange) -> some View {
     ZoonkList {
@@ -62,12 +71,7 @@ struct FocusTestCheckpoint: View {
         title: Text(
           "Give these subjects more time?", tableName: "FocusTest",
           comment: "Title of the focus the Focus test proposes for a plan already there"),
-        description: Text(
-          "Picked from your answers and how much your exam asks about each.",
-          tableName: "FocusTest",
-          comment:
-            "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has."
-        ))
+        description: reason)
 
       focusList
 
@@ -105,10 +109,13 @@ struct FocusTestCheckpoint: View {
         if let decision {
           answerLead(decision)
         }
+        if !rows.isEmpty {
+          reason.typeStyle(.note).foregroundStyle(.mutedForeground).listRowBackground(Color.clear)
+        }
       }
 
       if !rows.isEmpty {
-        FocusSubjectRows(rows: rows, subjects: focusTest.subjects)
+        FocusSubjectRows(rows: rows, subjects: [])
 
         if lessonsSkipped > 0 {
           Section {
@@ -124,7 +131,7 @@ struct FocusTestCheckpoint: View {
         }
       }
 
-      FocusOtherSubjects(focusKeys: rows.map(\.subject.key), subjects: focusTest.subjects)
+      FocusSubjectAnswers(subjects: focusTest.subjects)
 
       if host == .plan {
         planRows
@@ -188,13 +195,13 @@ struct FocusTestCheckpoint: View {
     }
 
     switch focus?.state {
-    case .handPicked, .declined:
+    case .handPicked, .declined, .proposed, .suggested, nil:
       return LocalizedStringResource(
         "The test suggests these \(rows) subjects", table: "FocusTest",
         comment:
           "Title of the Focus test's result when the plan doesn't follow it: the learner chose their own focus or said Not now"
       )
-    case .current, .proposed, .suggested, nil:
+    case .current:
       return LocalizedStringResource(
         "Focus on these \(rows) subjects", table: "FocusTest",
         comment: "Title of the Focus test's result: the subjects to give more time")

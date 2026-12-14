@@ -268,7 +268,7 @@ private fun PlanTitleWithGoalMenu(
     PageTitleRow(stringResource(R.string.plan_title), verticalAlignment = Alignment.CenterVertically) {
         GoalMenu(
             goal = goal,
-            resume = Resume.Plain,
+            resume = if (viewModel.resumeFailure == ResumeFailure.GoalLimit) Resume.Pending else Resume.Plain,
             isSaving = isSaving,
             onSetStatus = viewModel::setStatus,
             rename = GoalRename(renameDialog, viewModel::openRename, viewModel::closeRename, viewModel::rename),
@@ -304,7 +304,11 @@ private fun PlanSetupLeft(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (paused) {
+        if (paused && viewModel.resumeFailure == ResumeFailure.GoalLimit) {
+            val summary by app.learnerSummary.summary.collectShown()
+            Text(stringResource(R.string.plan_goal_limit_reached))
+            ActiveGoalsMenu(summary.value?.goals.orEmpty(), rememberGoalSelection(app))
+        } else if (paused) {
             Button(
                 onClick = { viewModel.setStatus(LearnerSummaryGoal.Status.ACTIVE) },
                 modifier = Modifier.padding(top = 8.dp),

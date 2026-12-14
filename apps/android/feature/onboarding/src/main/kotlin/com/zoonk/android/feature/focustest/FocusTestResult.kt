@@ -75,10 +75,11 @@ internal fun ColumnScope.FocusTestCheckpoint(
         TestHeader(title = resultTitle(focus, lessons), description = answer?.let { outcomeLine(it) }, announced = answer != null)
         if (plan != null && answer != null) Undo(answer, plan)
         if (focus != null) {
-            FocusSubjects(focus.rows, test.subjects)
+            Note(stringResource(R.string.focustest_proposal_picked))
+            FocusSubjects(focus.rows, emptyList())
             if (lessons > 0) Note(pluralStringResource(R.plurals.focustest_also_skips, lessons, lessons))
         }
-        OtherSubjects(focus?.rows?.map { it.subject.key }.orEmpty(), test.subjects)
+        SubjectAnswers(test.subjects)
         if (plan != null) {
             PlanRows(
                 test,
@@ -114,7 +115,7 @@ private fun resultTitle(
         }
     }
     val count = focus.rows.size
-    val suggested = focus.state == FocusTestFocus.State.HAND_PICKED || focus.state == FocusTestFocus.State.DECLINED
+    val suggested = focus.state != FocusTestFocus.State.CURRENT
     return pluralStringResource(if (suggested) R.plurals.focustest_title_suggests else R.plurals.focustest_title_focus, count, count)
 }
 

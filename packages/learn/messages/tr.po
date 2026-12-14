@@ -551,6 +551,7 @@ msgid "<strong>{left}</strong> of {total} left"
 msgstr "<strong>{left}</strong> / {total} kaldı"
 
 #: src/_components/lesson-list.tsx
+#: src/journey/journey-chapters.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
 msgstr "Sırada"
@@ -1178,14 +1179,14 @@ msgid "Start the test"
 msgstr "Teste başla"
 
 #: src/_components/test-ways-out.tsx
-msgctxt "RR9rGR"
-msgid "Leave the test?"
-msgstr "Testten çıkılsın mı?"
-
-#: src/_components/test-ways-out.tsx
 msgctxt "jT-5QR"
 msgid "If you stop now, questions you haven't answered won't count."
 msgstr "Şimdi durursan, cevaplamadığın sorular sayılmayacak."
+
+#: src/_components/test-ways-out.tsx
+msgctxt "RR9rGR"
+msgid "Leave the test?"
+msgstr "Testten çıkılsın mı?"
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -2478,6 +2479,7 @@ msgid "Rematch"
 msgstr "Rövanş"
 
 #: src/challenge/challenge-intro.tsx
+#: src/journey/journey-phase-events.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
 msgstr "Çalıştığın konularla ilgili sorular."
@@ -2931,7 +2933,6 @@ msgid "Challenge wins"
 msgstr "Kazanılan meydan okumalar"
 
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/focus-test/focus-test-subjects.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
@@ -3809,7 +3810,6 @@ msgstr "Sınav seçenekleri"
 
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
-#: src/journey/plan-sections.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/mock/mock-chooser.tsx
 msgctxt "zP4GPk"
@@ -3830,7 +3830,6 @@ msgstr "Yeni deneme sınavı"
 
 #: src/exam/exam-screen.tsx
 #: src/journey/journey-menu.tsx
-#: src/journey/plan-sections.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "Sınav hakkında"
@@ -4161,12 +4160,6 @@ msgctxt "nWvvzY"
 msgid "Give these subjects more time?"
 msgstr "Bu branşlara daha fazla zaman ayıralım mı?"
 
-#. How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.
-#: src/focus-test/focus-test-proposal.tsx
-msgctxt "o00v_m"
-msgid "Picked from your answers and how much your exam asks about each."
-msgstr "Bu seçim, verdiğin cevaplara ve sınavında her branştan kaç soru çıktığına dayanıyor."
-
 #: src/focus-test/focus-test-result.tsx
 msgctxt "qI81MQ"
 msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
@@ -4189,10 +4182,17 @@ msgctxt "896vht"
 msgid "{right} of {total}"
 msgstr "{right} / {total}"
 
+#. How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.
 #: src/focus-test/focus-test-subjects.tsx
-msgctxt "_y7g74"
-msgid "Other subjects"
-msgstr "Diğer branşlar"
+msgctxt "o00v_m"
+msgid "Picked from your answers and how much your exam asks about each."
+msgstr "Bu seçim, verdiğin cevaplara ve sınavında her branştan kaç soru çıktığına dayanıyor."
+
+#: src/focus-test/focus-test-subjects.tsx
+#: src/syllabus/subject-written-score.tsx
+msgctxt "5m07cc"
+msgid "Your answers"
+msgstr "Cevapların"
 
 #. A short fact beside a subject in a list: every answer the learner gave on it was “I don't know yet”. It is not a grade.
 #: src/focus-test/use-focus-test-texts.ts
@@ -5090,6 +5090,13 @@ msgid "More"
 msgstr "Diğer"
 
 #: src/journey/plan-sections.tsx
+#: src/mock/mock-frame.tsx
+#: src/session/use-block-copy.ts
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Deneme sınavı"
+
+#: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
 #: src/topic-outline/far-topic-sheet.tsx
@@ -5107,6 +5114,12 @@ msgstr "Derslerin"
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "Zihin haritaları"
+
+#: src/journey/plan-sections.tsx
+#: src/today/today-exam-moment.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Sınavın"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -5289,6 +5302,7 @@ msgstr "Düzeye göre puanlanıyor"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "dau4p7"
 msgid "Not measured yet"
 msgstr "Henüz ölçülmedi"
@@ -8255,12 +8269,6 @@ msgid "This one doesn't count."
 msgstr "Bu deneme sınavı sayılmıyor."
 
 #: src/mock/mock-frame.tsx
-#: src/session/use-block-copy.ts
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "Deneme sınavı"
-
-#: src/mock/mock-frame.tsx
 msgctxt "9UlLLH"
 msgid "Still handing it in. This is taking longer than usual."
 msgstr "Teslim işlemini henüz tamamlayamadık. Normalden uzun sürüyor."
@@ -10327,6 +10335,7 @@ msgid "First lesson"
 msgstr "İlk ders"
 
 #: src/placement-test/placement-test-offers.tsx
+#: src/plan/plan-placement-test.tsx
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "Seviye tespit testi, atlayabileceğin dersleri bulur."
@@ -12467,11 +12476,6 @@ msgid "New goal"
 msgstr "Yeni hedef"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.JIzivc"
-msgid "We couldn't switch goals. Try again."
-msgstr "Hedefini değiştiremedik. Tekrar dene."
-
-#: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.9_0KQP"
 msgid "We couldn't start this goal. Try again."
@@ -12545,6 +12549,11 @@ msgstr "Ya da aynı anda daha fazla hedef üzerinde çalışmak için abone ol."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Abone ol"
+
+#: src/shell/use-goal-switch.ts
+msgctxt "goalSwitcher.JIzivc"
+msgid "We couldn't switch goals. Try again."
+msgstr "Hedefini değiştiremedik. Tekrar dene."
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"
@@ -12906,11 +12915,6 @@ msgctxt "a0Vmlb"
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, one {# sürüm} other {# sürüm}}"
 
-#: src/syllabus/subject-written-score.tsx
-msgctxt "5m07cc"
-msgid "Your answers"
-msgstr "Cevapların"
-
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
 msgid "Your answers are graded by level. A points estimate isn't available for this test yet."
@@ -13023,11 +13027,6 @@ msgstr "Sonucunu ekle"
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "Sınavını gör"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "Sınavın"
 
 #: src/today/today-finished.tsx
 msgctxt "bGbW_K"

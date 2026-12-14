@@ -97,6 +97,7 @@ internal fun StudyNextSuggestion(
                 }
             }
         }
+        if (start == NextLevelStart.Failed) SuggestionSaveError()
         if (level != null || certificates != null) {
             SuggestionActions {
                 level?.let { offered ->
@@ -107,7 +108,7 @@ internal fun StudyNextSuggestion(
                 certificateAction(level != null)
             }
         }
-        if (start == NextLevelStart.Failed || host.claimFailed) SuggestionSaveError()
+        if (host.claimFailed) SuggestionSaveError()
     }
 }
 

@@ -87,30 +87,38 @@ struct PlanFocusSheet: View {
       if case .applied(let change, _) = editor.latest { change } else { nil }
 
     NavigationStack {
-      ZoonkList {
-        if case .applied(let change, let sentence) = editor.latest {
-          appliedSection(change, sentence: sentence)
-        } else {
-          Section {
-            if showsTest, let focusTest = plan.focusTest {
-              testRow(focusTest)
+      ScrollViewReader { scroll in
+        ZoonkList {
+          if case .applied(let change, let sentence) = editor.latest {
+            appliedSection(change, sentence: sentence)
+          } else {
+            Section {
+              if showsTest, let focusTest = plan.focusTest {
+                testRow(focusTest)
+              }
+
+              ForEach(choices) { area in
+                pick(area, selection: selection) { scroll.scrollTo(area.id) }
+                  .id(area.id)
+              }
+            } header: {
+              Text(
+                "The subjects you pick come first.", tableName: "Plan",
+                comment:
+                  "Under 'Where to focus', over the exam's subjects to pick from: the plan studies the picked ones before the others"
+              )
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+              .textCase(nil)
             }
 
-            ForEach(choices) { area in
-              pick(area, selection: selection)
-            }
-          } header: {
-            Text(
-              "The subjects you pick come first.", tableName: "Plan",
-              comment:
-                "Under 'Where to focus', over the exam's subjects to pick from: the plan studies the picked ones before the others"
-            )
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .textCase(nil)
+            PlanEditorLatestSection(editor: editor)
+              .id("focus-response")
           }
-
-          PlanEditorLatestSection(editor: editor)
+        }
+        .onChange(of: editor.latest) { _, latest in
+          if case .applied = latest { return }
+          if latest != nil { scroll.scrollTo("focus-response") }
         }
       }
       .disabled(editor.isSaving)
@@ -153,7 +161,7 @@ struct PlanFocusSheet: View {
             }
           }
           .buttonStyle(.mainAction)
-          .disabled(selection == focused || editor.changedNothing([.focusAreas(areas)]))
+          .disabled(selection == focused)
         }
       }
       .saveFailedAlert(
@@ -208,7 +216,9 @@ struct PlanFocusSheet: View {
     .cardRowInList()
   }
 
-  private func pick(_ area: GoalPlan.Area, selection: Set<String>) -> some View {
+  private func pick(_ area: GoalPlan.Area, selection: Set<String>, reveal: @escaping () -> Void)
+    -> some View
+  {
     let isPicked = selection.contains(area.name)
 
     return ChoiceRow(picks: .several, isPicked: isPicked, isCard: true) {
@@ -216,6 +226,7 @@ struct PlanFocusSheet: View {
       if isPicked { next.remove(area.name) } else { next.insert(area.name) }
       picked = next
       editor.forgetUnsaved()
+      reveal()
     } words: {
       areaWords(area, isPicked: isPicked)
     }
@@ -240,21 +251,16 @@ struct PlanFocusSheet: View {
 }
 
 extension PlanEditor {
-  /// Saves the subjects to focus on. True when the sheet's picks should start again from the plan:
-  /// they saved, or the plan changed while the sheet was open (an exam's subjects renamed, say), so
-  /// it refused names it no longer has and is read again. A pick that changed nothing stays, with
-  /// main's words for why at the sheet's foot.
   func focus(on areas: [String]) async -> Bool {
     let saved = await change(
       [.focusAreas(areas)],
       unchanged: areas.isEmpty ? nil : { _ in Self.unchangedSentence(areas: areas) },
       refused: Self.refusedFocusSentence)
 
-    if case .invalid = latest {
-      return true
+    switch latest {
+    case .invalid, .unchanged: return true
+    default: return saved
     }
-
-    return saved
   }
 
   /// The plan already puts the chosen subjects as early as it can, so the focus moved nothing.

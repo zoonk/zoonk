@@ -2,7 +2,6 @@
 
 import { getLessonShare } from "@zoonk/core/view-models/syllabus/lesson-share";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { cn } from "@zoonk/ui/lib/utils";
 import { PauseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -123,14 +122,14 @@ function PausedRow() {
 
 /** The Plan's top: the goal's measure as its readout over the plan's meter, with the exam's day beside it. */
 export function PlanSummary({
-  className,
   examHref,
+  levelTest,
   onAdjust,
   standing,
   suggestion,
 }: {
-  className?: string;
   examHref: string | null;
+  levelTest: React.ReactNode;
   onAdjust: (section: PlanEditorSection) => void;
   standing: JourneyStanding | null;
   /** What the plan suggests now, as the first thing to answer. */
@@ -144,7 +143,7 @@ export function PlanSummary({
   return (
     <section
       aria-label={t("Your plan at a glance")}
-      className={cn("flex flex-col", className)}
+      className="flex flex-col"
       data-slot="plan-summary"
     >
       <div className="flex flex-wrap items-stretch justify-between gap-x-3 gap-y-2">
@@ -154,7 +153,7 @@ export function PlanSummary({
 
       <PlanMeter standing={standing} />
 
-      {suggestion && <div className="mt-4 empty:hidden">{suggestion}</div>}
+      {suggestion}
 
       <ListGroup className="mt-4 empty:hidden">
         {paused && <PausedRow />}
@@ -163,6 +162,9 @@ export function PlanSummary({
 
       {standing && title && (
         <NumberSheet onOpenChange={setOpen} open={open} title={title}>
+          {standing.kind === "language" && !standing.language.level && levelTest && (
+            <ListGroup>{levelTest}</ListGroup>
+          )}
           <StandingBody examHref={examHref} standing={standing} />
         </NumberSheet>
       )}

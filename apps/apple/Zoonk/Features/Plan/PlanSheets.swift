@@ -56,7 +56,8 @@ private struct PlanSheets: ViewModifier {
                 let language = store.languageStanding(goalId: context.goal.id).value
               {
                 LanguageLevelSheet(
-                  standing: language, assessment: context.plan.placementTest?.languageResult)
+                  standing: language, assessment: context.plan.placementTest?.languageResult,
+                  testRow: PlanTestRow(goalId: context.goal.id, plan: context.plan))
               } else {
                 PlanStandingSheet(context: context)
               }

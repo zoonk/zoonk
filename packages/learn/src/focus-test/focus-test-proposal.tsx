@@ -12,7 +12,6 @@ import { useState, useTransition } from "react";
 import {
   OnboardingActions,
   OnboardingColumn,
-  OnboardingDescription,
   OnboardingHeading,
   OnboardingPrimaryButton,
   OnboardingSecondaryButton,
@@ -21,7 +20,7 @@ import {
 } from "../onboarding/onboarding-frame";
 import { type ChangeEffect } from "../plan-diff/change-names";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
-import { FocusSubjects } from "./focus-test-subjects";
+import { FocusReason, FocusSubjects } from "./focus-test-subjects";
 
 /** The test's proposal as it arrives, or as the path's answer leaves it. */
 export type Proposal = Pick<PathChangeView, "canApply" | "canUndo" | "id"> & {
@@ -123,13 +122,7 @@ export function FocusTestProposal({
             message: "Give these subjects more time?",
           })}
         </OnboardingTitle>
-        <OnboardingDescription>
-          {t({
-            description:
-              "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.",
-            message: "Picked from your answers and how much your exam asks about each.",
-          })}
-        </OnboardingDescription>
+        <FocusReason />
       </OnboardingHeading>
 
       <FocusSubjects rows={rows} subjects={subjects} />

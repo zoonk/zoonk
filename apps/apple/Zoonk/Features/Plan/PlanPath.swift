@@ -221,10 +221,10 @@ private struct PlanPhaseRow: View {
         checkpointRow(rail: inner?.under)
       } label: {
         // Open, a phase named like one of its chapters goes by its place, so the two rows don't read
-        // the same; the current phase keeps its name, as main's does.
+        // the same.
         header(
           next: false,
-          byPlace: isExpanded && phase.state != .current && phase.milestone == nil
+          byPlace: isExpanded && phase.milestone == nil
             && phase.chapters.contains { Self.isSameName($0.title, phase.title) },
           rail: isExpanded && rail == .place ? .walked : rail)
       }
@@ -240,7 +240,14 @@ private struct PlanPhaseRow: View {
 
     let showsAll = disclosure.showsAllChapters
 
-    ForEach(showsAll ? rows : Array(rows[window])) { chapter in
+    let shown = showsAll ? rows : Array(rows[window])
+    ForEach(Array(shown.enumerated()), id: \.element.id) { index, chapter in
+      if chapter.far && (index == 0 || !shown[index - 1].far) {
+        ListRow(Text("Coming up", tableName: "Plan"), titleStyle: .note) {
+          Color.clear.markColumn()
+        }
+        .railNode(rail?.under, hasNode: false)
+      }
       PlanChapterRow(context: context, chapter: chapter, rail: rail?.chapter(chapter.state))
 
       if let call = chapter.unitCall {
@@ -252,6 +259,7 @@ private struct PlanPhaseRow: View {
     if hidden > 0 {
       MoreRowsFold(
         words: foldLabel(hidden: hidden, showsAll: showsAll),
+        onRail: rail != nil,
         isUnfolded: Binding {
           showsAll
         } set: { shows in
@@ -286,9 +294,9 @@ private struct PlanPhaseRow: View {
     if let checkpoint = phase.checkpoint {
       PlanCheckpointRow(
         checkpoint: checkpoint, isLanguage: context.goal.kind == .language,
-        isPlace: rail == .place && checkpoint.startable
+        isPlace: rail == .place && checkpoint.startable && !checkpoint.locked
       )
-      .railNode(rail == .place && !checkpoint.startable ? .ahead : rail)
+      .railNode(rail == .place && (!checkpoint.startable || checkpoint.locked) ? .ahead : rail)
     }
   }
 
@@ -409,7 +417,7 @@ struct PlanChapterRow: View {
   }
 
   private var content: some View {
-    ListRow(title, valuePart: chapter.cells?.isEmpty == false ? .glyphs : .inferred) {
+    ListRow(title) {
       PlanChapterMark(chapter: chapter, status: mark, isNode: isNode)
     } trailing: {
       if let cells = chapter.cells, !cells.isEmpty {
@@ -530,7 +538,8 @@ private struct PlanCheckpointRow: View {
   let isPlace: Bool
 
   var body: some View {
-    let label = PlanChallengeLabel(isDone: checkpoint.state == .done, isLanguage: isLanguage)
+    let label = PlanChallengeLabel(
+      isDone: checkpoint.state == .done, isLanguage: isLanguage, locked: checkpoint.locked)
 
     if let planItemId = checkpoint.planItemId {
       PlanRouteLink(route: .challenge(planItemId: planItemId)) {
@@ -552,6 +561,7 @@ struct PlanSyllabusSection: View {
 
   var body: some View {
     let isExam = goalKind == .exam
+    let showQuestions = syllabus.subjects.allSatisfy { ($0.questions ?? 0) > 0 }
 
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)
@@ -569,7 +579,8 @@ struct PlanSyllabusSection: View {
         ForEach(group.subjects) { subject in
           PageLink(route: .subject(subjectKey: subject.key)) {
             SyllabusSubjectRow(
-              subject: subject, isExam: isExam, sharedExams: syllabus.sharedExams(of: subject),
+              subject: subject, isExam: isExam, showQuestions: showQuestions,
+              sharedExams: syllabus.sharedExams(of: subject),
               width: $rowWidth)
           }
         }
@@ -730,6 +741,7 @@ struct SyllabusSubjectRow: View {
 
   let subject: SyllabusSubject
   let isExam: Bool
+  var showQuestions = false
   var sharedExams: [GoalSyllabus.SharedExam] = []
   /// The row's own width, which its section's headings follow.
   @Binding var width: CGFloat
@@ -757,7 +769,8 @@ struct SyllabusSubjectRow: View {
   var body: some View {
     let share = isExam ? (subject.preparation ?? 0) : subject.lessonShare
     // The exam doesn't test its optional study, so its row counts lessons where others measure.
-    let measured = subject.notPlannedReason == nil && !subject.isExtra
+    let measured =
+      subject.notPlannedReason == nil && !subject.isExtra && (!isExam || subject.preparation != nil)
     let shownShare = subject.isExtra ? nil : (measured ? share : subject.preparation)
     let shareWidth = Self.shareWidth(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight)
 
@@ -773,7 +786,7 @@ struct SyllabusSubjectRow: View {
           name
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          if width >= Self.questionsFrom {
+          if showQuestions && width >= Self.questionsFrom {
             questions
               .frame(width: Self.questionsWidth, alignment: .trailing)
           }
@@ -815,6 +828,8 @@ struct SyllabusSubjectRow: View {
         Text("Skipped\u{00A0}· your choice", tableName: "Plan")
       } else if let reason = subject.notPlannedReason {
         planOutsideReason(reason, module: !isExam)
+      } else if isExam && !subject.isExtra && subject.preparation == nil {
+        Text("Not measured yet", tableName: "Plan")
       } else {
         Text("\(subject.lessonsDone) of \(subject.lessonsTotal) lessons", tableName: "Plan")
       }
@@ -933,12 +948,19 @@ struct PhaseCheckpointMark: View {
 struct PlanChallengeLabel: View {
   let isDone: Bool
   let isLanguage: Bool
+  var locked = false
 
   var body: some View {
-    ListRow(name.foregroundStyle(isDone ? Color.mutedForeground : Color(.foreground))) {
+    ListRow(
+      name.foregroundStyle(isDone ? Color.mutedForeground : Color(.foreground)),
+      description: isLanguage || isDone
+        ? nil : Text("Questions on what you studied.", tableName: "Practice")
+    ) {
       PhaseCheckpointMark(isLanguage: isLanguage)
     } trailing: {
-      if isDone {
+      if locked && !isDone {
+        Image(systemName: "lock.fill").accessibilityLabel(CallStartFooter.lockedTitle)
+      } else if isDone {
         Text("Won", tableName: "Plan", comment: "A phase challenge the learner won")
           .typeStyle(.meta)
           .foregroundStyle(.mutedForeground)

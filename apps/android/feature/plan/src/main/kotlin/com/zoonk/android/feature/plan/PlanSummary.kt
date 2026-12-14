@@ -43,6 +43,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.PathPhase
 import com.zoonk.api.models.PlanPlacementTest
 import kotlin.math.min
 
@@ -99,8 +100,20 @@ internal fun PlanSummary(
     if (open && standing != null) {
         DetailsSheet(standingTitle(standing), onDismiss = { open = false }) {
             when (standing) {
-                is Standing.Language -> LanguageDetails(standing, links)
-                else -> PreparationDetails(standing, links)
+                is Standing.Language -> {
+                    val test = page.plan.placementTest
+                    if (standing.progress.level == null && test is PlanPlacementTest.PlanPlacementTestLanguageValue &&
+                        test.value.result == null &&
+                        test.isShown()
+                    ) {
+                        PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(true) }
+                    }
+                    LanguageDetails(standing, links)
+                }
+
+                else -> {
+                    PreparationDetails(standing, links)
+                }
             }
         }
     }
@@ -175,8 +188,17 @@ private fun PlanMeter(
         PreparationBar(standing.progress.preparation?.value ?: 0.0, Modifier.padding(top = 12.dp).fillMaxWidth())
         return
     }
+    if (page.isExam) return
     val phases = page.plan.walkedPhases
     if (phases.isNotEmpty()) PhasesMeter(phases, Modifier.padding(top = 12.dp).fillMaxWidth())
+    phases.firstOrNull { it.state == PathPhase.State.CURRENT }?.let {
+        Text(
+            phaseRowName(it),
+            Modifier.padding(top = 6.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable

@@ -22,7 +22,6 @@
   "focustest_not_now": "003888cb9ff9d9675fcc399f6cf7001520c245bd7af7e0aeb27ab50636475527",
   "focustest_offer_line": "db73b1778ef74ee49547ca5ccca62296b175c4968e37fc71bcd3097e55de8a9a",
   "focustest_offer_sentence": "449b8b3daa184abaf5be74a097c477970cbdfbe9151d5011a43d75729440cd1e",
-  "focustest_other_subjects": "980718e8cbc32556a28973d198a2a1749be430f57766f0013f343e0f65af7f29",
   "focustest_plan_focus": "022843fec910e17fb799ebf432165fe5d006f4463bc7e0943e2627392c447bf1",
   "focustest_practical_not_checked": "685b7b5c581a3bfc9b96bc732864030e7b9bedb6d846f671b6e9411d3fa5d297",
   "focustest_proposal_applied": "e14a6843e5228c9923ede90cce64a6520fbe0a0e34e321a2a1e5b0932639c208",
@@ -40,7 +39,6 @@
   "focustest_speaking_not_checked": "d48917aa4287050ba2c67caf0521abb41128540b624a95bdc29359827326aeae",
   "focustest_start": "0a2d2097609f7ce4f007ddb701e73806a70b2164ddcae6252df2397a442b173e",
   "focustest_subject_right": "836d4a7bb768ec5d074fa272c779e1be8a3e28a6f731093eddacdf33c672511d",
-  "focustest_subjects": "b2c25ce454efe0fa29d3b0c6c91b6d9a0886078f032da2effa48884d94378744",
   "focustest_suggestion_body": "c921a320c6ba7bb24d8c4cc4c76de2d5dd208e98d495d5db8392ead082193498",
   "focustest_suggestion_dismissed": "0a12e09df9bac437591d29e0c52d4e18c8834a7242ce302a58ccbd439230aa80",
   "focustest_suggestion_line": "626a1142a5092fe31bd1916b4a85f7e3a6a61a1888680c05e9713c2c1d85634a",
@@ -78,7 +76,6 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">Ton plan reste tel quel.</string>
     <string name="focustest_change_focus">Changer les priorités</string>
-    <string name="focustest_subjects">Matières</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Terminé</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -132,8 +129,6 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Ton plan commence par les bases</string>
-    <!-- Over the subjects outside the focus on the Focus test's result. -->
-    <string name="focustest_other_subjects">Autres matières</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">pas dans ce test</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
