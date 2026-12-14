@@ -38,6 +38,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
     let group: String
     let options: [Option]
+    var section: String?
+    var unavailable: [String]?
     /// The options picked, in the notice's order; empty until the learner picks, and the plan
     /// leaves the group out.
     let subjects: [String]
@@ -658,7 +660,7 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
 
   /// Main's `groupSubjects`: the subjects with no group first, so none reads as part of the group
   /// above it, then the notice's groups in its order or one run of modules, then the optional study.
-  var subjectGroups: [SubjectGroup] {
+  func subjectGroups(pending: [String]) -> [SubjectGroup] {
     let modules = kind != "notice"
 
     func key(_ subject: SyllabusSubject) -> String? {
@@ -670,6 +672,8 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
     for subject in subjects where !keys.contains(key(subject)) {
       keys.append(key(subject))
     }
+
+    for section in pending where !keys.contains(section) { keys.append(section) }
 
     let ungrouped = keys.filter { $0 == "" }
     let named = keys.filter { $0 != nil && $0 != "" }

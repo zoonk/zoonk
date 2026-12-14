@@ -401,7 +401,8 @@ private struct PlanContent: View {
 
     if let structure {
       redos
-      PlanSyllabusSection(goalKind: goal.kind, syllabus: structure)
+      PlanSyllabusSection(
+        goalKind: goal.kind, syllabus: structure, choices: context.plan.examChoices)
     } else {
       redos
 

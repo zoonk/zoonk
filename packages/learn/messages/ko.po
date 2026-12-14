@@ -1552,6 +1552,7 @@ msgstr "사는 나라"
 #: src/plan/plan-exam-choices.tsx
 #: src/plan/plan-exam-date.tsx
 #: src/plan/plan-focus.tsx
+#: src/syllabus/subject-groups.tsx
 msgctxt "p5LNtB"
 msgid "Not set"
 msgstr "설정 안 됨"
@@ -7519,6 +7520,7 @@ msgid "Saved maps"
 msgstr "저장한 마인드맵"
 
 #: src/mind-maps/mind-maps-screen.tsx
+#: src/plan/exam-choice-picks.tsx
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "g41uEF"
 msgid "No longer available"
@@ -10471,6 +10473,11 @@ msgstr "전체 {take, number}자리로 계산"
 msgctxt "cIh6nO"
 msgid "Pick up to {take, number}."
 msgstr "최대 {take, number}개를 고르세요."
+
+#: src/plan/exam-choice-picks.tsx
+msgctxt "JnC7Kr"
+msgid "Which subject should replace {subject}?"
+msgstr "‘{subject}’ 대신 어떤 과목을 선택할까요?"
 
 #: src/plan/exam-choice-question.tsx
 msgctxt "FXC8l3"

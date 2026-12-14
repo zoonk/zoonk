@@ -1552,6 +1552,7 @@ msgstr "Wo du wohnst"
 #: src/plan/plan-exam-choices.tsx
 #: src/plan/plan-exam-date.tsx
 #: src/plan/plan-focus.tsx
+#: src/syllabus/subject-groups.tsx
 msgctxt "p5LNtB"
 msgid "Not set"
 msgstr "Nicht angegeben"
@@ -7519,6 +7520,7 @@ msgid "Saved maps"
 msgstr "Gespeicherte Mindmaps"
 
 #: src/mind-maps/mind-maps-screen.tsx
+#: src/plan/exam-choice-picks.tsx
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "g41uEF"
 msgid "No longer available"
@@ -10471,6 +10473,11 @@ msgstr "Deckt alle {take, number} Plätze ab"
 msgctxt "cIh6nO"
 msgid "Pick up to {take, number}."
 msgstr "Wähl bis zu {take, number} aus."
+
+#: src/plan/exam-choice-picks.tsx
+msgctxt "JnC7Kr"
+msgid "Which subject should replace {subject}?"
+msgstr "Welches Fach möchtest du statt „{subject}“ wählen?"
 
 #: src/plan/exam-choice-question.tsx
 msgctxt "FXC8l3"

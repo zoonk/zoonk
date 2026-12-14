@@ -1213,6 +1213,7 @@ private struct ExamChoiceQuestion: View {
             fixedPick: $0.fixedPick, name: $0.name, shortName: $0.shortName)
         }
 
+        UnavailableChoice(group: choice.group, names: choice.unavailable)
         if choice.take > 1 {
           Section {
             ExamPickLimit(take: choice.take)
@@ -1236,7 +1237,10 @@ private struct ExamChoiceQuestion: View {
                 detail: nil)
             },
             picked: picks[choice.group]?.first,
-            header: Text(choice.group)
+            header: choice.unavailable == [choice.group]
+              ? Text.examChoiceQuestion(
+                group: choice.group, take: 1, unavailable: choice.unavailable)
+              : Text(choice.group)
           ) { name in
             picks[choice.group] = [name]
           }

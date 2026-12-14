@@ -1552,6 +1552,7 @@ msgstr "Dónde vives"
 #: src/plan/plan-exam-choices.tsx
 #: src/plan/plan-exam-date.tsx
 #: src/plan/plan-focus.tsx
+#: src/syllabus/subject-groups.tsx
 msgctxt "p5LNtB"
 msgid "Not set"
 msgstr "Sin definir"
@@ -7519,6 +7520,7 @@ msgid "Saved maps"
 msgstr "Mapas guardados"
 
 #: src/mind-maps/mind-maps-screen.tsx
+#: src/plan/exam-choice-picks.tsx
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "g41uEF"
 msgid "No longer available"
@@ -10471,6 +10473,11 @@ msgstr "Cuenta como las {take, number} opciones"
 msgctxt "cIh6nO"
 msgid "Pick up to {take, number}."
 msgstr "Elige hasta {take, number}."
+
+#: src/plan/exam-choice-picks.tsx
+msgctxt "JnC7Kr"
+msgid "Which subject should replace {subject}?"
+msgstr "¿Qué materia quieres elegir en lugar de «{subject}»?"
 
 #: src/plan/exam-choice-question.tsx
 msgctxt "FXC8l3"

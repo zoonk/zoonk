@@ -52081,7 +52081,7 @@
               "points",
               "questions"
             ],
-            "description": "What the plan and mocks leave out while nothing is picked: `name` is the test the options make up (a specialty's own test), or the choice itself. `points` and `questions` are what the options a candidate takes are worth and how many questions they have, the subjects only those options sit included; `examPoints` and `examQuestions` the whole exam's with them. Each is null when the notice doesn't say"
+            "description": "Kept for installed clients. Only the name of the test or choice is populated. The counts are always null."
           },
           "options": {
             "type": "array",
@@ -52115,6 +52115,10 @@
             "type": "boolean",
             "description": "True when the options make up the whole exam (each a whole version candidates sit one of), so the plan has nothing to study until one is picked; false when the rest of the exam can be studied while it waits"
           },
+          "section": {
+            "description": "The exam heading shared by all the options, when there is one.",
+            "type": "string"
+          },
           "subjects": {
             "type": "array",
             "items": {
@@ -52127,6 +52131,13 @@
             "minimum": 1,
             "maximum": 9007199254740991,
             "description": "How many of the options each candidate takes; a pick has one to this many, or is one option's whole `fixedPick`"
+          },
+          "unavailable": {
+            "description": "Previously selected options or a stated subject that could not be matched to the current exam. A subject replacement uses the original subject as the group.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
