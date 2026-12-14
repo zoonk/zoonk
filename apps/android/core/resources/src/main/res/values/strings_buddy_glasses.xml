@@ -35,7 +35,7 @@
     <string name="buddy_glasses_earn_aviator">Finish your first Trickster fight</string>
     <string name="buddy_glasses_earn_cat_eye">Study on 7 different days</string>
     <string name="buddy_glasses_earn_retro">Finish 50 reviews</string>
-    <string name="buddy_glasses_earn_monocle">Win your plan\'s last challenge</string>
+    <string name="buddy_glasses_earn_monocle">Win your plan’s last challenge</string>
     <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
     <string name="buddy_glasses_earn_diamond">Ask %1$s your first question</string>
     <string name="buddy_glasses_earn_heart">Finish your first call</string>

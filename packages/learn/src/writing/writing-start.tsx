@@ -93,7 +93,7 @@ function WritingTaskRemoved({
     >
       <div className="flex flex-1 flex-col gap-6 pt-4 pb-8">
         <TaskStopMessage
-          description={t("Your exam notice changed, so it's out of your plan. Nothing was graded.")}
+          description={t("Your exam notice changed, so it’s out of your plan. Nothing was graded.")}
           heading="h1"
           icon={<CircleSlash2Icon aria-hidden="true" />}
           title={t("This question is no longer on your exam")}
@@ -109,15 +109,15 @@ function WritingPromptWait({ run, unit }: { run: GenerationRun; unit?: WritingUn
 
   return unit === "drill" ? (
     <IndeterminateWait
-      description={t("A short exercise on what you just learned. It opens here when it's ready.")}
-      failedTitle={t("We couldn't write your exercise")}
+      description={t("A short exercise on what you just learned. It opens here when it’s ready.")}
+      failedTitle={t("We couldn’t write your exercise")}
       run={run}
       title={t("Writing your exercise…")}
     />
   ) : (
     <IndeterminateWait
-      description={t("A new question like the ones on your exam. It opens here when it's ready.")}
-      failedTitle={t("We couldn't write your question")}
+      description={t("A new question like the ones on your exam. It opens here when it’s ready.")}
+      failedTitle={t("We couldn’t write your question")}
       run={run}
       title={t("Writing your question…")}
     />
@@ -147,8 +147,8 @@ function StartMessage({ state, task }: { state: WritingStartState; task: Tomorro
       <StepHeader className="gap-3">
         <StepTitle>
           {task.unit === "drill"
-            ? t("We couldn't write your exercise")
-            : t("We couldn't write your question")}
+            ? t("We couldn’t write your exercise")
+            : t("We couldn’t write your question")}
         </StepTitle>
         <StepDetail>{t("Nothing was lost. Try again in a moment.")}</StepDetail>
       </StepHeader>

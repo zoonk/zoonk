@@ -233,7 +233,7 @@ export function PatternTesterActivity({
       <ActivityTextAlternative>
         {isRegex
           ? t(
-              "A text box for a regular expression, tested live against examples that should and shouldn't match.",
+              "A text box for a regular expression, tested live against examples that should and shouldn’t match.",
             )
           : formulaAlternative}
       </ActivityTextAlternative>

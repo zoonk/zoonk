@@ -222,7 +222,7 @@ export async function getSolutionPlan(slug: PlanSolution): Promise<DemoPlan> {
         }),
         t({
           description: "A lesson's title in an example study plan on a public page.",
-          message: "When there's no solution",
+          message: "When there’s no solution",
         }),
       ],
     },

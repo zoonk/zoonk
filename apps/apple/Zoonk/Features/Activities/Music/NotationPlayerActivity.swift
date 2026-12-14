@@ -161,7 +161,7 @@ private struct NotationPlayerCanvas: View {
         }
       } else {
         Text(
-          "This music couldn't be drawn.", tableName: "ActivitiesMusic",
+          "This music couldn’t be drawn.", tableName: "ActivitiesMusic",
           comment: "When a melody's notation can't be read"
         )
         .typeStyle(.note)

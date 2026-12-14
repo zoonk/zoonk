@@ -104,7 +104,7 @@ function RefusalLine({ refusal, standalone }: { refusal: Refusal; standalone: bo
 
   return (
     <p className="text-destructive-text text-sm" role="alert">
-      {t("We couldn't start your map. Try again.")}
+      {t("We couldn’t start your map. Try again.")}
     </p>
   );
 }
@@ -222,7 +222,7 @@ export function MapRetry({ mapId, words }: { mapId: string; words: string | null
       <>
         <p className="text-muted-foreground" role="alert">
           {tMaker(
-            "The file this map came from isn't in your library anymore. Add it again to make the map.",
+            "The file this map came from isn’t in your library anymore. Add it again to make the map.",
           )}
         </p>
         <MapMaker defaultWords={words} />

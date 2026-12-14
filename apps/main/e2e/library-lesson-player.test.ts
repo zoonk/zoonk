@@ -25,7 +25,7 @@ async function expectVerdict(page: Page, verdict: string) {
 }
 
 async function answerHook(page: Page) {
-  await expect(page.getByText("Just a guess, it doesn't count")).toBeVisible();
+  await expect(page.getByText("Just a guess, it doesn’t count")).toBeVisible();
 
   const no = page.getByRole("radio", { name: "No" });
   await no.click();
@@ -84,7 +84,7 @@ async function answerTyped(page: Page) {
 async function leaveSpokenOut(page: Page) {
   await expect(page.getByText("The electron is a cloud")).toBeVisible();
 
-  await page.getByRole("button", { name: "I can't talk now" }).click();
+  await page.getByRole("button", { name: "I can’t talk now" }).click();
 }
 
 async function createChapterGuest(browser: Browser) {
@@ -405,7 +405,7 @@ test.describe("Library lesson player", () => {
     await expectHydrated(primary(page, /^Continue/u));
     await explanation.click();
 
-    await expect(page.getByRole("heading", { name: "We couldn't open this lesson" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "We couldn’t open this lesson" })).toBeVisible();
     expect(guestSignIns).toStrictEqual([]);
 
     await page.unroute("**/api/auth/get-session**");

@@ -43,7 +43,7 @@ export function useLineWords() {
     move: (line: FieldLine) => t("Move the line {line}", { line: line.label }),
     moved: (line: FieldLine, offset: number, axis: ShiftAxis) => {
       if (offset === 0) {
-        return t("{line} hasn't moved.", { line: line.label });
+        return t("{line} hasn’t moved.", { line: line.label });
       }
 
       if (axis === "horizontal") {

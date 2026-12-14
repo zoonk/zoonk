@@ -22,12 +22,12 @@
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">About %1$s</string>
 
-    <string name="plan_no_goal_description">Tell us what you want to learn, and we\'ll plan your lessons until you get there.</string>
+    <string name="plan_no_goal_description">Tell us what you want to learn, and we’ll plan your lessons until you get there.</string>
     <string name="plan_setup_left_title">Your plan comes after a few questions</string>
-    <string name="plan_setup_left_description">Answer them and we\'ll plan your lessons until you reach your goal.</string>
+    <string name="plan_setup_left_description">Answer them and we’ll plan your lessons until you reach your goal.</string>
     <string name="plan_continue">Continue</string>
     <string name="plan_building_eyebrow">%1$s · Building your plan</string>
-    <string name="plan_building_description">It usually takes a minute or two. Your plan opens here as soon as it\'s ready.</string>
+    <string name="plan_building_description">It usually takes a minute or two. Your plan opens here as soon as it’s ready.</string>
 
     <string name="plan_options">Plan options</string>
     <string name="plan_adjust_plan">Adjust plan</string>
@@ -51,8 +51,8 @@
     <string name="plan_resume">Resume</string>
     <string name="plan_cancel">Cancel</string>
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
-    <string name="plan_goal_limit_reached">That\'s as many goals as you can study at once. Pause another goal to resume this one.</string>
-    <string name="plan_save_failed">That didn\'t save. Try again.</string>
+    <string name="plan_goal_limit_reached">That’s as many goals as you can study at once. Pause another goal to resume this one.</string>
+    <string name="plan_save_failed">That didn’t save. Try again.</string>
 
     <string name="plan_today">Today</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
@@ -106,7 +106,7 @@
     <string name="plan_far_explain">Getting these lessons ready takes about half a minute.</string>
     <string name="plan_far_see_lessons">Get them ready</string>
     <string name="plan_far_writing">Getting your lessons ready…</string>
-    <string name="plan_far_unreachable">We couldn\'t reach the server. Check your connection.</string>
+    <string name="plan_far_unreachable">We couldn’t reach the server. Check your connection.</string>
     <string name="plan_far_nothing_left">This topic has no more lessons to get ready.</string>
     <plurals name="plan_more_chapters">
         <item quantity="one">%d more chapter</item>
@@ -195,17 +195,17 @@
         <item quantity="one">%d done</item>
         <item quantity="other">%d done</item>
     </plurals>
-    <string name="plan_how_calculated">How it\'s calculated</string>
-    <string name="plan_measure_progress">The share of your plan\'s lessons you\'ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.</string>
+    <string name="plan_how_calculated">How it’s calculated</string>
+    <string name="plan_measure_progress">The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.</string>
     <!-- %1$s is a share, such as "75%". -->
-    <string name="plan_measure_review_once">Each subject counts as much as it\'s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you review every topic once.</string>
+    <string name="plan_measure_review_once">Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you review every topic once.</string>
     <!-- %1$s is a share, such as "75%". -->
-    <string name="plan_measure_mock_exam">Each subject counts as much as it\'s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you take a mock exam.</string>
+    <string name="plan_measure_mock_exam">Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you take a mock exam.</string>
     <!-- [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button. -->
     <string name="plan_next">Next</string>
     <string name="plan_next_topics_count_most">Study the topics that count most</string>
     <string name="plan_next_keep_going">Keep going with your lessons</string>
-    <string name="plan_next_review_forgetting">Review what you\'re starting to forget</string>
+    <string name="plan_next_review_forgetting">Review what you’re starting to forget</string>
     <plurals name="plan_next_topics_in_reviews">
         <item quantity="one">%d topic, in your next reviews</item>
         <item quantity="other">%d topics, in your next reviews</item>
@@ -221,9 +221,9 @@
     <string name="plan_change_own_level_first">For your new level, these come first: %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
     <string name="plan_change_focus_test">Your Focus test suggests more time for %1$s.</string>
-    <string name="plan_change_follows_guide">Your plan follows the exam\'s official guide.</string>
+    <string name="plan_change_follows_guide">Your plan follows the exam’s official guide.</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
-    <string name="plan_change_likely_date">The exam\'s likely date is %1$s.</string>
+    <string name="plan_change_likely_date">The exam’s likely date is %1$s.</string>
     <string name="plan_change_notice_says">The official exam date is %1$s. Use it?</string>
     <string name="plan_change_keep_official_date">Keep official date</string>
     <!-- %1$s is one or more activities joined as a list, such as "Listening" or "New words and Writing". -->
@@ -240,7 +240,7 @@
     <string name="plan_change_writing_biweekly">Writing practice half as often as recommended from now on.</string>
     <string name="plan_change_writing_final_weeks">Writing practice only in the final weeks from now on.</string>
     <string name="plan_change_extras_added">Exam strategy added to your plan.</string>
-    <string name="plan_change_extras_removed">Exam strategy isn\'t in your plan.</string>
+    <string name="plan_change_extras_removed">Exam strategy isn’t in your plan.</string>
     <string name="plan_change_exam_choice">%1$s: %2$s.</string>
     <string name="plan_change_full_course">Your plan goes on after the exam.</string>
     <string name="plan_change_ends_at_exam">Your plan ends at the exam.</string>
@@ -268,8 +268,8 @@
     <string name="plan_change_less_time_for">Less time for %1$s.</string>
     <string name="plan_change_start_past_basics">Your plan skips the basics of %1$s.</string>
     <string name="plan_change_tool_setup">A lesson to set up %1$s on %2$s comes before you need it.</string>
-    <string name="plan_change_tool_have">You have %1$s, so there\'s nothing to set up.</string>
-    <string name="plan_change_tool_none">You won\'t use %1$s: you\'ll learn with examples.</string>
+    <string name="plan_change_tool_have">You have %1$s, so there’s nothing to set up.</string>
+    <string name="plan_change_tool_none">You won’t use %1$s: you’ll learn with examples.</string>
     <string name="plan_system_chromebook" translatable="false">Chromebook</string>
     <string name="plan_system_linux" translatable="false">Linux</string>
     <string name="plan_system_macos" translatable="false">macOS</string>
@@ -298,9 +298,9 @@
     <string name="plan_editor_close">Close</string>
     <string name="plan_undo">Undo</string>
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
-    <string name="plan_undo_failed">Couldn\'t undo this change.</string>
+    <string name="plan_undo_failed">Couldn’t undo this change.</string>
     <!-- Shown when the plan has moved on and a change can't be taken back any more; not a connection problem. -->
-    <string name="plan_undo_refused">Your plan changed after this, so it can\'t be undone. Adjust it again instead.</string>
+    <string name="plan_undo_refused">Your plan changed after this, so it can’t be undone. Adjust it again instead.</string>
     <string name="plan_named_month_note">%1$s for now. Pick the day when you know it.</string>
     <string name="plan_save">Save</string>
     <string name="plan_use_this_date">Use this date</string>
@@ -327,7 +327,7 @@
     <!-- [prerequisite-status] Status of a prerequisite the learner has already studied. -->
     <string name="plan_base_studied">Studied</string>
     <string name="plan_checking_changes">Checking what changes…</string>
-    <string name="plan_check_failed">We couldn\'t check what changes.</string>
+    <string name="plan_check_failed">We couldn’t check what changes.</string>
     <string name="plan_stays_as_it_is">Your plan stays as it is.</string>
     <string name="plan_tool_have_it">You have it</string>
     <string name="plan_tool_setup_for">Setup lesson for %1$s</string>
@@ -344,12 +344,12 @@
     </plurals>
     <string name="plan_tool_have_question">Do you have it?</string>
     <string name="plan_tool_have">I have it</string>
-    <string name="plan_tool_have_description">You\'ll practice on your own device.</string>
-    <string name="plan_tool_setup">I\'ll set it up</string>
+    <string name="plan_tool_have_description">You’ll practice on your own device.</string>
+    <string name="plan_tool_setup">I’ll set it up</string>
     <string name="plan_tool_setup_description">A short lesson shows how, right before you need it.</string>
-    <string name="plan_tool_wont_use">I won\'t use it</string>
-    <string name="plan_tool_none_description">You\'ll practice with examples instead.</string>
-    <string name="plan_tool_updates_when_ready">Your plan updates as soon as it\'s ready.</string>
+    <string name="plan_tool_wont_use">I won’t use it</string>
+    <string name="plan_tool_none_description">You’ll practice with examples instead.</string>
+    <string name="plan_tool_updates_when_ready">Your plan updates as soon as it’s ready.</string>
     <string name="plan_tool_writing_setup">Adding a setup lesson</string>
     <string name="plan_tool_writing_setup_phase">Writing the setup for your device</string>
     <string name="plan_tool_writing_setup_line_1">Checking what the tool needs…</string>
@@ -383,7 +383,7 @@
     <string name="plan_focus_refused">Your plan changed while this was open, so nothing was saved. Here it is now.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Remove focus</string>
-    <string name="plan_couldnt_check_changes">We couldn\'t check what changes.</string>
+    <string name="plan_couldnt_check_changes">We couldn’t check what changes.</string>
     <string name="plan_apply">Change my plan</string>
     <string name="plan_extra_offer_title">Study exam strategy too?</string>
     <string name="plan_not_now">Not now</string>
@@ -397,24 +397,24 @@
     <string name="plan_course_complete">Course complete</string>
     <!-- A Plan suggestion's title once every lesson and challenge of a course level is done, such as “Beginner complete”, before the plan's end -->
     <string name="plan_level_complete">%1$s complete</string>
-    <string name="plan_effect_numbers_different">Your plan changed since you saw this. Here\'s what it does now.</string>
+    <string name="plan_effect_numbers_different">Your plan changed since you saw this. Here’s what it does now.</string>
     <string name="plan_change_aim">You now study up to %1$s.</string>
     <!-- Says the goal's lessons are now written for people who work in its field, such as doctors -->
     <string name="plan_change_lessons_professionals">Lessons for professionals from now on.</string>
     <!-- Says the goal's lessons are now written for anyone, explaining the field's terms -->
     <string name="plan_change_lessons_everyone">Lessons for everyone from now on.</string>
     <!-- What switching to lessons for someone who works in the goal's field does -->
-    <string name="plan_effect_audience_practitioner">Your next lessons will use the field\'s terms and cases. Finished lessons stay done.</string>
+    <string name="plan_effect_audience_practitioner">Your next lessons will use the field’s terms and cases. Finished lessons stay done.</string>
     <!-- What switching to lessons for someone new to the goal's field does -->
-    <string name="plan_effect_audience_general">Your next lessons will explain the field\'s terms as they come up. Finished lessons stay done.</string>
+    <string name="plan_effect_audience_general">Your next lessons will explain the field’s terms as they come up. Finished lessons stay done.</string>
     <!-- [single-topic] Says one topic or subject joined the plan. %1$s is its name. -->
     <string name="plan_change_topic_added">%1$s added to your plan.</string>
     <!-- [topic-list] Says several topics or subjects joined the plan. %1$s lists them. -->
     <string name="plan_change_topics_added">%1$s added to your plan.</string>
     <!-- %1$s is one subject. -->
-    <string name="plan_change_area_left_out">%1$s isn\'t in your plan.</string>
+    <string name="plan_change_area_left_out">%1$s isn’t in your plan.</string>
     <!-- %1$s lists two or more subjects. -->
-    <string name="plan_change_areas_left_out_many">%1$s aren\'t in your plan.</string>
+    <string name="plan_change_areas_left_out_many">%1$s aren’t in your plan.</string>
     <!-- %1$s is one subject. -->
     <string name="plan_change_area_from_basics">%1$s starts from the basics.</string>
     <!-- %1$s lists two or more subjects. -->
@@ -449,9 +449,9 @@
     <!-- Title of a choice between lessons written for someone who works in the goal's field or for someone new to it -->
     <string name="plan_audience_section">Who your lessons are for</string>
     <!-- Under the choice of working in the goal's field -->
-    <string name="plan_audience_practitioner_detail">Lessons use the field\'s terms and cases</string>
+    <string name="plan_audience_practitioner_detail">Lessons use the field’s terms and cases</string>
     <!-- Under the choice of being new to the goal's field -->
-    <string name="plan_audience_general_detail">Lessons explain the field\'s terms as they come up</string>
+    <string name="plan_audience_general_detail">Lessons explain the field’s terms as they come up</string>
     <string name="plan_ask_remove_extras">Take exam strategy out of your plan?</string>
     <string name="plan_ask_change">Change your plan?</string>
     <string name="plan_change_official_date">The official exam date is %1$s.</string>
@@ -465,7 +465,7 @@
     <string name="plan_outside_not_ready">Not ready yet</string>
     <string name="plan_written_objective">Objective test</string>
     <string name="plan_written_above_minimum">Likely above the %1$s points needed</string>
-    <string name="plan_written_cant_say">Can\'t say yet whether this reaches the %1$s points needed</string>
+    <string name="plan_written_cant_say">Can’t say yet whether this reaches the %1$s points needed</string>
     <!-- Titles the choice of what a language plan practices most: conversation, or every skill evenly. -->
     <string name="plan_focus_title">What to practice most</string>
     <!-- A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud. -->

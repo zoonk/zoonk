@@ -103,8 +103,8 @@ msgid "Done"
 msgstr "Ukończone"
 
 #: src/_components/check-note.tsx
-msgctxt "N9yMCQ"
-msgid "We couldn't check your answer this time. Try again."
+msgctxt "fpDW_C"
+msgid "We couldn’t check your answer this time. Try again."
 msgstr "Tym razem nie udało nam się sprawdzić twojej odpowiedzi. Spróbuj ponownie."
 
 #: src/_components/check-note.tsx
@@ -184,20 +184,20 @@ msgstr "Możesz już utworzyć tę mapę"
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as "November 22" in English.
 #: src/_components/comes-back-words.ts
-msgctxt "yBfB7k"
-msgid "You'll have enough on {date}, or subscribe to create it now."
+msgctxt "_n0Tyw"
+msgid "You’ll have enough on {date}, or subscribe to create it now."
 msgstr "Lekcji wystarczy ci {date} albo wykup pakiet, aby utworzyć mapę już teraz."
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.
 #: src/_components/comes-back-words.ts
-msgctxt "bNi3iR"
-msgid "You'll have enough later today, or subscribe to create it now."
+msgctxt "nPsVn3"
+msgid "You’ll have enough later today, or subscribe to create it now."
 msgstr "Lekcji wystarczy ci jeszcze dziś albo wykup pakiet, aby utworzyć mapę już teraz."
 
 #. Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.
 #: src/_components/comes-back-words.ts
-msgctxt "qA7bK-"
-msgid "You'll have enough tomorrow, or subscribe to create it now."
+msgctxt "hC3dwO"
+msgid "You’ll have enough tomorrow, or subscribe to create it now."
 msgstr "Lekcji wystarczy ci jutro albo wykup pakiet, aby utworzyć mapę już teraz."
 
 #: src/_components/comes-back-words.ts
@@ -341,8 +341,8 @@ msgid "Download"
 msgstr "Pobierz"
 
 #: src/_components/download-row.tsx
-msgctxt "owirfw"
-msgid "We couldn't prepare the download. Try again."
+msgctxt "595BXg"
+msgid "We couldn’t prepare the download. Try again."
 msgstr "Nie udało się przygotować pliku do pobrania. Spróbuj ponownie."
 
 #: src/_components/edit-text-dialog.tsx
@@ -413,8 +413,8 @@ msgid "This needs a free account"
 msgstr "Do tego potrzebujesz bezpłatnego konta"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "TSBvtn"
-msgid "That's all you can try without an account"
+msgctxt "oT5H08"
+msgid "That’s all you can try without an account"
 msgstr "To już wszystko, co możesz wypróbować bez konta"
 
 #: src/_components/help-limit-notice.tsx
@@ -423,8 +423,8 @@ msgid "No more messages today"
 msgstr "To już wszystkie wiadomości na dziś"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "BRz34t"
-msgid "You've used your messages"
+msgctxt "ldQyTq"
+msgid "You’ve used your messages"
 msgstr "Wykorzystano limit wiadomości"
 
 #: src/_components/help-limit-notice.tsx
@@ -433,8 +433,8 @@ msgid "No more explanations today"
 msgstr "To już wszystkie wyjaśnienia na dziś"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "uycXLZ"
-msgid "You've used your explanations"
+msgctxt "O-yzhD"
+msgid "You’ve used your explanations"
 msgstr "Wykorzystano limit wyjaśnień"
 
 #: src/_components/help-limit-notice.tsx
@@ -443,8 +443,8 @@ msgid "No more questions today"
 msgstr "Wykorzystano dzienny limit pytań"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "GYGZpe"
-msgid "You've used your questions"
+msgctxt "Sp6QKy"
+msgid "You’ve used your questions"
 msgstr "Wykorzystano limit pytań"
 
 #: src/_components/help-limit-notice.tsx
@@ -453,8 +453,8 @@ msgid "No more code runs today"
 msgstr "Dziś nie możesz już uruchamiać kodu"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "JnTk6z"
-msgid "You've used your code runs"
+msgctxt "ofTLbl"
+msgid "You’ve used your code runs"
 msgstr "Wykorzystano limit uruchomień kodu"
 
 #: src/_components/help-limit-notice.tsx
@@ -463,18 +463,18 @@ msgid "No more material today"
 msgstr "Wykorzystano dzienny limit materiałów"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "g0Nshd"
-msgid "You've used your uploads"
+msgctxt "aw2GEM"
+msgid "You’ve used your uploads"
 msgstr "Wykorzystano limit przesyłania plików"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "Co4ZUv"
-msgid "You've reached today's limit"
+msgctxt "i_UHCY"
+msgid "You’ve reached today’s limit"
 msgstr "Wykorzystano limit na dziś"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "YaZomb"
-msgid "You've reached your limit"
+msgctxt "spNVjM"
+msgid "You’ve reached your limit"
 msgstr "Wykorzystano limit"
 
 #: src/_components/help-limit-notice.tsx
@@ -488,8 +488,8 @@ msgid "No more lessons without an account"
 msgstr "Do kolejnych lekcji potrzebujesz konta"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "y0Yu1A"
-msgid "You've used your free lessons"
+msgctxt "YfDe19"
+msgid "You’ve used your free lessons"
 msgstr "Wykorzystano wszystkie bezpłatne lekcje"
 
 #: src/_components/help-limit-notice.tsx
@@ -508,8 +508,8 @@ msgid "No more mind maps without an account"
 msgstr "Do kolejnych map myśli potrzebujesz konta"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "OztxNT"
-msgid "You've used your mind maps"
+msgctxt "x2geV-"
+msgid "You’ve used your mind maps"
 msgstr "Wykorzystano limit map myśli"
 
 #. Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons.
@@ -526,8 +526,8 @@ msgstr "Nie ma już wcześniejszych lekcji bez konta"
 
 #. Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons.
 #: src/_components/help-limit-notice.tsx
-msgctxt "mzLrh8"
-msgid "You've used your early lessons"
+msgctxt "OYuMxT"
+msgid "You’ve used your early lessons"
 msgstr "Wykorzystano już wcześniejsze lekcje"
 
 #: src/_components/lesson-allowance.tsx
@@ -605,8 +605,8 @@ msgid "Try again"
 msgstr "Spróbuj ponownie"
 
 #: src/_components/lesson-not-written-notice.tsx
-msgctxt "t12Boe"
-msgid "This lesson isn't available"
+msgctxt "jRli8g"
+msgid "This lesson isn’t available"
 msgstr "Ta lekcja jest niedostępna"
 
 #: src/_components/lesson-not-written-notice.tsx
@@ -773,8 +773,8 @@ msgid "Scroll right"
 msgstr "Przewiń w prawo"
 
 #: src/_components/practice-outcome-message.tsx
-msgctxt "kaDIbJ"
-msgid "That didn't work. Try again in a moment."
+msgctxt "TzDg9w"
+msgid "That didn’t work. Try again in a moment."
 msgstr "Nie udało się. Spróbuj ponownie za chwilę."
 
 #: src/_components/question-actions.tsx
@@ -827,8 +827,8 @@ msgstr "Wróć do poprzedniego ekranu"
 #: src/_components/question-actions.tsx
 #: src/_components/verdict-bar.tsx
 #: src/onboarding/steps/date-step.tsx
-msgctxt "h5CuXu"
-msgid "I don't know yet"
+msgctxt "SSV3oa"
+msgid "I don’t know yet"
 msgstr "Jeszcze nie wiem"
 
 #: src/_components/questions-source-text.tsx
@@ -854,13 +854,13 @@ msgid "Still not going through. You can come back later."
 msgstr "Znowu nie udało się przesłać odpowiedzi. Możesz wrócić później."
 
 #: src/_components/save-error.tsx
-msgctxt "7i_b3c"
-msgid "That didn't go through. Your answers are kept."
+msgctxt "yLJ-in"
+msgid "That didn’t go through. Your answers are kept."
 msgstr "Nie udało się przesłać odpowiedzi. Nic nie przepadło."
 
 #: src/_components/save-error.tsx
-msgctxt "DxPDlc"
-msgid "That didn't save. Try again."
+msgctxt "Ia5dVP"
+msgid "That didn’t save. Try again."
 msgstr "Nie udało się zapisać. Spróbuj ponownie."
 
 #. [session-progress] Read aloud for a meter or a line of study steps: how many of them are done, such as “1 of 4 done”.
@@ -969,8 +969,8 @@ msgstr "Krok {current, number} z {total, number}"
 #: src/_components/step-open-failed.tsx
 #: src/collection/collection-open.ts
 #: src/session/next-stop-bar.tsx
-msgctxt "xpHtfD"
-msgid "We couldn't open this step. Try again."
+msgctxt "kIrDAE"
+msgid "We couldn’t open this step. Try again."
 msgstr "Nie udało się przejść do tego kroku. Spróbuj ponownie."
 
 #: src/_components/steps.tsx
@@ -1141,8 +1141,8 @@ msgid "Screen options"
 msgstr "Opcje ekranu"
 
 #: src/_components/test-out-start-link.tsx
-msgctxt "WE1eNa"
-msgid "The test didn't open. Try again."
+msgctxt "1SAg7b"
+msgid "The test didn’t open. Try again."
 msgstr "Nie udało się otworzyć testu. Spróbuj ponownie."
 
 #: src/_components/test-out-start-link.tsx
@@ -1183,8 +1183,8 @@ msgid "Leave the test?"
 msgstr "Opuścić test?"
 
 #: src/_components/test-ways-out.tsx
-msgctxt "jT-5QR"
-msgid "If you stop now, questions you haven't answered won't count."
+msgctxt "aG2z_y"
+msgid "If you stop now, questions you haven’t answered won’t count."
 msgstr "Jeśli teraz przerwiesz, pytania, na które nie odpowiesz, nie będą się liczyć."
 
 #: src/_components/test-ways-out.tsx
@@ -1204,8 +1204,8 @@ msgid "Unmatched {left} and {right}."
 msgstr "Rozłączono {left} i {right}."
 
 #: src/_components/use-match-board.ts
-msgctxt "5sU5Ih"
-msgid "{left} and {right} don't go together."
+msgctxt "Xtr5MR"
+msgid "{left} and {right} don’t go together."
 msgstr "{left} i {right} do siebie nie pasują."
 
 #: src/_components/use-match-board.ts
@@ -1235,8 +1235,8 @@ msgid "Correct!"
 msgstr "Dobrze!"
 
 #: src/_components/verdict-bar.tsx
-msgctxt "yuSMTV"
-msgid "Here's the answer"
+msgctxt "ZsraZo"
+msgid "Here’s the answer"
 msgstr "Oto odpowiedź"
 
 #: src/_components/verdict-bar.tsx
@@ -1259,8 +1259,8 @@ msgid "Not counted"
 msgstr "Nie liczy się"
 
 #: src/_components/verdict-bar.tsx
-msgctxt "pWC3pf"
-msgid "Here's a good answer"
+msgctxt "fXNada"
+msgid "Here’s a good answer"
 msgstr "Oto dobra odpowiedź"
 
 #: src/_components/verdict-bar.tsx
@@ -1562,8 +1562,8 @@ msgid "New conversation"
 msgstr "Nowy czat"
 
 #: src/buddies/buddy-conversations.tsx
-msgctxt "sf91oU"
-msgid "Couldn't load more conversations. Try again."
+msgctxt "qCP_Kh"
+msgid "Couldn’t load more conversations. Try again."
 msgstr "Nie udało się wczytać kolejnych czatów. Spróbuj ponownie."
 
 #. A button under a list that loads more of its rows.
@@ -1590,8 +1590,8 @@ msgid "Examples"
 msgstr "Przykłady"
 
 #: src/buddies/buddy-goal-start.tsx
-msgctxt "Py3YsI"
-msgid "Hi! I'm {name}, your AI study buddy. Tell me what you want to learn, and I'll build your plan."
+msgctxt "2tOgvB"
+msgid "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, and I’ll build your plan."
 msgstr "Cześć! Tu {name}, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan."
 
 #: src/buddies/buddy-goal-start.tsx
@@ -1622,8 +1622,8 @@ msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
 msgstr "{count, plural, one {# wygrana w wyzwaniu} few {# wygrane w wyzwaniach} many {# wygranych wyzwań} other {# wygranych wyzwań}}"
 
 #: src/buddies/buddy-header.tsx
-msgctxt "RquZa1"
-msgid "{buddy}'s Energy"
+msgctxt "ijihsz"
+msgid "{buddy}’s Energy"
 msgstr "Energia: {buddy}"
 
 #: src/buddies/buddy-labels.tsx
@@ -1735,8 +1735,8 @@ msgid "Finish 50 reviews"
 msgstr "Ukończ 50 powtórek"
 
 #: src/buddies/buddy-labels.tsx
-msgctxt "erG0QJ"
-msgid "Win your plan's last challenge"
+msgctxt "0nroJ9"
+msgid "Win your plan’s last challenge"
 msgstr "Wygraj ostatnie wyzwanie w swoim planie"
 
 #: src/buddies/buddy-labels.tsx
@@ -1875,8 +1875,8 @@ msgid "Retro glasses!"
 msgstr "Okulary retro!"
 
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "OJcuuM"
-msgid "For winning your plan's last challenge."
+msgctxt "dELXeq"
+msgid "For winning your plan’s last challenge."
 msgstr "Za wygranie ostatniego wyzwania w twoim planie."
 
 #: src/ceremonies/use-ceremony-copy.ts
@@ -2180,8 +2180,8 @@ msgid "Open LinkedIn"
 msgstr "Otwórz LinkedIn"
 
 #: src/certificates/certificate-meaning.tsx
-msgctxt "7tn6mk"
-msgid "Names aren't checked against an ID."
+msgctxt "8-fi4_"
+msgid "Names aren’t checked against an ID."
 msgstr "Nie porównujemy imienia i nazwiska z dokumentem tożsamości."
 
 #: src/certificates/certificate-meaning.tsx
@@ -2344,8 +2344,8 @@ msgid "Share your certificate"
 msgstr "Udostępnianie certyfikatu"
 
 #: src/certificates/certificate-share.tsx
-msgctxt "Mpsug3"
-msgid "Your post shows this picture and links to your certificate's page."
+msgctxt "bD8I9_"
+msgid "Your post shows this picture and links to your certificate’s page."
 msgstr "W poście pojawią się ta grafika i link do strony twojego certyfikatu."
 
 #: src/certificates/certificate-share.tsx
@@ -2421,8 +2421,8 @@ msgid "A live call where you get your point across. Speak or type."
 msgstr "Rozmowa na żywo, w której jasno przekazujesz swoje myśli. Mów lub pisz."
 
 #: src/challenge/challenge-call-intro.tsx
-msgctxt "w6o3nb"
-msgid "The unit's call"
+msgctxt "ICm2Cx"
+msgid "The unit’s call"
 msgstr "Rozmowa w tym dziale"
 
 #: src/challenge/challenge-call-intro.tsx
@@ -2457,8 +2457,8 @@ msgstr "{correct, plural, =0 {# z {total} celów} other {# z {total} celów}}"
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
-msgctxt "fEu6ab"
-msgid "That didn't go through. Try again in a moment."
+msgctxt "WWsHJW"
+msgid "That didn’t go through. Try again in a moment."
 msgstr "Nie udało się. Spróbuj ponownie za chwilę."
 
 #: src/challenge/challenge-footer.tsx
@@ -2489,8 +2489,8 @@ msgid "Getting your challenge ready"
 msgstr "Przygotowujemy twoje wyzwanie"
 
 #: src/challenge/challenge-screen.tsx
-msgctxt "V7vxze"
-msgid "It starts here when it's ready."
+msgctxt "usCJAv"
+msgid "It starts here when it’s ready."
 msgstr "Wyzwanie zacznie się tutaj, gdy będzie gotowe."
 
 #: src/challenge/challenge-status-line.tsx
@@ -2512,8 +2512,8 @@ msgstr "Zadane pytania"
 
 #. Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
-msgctxt "XCBG54"
-msgid "What it'll ask"
+msgctxt "1sFX5s"
+msgid "What it’ll ask"
 msgstr "O co zapyta"
 
 #. Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win and how many wrong answers lose, against the Trickster. The questions are recordings to listen to.
@@ -2633,8 +2633,8 @@ msgid "The questions were removed"
 msgstr "Usunięto pytania"
 
 #: src/checkpoints/checkpoint-empty.tsx
-msgctxt "CFBdFp"
-msgid "You hadn't answered any yet, so this challenge isn't scored. Nothing is lost."
+msgctxt "MDDZsQ"
+msgid "You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost."
 msgstr "Nie było jeszcze żadnej odpowiedzi, więc to wyzwanie nie jest punktowane. Nic nie tracisz."
 
 #: src/checkpoints/checkpoint-labels.tsx
@@ -2694,8 +2694,8 @@ msgid "Finishing"
 msgstr "Za ukończenie"
 
 #: src/checkpoints/duel-aside.tsx
-msgctxt "ooL306"
-msgid "The Trickster's shield"
+msgctxt "3pwNz8"
+msgid "The Trickster’s shield"
 msgstr "Tarcza Spryciarza"
 
 #: src/checkpoints/duel-aside.tsx
@@ -2772,8 +2772,8 @@ msgid "Not this time"
 msgstr "Tym razem się nie udało"
 
 #: src/checkpoints/trickster-shield.tsx
-msgctxt "tricksterShield.ooL306"
-msgid "The Trickster's shield"
+msgctxt "tricksterShield.3pwNz8"
+msgid "The Trickster’s shield"
 msgstr "Tarcza Spryciarza"
 
 #: src/checkpoints/trickster-shield.tsx
@@ -2840,8 +2840,8 @@ msgid "Start the challenge"
 msgstr "Rozpocznij wyzwanie"
 
 #: src/collection/collection-labels.tsx
-msgctxt "UQBWiX"
-msgid "Do today's missions"
+msgctxt "w319T5"
+msgid "Do today’s missions"
 msgstr "Wykonaj dzisiejsze misje"
 
 #. [action] Opens today's review, where the learner reviews what they studied.
@@ -2914,8 +2914,8 @@ msgid "{count, plural, one {# win} other {# wins}}"
 msgstr "{count, plural, one {# zwycięstwo} few {# zwycięstwa} many {# zwycięstw} other {# zwycięstwa}}"
 
 #: src/collection/trophy-sheet.tsx
-msgctxt "IAR2ut"
-msgid "Couldn't load more wins. Try again."
+msgctxt "wxHbzu"
+msgid "Couldn’t load more wins. Try again."
 msgstr "Nie udało się wczytać kolejnych zwycięstw. Spróbuj ponownie."
 
 #. A button under the list of challenge wins that loads older wins.
@@ -3003,8 +3003,8 @@ msgid "Can I skip what I already know?"
 msgstr "Czy mogę pominąć to, co już znam?"
 
 #: src/conversation/tutor-conversation-content.tsx
-msgctxt "IihZBt"
-msgid "Hi! I'm {name}, your AI study buddy. Ask me anything, or tell me what to change in your plan."
+msgctxt "qSxYUD"
+msgid "Hi! I’m {name}, your AI study buddy. Ask me anything, or tell me what to change in your plan."
 msgstr "Cześć! Tu {name}, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie."
 
 #: src/conversation/tutor-conversation-content.tsx
@@ -3019,8 +3019,8 @@ msgid "Change country"
 msgstr "Zmień kraj"
 
 #: src/conversation/tutor-country-offer.tsx
-msgctxt "q6A4gA"
-msgid "We'll make a new plan for it. Finished lessons stay done."
+msgctxt "Ecum6l"
+msgid "We’ll make a new plan for it. Finished lessons stay done."
 msgstr "Przygotujemy nowy plan dla tego kraju. Ukończone lekcje nadal będą zaliczone."
 
 #: src/conversation/tutor-country-offer.tsx
@@ -3035,8 +3035,8 @@ msgid "Country: {country}"
 msgstr "Kraj: {country}"
 
 #: src/conversation/tutor-country-offer.tsx
-msgctxt "i8Cibb"
-msgid "For new goals and your examples. It doesn't change the plans you already have."
+msgctxt "hw_v9-"
+msgid "For new goals and your examples. It doesn’t change the plans you already have."
 msgstr "Wpływa na nowe cele i dobór przykładów. Nie zmienia twoich obecnych planów."
 
 #: src/conversation/tutor-country-offer.tsx
@@ -3386,8 +3386,8 @@ msgid "All countries"
 msgstr "Wszystkie kraje"
 
 #: src/country/country-picker.tsx
-msgctxt "hKUYhf"
-msgid "Couldn't load the list."
+msgctxt "eFuLTR"
+msgid "Couldn’t load the list."
 msgstr "Nie udało się wczytać listy."
 
 #: src/country/country-picker.tsx
@@ -3431,8 +3431,8 @@ msgid "Skip"
 msgstr "Pomiń"
 
 #: src/essay/essay-status-line.tsx
-msgctxt "8injUu"
-msgid "That didn't go through. Your text is still here. Try again in a moment."
+msgctxt "0mjoac"
+msgid "That didn’t go through. Your text is still here. Try again in a moment."
 msgstr "Nie udało się. Twój tekst nadal tu jest. Spróbuj ponownie za chwilę."
 
 #: src/essay/essay-status-line.tsx
@@ -3447,8 +3447,8 @@ msgid "Reading your answer against each criterion. It can take up to 30 seconds.
 msgstr "Sprawdzamy twoją odpowiedź według poszczególnych kryteriów. Może to potrwać do 30 sekund."
 
 #: src/essay/essay-status-line.tsx
-msgctxt "epOkEr"
-msgid "Not saved yet. It's kept on this device."
+msgctxt "dsBg-A"
+msgid "Not saved yet. It’s kept on this device."
 msgstr "Jeszcze nie zapisano. Odpowiedź jest zachowana na tym urządzeniu."
 
 #: src/essay/essay-word-count.tsx
@@ -3510,8 +3510,8 @@ msgid "Day not set yet"
 msgstr "Dzień jeszcze nieustalony"
 
 #: src/exam/exam-hero.tsx
-msgctxt "pV2uIU"
-msgid "We'll tell you the day once it's set."
+msgctxt "nyNmhi"
+msgid "We’ll tell you the day once it’s set."
 msgstr "Damy ci znać, gdy zostanie ustalony dzień egzaminu."
 
 #: src/exam/exam-hero.tsx
@@ -3521,8 +3521,8 @@ msgstr "Przewidywane terminy"
 
 #. Opened from the Estimated dates tag
 #: src/exam/exam-hero.tsx
-msgctxt "MUf1_y"
-msgid "The official dates aren't out yet. We'll tell you when they are."
+msgctxt "Dy-2D-"
+msgid "The official dates aren’t out yet. We’ll tell you when they are."
 msgstr "Oficjalne terminy nie zostały jeszcze ogłoszone. Damy ci znać, gdy się pojawią."
 
 #: src/exam/exam-hero.tsx
@@ -3574,8 +3574,8 @@ msgid "When the gates close and the exam starts"
 msgstr "Godziny zamknięcia wejścia i rozpoczęcia egzaminu"
 
 #: src/exam/exam-labels.tsx
-msgctxt "xoaEx7"
-msgid "A good night's sleep"
+msgctxt "eHwMLI"
+msgid "A good night’s sleep"
 msgstr "Dobrze przespana noc"
 
 #: src/exam/exam-labels.tsx
@@ -3606,8 +3606,8 @@ msgid "From past exams"
 msgstr "Z poprzednich egzaminów"
 
 #: src/exam/exam-map-section.tsx
-msgctxt "OodtCc"
-msgid "What's on the exam"
+msgctxt "4xVQux"
+msgid "What’s on the exam"
 msgstr "Co będzie na egzaminie"
 
 #: src/exam/exam-moment.tsx
@@ -3725,19 +3725,19 @@ msgid "In your mock exams: {sureRight, plural, =0 {# of {sureAnswered} right} on
 msgstr "W egzaminach próbnych: {sureRight, plural, =0 {# z {sureAnswered} poprawnych odpowiedzi} one {# z {sureAnswered} poprawnych odpowiedzi} few {# z {sureAnswered} poprawnych odpowiedzi} many {# z {sureAnswered} poprawnych odpowiedzi} other {# z {sureAnswered} poprawnych odpowiedzi}} odpowiedzi, co do których masz pewność, oraz {unsureRight, plural, =0 {# z {unsureAnswered} poprawnych odpowiedzi} one {# z {unsureAnswered} poprawnych odpowiedzi} few {# z {unsureAnswered} poprawnych odpowiedzi} many {# z {unsureAnswered} poprawnych odpowiedzi} other {# z {unsureAnswered} poprawnych odpowiedzi}} odpowiedzi, co do których nie masz pewności."
 
 #: src/exam/exam-scoring-section.tsx
-msgctxt "kJlaFe"
-msgid "When you're not sure, leave it blank: those answers cost more than they earn."
+msgctxt "gCD9VG"
+msgid "When you’re not sure, leave it blank: those answers cost more than they earn."
 msgstr "Jeśli nie masz pewności, zostaw odpowiedź pustą: takie odpowiedzi kosztują więcej punktów, niż przynoszą."
 
 #: src/exam/exam-scoring-section.tsx
-msgctxt "FxZzRf"
-msgid "When you're not sure, still answer: those answers earn points."
+msgctxt "Ssw_Fc"
+msgid "When you’re not sure, still answer: those answers earn points."
 msgstr "Jeśli nie masz pewności, i tak odpowiedz: za takie odpowiedzi dostajesz punkty."
 
 #. {share} is a percentage, like "25%".
 #: src/exam/exam-scoring-section.tsx
-msgctxt "zQR3dq"
-msgid "Answer only when you're more than {share} sure."
+msgctxt "CT1Eg2"
+msgid "Answer only when you’re more than {share} sure."
 msgstr "Odpowiadaj tylko wtedy, gdy masz ponad {share} pewności."
 
 #: src/exam/exam-scoring-section.tsx
@@ -3926,8 +3926,8 @@ msgstr "Wymagane zaliczenie"
 
 #: src/exam/use-subject-score.ts
 #: src/mock/mock-result-points.tsx
-msgctxt "8Qf9bm"
-msgid "Doesn't count toward the total"
+msgctxt "qQsfTH"
+msgid "Doesn’t count toward the total"
 msgstr "Nie wlicza się do sumy punktów"
 
 #: src/exam/use-subject-score.ts
@@ -3966,8 +3966,8 @@ msgid "Want to go further?"
 msgstr "Chcesz dowiedzieć się więcej?"
 
 #: src/explain/explain-waiting.tsx
-msgctxt "g39tyg"
-msgid "What's coming"
+msgctxt "h7idkO"
+msgid "What’s coming"
 msgstr "Co cię czeka"
 
 #: src/explain/explain-waiting.tsx
@@ -4008,8 +4008,8 @@ msgid "Your email, for our reply"
 msgstr "Adres e-mail do odpowiedzi"
 
 #: src/feedback/feedback-email.tsx
-msgctxt "feedback.hBQCdX"
-msgid "Your email, if you'd like a reply"
+msgctxt "feedback.DfDUTV"
+msgid "Your email, if you’d like a reply"
 msgstr "Adres e-mail, jeśli chcesz dostać odpowiedź"
 
 #. An example email address in an empty email field. Localize "you" and keep example.com.
@@ -4050,8 +4050,8 @@ msgid "This screen is attached"
 msgstr "Dołączono ten ekran"
 
 #: src/feedback/feedback-form.tsx
-msgctxt "feedback.f7aJd1"
-msgid "I couldn't save my answers."
+msgctxt "feedback.fnywnK"
+msgid "I couldn’t save my answers."
 msgstr "Nie udało mi się zapisać odpowiedzi."
 
 #: src/feedback/feedback-form.tsx
@@ -4060,13 +4060,13 @@ msgid "Message"
 msgstr "Wiadomość"
 
 #: src/feedback/feedback-form.tsx
-msgctxt "feedback.vD72E5"
-msgid "Message sent successfully! We'll get back to you soon."
+msgctxt "feedback.dBwVuN"
+msgid "Message sent successfully! We’ll get back to you soon."
 msgstr "Wiadomość wysłana! Wkrótce odpowiemy."
 
 #: src/feedback/feedback-form.tsx
-msgctxt "feedback.dpjZ-X"
-msgid "We couldn't send your message. Try again, or email us at hello@zoonk.com."
+msgctxt "feedback.rn7wFO"
+msgid "We couldn’t send your message. Try again, or email us at hello@zoonk.com."
 msgstr "Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz do nas na hello@zoonk.com."
 
 #. A kind of message on the Help page: an idea for Zoonk.
@@ -4098,13 +4098,13 @@ msgstr "Jak możemy ci pomóc?"
 
 #. Names the Question, Problem and Idea choices on the Help page.
 #: src/feedback/feedback-topics.tsx
-msgctxt "feedback.7eg5Tk"
-msgid "What's your message about?"
+msgctxt "feedback.7wnVJy"
+msgid "What’s your message about?"
 msgstr "Czego dotyczy twoja wiadomość?"
 
 #: src/focus-test/focus-test-flow.tsx
-msgctxt "29365H"
-msgid "Haven't studied most of this yet? That's fine. You can stop here and start learning."
+msgctxt "nnnaEz"
+msgid "Haven’t studied most of this yet? That’s fine. You can stop here and start learning."
 msgstr "Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę."
 
 #: src/focus-test/focus-test-plan-rows.tsx
@@ -4125,8 +4125,8 @@ msgid "None"
 msgstr "Brak"
 
 #: src/focus-test/focus-test-plan-rows.tsx
-msgctxt "cFqwm1"
-msgid "Your plan's focus"
+msgctxt "B2dH8u"
+msgid "Your plan’s focus"
 msgstr "Zakres planu"
 
 #: src/focus-test/focus-test-plan-rows.tsx
@@ -4310,8 +4310,8 @@ msgid "Writing the call for your level"
 msgstr "Przygotowujemy rozmowę na twoim poziomie"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "Pk85L5"
-msgid "Choosing who you'll talk to…"
+msgctxt "T63cdi"
+msgid "Choosing who you’ll talk to…"
 msgstr "Wybieramy, z kim porozmawiasz…"
 
 #: src/generation/call-generation-copy.ts
@@ -4335,8 +4335,8 @@ msgid "Writing your mock"
 msgstr "Przygotowujemy twój egzamin próbny"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "Z7TnLw"
-msgid "Writing the examiner's script"
+msgctxt "T81E0x"
+msgid "Writing the examiner’s script"
 msgstr "Przygotowujemy scenariusz dla egzaminatora"
 
 #: src/generation/call-generation-copy.ts
@@ -4345,8 +4345,8 @@ msgid "Choosing your examiner…"
 msgstr "Wybieramy twojego egzaminatora…"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "Yl_3vP"
-msgid "Writing the examiner's questions…"
+msgctxt "2GN2sc"
+msgid "Writing the examiner’s questions…"
 msgstr "Przygotowujemy pytania egzaminatora…"
 
 #: src/generation/call-generation-copy.ts
@@ -4360,8 +4360,8 @@ msgid "Writing your task"
 msgstr "Przygotowujemy twoje zadanie"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "Tuhk7d"
-msgid "Writing a card like the exam's"
+msgctxt "8pX3Fw"
+msgid "Writing a card like the exam’s"
 msgstr "Przygotowujemy kartę jak na egzaminie"
 
 #: src/generation/call-generation-copy.ts
@@ -4370,8 +4370,8 @@ msgid "Picking a new topic…"
 msgstr "Wybieramy nowy temat…"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "ji6cNd"
-msgid "Writing the card's instructions…"
+msgctxt "6S5Dm9"
+msgid "Writing the card’s instructions…"
 msgstr "Przygotowujemy polecenia na karcie…"
 
 #: src/generation/call-generation-copy.ts
@@ -4395,8 +4395,8 @@ msgid "Picking a topic for each task…"
 msgstr "Wybieramy temat do każdego zadania…"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "vNw6Rg"
-msgid "Writing each card's instructions…"
+msgctxt "blf8Jv"
+msgid "Writing each card’s instructions…"
 msgstr "Przygotowujemy polecenia do każdej karty…"
 
 #. The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows.
@@ -4536,8 +4536,8 @@ msgid "Fixing what the check found"
 msgstr "Poprawiamy wykryte błędy"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "411Jv_"
-msgid "Rewriting the parts that didn't add up…"
+msgctxt "4lgsYm"
+msgid "Rewriting the parts that didn’t add up…"
 msgstr "Poprawiamy niespójne fragmenty…"
 
 #: src/generation/lesson-generation-copy.ts
@@ -4556,8 +4556,8 @@ msgid "Picking the situation…"
 msgstr "Wybieramy sytuację…"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "VNxpbu"
-msgid "Mapping the choices you'll face…"
+msgctxt "tjKxaw"
+msgid "Mapping the choices you’ll face…"
 msgstr "Ustalamy, przed jakimi wyborami staniesz…"
 
 #: src/generation/lesson-generation-copy.ts
@@ -4651,8 +4651,8 @@ msgid "Working out what you want to reach…"
 msgstr "Ustalamy, co chcesz osiągnąć…"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "VBlFHE"
-msgid "Checking if it's an exam, a language or a subject…"
+msgctxt "Ad5vhH"
+msgid "Checking if it’s an exam, a language or a subject…"
 msgstr "Sprawdzamy, czy chodzi o egzamin, język czy przedmiot…"
 
 #: src/generation/use-generation-copy.ts
@@ -4721,8 +4721,8 @@ msgid "Outlining your courses"
 msgstr "Przygotowujemy zarysy twoich kursów"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "OD2H5p"
-msgid "Starting with the part you'll reach first…"
+msgctxt "YeG-l_"
+msgid "Starting with the part you’ll reach first…"
 msgstr "Zaczynamy od części, do której dotrzesz najpierw…"
 
 #: src/generation/use-generation-copy.ts
@@ -5055,13 +5055,13 @@ msgid "Nothing is planned until you resume it."
 msgstr "Dopóki nie wznowisz celu, nic nie planujemy."
 
 #: src/journey/journey-planless.tsx
-msgctxt "gTB3mP"
-msgid "Answer them and we'll plan your lessons until you reach your goal."
+msgctxt "ymy2MS"
+msgid "Answer them and we’ll plan your lessons until you reach your goal."
 msgstr "Odpowiedz na pytania, a my zaplanujemy lekcje, które pomogą ci osiągnąć cel."
 
 #: src/journey/journey-planless.tsx
-msgctxt "vKk5P_"
-msgid "It usually takes a minute or two. Your plan opens here as soon as it's ready."
+msgctxt "0Pcc_s"
+msgid "It usually takes a minute or two. Your plan opens here as soon as it’s ready."
 msgstr "Zwykle trwa to minutę lub dwie. Twój plan otworzy się tutaj, gdy tylko będzie gotowy."
 
 #: src/journey/journey-screen.tsx
@@ -5168,18 +5168,18 @@ msgid "Estimated score"
 msgstr "Szacowany wynik"
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "zK_gOm"
-msgid "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once."
+msgctxt "lRXqZz"
+msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once."
 msgstr "Każdy przedmiot ma taką wagę jak na egzaminie. Jego wynik rośnie, gdy coraz więcej się z niego uczysz i udzielasz lepszych odpowiedzi. Nie przekracza 75%, dopóki nie powtórzysz każdego tematu choć raz."
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "xxx7_8"
-msgid "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam."
+msgctxt "3ciGgK"
+msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam."
 msgstr "Każdy przedmiot ma taką wagę jak na egzaminie. Wynik z danego przedmiotu rośnie, gdy przerabiasz więcej materiału i lepiej odpowiadasz na pytania. Wynik pozostaje poniżej 75%, dopóki nie podejdziesz do egzaminu próbnego."
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "z76dXn"
-msgid "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
+msgctxt "0dv4VS"
+msgid "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "Udział lekcji z twojego planu, które już udało ci się przerobić lub które były ci znane. Poprawne odpowiedzi, to, co pamiętasz, i walki ze Spryciarzem pokazują, jak dobrze je znasz."
 
 #: src/journey/preparation/preparation-details.tsx
@@ -5194,8 +5194,8 @@ msgid "Next"
 msgstr "Kolejne kroki"
 
 #: src/journey/preparation/preparation-details.tsx
-msgctxt "J6PYLA"
-msgid "How it's calculated"
+msgctxt "i_kdgJ"
+msgid "How it’s calculated"
 msgstr "Zobacz, jak to obliczamy"
 
 #: src/journey/preparation/use-preparation-parts.ts
@@ -5250,8 +5250,8 @@ msgid "{count, plural, one {# topic, in your next reviews} other {# topics, in y
 msgstr "{count, plural, one {# temat w najbliższych powtórkach} few {# tematy w najbliższych powtórkach} many {# tematów w najbliższych powtórkach} other {# tematu w najbliższych powtórkach}}"
 
 #: src/journey/preparation/use-still-needed.ts
-msgctxt "9Aopkl"
-msgid "Review what you're starting to forget"
+msgctxt "b0dj76"
+msgid "Review what you’re starting to forget"
 msgstr "Powtórz to, co zaczynasz zapominać"
 
 #: src/journey/preparation/use-still-needed.ts
@@ -5343,8 +5343,8 @@ msgid "Name"
 msgstr "Nazwa"
 
 #: src/journey/resume-goal-bar.tsx
-msgctxt "DuuVCx"
-msgid "That's as many goals as you can study at once. Pause another goal to resume this one."
+msgctxt "4uwtj5"
+msgid "That’s as many goals as you can study at once. Pause another goal to resume this one."
 msgstr "Masz już tyle celów, ile możesz realizować naraz. Wstrzymaj inny cel, by wznowić ten."
 
 #: src/journey/resume-goal-bar.tsx
@@ -5692,8 +5692,8 @@ msgstr "Sprawdź, czy mikrofon jest podłączony i czy nie korzysta z niego inna
 
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "LonDf3"
-msgid "We can't use your microphone"
+msgctxt "K_5HK9"
+msgid "We can’t use your microphone"
 msgstr "Nie możemy użyć twojego mikrofonu"
 
 #: src/language/conversation/call-intro-footer.tsx
@@ -5710,8 +5710,8 @@ msgstr "Twój mikrofon jest wyłączony"
 #: src/language/conversation/checkpoint-call-preparing.tsx
 #: src/language/conversation/try-call-again.tsx
 #: src/language/unit/practice-conversation.tsx
-msgctxt "l3VAtp"
-msgid "The call didn't start. Try again in a moment."
+msgctxt "XOvOCR"
+msgid "The call didn’t start. Try again in a moment."
 msgstr "Nie udało się rozpocząć rozmowy. Spróbuj ponownie za chwilę."
 
 #. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
@@ -5732,8 +5732,8 @@ msgid "No more calls today"
 msgstr "Limit rozmów na dziś wyczerpany"
 
 #: src/language/conversation/call-limit-message.tsx
-msgctxt "fA3IHK"
-msgid "You've used your call time"
+msgctxt "2pfs4f"
+msgid "You’ve used your call time"
 msgstr "Twój czas na rozmowy się skończył"
 
 #: src/language/conversation/call-limit-message.tsx
@@ -5770,8 +5770,8 @@ msgid "This happens sometimes. Try again in a moment."
 msgstr "To się czasem zdarza. Spróbuj ponownie za chwilę."
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "q6CI6e"
-msgid "The call didn't connect"
+msgctxt "pAnIgK"
+msgid "The call didn’t connect"
 msgstr "Nie udało się połączyć"
 
 #: src/language/conversation/call-problem.tsx
@@ -5780,8 +5780,8 @@ msgid "Still rating your speaking. This is taking longer than usual."
 msgstr "Nadal oceniamy twoją wypowiedź. Trwa to dłużej niż zwykle."
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "foEK61"
-msgid "Rating your speaking on the exam's criteria. It usually takes about half a minute."
+msgctxt "-SDjOU"
+msgid "Rating your speaking on the exam’s criteria. It usually takes about half a minute."
 msgstr "Oceniamy twoją wypowiedź według kryteriów egzaminu. Zwykle trwa to około pół minuty."
 
 #: src/language/conversation/call-problem.tsx
@@ -5800,8 +5800,8 @@ msgid "The call is still closing. Try again in a moment."
 msgstr "Nadal kończymy rozmowę. Spróbuj ponownie za chwilę."
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "HBlKaW"
-msgid "We couldn't save the call."
+msgctxt "MwxQTf"
+msgid "We couldn’t save the call."
 msgstr "Nie udało nam się zapisać rozmowy."
 
 #: src/language/conversation/call-refusal-copy.ts
@@ -5810,8 +5810,8 @@ msgid "That call is open in another tab or on another device. Starting this one 
 msgstr "Ta rozmowa jest otwarta w innej karcie lub na innym urządzeniu. Rozpoczęcie tej rozmowy zakończy tamtą bez informacji zwrotnej."
 
 #: src/language/conversation/call-refusal-copy.ts
-msgctxt "mWWPs0"
-msgid "You're in another call"
+msgctxt "7yTNWI"
+msgid "You’re in another call"
 msgstr "Prowadzisz już inną rozmowę"
 
 #. Under the title "Calls are paused": the pause applies to every learner, not only this one.
@@ -5819,8 +5819,8 @@ msgstr "Prowadzisz już inną rozmowę"
 #: src/language/exam-speaking/speaking-paper-section.tsx
 #: src/language/progress/speaking-mock-card.tsx
 #: src/language/unit/practice-conversation.tsx
-msgctxt "bpY1F_"
-msgid "It's the same for everyone right now. Try again later."
+msgctxt "Nla-By"
+msgid "It’s the same for everyone right now. Try again later."
 msgstr "Dotyczy to teraz wszystkich. Spróbuj ponownie później."
 
 #: src/language/conversation/call-refusal-copy.ts
@@ -6132,14 +6132,14 @@ msgid "This mock has no score"
 msgstr "Brak wyniku tego egzaminu próbnego"
 
 #: src/language/conversation/speaking-mock-result.tsx
-msgctxt "fGsKy9"
-msgid "Try another one when you're ready."
+msgctxt "Gd6iYa"
+msgid "Try another one when you’re ready."
 msgstr "Podejdź do kolejnego, gdy poczujesz, że to dobry moment."
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/progress/speaking-mock-card.tsx
-msgctxt "8uq58m"
-msgid "Your mock opens as soon as it's ready."
+msgctxt "lvVxwN"
+msgid "Your mock opens as soon as it’s ready."
 msgstr "Twój egzamin próbny otworzy się, gdy tylko będzie gotowy."
 
 #: src/language/conversation/speaking-mock-result.tsx
@@ -6188,8 +6188,8 @@ msgid "Interaction"
 msgstr "Interakcja"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
-msgctxt "Ic9iSK"
-msgid "The examiner's overall rating"
+msgctxt "x-7CsZ"
+msgid "The examiner’s overall rating"
 msgstr "Ogólna ocena egzaminatora"
 
 #. [speaking-criterion] A criterion for the learner’s use of language in a speaking assessment.
@@ -6450,8 +6450,8 @@ msgid "On these scales, {band} is the {level} level."
 msgstr "W tych skalach wynik {band} odpowiada poziomowi {level}."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "Y8Cr96"
-msgid "You didn't say much, so this estimate is rough."
+msgctxt "MJGv66"
+msgid "You didn’t say much, so this estimate is rough."
 msgstr "Wypowiedź jest krótka, więc to tylko przybliżony wynik."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
@@ -6513,8 +6513,8 @@ msgid "Start again"
 msgstr "Zacznij od nowa"
 
 #: src/language/exam-speaking/speaking-paper-section.tsx
-msgctxt "cNEc28"
-msgid "The task didn't start. Try again in a moment."
+msgctxt "5h8Ai6"
+msgid "The task didn’t start. Try again in a moment."
 msgstr "Nie udało się rozpocząć zadania. Spróbuj ponownie za chwilę."
 
 #: src/language/exam-speaking/speaking-paper-section.tsx
@@ -6657,14 +6657,14 @@ msgstr "Zajmuje to minutę lub dwie."
 
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
-msgctxt "KjCRMy"
-msgid "Can't listen now"
+msgctxt "hVbDRo"
+msgid "Can’t listen now"
 msgstr "Nie mogę teraz słuchać"
 
 #. Button on a listening question, after the learner played the message: they heard it and didn't understand it.
 #: src/language/level-test/level-test-questions.tsx
-msgctxt "DxEIkj"
-msgid "I didn't understand"
+msgctxt "RllQu3"
+msgid "I didn’t understand"
 msgstr "Nie rozumiem"
 
 #: src/language/level-test/level-test-questions.tsx
@@ -6700,8 +6700,8 @@ msgid "Language level test"
 msgstr "Test poziomu językowego"
 
 #: src/language/no-speech-message.ts
-msgctxt "iJHEJT"
-msgid "We couldn't hear any words. Try again."
+msgctxt "pM9oxM"
+msgid "We couldn’t hear any words. Try again."
 msgstr "Nie usłyszeliśmy żadnych słów. Spróbuj ponownie."
 
 #: src/language/pattern/language-pattern-screen.tsx
@@ -6728,8 +6728,8 @@ msgid "Answer feedback"
 msgstr "Omówienie odpowiedzi"
 
 #: src/language/pattern/pattern-drill.tsx
-msgctxt "27c7dl"
-msgid "You've got this rule."
+msgctxt "LnPoI4"
+msgid "You’ve got this rule."
 msgstr "Masz tę zasadę opanowaną."
 
 #: src/language/pattern/pattern-drill.tsx
@@ -6767,8 +6767,8 @@ msgid "Just typos"
 msgstr "Tylko literówki"
 
 #: src/language/pattern/pattern-intro.tsx
-msgctxt "Xg1Xcy"
-msgid "Your recent mistakes were typos, not a rule you're missing. There's nothing to practice."
+msgctxt "9JDZZy"
+msgid "Your recent mistakes were typos, not a rule you’re missing. There’s nothing to practice."
 msgstr "Ostatnie błędy to literówki. Zasady już znasz, więc nie ma tu nic do ćwiczenia."
 
 #: src/language/progress/can-do-list.tsx
@@ -6859,8 +6859,8 @@ msgid "Repeat sentences, then a short interview with an examiner. After it, an e
 msgstr "Powtarzanie zdań, a potem krótka rozmowa z egzaminatorem. Na koniec szacunkowy wynik w skali od 1 do 6 dla każdego kryterium."
 
 #: src/language/progress/speaking-mock-card.tsx
-msgctxt "7BEgpM"
-msgid "The mock didn't start. Try again in a moment."
+msgctxt "SyXlMv"
+msgid "The mock didn’t start. Try again in a moment."
 msgstr "Nie udało się rozpocząć egzaminu próbnego. Spróbuj ponownie za chwilę."
 
 #. Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day.
@@ -6885,8 +6885,8 @@ msgid "Words that were hard to say come back here."
 msgstr "Słowa, których trudno było wymówić, pojawią się tutaj ponownie."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "qEUeVi"
-msgid "We couldn't hear the whole sentence. Try again."
+msgctxt "1GaF7i"
+msgid "We couldn’t hear the whole sentence. Try again."
 msgstr "Nie udało się usłyszeć całego zdania. Spróbuj ponownie."
 
 #. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
@@ -6977,8 +6977,8 @@ msgid "Call length"
 msgstr "Czas trwania rozmowy"
 
 #: src/language/unit/practice-conversation.tsx
-msgctxt "M91ERw"
-msgid "Your call opens as soon as it's ready."
+msgctxt "d7Me6P"
+msgid "Your call opens as soon as it’s ready."
 msgstr "Twoja rozmowa otworzy się, gdy tylko będzie gotowa."
 
 #: src/language/unit/practice-conversation.tsx
@@ -7076,8 +7076,8 @@ msgid "The recording stopped before the end, so you can play it once more from t
 msgstr "Nagranie zatrzymało się przed końcem, więc możesz odtworzyć je jeszcze raz od początku."
 
 #: src/listening/listening-player.tsx
-msgctxt "4ERBA7"
-msgid "You've used every play. Answer from what you heard."
+msgctxt "xszPTB"
+msgid "You’ve used every play. Answer from what you heard."
 msgstr "Nie masz już odtworzeń. Odpowiedz na podstawie tego, co udało ci się usłyszeć."
 
 #: src/listening/listening-player.tsx
@@ -7128,13 +7128,13 @@ msgid "{elapsed} of {total}"
 msgstr "{elapsed} z {total}"
 
 #: src/listening/listening-player.tsx
-msgctxt "IHoAY4"
-msgid "The recording didn't load. Check your connection and try again."
+msgctxt "Q8Ktbh"
+msgid "The recording didn’t load. Check your connection and try again."
 msgstr "Nie udało się wczytać nagrania. Sprawdź połączenie z internetem i spróbuj ponownie."
 
 #: src/listening/listening-player.tsx
-msgctxt "-ElgNo"
-msgid "Playing. It doesn't pause, like in the exam."
+msgctxt "Qq4qMa"
+msgid "Playing. It doesn’t pause, like in the exam."
 msgstr "Odtwarzamy nagranie. Tak jak na egzaminie nie można go wstrzymać."
 
 #: src/listening/listening-stimulus.tsx
@@ -7165,8 +7165,8 @@ msgstr "Usuń"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
-msgctxt "RmRxzU"
-msgid "Say it the way it's true for you."
+msgctxt "7LnCvG"
+msgid "Say it the way it’s true for you."
 msgstr "Napisz to tak, jak jest u ciebie."
 
 #: src/memory/memory-fact-row.tsx
@@ -7251,14 +7251,14 @@ msgstr "Usunięto z pamięci"
 
 #: src/memory/memory-screen.tsx
 #: src/memory/memory-updated.tsx
-msgctxt "GGUKxA"
-msgid "Couldn't undo. Try again."
+msgctxt "ohAwVi"
+msgid "Couldn’t undo. Try again."
 msgstr "Nie udało się cofnąć zmiany. Spróbuj ponownie."
 
 #: src/memory/memory-screen.tsx
 #: src/memory/memory-updated.tsx
-msgctxt "_718cU"
-msgid "Couldn't undo. It changed since."
+msgctxt "yRzDl9"
+msgid "Couldn’t undo. It changed since."
 msgstr "Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły."
 
 #: src/memory/memory-screen.tsx
@@ -7285,8 +7285,8 @@ msgstr "Cofnięto zmianę"
 #: src/mind-maps/mind-map-copy.ts
 #: src/mind-maps/not-made-yet.tsx
 #: src/topic-outline/far-topic-sheet.tsx
-msgctxt "7FWazb"
-msgid "We couldn't reach the server. Check your connection."
+msgctxt "OOPNmG"
+msgid "We couldn’t reach the server. Check your connection."
 msgstr "Nie udało nam się połączyć z serwerem. Sprawdź połączenie z internetem."
 
 #: src/mind-maps/finished-chapter-map.tsx
@@ -7315,8 +7315,8 @@ msgstr "Otwórz na pełnym ekranie"
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "Vxnu0A"
-msgid "Its picture had mistakes, so here's the mind map as text."
+msgctxt "F7hTXT"
+msgid "Its picture had mistakes, so here’s the mind map as text."
 msgstr "Na obrazku były błędy, więc pokazujemy mapę myśli w formie tekstu."
 
 #: src/mind-maps/mind-map-aside.tsx
@@ -7346,8 +7346,8 @@ msgid "Shown as text"
 msgstr "W formie tekstu"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "1dO0rM"
-msgid "This takes a few minutes. You can leave; it'll be here."
+msgctxt "ah8nSu"
+msgid "This takes a few minutes. You can leave; it’ll be here."
 msgstr "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
 
 #: src/mind-maps/mind-map-copy.ts
@@ -7356,8 +7356,8 @@ msgid "Writing the lessons, then the mind map…"
 msgstr "Przygotowujemy lekcje, a potem mapę myśli…"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "cdPOua"
-msgid "About half a minute. You can leave; it'll be here."
+msgctxt "c8RRHT"
+msgid "About half a minute. You can leave; it’ll be here."
 msgstr "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
 
 #: src/mind-maps/mind-map-copy.ts
@@ -7366,8 +7366,8 @@ msgid "Drawing the mind map…"
 msgstr "Rysujemy mapę myśli…"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "lZl8_B"
-msgid "It couldn't be made this time."
+msgctxt "vT6voC"
+msgid "It couldn’t be made this time."
 msgstr "Tym razem nie udało się jej utworzyć."
 
 #: src/mind-maps/mind-map-description.tsx
@@ -7542,8 +7542,8 @@ msgid "Chapters with no map yet"
 msgstr "Rozdziały, do których nie ma jeszcze mapy"
 
 #: src/mind-maps/not-made-yet.tsx
-msgctxt "ifrM2C"
-msgid "{count, plural, one {# on the way. You can leave while it's made.} other {# on the way. You can leave while they're made.}}"
+msgctxt "2wmIhX"
+msgid "{count, plural, one {# on the way. You can leave while it’s made.} other {# on the way. You can leave while they’re made.}}"
 msgstr "{count, plural, one {Przygotowujemy # mapę. Możesz w tym czasie opuścić stronę.} few {Przygotowujemy # mapy. Możesz w tym czasie opuścić stronę.} other {Przygotowujemy # map. Możesz w tym czasie opuścić stronę.}}"
 
 #: src/mind-maps/not-made-yet.tsx
@@ -7574,14 +7574,14 @@ msgid "Link copied"
 msgstr "Skopiowano link"
 
 #: src/mind-maps/own-map-controls.tsx
-msgctxt "gaSWIv"
-msgid "We couldn't share this map. Try again."
+msgctxt "Uc2GWH"
+msgid "We couldn’t share this map. Try again."
 msgstr "Nie udało nam się udostępnić tej mapy. Spróbuj ponownie."
 
 #: src/mind-maps/own-map-controls.tsx
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "a6TGxl"
-msgid "We couldn't stop sharing. Try again."
+msgctxt "zHaOtw"
+msgid "We couldn’t stop sharing. Try again."
 msgstr "Nie udało nam się przestać udostępniać. Spróbuj ponownie."
 
 #: src/mind-maps/own-map-controls.tsx
@@ -7648,20 +7648,20 @@ msgid "Maps you can open now"
 msgstr "Mapy dostępne teraz"
 
 #: src/mind-maps/own-map-stops.tsx
-msgctxt "f5D4Lt"
-msgid "We haven't drawn this one yet"
+msgctxt "QpSc7u"
+msgid "We haven’t drawn this one yet"
 msgstr "Jeszcze nie narysowaliśmy tej mapy"
 
 #. Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can.
 #: src/mind-maps/own-map-stops.tsx
-msgctxt "A0cWed"
-msgid "You've made all the maps you can without an account."
+msgctxt "6KX751"
+msgid "You’ve made all the maps you can without an account."
 msgstr "Utworzono już wszystkie mapy myśli dostępne bez konta."
 
 #. Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.
 #: src/mind-maps/own-map-stops.tsx
-msgctxt "4Cvkf_"
-msgid "You've used your mind maps. Subscribe to make this one now."
+msgctxt "kTQa58"
+msgid "You’ve used your mind maps. Subscribe to make this one now."
 msgstr "Wykorzystano limit map myśli. Wykup pakiet, aby utworzyć tę mapę teraz."
 
 #: src/mind-maps/own-mind-map-screen.tsx
@@ -7671,13 +7671,13 @@ msgid "Your mind map"
 msgstr "Twoja mapa myśli"
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "pf4s2D"
-msgid "We couldn't delete this map. Try again."
+msgctxt "nU6q_R"
+msgid "We couldn’t delete this map. Try again."
 msgstr "Nie udało nam się usunąć tej mapy. Spróbuj ponownie."
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "BhZS6M"
-msgid "We can't make a map of that"
+msgctxt "ti5XPN"
+msgid "We can’t make a map of that"
 msgstr "Nie możemy utworzyć mapy na ten temat"
 
 #: src/mind-maps/own-mind-map-screen.tsx
@@ -7686,8 +7686,8 @@ msgid "Try another topic."
 msgstr "Spróbuj innego tematu."
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "_9uU8b"
-msgid "We couldn't make this map"
+msgctxt "dBNZ9R"
+msgid "We couldn’t make this map"
 msgstr "Nie udało nam się utworzyć tej mapy"
 
 #: src/mind-maps/own-mind-map-screen.tsx
@@ -7725,13 +7725,13 @@ msgid "Your maps"
 msgstr "Twoje mapy"
 
 #: src/mind-maps/use-mind-map-saves.ts
-msgctxt "w16BF2"
-msgid "Couldn't remove this map. Try again."
+msgctxt "lYgKI3"
+msgid "Couldn’t remove this map. Try again."
 msgstr "Nie udało się usunąć tej mapy. Spróbuj ponownie."
 
 #: src/mind-maps/use-mind-map-saves.ts
-msgctxt "U0yWHz"
-msgid "Couldn't save this map. Try again."
+msgctxt "PI1c3U"
+msgid "Couldn’t save this map. Try again."
 msgstr "Nie udało się zapisać tej mapy. Spróbuj ponownie."
 
 #: src/missions/mission-copy.tsx
@@ -7809,8 +7809,8 @@ msgid ", choose a mock exam"
 msgstr ", wybierz egzamin próbny"
 
 #: src/missions/mission-copy.tsx
-msgctxt "f7JmOp"
-msgid ", go to today's mock"
+msgctxt "Re1BgO"
+msgid ", go to today’s mock"
 msgstr ", przejdź do dzisiejszego egzaminu próbnego"
 
 #: src/missions/mission-copy.tsx
@@ -7824,18 +7824,18 @@ msgid ", go to {buddy}"
 msgstr ", przejdź do: {buddy}"
 
 #: src/missions/mission-copy.tsx
-msgctxt "TXix4Y"
-msgid ", go to today's review"
+msgctxt "WaRJib"
+msgid ", go to today’s review"
 msgstr ", przejdź do dzisiejszej powtórki"
 
 #: src/missions/mission-copy.tsx
-msgctxt "EgxTYA"
-msgid ", go to today's new lesson"
+msgctxt "Mwe2xs"
+msgid ", go to today’s new lesson"
 msgstr ", przejdź do dzisiejszej nowej lekcji"
 
 #: src/missions/mission-copy.tsx
-msgctxt "a0kBc8"
-msgid ", go to the chapter's next lesson"
+msgctxt "YjM-wD"
+msgid ", go to the chapter’s next lesson"
 msgstr ", przejdź do następnej lekcji w rozdziale"
 
 #: src/missions/mission-copy.tsx
@@ -7844,13 +7844,13 @@ msgid ", go to the challenge"
 msgstr ", przejdź do wyzwania"
 
 #: src/missions/mission-copy.tsx
-msgctxt "fYIW2r"
-msgid ", go to today's essay"
+msgctxt "l3VPos"
+msgid ", go to today’s essay"
 msgstr ", przejdź do dzisiejszego wypracowania"
 
 #: src/missions/mission-copy.tsx
-msgctxt "GKiQ-V"
-msgid ", go to today's practice"
+msgctxt "B7vepU"
+msgid ", go to today’s practice"
 msgstr ", przejdź do dzisiejszych ćwiczeń"
 
 #: src/missions/mission-copy.tsx
@@ -7879,8 +7879,8 @@ msgid "Missions"
 msgstr "Misje"
 
 #: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "8G7Scx"
-msgid "Good call. Saying you're not sure beats a guess."
+msgctxt "EAPzKr"
+msgid "Good call. Saying you’re not sure beats a guess."
 msgstr "Dobra decyzja. Lepiej powiedzieć, że nie masz pewności, niż zgadywać."
 
 #: src/mistakes/drill/drill-answer-notes.tsx
@@ -7909,13 +7909,13 @@ msgid "{count, plural, one {{amount} question to redo} other {{amount} questions
 msgstr "{count, plural, one {{amount} pytanie do powtórzenia} few {{amount} pytania do powtórzenia} many {{amount} pytań do powtórzenia} other {{amount} pytania do powtórzenia}}"
 
 #: src/mistakes/drill/use-drill-line.ts
-msgctxt "QsqF6K"
-msgid "There's a trap in here. Find it before you answer."
+msgctxt "Ov3qiO"
+msgid "There’s a trap in here. Find it before you answer."
 msgstr "Jest tu pułapka. Znajdź ją, zanim odpowiesz."
 
 #: src/mistakes/drill/use-drill-line.ts
-msgctxt "rs59fn"
-msgid "Only answer when you're sure. Saying you're not sure is fine."
+msgctxt "UBNlk7"
+msgid "Only answer when you’re sure. Saying you’re not sure is fine."
 msgstr "Odpowiadaj tylko wtedy, gdy masz pewność. Możesz też powiedzieć, że nie masz pewności."
 
 #: src/mistakes/mistake-entry.tsx
@@ -7935,14 +7935,14 @@ msgstr "Wyjdź. Dotychczasowe odpowiedzi się liczą."
 
 #. Under "Already fixed" when marking the day's practice done didn't reach the server.
 #: src/mistakes/mistake-practice-run.tsx
-msgctxt "tV3pjd"
-msgid "We couldn't mark it done. Check your connection."
+msgctxt "V8tQ59"
+msgid "We couldn’t mark it done. Check your connection."
 msgstr "Nie udało się oznaczyć jako ukończone. Sprawdź połączenie."
 
 #. Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet.
 #: src/mistakes/mistake-practice-run.tsx
-msgctxt "dHwNew"
-msgid "Your practice isn't saved yet"
+msgctxt "C2k5Mq"
+msgid "Your practice isn’t saved yet"
 msgstr "Twoje ćwiczenie nie zostało jeszcze zapisane"
 
 #. Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere.
@@ -8036,8 +8036,8 @@ msgstr "Ćwicz ponownie"
 
 #: src/mistakes/practice-step.tsx
 #: src/session/question-block/block-question.tsx
-msgctxt "XUx7zX"
-msgid "I'm not sure"
+msgctxt "zUjZXL"
+msgid "I’m not sure"
 msgstr "Nie mam pewności"
 
 #. "Your notebook" is the learner's Mistakes notebook.
@@ -8054,8 +8054,8 @@ msgstr "Wrócimy do tego pytania innego dnia, żeby sprawdzić, czy nadal pamię
 
 #. Why the learner got a question wrong: they didn't know the content yet. Not missing course content.
 #: src/mistakes/use-cause-label.ts
-msgctxt "zQSk8k"
-msgid "Didn't know it"
+msgctxt "oKbB5F"
+msgid "Didn’t know it"
 msgstr "Jeszcze tego nie znam"
 
 #. Why the learner got a question wrong: they misread the question.
@@ -8172,8 +8172,8 @@ msgid "Getting this mock exam ready"
 msgstr "Przygotowujemy ten egzamin próbny"
 
 #: src/mock/mock-chooser-page.tsx
-msgctxt "njHHu_"
-msgid "We couldn't start the mock exam. Try again."
+msgctxt "KT7dYt"
+msgid "We couldn’t start the mock exam. Try again."
 msgstr "Nie udało nam się rozpocząć egzaminu próbnego. Spróbuj ponownie."
 
 #: src/mock/mock-chooser-page.tsx
@@ -8250,8 +8250,8 @@ msgid "Time ran out while you were away"
 msgstr "Czas minął pod twoją nieobecność"
 
 #: src/mock/mock-expired.tsx
-msgctxt "DyP46n"
-msgid "This one doesn't count."
+msgctxt "l1SFQh"
+msgid "This one doesn’t count."
 msgstr "Ten egzamin próbny się nie liczy."
 
 #: src/mock/mock-frame.tsx
@@ -8271,20 +8271,20 @@ msgid "Try again before you move on"
 msgstr "Spróbuj ponownie, zanim przejdziesz dalej"
 
 #: src/mock/mock-frame.tsx
-msgctxt "hM4teD"
-msgid "That didn't go through. Your answers are saved. Try again in a moment."
+msgctxt "p-2FbU"
+msgid "That didn’t go through. Your answers are saved. Try again in a moment."
 msgstr "Nie udało się. Twoje odpowiedzi są zapisane. Spróbuj ponownie za chwilę."
 
 #. During a mock exam: one of the learner's answers couldn't be saved.
 #: src/mock/mock-frame.tsx
-msgctxt "P-hmyB"
-msgid "An answer wasn't saved."
+msgctxt "bG3ACS"
+msgid "An answer wasn’t saved."
 msgstr "Nie udało się zapisać odpowiedzi."
 
 #. Before handing in a mock exam: how many of its questions are blank, or marked with the "Not sure" button.
 #: src/mock/mock-hand-in.tsx
-msgctxt "INKJBm"
-msgid "{blank, plural, one {# question is blank} other {# questions are blank}} and you're not sure of {unsure, plural, one {#} other {#}}."
+msgctxt "jQfyNc"
+msgid "{blank, plural, one {# question is blank} other {# questions are blank}} and you’re not sure of {unsure, plural, one {#} other {#}}."
 msgstr "{blank, plural, few {# pytania są puste} many {# pytań jest pustych} one {# pytanie jest puste} other {# pytania są puste}} i {unsure, plural, few {# odpowiedzi oznaczono jako „Niepewne”} many {# odpowiedzi oznaczono jako „Niepewne”} one {# odpowiedź oznaczono jako „Niepewne”} other {# odpowiedzi oznaczono jako „Niepewne”}}."
 
 #. Before handing in a mock exam: how many of its questions are blank.
@@ -8296,8 +8296,8 @@ msgstr "{count, plural, one {# pytanie pozostaje bez odpowiedzi.} few {# pytania
 
 #. Before handing in a mock exam: how many of its questions are blank, or marked with the "Not sure" button.
 #: src/mock/mock-hand-in.tsx
-msgctxt "MVVQnK"
-msgid "{count, plural, one {You're not sure of # answer.} other {You're not sure of # answers.}}"
+msgctxt "xsWAZz"
+msgid "{count, plural, one {You’re not sure of # answer.} other {You’re not sure of # answers.}}"
 msgstr "{count, plural, one {Masz # niepewną odpowiedź.} few {Masz # niepewne odpowiedzi.} many {Masz # niepewnych odpowiedzi.} other {Masz # niepewnej odpowiedzi.}}"
 
 #. Before handing in a mock exam with objective and written questions: how many written answers are blank.
@@ -8319,8 +8319,8 @@ msgid "Hand in this section?"
 msgstr "Oddać tę część?"
 
 #: src/mock/mock-hand-in.tsx
-msgctxt "1dFv5K"
-msgid "After this, your answers can't change."
+msgctxt "KEgylq"
+msgid "After this, your answers can’t change."
 msgstr "Po oddaniu nie można już zmienić odpowiedzi."
 
 #: src/mock/mock-hand-in.tsx
@@ -8360,13 +8360,13 @@ msgid "{count, plural, =0 {Review: no more answers can change.} one {Review: you
 msgstr "{count, plural, =0 {Przegląd: nie możesz już zmieniać odpowiedzi.} one {Przegląd: możesz zmienić jeszcze # odpowiedź.} other {Przegląd: możesz zmienić jeszcze # odpowiedzi.}}"
 
 #: src/mock/mock-moves.tsx
-msgctxt "oBsWkG"
-msgid "Answer each question to move on. You can't go back to it."
+msgctxt "jC3pc4"
+msgid "Answer each question to move on. You can’t go back to it."
 msgstr "Odpowiedz na każde pytanie, żeby przejść dalej. Nie będzie można do niego wrócić."
 
 #: src/mock/mock-moves.tsx
-msgctxt "yPJ89Y"
-msgid "You can't go back to a question once you move on."
+msgctxt "buleLF"
+msgid "You can’t go back to a question once you move on."
 msgstr "Po przejściu dalej nie możesz już wrócić do pytania."
 
 #: src/mock/mock-moves.tsx
@@ -8381,33 +8381,33 @@ msgstr "Pozostały czas na to pytanie"
 
 #. {name} is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet.
 #: src/mock/mock-notes.tsx
-msgctxt "JWLTm5"
-msgid "{name} isn't in your mock exams until you pick which one you take."
+msgctxt "6MMFwV"
+msgid "{name} isn’t in your mock exams until you pick which one you take."
 msgstr "{name} nie pojawi się na egzaminach próbnych, dopóki nie wybierzesz, do którego podejdziesz."
 
 #: src/mock/mock-notes.tsx
-msgctxt "9WllVa"
-msgid "{name} isn't in mock exams yet."
+msgctxt "piab8D"
+msgid "{name} isn’t in mock exams yet."
 msgstr "{name} nie pojawia się jeszcze w egzaminach próbnych."
 
 #: src/mock/mock-notes.tsx
-msgctxt "FpHoaL"
-msgid "Listening isn't in mock exams yet."
+msgctxt "tV1ndn"
+msgid "Listening isn’t in mock exams yet."
 msgstr "Egzaminy próbne nie obejmują jeszcze słuchania."
 
 #: src/mock/mock-notes.tsx
-msgctxt "CgXaJx"
-msgid "The speaking part isn't in mock exams yet."
+msgctxt "kuBpUu"
+msgid "The speaking part isn’t in mock exams yet."
 msgstr "Egzaminy próbne nie obejmują jeszcze części ustnej."
 
 #: src/mock/mock-notes.tsx
-msgctxt "9R9ysB"
-msgid "{name} can't be part of a mock exam."
+msgctxt "XDXgCR"
+msgid "{name} can’t be part of a mock exam."
 msgstr "{name} nie może być częścią egzaminu próbnego."
 
 #: src/mock/mock-notes.tsx
-msgctxt "C-di6H"
-msgid "The practical test can't be part of a mock exam."
+msgctxt "pZ8cZG"
+msgid "The practical test can’t be part of a mock exam."
 msgstr "Test praktyczny nie może być częścią egzaminu próbnego."
 
 #. A written part only full mock exams ask
@@ -8432,8 +8432,8 @@ msgid "About {score} on the {name} scale, from {min} to {max}."
 msgstr "Około {score} (skala: {name}, od {min} do {max})."
 
 #: src/mock/mock-notes.tsx
-msgctxt "G9Zdt5"
-msgid "About {score} on the exam's scale, from {min} to {max}."
+msgctxt "ohuNxp"
+msgid "About {score} on the exam’s scale, from {min} to {max}."
 msgstr "Około {score} w skali egzaminu, od {min} do {max}."
 
 #: src/mock/mock-notes.tsx
@@ -8462,19 +8462,19 @@ msgid "The real exam ranks you against the other candidates."
 msgstr "Prawdziwy egzamin ustala twoje miejsce w rankingu zdających."
 
 #: src/mock/mock-notes.tsx
-msgctxt "zzfogS"
-msgid "Your material doesn't say the test's size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}."
+msgctxt "--BfWH"
+msgid "Your material doesn’t say the test’s size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}."
 msgstr "{count, plural, one {Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał # pytanie i {time} na rozwiązanie.} few {Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał # pytania i {time} na rozwiązanie.} many {Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał # pytań i {time} na rozwiązanie.} other {Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał # pytań i {time} na rozwiązanie.}}"
 
 #. The notice branch is for an exam whose official document is a public notice (Portuguese: edital).
 #: src/mock/mock-notes.tsx
-msgctxt "fag1EX"
-msgid "{document, select, notice {The official guide doesn't say the exam's size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.} other {The official guide doesn't say the exam's size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.}}"
+msgctxt "qRh2kw"
+msgid "{document, select, notice {The official guide doesn’t say the exam’s size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.} other {The official guide doesn’t say the exam’s size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}.}}"
 msgstr "{document, select, notice {W oficjalnym ogłoszeniu nie podano długości egzaminu, więc ten egzamin próbny miał {count, plural, one {# pytanie} few {# pytania} other {# pytań}} i {time} na rozwiązanie.} other {W oficjalnym informatorze nie podano długości egzaminu, więc ten egzamin próbny miał {count, plural, one {# pytanie} few {# pytania} other {# pytań}} i {time} na rozwiązanie.}}"
 
 #: src/mock/mock-notes.tsx
-msgctxt "A5qJXf"
-msgid "This mock exam had {count, plural, one {# of the exam's {total, number} questions} other {# of the exam's {total, number} questions}}."
+msgctxt "bEMxpD"
+msgid "This mock exam had {count, plural, one {# of the exam’s {total, number} questions} other {# of the exam’s {total, number} questions}}."
 msgstr "{count, plural, one {Ten egzamin próbny obejmował # z {total, number} pytań prawdziwego egzaminu.} few {Ten egzamin próbny obejmował # z {total, number} pytań prawdziwego egzaminu.} many {Ten egzamin próbny obejmował # z {total, number} pytań prawdziwego egzaminu.} other {Ten egzamin próbny obejmował # z {total, number} pytań prawdziwego egzaminu.}}"
 
 #: src/mock/mock-notes.tsx
@@ -8597,13 +8597,13 @@ msgid "About this mock exam"
 msgstr "O tym egzaminie próbnym"
 
 #: src/mock/mock-result-essays.tsx
-msgctxt "hpzsHc"
-msgid "Grading it with the exam's rubric. It can take up to 30 seconds."
+msgctxt "z5poLP"
+msgid "Grading it with the exam’s rubric. It can take up to 30 seconds."
 msgstr "Oceniamy według kryteriów egzaminu. Może to potrwać do 30 sek."
 
 #: src/mock/mock-result-essays.tsx
-msgctxt "S2mivZ"
-msgid "It hasn't been graded yet."
+msgctxt "drianZ"
+msgid "It hasn’t been graded yet."
 msgstr "Wypracowanie nie zostało jeszcze ocenione."
 
 #: src/mock/mock-result-essays.tsx
@@ -8649,8 +8649,8 @@ msgid "{count, plural, one {Review # easy question first.} other {Review # easy 
 msgstr "{count, plural, one {Najpierw powtórz # łatwe pytanie.} few {Najpierw powtórz # łatwe pytania.} many {Najpierw powtórz # łatwych pytań.} other {Najpierw powtórz # łatwego pytania.}}"
 
 #: src/mock/mock-result-insights.tsx
-msgctxt "v-WZ1x"
-msgid "Answers you weren't sure of"
+msgctxt "M0-CgB"
+msgid "Answers you weren’t sure of"
 msgstr "Odpowiedzi oznaczone jako „Niepewne”"
 
 #: src/mock/mock-result-insights.tsx
@@ -8659,13 +8659,13 @@ msgid "Sure: {sureRight, plural, =0 {# of {sureAnswered} right} one {# of {sureA
 msgstr "Pewne: {sureRight, plural, =0 {# z {sureAnswered} poprawnych odpowiedzi} one {# z {sureAnswered} poprawnych odpowiedzi} few {# z {sureAnswered} poprawnych odpowiedzi} many {# z {sureAnswered} poprawnych odpowiedzi} other {# z {sureAnswered} poprawnych odpowiedzi}}. Niepewne: {unsureRight, plural, =0 {# z {unsureAnswered} poprawnych odpowiedzi} one {# z {unsureAnswered} poprawnych odpowiedzi} few {# z {unsureAnswered} poprawnych odpowiedzi} many {# z {unsureAnswered} poprawnych odpowiedzi} other {# z {unsureAnswered} poprawnych odpowiedzi}}."
 
 #: src/mock/mock-result-insights.tsx
-msgctxt "BxnoFo"
-msgid "Leaving the ones you weren't sure of blank would have added {points, plural, one {# point} other {# points}}."
+msgctxt "vn3PAN"
+msgid "Leaving the ones you weren’t sure of blank would have added {points, plural, one {# point} other {# points}}."
 msgstr "Gdyby pytania oznaczone jako „Niepewne” zostały bez odpowiedzi, wynik byłby o {points, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}} wyższy."
 
 #: src/mock/mock-result-insights.tsx
-msgctxt "riHnND"
-msgid "The answers you weren't sure of still earned points, so keep answering them."
+msgctxt "_nnlKs"
+msgid "The answers you weren’t sure of still earned points, so keep answering them."
 msgstr "Za odpowiedzi, co do których nie masz pewności, też dostajesz punkty, więc odpowiadaj na nie."
 
 #: src/mock/mock-result-insights.tsx
@@ -8674,8 +8674,8 @@ msgid "What stood out"
 msgstr "Najważniejsze wnioski"
 
 #: src/mock/mock-result-plan.tsx
-msgctxt "2eleN_"
-msgid "Your plan didn't need to change."
+msgctxt "eWv1DN"
+msgid "Your plan didn’t need to change."
 msgstr "Twój plan nie wymagał zmian."
 
 #: src/mock/mock-result-plan.tsx
@@ -8741,13 +8741,13 @@ msgid "About {projected} of {max} points on the whole exam."
 msgstr "Około {projected} z {max} punktów na całym egzaminie."
 
 #: src/mock/mock-result-points.tsx
-msgctxt "W8LYHL"
-msgid "The objective tests together need {unit, select, percent {{minimum} of their points} other {{value, plural, one {# point} other {# points}}}}, and this mock exam doesn't have them all."
+msgctxt "NVjhU3"
+msgid "The objective tests together need {unit, select, percent {{minimum} of their points} other {{value, plural, one {# point} other {# points}}}}, and this mock exam doesn’t have them all."
 msgstr "W testach z pytaniami zamkniętymi trzeba łącznie zdobyć {unit, select, percent {{minimum} możliwych punktów} other {{value, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}}}, a ten egzamin próbny nie obejmuje ich wszystkich."
 
 #: src/mock/mock-result-points.tsx
-msgctxt "Z_itEC"
-msgid "{name} needs {unit, select, percent {{minimum} of its points} other {{value, plural, one {# point} other {# points}}}} and isn't in this mock exam."
+msgctxt "3La61L"
+msgid "{name} needs {unit, select, percent {{minimum} of its points} other {{value, plural, one {# point} other {# points}}}} and isn’t in this mock exam."
 msgstr "{name}: wymagane minimum to {unit, select, percent {{minimum} możliwych punktów} other {{value, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}}}, a tej części nie ma w tym egzaminie próbnym."
 
 #: src/mock/mock-result-points.tsx
@@ -8818,13 +8818,13 @@ msgid "The exam asks for at least {min, number} on this paper."
 msgstr "W tej części egzaminu trzeba uzyskać co najmniej {min, number}."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "3jzCM3"
-msgid "Below {min, number} on this paper, the whole exam isn't passed."
+msgctxt "-LaeqV"
+msgid "Below {min, number} on this paper, the whole exam isn’t passed."
 msgstr "Wynik poniżej {min, number} w tej części oznacza niezdanie całego egzaminu."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "ohRjp5"
-msgid "Not every task was done, so there's no estimate for this paper."
+msgctxt "qkSnxH"
+msgid "Not every task was done, so there’s no estimate for this paper."
 msgstr "Nie wykonano wszystkich zadań, więc nie ma szacunkowego wyniku tej części."
 
 #: src/mock/mock-result-speaking.tsx
@@ -8833,8 +8833,8 @@ msgid "You typed in at least one task, and typing shows nothing of how you sound
 msgstr "Co najmniej jedna odpowiedź została wpisana, a tekst nie pokazuje, jak brzmisz, więc nie ma szacunkowego wyniku części ustnej. Następnym razem odpowiedz na głos w każdym zadaniu, by go otrzymać."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "fRznnC"
-msgid "A task couldn't be graded, so the speaking part has no estimate."
+msgctxt "EMBpHd"
+msgid "A task couldn’t be graded, so the speaking part has no estimate."
 msgstr "Nie udało się ocenić zadania, więc nie ma szacunkowego wyniku części ustnej."
 
 #: src/mock/mock-result-speaking.tsx
@@ -8928,8 +8928,8 @@ msgid "Stay"
 msgstr "Zostań"
 
 #: src/mock/mock-runner-view.tsx
-msgctxt "jOu95u"
-msgid "Your answers are saved. The clock keeps running while you're away."
+msgctxt "c8fobb"
+msgid "Your answers are saved. The clock keeps running while you’re away."
 msgstr "Twoje odpowiedzi są zapisane. Czas będzie odliczany także po wyjściu."
 
 #: src/mock/mock-runner-view.tsx
@@ -8950,8 +8950,8 @@ msgid "Your answers are saved."
 msgstr "Zapisano twoje odpowiedzi."
 
 #: src/mock/mock-screen.tsx
-msgctxt "HoIb1I"
-msgid "Time's up"
+msgctxt "HCKMxP"
+msgid "Time’s up"
 msgstr "Czas minął"
 
 #. A part's status in the list of the mock's parts.
@@ -8976,18 +8976,18 @@ msgid "Every task is done. Hand in this section to go on."
 msgstr "Wszystkie zadania są ukończone. Oddaj tę część, by przejść dalej."
 
 #: src/mock/mock-speaking.tsx
-msgctxt "f8rK0A"
-msgid "{count, plural, one {# task isn't done,} other {# tasks aren't done,}} so this paper gets no estimate. After this, you can't do them in this mock."
+msgctxt "0FWobi"
+msgid "{count, plural, one {# task isn’t done,} other {# tasks aren’t done,}} so this paper gets no estimate. After this, you can’t do them in this mock."
 msgstr "{count, plural, one {# zadanie nie jest ukończone,} few {# zadania nie są ukończone,} other {# zadań nie jest ukończonych,}} więc nie oszacujemy wyniku tej części. Po oddaniu tej części nie będzie już można wykonać tych zadań w tym egzaminie próbnym."
 
 #: src/mock/mock-speaking.tsx
-msgctxt "nkxAft"
-msgid "Every task is done. After this, you can't do them again in this mock exam."
+msgctxt "dU0Qf3"
+msgid "Every task is done. After this, you can’t do them again in this mock exam."
 msgstr "Wszystkie zadania są ukończone. Po oddaniu nie możesz ich powtórzyć w tym egzaminie próbnym."
 
 #: src/mock/mock-speaking.tsx
-msgctxt "i9hrw7"
-msgid "Your speaking paper opens as soon as it's ready."
+msgctxt "05UeLH"
+msgid "Your speaking paper opens as soon as it’s ready."
 msgstr "Twój arkusz do części ustnej otworzy się, gdy tylko będzie gotowy."
 
 #: src/mock/mock-speaking.tsx
@@ -9051,19 +9051,19 @@ msgid "This text is too long to add. Save it as a file and attach that instead."
 msgstr "Ten tekst jest za długi, aby go dodać. Zapisz go jako plik i załącz."
 
 #: src/onboarding/entry/attach-notices.tsx
-msgctxt "yeNv9c"
-msgid "You're adding material quickly. Try again in a few minutes."
+msgctxt "Z2N4Iu"
+msgid "You’re adding material quickly. Try again in a few minutes."
 msgstr "Szybko dodajesz kolejne materiały. Spróbuj ponownie za kilka minut."
 
 #. When a link the learner added leads to a page with nothing we can read on it. Nothing was added.
 #: src/onboarding/entry/attach-notices.tsx
-msgctxt "h_nk8G"
-msgid "We couldn't read that page. Try another link or paste its text."
+msgctxt "mHus2n"
+msgid "We couldn’t read that page. Try another link or paste its text."
 msgstr "Nie udało nam się odczytać tej strony. Spróbuj innego linku albo wklej jej tekst."
 
 #: src/onboarding/entry/attach-notices.tsx
-msgctxt "DQywGf"
-msgid "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text."
+msgctxt "QfpzRI"
+msgid "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text."
 msgstr "Nie możemy odczytać tego pliku. Spróbuj przesłać plik PDF, zdjęcie, dokument Word, prezentację PowerPoint lub plik tekstowy."
 
 #: src/onboarding/entry/attach-notices.tsx
@@ -9072,8 +9072,8 @@ msgid "Create an account to add your own material."
 msgstr "Załóż konto, aby dodać własne materiały."
 
 #: src/onboarding/entry/attach-notices.tsx
-msgctxt "42DiXs"
-msgid "We couldn't add that. Try again in a moment."
+msgctxt "f3t8ki"
+msgid "We couldn’t add that. Try again in a moment."
 msgstr "Nie udało się tego dodać. Spróbuj ponownie za chwilę."
 
 #. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return.
@@ -9130,8 +9130,8 @@ msgstr "Ponad 5 MB"
 
 #. Read by screen readers after the name of an attached file that's gone, so it must be added again.
 #: src/onboarding/entry/attached-chips.tsx
-msgctxt "S2mc8R"
-msgid "Can't be read anymore"
+msgctxt "z4U-fS"
+msgid "Can’t be read anymore"
 msgstr "Nie można już odczytać"
 
 #. Read by screen readers after the name of an attached file, like a blurry photo of notes, where nothing could be read.
@@ -9153,26 +9153,26 @@ msgstr "Usuń: {title}"
 
 #. Under the learner's attached material when several items sent with their goal can't be read anymore.
 #: src/onboarding/entry/attached-chips.tsx
-msgctxt "2FABsh"
-msgid "We can't read some of your files anymore. Remove them and add them again."
+msgctxt "Cd7Ln8"
+msgid "We can’t read some of your files anymore. Remove them and add them again."
 msgstr "Nie możemy już odczytać niektórych plików. Usuń je i dodaj ponownie."
 
 #. Under the learner's attached material when one item sent with their goal can't be read anymore. {title} is its name, like "Cell cycle.pdf".
 #: src/onboarding/entry/attached-chips.tsx
-msgctxt "-9IdF4"
-msgid "We can't read “{title}” anymore. Remove it and add it again."
+msgctxt "clue6z"
+msgid "We can’t read “{title}” anymore. Remove it and add it again."
 msgstr "Nie możemy już odczytać „{title}”. Usuń ten plik i dodaj go ponownie."
 
 #. Under the learner's attached material when nothing could be read on several of their files, like blurry photos of notes. The files are marked in red above.
 #: src/onboarding/entry/attached-chips.tsx
-msgctxt "XtqQ1X"
-msgid "We couldn't read these files. Try sharper photos or paste the text."
+msgctxt "LSu2vg"
+msgid "We couldn’t read these files. Try sharper photos or paste the text."
 msgstr "Nie udało nam się odczytać tych plików. Spróbuj zrobić wyraźniejsze zdjęcia albo wklej tekst."
 
 #. Under the learner's attached material when nothing could be read on one file, like a blurry photo of notes. {title} is its name, like "Notes.jpg".
 #: src/onboarding/entry/attached-chips.tsx
-msgctxt "v6A3gc"
-msgid "We couldn't read “{title}”. Try a sharper photo or paste the text."
+msgctxt "-UWf8-"
+msgid "We couldn’t read “{title}”. Try a sharper photo or paste the text."
 msgstr "Nie udało nam się odczytać pliku „{title}”. Spróbuj zrobić wyraźniejsze zdjęcie albo wklej tekst."
 
 #: src/onboarding/entry/attached-chips.tsx
@@ -9202,8 +9202,8 @@ msgstr "Podstawy muzyki: {instrument}"
 
 #: src/onboarding/entry/goal-attachments.tsx
 #: src/onboarding/entry/material-goal.ts
-msgctxt "h2ZqDs"
-msgid "We couldn't save your material."
+msgctxt "l_GlIi"
+msgid "We couldn’t save your material."
 msgstr "Nie udało się zapisać materiałów."
 
 #. Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.
@@ -9224,8 +9224,8 @@ msgstr "Wyznacz cel"
 
 #: src/onboarding/entry/goal-entry.tsx
 #: src/onboarding/onboarding-skeletons.tsx
-msgctxt "AaFZIp"
-msgid "What's your goal?"
+msgctxt "W5YJQ5"
+msgid "What’s your goal?"
 msgstr "Jaki masz cel?"
 
 #: src/onboarding/entry/goal-entry.tsx
@@ -9276,18 +9276,18 @@ msgstr "Wyjaśnij to"
 
 #. Offers a quick explanation of the learner's question, written once they tap Explain it
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "lYNT_n"
-msgid "We'll write you a short explanation that takes about 5 minutes to read."
+msgctxt "2Phnsj"
+msgid "We’ll write you a short explanation that takes about 5 minutes to read."
 msgstr "Przygotujemy dla ciebie krótkie wyjaśnienie, które przeczytasz w około 5 minut."
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "dXKhtW"
-msgid "We can't help with this goal"
+msgctxt "dEkcL-"
+msgid "We can’t help with this goal"
 msgstr "Nie możemy pomóc ci osiągnąć tego celu"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "Q354iN"
-msgid "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?"
+msgctxt "ptlqFA"
+msgid "Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?"
 msgstr "Zoonk nie uczy hazardu, sposobów oszukiwania ani niczego, co mogłoby zaszkodzić tobie lub innym. Czy jest coś innego, czego chcesz się nauczyć?"
 
 #: src/onboarding/entry/goal-outcomes.tsx
@@ -9301,13 +9301,13 @@ msgid "Write your goal again"
 msgstr "Napisz swój cel jeszcze raz"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "eE4lLC"
-msgid "We couldn't tell what you want to learn."
+msgctxt "FOIQJ0"
+msgid "We couldn’t tell what you want to learn."
 msgstr "Nie udało nam się ustalić, czego chcesz się nauczyć."
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "2P4gfK"
-msgid "You're on the list. We'll let you know when lessons for playing are ready."
+msgctxt "8UAauA"
+msgid "You’re on the list. We’ll let you know when lessons for playing are ready."
 msgstr "Jesteś na liście. Damy ci znać, gdy lekcje gry będą gotowe."
 
 #: src/onboarding/entry/goal-outcomes.tsx
@@ -9322,8 +9322,8 @@ msgstr "Dołącz do listy oczekujących"
 
 #. {instrument} names what the learner wants to play, or singing, like "guitar".
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "9zwyQT"
-msgid "We can't teach {instrument} yet"
+msgctxt "DzH97q"
+msgid "We can’t teach {instrument} yet"
 msgstr "Tego jeszcze nie uczymy: {instrument}"
 
 #: src/onboarding/entry/goal-outcomes.tsx
@@ -9401,8 +9401,8 @@ msgid "What you want to do with your material"
 msgstr "Co chcesz zrobić ze swoimi materiałami"
 
 #: src/onboarding/entry/material-questions.tsx
-msgctxt "KIdIMi"
-msgid "We couldn't answer that. Try again in a moment."
+msgctxt "dhN8J9"
+msgid "We couldn’t answer that. Try again in a moment."
 msgstr "Nie udało nam się odpowiedzieć. Spróbuj ponownie za chwilę."
 
 #: src/onboarding/entry/material-questions.tsx
@@ -9411,8 +9411,8 @@ msgid "Create an account to ask about your material."
 msgstr "Utwórz konto, aby zadawać pytania o swoje materiały."
 
 #: src/onboarding/entry/material-questions.tsx
-msgctxt "9lyG_H"
-msgid "You're asking quickly. Try again in a few minutes."
+msgctxt "YHc4Pq"
+msgid "You’re asking quickly. Try again in a few minutes."
 msgstr "Zadajesz pytania jedno po drugim. Spróbuj ponownie za kilka minut."
 
 #: src/onboarding/entry/material-questions.tsx
@@ -9463,13 +9463,13 @@ msgid "Understanding your goal"
 msgstr "Analizujemy twój cel"
 
 #: src/onboarding/entry/understanding-wait.tsx
-msgctxt "yN-ccj"
-msgid "Next, we'll show you what we understood."
+msgctxt "qygbM6"
+msgid "Next, we’ll show you what we understood."
 msgstr "Następnie pokażemy ci, jak rozumiemy twój cel."
 
 #: src/onboarding/entry/use-goal-creation.ts
-msgctxt "BtsGFn"
-msgid "We couldn't save your goal. Try again in a moment."
+msgctxt "VWeoXs"
+msgid "We couldn’t save your goal. Try again in a moment."
 msgstr "Nie udało nam się zapisać twojego celu. Spróbuj ponownie za chwilę."
 
 #. Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.
@@ -9484,8 +9484,8 @@ msgid "No more new goals today"
 msgstr "Wykorzystano dzienny limit nowych celów"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.ldHskD"
-msgid "You've started all the new goals you can"
+msgctxt "goalErrors.CHYPYI"
+msgid "You’ve started all the new goals you can"
 msgstr "Wykorzystano limit nowych celów"
 
 #: src/onboarding/goal-errors.ts
@@ -9494,8 +9494,8 @@ msgid "Pause one in your Plan, or subscribe to study more at once."
 msgstr "Wstrzymaj jeden cel w Planie lub wykup subskrypcję, żeby realizować więcej naraz."
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.EreSqP"
-msgid "That's all the goals you can study at once"
+msgctxt "goalErrors.bfkD6F"
+msgid "That’s all the goals you can study at once"
 msgstr "Masz już maksymalną liczbę aktywnych celów"
 
 #: src/onboarding/goal-errors.ts
@@ -9509,8 +9509,8 @@ msgid "Without an account, you study one goal. Create a free account to start an
 msgstr "Bez konta możesz realizować jeden cel. Utwórz bezpłatne konto, żeby rozpocząć kolejny."
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.PrgRDF"
-msgid "You've used your quick explanations"
+msgctxt "goalErrors.9i5-dN"
+msgid "You’ve used your quick explanations"
 msgstr "Wykorzystano limit szybkich wyjaśnień"
 
 #: src/onboarding/goal-errors.ts
@@ -9519,8 +9519,8 @@ msgid "This needs a free account."
 msgstr "Do tego potrzebujesz bezpłatnego konta."
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.8iLlgO"
-msgid "You're starting goals quickly. Try again in a few minutes."
+msgctxt "goalErrors._SLikT"
+msgid "You’re starting goals quickly. Try again in a few minutes."
 msgstr "Rozpoczynasz wiele celów w krótkim czasie. Spróbuj ponownie za kilka minut."
 
 #: src/onboarding/goal-errors.ts
@@ -9534,8 +9534,8 @@ msgid "One moment. Try again in a few seconds."
 msgstr "Chwileczkę. Spróbuj ponownie za kilka sekund."
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.MHrK7m"
-msgid "We couldn't read your goal. Try again in a moment."
+msgctxt "goalErrors.d69iby"
+msgid "We couldn’t read your goal. Try again in a moment."
 msgstr "Nie udało nam się odczytać twojego celu. Spróbuj ponownie za chwilę."
 
 #: src/onboarding/guest-lesson-ending.tsx
@@ -9632,8 +9632,8 @@ msgid "Skip the rest of the questions about you"
 msgstr "Pomiń pozostałe pytania o ciebie"
 
 #: src/onboarding/start-over-menu.tsx
-msgctxt "9IcKHz"
-msgid "Don't ask me these again"
+msgctxt "ju30DY"
+msgid "Don’t ask me these again"
 msgstr "Nie zadawaj mi już tych pytań"
 
 #: src/onboarding/start-over-menu.tsx
@@ -9672,8 +9672,8 @@ msgid "We use it for examples, money and units in your lessons."
 msgstr "Na tej podstawie dobieramy przykłady, walutę i jednostki w twoich lekcjach."
 
 #: src/onboarding/steps/country-step.tsx
-msgctxt "E7Yvro"
-msgid "Which country's exam is it?"
+msgctxt "yhtjIE"
+msgid "Which country’s exam is it?"
 msgstr "Z którego kraju jest ten egzamin?"
 
 #: src/onboarding/steps/country-step.tsx
@@ -9773,8 +9773,8 @@ msgid "I studied it before"
 msgstr "Mam już trochę nauki za sobą"
 
 #: src/onboarding/steps/level-choices.tsx
-msgctxt "pIPmbB"
-msgid "Nothing, I'm just starting"
+msgctxt "auT4A5"
+msgid "Nothing, I’m just starting"
 msgstr "Nic, dopiero zaczynam"
 
 #: src/onboarding/steps/level-choices.tsx
@@ -9793,8 +9793,8 @@ msgid "Skip what I already know"
 msgstr "Pominąć to, co już znam"
 
 #: src/onboarding/steps/level-choices.tsx
-msgctxt "47D0tB"
-msgid "Only what's new or hard"
+msgctxt "XHW-PD"
+msgid "Only what’s new or hard"
 msgstr "Tylko to, co nowe lub trudne"
 
 #. [duration] An approximate amount of time an activity takes, such as about two minutes.
@@ -9821,8 +9821,8 @@ msgid "{document, select, notice {Finding the subjects and topics on the exam…
 msgstr "{document, select, notice {Szukamy przedmiotów i tematów objętych egzaminem…} other {Szukamy części i tematów wymienionych w informatorze…}}"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "IQRPXj"
-msgid "Checking the exam's dates and format…"
+msgctxt "taHLB0"
+msgid "Checking the exam’s dates and format…"
 msgstr "Sprawdzamy terminy i formę egzaminu…"
 
 #: src/onboarding/steps/notice-reading.tsx
@@ -9831,23 +9831,23 @@ msgid "Fitting them into your plan…"
 msgstr "Dopasowujemy je do twojego planu…"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "WX6JMT"
-msgid "Reading the last edition's official documents"
+msgctxt "9ey1Si"
+msgid "Reading the last edition’s official documents"
 msgstr "Czytamy oficjalne dokumenty z poprzedniej edycji egzaminu"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "5cCtX9"
-msgid "Reading the exam's official documents"
+msgctxt "LlmdDR"
+msgid "Reading the exam’s official documents"
 msgstr "Czytamy oficjalne dokumenty egzaminu"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "KYgf4_"
-msgid "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes."
+msgctxt "b97aVi"
+msgid "The next edition’s documents aren’t out yet, so your plan follows the last one’s subjects and topics. We’ll tell you when the new ones are out. This usually takes a few minutes."
 msgstr "Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty. Zwykle potrzebujemy kilku minut na przeczytanie dokumentów."
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "_Bb7oM"
-msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}} This usually takes a few minutes."
+msgctxt "FyftDo"
+msgid "{document, select, notice {Your plan will follow the exam’s subjects, topics and dates.} other {Your plan will follow the official guide’s parts, topics and dates.}} This usually takes a few minutes."
 msgstr "{document, select, notice {Twój plan uwzględni przedmioty, tematy i terminy egzaminu.} other {Twój plan uwzględni części, tematy i terminy z informatora.}} Zwykle zajmuje to kilka minut."
 
 #: src/onboarding/steps/notice-reading.tsx
@@ -9869,8 +9869,8 @@ msgid "Reading the official documents"
 msgstr "Czytamy oficjalne dokumenty"
 
 #: src/onboarding/steps/placement-screens.tsx
-msgctxt "XoyADp"
-msgid "Let's start with your lessons"
+msgctxt "Tgcqx2"
+msgid "Let’s start with your lessons"
 msgstr "Zacznijmy od twoich lekcji"
 
 #: src/onboarding/steps/placement-waiting.tsx
@@ -9889,13 +9889,13 @@ msgid "You can take the test later, from your plan."
 msgstr "Test możesz zrobić później. Znajdziesz go w swoim planie."
 
 #: src/onboarding/steps/plan-building.tsx
-msgctxt "JoLgk1"
-msgid "See it whenever you're ready."
+msgctxt "bPXjTC"
+msgid "See it whenever you’re ready."
 msgstr "Zobacz go, kiedy chcesz."
 
 #: src/onboarding/steps/plan-building.tsx
-msgctxt "PslOSw"
-msgid "We're choosing what you learn first. A new subject can take a minute or two."
+msgctxt "S6QgXe"
+msgid "We’re choosing what you learn first. A new subject can take a minute or two."
 msgstr "Wybieramy, czego nauczysz się najpierw. Przygotowanie nowego przedmiotu może zająć minutę lub dwie."
 
 #: src/onboarding/steps/plan-building.tsx
@@ -9905,8 +9905,8 @@ msgid "Building your plan stopped"
 msgstr "Przerwano przygotowywanie twojego planu"
 
 #: src/onboarding/steps/plan-start-notice.tsx
-msgctxt "rXkqB0"
-msgid "Your plan didn't start"
+msgctxt "fshsat"
+msgid "Your plan didn’t start"
 msgstr "Nie udało się rozpocząć twojego planu"
 
 #: src/onboarding/steps/plan-wait.tsx
@@ -10034,8 +10034,8 @@ msgid "Why are you learning it?"
 msgstr "Dlaczego uczysz się tego języka?"
 
 #: src/onboarding/steps/reason-step.tsx
-msgctxt "GJAhWB"
-msgid "Why you're learning it"
+msgctxt "Wwmnk4"
+msgid "Why you’re learning it"
 msgstr "Dlaczego uczysz się tego języka"
 
 #. Over the first few lessons of a plan that was just made, the first one highlighted.
@@ -10110,8 +10110,8 @@ msgid "E.g., nurse, teacher"
 msgstr "Np. pielęgniarka, nauczyciel"
 
 #: src/onboarding/steps/role-step.tsx
-msgctxt "XOYwLV"
-msgid "What you'll use it for"
+msgctxt "v6An5_"
+msgid "What you’ll use it for"
 msgstr "Zastosowanie w pracy"
 
 #: src/onboarding/steps/role-step.tsx
@@ -10121,8 +10121,8 @@ msgstr "Np. raporty, testy A/B"
 
 #. Headline when a screen failed to load. Next to it is a “Try again” button.
 #: src/onboarding/steps/step-parts.tsx
-msgctxt "jNPr7M"
-msgid "This didn't open"
+msgctxt "HaLzht"
+msgid "This didn’t open"
 msgstr "Nie udało się otworzyć ekranu"
 
 #: src/onboarding/steps/step-parts.tsx
@@ -10175,8 +10175,8 @@ msgid "Know the date? Set it here."
 msgstr "Znasz datę? Ustaw ją tutaj."
 
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "dnMNKB"
-msgid "{document, select, notice {The official date comes out in the exam's notice. Know it already? Set it here.} other {The official date comes out on the exam's official calendar. Know it already? Set it here.}}"
+msgctxt "Fm2nbj"
+msgid "{document, select, notice {The official date comes out in the exam’s notice. Know it already? Set it here.} other {The official date comes out on the exam’s official calendar. Know it already? Set it here.}}"
 msgstr "{document, select, notice {Oficjalny termin zostanie podany w ogłoszeniu o egzaminie. Znasz go już? Ustaw go tutaj.} other {Termin zostanie podany w oficjalnym kalendarzu egzaminu. Znasz go już? Ustaw go tutaj.}}"
 
 #: src/onboarding/understood/understood-date-row.ts
@@ -10185,8 +10185,8 @@ msgid "{count, plural, one {Exam date} other {Exam dates}}"
 msgstr "{count, plural, one {Data egzaminu} other {Daty egzaminów}}"
 
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "8Km3jP"
-msgid "From its usual dates. We'll tell you when the official ones are out."
+msgctxt "QIDz6s"
+msgid "From its usual dates. We’ll tell you when the official ones are out."
 msgstr "Na podstawie typowych terminów egzaminu. Damy ci znać, gdy pojawią się oficjalne."
 
 #: src/onboarding/understood/understood-material-row.ts
@@ -10196,32 +10196,32 @@ msgstr "Twój plan i lekcje opierają się na tych materiałach"
 
 #. Under the learner's files on the goal card, when none of them could be read: nothing on them could be read, or they're gone.
 #: src/onboarding/understood/understood-material-row.ts
-msgctxt "UiJtWT"
-msgid "We couldn't read these files, so your plan won't follow them."
+msgctxt "vlrqrY"
+msgid "We couldn’t read these files, so your plan won’t follow them."
 msgstr "Nie udało nam się odczytać tych plików, dlatego plan nie będzie się na nich opierać."
 
 #. Under the learner's material on the goal card, when none of it could be read: nothing on it could be read, or it's gone. "It" is that material.
 #: src/onboarding/understood/understood-material-row.ts
-msgctxt "tbSSWy"
-msgid "We couldn't read it, so your plan won't follow it."
+msgctxt "9ZXFXE"
+msgid "We couldn’t read it, so your plan won’t follow it."
 msgstr "Nie udało nam się odczytać tych materiałów, dlatego plan nie będzie się na nich opierać."
 
 #. Under the learner's material on the goal card, when nothing could be read on one of their files. "This material" is what the row lists; {title} is the file it couldn't read, like "Notes.jpg".
 #: src/onboarding/understood/understood-material-row.ts
-msgctxt "2cV0mq"
-msgid "Your plan and lessons follow only this material. We couldn't read “{title}”."
+msgctxt "OdhRsT"
+msgid "Your plan and lessons follow only this material. We couldn’t read “{title}”."
 msgstr "Twój plan i lekcje opierają się tylko na tych materiałach. Nie udało nam się odczytać pliku „{title}”."
 
 #. Under the learner's material on the goal card, when nothing could be read on several of their files. "This material" is what the row lists.
 #: src/onboarding/understood/understood-material-row.ts
-msgctxt "c_KACv"
-msgid "Your plan and lessons follow only this material. We couldn't read the other files."
+msgctxt "1U1z8b"
+msgid "Your plan and lessons follow only this material. We couldn’t read the other files."
 msgstr "Twój plan i lekcje opierają się tylko na tych materiałach. Nie udało nam się odczytać pozostałych plików."
 
 #. Under the learner's material on the goal card, when some of it is gone. "This material" is what the row lists.
 #: src/onboarding/understood/understood-material-row.ts
-msgctxt "nT35Ny"
-msgid "Your plan and lessons follow only this material. We couldn't read the rest."
+msgctxt "L9c987"
+msgid "Your plan and lessons follow only this material. We couldn’t read the rest."
 msgstr "Twój plan i lekcje opierają się tylko na tych materiałach. Pozostałych plików już nie ma."
 
 #: src/onboarding/understood/understood-screen.tsx
@@ -10250,8 +10250,8 @@ msgid "Looks right"
 msgstr "Potwierdź"
 
 #: src/onboarding/understood/understood-screen.tsx
-msgctxt "8nmZkr"
-msgid "Here's what we understood"
+msgctxt "z0Gr_R"
+msgid "Here’s what we understood"
 msgstr "Tak rozumiemy twój cel"
 
 #: src/onboarding/understood/understood-words.tsx
@@ -10260,8 +10260,8 @@ msgid "What you wrote"
 msgstr "Twój tekst"
 
 #: src/onboarding/understood/understood-words.tsx
-msgctxt "BwHV3w"
-msgid "We'll read it again. To fix one detail, use its pencil below."
+msgctxt "Xd1Num"
+msgid "We’ll read it again. To fix one detail, use its pencil below."
 msgstr "Przeczytamy tekst jeszcze raz. Aby poprawić jeden szczegół, użyj ołówka przy odpowiednim polu poniżej."
 
 #: src/onboarding/understood/understood-words.tsx
@@ -10387,8 +10387,8 @@ msgid "{names} and {count, plural, one {# more topic} other {# more topics}}"
 msgstr "{names} i jeszcze {count, plural, one {# temat} few {# tematy} many {# tematów} other {# tematu}}"
 
 #: src/plan-diff/plan-effect-diff.tsx
-msgctxt "SBr2Ck"
-msgid "Your plan changed since you saw this. Here's what it does now."
+msgctxt "LQ0aKb"
+msgid "Your plan changed since you saw this. Here’s what it does now."
 msgstr "W międzyczasie twój plan się zmienił. Oto co teraz zmienia ta propozycja."
 
 #. Lessons a change adds to the learner's plan, as a signed count.
@@ -10405,14 +10405,14 @@ msgstr "{count, plural, one {−# lekcja} few {−# lekcje} many {−# lekcji} o
 
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-audience-text.ts
-msgctxt "ftO1OT"
-msgid "Your next lessons will use the field's terms and cases. Finished lessons stay done."
+msgctxt "OJgKuI"
+msgid "Your next lessons will use the field’s terms and cases. Finished lessons stay done."
 msgstr "W kolejnych lekcjach pojawią się terminy i przykłady z tej dziedziny. Ukończone lekcje pozostaną ukończone."
 
 #. What switching to lessons for someone new to the goal's field does
 #: src/plan-diff/use-audience-text.ts
-msgctxt "b43RKp"
-msgid "Your next lessons will explain the field's terms as they come up. Finished lessons stay done."
+msgctxt "yrTmFf"
+msgid "Your next lessons will explain the field’s terms as they come up. Finished lessons stay done."
 msgstr "W kolejnych lekcjach będziemy wyjaśniać terminy z tej dziedziny, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
 
 #. Asks whether the goal's next lessons should be written for people who work in its field, such as doctors
@@ -10467,8 +10467,8 @@ msgid "{group}: which one will you take?"
 msgstr "{group}: który przedmiot będziesz zdawać?"
 
 #: src/plan/notice-day.tsx
-msgctxt "ji11z3"
-msgid "The exam's likely date is {date}."
+msgctxt "cBKGCp"
+msgid "The exam’s likely date is {date}."
 msgstr "Prawdopodobny termin egzaminu: {date}."
 
 #: src/plan/notice-day.tsx
@@ -10510,14 +10510,14 @@ msgstr "Dla kogo są lekcje"
 
 #. Under the choice of working in the goal's field
 #: src/plan/plan-audience.tsx
-msgctxt "Yl1z7m"
-msgid "Lessons use the field's terms and cases"
+msgctxt "xhKitU"
+msgid "Lessons use the field’s terms and cases"
 msgstr "Lekcje wykorzystują terminy i przykłady z tej dziedziny"
 
 #. Under the choice of being new to the goal's field
 #: src/plan/plan-audience.tsx
-msgctxt "NW6zwH"
-msgid "Lessons explain the field's terms as they come up"
+msgctxt "kZdNBB"
+msgid "Lessons explain the field’s terms as they come up"
 msgstr "Lekcje wyjaśniają terminy z tej dziedziny, gdy się pojawiają"
 
 #. Choice to study a prerequisite with all its lessons.
@@ -10570,8 +10570,8 @@ msgid "Choose by subject"
 msgstr "Wybierz osobno dla każdego przedmiotu"
 
 #: src/plan/plan-bases-sheet.tsx
-msgctxt "k4EPTZ"
-msgid "We couldn't check what changes."
+msgctxt "H574iG"
+msgid "We couldn’t check what changes."
 msgstr "Nie udało się sprawdzić, co się zmieni."
 
 #: src/plan/plan-bases-sheet.tsx
@@ -10597,8 +10597,8 @@ msgstr "Zmienić kraj?"
 
 #. {country} is a country's name. It always follows the colon, so it never needs an article or a case.
 #: src/plan/plan-country.tsx
-msgctxt "4ncwjO"
-msgid "New country: {country}. We'll make a new plan for it. Finished lessons stay done."
+msgctxt "mIAbf4"
+msgid "New country: {country}. We’ll make a new plan for it. Finished lessons stay done."
 msgstr "Nowy kraj: {country}. Przygotujemy dla niego nowy plan. Ukończone lekcje pozostaną zaliczone."
 
 #: src/plan/plan-exam-date.tsx
@@ -10672,8 +10672,8 @@ msgid "Your plan is as it was."
 msgstr "Twój plan pozostaje bez zmian."
 
 #: src/plan/plan-rebuild-notice.tsx
-msgctxt "w5tLGV"
-msgid "Your new plan couldn't be made"
+msgctxt "RO4bMN"
+msgid "Your new plan couldn’t be made"
 msgstr "Nie udało się przygotować nowego planu"
 
 #: src/plan/plan-rebuild-notice.tsx
@@ -10702,8 +10702,8 @@ msgid "Plan suggestion"
 msgstr "Propozycja zmiany planu"
 
 #: src/plan/plan-tool-sheet.tsx
-msgctxt "LCDh_J"
-msgid "You'll practice on your own device."
+msgctxt "a4Gkfl"
+msgid "You’ll practice on your own device."
 msgstr "Będziesz ćwiczyć na swoim urządzeniu."
 
 #: src/plan/plan-tool-sheet.tsx
@@ -10717,18 +10717,18 @@ msgid "A short lesson shows how, right before you need it."
 msgstr "Krótka lekcja pokaże ci, jak to zrobić, tuż zanim będzie to potrzebne."
 
 #: src/plan/plan-tool-sheet.tsx
-msgctxt "Iwmt_l"
-msgid "I'll set it up"
+msgctxt "9D9qTg"
+msgid "I’ll set it up"
 msgstr "Zainstaluję"
 
 #: src/plan/plan-tool-sheet.tsx
-msgctxt "y3f3Qe"
-msgid "You'll practice with examples instead."
+msgctxt "_fRG7s"
+msgid "You’ll practice with examples instead."
 msgstr "Zamiast tego będziesz ćwiczyć na przykładach."
 
 #: src/plan/plan-tool-sheet.tsx
-msgctxt "-UdTEa"
-msgid "I won't use it"
+msgctxt "fWCvGx"
+msgid "I won’t use it"
 msgstr "Nie będę z tego korzystać"
 
 #: src/plan/plan-tool-sheet.tsx
@@ -10737,8 +10737,8 @@ msgid "Your device"
 msgstr "Twoje urządzenie"
 
 #: src/plan/plan-tool-sheet.tsx
-msgctxt "FwBrsg"
-msgid "Your plan updates as soon as it's ready."
+msgctxt "kjh4vE"
+msgid "Your plan updates as soon as it’s ready."
 msgstr "Twój plan zaktualizuje się, gdy tylko lekcja będzie gotowa."
 
 #: src/plan/plan-tool-sheet.tsx
@@ -10802,8 +10802,8 @@ msgstr "Plan zaktualizowany"
 
 #. In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own.
 #: src/plan/undo-refused-note.tsx
-msgctxt "eMlnd5"
-msgid "Your plan changed after this, so it can't be undone. Adjust it again instead."
+msgctxt "I19jB-"
+msgid "Your plan changed after this, so it can’t be undone. Adjust it again instead."
 msgstr "Twój plan zmienił się od tego czasu, więc nie można cofnąć tej zmiany. Zmień go ponownie."
 
 #: src/plan/use-bases-texts.ts
@@ -10988,8 +10988,8 @@ msgstr "Od teraz lekcje mają standardowy poziom trudności."
 
 #. In the "notice" form the document is the exam's public notice (Brazil's "edital"); otherwise it is an official guide.
 #: src/plan/use-operation-statement.ts
-msgctxt "BRMQFR"
-msgid "{document, select, notice {Your plan follows the exam's official guide.} other {Your plan follows the exam's official guide.}}"
+msgctxt "03uWly"
+msgid "{document, select, notice {Your plan follows the exam’s official guide.} other {Your plan follows the exam’s official guide.}}"
 msgstr "{document, select, notice {Twój plan jest zgodny z oficjalnym ogłoszeniem o egzaminie.} other {Twój plan jest zgodny z oficjalnym informatorem egzaminacyjnym.}}"
 
 #: src/plan/use-operation-statement.ts
@@ -11013,8 +11013,8 @@ msgid "{count, plural, one {{subjects} comes later in your plan.} other {{subjec
 msgstr "{count, plural, one {{subjects} pojawi się później w twoim planie.} few {{subjects} pojawią się później w twoim planie.} many {Później w twoim planie pojawią się {subjects}.} other {{subjects} pojawi się później w twoim planie.}}"
 
 #: src/plan/use-operation-statement.ts
-msgctxt "WfEaF5"
-msgid "{count, plural, one {{subjects} isn't in your plan.} other {{subjects} aren't in your plan.}}"
+msgctxt "ild37V"
+msgid "{count, plural, one {{subjects} isn’t in your plan.} other {{subjects} aren’t in your plan.}}"
 msgstr "{count, plural, other {Twój plan nie obejmuje: {subjects}.}}"
 
 #: src/plan/use-operation-statement.ts
@@ -11113,8 +11113,8 @@ msgid "Exam strategy added to your plan."
 msgstr "Nauka strategii egzaminacyjnych dodana do planu."
 
 #: src/plan/use-operation-statement.ts
-msgctxt "OWcZlN"
-msgid "Exam strategy isn't in your plan."
+msgctxt "bh7myh"
+msgid "Exam strategy isn’t in your plan."
 msgstr "Nauki strategii egzaminacyjnych nie ma w planie."
 
 #: src/plan/use-operation-statement.ts
@@ -11212,13 +11212,13 @@ msgid "A lesson to set up {tools} on {device} comes before you need it."
 msgstr "Zanim narzędzia będą ci potrzebne, w planie jest lekcja konfiguracji (narzędzia: {tools}, urządzenie: {device})."
 
 #: src/plan/use-tool-sentence.ts
-msgctxt "mO_dm5"
-msgid "You have {tools}, so there's nothing to set up."
+msgctxt "Fau451"
+msgid "You have {tools}, so there’s nothing to set up."
 msgstr "Masz już to narzędzie: {tools}. Nie trzeba nic przygotowywać."
 
 #: src/plan/use-tool-sentence.ts
-msgctxt "YDyhWr"
-msgid "You won't use {tools}: you'll learn with examples."
+msgctxt "GBdSYh"
+msgid "You won’t use {tools}: you’ll learn with examples."
 msgstr "Nie będziesz używać tych narzędzi: {tools}. Będziesz uczyć się na przykładach."
 
 #: src/plan/written-cadence.tsx
@@ -11283,8 +11283,8 @@ msgid "How you learn"
 msgstr "Sposób nauki"
 
 #: src/profile-questions/about-you-names.tsx
-msgctxt "OjkF5k"
-msgid "What you've studied"
+msgctxt "bZA4ph"
+msgid "What you’ve studied"
 msgstr "Dotychczasowa nauka"
 
 #. What the learner likes to watch.
@@ -11361,8 +11361,8 @@ msgid "{answered, number} <rest>of {total, number} answered</rest>"
 msgstr "{answered, number} <rest>z {total, number} pytań ma już odpowiedź</rest>"
 
 #: src/profile-questions/profile-body-parts.ts
-msgctxt "Tc5eNs"
-msgid "I'd rather not say"
+msgctxt "oH35g6"
+msgid "I’d rather not say"
 msgstr "Wolę nie mówić"
 
 #: src/profile-questions/profile-chip-bodies.tsx
@@ -11416,8 +11416,8 @@ msgid "E.g., Dune, The Economist"
 msgstr "Np. Dune, The Economist"
 
 #: src/profile-questions/profile-chip-bodies.tsx
-msgctxt "C-CYSP"
-msgid "Anything else you're into? (optional)"
+msgctxt "dwFjOA"
+msgid "Anything else you’re into? (optional)"
 msgstr "Co jeszcze lubisz robić? (opcjonalnie)"
 
 #: src/profile-questions/profile-chip-bodies.tsx
@@ -11530,8 +11530,8 @@ msgid "How should we address you?"
 msgstr "Jak mamy się do ciebie zwracać?"
 
 #: src/profile-questions/profile-question-copy.ts
-msgctxt "_gt9hJ"
-msgid "We use this to pick examples you'll care about."
+msgctxt "2rYgfS"
+msgid "We use this to pick examples you’ll care about."
 msgstr "Dzięki temu dobieramy przykłady, które cię zainteresują."
 
 #: src/profile-questions/profile-question-copy.ts
@@ -11576,13 +11576,13 @@ msgid "E.g., I understand diagrams better than text"
 msgstr "Np. lepiej rozumiem schematy niż tekst"
 
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "HOckqc"
-msgid "We'll remember this. You can delete it anytime."
+msgctxt "DJ5LVk"
+msgid "We’ll remember this. You can delete it anytime."
 msgstr "Zapamiętamy to. Możesz to usunąć w każdej chwili."
 
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "mM7GRS"
-msgid "We'll remember this. You can delete it anytime in Settings."
+msgctxt "-UFtb0"
+msgid "We’ll remember this. You can delete it anytime in Settings."
 msgstr "Zapamiętamy to. Możesz to w każdej chwili usunąć w Ustawieniach."
 
 #: src/profile-questions/profile-row-bodies.tsx
@@ -11723,8 +11723,8 @@ msgid "You passed the test"
 msgstr "Test zaliczony"
 
 #: src/questions/test-out-run.tsx
-msgctxt "ABnCBH"
-msgid "Not yet, and that's fine"
+msgctxt "Z15khi"
+msgid "Not yet, and that’s fine"
 msgstr "Jeszcze nie, ale to w porządku"
 
 #: src/questions/test-out-run.tsx
@@ -11793,8 +11793,8 @@ msgid "To get push notifications, turn them on in the Zoonk phone app."
 msgstr "Aby otrzymywać powiadomienia push, włącz je w aplikacji Zoonk na telefon."
 
 #: src/reminders/reminders-screen.tsx
-msgctxt "ClZyPb"
-msgid "Paused while you're away. Studying turns them back on."
+msgctxt "7x4MQf"
+msgid "Paused while you’re away. Studying turns them back on."
 msgstr "Wstrzymane na czas przerwy. Włączą się ponownie, gdy wrócisz do nauki."
 
 #: src/research/request-material-box.tsx
@@ -11808,8 +11808,8 @@ msgid "Upload your material"
 msgstr "Prześlij swoje materiały"
 
 #: src/research/upload-request-card.tsx
-msgctxt "1RCaK0"
-msgid "Your teacher's test isn't published anywhere. Upload the slides, notes or list of topics so your plan follows your class."
+msgctxt "cQvzL5"
+msgid "Your teacher’s test isn’t published anywhere. Upload the slides, notes or list of topics so your plan follows your class."
 msgstr "Sprawdzian przygotowany przez twojego nauczyciela nie jest nigdzie opublikowany. Prześlij slajdy, notatki lub listę tematów, żeby dopasować plan do twoich zajęć."
 
 #: src/research/upload-request-card.tsx
@@ -11828,8 +11828,8 @@ msgid "Upload the official text or guide you study from so your lessons follow i
 msgstr "Prześlij oficjalny tekst lub informator, z którego się uczysz, żeby dopasować do niego lekcje."
 
 #: src/research/upload-request-card.tsx
-msgctxt "0u6qIA"
-msgid "We couldn't find the official source"
+msgctxt "awrEu1"
+msgid "We couldn’t find the official source"
 msgstr "Nie udało nam się znaleźć oficjalnego źródła"
 
 #: src/research/upload-request-card.tsx
@@ -11843,18 +11843,18 @@ msgid "{document, select, notice {Upload the official notice so your plan follow
 msgstr "{document, select, notice {Prześlij oficjalne ogłoszenie, żeby dopasować plan do wymagań egzaminu.} other {Prześlij oficjalny informator, żeby dopasować plan do wymagań egzaminu.}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "A41MLb"
-msgid "We couldn't confirm the exam's details"
+msgctxt "8pj3uE"
+msgid "We couldn’t confirm the exam’s details"
 msgstr "Nie udało nam się potwierdzić szczegółów egzaminu"
 
 #: src/research/upload-request-card.tsx
-msgctxt "zCVbez"
-msgid "{document, select, notice {We couldn't find the official notice} other {We couldn't find the official guide}}"
+msgctxt "9B7Sl5"
+msgid "{document, select, notice {We couldn’t find the official notice} other {We couldn’t find the official guide}}"
 msgstr "{document, select, notice {Nie udało nam się znaleźć oficjalnego ogłoszenia} other {Nie udało nam się znaleźć oficjalnego informatora}}"
 
 #: src/research/upload-request-card.tsx
-msgctxt "osDDWB"
-msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
+msgctxt "CDfuUW"
+msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
 msgstr "Dziękujemy. Właśnie go czytamy, a twój plan zaktualizuje się za kilka minut."
 
 #: src/research/upload-request-card.tsx
@@ -11971,24 +11971,24 @@ msgstr "Zapisane lekcje"
 
 #. Taking the lesson out of the saved lessons didn't work, so it's still saved.
 #: src/saved-lessons/use-lesson-saves.ts
-msgctxt "BcKHqn"
-msgid "Couldn't remove this lesson. Try again."
+msgctxt "QrDb70"
+msgid "Couldn’t remove this lesson. Try again."
 msgstr "Nie udało się usunąć tej lekcji. Spróbuj ponownie."
 
 #: src/saved-lessons/use-lesson-saves.ts
-msgctxt "JBnz9z"
-msgid "Couldn't save this lesson. Try again."
+msgctxt "VxP4Dh"
+msgid "Couldn’t save this lesson. Try again."
 msgstr "Nie udało się zapisać tej lekcji. Spróbuj ponownie."
 
 #: src/session/action-failed.tsx
 #: src/today/today-action.tsx
-msgctxt "yQ15dh"
-msgid "We couldn't open the next step. Try again."
+msgctxt "YYrJ_0"
+msgid "We couldn’t open the next step. Try again."
 msgstr "Nie udało nam się otworzyć kolejnego kroku. Spróbuj ponownie."
 
 #: src/session/failed-moment.tsx
-msgctxt "kapQxt"
-msgid "Your lesson isn't saved yet"
+msgctxt "37tDXQ"
+msgid "Your lesson isn’t saved yet"
 msgstr "Lekcja nie została jeszcze zapisana"
 
 #: src/session/level-check-offer.tsx
@@ -12034,8 +12034,8 @@ msgid "Your question is ready"
 msgstr "Pytanie jest gotowe"
 
 #: src/session/next-stop-words.tsx
-msgctxt "aJ73B5"
-msgid "This lesson didn't finish writing."
+msgctxt "cdHAGS"
+msgid "This lesson didn’t finish writing."
 msgstr "Nie udało się przygotować tej lekcji."
 
 #: src/session/next-stop-words.tsx
@@ -12151,8 +12151,8 @@ msgid "How reviews work"
 msgstr "Jak działają powtórki"
 
 #: src/session/review-intro.tsx
-msgctxt "_4fVWu"
-msgid "Each idea you study comes back right before you'd start to forget it."
+msgctxt "OF6ty4"
+msgid "Each idea you study comes back right before you’d start to forget it."
 msgstr "Każde zagadnienie, którego się uczysz, wraca tuż przed tym, jak zaczniesz je zapominać."
 
 #: src/session/review-intro.tsx
@@ -12161,8 +12161,8 @@ msgid "Just before you forget"
 msgstr "Tuż przed zapomnieniem"
 
 #: src/session/review-intro.tsx
-msgctxt "UnfwOb"
-msgid "Get it right and it returns in days, then weeks, then months. Miss it and it's back sooner."
+msgctxt "g79Mgg"
+msgid "Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner."
 msgstr "Po poprawnej odpowiedzi zagadnienie wraca po kilku dniach, potem po kilku tygodniach, a w końcu po kilku miesiącach. Po pomyłce wraca szybciej."
 
 #: src/session/review-intro.tsx
@@ -12467,14 +12467,14 @@ msgid "New goal"
 msgstr "Nowy cel"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.JIzivc"
-msgid "We couldn't switch goals. Try again."
+msgctxt "goalSwitcher.o1VjoE"
+msgid "We couldn’t switch goals. Try again."
 msgstr "Nie udało się zmienić celu. Spróbuj ponownie."
 
 #: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.9_0KQP"
-msgid "We couldn't start this goal. Try again."
+msgctxt "goalSwitcher.resWQr"
+msgid "We couldn’t start this goal. Try again."
 msgstr "Nie udało się rozpocząć pracy nad tym celem. Spróbuj ponownie."
 
 #: src/shell/goal-switcher.tsx
@@ -12531,8 +12531,8 @@ msgid "Make room for {goal}"
 msgstr "Miejsce na cel: {goal}"
 
 #: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.4nd7tj"
-msgid "That's as many goals as you can study at once. Pause one to start this one."
+msgctxt "goalSwitcher.H49ehB"
+msgid "That’s as many goals as you can study at once. Pause one to start this one."
 msgstr "To maksymalna liczba celów, które możesz realizować naraz. Wstrzymaj jeden, by rozpocząć ten."
 
 #. Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.
@@ -12606,13 +12606,13 @@ msgid "Try the audio again"
 msgstr "Odtwórz ponownie"
 
 #: src/speech/speech-parts.tsx
-msgctxt "8wi5UY"
-msgid "The audio didn't play."
+msgctxt "OZeMsB"
+msgid "The audio didn’t play."
 msgstr "Nie udało się odtworzyć nagrania."
 
 #: src/speech/speech-parts.tsx
-msgctxt "VCI_Bp"
-msgid "Here's what it says:"
+msgctxt "Y79KUb"
+msgid "Here’s what it says:"
 msgstr "Oto treść nagrania:"
 
 #. Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.
@@ -12623,8 +12623,8 @@ msgstr "Moja odpowiedź była poprawna"
 
 #. After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.
 #: src/speech/spoken-dispute.tsx
-msgctxt "4ETOMK"
-msgid "We couldn't take this answer back. Wait a moment and try “{action}” again."
+msgctxt "SiKnkt"
+msgid "We couldn’t take this answer back. Wait a moment and try “{action}” again."
 msgstr "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „{action}”."
 
 #. After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake.
@@ -12776,13 +12776,13 @@ msgstr "Zgodnie z twoim wyborem ten przedmiot jest poza planem."
 
 #. On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet.
 #: src/syllabus/subject-not-planned.tsx
-msgctxt "6YC_jf"
-msgid "This module isn't in your plan yet."
+msgctxt "XxQ4j3"
+msgid "This module isn’t in your plan yet."
 msgstr "Tego modułu nie ma jeszcze w twoim planie."
 
 #: src/syllabus/subject-not-planned.tsx
-msgctxt "aqUWND"
-msgid "This subject isn't in your plan yet."
+msgctxt "H4tqqb"
+msgid "This subject isn’t in your plan yet."
 msgstr "Tego przedmiotu nie ma jeszcze w twoim planie."
 
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
@@ -12912,8 +12912,8 @@ msgid "Your answers"
 msgstr "Twoje odpowiedzi"
 
 #: src/syllabus/subject-written-standing.tsx
-msgctxt "ieVB-d"
-msgid "Your answers are graded by level. A points estimate isn't available for this test yet."
+msgctxt "Dsi9ji"
+msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
 msgstr "Odpowiedzi są oceniane według poziomu. Dla tego testu nie ma jeszcze szacunkowego wyniku punktowego."
 
 #: src/syllabus/syllabus-notes.tsx
@@ -13092,8 +13092,8 @@ msgid "Building your {goal} plan"
 msgstr "Przygotowujemy twój plan: {goal}"
 
 #: src/today/today-preparing.tsx
-msgctxt "OIEga9"
-msgid "It takes a minute or two. Your first lessons open here as soon as they're ready."
+msgctxt "8_iwBp"
+msgid "It takes a minute or two. Your first lessons open here as soon as they’re ready."
 msgstr "To potrwa minutę lub dwie. Pierwsze lekcje pojawią się tutaj, gdy tylko będą gotowe."
 
 #: src/today/today-screen.tsx
@@ -13188,8 +13188,8 @@ msgid "Quiz while you wait"
 msgstr "Quiz na czas oczekiwania"
 
 #: src/wait/wait-quiz.tsx
-msgctxt "LroSLM"
-msgid "Just for fun. Your answers don't count."
+msgctxt "_5mPui"
+msgid "Just for fun. Your answers don’t count."
 msgstr "Tylko dla zabawy. Twoje odpowiedzi się nie liczą."
 
 #. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it.
@@ -13205,8 +13205,8 @@ msgid "Play a quiz"
 msgstr "Zagraj w quiz"
 
 #: src/wait/wait-screen.tsx
-msgctxt "YW_xVV"
-msgid "That's all for now."
+msgctxt "KmgyYk"
+msgid "That’s all for now."
 msgstr "To na razie wszystko."
 
 #: src/wait/wait-screen.tsx
@@ -13331,8 +13331,8 @@ msgid "This answer changed on another device"
 msgstr "Ta odpowiedź została zmieniona na innym urządzeniu"
 
 #: src/writing/writing-conflict-dialog.tsx
-msgctxt "RaNNM6"
-msgid "Keep the version you're writing here, or switch to the other one."
+msgctxt "7H0KuC"
+msgid "Keep the version you’re writing here, or switch to the other one."
 msgstr "Zachowaj wersję, którą piszesz tutaj, albo przełącz się na tę drugą."
 
 #. A choice between two versions of one written answer: replace what's typed here with the version saved on another device.
@@ -13348,13 +13348,13 @@ msgid "Keep this one"
 msgstr "Zachowaj tę"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "G_D1yr"
-msgid "The exam notice doesn't say how many points each criterion is worth."
+msgctxt "kkwwJK"
+msgid "The exam notice doesn’t say how many points each criterion is worth."
 msgstr "Oficjalne ogłoszenie nie podaje, ile punktów jest warte każde kryterium."
 
 #: src/writing/writing-criteria.tsx
-msgctxt "pU5Oul"
-msgid "Graded by level. A points estimate isn't available for this answer yet."
+msgctxt "nw1-I3"
+msgid "Graded by level. A points estimate isn’t available for this answer yet."
 msgstr "Oceniono według poziomów. Szacunkowa liczba punktów za tę odpowiedź nie jest jeszcze dostępna."
 
 #: src/writing/writing-criteria.tsx
@@ -13405,8 +13405,8 @@ msgstr "0 z {lines} wierszy"
 
 #. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
 #: src/writing/writing-editor.tsx
-msgctxt "O21PBU"
-msgid "about {used} of {lines} lines · the end won't be read"
+msgctxt "r7Qxgy"
+msgid "about {used} of {lines} lines · the end won’t be read"
 msgstr "około {used} z {lines} wierszy · końcówka nie będzie sprawdzana"
 
 #. The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.
@@ -13593,8 +13593,8 @@ msgid "No more grading today"
 msgstr "Dziś nie ocenimy już więcej prac"
 
 #: src/writing/writing-refused.tsx
-msgctxt "rMmqh8"
-msgid "You'll have more tomorrow."
+msgctxt "upu9R0"
+msgid "You’ll have more tomorrow."
 msgstr "Jutro będzie można ocenić więcej prac."
 
 #: src/writing/writing-result.tsx
@@ -13608,13 +13608,13 @@ msgid "Write a longer answer"
 msgstr "Napisz dłuższą odpowiedź"
 
 #: src/writing/writing-result.tsx
-msgctxt "QYZhu-"
-msgid "Graders stop at line {lines}, so the rest isn't read."
+msgctxt "8FoeAQ"
+msgid "Graders stop at line {lines}, so the rest isn’t read."
 msgstr "Oceniający czytają tylko do wiersza {lines}, więc dalsza część nie jest czytana."
 
 #: src/writing/writing-result.tsx
-msgctxt "UIwidi"
-msgid "Graders stop at the line limit, so the rest isn't read."
+msgctxt "ocv72-"
+msgid "Graders stop at the line limit, so the rest isn’t read."
 msgstr "Oceniający czytają tylko do limitu wierszy, więc dalsza część nie jest czytana."
 
 #: src/writing/writing-result.tsx
@@ -13669,8 +13669,8 @@ msgid "This grade is for the version you sent first. Your changes are kept for y
 msgstr "Ta ocena dotyczy pierwszej wysłanej wersji. Zmiany zachowaliśmy do ponownego napisania."
 
 #: src/writing/writing-start.tsx
-msgctxt "mmyp7Y"
-msgid "Your exam notice changed, so it's out of your plan. Nothing was graded."
+msgctxt "G5pOId"
+msgid "Your exam notice changed, so it’s out of your plan. Nothing was graded."
 msgstr "Informator egzaminacyjny się zmienił, więc tego pytania nie ma już w twoim planie. Nie zostało ocenione."
 
 #: src/writing/writing-start.tsx
@@ -13679,13 +13679,13 @@ msgid "This question is no longer on your exam"
 msgstr "Tego pytania nie ma już na twoim egzaminie"
 
 #: src/writing/writing-start.tsx
-msgctxt "y4dgHy"
-msgid "A short exercise on what you just learned. It opens here when it's ready."
+msgctxt "9ScfUD"
+msgid "A short exercise on what you just learned. It opens here when it’s ready."
 msgstr "Krótkie ćwiczenie z tego, czego właśnie się nauczyłeś. Pojawi się tutaj, gdy będzie gotowe."
 
 #: src/writing/writing-start.tsx
-msgctxt "X8PfXM"
-msgid "We couldn't write your exercise"
+msgctxt "P2iN4r"
+msgid "We couldn’t write your exercise"
 msgstr "Nie udało się przygotować ćwiczenia"
 
 #: src/writing/writing-start.tsx
@@ -13694,13 +13694,13 @@ msgid "Writing your exercise…"
 msgstr "Przygotowujemy ćwiczenie…"
 
 #: src/writing/writing-start.tsx
-msgctxt "0zf91l"
-msgid "A new question like the ones on your exam. It opens here when it's ready."
+msgctxt "B2rCCp"
+msgid "A new question like the ones on your exam. It opens here when it’s ready."
 msgstr "Nowe pytanie podobne do tych na twoim egzaminie. Pojawi się tutaj, gdy będzie gotowe."
 
 #: src/writing/writing-start.tsx
-msgctxt "drzL_F"
-msgid "We couldn't write your question"
+msgctxt "aXf5hD"
+msgid "We couldn’t write your question"
 msgstr "Nie udało się przygotować pytania"
 
 #: src/writing/writing-start.tsx
@@ -13751,13 +13751,13 @@ msgid "Keep writing"
 msgstr "Pisz dalej"
 
 #: src/writing/writing-write-screen.tsx
-msgctxt "0kG74Q"
-msgid "It's kept on this device and saves when you're back online."
+msgctxt "YUKPeJ"
+msgid "It’s kept on this device and saves when you’re back online."
 msgstr "Odpowiedź pozostaje na tym urządzeniu i zapisze się, gdy znów będziesz online."
 
 #: src/writing/writing-write-screen.tsx
-msgctxt "g2F3WK"
-msgid "Your answer isn't saved yet"
+msgctxt "_vIS2A"
+msgid "Your answer isn’t saved yet"
 msgstr "Odpowiedź nie jest jeszcze zapisana"
 
 #: src/writing/writing-write-screen.tsx
@@ -13808,6 +13808,6 @@ msgid "Likely above the {minimum} points needed"
 msgstr "Prawdopodobnie powyżej wymaganego minimum {minimum} pkt"
 
 #: src/writing/written-standing.tsx
-msgctxt "bNTvU0"
-msgid "Can't say yet whether this reaches the {minimum} points needed"
+msgctxt "YUavTi"
+msgid "Can’t say yet whether this reaches the {minimum} points needed"
 msgstr "Nie można jeszcze stwierdzić, czy wynik osiągnie wymagane minimum {minimum} pkt"

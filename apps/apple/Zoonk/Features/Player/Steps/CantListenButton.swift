@@ -14,7 +14,7 @@ struct CantListenButton: View {
         }
       } else {
         Label {
-          Text("I can't listen now", tableName: "Player")
+          Text("I can’t listen now", tableName: "Player")
         } icon: {
           Image(systemName: "speaker.slash")
         }

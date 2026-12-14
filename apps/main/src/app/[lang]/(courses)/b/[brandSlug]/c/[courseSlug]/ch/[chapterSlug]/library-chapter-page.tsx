@@ -55,7 +55,7 @@ async function ChapterAfter({
                 "{minutes, plural, one {After this minute} other {After these # minutes}}",
                 { minutes },
               )
-            : t("What you'll learn")}
+            : t("What you’ll learn")}
         </h2>
 
         {chapter.objectives.length > 0 && (
@@ -179,7 +179,7 @@ export async function LibraryChapterPage({
             <ForVisitors courseId={course.id}>
               {hasLesson
                 ? t("Start free, no account needed.")
-                : t("This chapter's lessons are prepared when you start.")}
+                : t("This chapter’s lessons are prepared when you start.")}
             </ForVisitors>
           </p>
         )}

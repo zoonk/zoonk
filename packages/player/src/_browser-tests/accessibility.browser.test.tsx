@@ -159,7 +159,7 @@ describe("lesson player accessibility", () => {
     await atViewport(TABLET_PORTRAIT, async () => {
       openHostedLesson();
 
-      await expect.element(page.getByText("Just a guess, it doesn't count")).toBeVisible();
+      await expect.element(page.getByText("Just a guess, it doesn’t count")).toBeVisible();
 
       await pick("3", "No");
       await enterTo(verdict("Good guess!"));

@@ -197,7 +197,7 @@ async function getBusinessPlans(): Promise<MorePlans> {
     {
       goal: t({
         description: "An example goal written after “I want to”, on a public page.",
-        message: "manage my restaurant's money",
+        message: "manage my restaurant’s money",
       }),
       lessons: {
         next: t({

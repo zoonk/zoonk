@@ -211,7 +211,7 @@ test.describe("A lesson that isn't written yet", () => {
 
     const retry = page.getByRole("button", { name: "Try again" });
 
-    await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
+    await expect(page.getByText("This lesson didn’t finish writing.")).toBeVisible();
 
     await expectHydrated(retry);
     await page.unroute(readiness);

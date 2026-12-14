@@ -100,7 +100,7 @@ function NotMadeLine({
   if (follower.isStuck) {
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className={LINE_CLASS}>{t("We couldn't reach the server. Check your connection.")}</p>
+        <p className={LINE_CLASS}>{t("We couldn’t reach the server. Check your connection.")}</p>
         <Button onClick={follower.retry} size="sm" variant="outline">
           {t("Try again")}
         </Button>
@@ -110,7 +110,7 @@ function NotMadeLine({
 
   if (bulk.status === "unreachable") {
     return (
-      <p className={LINE_CLASS}>{t("We couldn't reach the server. Check your connection.")}</p>
+      <p className={LINE_CLASS}>{t("We couldn’t reach the server. Check your connection.")}</p>
     );
   }
 
@@ -122,7 +122,7 @@ function NotMadeLine({
     return (
       <p className={LINE_CLASS}>
         {t(
-          "{count, plural, one {# on the way. You can leave while it's made.} other {# on the way. You can leave while they're made.}}",
+          "{count, plural, one {# on the way. You can leave while it’s made.} other {# on the way. You can leave while they’re made.}}",
           { count: onTheWay },
         )}
       </p>

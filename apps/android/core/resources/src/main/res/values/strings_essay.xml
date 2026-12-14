@@ -75,35 +75,35 @@
     </plurals>
     <!-- The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end. -->
     <plurals name="essay_lines_end_unread">
-        <item quantity="one">about %1$d of %2$d line · the end won\'t be read</item>
-        <item quantity="other">about %1$d of %2$d lines · the end won\'t be read</item>
+        <item quantity="one">about %1$d of %2$d line · the end won’t be read</item>
+        <item quantity="other">about %1$d of %2$d lines · the end won’t be read</item>
     </plurals>
     <string name="essay_conflict_title">This answer changed on another device</string>
-    <string name="essay_conflict_body">Keep the version you\'re writing here, or switch to the other one.</string>
+    <string name="essay_conflict_body">Keep the version you’re writing here, or switch to the other one.</string>
     <!-- A choice between two versions of one written answer: keep what's typed on this device and save it over the other. -->
     <string name="essay_conflict_keep">Keep this one</string>
     <!-- A choice between two versions of one written answer: replace what's typed here with the version saved on another device. -->
     <string name="essay_conflict_use_other">Use the other</string>
     <string name="essay_graded_earlier_version">This grade is for the version you sent first. Your changes are kept for your rewrite.</string>
-    <string name="essay_not_saved">Not saved yet. It\'s kept on this device.</string>
-    <string name="essay_unsaved_title">Your answer isn\'t saved yet</string>
-    <string name="essay_unsaved_body">It\'s kept on this device and saves when you\'re back online.</string>
+    <string name="essay_not_saved">Not saved yet. It’s kept on this device.</string>
+    <string name="essay_unsaved_title">Your answer isn’t saved yet</string>
+    <string name="essay_unsaved_body">It’s kept on this device and saves when you’re back online.</string>
     <string name="essay_keep_writing">Keep writing</string>
-    <string name="essay_send_failed">That didn\'t go through. Your text is still here. Try again in a moment.</string>
+    <string name="essay_send_failed">That didn’t go through. Your text is still here. Try again in a moment.</string>
     <string name="essay_grading">Reading your answer against each criterion. It can take up to 30 seconds.</string>
     <string name="essay_grading_slow">Still grading. This is taking longer than usual.</string>
     <string name="essay_writing_question">Writing your question…</string>
-    <string name="essay_writing_question_detail">A new question like the ones on your exam. It opens here when it\'s ready.</string>
+    <string name="essay_writing_question_detail">A new question like the ones on your exam. It opens here when it’s ready.</string>
     <string name="essay_writing_exercise">Writing your exercise…</string>
-    <string name="essay_writing_exercise_detail">A short exercise on what you just learned. It opens here when it\'s ready.</string>
-    <string name="essay_exercise_failed">We couldn\'t write your exercise</string>
-    <string name="essay_question_failed">We couldn\'t write your question</string>
+    <string name="essay_writing_exercise_detail">A short exercise on what you just learned. It opens here when it’s ready.</string>
+    <string name="essay_exercise_failed">We couldn’t write your exercise</string>
+    <string name="essay_question_failed">We couldn’t write your question</string>
     <string name="essay_nothing_lost">Nothing was lost. Try again in a moment.</string>
     <string name="essay_try_again">Try again</string>
     <string name="essay_removed">This question is no longer on your exam</string>
-    <string name="essay_removed_detail">Your exam notice changed, so it\'s out of your plan. Nothing was graded.</string>
+    <string name="essay_removed_detail">Your exam notice changed, so it’s out of your plan. Nothing was graded.</string>
     <string name="essay_no_more_grading">No more grading today</string>
-    <string name="essay_more_tomorrow">You\'ll have more tomorrow.</string>
+    <string name="essay_more_tomorrow">You’ll have more tomorrow.</string>
     <string name="essay_left_for_tomorrow">Left for tomorrow</string>
     <string name="essay_part_minimum">Minimum to pass the written test: %1$s of the points</string>
     <string name="essay_part_minimum_points">Minimum to pass the written test: %1$s points in total</string>
@@ -136,8 +136,8 @@
         <item quantity="other">Fit it in %1$d lines</item>
     </plurals>
     <string name="essay_limit_title_any">Fit it in the line limit</string>
-    <string name="essay_limit_text">Graders stop at line %1$d, so the rest isn\'t read.</string>
-    <string name="essay_limit_text_any">Graders stop at the line limit, so the rest isn\'t read.</string>
+    <string name="essay_limit_text">Graders stop at line %1$d, so the rest isn’t read.</string>
+    <string name="essay_limit_text_any">Graders stop at the line limit, so the rest isn’t read.</string>
     <string name="essay_short_title">Write a longer answer</string>
     <string name="essay_short_text">This answer is too short to grade. Add more and send it again.</string>
     <string name="essay_zero_title">Answer the question asked</string>
@@ -163,12 +163,12 @@
     <string name="essay_level_partial">Partly</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Missing</string>
-    <string name="essay_no_points_in_notice">The exam notice doesn\'t say how many points each criterion is worth.</string>
+    <string name="essay_no_points_in_notice">The exam notice doesn’t say how many points each criterion is worth.</string>
     <string name="essay_criteria_from_notice">Criteria and points from the exam notice.</string>
     <string name="essay_criteria_from_notice_practice_key">Criteria and points from the exam notice. The answer key is ours, for practice.</string>
     <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
     <string name="essay_criteria_not_counted">not counted</string>
-    <string name="essay_graded_by_level_why">Graded by level. A points estimate isn\'t available for this answer yet.</string>
+    <string name="essay_graded_by_level_why">Graded by level. A points estimate isn’t available for this answer yet.</string>
     <string name="essay_see_comments">See comments</string>
     <string name="essay_comments">Comments</string>
     <string name="essay_your_text">Your text</string>
@@ -181,5 +181,5 @@
     <string name="essay_back_to_today">Today</string>
     <string name="essay_skip_rewrite">Skip</string>
     <string name="essay_rewrite">Rewrite</string>
-    <string name="essay_finish_failed">That didn\'t go through. Try again in a moment.</string>
+    <string name="essay_finish_failed">That didn’t go through. Try again in a moment.</string>
 </resources>

@@ -51,7 +51,7 @@ struct RunProblem {
   static func runtimeFailed(_ runtimeName: String) -> RunProblem {
     RunProblem(
       message: LocalizedStringResource(
-        "\(runtimeName) didn't load. Check your connection and try again.",
+        "\(runtimeName) didn’t load. Check your connection and try again.",
         table: "ActivitiesCode"),
       tone: .neutral)
   }

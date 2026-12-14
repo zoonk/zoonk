@@ -230,7 +230,7 @@ function MapUnavailable({ labelId }: { labelId: string }) {
   return (
     <ActivityCanvas labelId={labelId}>
       <p className="text-muted-foreground text-sm">
-        {t("This map can't be shown. Continue to the next screen.")}
+        {t("This map can’t be shown. Continue to the next screen.")}
       </p>
     </ActivityCanvas>
   );

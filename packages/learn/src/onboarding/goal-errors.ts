@@ -26,7 +26,7 @@ function useNewGoalTitles() {
 
   return {
     day: t("No more new goals today"),
-    rolling: t("You've started all the new goals you can"),
+    rolling: t("You’ve started all the new goals you can"),
   };
 }
 
@@ -45,7 +45,7 @@ export function useGoalLimitWords() {
       case "activeGoals":
         return {
           line: t("Pause one in your Plan, or subscribe to study more at once."),
-          title: t("That's all the goals you can study at once"),
+          title: t("That’s all the goals you can study at once"),
         };
       case "dailyExplanations":
         return {
@@ -61,13 +61,13 @@ export function useGoalLimitWords() {
           ),
         };
       case "monthlyExplanations":
-        return { cap: rolling, title: t("You've used your quick explanations") };
+        return { cap: rolling, title: t("You’ve used your quick explanations") };
       case "monthlyGoals":
         return { cap: rolling, title: newGoals.rolling };
       case "signUpRequired":
         return { line: t("This needs a free account.") };
       case "slowDown":
-        return { line: t("You're starting goals quickly. Try again in a few minutes.") };
+        return { line: t("You’re starting goals quickly. Try again in a few minutes.") };
       default:
         return reason satisfies never;
     }
@@ -114,7 +114,7 @@ export function useStartError() {
       message:
         outcome.status === "slowDown"
           ? t("One moment. Try again in a few seconds.")
-          : t("We couldn't read your goal. Try again in a moment."),
+          : t("We couldn’t read your goal. Try again in a moment."),
       needsAccount: false,
     };
   };

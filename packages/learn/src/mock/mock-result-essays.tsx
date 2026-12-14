@@ -26,7 +26,7 @@ function PendingState() {
         <Spinner aria-hidden="true" />
         {isSlow
           ? t("Still grading. This is taking longer than usual.")
-          : t("Grading it with the exam's rubric. It can take up to 30 seconds.")}
+          : t("Grading it with the exam’s rubric. It can take up to 30 seconds.")}
       </p>
     );
   }
@@ -35,8 +35,8 @@ function PendingState() {
     <>
       <StepDetail role={status === "idle" ? undefined : "alert"}>
         {status === "idle"
-          ? t("It hasn't been graded yet.")
-          : t("That didn't go through. Try again in a moment.")}
+          ? t("It hasn’t been graded yet.")
+          : t("That didn’t go through. Try again in a moment.")}
       </StepDetail>
       <Button onClick={() => void runner.gradeEssays()} size="sm" variant="outline">
         {t("Grade it")}

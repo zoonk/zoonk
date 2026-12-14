@@ -75,7 +75,7 @@ test.describe("A spoken answer", () => {
 
       await sayIt(page);
 
-      await expect(page.getByText("We couldn't hear any words. Try again.")).toBeVisible();
+      await expect(page.getByText("We couldn’t hear any words. Try again.")).toBeVisible();
 
       await sayIt(page);
 

@@ -260,7 +260,7 @@ struct MindMapMakeFailureLine: View {
       FailureLine(
         message: AttributedString(
           localized: LocalizedStringResource(
-            "We couldn't start your map. Try again.", table: "MindMaps",
+            "We couldn’t start your map. Try again.", table: "MindMaps",
             comment: "Under the mind map maker box when the request didn't reach the server")))
     }
   }

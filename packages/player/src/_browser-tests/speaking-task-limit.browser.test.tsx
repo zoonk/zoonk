@@ -73,7 +73,7 @@ describe("a speaking task refused for call time", () => {
     await second.getByRole("button", { name: "Start" }).click();
 
     await expect
-      .element(second.getByRole("alert").getByText("You've used your call time"))
+      .element(second.getByRole("alert").getByText("You’ve used your call time"))
       .toBeVisible();
 
     expect(onStart).toHaveBeenCalledWith("t2");

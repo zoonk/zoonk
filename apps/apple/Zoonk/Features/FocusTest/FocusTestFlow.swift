@@ -193,7 +193,7 @@ struct FocusTestFlow: View {
       isSaving: isAnswering, failures: questionFailures,
       stopHint: sitting.hint == .manyUnknown
         ? LocalizedStringResource(
-          "Haven't studied most of this yet? That's fine. You can stop here and start learning.",
+          "Haven’t studied most of this yet? That’s fine. You can stop here and start learning.",
           table: "FocusTest",
           comment: "Above Stop, after several \"I don't know yet\" in a row in the Focus test")
         : nil,

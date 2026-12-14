@@ -66,7 +66,7 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
     <>
       <OpeningWaitLine wait={wait} />
       {start.failed && (
-        <ChangeSaveError>{t("We couldn't open the next step. Try again.")}</ChangeSaveError>
+        <ChangeSaveError>{t("We couldn’t open the next step. Try again.")}</ChangeSaveError>
       )}
       {skip.failed && <ChangeSaveError />}
     </>

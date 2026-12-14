@@ -132,21 +132,21 @@ enum MockLabels {
     switch (leftOut.part, leftOut.name) {
     case (.choice, let name):
       String(
-        localized: "\(name ?? "") isn't in your mock exams until you pick which one you take.",
+        localized: "\(name ?? "") isn’t in your mock exams until you pick which one you take.",
         table: "Mock",
         comment:
           "The argument is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet"
       )
     case (.listening, let name?), (.speaking, let name?), (.written, let name?):
-      String(localized: "\(name) isn't in mock exams yet.", table: "Mock")
+      String(localized: "\(name) isn’t in mock exams yet.", table: "Mock")
     case (.practical, let name?):
-      String(localized: "\(name) can't be part of a mock exam.", table: "Mock")
+      String(localized: "\(name) can’t be part of a mock exam.", table: "Mock")
     case (.listening, nil):
-      String(localized: "Listening isn't in mock exams yet.", table: "Mock")
+      String(localized: "Listening isn’t in mock exams yet.", table: "Mock")
     case (.speaking, nil):
-      String(localized: "The speaking part isn't in mock exams yet.", table: "Mock")
+      String(localized: "The speaking part isn’t in mock exams yet.", table: "Mock")
     case (.practical, nil):
-      String(localized: "The practical test can't be part of a mock exam.", table: "Mock")
+      String(localized: "The practical test can’t be part of a mock exam.", table: "Mock")
     case (.written, nil):
       nil
     case (.numeric, _), (.shortAnswer, _):
@@ -236,7 +236,7 @@ struct MockSizeNote: View {
       return [
         String(
           localized:
-            "Your material doesn't say the test's size, so this mock exam used \(questions) questions in \(time).",
+            "Your material doesn’t say the test’s size, so this mock exam used \(questions) questions in \(time).",
           table: "Mock",
           locale: .appLanguage,
           comment:
@@ -247,7 +247,7 @@ struct MockSizeNote: View {
     return [
       String(
         localized:
-          "The official guide doesn't say the exam's size, so this mock exam used \(questions) questions in \(time).",
+          "The official guide doesn’t say the exam’s size, so this mock exam used \(questions) questions in \(time).",
         table: "Mock", locale: .appLanguage,
         comment: "A mock exam's size when the exam's official guide doesn't state it"
       )

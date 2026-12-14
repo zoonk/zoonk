@@ -159,7 +159,7 @@ describe("exact standalone bank mistake practice", () => {
 
     await expect
       .element(
-        page.getByText(/Electron and Positive charge don't go together.*Proton → Positive charge/u),
+        page.getByText(/Electron and Positive charge don’t go together.*Proton → Positive charge/u),
       )
       .toBeInTheDocument();
 

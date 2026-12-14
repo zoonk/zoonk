@@ -15,25 +15,25 @@ export function useWaitWords(kind: LessonKind) {
   if (kind === "challenge") {
     return {
       gettingReady: t("Getting your challenge ready"),
-      notReady: t("This challenge isn't ready yet"),
+      notReady: t("This challenge isn’t ready yet"),
       ready: t("Your challenge is ready"),
       start: t({
         description: "[start-button] Button to start a lesson or challenge once it is ready.",
         message: "Start",
       }),
-      stopped: t("We couldn't get this challenge ready"),
+      stopped: t("We couldn’t get this challenge ready"),
     };
   }
 
   return {
     gettingReady: t("Getting your lesson ready"),
-    notReady: t("This lesson isn't ready yet"),
+    notReady: t("This lesson isn’t ready yet"),
     ready: t("Your lesson is ready"),
     start: t({
       description: "[start-button] Button to start a lesson or challenge once it is ready.",
       message: "Start",
     }),
-    stopped: t("We couldn't get this lesson ready"),
+    stopped: t("We couldn’t get this lesson ready"),
   };
 }
 

@@ -65,7 +65,7 @@
         }
       }
     },
-    "%@ and we'll look into it. Purchases in the App Store or Google Play follow Apple's or Google's refund rules." : {
+    "%@ and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules." : {
       "comment" : "Answers whether Plus can be refunded; the argument is the link “Write to us”",
       "localizations" : {
         "de" : {
@@ -1389,7 +1389,7 @@
         }
       }
     },
-    "An AI study buddy whenever you're stuck" : {
+    "An AI study buddy whenever you’re stuck" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2569,7 +2569,7 @@
         }
       }
     },
-    "Couldn't restore purchases" : {
+    "Couldn’t restore purchases" : {
       "comment" : "Title shown when restoring App Store purchases fails",
       "localizations" : {
         "de" : {
@@ -2628,7 +2628,7 @@
         }
       }
     },
-    "Couldn't update your account" : {
+    "Couldn’t update your account" : {
       "comment" : "Title shown when a verified App Store transaction could not reach Zoonk",
       "localizations" : {
         "de" : {
@@ -3570,7 +3570,7 @@
         }
       }
     },
-    "Make sure you're signed in with the Apple Account used for the purchase, then try again." : {
+    "Make sure you’re signed in with the Apple Account used for the purchase, then try again." : {
       "comment" : "Recovery guidance when restore finds no eligible App Store purchases",
       "localizations" : {
         "de" : {
@@ -5860,7 +5860,7 @@
         }
       }
     },
-    "Purchase couldn't be linked" : {
+    "Purchase couldn’t be linked" : {
       "comment" : "Title shown when Zoonk cannot accept a verified App Store purchase",
       "localizations" : {
         "de" : {
@@ -5919,7 +5919,7 @@
         }
       }
     },
-    "Purchase couldn't be verified" : {
+    "Purchase couldn’t be verified" : {
       "comment" : "Title shown when StoreKit cannot verify a purchase",
       "localizations" : {
         "de" : {
@@ -7100,7 +7100,7 @@
         }
       }
     },
-    "That's all you can try without an account" : {
+    "That’s all you can try without an account" : {
       "comment" : "A guest used what they can try without an account",
       "localizations" : {
         "de" : {
@@ -7159,7 +7159,7 @@
         }
       }
     },
-    "The App Store couldn't complete this purchase. Check your connection and try again." : {
+    "The App Store couldn’t complete this purchase. Check your connection and try again." : {
       "comment" : "Recovery guidance after an App Store purchase fails",
       "localizations" : {
         "de" : {
@@ -7943,7 +7943,7 @@
         }
       }
     },
-    "We couldn't load what the free plan includes." : {
+    "We couldn’t load what the free plan includes." : {
       "comment" : "The free plan's limits failed to load on the Plus screen",
       "localizations" : {
         "de" : {
@@ -8119,7 +8119,7 @@
         }
       }
     },
-    "What's free?" : {
+    "What’s free?" : {
       "comment" : "A pricing question",
       "localizations" : {
         "de" : {
@@ -8178,7 +8178,7 @@
         }
       }
     },
-    "What's included" : {
+    "What’s included" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8353,7 +8353,7 @@
         }
       }
     },
-    "Write to us at hello@zoonk.com and we'll look into it." : {
+    "Write to us at hello@zoonk.com and we’ll look into it." : {
       "comment" : "Recovery guidance after StoreKit transaction verification fails\nRecovery guidance when Zoonk cannot accept a verified App Store purchase",
       "localizations" : {
         "de" : {
@@ -8993,7 +8993,7 @@
         }
       }
     },
-    "You keep Plus until the end of the period you already paid for. Then you're back to free, and your goals and progress stay with you." : {
+    "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you." : {
       "comment" : "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.",
       "localizations" : {
         "de" : {
@@ -9052,7 +9052,7 @@
         }
       }
     },
-    "You'll have enough later today, or subscribe to create it now." : {
+    "You’ll have enough later today, or subscribe to create it now." : {
       "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
       "localizations" : {
         "de" : {
@@ -9111,7 +9111,7 @@
         }
       }
     },
-    "You'll have enough on %@, or subscribe to create it now." : {
+    "You’ll have enough on %@, or subscribe to create it now." : {
       "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English.",
       "localizations" : {
         "de" : {
@@ -9170,7 +9170,7 @@
         }
       }
     },
-    "You'll have enough tomorrow, or subscribe to create it now." : {
+    "You’ll have enough tomorrow, or subscribe to create it now." : {
       "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
       "localizations" : {
         "de" : {
@@ -9229,7 +9229,7 @@
         }
       }
     },
-    "You've reached today's limit" : {
+    "You’ve reached today’s limit" : {
       "comment" : "The learner used today's AI checks, clips and similar",
       "localizations" : {
         "de" : {
@@ -9288,7 +9288,7 @@
         }
       }
     },
-    "You've reached your limit" : {
+    "You’ve reached your limit" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9346,7 +9346,7 @@
         }
       }
     },
-    "You've started all the new goals you can" : {
+    "You’ve started all the new goals you can" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9404,7 +9404,7 @@
         }
       }
     },
-    "You've used your call time" : {
+    "You’ve used your call time" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9462,7 +9462,7 @@
         }
       }
     },
-    "You've used your code runs" : {
+    "You’ve used your code runs" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9520,7 +9520,7 @@
         }
       }
     },
-    "You've used your early lessons" : {
+    "You’ve used your early lessons" : {
       "comment" : "Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons.",
       "localizations" : {
         "de" : {
@@ -9579,7 +9579,7 @@
         }
       }
     },
-    "You've used your explanations" : {
+    "You’ve used your explanations" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9637,7 +9637,7 @@
         }
       }
     },
-    "You've used your free lessons" : {
+    "You’ve used your free lessons" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9695,7 +9695,7 @@
         }
       }
     },
-    "You've used your messages" : {
+    "You’ve used your messages" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9753,7 +9753,7 @@
         }
       }
     },
-    "You've used your mind maps" : {
+    "You’ve used your mind maps" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9811,7 +9811,7 @@
         }
       }
     },
-    "You've used your questions" : {
+    "You’ve used your questions" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9869,7 +9869,7 @@
         }
       }
     },
-    "You've used your quick explanations" : {
+    "You’ve used your quick explanations" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9927,7 +9927,7 @@
         }
       }
     },
-    "You've used your uploads" : {
+    "You’ve used your uploads" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10398,7 +10398,7 @@
         }
       }
     },
-    "Your purchase is safe. Restore purchases when you're back online." : {
+    "Your purchase is safe. Restore purchases when you’re back online." : {
       "comment" : "Explains that a transaction remains available after server synchronization fails",
       "localizations" : {
         "de" : {

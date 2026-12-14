@@ -240,7 +240,7 @@ export function CertificateShareDialog({
         <SheetHeader>
           <DrawerTitle>{t("Share your certificate")}</DrawerTitle>
           <DrawerDescription>
-            {t("Your post shows this picture and links to your certificate's page.")}
+            {t("Your post shows this picture and links to your certificate’s page.")}
           </DrawerDescription>
         </SheetHeader>
 

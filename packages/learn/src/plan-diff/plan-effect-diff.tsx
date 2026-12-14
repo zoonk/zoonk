@@ -38,7 +38,7 @@ function RepricedLine({ changes }: { changes: boolean }) {
   return (
     <p className="text-sm font-medium" role="status">
       {changes
-        ? t("Your plan changed since you saw this. Here's what it does now.")
+        ? t("Your plan changed since you saw this. Here’s what it does now.")
         : t("Your plan stays as it is.")}
     </p>
   );

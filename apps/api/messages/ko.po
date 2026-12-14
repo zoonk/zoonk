@@ -13,14 +13,14 @@ msgstr "Zoonk 로그인"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "Lgbcpa"
-msgid "Temporary emails don't work. Use another."
+msgctxt "vfGboh"
+msgid "Temporary emails don’t work. Use another."
 msgstr "임시 이메일은 사용할 수 없어요. 다른 이메일을 사용해 주세요."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "QDMzfE"
-msgid "We couldn't log you in. Try again."
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
 msgstr "로그인하지 못했어요. 다시 시도해 보세요."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
@@ -83,8 +83,8 @@ msgid "Continue with Apple"
 msgstr "Apple로 계속하기"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "bWxjFV"
-msgid "We couldn't send a new code. Try again."
+msgctxt "53BU5b"
+msgid "We couldn’t send a new code. Try again."
 msgstr "새 코드를 보내지 못했어요. 다시 시도해 보세요."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
@@ -113,8 +113,8 @@ msgid "Too many wrong tries. Get a new code."
 msgstr "코드를 여러 번 잘못 입력했어요. 새 코드를 받아 주세요."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "vnORxw"
-msgid "That code isn't right. Try again."
+msgctxt "egXm40"
+msgid "That code isn’t right. Try again."
 msgstr "코드가 맞지 않아요. 다시 시도해 보세요."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
@@ -128,8 +128,8 @@ msgid "Send a new code"
 msgstr "새 코드 보내기"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "X1bhjS"
-msgid "Didn't get it?"
+msgctxt "ttkc4T"
+msgid "Didn’t get it?"
 msgstr "코드를 받지 못했나요?"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
@@ -163,8 +163,8 @@ msgid "What should we call you?"
 msgstr "어떤 이름으로 불러 드릴까요?"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
-msgctxt "bz5AYp"
-msgid "We couldn't save your profile. Try again."
+msgctxt "3r-8pk"
+msgid "We couldn’t save your profile. Try again."
 msgstr "프로필을 저장하지 못했어요. 다시 시도해 보세요."
 
 #. [profile-or-buddy-name] Label for the learner’s name during account setup.
@@ -184,8 +184,8 @@ msgid "Go to Zoonk and log in again."
 msgstr "Zoonk로 이동해 다시 로그인해 주세요."
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
-msgctxt "cUktz7"
-msgid "That link didn't work"
+msgctxt "-qGEan"
+msgid "That link didn’t work"
 msgstr "링크를 열 수 없어요"
 
 #: src/app/global-not-found.tsx
@@ -199,8 +199,8 @@ msgid "The link may be old or mistyped."
 msgstr "오래된 링크이거나 주소가 잘못 입력되었을 수 있어요."
 
 #: src/app/global-not-found.tsx
-msgctxt "qFSQAX"
-msgid "This page isn't here"
+msgctxt "d12dsY"
+msgid "This page isn’t here"
 msgstr "이 페이지를 찾을 수 없어요"
 
 #. The link shows only the word "Zoonk", so keep "Zoonk" as a separate word, with no ending or particle attached.
@@ -275,8 +275,8 @@ msgid "It picks up where you left off in your {goal} plan."
 msgstr "하던 곳부터 {goal} 계획이 이어져요."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "-tRdY4"
-msgid "You've started it. Your {goal} plan is right where you left it."
+msgctxt "Ok9D8H"
+msgid "You’ve started it. Your {goal} plan is right where you left it."
 msgstr "이미 시작했어요. {goal} 계획은 마지막으로 진행한 곳부터 이어져요."
 
 #: src/lib/reminders/reminder-copy.ts
@@ -350,8 +350,8 @@ msgid "Below you can change the country your lessons are about."
 msgstr "레슨에서 다루는 나라는 아래에서 바꿀 수 있어요."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "ejo0Qg"
-msgid "Below you can start a short practice call whenever you're ready."
+msgctxt "PX5SPX"
+msgid "Below you can start a short practice call whenever you’re ready."
 msgstr "준비되면 언제든 아래에서 짧은 대화 연습을 시작할 수 있어요."
 
 #: src/lib/tutor-confirmation.ts
@@ -395,8 +395,8 @@ msgid "Below you can say again the words that were hard to pronounce."
 msgstr "아래에서 발음하기 어려웠던 단어를 다시 소리 내어 말해 볼 수 있어요."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "BXdAAo"
-msgid "I've put the change to your plan below. Nothing changes until you apply it."
+msgctxt "xgEEN0"
+msgid "I’ve put the change to your plan below. Nothing changes until you apply it."
 msgstr "아래에 계획 변경안을 준비했어요. 적용하기 전까지는 계획이 바뀌지 않아요."
 
 #: src/lib/tutor-confirmation.ts

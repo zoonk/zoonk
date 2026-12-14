@@ -225,7 +225,7 @@ test("a school exam goes on without a date from I don't know yet, and isn't aske
   const goal = await openExamDateQuestion(page, noProgressUser.id);
   const nextQuestion = page.getByRole("heading", { name: "What do you do now?" });
 
-  await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+  await page.getByRole("button", { exact: true, name: "I don’t know yet" }).click();
 
   await expect(nextQuestion).toBeVisible();
 
@@ -325,7 +325,7 @@ test("Finish later waits for the last save and stays on failure so it can be ret
   }
 
   await expect(
-    page.getByRole("alert").filter({ hasText: "That didn't go through." }),
+    page.getByRole("alert").filter({ hasText: "That didn’t go through." }),
   ).toBeVisible();
 
   await expect(page).toHaveURL(setupURL);
@@ -370,7 +370,7 @@ test("an answer that doesn't reach the server says so where the learner is, and 
 
   await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 
-  const failure = page.getByRole("alert").filter({ hasText: "That didn't go through." });
+  const failure = page.getByRole("alert").filter({ hasText: "That didn’t go through." });
 
   await expect(failure).toBeVisible();
 
@@ -400,7 +400,7 @@ test("leaving after an answer didn't go through goes at once and asks it again n
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
   await expect(
-    page.getByRole("alert").filter({ hasText: "That didn't go through." }),
+    page.getByRole("alert").filter({ hasText: "That didn’t go through." }),
   ).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "More" }).click();

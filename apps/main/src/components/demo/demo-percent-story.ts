@@ -97,7 +97,7 @@ export async function getPercentScreens(): Promise<{ chart: DemoStep; worked: De
         problem: t({
           description:
             "The problem of a worked example in a short lesson on a public page. Keep the numbers.",
-          message: "A bike costs {before}. On sale, it costs {after}. What's the percent change?",
+          message: "A bike costs {before}. On sale, it costs {after}. What’s the percent change?",
           values: { after: number.format(price.after), before: number.format(price.before) },
         }),
         result: t({
@@ -167,7 +167,7 @@ export async function getReviewLesson(): Promise<DemoLessonStory> {
         feedback: [
           t({
             description: "Why an answer is right, in an example review question on a public page.",
-            message: "Right: {rise} of {price} is {change}, so it's {price} + {change}.",
+            message: "Right: {rise} of {price} is {change}, so it’s {price} + {change}.",
             values: {
               change: number.format(price * rise),
               price: number.format(price),
@@ -181,7 +181,7 @@ export async function getReviewLesson(): Promise<DemoLessonStory> {
           }),
           t({
             description: "Why an answer is wrong, in an example review question on a public page.",
-            message: "That's the rise alone. Add it to the price.",
+            message: "That’s the rise alone. Add it to the price.",
           }),
         ],
         options: [

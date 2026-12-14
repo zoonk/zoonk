@@ -74,7 +74,7 @@ struct CountryPickerSheet: View {
         }
       } message: { choice in
         Text(
-          "We'll make a new plan for \(choice.name). Finished lessons stay done.",
+          "We’ll make a new plan for \(choice.name). Finished lessons stay done.",
           tableName: "Plan",
           comment:
             "Body of the question before a goal's plan is rebuilt for another country; the argument is a country's name, such as Portugal"
@@ -153,7 +153,7 @@ struct CountryPickerSheet: View {
   private func loadFailure(_ catalog: Resource<[CountryChoice]>) -> some View {
     HStack {
       Text(
-        "Couldn't load the list.", tableName: "Plan",
+        "Couldn’t load the list.", tableName: "Plan",
         comment: "The list of every country didn't load; the suggested ones still work"
       )
       .typeStyle(.note)

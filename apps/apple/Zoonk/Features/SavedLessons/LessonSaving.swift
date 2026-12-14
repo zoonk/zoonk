@@ -88,9 +88,9 @@ extension View {
     saveVisit(of: LessonSaveTarget.self) { failure in
       failure.saved
         ? Text(
-          "Couldn't save this lesson. Try again.", tableName: "SavedLessons")
+          "Couldn’t save this lesson. Try again.", tableName: "SavedLessons")
         : Text(
-          "Couldn't remove this lesson. Try again.", tableName: "SavedLessons",
+          "Couldn’t remove this lesson. Try again.", tableName: "SavedLessons",
           comment: "Taking the lesson out of the saved lessons didn't work, so it's still saved.")
     }
   }

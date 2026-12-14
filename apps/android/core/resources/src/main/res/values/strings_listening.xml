@@ -8,12 +8,12 @@
     <string name="listening_elapsed">%1$s of %2$s</string>
     <string name="listening_note_free">Listen again as often as you like.</string>
     <string name="listening_note_restarted">The recording stopped before the end, so you can play it once more from the start.</string>
-    <string name="listening_note_used">You\'ve used every play. Answer from what you heard.</string>
+    <string name="listening_note_used">You’ve used every play. Answer from what you heard.</string>
     <string name="listening_note_one_more">You can listen one more time.</string>
     <string name="listening_note_once">You hear it once, like in the exam. Read the questions first.</string>
     <string name="listening_note_twice">You hear it twice, like in the exam. Read the questions first.</string>
-    <string name="listening_failed">The recording didn\'t load. Check your connection and try again.</string>
-    <string name="listening_playing_note">Playing. It doesn\'t pause, like in the exam.</string>
+    <string name="listening_failed">The recording didn’t load. Check your connection and try again.</string>
+    <string name="listening_playing_note">Playing. It doesn’t pause, like in the exam.</string>
     <plurals name="listening_questions">
         <item quantity="one">Question on this recording (%d)</item>
         <item quantity="other">Questions on this recording (%d)</item>

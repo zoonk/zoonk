@@ -45,7 +45,7 @@ function ChangeCountryDialog({
             description:
               "{country} is a country's name. It always follows the colon, so it never needs an article or a case.",
             message:
-              "New country: {country}. We'll make a new plan for it. Finished lessons stay done.",
+              "New country: {country}. We’ll make a new plan for it. Finished lessons stay done.",
             values: { country: country?.name ?? "" },
           })}
         </AlertDialogDescription>

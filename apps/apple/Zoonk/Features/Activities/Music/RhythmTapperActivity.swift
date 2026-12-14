@@ -506,7 +506,7 @@ private struct RhythmCalibrationView: View {
     case .done(nil):
       String(
         localized:
-          "We couldn't match enough taps to the clicks. Try again, tapping with each one.",
+          "We couldn’t match enough taps to the clicks. Try again, tapping with each one.",
         table: "ActivitiesMusic")
     case .done:
       String(

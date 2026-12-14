@@ -21,7 +21,7 @@ export function DrillAnswerNotes({ drill, notSure, trap }: DrillAnswer) {
     <>
       {praisesNotGuessing({ drill, notSure, trap }) && (
         <p className="text-muted-foreground text-sm">
-          {t("Good call. Saying you're not sure beats a guess.")}
+          {t("Good call. Saying you’re not sure beats a guess.")}
         </p>
       )}
 

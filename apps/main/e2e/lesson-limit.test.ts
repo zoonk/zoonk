@@ -19,7 +19,7 @@ async function useUpFreeLessons(userId: string, startedLessonId?: string) {
 
 async function expectUsedUp(page: Page) {
   await expect(
-    page.getByRole("heading", { level: 1, name: "You've used your free lessons" }),
+    page.getByRole("heading", { level: 1, name: "You’ve used your free lessons" }),
   ).toBeVisible();
 
   await expect(page.getByRole("link", { name: /^Subscribe/u })).toBeVisible();
@@ -70,7 +70,7 @@ test.describe("A free learner out of lessons", () => {
     await page.goto("/today");
     await findTodayStart(page).click();
     await playStudyLesson(page);
-    await goOnTo(page, "You've used your free lessons");
+    await goOnTo(page, "You’ve used your free lessons");
     await page.getByRole("button", { name: "More options for Finding the new price" }).click();
     await page.getByRole("menuitem", { name: "Skip this lesson" }).click();
 

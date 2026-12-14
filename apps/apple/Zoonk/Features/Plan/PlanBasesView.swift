@@ -119,7 +119,7 @@ struct PlanBasesView: View {
             }
           case .failed:
             Text(
-              "We couldn't check what changes.", tableName: "Plan",
+              "We couldn’t check what changes.", tableName: "Plan",
               comment: "A change's preview failed to load")
 
             Button {

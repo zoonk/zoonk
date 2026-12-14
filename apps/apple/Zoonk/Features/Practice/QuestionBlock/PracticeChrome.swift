@@ -564,7 +564,7 @@ struct SaveFailureNotice<Line: View>: View {
 extension SaveFailureNotice {
   static var answersKept: LocalizedStringResource {
     LocalizedStringResource(
-      "That didn't go through. Your answers are kept.", table: "Practice"
+      "That didn’t go through. Your answers are kept.", table: "Practice"
     )
   }
 }
@@ -704,11 +704,11 @@ struct PracticeLoadFailureView: View {
         Label {
           if error == .network {
             Text(
-              "You're offline", tableName: "Practice",
+              "You’re offline", tableName: "Practice",
               comment: "Title when a practice screen can't load offline.")
           } else {
             Text(
-              "This didn't load", tableName: "Practice",
+              "This didn’t load", tableName: "Practice",
               comment: "Title when a practice screen can't load.")
           }
         } icon: {

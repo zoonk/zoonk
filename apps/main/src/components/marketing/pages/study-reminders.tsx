@@ -53,11 +53,11 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
           message: "One email",
         }),
         lead: t(
-          "The email opens the lesson you're on. On a day you've already studied, it doesn't come.",
+          "The email opens the lesson you’re on. On a day you’ve already studied, it doesn’t come.",
         ),
         scene: (
           <IdeaPlate
-            alt={t("Today's lessons in a study plan, the next one ready to open.")}
+            alt={t("Today’s lessons in a study plan, the next one ready to open.")}
             name="remindersToday"
           />
         ),
@@ -84,7 +84,7 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
       description:
         "The Study reminders page's statement: the pain, then what a reminder does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>The day fills up, and studying slips away.</b> It isn't that you stopped wanting to learn. <b>A reminder at your time brings you back.</b>",
+        "<b>The day fills up, and studying slips away.</b> It isn’t that you stopped wanting to learn. <b>A reminder at your time brings you back.</b>",
       values: { b },
     }),
     title: t("Study reminders: an email at the time you pick | Zoonk"),

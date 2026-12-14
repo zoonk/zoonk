@@ -106,8 +106,8 @@ final class ZoonkUITests: XCTestCase {
     // offline, whose title, message and button the audit finds don't follow Dynamic Type all the way.
     let offline = ["Check your connection and try again.", "Try again"]
     for destination in [
-      (tabTitle: "Today", screenTitle: "Today", sizedBySystem: ["Today didn't load"] + offline),
-      (tabTitle: "Plan", screenTitle: "Plan", sizedBySystem: ["Couldn't load your plan"] + offline),
+      (tabTitle: "Today", screenTitle: "Today", sizedBySystem: ["Today didn’t load"] + offline),
+      (tabTitle: "Plan", screenTitle: "Plan", sizedBySystem: ["Couldn’t load your plan"] + offline),
       (tabTitle: "Zu", screenTitle: "Zu", sizedBySystem: []),
       (tabTitle: "Search", screenTitle: "Search", sizedBySystem: []),
     ] {

@@ -97,7 +97,7 @@ function useAskCopy({
     return {
       action: t("Upload your material"),
       body: t(
-        "Your teacher's test isn't published anywhere. Upload the slides, notes or list of topics so your plan follows your class.",
+        "Your teacher’s test isn’t published anywhere. Upload the slides, notes or list of topics so your plan follows your class.",
       ),
       title: t("Add your class material"),
     };
@@ -107,7 +107,7 @@ function useAskCopy({
     return {
       action: t("Upload a document"),
       body: t("Upload the official text or guide you study from so your lessons follow it."),
-      title: t("We couldn't find the official source"),
+      title: t("We couldn’t find the official source"),
     };
   }
 
@@ -122,14 +122,14 @@ function useAskCopy({
   );
 
   if (reason === "unverified") {
-    return { action, body, title: t("We couldn't confirm the exam's details") };
+    return { action, body, title: t("We couldn’t confirm the exam’s details") };
   }
 
   return {
     action,
     body,
     title: t(
-      "{document, select, notice {We couldn't find the official notice} other {We couldn't find the official guide}}",
+      "{document, select, notice {We couldn’t find the official notice} other {We couldn’t find the official guide}}",
       { document },
     ),
   };
@@ -222,7 +222,7 @@ export function UploadRequestCard({
 
       {state === "answered" && (
         <SuggestionResult>
-          {t("Thanks. We're reading it now, and your plan will update in a few minutes.")}
+          {t("Thanks. We’re reading it now, and your plan will update in a few minutes.")}
         </SuggestionResult>
       )}
 

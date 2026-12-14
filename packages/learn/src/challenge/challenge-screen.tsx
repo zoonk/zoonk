@@ -37,7 +37,7 @@ function ChallengeWritingScreen({ run }: { run: GenerationRun }) {
       <GenerationWait kind="challengeQuestions" run={run}>
         <GenerationTimelineTitle>{t("Getting your challenge ready")}</GenerationTimelineTitle>
         <GenerationTimelineDescription>
-          {t("It starts here when it's ready.")}
+          {t("It starts here when it’s ready.")}
         </GenerationTimelineDescription>
       </GenerationWait>
     </TaskFrame>

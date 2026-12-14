@@ -46,7 +46,7 @@ export function WrittenStandingLine({ className, part }: { className?: string; p
 
   return (
     <p className={cn(line, "text-muted-foreground")}>
-      {t("Can't say yet whether this reaches the {minimum} points needed", { minimum: points })}
+      {t("Can’t say yet whether this reaches the {minimum} points needed", { minimum: points })}
     </p>
   );
 }

@@ -86,7 +86,7 @@ function TestRowLines({ row }: { row: TestRow }) {
 
   const lines = [
     row.minimum && minimumLine(row.minimum),
-    row.qualifying && t("Doesn't count toward the total"),
+    row.qualifying && t("Doesn’t count toward the total"),
   ].filter((line) => typeof line === "string");
 
   if (lines.length === 0) {
@@ -182,11 +182,11 @@ function UnjudgedLine({ entry }: { entry: MockPoints["unjudged"][number] }) {
     <p>
       {entry.name === null
         ? t(
-            "The objective tests together need {unit, select, percent {{minimum} of their points} other {{value, plural, one {# point} other {# points}}}}, and this mock exam doesn't have them all.",
+            "The objective tests together need {unit, select, percent {{minimum} of their points} other {{value, plural, one {# point} other {# points}}}}, and this mock exam doesn’t have them all.",
             values,
           )
         : t(
-            "{name} needs {unit, select, percent {{minimum} of its points} other {{value, plural, one {# point} other {# points}}}} and isn't in this mock exam.",
+            "{name} needs {unit, select, percent {{minimum} of its points} other {{value, plural, one {# point} other {# points}}}} and isn’t in this mock exam.",
             values,
           )}
     </p>

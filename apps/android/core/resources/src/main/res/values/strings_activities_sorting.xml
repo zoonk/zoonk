@@ -57,7 +57,7 @@
         <item quantity="other">%1$d of %2$d links</item>
     </plurals>
     <string name="activities_sorting_cause">Cause</string>
-    <string name="activities_sorting_not_straight">%1$s didn\'t lead straight to %2$s here. Try another link.</string>
+    <string name="activities_sorting_not_straight">%1$s didn’t lead straight to %2$s here. Try another link.</string>
     <string name="activities_sorting_removed">Removed: %1$s led to %2$s.</string>
     <string name="activities_sorting_linked">Linked: %1$s led to %2$s.</string>
     <string name="activities_sorting_cause_picked">%1$s picked. Now pick what it led to.</string>
@@ -109,8 +109,8 @@
     <string name="activities_sorting_names_left_over">Names left over</string>
     <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
     <plurals name="activities_sorting_names_dont_belong">
-        <item quantity="one">%1$d name doesn\'t belong on the diagram.</item>
-        <item quantity="other">%1$d names don\'t belong on the diagram.</item>
+        <item quantity="one">%1$d name doesn’t belong on the diagram.</item>
+        <item quantity="other">%1$d names don’t belong on the diagram.</item>
     </plurals>
     <string name="activities_sorting_put_on_spot">Put %1$s on spot %2$d</string>
     <string name="activities_sorting_spots_to_label">Spots to label</string>

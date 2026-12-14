@@ -68,7 +68,7 @@ export function SpeakingMockCard({
               {t({
                 description:
                   'Under the title "Calls are paused": the pause applies to every learner, not only this one.',
-                message: "It's the same for everyone right now. Try again later.",
+                message: "It’s the same for everyone right now. Try again later.",
               })}
             </NoticeCardDescription>
           </NoticeCardContent>
@@ -80,7 +80,7 @@ export function SpeakingMockCard({
           <WritingWait
             barHasMainAction={barHasMainAction}
             className="pt-2"
-            hint={t("Your mock opens as soon as it's ready.")}
+            hint={t("Your mock opens as soon as it’s ready.")}
             kind="speakingMock"
             writing={call.writing}
           />
@@ -102,7 +102,7 @@ export function SpeakingMockCard({
 
             <CallStartNote
               call={call}
-              failed={t("The mock didn't start. Try again in a moment.")}
+              failed={t("The mock didn’t start. Try again in a moment.")}
             />
           </>
         ))}

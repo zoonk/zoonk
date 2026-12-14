@@ -17,7 +17,7 @@ export function PlanReadyHeading() {
   const t = useExtracted();
 
   return (
-    <WaitHeading description={t("See it whenever you're ready.")} title={t("Your plan is ready")} />
+    <WaitHeading description={t("See it whenever you’re ready.")} title={t("Your plan is ready")} />
   );
 }
 
@@ -73,7 +73,7 @@ export function PlanBuilding({
             description={
               stopped
                 ? t("Your answers are saved.")
-                : t("We're choosing what you learn first. A new subject can take a minute or two.")
+                : t("We’re choosing what you learn first. A new subject can take a minute or two.")
             }
             title={stopped ? t("Building your plan stopped") : t("Building your plan")}
           />

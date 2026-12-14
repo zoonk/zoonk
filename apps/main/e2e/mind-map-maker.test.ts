@@ -126,9 +126,9 @@ test.describe("Mind map maker", () => {
       name: "notes.pdf",
     });
 
-    await expect(page.getByText("That's all you can try without an account")).toBeVisible();
+    await expect(page.getByText("That’s all you can try without an account")).toBeVisible();
     await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
-    await expect(page.getByText("We couldn't add that")).toHaveCount(0);
+    await expect(page.getByText("We couldn’t add that")).toHaveCount(0);
   });
 
   test("a visitor's text past a guest's bounds stays as a chip that says so, and the map goes from their words", async ({
@@ -210,7 +210,7 @@ test.describe("Mind map maker", () => {
     await box.fill(words);
     await page.getByRole("button", { name: "Make my map" }).click();
 
-    await expect(page.getByText("We couldn't start your map. Try again.")).toBeVisible();
+    await expect(page.getByText("We couldn’t start your map. Try again.")).toBeVisible();
 
     await page.getByRole("button", { name: "Make my map" }).click();
 

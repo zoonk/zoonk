@@ -23,7 +23,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
     headline: t.rich({
       description:
         "The Mistake review page's headline: a question the learner gets wrong keeps coming back until they get it right. <em> marks the highlighted phrase.",
-      message: "Every miss comes back <em>until it's fixed.</em>",
+      message: "Every miss comes back <em>until it’s fixed.</em>",
       values: { em },
     }),
     hero: (
@@ -68,7 +68,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
         ),
         scene: (
           <IdeaPlate
-            alt={t("Today's lessons in a study plan, with a review among them.")}
+            alt={t("Today’s lessons in a study plan, with a review among them.")}
             name="mistakePlan"
           />
         ),
@@ -96,7 +96,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
         question: t("When does a mistake count as fixed?"),
       },
       {
-        answer: t("No. It's saved when you check your answer, and it comes back on its own."),
+        answer: t("No. It’s saved when you check your answer, and it comes back on its own."),
         id: "save",
         question: t("Do I have to do anything to save a mistake?"),
       },

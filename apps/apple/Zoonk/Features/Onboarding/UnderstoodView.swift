@@ -195,7 +195,7 @@ private struct UnderstoodCard: View {
         words: draft.prompt, rewriting: $rewriting, isDisabled: isCreating,
         onRewrite: { onRewrite(.words($0)) })
 
-      StepHeader(title: Text("Here's what we understood", tableName: "Onboarding"))
+      StepHeader(title: Text("Here’s what we understood", tableName: "Onboarding"))
 
       ForEach(startable, id: \.self) { index in
         Section {
@@ -574,7 +574,7 @@ private struct RewritableWords: View {
       } footer: {
         SectionFooter {
           Text(
-            "We'll read it again. To fix one detail, use its pencil below.",
+            "We’ll read it again. To fix one detail, use its pencil below.",
             tableName: "Onboarding",
             comment: "Under the typed words while they're being changed")
         }
@@ -666,7 +666,7 @@ private struct UnderstoodRowView: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't save. Try again.", table: "Onboarding",
+            "That didn’t save. Try again.", table: "Onboarding",
             comment: "A change couldn't be saved")
         )
         .typeStyle(.note)
@@ -839,7 +839,7 @@ private struct RowEditor: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't save. Try again.", table: "Onboarding",
+            "That didn’t save. Try again.", table: "Onboarding",
             comment: "A change couldn't be saved")
         )
         .typeStyle(.note)
@@ -945,7 +945,7 @@ private struct ExplainOutcome: View {
         systemImage: "lightbulb",
         title: Text(question),
         description: Text(
-          "We'll write you a short explanation that takes about 5 minutes to read.",
+          "We’ll write you a short explanation that takes about 5 minutes to read.",
           tableName: "Onboarding",
           comment:
             "Offers a quick explanation of the learner's question, written once they tap Explain it"
@@ -990,7 +990,7 @@ private struct InstrumentOutcome: View {
       OutcomeHeader(
         systemImage: "guitars",
         title: Text(
-          "We can't teach \(instrument) yet", tableName: "Onboarding",
+          "We can’t teach \(instrument) yet", tableName: "Onboarding",
           comment:
             "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'guitar'"
         ),
@@ -1018,7 +1018,7 @@ private struct InstrumentOutcome: View {
           if joinFailed {
             FailureLine(
               message: LocalizedStringResource(
-                "That didn't save. Try again.", table: "Onboarding",
+                "That didn’t save. Try again.", table: "Onboarding",
                 comment: "A change couldn't be saved"))
           }
         }
@@ -1052,7 +1052,7 @@ private struct InstrumentOutcome: View {
     switch outcome {
     case .joined:
       String(
-        localized: "You're on the list. We'll let you know when lessons for playing are ready.",
+        localized: "You’re on the list. We’ll let you know when lessons for playing are ready.",
         table: "Onboarding", comment: "After joining the instrument waitlist")
     case .signInRequired:
       String(
@@ -1089,10 +1089,10 @@ struct DeclinedOutcome: View {
       OutcomeHeader(
         systemImage: "hand.raised",
         title: Text(
-          "We can't help with this goal", tableName: "Onboarding",
+          "We can’t help with this goal", tableName: "Onboarding",
           comment: "A goal the app declines"),
         description: Text(
-          "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?",
+          "Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?",
           tableName: "Onboarding", comment: "Why a goal is declined"))
     }
     .bottomBar {

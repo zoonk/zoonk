@@ -24,11 +24,11 @@ export function MovesNote() {
     }
 
     if (forwardOnly && mustAnswer) {
-      return t("Answer each question to move on. You can't go back to it.");
+      return t("Answer each question to move on. You can’t go back to it.");
     }
 
     if (forwardOnly) {
-      return t("You can't go back to a question once you move on.");
+      return t("You can’t go back to a question once you move on.");
     }
 
     return mustAnswer ? t("Answer each question to move on.") : null;

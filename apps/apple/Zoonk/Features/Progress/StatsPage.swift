@@ -98,7 +98,7 @@ struct StatsFailure: View {
     PageLoadFailure {
       Label {
         Text(
-          "This page didn't load", tableName: "Progress")
+          "This page didn’t load", tableName: "Progress")
       } icon: {
         Image(systemName: failure == .network ? "wifi.exclamationmark" : "exclamationmark.triangle")
       }

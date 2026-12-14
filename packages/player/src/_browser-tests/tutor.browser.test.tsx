@@ -250,7 +250,7 @@ describe("asking the tutor", () => {
 
     await expect
       .element(sheet.getByRole("alert"))
-      .toHaveTextContent("We couldn't send your last question. Try again.");
+      .toHaveTextContent("We couldn’t send your last question. Try again.");
 
     await expect.element(textbox).toHaveValue(followUp);
     expect(textbox.element().getBoundingClientRect().bottom).toBe(fieldBottom);
@@ -337,7 +337,7 @@ describe("asking the tutor", () => {
     await composer(sheet).fill("A question just past the month's messages.");
     await pressKeepingClock(sendButton(sheet));
 
-    await expect.element(sheet.getByText("This one wasn't answered.")).toBeVisible();
+    await expect.element(sheet.getByText("This one wasn’t answered.")).toBeVisible();
     await expect.element(sheet.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
     await expect.element(sheet.getByRole("alert")).toBeVisible();
 
@@ -345,10 +345,10 @@ describe("asking the tutor", () => {
 
     await expect.element(sheet.getByRole("alert")).not.toBeInTheDocument();
     await expect.element(sheet.getByRole("button", { name: "Try again" })).toBeVisible();
-    await expect.element(sheet.getByText("This one wasn't answered.")).toBeVisible();
+    await expect.element(sheet.getByText("This one wasn’t answered.")).toBeVisible();
 
     await expect
-      .element(sheet.getByText("We couldn't finish this answer."))
+      .element(sheet.getByText("We couldn’t finish this answer."))
       .not.toBeInTheDocument();
   });
 
@@ -539,7 +539,7 @@ describe("answers still being written", () => {
     const sheet = await openTutor();
     await sheet.getByRole("button", { name: "Get answer" }).click();
 
-    await expect.element(sheet.getByText("We couldn't finish this answer.")).toBeVisible();
+    await expect.element(sheet.getByText("We couldn’t finish this answer.")).toBeVisible();
 
     await press("Escape");
     await openTutor();
@@ -923,7 +923,7 @@ describe("the learner's buddy", () => {
     api.next("answer", () => Promise.resolve(tutorAnswerResponse(TUTOR_ANSWER)));
     playLesson({ lesson });
 
-    await page.getByRole("button", { name: "I didn't get this" }).click();
+    await page.getByRole("button", { name: "I didn’t get this" }).click();
 
     await expect.element(page.getByRole("dialog").getByText(TUTOR_ANSWER)).toBeVisible();
 
@@ -1100,7 +1100,7 @@ describe("docked beside the lesson", () => {
     const saveQuestion = api.hold("create");
     playLesson({ lesson });
 
-    const didntGetIt = page.getByRole("button", { name: "I didn't get this" });
+    const didntGetIt = page.getByRole("button", { name: "I didn’t get this" });
     await didntGetIt.click();
 
     await expect.element(dockedConversation().getByText("Explain it more simply")).toBeVisible();

@@ -7,12 +7,12 @@ enum PlanChangeEffect {
     audience.after == "practitioner"
       ? String(
         localized:
-          "Your next lessons will use the field's terms and cases. Finished lessons stay done.",
+          "Your next lessons will use the field’s terms and cases. Finished lessons stay done.",
         table: "Plan",
         comment: "What switching to lessons for someone who works in the goal's field does")
       : String(
         localized:
-          "Your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
+          "Your next lessons will explain the field’s terms as they come up. Finished lessons stay done.",
         table: "Plan",
         comment: "What switching to lessons for someone new to the goal's field does")
   }
@@ -71,7 +71,7 @@ struct PlanEffectDiff: View {
           Group {
             if effect != nil {
               Text(
-                "Your plan changed since you saw this. Here's what it does now.", tableName: "Plan",
+                "Your plan changed since you saw this. Here’s what it does now.", tableName: "Plan",
                 comment:
                   "Over a plan change the learner accepted: its numbers changed since it was worked out, so it asks again with today's"
               )

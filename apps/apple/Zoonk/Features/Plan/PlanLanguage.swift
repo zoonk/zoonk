@@ -161,7 +161,7 @@ struct PlanAlphabetRow: View {
       if skip.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't work. Try again in a moment.", table: "Plan",
+            "That didn’t work. Try again in a moment.", table: "Plan",
             comment: "Says skipping the alphabet failed"))
       }
     }

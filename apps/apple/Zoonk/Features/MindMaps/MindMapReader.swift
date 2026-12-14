@@ -194,7 +194,7 @@ struct MindMapReader: View {
         StateMessage {
           Label {
             Text(
-              "This map isn't available anymore.", tableName: "MindMaps")
+              "This map isn’t available anymore.", tableName: "MindMaps")
           } icon: {
             KindMark(kind: .mindMap)
           }
@@ -418,7 +418,7 @@ struct MindMapPage: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           Text(
-            "Its picture had mistakes, so here's the mind map as text.", tableName: "MindMaps"
+            "Its picture had mistakes, so here’s the mind map as text.", tableName: "MindMaps"
           )
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)

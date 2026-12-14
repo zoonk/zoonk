@@ -570,7 +570,7 @@ extension EnvironmentValues {
 /// An Undo the plan refused because it moved on since the change: no retry would help.
 struct UndoRefusedLine: View {
   static let message = LocalizedStringResource(
-    "Your plan changed after this, so it can't be undone. Adjust it again instead.",
+    "Your plan changed after this, so it can’t be undone. Adjust it again instead.",
     table: "Plan",
     comment:
       "In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own."
@@ -586,7 +586,7 @@ struct UndoRefusedLine: View {
 
 struct SuggestionSaveError: View {
   static let message = LocalizedStringResource(
-    "That didn't save. Try again.", table: "Plan",
+    "That didn’t save. Try again.", table: "Plan",
     comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
 
   var body: some View {

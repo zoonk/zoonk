@@ -125,7 +125,7 @@ struct ChallengeScreen: View {
             )
             .typeStyle(.body.weight(.semibold))
             Text(
-              "It starts here when it's ready.", tableName: "Practice",
+              "It starts here when it’s ready.", tableName: "Practice",
               comment: "A challenge waits for its questions."
             )
             .typeStyle(.note).foregroundStyle(.mutedForeground)
@@ -220,7 +220,7 @@ struct ChallengeScreen: View {
           "Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it."
       )
       : LocalizedStringResource(
-        "What it'll ask", table: "Practice",
+        "What it’ll ask", table: "Practice",
         comment:
           "Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it."
       )
@@ -341,7 +341,7 @@ struct ChallengeScreen: View {
       }
 
       return LocalizedStringResource(
-        "The unit's call", table: "Practice",
+        "The unit’s call", table: "Practice",
         comment:
           "Title of a language goal's challenge, a speaking practice call, before it's written.")
     }
@@ -492,7 +492,7 @@ struct ChallengeScreen: View {
         .foregroundStyle(.mutedForeground)
       } else {
         Text(
-          "You've used your free lessons", tableName: "Practice"
+          "You’ve used your free lessons", tableName: "Practice"
         )
         .typeStyle(.body.weight(.semibold))
         Text(
@@ -605,7 +605,7 @@ struct ChallengeScreen: View {
   }
 
   private static let notDone = LocalizedStringResource(
-    "That didn't go through. Try again in a moment.", table: "Practice",
+    "That didn’t go through. Try again in a moment.", table: "Practice",
     comment: "A challenge's start or move failed.")
 }
 

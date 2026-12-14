@@ -140,8 +140,8 @@ msgid "Scroll right"
 msgstr "오른쪽으로 스크롤하기"
 
 #: src/activities/_components/activity-sound-button.tsx
-msgctxt "ZmADei"
-msgid "The sound couldn't load. You can still see every note."
+msgctxt "5nJ3sB"
+msgid "The sound couldn’t load. You can still see every note."
 msgstr "소리를 불러오지 못했어요. 그래도 모든 음표를 볼 수 있어요."
 
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
@@ -156,8 +156,8 @@ msgid "Play without pressing a fret"
 msgstr "프렛을 누르지 않고 연주"
 
 #: src/activities/_components/guitar-fretboard.tsx
-msgctxt "hKgOZu"
-msgid "Don't play this string"
+msgctxt "dgQ_kd"
+msgid "Don’t play this string"
 msgstr "이 줄은 연주하지 않음"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
@@ -166,8 +166,8 @@ msgid "Running {runtime} code needs a connection."
 msgstr "{runtime} 코드를 실행하려면 연결이 필요해요."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "Gu9UFI"
-msgid "We couldn't run your code."
+msgctxt "BA_QQo"
+msgid "We couldn’t run your code."
 msgstr "코드를 실행하지 못했어요."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
@@ -176,8 +176,8 @@ msgid "This program is too long to run. Shorten it and try again."
 msgstr "이 프로그램은 실행하기에 너무 길어요. 줄인 다음 다시 시도해 보세요."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "eYmsAC"
-msgid "{runtime} didn't load. Check your connection and try again."
+msgctxt "GIRtse"
+msgid "{runtime} didn’t load. Check your connection and try again."
 msgstr "{runtime}을(를) 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
 
 #. In a code exercise's output box while the program is being started.
@@ -604,8 +604,8 @@ msgid "Cause"
 msgstr "원인"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "_tv81B"
-msgid "{cause} didn't lead straight to {effect} here. Try another link."
+msgctxt "P_Jwjz"
+msgid "{cause} didn’t lead straight to {effect} here. Try another link."
 msgstr "여기서는 {cause}에서 {effect}(으)로 바로 이어지지 않았어요. 다른 연결 고리를 만들어 보세요."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
@@ -806,18 +806,18 @@ msgid "This output is for your input. Reset the input to check your answer."
 msgstr "이 결과는 입력한 내용에 대한 결과예요. 답을 확인하려면 입력을 초기화해 보세요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "3yH3qo"
-msgid "We'll stop for you to predict a value."
+msgctxt "JBfTsD"
+msgid "We’ll stop for you to predict a value."
 msgstr "값을 예상해 볼 수 있도록 잠시 멈출게요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "6uNMzr"
-msgid "That's the whole run."
+msgctxt "Av2xxz"
+msgid "That’s the whole run."
 msgstr "실행이 모두 끝났어요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "PZfuUl"
-msgid "That's the whole run. Check your predictions when you're ready."
+msgctxt "QUqKDT"
+msgid "That’s the whole run. Check your predictions when you’re ready."
 msgstr "실행이 모두 끝났어요. 준비가 되면 예상이 맞는지 확인하세요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
@@ -851,8 +851,8 @@ msgid "Predict first. Then step forward to see what happens."
 msgstr "먼저 예상해 보세요. 그다음 한 단계 진행해 결과를 확인해 보세요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "OsfnDf"
-msgid "Step forward to see if you're right."
+msgctxt "5vWdFH"
+msgid "Step forward to see if you’re right."
 msgstr "다음 단계로 넘어가 예상이 맞는지 확인해 보세요."
 
 #: src/activities/code-tracer/tracer-parts.tsx
@@ -1077,13 +1077,13 @@ msgid "Problem"
 msgstr "문제"
 
 #: src/activities/find-error/find-error-activity.tsx
-msgctxt "-gEihu"
-msgid "The AI's answer. One step is wrong: spot the AI's mistake."
+msgctxt "kx-uSp"
+msgid "The AI’s answer. One step is wrong: spot the AI’s mistake."
 msgstr "AI의 답변이에요. 풀이 과정 중 한 단계가 틀렸어요. AI의 실수를 찾아보세요."
 
 #: src/activities/find-error/find-error-activity.tsx
-msgctxt "x9tWpR"
-msgid "The AI assistant's answer"
+msgctxt "Rfb1x6"
+msgid "The AI assistant’s answer"
 msgstr "AI 도우미의 답변"
 
 #: src/activities/find-error/find-error-activity.tsx
@@ -1092,8 +1092,8 @@ msgid "Worked answer"
 msgstr "풀이 과정"
 
 #: src/activities/find-error/find-error-activity.tsx
-msgctxt "QiUVvv"
-msgid "An AI assistant's answer in {count} steps. One step is wrong; pick it."
+msgctxt "dIHdOc"
+msgid "An AI assistant’s answer in {count} steps. One step is wrong; pick it."
 msgstr "AI 도우미의 답변은 {count}개의 풀이 과정으로 되어 있어요. 틀린 과정 하나를 고르세요."
 
 #: src/activities/find-error/find-error-activity.tsx
@@ -1132,8 +1132,8 @@ msgid "Sliders and a chart of {output} across {variable}."
 msgstr "{output} 값이 {variable}에 따라 어떻게 달라지는지 보여 주는 슬라이더와 그래프예요."
 
 #: src/activities/formula-model/formula-model-description.tsx
-msgctxt "ASiIBJ"
-msgid "For comparison, at {input} it's {value}."
+msgctxt "i3eM_x"
+msgid "For comparison, at {input} it’s {value}."
 msgstr "비교해 보면 {input}일 때는 {value}(이)가 나와요."
 
 #: src/activities/formula-model/formula-model-events.tsx
@@ -1264,8 +1264,8 @@ msgid "Same notes on guitar"
 msgstr "같은 음 (기타)"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
-msgctxt "H31CQX"
-msgid "These notes don't fit in one hand shape on the guitar."
+msgctxt "s0_POV"
+msgid "These notes don’t fit in one hand shape on the guitar."
 msgstr "이 음들은 기타에서 한 번에 짚을 수 없어요."
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
@@ -1422,8 +1422,8 @@ msgid "Pick a name for spot {number}, or drag it onto any spot."
 msgstr "{number}번 자리에 넣을 이름을 고르거나 원하는 자리로 끌어다 놓으세요."
 
 #: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "S_5x1D"
-msgid "{count, plural, one {# name doesn't belong on the diagram.} other {# names don't belong on the diagram.}}"
+msgctxt "mRm4Dc"
+msgid "{count, plural, one {# name doesn’t belong on the diagram.} other {# names don’t belong on the diagram.}}"
 msgstr "{count, plural, other {도표에 들어갈 곳이 없는 이름이 #개 있어요.}}"
 
 #: src/activities/labeled-diagram/name-bank.tsx
@@ -1465,8 +1465,8 @@ msgid "Move the line {line}"
 msgstr "{line} 선 옮기기"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "vomz5L"
-msgid "{line} hasn't moved."
+msgctxt "M-HS9V"
+msgid "{line} hasn’t moved."
 msgstr "{line}은(는) 이동하지 않았어요."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
@@ -1543,8 +1543,8 @@ msgid "{map} with {count} places to explore: {places}."
 msgstr "{map}에서 둘러볼 수 있는 장소 {count}곳: {places}."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "2p1LR9"
-msgid "This map can't be shown. Continue to the next screen."
+msgctxt "cvHifG"
+msgid "This map can’t be shown. Continue to the next screen."
 msgstr "이 지도를 표시할 수 없어요. 다음 화면으로 넘어가세요."
 
 #. A place labeled on a map: use its usual name in your language.
@@ -1734,8 +1734,8 @@ msgid "Borders are simplified."
 msgstr "국경을 간략하게 표시했어요."
 
 #: src/activities/map-explorer/use-base-map-words.ts
-msgctxt "kLw_vQ"
-msgid "Simplified street plan, after John Snow's 1854 map."
+msgctxt "yfivzh"
+msgid "Simplified street plan, after John Snow’s 1854 map."
 msgstr "존 스노의 1854년 지도를 바탕으로 간략하게 그린 거리 지도예요."
 
 #: src/activities/match-pairs/match-pairs-activity.tsx
@@ -1972,8 +1972,8 @@ msgid "Melody"
 msgstr "멜로디"
 
 #: src/activities/notation-player/notation-player-activity.tsx
-msgctxt "rVVJz4"
-msgid "The music couldn't load. Check your connection and try again."
+msgctxt "eekTeX"
+msgid "The music couldn’t load. Check your connection and try again."
 msgstr "음악을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
 
 #: src/activities/notation-player/notation-player-activity.tsx
@@ -2059,8 +2059,8 @@ msgstr "일치함"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 #: src/activities/pattern-tester/regex-samples.tsx
-msgctxt "UV4gWf"
-msgid "doesn't match"
+msgctxt "OVDUec"
+msgid "doesn’t match"
 msgstr "일치하지 않음"
 
 #: src/activities/pattern-tester/formula-examples.tsx
@@ -2112,19 +2112,19 @@ msgstr "수식을 완성해 결과를 확인해 보세요."
 
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "eqf4iQ"
-msgid "There's no {name} in this task. Use {names}."
+msgctxt "cflc0s"
+msgid "There’s no {name} in this task. Use {names}."
 msgstr "이 문제에 {name}은(는) 없어요. {names}을(를) 사용해 보세요."
 
 #. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "TcEdiz"
-msgid "Can't read what comes after “{start}”."
+msgctxt "hGSAjL"
+msgid "Can’t read what comes after “{start}”."
 msgstr "“{start}” 뒤의 내용을 해석할 수 없어요."
 
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "ANWDnL"
-msgid "Can't read this formula."
+msgctxt "7G9uQb"
+msgid "Can’t read this formula."
 msgstr "이 수식을 해석할 수 없어요."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
@@ -2250,8 +2250,8 @@ msgid "Symbols"
 msgstr "기호"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "hhwcvA"
-msgid "A text box for a regular expression, tested live against examples that should and shouldn't match."
+msgctxt "Ro4WiR"
+msgid "A text box for a regular expression, tested live against examples that should and shouldn’t match."
 msgstr "정규 표현식 입력란이에요. 일치해야 하는 예시와 일치하면 안 되는 예시로 입력 내용을 실시간으로 확인해요."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
@@ -2285,8 +2285,8 @@ msgid "matched"
 msgstr "일치함"
 
 #: src/activities/pattern-tester/regex-samples.tsx
-msgctxt "ZZjn6Y"
-msgid "Don't repeat a repeating group"
+msgctxt "P-sn3Q"
+msgid "Don’t repeat a repeating group"
 msgstr "반복 그룹을 다시 반복하지 마세요"
 
 #: src/activities/pattern-tester/regex-samples.tsx
@@ -2458,8 +2458,8 @@ msgid "Tap with each click · {click} of {total}"
 msgstr "클릭 소리마다 탭하세요 · {click}/{total}회"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-msgctxt "U3WmLU"
-msgid "We couldn't match enough taps to the clicks. Try again, tapping with each one."
+msgctxt "0rKMvV"
+msgid "We couldn’t match enough taps to the clicks. Try again, tapping with each one."
 msgstr "클릭 소리에 맞춘 탭을 충분히 감지하지 못했어요. 소리가 날 때마다 탭하며 다시 시도해 보세요."
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
@@ -2602,8 +2602,8 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "비교할 두 자료: {first}, {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
+msgctxt "I8aAH0"
+msgid "SQLite didn’t load. Check your connection and try again."
 msgstr "SQLite를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
@@ -2647,8 +2647,8 @@ msgid "A query that works"
 msgstr "올바른 결과를 내는 쿼리"
 
 #: src/activities/sql-playground/sql-result.tsx
-msgctxt "4Mvrfh"
-msgid "The query ran but didn't return a table. Use SELECT to get rows."
+msgctxt "M8ytsD"
+msgid "The query ran but didn’t return a table. Use SELECT to get rows."
 msgstr "쿼리는 실행됐지만 결과 테이블이 없어요. SELECT로 행을 가져오세요."
 
 #: src/activities/sql-playground/sql-result.tsx
@@ -2895,8 +2895,8 @@ msgid "I can listen now"
 msgstr "이제 들을 수 있어요"
 
 #: src/components/cant-listen-switch.tsx
-msgctxt "K8wsFm"
-msgid "I can't listen now"
+msgctxt "VNboNe"
+msgid "I can’t listen now"
 msgstr "지금은 들을 수 없어요"
 
 #. Keyboard hint under an answer box, right after a picture of the Enter key: pressing Enter checks the answer. Lowercase, one word if possible.
@@ -3054,8 +3054,8 @@ msgstr "{current}번째 개념 (총 {total}개)"
 
 #. Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach.
 #: src/lesson/_components/opening-map.tsx
-msgctxt "K3OgeW"
-msgid "What you'll learn in this lesson"
+msgctxt "NU9JUx"
+msgid "What you’ll learn in this lesson"
 msgstr "이 레슨에서 배울 내용"
 
 #. Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.
@@ -3118,8 +3118,8 @@ msgid "Nothing was lost. Try again in a moment."
 msgstr "사라진 내용은 없어요. 잠시 후 다시 시도해 보세요."
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "ObBVZr"
-msgid "We couldn't open this lesson"
+msgctxt "PW2aYb"
+msgid "We couldn’t open this lesson"
 msgstr "이 레슨을 열지 못했어요"
 
 #: src/lesson/access/lesson-access-screen.tsx
@@ -3134,13 +3134,13 @@ msgid "The link may be old or mistyped."
 msgstr "오래된 링크이거나 주소가 잘못 입력되었을 수 있어요."
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "t12Boe"
-msgid "This lesson isn't available"
+msgctxt "jRli8g"
+msgid "This lesson isn’t available"
 msgstr "이 레슨은 이용할 수 없어요"
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "bBaQAY"
-msgid "You've been logged out"
+msgctxt "_bnFyB"
+msgid "You’ve been logged out"
 msgstr "로그아웃됐어요"
 
 #: src/lesson/access/lesson-slow-down.tsx
@@ -3169,8 +3169,8 @@ msgid "Back to chapter"
 msgstr "챕터로 돌아가기"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "U_fdgH"
-msgid "What's next"
+msgctxt "WjqxOk"
+msgid "What’s next"
 msgstr "다음 할 일"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
@@ -3215,8 +3215,8 @@ msgstr "아니요, 괜찮아요"
 
 #. Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.
 #: src/lesson/controls/didnt-get-it-button.tsx
-msgctxt "hmESnc"
-msgid "I didn't get this"
+msgctxt "qxNLfl"
+msgid "I didn’t get this"
 msgstr "이해가 안 돼요"
 
 #. Button the learner taps to see the lesson's explanation before answering this question.
@@ -3250,8 +3250,8 @@ msgid "Explain my answer"
 msgstr "내 답 해설 보기"
 
 #: src/lesson/feedback/explain-answer.tsx
-msgctxt "I_NpAB"
-msgid "We couldn't explain it right now. Try again in a moment."
+msgctxt "7-wGfI"
+msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "지금은 설명해 드릴 수 없어요. 잠시 후 다시 시도해 보세요."
 
 #: src/lesson/feedback/lesson-explain.tsx
@@ -3313,14 +3313,14 @@ msgstr "이렇게 들렸어요"
 
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
 #: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "FtNhyg"
-msgid "This question was updated after you started, so this answer doesn't count."
+msgctxt "XDB5H3"
+msgid "This question was updated after you started, so this answer doesn’t count."
 msgstr "시작한 뒤에 이 문제가 업데이트되어 이번 답은 반영되지 않아요."
 
 #. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
 #: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "anAJb5"
-msgid "This question was already checked a few times today, so this answer doesn't count."
+msgctxt "pxTzWR"
+msgid "This question was already checked a few times today, so this answer doesn’t count."
 msgstr "오늘 이미 이 문제를 몇 번 확인해서, 이번 답은 점수에 반영되지 않아요."
 
 #: src/lesson/feedback/lesson-verdict.tsx
@@ -3388,8 +3388,8 @@ msgid "Again"
 msgstr "다시"
 
 #: src/lesson/lesson-notice.tsx
-msgctxt "KC15MC"
-msgid "Your answer here didn't save. Answer it again to finish the lesson."
+msgctxt "Oyoc_w"
+msgid "Your answer here didn’t save. Answer it again to finish the lesson."
 msgstr "이 문제의 답이 저장되지 않았어요. 레슨을 마치려면 다시 답해 주세요."
 
 #: src/lesson/lesson-notice.tsx
@@ -3419,8 +3419,8 @@ msgid "Leave"
 msgstr "나가기"
 
 #: src/lesson/lesson-player-header.tsx
-msgctxt "evHhXy"
-msgid "Your answer hasn't been checked, so it won't be kept."
+msgctxt "jkU8PM"
+msgid "Your answer hasn’t been checked, so it won’t be kept."
 msgstr "아직 확인되지 않은 답은 저장되지 않아요."
 
 #: src/lesson/lesson-player-header.tsx
@@ -3434,8 +3434,8 @@ msgid "Not saved yet"
 msgstr "아직 저장되지 않음"
 
 #: src/lesson/lesson-player-header.tsx
-msgctxt "4fcWWV"
-msgid "Some answers aren't saved yet. We'll keep trying while this lesson is open."
+msgctxt "RgSCx5"
+msgid "Some answers aren’t saved yet. We’ll keep trying while this lesson is open."
 msgstr "아직 저장되지 않은 답이 있어요. 이 레슨이 열려 있는 동안 계속 저장을 시도할게요."
 
 #: src/lesson/lesson-player-header.tsx
@@ -3597,8 +3597,8 @@ msgstr "일상 예시"
 
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
-msgctxt "AlhfZ4"
-msgid "Just a guess, it doesn't count"
+msgctxt "cSoCkw"
+msgid "Just a guess, it doesn’t count"
 msgstr "예상일 뿐, 점수에는 반영되지 않아요"
 
 #: src/lesson/steps/lesson-answer-field.tsx
@@ -3614,13 +3614,13 @@ msgstr "브라우저 설정에서 마이크를 허용한 다음 녹음 버튼을
 
 #. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "idhizk"
-msgid "We can't use your microphone. Check it, then tap Record."
+msgctxt "7bAGHZ"
+msgid "We can’t use your microphone. Check it, then tap Record."
 msgstr "마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음 버튼을 눌러 보세요."
 
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "begRkt"
-msgid "I can't talk now"
+msgctxt "Du_2Gi"
+msgid "I can’t talk now"
 msgstr "지금은 말할 수 없어요"
 
 #: src/lesson/steps/spoken-answer-step.tsx
@@ -3629,8 +3629,8 @@ msgid "I can talk now"
 msgstr "이제 말할 수 있어요"
 
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "2fUdG_"
-msgid "This device can't record your voice."
+msgctxt "2Ti7Hb"
+msgid "This device can’t record your voice."
 msgstr "이 기기에서는 음성을 녹음할 수 없어요."
 
 #: src/lesson/steps/summary-step.tsx
@@ -3733,8 +3733,8 @@ msgid "Map {current, number} of {total, number}"
 msgstr "전체 {total, number}개 맵 중 {current, number}번째"
 
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "Vxnu0A"
-msgid "Its picture had mistakes, so here's the mind map as text."
+msgctxt "F7hTXT"
+msgid "Its picture had mistakes, so here’s the mind map as text."
 msgstr "그림에 잘못된 부분이 있어 마인드맵을 글로 보여 드려요."
 
 #: src/mind-maps/mind-map-slides.tsx
@@ -3760,13 +3760,13 @@ msgid "Tap the map to zoom in"
 msgstr "맵을 탭하면 확대돼요"
 
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "7FWazb"
-msgid "We couldn't reach the server. Check your connection."
+msgctxt "OOPNmG"
+msgid "We couldn’t reach the server. Check your connection."
 msgstr "서버에 연결하지 못했어요. 인터넷 연결을 확인해 보세요."
 
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "WE1JdL"
-msgid "This map isn't available anymore."
+msgctxt "zT5fGr"
+msgid "This map isn’t available anymore."
 msgstr "이 마인드맵은 더 이상 볼 수 없어요."
 
 #: src/questions/ask-call-tutor-button.tsx
@@ -3843,8 +3843,8 @@ msgstr "왜 이런 예상 점수가 나왔을까요?"
 
 #. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "4I1pjJ"
-msgid "Why didn't I get every goal across?"
+msgctxt "3XId8P"
+msgid "Why didn’t I get every goal across?"
 msgstr "왜 모든 목표를 다 전달하지 못했을까요?"
 
 #. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
@@ -3906,8 +3906,8 @@ msgid "About your answer to “<question></question>”"
 msgstr "“<question></question>”에 답한 내용에 대해"
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "KQvwZ5"
-msgid "We couldn't finish this answer."
+msgctxt "39YKla"
+msgid "We couldn’t finish this answer."
 msgstr "답변을 마무리하지 못했어요."
 
 #. The study buddy is writing its answer; it speaks as "I".
@@ -3922,8 +3922,8 @@ msgid "Get answer"
 msgstr "답변 받기"
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "TtobyB"
-msgid "This one wasn't answered."
+msgctxt "-mnrSy"
+msgid "This one wasn’t answered."
 msgstr "이 질문에는 답변하지 못했어요."
 
 #: src/questions/lesson-question-answer.tsx
@@ -3937,8 +3937,8 @@ msgid "No answer available."
 msgstr "답변이 없어요."
 
 #: src/questions/lesson-question-composer.tsx
-msgctxt "pLRK5_"
-msgid "We couldn't send your last question. Try again."
+msgctxt "Gq2TIL"
+msgid "We couldn’t send your last question. Try again."
 msgstr "마지막 질문을 보내지 못했어요. 다시 시도해 보세요."
 
 #: src/questions/lesson-question-composer.tsx
@@ -3957,8 +3957,8 @@ msgid "Ask a question"
 msgstr "질문하기"
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "NYRAZH"
-msgid "You've been logged out."
+msgctxt "OsQ4dT"
+msgid "You’ve been logged out."
 msgstr "로그아웃됐어요."
 
 #: src/questions/lesson-question-errors.tsx
@@ -3972,8 +3972,8 @@ msgid "This lesson is no longer available."
 msgstr "이 레슨은 더 이상 이용할 수 없어요."
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "g4aIUa"
-msgid "We couldn't send this question. Try again."
+msgctxt "nYCYdK"
+msgid "We couldn’t send this question. Try again."
 msgstr "이 질문을 보내지 못했어요. 다시 시도해 보세요."
 
 #: src/questions/lesson-question-errors.tsx
@@ -4117,13 +4117,13 @@ msgid "About this question"
 msgstr "이 문제에 대해"
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "wfxYSP"
-msgid "Couldn't load earlier messages. Try again."
+msgctxt "vgFpvo"
+msgid "Couldn’t load earlier messages. Try again."
 msgstr "이전 메시지를 불러오지 못했어요. 다시 시도해 보세요."
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "wMoDaY"
-msgid "Couldn't load earlier questions. Try again."
+msgctxt "nfW0Bk"
+msgid "Couldn’t load earlier questions. Try again."
 msgstr "이전 질문을 불러오지 못했어요. 다시 시도해 보세요."
 
 #: src/questions/lesson-question-turn.tsx
@@ -4230,14 +4230,14 @@ msgid "Open link"
 msgstr "링크 열기"
 
 #: src/questions/tutor-markdown.tsx
-msgctxt "xpHtfD"
-msgid "We couldn't open this step. Try again."
+msgctxt "kIrDAE"
+msgid "We couldn’t open this step. Try again."
 msgstr "이 단계를 열지 못했어요. 다시 시도해 보세요."
 
 #. Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since
 #: src/questions/tutor-markdown.tsx
-msgctxt "GYMJ1y"
-msgid "This step isn't available anymore."
+msgctxt "CUjwGu"
+msgid "This step isn’t available anymore."
 msgstr "이 단계는 더 이상 이용할 수 없어요."
 
 #: src/questions/tutor-suggestion-words.ts
@@ -4286,8 +4286,8 @@ msgid "What comes next?"
 msgstr "다음에는 뭘 하나요?"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "rhcjoX"
-msgid "What's left to study here?"
+msgctxt "o4mdul"
+msgid "What’s left to study here?"
 msgstr "여기서 공부할 게 뭐가 남았나요?"
 
 #: src/questions/use-tutor-suggestions.ts

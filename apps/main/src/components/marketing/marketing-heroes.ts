@@ -60,13 +60,13 @@ export async function getMarketingHeroes(
         message: "Make a mind map of any topic.",
       }),
     },
-    "mistake-review": { promise: t("Review each mistake until it's fixed.") },
+    "mistake-review": { promise: t("Review each mistake until it’s fixed.") },
     "mock-exams": { promise: t("Mock exams timed like the real one.") },
     "personal-tutor": {
       promise: t({
         description:
           "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-        message: "A personal tutor for the question you're on.",
+        message: "A personal tutor for the question you’re on.",
       }),
     },
     "school-and-college": {
@@ -83,10 +83,10 @@ export async function getMarketingHeroes(
       }),
     },
     "skip-what-you-know": { promise: t("Skip what you know with a short test.") },
-    "spaced-review": { promise: t("Spaced review, right before you'd forget.") },
+    "spaced-review": { promise: t("Spaced review, right before you’d forget.") },
     "study-plan": { promise: t("A study plan, a few lessons at a time.") },
     "study-reminders": { promise: t("Study reminders at the time you pick.") },
-    "writing-feedback": { promise: t("Writing feedback by your exam's own criteria.") },
+    "writing-feedback": { promise: t("Writing feedback by your exam’s own criteria.") },
     "your-own-material": { promise: t("A study plan from your own material.") },
   };
 }

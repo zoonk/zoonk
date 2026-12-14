@@ -37,7 +37,7 @@ export function SqlResult({
         <ActivityCanvasLabel className="font-medium" role="status">
           {status ??
             (result.columns.length === 0
-              ? t("The query ran but didn't return a table. Use SELECT to get rows.")
+              ? t("The query ran but didn’t return a table. Use SELECT to get rows.")
               : t(
                   "{count, plural, =0 {Your result has no rows} one {Your result: # row} other {Your result: # rows}}",
                   { count: result.rows.length },

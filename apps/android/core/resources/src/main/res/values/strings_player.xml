@@ -12,7 +12,7 @@
     <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">Example</string>
     <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
-    <string name="player_opening_map_title">What you\'ll learn in this lesson</string>
+    <string name="player_opening_map_title">What you’ll learn in this lesson</string>
     <!-- Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers. -->
     <string name="player_opening_map_hint">Tap an idea to see what it covers</string>
     <!-- For TalkBack: a numbered idea on the opening map of the lesson's ideas. -->
@@ -20,10 +20,10 @@
     <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
     <string name="player_opening_map_show">See what it covers</string>
     <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
-    <string name="player_didnt_get_it">I didn\'t get this</string>
+    <string name="player_didnt_get_it">I didn’t get this</string>
     <string name="player_progress">Lesson progress</string>
     <string name="player_leave_title">Leave for now?</string>
-    <string name="player_leave_description">Your answer hasn\'t been checked, so it won\'t be kept.</string>
+    <string name="player_leave_description">Your answer hasn’t been checked, so it won’t be kept.</string>
     <string name="player_keep_writing">Keep writing</string>
 
     <string name="player_action_check">Check</string>
@@ -41,7 +41,7 @@
     <string name="player_previous_screen">Previous screen</string>
 
     <string name="player_quick_check">Quick check · %1$s of %2$s</string>
-    <string name="player_notice_answer_not_saved">Your answer here didn\'t save. Answer it again to finish the lesson.</string>
+    <string name="player_notice_answer_not_saved">Your answer here didn’t save. Answer it again to finish the lesson.</string>
     <string name="player_notice_picture_ready">This question was waiting for its picture. Answer it to finish the lesson.</string>
     <string name="player_notice_writing_skipped">Writing is off for today.</string>
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
@@ -51,29 +51,29 @@
     <!-- [answer-verdict] Verdict on an answer that is almost right. -->
     <string name="player_verdict_almost">Almost there</string>
     <string name="player_verdict_correct">Correct!</string>
-    <string name="player_verdict_guess">Here\'s the answer</string>
+    <string name="player_verdict_guess">Here’s the answer</string>
     <string name="player_verdict_guess_right">Good guess!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->
     <string name="player_verdict_incorrect">Not quite</string>
-    <string name="player_verdict_sample_answer">Here\'s a good answer</string>
+    <string name="player_verdict_sample_answer">Here’s a good answer</string>
     <string name="player_verdict_typo">Right, watch the spelling</string>
     <!-- Verdict when the learner's answer wasn't checked this time. -->
     <string name="player_verdict_unchecked">Not checked this time</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
-    <string name="player_unchecked_updated">This question was updated after you started, so this answer doesn\'t count.</string>
+    <string name="player_unchecked_updated">This question was updated after you started, so this answer doesn’t count.</string>
     <string name="player_spelled">Spelled:</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
     <string name="player_also_correct_label">Also correct:</string>
     <string name="player_explain_answer">Explain my answer</string>
-    <string name="player_explain_answer_failed">We couldn\'t explain it right now. Try again in a moment.</string>
+    <string name="player_explain_answer_failed">We couldn’t explain it right now. Try again in a moment.</string>
     <string name="player_explain_answer_title">Why that answer misses</string>
     <!-- Heading of the panel that recaps the lesson, not a button. -->
     <string name="player_from_the_lesson">From the lesson</string>
     <string name="player_offer_taking_time">Taking your time? %1$s can explain it another way.</string>
     <string name="player_offer_no_thanks">No thanks</string>
     <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
-    <string name="player_unchecked_already_checked">This question was already checked a few times today, so this answer doesn\'t count.</string>
+    <string name="player_unchecked_already_checked">This question was already checked a few times today, so this answer doesn’t count.</string>
     <plurals name="player_key_points">
         <item quantity="one">%1$s of %2$s key point</item>
         <item quantity="other">%1$s of %2$s key points</item>
@@ -84,7 +84,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_comes_back_at_end">This question comes back at the end of the lesson</string>
 
     <!-- Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored. -->
-    <string name="player_guess_chip">Just a guess, it doesn\'t count</string>
+    <string name="player_guess_chip">Just a guess, it doesn’t count</string>
     <string name="player_answer_options">Answer options</string>
     <string name="player_worked_example">Worked example</string>
     <string name="player_worked_example_steps">Steps</string>
@@ -104,17 +104,17 @@ Marks the learner's answer as wrong. -->
     <string name="player_your_answer">Your answer</string>
     <string name="player_write_your_answer">Write your answer</string>
 
-    <string name="player_not_written_title">This lesson isn\'t ready yet</string>
+    <string name="player_not_written_title">This lesson isn’t ready yet</string>
     <string name="player_get_it_ready">Prepare</string>
     <string name="player_getting_lesson_ready">Getting your lesson ready</string>
     <string name="player_getting_challenge_ready">Getting your challenge ready</string>
     <string name="player_lesson_ready">Your lesson is ready</string>
-    <string name="player_wait_stopped">We couldn\'t get this lesson ready</string>
+    <string name="player_wait_stopped">We couldn’t get this lesson ready</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_lesson">Start</string>
-    <string name="player_challenge_not_written_title">This challenge isn\'t ready yet</string>
+    <string name="player_challenge_not_written_title">This challenge isn’t ready yet</string>
     <string name="player_challenge_ready">Your challenge is ready</string>
-    <string name="player_challenge_wait_stopped">We couldn\'t get this challenge ready</string>
+    <string name="player_challenge_wait_stopped">We couldn’t get this challenge ready</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_challenge">Start</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -138,13 +138,13 @@ Marks the learner's answer as wrong. -->
     <string name="player_phase_draw_line_2">Drawing an icon for each idea…</string>
     <string name="player_challenge_phase_plan">Planning the challenge</string>
     <string name="player_challenge_phase_plan_line_1">Picking the situation…</string>
-    <string name="player_challenge_phase_plan_line_2">Mapping the choices you\'ll face…</string>
+    <string name="player_challenge_phase_plan_line_2">Mapping the choices you’ll face…</string>
     <string name="player_challenge_phase_write">Writing the challenge</string>
     <string name="player_challenge_phase_write_line_1">Writing what each choice leads to…</string>
     <string name="player_challenge_phase_write_line_2">Checking every path…</string>
     <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
     <string name="player_challenge_phase_fix">Fixing what the check found</string>
-    <string name="player_challenge_phase_fix_line_1">Rewriting the parts that didn\'t add up…</string>
+    <string name="player_challenge_phase_fix_line_1">Rewriting the parts that didn’t add up…</string>
     <string name="player_writing_note">It takes a few minutes, and keeps going if you leave.</string>
     <string name="player_start_note">Getting it ready takes a few minutes.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
@@ -153,17 +153,17 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">Review %1$s idea</item>
         <item quantity="other">Review %1$s ideas</item>
     </plurals>
-    <string name="player_set_aside_title">This lesson isn\'t available</string>
+    <string name="player_set_aside_title">This lesson isn’t available</string>
     <string name="player_set_aside_description">Your plan goes on without it.</string>
 
     <string name="player_opening_lesson">Opening your lesson</string>
-    <string name="player_open_failed">We couldn\'t open the lesson. Try again, or log in to keep going.</string>
+    <string name="player_open_failed">We couldn’t open the lesson. Try again, or log in to keep going.</string>
     <string name="player_try_again">Try again</string>
     <string name="player_back">Back</string>
-    <string name="player_not_found_title">This lesson isn\'t available</string>
-    <string name="player_cant_talk_now">I can\'t talk now</string>
+    <string name="player_not_found_title">This lesson isn’t available</string>
+    <string name="player_cant_talk_now">I can’t talk now</string>
     <string name="player_can_talk_now">I can talk now</string>
-    <string name="player_cant_listen_now">I can\'t listen now</string>
+    <string name="player_cant_listen_now">I can’t listen now</string>
     <string name="player_can_listen_now">I can listen now</string>
     <string name="player_what_we_heard">What we heard</string>
     <!-- Read by screen readers after a word of a spoken answer the learner skipped. -->
@@ -208,10 +208,10 @@ Marks the learner's answer as wrong. -->
     <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
     <string name="player_unsupported_title">This screen needs the latest Zoonk</string>
     <!-- Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen. -->
-    <string name="player_unsupported_description">Update the app to do it, or continue without it. It won\'t count against you.</string>
+    <string name="player_unsupported_description">Update the app to do it, or continue without it. It won’t count against you.</string>
     <!-- Button that opens the app's store page to install the latest version. -->
     <string name="player_update_app">Update</string>
-    <string name="player_start_failed_title">We couldn\'t open this lesson</string>
+    <string name="player_start_failed_title">We couldn’t open this lesson</string>
     <string name="player_start_failed_description">Nothing you did was lost.</string>
     <string name="player_slow_down_title">Take a short break</string>
     <plurals name="player_slow_down_description">
@@ -223,8 +223,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_lesson_complete">Lesson complete</string>
     <string name="player_already_knew">You already knew this</string>
     <string name="player_saving_progress">Saving your progress…</string>
-    <string name="player_save_failed">That didn\'t go through. Your answers are kept.</string>
-    <string name="player_lesson_not_saved">Your lesson isn\'t saved yet</string>
+    <string name="player_save_failed">That didn’t go through. Your answers are kept.</string>
+    <string name="player_lesson_not_saved">Your lesson isn’t saved yet</string>
     <string name="player_next_lesson">Next lesson</string>
     <string name="player_back_to_chapter">Back to chapter</string>
     <string name="player_back_to_unit">Back to unit</string>

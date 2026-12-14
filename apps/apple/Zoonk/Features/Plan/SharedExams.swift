@@ -19,7 +19,7 @@ struct SharedExamsNote: View {
           verbatim: [
             sharing,
             String(
-              localized: "Practice stays in each exam's style.", table: "Plan",
+              localized: "Practice stays in each exam’s style.", table: "Plan",
               comment: "On one exam's plan, after saying which topics it shares with other exams"),
           ].joinedSentences())
       }

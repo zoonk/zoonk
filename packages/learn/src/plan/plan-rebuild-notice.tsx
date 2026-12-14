@@ -24,7 +24,7 @@ export function useRebuildWords() {
   const t = useExtracted();
 
   return {
-    failed: { body: t("Your plan is as it was."), title: t("Your new plan couldn't be made") },
+    failed: { body: t("Your plan is as it was."), title: t("Your new plan couldn’t be made") },
     preparing: {
       body: t("Keep studying this one until then."),
       title: t("Getting your new plan ready"),

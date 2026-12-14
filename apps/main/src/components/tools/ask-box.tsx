@@ -62,7 +62,7 @@ function Refused({ refusal }: { refusal: Refusal }) {
     <LimitLine limit={refusal} />
   ) : (
     <p className="text-destructive-text text-sm" role="alert">
-      {t("We couldn't send your question. Try again.")}
+      {t("We couldn’t send your question. Try again.")}
     </p>
   );
 }

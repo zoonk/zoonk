@@ -29,7 +29,7 @@ final class StoryGlassesTests: XCTestCase {
 
     try await activate("Wear them", in: window)
     try await waitForTestCondition {
-      completed != 0 || self.spoken(in: window).contains("That didn't save. Try again.")
+      completed != 0 || self.spoken(in: window).contains("That didn’t save. Try again.")
     }
     guard completed == 0 else {
       return XCTFail("A failed save advanced the story")

@@ -75,7 +75,7 @@ export function useShare({
 
     if (!share) {
       setOpen(false);
-      showErrorToast(t("We couldn't share this map. Try again."));
+      showErrorToast(t("We couldn’t share this map. Try again."));
       return;
     }
 
@@ -88,7 +88,7 @@ export function useShare({
     setPending(false);
 
     if (!stopped) {
-      showErrorToast(t("We couldn't stop sharing. Try again."));
+      showErrorToast(t("We couldn’t stop sharing. Try again."));
       return;
     }
 

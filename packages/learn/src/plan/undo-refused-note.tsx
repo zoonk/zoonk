@@ -12,7 +12,7 @@ export function UndoRefusedNote({ className }: { className?: string }) {
       {t({
         description:
           "In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own.",
-        message: "Your plan changed after this, so it can't be undone. Adjust it again instead.",
+        message: "Your plan changed after this, so it can’t be undone. Adjust it again instead.",
       })}
     </p>
   );

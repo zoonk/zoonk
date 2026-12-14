@@ -35,17 +35,17 @@
     <string name="exam_checklist_route">Your route there, with time to spare</string>
     <string name="exam_checklist_exam_time">When the gates close and the exam starts</string>
     <!-- An item on the checklist before the exam: sleeping well the night before it. -->
-    <string name="exam_checklist_sleep">A good night\'s sleep</string>
+    <string name="exam_checklist_sleep">A good night’s sleep</string>
     <string name="exam_checklist_materials">What your teacher lets you bring, like a pen or a calculator</string>
     <string name="exam_tools_title">What you may use</string>
     <string name="exam_see_exam">See your exam</string>
     <string name="exam_add_result">Add your result</string>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">Estimated dates</string>
-    <string name="exam_date_tag_estimated_detail">The official dates aren\'t out yet. We\'ll tell you when they are.</string>
+    <string name="exam_date_tag_estimated_detail">The official dates aren’t out yet. We’ll tell you when they are.</string>
     <!-- A tappable label under the exam's month; tapping it shows exam_date_tag_day_not_set_detail. -->
     <string name="exam_date_tag_day_not_set">Day not set yet</string>
-    <string name="exam_date_tag_day_not_set_detail">We\'ll tell you the day once it\'s set.</string>
+    <string name="exam_date_tag_day_not_set_detail">We’ll tell you the day once it’s set.</string>
     <string name="exam_use_this_date">Use this date</string>
     <!-- %1$s is a month and year, such as "November 2027". -->
     <string name="exam_no_sitting_title">No exam date in %1$s</string>
@@ -83,7 +83,7 @@
     </plurals>
     <string name="exam_by_subject">By subject</string>
     <!-- Title over an exam's subjects and their topics, on the exam page. -->
-    <string name="exam_map_title">What\'s on the exam</string>
+    <string name="exam_map_title">What’s on the exam</string>
     <!-- How many times past exams asked a topic. -->
     <plurals name="exam_topic_times">
         <item quantity="one">%d time</item>
@@ -111,7 +111,7 @@
     <!-- %1$s is a share, such as 25%. -->
     <string name="exam_rule_net_costs">A wrong answer costs %1$s of a right one</string>
     <!-- %1$s is a share, such as 50%. -->
-    <string name="exam_rule_net">Answer only when you\'re more than %1$s sure.</string>
+    <string name="exam_rule_net">Answer only when you’re more than %1$s sure.</string>
     <string name="exam_rule_irt_title">Easy questions count more</string>
     <string name="exam_rule_irt">Missing an easy question costs more than missing a hard one, so solve the easy ones first.</string>
     <string name="exam_rule_raw_title">Each right answer counts one point</string>
@@ -122,8 +122,8 @@
         <item quantity="one">%1$d of %2$d right</item>
         <item quantity="other">%1$d of %2$d right</item>
     </plurals>
-    <string name="exam_calibration_blank_unsure">When you\'re not sure, leave it blank: those answers cost more than they earn.</string>
-    <string name="exam_calibration_keep_answering">When you\'re not sure, still answer: those answers earn points.</string>
+    <string name="exam_calibration_blank_unsure">When you’re not sure, leave it blank: those answers cost more than they earn.</string>
+    <string name="exam_calibration_keep_answering">When you’re not sure, still answer: those answers earn points.</string>
     <string name="exam_to_pass">To pass</string>
     <!-- %1$s is a language's name, such as Spanish. -->
     <!-- %1$s is the scale's name, such as CEFR. -->

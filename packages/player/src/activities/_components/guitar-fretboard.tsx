@@ -234,7 +234,7 @@ export function GuitarFretboard(props: FretboardProps) {
         </span>
         <span className="flex items-center gap-1.5">
           <OpenOrMuted fret={null} />
-          {t("Don't play this string")}
+          {t("Don’t play this string")}
         </span>
       </div>
     </div>

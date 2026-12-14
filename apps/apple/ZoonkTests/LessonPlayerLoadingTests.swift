@@ -1112,7 +1112,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(refusal.limit, .usedUp(tier: .free, availableAt: availableAt))
     XCTAssertEqual(
       refusal.limit?.words(.explanations, now: availableAt.addingTimeInterval(-30 * 86_400)).said,
-      "You've used your explanations. More on December 20, or subscribe to keep going.")
+      "You’ve used your explanations. More on December 20, or subscribe to keep going.")
   }
 
   func testAFirstLessonWrittenDuringItsWarmUpWaitsForTheWaitBeforeItStarts() async {

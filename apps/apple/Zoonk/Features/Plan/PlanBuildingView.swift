@@ -43,7 +43,7 @@ struct PlanBuildingView: View {
       } footer: {
         SectionFooter {
           Text(
-            "It usually takes a minute or two. Your plan opens here as soon as it's ready.",
+            "It usually takes a minute or two. Your plan opens here as soon as it’s ready.",
             tableName: "Plan", comment: "Explains that the plan appears on its own once it's built")
         }
       }
@@ -52,7 +52,7 @@ struct PlanBuildingView: View {
         Section {
           if run.status == .failed {
             Text(
-              "Your plan couldn't be built this time.", tableName: "Plan",
+              "Your plan couldn’t be built this time.", tableName: "Plan",
               comment: "Says the run building the plan failed")
           }
 

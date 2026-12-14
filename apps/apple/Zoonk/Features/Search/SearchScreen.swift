@@ -57,14 +57,14 @@ struct SearchScreen: View {
     )
     .alert(
       Text(
-        "We couldn't switch goals. Try again.", tableName: "Search",
+        "We couldn’t switch goals. Try again.", tableName: "Search",
         comment: "Switching to another goal from search didn't go through"),
       isPresented: Bindable(goalSwitch).failed
     ) {}
     .reportsShownFailure(.change, when: goalSwitch.failed)
     .alert(
       Text(
-        "Couldn't open your next step. Try again.", tableName: "Search",
+        "Couldn’t open your next step. Try again.", tableName: "Search",
         comment: "Continue from search couldn't start the goal's next step"),
       isPresented: Binding {
         continuing.outcome == .failed

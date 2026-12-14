@@ -30,7 +30,7 @@ export function SocialLogin() {
     if (error) {
       reportFailure("Social login failed", { error, key: provider });
       setState("initial");
-      showErrorToast(t("We couldn't log you in. Try again."));
+      showErrorToast(t("We couldn’t log you in. Try again."));
     }
   };
 

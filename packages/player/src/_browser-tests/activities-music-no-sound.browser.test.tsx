@@ -16,6 +16,6 @@ describe("music activities without sound", () => {
 
     await expect.element(page.getByText("The sound plays: C, G").first()).toBeVisible();
 
-    await expectCount(page.getByRole("button", { name: "I can't listen now" }), 0);
+    await expectCount(page.getByRole("button", { name: "I can’t listen now" }), 0);
   });
 });

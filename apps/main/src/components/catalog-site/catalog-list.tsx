@@ -178,7 +178,7 @@ function NoMatch({
         })}
       </h3>
       <p className="st-lead st-nomatch-lead st-trim">
-        {t("We don't need one. Say it as a goal, and we build your plan and its lessons for you.")}
+        {t("We don’t need one. Say it as a goal, and we build your plan and its lessons for you.")}
       </p>
       <div className="st-nomatch-bar">
         <GoalForm action={goalAction} example={example} id={NO_MATCH_FORM_ID} />

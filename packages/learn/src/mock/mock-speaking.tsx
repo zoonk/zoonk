@@ -123,10 +123,10 @@ function SpeakingHandIn({ isLast, left }: { isLast: boolean; left: number }) {
             <AlertDialogDescription>
               {left > 0
                 ? t(
-                    "{count, plural, one {# task isn't done,} other {# tasks aren't done,}} so this paper gets no estimate. After this, you can't do them in this mock.",
+                    "{count, plural, one {# task isn’t done,} other {# tasks aren’t done,}} so this paper gets no estimate. After this, you can’t do them in this mock.",
                     { count: left },
                   )
-                : t("Every task is done. After this, you can't do them again in this mock exam.")}
+                : t("Every task is done. After this, you can’t do them again in this mock exam.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -193,7 +193,7 @@ function SpeakingScreen({ deadline, section: index }: { deadline: string; sectio
             // A disabled Start is no choice yet, so the wait's own retry stays the filled one.
             barHasMainAction={startable}
             // Once opening the written paper failed, it opens only from Start.
-            hint={runner.error ? undefined : t("Your speaking paper opens as soon as it's ready.")}
+            hint={runner.error ? undefined : t("Your speaking paper opens as soon as it’s ready.")}
             kind="speakingPaper"
             writing={writing}
           />

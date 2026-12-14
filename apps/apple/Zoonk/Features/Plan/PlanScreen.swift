@@ -55,7 +55,7 @@ private struct GoalPlanView: View {
       PageLoadFailure {
         Label {
           Text(
-            "Couldn't load your plan", tableName: "Plan",
+            "Couldn’t load your plan", tableName: "Plan",
             comment: "Title shown when the plan failed to load")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
@@ -134,7 +134,7 @@ private struct PlanSetupLeft: View {
       }
     } description: {
       Text(
-        "Answer them and we'll plan your lessons until you reach your goal.", tableName: "Plan",
+        "Answer them and we’ll plan your lessons until you reach your goal.", tableName: "Plan",
         comment: "Why the Plan waits for the goal's setup questions")
     }
     .bottomBar {
@@ -334,7 +334,7 @@ private struct PlanContent: View {
         localized: "Getting your new plan ready", table: "Plan")
     case .failed:
       String(
-        localized: "Your new plan couldn't be made", table: "Plan")
+        localized: "Your new plan couldn’t be made", table: "Plan")
     case .some(.none), nil:
       rebuildReady
         ? String(
@@ -477,7 +477,7 @@ private struct PlanRebuildNotice: View {
             if retry.outcome == false {
               FailureLine(
                 message: LocalizedStringResource(
-                  "That didn't save. Try again.", table: "Plan",
+                  "That didn’t save. Try again.", table: "Plan",
                   comment: "Starting the new plan again failed")
               )
               .typeStyle(.note)
@@ -496,7 +496,7 @@ private struct PlanRebuildNotice: View {
   private var title: Text {
     failed
       ? Text(
-        "Your new plan couldn't be made", tableName: "Plan")
+        "Your new plan couldn’t be made", tableName: "Plan")
       : Text(
         "Getting your new plan ready", tableName: "Plan")
   }

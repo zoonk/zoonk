@@ -56,14 +56,14 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
           message: "One step at a time",
         }),
         lead: t(
-          "Tell us the step you're on, like your first customers. Your plan gives you a few short lessons on what it takes.",
+          "Tell us the step you’re on, like your first customers. Your plan gives you a few short lessons on what it takes.",
         ),
         scene: (
           <Scene>
             <Said lead={t("I want to")} words={goal} />
             <Stem />
             <Plate
-              alt={t("Today's lessons in a plan to find a business's first customers.")}
+              alt={t("Today’s lessons in a plan to find a business’s first customers.")}
               name="businessPlan"
             />
           </Scene>
@@ -82,7 +82,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         scene: (
           <Scene>
             <Plate
-              alt={t("A lesson step with a chart of where a business's first customers came from.")}
+              alt={t("A lesson step with a chart of where a business’s first customers came from.")}
               name="businessCustomers"
             />
           </Scene>
@@ -109,7 +109,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
       },
       {
         feature: "your-own-material",
-        headline: t("Learn from what you're reading."),
+        headline: t("Learn from what you’re reading."),
         label: t({
           description: "An idea's label on the Grow your business page.",
           message: "Your material",
@@ -118,7 +118,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         scene: (
           <Scene>
             <Plate
-              alt={t("What we understood from a marketing course's syllabus.")}
+              alt={t("What we understood from a marketing course’s syllabus.")}
               name="businessMaterial"
             />
           </Scene>
@@ -142,7 +142,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
       },
       {
         answer: t(
-          "No one can promise that, and we don't. We teach what's behind it, like finding customers, making an offer and selling. What you do with them is yours.",
+          "No one can promise that, and we don’t. We teach what’s behind it, like finding customers, making an offer and selling. What you do with them is yours.",
         ),
         id: "customers",
         question: t("Will this get me customers?"),

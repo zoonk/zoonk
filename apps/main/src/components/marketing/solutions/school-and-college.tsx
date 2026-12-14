@@ -24,7 +24,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
           alt: t("The personal tutor explaining why swapping two rows of a matrix is allowed."),
           feature: "personal-tutor",
           plate: "schoolTutor",
-          what: t("Ask about the question you're on"),
+          what: t("Ask about the question you’re on"),
         },
         {
           alt: t("A review question from an earlier lesson on writing equations as a matrix."),
@@ -59,7 +59,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
         scene: (
           <Scene>
             <Plate
-              alt={t("What we understood from a student's linear algebra lecture notes.")}
+              alt={t("What we understood from a student’s linear algebra lecture notes.")}
               name="schoolMaterial"
             />
           </Scene>
@@ -76,7 +76,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
         scene: (
           <Scene>
             <Plate
-              alt={t("Today's lessons in a plan for a linear algebra exam.")}
+              alt={t("Today’s lessons in a plan for a linear algebra exam.")}
               name="schoolPlan"
             />
           </Scene>
@@ -95,7 +95,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
         scene: (
           <Scene>
             <Plate
-              alt={t("A mock exam's questions to go over, starting with the one answered wrong.")}
+              alt={t("A mock exam’s questions to go over, starting with the one answered wrong.")}
               name="schoolMock"
             />
           </Scene>
@@ -112,7 +112,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
         scene: (
           <Scene>
             <Plate
-              alt={t("An essay's next step: how to make its opening say where it's going.")}
+              alt={t("An essay’s next step: how to make its opening say where it’s going.")}
               name="schoolWriting"
             />
           </Scene>
@@ -136,7 +136,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
       },
       {
         answer: t(
-          "Yes. High school, college and university courses all work, from your own material or from the subject's name.",
+          "Yes. High school, college and university courses all work, from your own material or from the subject’s name.",
         ),
         id: "university",
         question: t("Does it work for university?"),
@@ -147,7 +147,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
       description:
         "The School and college page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.",
       message:
-        "<ink>The class moves fast.</ink> Slides, notes and readings pile up, and it's hard to tell what to go over first. <ink>Your plan sorts it out.</ink>",
+        "<ink>The class moves fast.</ink> Slides, notes and readings pile up, and it’s hard to tell what to go over first. <ink>Your plan sorts it out.</ink>",
       values: { ink },
     }),
     title: t("School and college: a study plan from your class material | Zoonk"),

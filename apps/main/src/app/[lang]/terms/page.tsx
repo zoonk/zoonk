@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     description: t(
-      "Read Zoonk's terms of use to understand the rules and conditions for using our platform and services",
+      "Read Zoonk’s terms of use to understand the rules and conditions for using our platform and services",
     ),
     title: t("Terms of Use"),
   };

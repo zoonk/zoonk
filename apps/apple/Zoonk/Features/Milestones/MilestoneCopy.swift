@@ -88,7 +88,7 @@ struct MilestoneCopy {
         comment: "What earned the glasses")
     case "monocle":
       String(
-        localized: "For winning your plan's last challenge.", table: "Session",
+        localized: "For winning your plan’s last challenge.", table: "Session",
         comment: "What earned the glasses")
     case "diamond":
       String(

@@ -48,7 +48,7 @@ export async function CourseFit({ course }: { course: Course }) {
     <section className="st-sec st-fit st-wrap st-grid">
       {content.audience.length > 0 && (
         <div className="st-fit-col">
-          <h2 className="st-fit-title st-trim">{t("Who it's for")}</h2>
+          <h2 className="st-fit-title st-trim">{t("Who it’s for")}</h2>
           <ul className="st-fit-list">
             {content.audience.map((item) => (
               <li key={item}>{item}</li>

@@ -39,7 +39,7 @@ function HookGuess({
           {t({
             description:
               "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.",
-            message: "Just a guess, it doesn't count",
+            message: "Just a guess, it doesn’t count",
           })}
         </Eyebrow>
         <ScreenSupport>

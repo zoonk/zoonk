@@ -16,7 +16,7 @@ struct AllCoursesView: View {
           catalogTitle(category),
           supporting: hasCourses
             ? Text(
-              "Start from a course, or tell Zoonk what you're getting ready for.",
+              "Start from a course, or tell Zoonk what you’re getting ready for.",
               tableName: "Courses", comment: "The line under the catalog's title")
             : nil)
       }
@@ -82,7 +82,7 @@ private func subjectGoalExample(_ category: CourseCategory?) -> LocalizedStringR
     )
   case .culture:
     LocalizedStringResource(
-      "understand the world's religions", table: "Courses",
+      "understand the world’s religions", table: "Courses",
       comment:
         "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation."
     )
@@ -211,7 +211,7 @@ private struct CourseCatalogEmptyView: View {
       }
     } description: {
       Text(
-        "Write what you want to learn in the box above, and we'll build a plan for it.",
+        "Write what you want to learn in the box above, and we’ll build a plan for it.",
         tableName: "Courses",
         comment:
           "Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”."

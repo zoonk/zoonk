@@ -70,7 +70,7 @@ export function GuitarMirror({
         />
       ) : (
         <p className="text-muted-foreground text-sm">
-          {t("These notes don't fit in one hand shape on the guitar.")}
+          {t("These notes don’t fit in one hand shape on the guitar.")}
         </p>
       )}
     </div>

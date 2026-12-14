@@ -2,7 +2,7 @@
 <resources>
     <string name="memory_use">Remember things about you</string>
     <string name="memory_empty">Nothing yet. What you share shows up here as you study and chat.</string>
-    <string name="memory_save_failed">That didn\'t save. Try again.</string>
+    <string name="memory_save_failed">That didn’t save. Try again.</string>
     <string name="memory_category_goals">Goals</string>
     <!-- A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">Background</string>
@@ -25,7 +25,7 @@
     <!-- A memory is one fact Zoonk remembers about the learner. -->
     <string name="memory_edit_title">Edit memory</string>
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
-    <string name="memory_edit_description">Say it the way it\'s true for you.</string>
+    <string name="memory_edit_description">Say it the way it’s true for you.</string>
     <string name="memory_edit_label">What Zoonk remembers</string>
     <string name="memory_updated">Memory updated:</string>
     <plurals name="memory_updated_more">
@@ -34,8 +34,8 @@
     </plurals>
     <string name="memory_undo">Undo</string>
     <string name="memory_change_undone">Change undone</string>
-    <string name="memory_undo_failed">Couldn\'t undo. It changed since.</string>
-    <string name="memory_undo_retry">Couldn\'t undo. Try again.</string>
+    <string name="memory_undo_failed">Couldn’t undo. It changed since.</string>
+    <string name="memory_undo_retry">Couldn’t undo. Try again.</string>
     <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
     <string name="memory_use_description">Makes lessons and plans fit your life. When off, your notes stay here, unused.</string>
 </resources>

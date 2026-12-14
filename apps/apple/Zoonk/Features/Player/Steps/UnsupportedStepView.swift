@@ -11,7 +11,7 @@ struct UnsupportedStepMessage: View {
       "A lesson screen this version of the app can't show, because it was added after the installed version came out."
   )
   var line = Text(
-    "Update the app to do it, or continue without it. It won't count against you.",
+    "Update the app to do it, or continue without it. It won’t count against you.",
     tableName: "Player",
     comment:
       "Under the title of a lesson screen the installed app can't show. \"Continue\" is the button that goes on to the next screen."

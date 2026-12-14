@@ -178,12 +178,12 @@ export function FindErrorActivity({
           <LineMarker>
             <BotIcon aria-hidden="true" className="size-4" />
           </LineMarker>
-          {t("The AI's answer. One step is wrong: spot the AI's mistake.")}
+          {t("The AI’s answer. One step is wrong: spot the AI’s mistake.")}
         </p>
       )}
 
       <AnswerOptionGroup
-        aria-label={isAiAnswer ? t("The AI assistant's answer") : t("Worked answer")}
+        aria-label={isAiAnswer ? t("The AI assistant’s answer") : t("Worked answer")}
       >
         {fields.steps.map((step, index) => (
           <FindErrorStep
@@ -201,7 +201,7 @@ export function FindErrorActivity({
 
       <ActivityTextAlternative>
         {isAiAnswer
-          ? t("An AI assistant's answer in {count} steps. One step is wrong; pick it.", {
+          ? t("An AI assistant’s answer in {count} steps. One step is wrong; pick it.", {
               count: String(fields.steps.length),
             })
           : t("A worked answer in {count} steps. One step is wrong; pick it.", {

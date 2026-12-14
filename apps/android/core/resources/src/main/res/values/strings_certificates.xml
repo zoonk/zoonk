@@ -35,7 +35,7 @@
     <string name="certificates_name_hint">Your certificates and your buddy use this name.</string>
     <string name="certificates_save">Save</string>
     <string name="certificates_cancel">Cancel</string>
-    <string name="certificates_name_save_failed">That didn\'t save. Try again.</string>
+    <string name="certificates_name_save_failed">That didn’t save. Try again.</string>
     <string name="certificates_share">Share</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Add to LinkedIn</string>
@@ -50,8 +50,8 @@
     <string name="certificates_link_note">Anyone with the link can see this certificate.</string>
     <!-- A short message after the certificate's picture was saved to the phone's Pictures. -->
     <string name="certificates_downloaded">Saved to Pictures</string>
-    <string name="certificates_picture_failed">The certificate didn\'t load. Try again.</string>
-    <string name="certificates_not_found">We couldn\'t find this certificate</string>
+    <string name="certificates_picture_failed">The certificate didn’t load. Try again.</string>
+    <string name="certificates_not_found">We couldn’t find this certificate</string>
     <string name="certificates_check_the_link">Check the link. It ends in a code like %1$s.</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name and %2$s the certificate's name, such as "Python · Beginner". -->
     <string name="certificates_alt_course">%1$s completed %2$s</string>
@@ -85,11 +85,11 @@
     <string name="certificates_about_duration">about %1$s</string>
     <string name="certificates_meaning_title">What this certificate means</string>
     <string name="certificates_meaning_language">Zoonk issues this certificate when a learner finishes a level, studying at least half of its lessons.</string>
-    <string name="certificates_meaning_level">Zoonk issues this certificate when a learner finishes every chapter of a course\'s level, studying each lesson or passing its test, and wins every challenge in it.</string>
-    <string name="certificates_meaning_plan">Zoonk issues this certificate when a learner finishes every lesson of a course\'s plan, by studying it or passing its test, and wins every challenge in it.</string>
-    <string name="certificates_meaning_record">It\'s a record of completion on Zoonk, not academic credit.</string>
+    <string name="certificates_meaning_level">Zoonk issues this certificate when a learner finishes every chapter of a course’s level, studying each lesson or passing its test, and wins every challenge in it.</string>
+    <string name="certificates_meaning_plan">Zoonk issues this certificate when a learner finishes every lesson of a course’s plan, by studying it or passing its test, and wins every challenge in it.</string>
+    <string name="certificates_meaning_record">It’s a record of completion on Zoonk, not academic credit.</string>
     <string name="certificates_meaning_cefr">Levels are aligned with the CEFR, the Common European Framework of Reference for Languages. This is not an official exam result.</string>
-    <string name="certificates_meaning_name">The name is the one the learner gave their Zoonk account; Zoonk doesn\'t check IDs.</string>
+    <string name="certificates_meaning_name">The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs.</string>
     <!-- Heading over the chapters a course certificate covers -->
     <string name="certificates_topics_covered">Topics covered</string>
     <!-- Heading over what a language certificate's learner can do -->

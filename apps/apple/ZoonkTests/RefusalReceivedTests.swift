@@ -23,7 +23,7 @@ final class RefusalReceivedTests: XCTestCase {
     XCTAssertEqual(pastOnArrival, .usedUp(tier: .free, availableAt: nil))
     XCTAssertFalse(pastOnArrival.isOpen(at: late.addingTimeInterval(3600)))
     XCTAssertEqual(
-      pastOnArrival.words(.messages, now: late).said, "You've used your messages")
+      pastOnArrival.words(.messages, now: late).said, "You’ve used your messages")
 
     let beforeItsDay = try XCTUnwrap(
       refusal(429, "USAGE_LIMIT_REACHED", receivedAt: early).limit)

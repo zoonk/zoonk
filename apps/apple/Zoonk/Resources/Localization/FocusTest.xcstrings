@@ -1041,7 +1041,7 @@
         }
       }
     },
-    "Haven't studied most of this yet? That's fine. You can stop here and start learning." : {
+    "Haven’t studied most of this yet? That’s fine. You can stop here and start learning." : {
       "comment" : "Above Stop, after several \"I don't know yet\" in a row in the Focus test",
       "localizations" : {
         "de" : {
@@ -3585,7 +3585,7 @@
         }
       }
     },
-    "Your plan's focus" : {
+    "Your plan’s focus" : {
       "comment" : "A row on the Focus test's result: the subjects the plan gives more time",
       "localizations" : {
         "de" : {

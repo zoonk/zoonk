@@ -39,7 +39,7 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
               description:
                 "Why one reply is best in an example language lesson on a public page, where the learner talks to a taxi driver.",
               message:
-                "Greet the driver first and say please: it's polite with someone you don't know.",
+                "Greet the driver first and say please: it’s polite with someone you don’t know.",
             }),
             kind: "interaction",
           },
@@ -68,7 +68,7 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
                 }),
                 why: t({
                   description: "Why a reply works in an example language lesson on a public page.",
-                  message: "A greeting, where you're going, and please.",
+                  message: "A greeting, where you’re going, and please.",
                 }),
               },
               {
@@ -109,7 +109,7 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
           },
           prompt: t({
             description: "The instruction of an example language lesson's scene on a public page.",
-            message: "You're getting into a taxi. How do you answer?",
+            message: "You’re getting into a taxi. How do you answer?",
           }),
           template: "dialogueSimulator",
         },
@@ -125,19 +125,19 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
         description:
           "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
         message:
-          "With someone you've just met, the polite words do the work your tone can't: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don't mean it.",
+          "With someone you’ve just met, the polite words do the work your tone can’t: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don’t mean it.",
       }),
       example: t({
         description:
           "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
         message:
-          "At a café it's the same: greet, say what you'd like, then add *please*. The greeting changes with the time of day, the rest stays.",
+          "At a café it’s the same: greet, say what you’d like, then add *please*. The greeting changes with the time of day, the rest stays.",
       }),
       simpler: t({
         description:
           "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
         message:
-          "With a driver you've just met, say hello, say where you're going and add *please*. That's polite without sounding stiff.",
+          "With a driver you’ve just met, say hello, say where you’re going and add *please*. That’s polite without sounding stiff.",
       }),
     },
   };

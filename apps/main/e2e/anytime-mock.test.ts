@@ -110,7 +110,7 @@ test.describe("Mocks whenever the learner wants", () => {
     await continueToStep(page, "Controle externo");
 
     await expect(page.getByText("Not sure", { exact: true })).toBeVisible();
-    await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
+    await expect(page.getByText("That didn’t go through. Try again in a moment.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Grade it" })).toBeEnabled();
 
     await resumeGrading();

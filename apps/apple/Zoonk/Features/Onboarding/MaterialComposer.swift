@@ -512,17 +512,17 @@ extension MaterialComposer {
     switch error as? OnboardingError {
     case .slowDown:
       LocalizedStringResource(
-        "You're adding material quickly. Try again in a few minutes.", table: "Onboarding",
+        "You’re adding material quickly. Try again in a few minutes.", table: "Onboarding",
         comment: "Material is added too quickly")
     case .unsupported where kind == .link:
       LocalizedStringResource(
-        "We couldn't read that page. Try another link or paste its text.", table: "Onboarding",
+        "We couldn’t read that page. Try another link or paste its text.", table: "Onboarding",
         comment:
           "When a link the learner added leads to a page with nothing we can read on it. Nothing was added."
       )
     case .unsupported:
       LocalizedStringResource(
-        "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.",
+        "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text.",
         table: "Onboarding", comment: "A file of a kind that can't be read")
     case .signUpRequired:
       LocalizedStringResource(
@@ -536,7 +536,7 @@ extension MaterialComposer {
         comment: "The learner sent again a document research already read for an earlier ask")
     default:
       LocalizedStringResource(
-        "We couldn't add that. Try again in a moment.", table: "Onboarding",
+        "We couldn’t add that. Try again in a moment.", table: "Onboarding",
         comment: "Adding material failed")
     }
   }

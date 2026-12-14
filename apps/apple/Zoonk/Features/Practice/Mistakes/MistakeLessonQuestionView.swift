@@ -258,9 +258,9 @@ struct MistakeLessonQuestionView: View {
         QuestionDontKnowButton(
           title: entry.drill.kind == .noGuessing
             ? LocalizedStringResource(
-              "I'm not sure", table: "Practice")
+              "I’m not sure", table: "Practice")
             : LocalizedStringResource(
-              "I don't know yet", table: "Practice"),
+              "I don’t know yet", table: "Practice"),
           isBusy: state.phase == .checking && sentDontKnow,
           isDisabled: speechChecking || state.phase != .playing
         ) {

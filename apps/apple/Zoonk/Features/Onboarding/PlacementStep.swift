@@ -208,7 +208,7 @@ struct PlacementUnavailable: View {
   var body: some View {
     TestOutcome(
       title: Text(
-        "Let's start with your lessons", tableName: "Onboarding",
+        "Let’s start with your lessons", tableName: "Onboarding",
         comment: "Title when no test could be made for a goal; nothing is wrong"),
       continueLabel: continueLabel, isSaving: isSaving, failed: failed, onContinue: onContinue)
   }
@@ -259,7 +259,7 @@ struct PlacementQuestionScreen<Media: View>: View {
 
   static var dontKnow: LocalizedStringResource {
     LocalizedStringResource(
-      "I don't know yet", table: "Onboarding",
+      "I don’t know yet", table: "Onboarding",
       comment: "Answers a placement question without guessing")
   }
 

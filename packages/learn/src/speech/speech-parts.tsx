@@ -87,9 +87,9 @@ export function SpeechFailedNote({
 
       {(text || !limit) && (
         <p className="text-muted-foreground">
-          {!limit && t("The audio didn't play.")}
+          {!limit && t("The audio didn’t play.")}
           {!limit && space}
-          {text && t("Here's what it says:")}
+          {text && t("Here’s what it says:")}
         </p>
       )}
 

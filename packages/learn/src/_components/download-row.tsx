@@ -37,7 +37,7 @@ export function DownloadRow({
       }
 
       if (!data) {
-        showErrorToast(t("We couldn't prepare the download. Try again."));
+        showErrorToast(t("We couldn’t prepare the download. Try again."));
         return;
       }
 

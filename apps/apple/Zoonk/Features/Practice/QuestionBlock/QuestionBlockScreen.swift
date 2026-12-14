@@ -338,7 +338,7 @@ struct QuestionBlockView: View {
       if !checked, run.drill?.kind == .noGuessing {
         QuestionDontKnowButton(
           title: LocalizedStringResource(
-            "I'm not sure", table: "Practice"),
+            "I’m not sure", table: "Practice"),
           isBusy: phase.checking == .notSure,
           isDisabled: !accepts, action: notSure
         )
@@ -349,7 +349,7 @@ struct QuestionBlockView: View {
       {
         QuestionDontKnowButton(
           title: LocalizedStringResource(
-            "I don't know yet", table: "Practice"),
+            "I don’t know yet", table: "Practice"),
           isBusy: phase.checking == .notSure,
           isDisabled: !accepts, action: notSure
         )

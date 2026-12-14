@@ -26,7 +26,7 @@ export function MockExpired() {
         <StepHeader>
           <MockEyebrow />
           <StepTitle>{t("Time ran out while you were away")}</StepTitle>
-          <StepDetail>{t("This one doesn't count.")}</StepDetail>
+          <StepDetail>{t("This one doesn’t count.")}</StepDetail>
         </StepHeader>
       </StepCard>
     </MockFrame>

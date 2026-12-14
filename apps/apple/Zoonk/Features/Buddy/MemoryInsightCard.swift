@@ -17,7 +17,7 @@ struct MemoryInsightCard: View {
   private var failure: LocalizedStringResource? {
     guard case .failed? = saving.outcome else { return nil }
     return LocalizedStringResource(
-      "We couldn't save your answer. Try again.", table: "Buddy",
+      "We couldn’t save your answer. Try again.", table: "Buddy",
       comment: "Answering an insight failed")
   }
 

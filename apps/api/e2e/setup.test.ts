@@ -106,7 +106,7 @@ test.describe("Profile Setup Flow", () => {
 
     await clickWithConnectionDown(submit);
 
-    await expect(page.getByText("We couldn't save your profile. Try again.")).toBeVisible();
+    await expect(page.getByText("We couldn’t save your profile. Try again.")).toBeVisible();
     await expect(name).toHaveValue("Named Learner");
 
     const handoff = page.waitForRequest((req) => {

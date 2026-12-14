@@ -275,7 +275,7 @@ struct FocusTestCheckpoint: View {
       if focus != nil, changeFocus != nil {
         ExamSheetRow(
           title: Text(
-            "Your plan's focus", tableName: "FocusTest",
+            "Your plan’s focus", tableName: "FocusTest",
             comment: "A row on the Focus test's result: the subjects the plan gives more time"),
           systemImage: "target",
           tag: planFocusMark,

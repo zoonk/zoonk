@@ -47,7 +47,7 @@ test.describe("Trusted Origin Validation", () => {
 
     await page.waitForURL(/\/auth\/en\/untrusted-origin/u);
 
-    await expect(page.getByRole("heading", { name: "That link didn't work" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "That link didn’t work" })).toBeVisible();
 
     const link = page.getByRole("link", { name: "Open Zoonk" });
 

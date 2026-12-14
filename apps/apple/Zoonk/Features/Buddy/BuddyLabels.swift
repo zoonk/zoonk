@@ -176,7 +176,7 @@ extension GlassesPair {
       Text("Finish 50 reviews", tableName: "Buddy", comment: "How the retro glasses are earned")
     case .monocle:
       Text(
-        "Win your plan's last challenge", tableName: "Buddy", comment: "How the monocle is earned")
+        "Win your plan’s last challenge", tableName: "Buddy", comment: "How the monocle is earned")
     case .diamond:
       Text(
         "Ask \(buddy) your first question", tableName: "Buddy",

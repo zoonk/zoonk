@@ -17,7 +17,7 @@ export async function getPlusPricingMetadata(): Promise<Pick<Metadata, "descript
 
   return {
     description: t(
-      "Zoonk is free for {lessons, plural, one {# lesson} other {# lessons}} a month. Zoonk Plus has no monthly limit and adds timed mock exams and more help whenever you're stuck. Pay monthly or yearly, cancel anytime.",
+      "Zoonk is free for {lessons, plural, one {# lesson} other {# lessons}} a month. Zoonk Plus has no monthly limit and adds timed mock exams and more help whenever you’re stuck. Pay monthly or yearly, cancel anytime.",
       { lessons: getFreePlanLimits().lessonsPer30Days ?? 0 },
     ),
     // Absolute: the name is already in it.

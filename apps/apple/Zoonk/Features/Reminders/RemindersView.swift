@@ -47,7 +47,7 @@ struct RemindersView: View {
           Section {
             Label {
               Text(
-                "Paused while you're away. Studying turns them back on.", tableName: "Reminders")
+                "Paused while you’re away. Studying turns them back on.", tableName: "Reminders")
             } icon: {
               Image(systemName: "moon.zzz")
             }

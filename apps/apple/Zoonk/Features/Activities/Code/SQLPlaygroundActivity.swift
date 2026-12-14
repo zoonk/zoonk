@@ -313,7 +313,7 @@ private struct SQLPlaygroundCanvas: View {
   private func resultLine(_ result: SQLResult) -> String {
     if result.columns.isEmpty {
       return String(
-        localized: "The query ran but didn't return a table. Use SELECT to get rows.",
+        localized: "The query ran but didn’t return a table. Use SELECT to get rows.",
         table: "ActivitiesCode")
     }
 

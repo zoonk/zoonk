@@ -206,7 +206,7 @@ extension ExamMoment {
       String(
         localized: "When the gates close and the exam starts", table: "Exam", comment: "Checklist")
     case .sleep:
-      String(localized: "A good night's sleep", table: "Exam", comment: "Checklist")
+      String(localized: "A good night’s sleep", table: "Exam", comment: "Checklist")
     case .materials:
       String(
         localized: "What your teacher lets you bring, like a pen or a calculator", table: "Exam",

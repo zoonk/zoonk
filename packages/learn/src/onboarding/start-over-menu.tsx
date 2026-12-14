@@ -93,7 +93,7 @@ function OnboardingBarMenu({
             disabled={disabled}
             onClick={onDeclineProfile}
           >
-            {t("Don't ask me these again")}
+            {t("Don’t ask me these again")}
             <span className="text-muted-foreground text-xs">
               {t("You can still answer them anytime in Settings › About you.")}
             </span>

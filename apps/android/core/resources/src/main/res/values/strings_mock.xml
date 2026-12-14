@@ -55,8 +55,8 @@
         <item quantity="one">Review: you can change %d more answer.</item>
         <item quantity="other">Review: you can change %d more answers.</item>
     </plurals>
-    <string name="mock_moves_forward_must">Answer each question to move on. You can\'t go back to it.</string>
-    <string name="mock_moves_forward">You can\'t go back to a question once you move on.</string>
+    <string name="mock_moves_forward_must">Answer each question to move on. You can’t go back to it.</string>
+    <string name="mock_moves_forward">You can’t go back to a question once you move on.</string>
     <string name="mock_moves_must">Answer each question to move on.</string>
     <string name="mock_hand_in_mock_title">Hand in the mock exam?</string>
     <string name="mock_hand_in_section_title">Hand in this section?</string>
@@ -67,8 +67,8 @@
     </plurals>
     <!-- The answers the learner marked "Not sure" (mock_not_sure), read after mock_left_blank: "3 questions are blank and you're not sure of 2." -->
     <plurals name="mock_left_unsure">
-        <item quantity="one">you\'re not sure of %d</item>
-        <item quantity="other">you\'re not sure of %d</item>
+        <item quantity="one">you’re not sure of %d</item>
+        <item quantity="other">you’re not sure of %d</item>
     </plurals>
     <!-- %1$s is mock_left_blank, %2$s is mock_left_unsure. -->
     <string name="mock_left_blank_and_unsure">%1$s and %2$s.</string>
@@ -78,8 +78,8 @@
     </plurals>
     <!-- The answers the learner marked "Not sure" (mock_not_sure), when none is blank. -->
     <plurals name="mock_left_unsure_only">
-        <item quantity="one">You\'re not sure of %d answer.</item>
-        <item quantity="other">You\'re not sure of %d answers.</item>
+        <item quantity="one">You’re not sure of %d answer.</item>
+        <item quantity="other">You’re not sure of %d answers.</item>
     </plurals>
     <string name="mock_every_answered">Every question is answered.</string>
     <!-- Before handing in a mock exam with objective and written questions: how many written answers are blank. -->
@@ -89,7 +89,7 @@
         <item quantity="one">%d written question is blank.</item>
         <item quantity="other">%d written questions are blank.</item>
     </plurals>
-    <string name="mock_hand_in_final">After this, your answers can\'t change.</string>
+    <string name="mock_hand_in_final">After this, your answers can’t change.</string>
     <string name="mock_keep_answering">Keep answering</string>
     <string name="mock_hand_in">Hand in</string>
     <!-- Short label of a small button that opens the mock exam's answer sheet. Screen readers and voice control call the button "Answer sheet", so the label must be a word copied letter for letter from your translation of "Answer sheet", such as its first word. -->
@@ -120,14 +120,14 @@
     <string name="mock_save_retry">Try again before you move on</string>
     <string name="mock_try_again">Try again</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
-    <string name="mock_answer_not_saved">An answer wasn\'t saved.</string>
-    <string name="mock_step_failed_saved">That didn\'t go through. Your answers are saved. Try again in a moment.</string>
-    <string name="mock_step_failed">That didn\'t go through. Try again in a moment.</string>
+    <string name="mock_answer_not_saved">An answer wasn’t saved.</string>
+    <string name="mock_step_failed_saved">That didn’t go through. Your answers are saved. Try again in a moment.</string>
+    <string name="mock_step_failed">That didn’t go through. Try again in a moment.</string>
     <string name="mock_step_slow">Still handing it in. This is taking longer than usual.</string>
     <string name="mock_handed_in_title">Mock exam handed in</string>
     <string name="mock_see_result">See result</string>
     <string name="mock_continue_section">Continue</string>
-    <string name="mock_time_up">Time\'s up</string>
+    <string name="mock_time_up">Time’s up</string>
     <string name="mock_answers_saved">Your answers are saved.</string>
     <string name="mock_break">Break</string>
     <string name="mock_break_time_left">Break time left</string>
@@ -137,7 +137,7 @@
     <string name="mock_next_section">Next section</string>
     <string name="mock_start_now">Start now</string>
     <string name="mock_expired_title">Time ran out while you were away</string>
-    <string name="mock_expired_detail">This one doesn\'t count.</string>
+    <string name="mock_expired_detail">This one doesn’t count.</string>
     <string name="mock_take_another">Take another</string>
     <plurals name="mock_words">
         <item quantity="one">%d word</item>
@@ -147,11 +147,11 @@
     <string name="mock_speaking_intro">Each task is a live call with an examiner, as in the exam: an AI stands in for the person.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start">Start</string>
-    <string name="mock_speaking_paper_opens">Your speaking paper opens as soon as it\'s ready.</string>
+    <string name="mock_speaking_paper_opens">Your speaking paper opens as soon as it’s ready.</string>
     <string name="mock_speaking_writing_paper">Writing your speaking paper</string>
     <string name="mock_speaking_writing_paper_phase">Writing a card for each task</string>
     <string name="mock_speaking_writing_paper_line_1">Picking a topic for each task…</string>
-    <string name="mock_speaking_writing_paper_line_2">Writing each card\'s instructions…</string>
+    <string name="mock_speaking_writing_paper_line_2">Writing each card’s instructions…</string>
     <string name="mock_speaking_writing_paper_line_3">Preparing what the examiner says…</string>
     <string name="mock_speaking_writing_paper_line_4">Adding phrases you can lean on…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
@@ -165,10 +165,10 @@
     <string name="mock_speaking_start_task">Start</string>
     <string name="mock_speaking_start_task_number">Start task %1$d</string>
     <plurals name="mock_speaking_hand_in_left">
-        <item quantity="one">%d task isn\'t done, so this paper gets no estimate. After this, you can\'t do it in this mock.</item>
-        <item quantity="other">%d tasks aren\'t done, so this paper gets no estimate. After this, you can\'t do them in this mock.</item>
+        <item quantity="one">%d task isn’t done, so this paper gets no estimate. After this, you can’t do it in this mock.</item>
+        <item quantity="other">%d tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock.</item>
     </plurals>
-    <string name="mock_speaking_hand_in_done">Every task is done. After this, you can\'t do them again in this mock exam.</string>
+    <string name="mock_speaking_hand_in_done">Every task is done. After this, you can’t do them again in this mock exam.</string>
     <string name="mock_keep_going">Keep going</string>
     <string name="mock_preparing_title">Getting your mock exam ready</string>
     <!-- Over the mock exam chooser's main button, after the learner picked a mock exam that isn't ready to start yet: we're writing its questions now. Other picks may start right away. -->

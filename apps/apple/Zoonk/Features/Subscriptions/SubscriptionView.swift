@@ -208,7 +208,7 @@ struct SubscriptionView: View {
         tableName: "Subscriptions")
     case .invalidPurchase:
       Text(
-        "Purchase couldn't be linked",
+        "Purchase couldn’t be linked",
         tableName: "Subscriptions",
         comment: "Title shown when Zoonk cannot accept a verified App Store purchase")
     case .noActiveSubscriptionFound:
@@ -233,17 +233,17 @@ struct SubscriptionView: View {
         comment: "Title shown when App Store purchases were restored")
     case .restoreFailed:
       Text(
-        "Couldn't restore purchases",
+        "Couldn’t restore purchases",
         tableName: "Subscriptions",
         comment: "Title shown when restoring App Store purchases fails")
     case .synchronizationFailed:
       Text(
-        "Couldn't update your account",
+        "Couldn’t update your account",
         tableName: "Subscriptions",
         comment: "Title shown when a verified App Store transaction could not reach Zoonk")
     case .verificationFailed:
       Text(
-        "Purchase couldn't be verified",
+        "Purchase couldn’t be verified",
         tableName: "Subscriptions",
         comment: "Title shown when StoreKit cannot verify a purchase")
     case nil:
@@ -265,7 +265,7 @@ struct SubscriptionView: View {
         comment: "Explains how to recover a purchase after the Zoonk session expires")
     case .invalidPurchase:
       Text(
-        "Write to us at hello@zoonk.com and we'll look into it.",
+        "Write to us at hello@zoonk.com and we’ll look into it.",
         tableName: "Subscriptions",
         comment: "Recovery guidance when Zoonk cannot accept a verified App Store purchase")
     case .noActiveSubscriptionFound:
@@ -275,12 +275,12 @@ struct SubscriptionView: View {
         comment: "Explains that restored App Store purchases do not grant an active subscription")
     case .noPurchasesFound:
       Text(
-        "Make sure you're signed in with the Apple Account used for the purchase, then try again.",
+        "Make sure you’re signed in with the Apple Account used for the purchase, then try again.",
         tableName: "Subscriptions",
         comment: "Recovery guidance when restore finds no eligible App Store purchases")
     case .purchaseFailed:
       Text(
-        "The App Store couldn't complete this purchase. Check your connection and try again.",
+        "The App Store couldn’t complete this purchase. Check your connection and try again.",
         tableName: "Subscriptions",
         comment: "Recovery guidance after an App Store purchase fails")
     case .purchasesRestored:
@@ -295,12 +295,12 @@ struct SubscriptionView: View {
         comment: "Recovery guidance after restoring App Store purchases fails")
     case .synchronizationFailed:
       Text(
-        "Your purchase is safe. Restore purchases when you're back online.",
+        "Your purchase is safe. Restore purchases when you’re back online.",
         tableName: "Subscriptions",
         comment: "Explains that a transaction remains available after server synchronization fails")
     case .verificationFailed:
       Text(
-        "Write to us at hello@zoonk.com and we'll look into it.",
+        "Write to us at hello@zoonk.com and we’ll look into it.",
         tableName: "Subscriptions",
         comment: "Recovery guidance after StoreKit transaction verification fails")
     case nil:
@@ -379,7 +379,7 @@ private struct SubscriptionMarketingContent: View {
       case .failed, .empty:
         VStack(alignment: .leading, spacing: 8) {
           Text(
-            "We couldn't load what the free plan includes.", tableName: "Subscriptions",
+            "We couldn’t load what the free plan includes.", tableName: "Subscriptions",
             comment: "The free plan's limits failed to load on the Plus screen"
           )
           .foregroundStyle(.mutedForeground)
@@ -418,7 +418,7 @@ struct PlusBenefits: View {
           "Mock exams, timed like the real one", tableName: "Subscriptions"))
       benefit(
         Text(
-          "An AI study buddy whenever you're stuck", tableName: "Subscriptions"))
+          "An AI study buddy whenever you’re stuck", tableName: "Subscriptions"))
       benefit(
         Text(
           "More speaking practice calls", tableName: "Subscriptions"))
@@ -514,7 +514,7 @@ struct PlusStatusView: View {
         Button {
           isShowingIncluded = true
         } label: {
-          ListRow(Text("What's included", tableName: "Subscriptions")) {
+          ListRow(Text("What’s included", tableName: "Subscriptions")) {
             RowSymbol("checklist")
           } trailing: {
             Text(verbatim: "\(PlusBenefits.count)")
@@ -526,7 +526,7 @@ struct PlusStatusView: View {
       }
     }
     .sheet(isPresented: $isShowingIncluded) {
-      DetailsSheet(title: Text("What's included", tableName: "Subscriptions")) {
+      DetailsSheet(title: Text("What’s included", tableName: "Subscriptions")) {
         Section {
           PlusBenefits()
             .listRowSeparator(.hidden)
@@ -1163,7 +1163,7 @@ private struct PlusQuestions: View {
         freePlanAnswer
       } label: {
         question(
-          Text("What's free?", tableName: "Subscriptions", comment: "A pricing question"))
+          Text("What’s free?", tableName: "Subscriptions", comment: "A pricing question"))
       }
 
       DisclosureGroup {
@@ -1187,7 +1187,7 @@ private struct PlusQuestions: View {
       DisclosureGroup {
         answer(
           Text(
-            "You keep Plus until the end of the period you already paid for. Then you're back to free, and your goals and progress stay with you.",
+            "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you.",
             tableName: "Subscriptions",
             comment:
               "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan."
@@ -1201,7 +1201,7 @@ private struct PlusQuestions: View {
       DisclosureGroup {
         answer(
           Text(
-            "\(AttributedString.writeToUs) and we'll look into it. Purchases in the App Store or Google Play follow Apple's or Google's refund rules.",
+            "\(AttributedString.writeToUs) and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules.",
             tableName: "Subscriptions",
             comment: "Answers whether Plus can be refunded; the argument is the link “Write to us”"
           ))

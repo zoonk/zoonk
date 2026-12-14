@@ -149,7 +149,7 @@ struct LessonOpeningMap: View {
 
       VStack(spacing: 2) {
         Text(
-          "What you'll learn in this lesson", tableName: "Player",
+          "What you’ll learn in this lesson", tableName: "Player",
           comment:
             "Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach."
         )

@@ -6,16 +6,16 @@
     <string name="pronunciation_options">Screen options</string>
     <string name="pronunciation_skip">Skip</string>
     <string name="pronunciation_microphone_off">Allow the microphone in Settings.</string>
-    <string name="pronunciation_microphone_unavailable">We can\'t use your microphone</string>
+    <string name="pronunciation_microphone_unavailable">We can’t use your microphone</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Say the sentence after “Speak now”</string>
     <string name="pronunciation_heard">We heard “%1$s”</string>
-    <string name="pronunciation_no_speech">We couldn\'t hear the whole sentence. Try again.</string>
+    <string name="pronunciation_no_speech">We couldn’t hear the whole sentence. Try again.</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">Try again</string>
     <string name="pronunciation_continue">Continue</string>
     <string name="pronunciation_see_how">See result</string>
-    <string name="pronunciation_save_failed">That didn\'t go through. Your answers are kept.</string>
+    <string name="pronunciation_save_failed">That didn’t go through. Your answers are kept.</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_save_retry">Try again</string>
     <string name="pronunciation_no_words">No words to say again today</string>

@@ -179,7 +179,7 @@ export async function CurrentPlan({
         <ListGroup>
           <SheetRow
             icon={<ListChecksIcon aria-hidden="true" />}
-            title={t("What's included")}
+            title={t("What’s included")}
             trailing={PLUS_BENEFIT_COUNT}
           >
             <PlusBenefits summaryAs="section" />

@@ -152,7 +152,7 @@ private struct CatalogGoalSwitchOwner: ViewModifier {
       .environment(goalSwitch)
       .alert(
         Text(
-          "We couldn't switch goals. Try again.", tableName: "Courses",
+          "We couldn’t switch goals. Try again.", tableName: "Courses",
           comment: "Continuing the plan of a goal that follows this course didn't go through"),
         isPresented: Bindable(goalSwitch).failed
       ) {}

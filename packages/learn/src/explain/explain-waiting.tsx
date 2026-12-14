@@ -47,7 +47,7 @@ function Outline({ titles }: { titles: string[] }) {
       : PLACEHOLDER_WIDTHS.map((width, index) => ({ id: width, number: index + 1, title: null }));
 
   return (
-    <ol aria-label={t("What's coming")} className="flex flex-col text-sm [&>li+li]:border-t">
+    <ol aria-label={t("What’s coming")} className="flex flex-col text-sm [&>li+li]:border-t">
       {rows.map((row) => (
         <li className="flex min-h-11 items-center gap-3 py-2" key={row.id}>
           <span className="text-faint w-4 shrink-0 text-center font-mono text-xs tabular-nums">

@@ -277,7 +277,7 @@ function RunnerScreen({
         confirmExit={{
           cancel: t("Stay"),
           confirm: t("Leave"),
-          description: t("Your answers are saved. The clock keeps running while you're away."),
+          description: t("Your answers are saved. The clock keeps running while you’re away."),
           title: t("Leave the mock exam?"),
         }}
         footer={<RunnerFooter onHandIn={handIn} />}

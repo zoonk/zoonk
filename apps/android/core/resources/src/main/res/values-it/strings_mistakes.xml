@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mistakes_cause_gap": "5add10e03f50375a5dab6116504ff20b6d90d218ba3f086363b179f482145cb7",
+  "mistakes_cause_gap": "edb9bbd8ebd93d3ba9f36085941bad6d18c488d63f61f3451213e882e9e893dc",
   "mistakes_cause_guess": "2a95c6f49b42e1631e759a55c1c2b20730c248bb1068c3fcfe5d907be2587dc5",
   "mistakes_cause_misread": "5fd8fdcf437562c51606f1d2467d23c8de820e49c01425f4b88453e5ed527f8c",
   "mistakes_cause_time": "50b8f22bf3d2bd3d85ea4fcafd648a487c1367f2f1fbfa536e8b7c71c65813c9",
@@ -9,7 +9,7 @@
   "mistakes_empty_fixed": "a39375a44abf9da4d0b649d1f59347f6a4a31991e70259689e2799a0f8fb9885",
   "mistakes_empty_open": "6359f7a39b70cfefff26d05aad0b1566724d2b1dbfd9b88759231d39ef4769bf",
   "mistakes_fixed_count": "2ba237653ebfd549bf7f409be4c99972a1ad91f8d4c6d2e0fa5e838fa0fe8c43",
-  "mistakes_more_failed": "f14cbfa9e84bb4ff9a1e53669a8b36787fa33876af27d279d68e76988b6509b4",
+  "mistakes_more_failed": "1a2b6b25b6c3e409f18c6ba258a7b3378a12eaf469575dea7230d999eafd7da5",
   "mistakes_notebook_title": "6a19e87d36aa8f8e2622bef4cac0349f0dc48209b69b3f50342098a9adaae185",
   "mistakes_nothing_title": "f9147231d1fdb93ce35a3702c405ac62b01e76faa184a021dac2301f7bd9a3a8",
   "mistakes_open_lesson": "7e49f578343aa48274b18086c39d7f9c08642d31195d116e578a37d8af2ca015",
@@ -21,8 +21,8 @@
   "mistakes_practice_done": "5fa4f7f08a05f280fc88d84310d20378cd9513b8da0b493a426682a862a2a577",
   "mistakes_practice_end": "ab984514bba57193480b620f831d6866e3393253c6080c7e3c2992bce3cd4b1b",
   "mistakes_practice_later_day": "1294d24869279c446983cc807da37e066265f94874e286aaa5479136c3c1a577",
-  "mistakes_practice_not_marked": "58e8951a5960bb51557b3b8898b8d9fa5aaffae477117ebfc054f04fec6ff370",
-  "mistakes_practice_not_saved": "2966d31c1d936f519ea168a7e65a97af8e4262d4899b6f4e6de54c58f415db5c",
+  "mistakes_practice_not_marked": "3758c6015ce2c61e2b902e9a33c232906cb1a8313069c8f04ff292cf7d6ef188",
+  "mistakes_practice_not_saved": "0108ebf5a6476c3f6ff84dc8d77e4213129277c84f9da25cc529689ee3cafc1d",
   "mistakes_practice_title": "59a6e261dd713239ad112976d494553074891cb8b7fa3da5dc5422a65abe0133",
   "mistakes_practice_topic": "c9d03a05d5cc284abca701e8f6e5d3e1b3ad0005ce168580ecf5bec29169e465",
   "mistakes_practice_unsupported_description": "18e6920d8528263b3ae38defd78e02a1ae7f13486c885cd580b3fd25f492e392",

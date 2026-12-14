@@ -52,7 +52,7 @@ export function useTutorSuggestions({
       return [{ question: t("Why am I studying this?") }, { question: t("What comes next?") }];
     case "subject":
       return [
-        { question: t("What's left to study here?") },
+        { question: t("What’s left to study here?") },
         { question: t("Does my plan cover all of it?") },
       ];
     case "item":

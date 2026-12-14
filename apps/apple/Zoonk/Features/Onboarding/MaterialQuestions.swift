@@ -250,7 +250,7 @@ struct MaterialQuestionsView: View {
     switch error as? OnboardingError {
     case .slowDown:
       LocalizedStringResource(
-        "You're asking quickly. Try again in a few minutes.", table: "Onboarding",
+        "You’re asking quickly. Try again in a few minutes.", table: "Onboarding",
         comment: "Material questions are asked too quickly")
     case .signUpRequired:
       LocalizedStringResource(
@@ -258,7 +258,7 @@ struct MaterialQuestionsView: View {
         comment: "Only accounts ask about material")
     default:
       LocalizedStringResource(
-        "We couldn't answer that. Try again in a moment.", table: "Onboarding",
+        "We couldn’t answer that. Try again in a moment.", table: "Onboarding",
         comment: "Answering a material question failed")
     }
   }

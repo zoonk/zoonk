@@ -75,9 +75,9 @@ function useReasonLine(isModule: boolean) {
           ? t({
               description:
                 "On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet.",
-              message: "This module isn't in your plan yet.",
+              message: "This module isn’t in your plan yet.",
             })
-          : t("This subject isn't in your plan yet.");
+          : t("This subject isn’t in your plan yet.");
       case "known":
       case "pastBasics":
       case "skippedBase":

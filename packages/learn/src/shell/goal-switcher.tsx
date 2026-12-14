@@ -195,8 +195,8 @@ export function GoalSwitcher({
   waitingGoals: WaitingGoal[];
 }) {
   const t = useExtracted("goalSwitcher");
-  const switchFailed = t("We couldn't switch goals. Try again.");
-  const startFailed = t("We couldn't start this goal. Try again.");
+  const switchFailed = t("We couldn’t switch goals. Try again.");
+  const startFailed = t("We couldn’t start this goal. Try again.");
   const [isPending, startTransition] = useGoalSwitchTransition();
   const followed = goals.filter((goal) => goal.kind !== "explain");
   const explanations = goals.filter((goal) => goal.kind === "explain");

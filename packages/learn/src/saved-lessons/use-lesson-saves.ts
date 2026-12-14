@@ -14,9 +14,9 @@ export function useLessonSaves(save: SaveLesson) {
     failed: {
       remove: t({
         description: "Taking the lesson out of the saved lessons didn't work, so it's still saved.",
-        message: "Couldn't remove this lesson. Try again.",
+        message: "Couldn’t remove this lesson. Try again.",
       }),
-      save: t("Couldn't save this lesson. Try again."),
+      save: t("Couldn’t save this lesson. Try again."),
     },
     keyOf: (lessonId) => lessonId,
     save: (lessonId, saved) => save({ lessonId, saved }),

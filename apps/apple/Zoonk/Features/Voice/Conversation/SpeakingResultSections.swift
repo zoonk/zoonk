@@ -180,7 +180,7 @@ private struct ExamCriteriaStep: View {
     if feedback.brief {
       notes.append(
         String(
-          localized: "You didn't say much, so this estimate is rough.", table: "Voice"))
+          localized: "You didn’t say much, so this estimate is rough.", table: "Voice"))
     }
 
     return notes
@@ -271,7 +271,7 @@ struct SpeakingMockSteps {
               LocalizedStringResource(
                 "This mock has no score", table: "Voice"),
               supporting: Text(
-                "Try another one when you're ready.", tableName: "Voice"))
+                "Try another one when you’re ready.", tableName: "Voice"))
           }
         }
       ]

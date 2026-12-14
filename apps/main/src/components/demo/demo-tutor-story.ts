@@ -33,7 +33,7 @@ export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
   const greeting = t({
     description:
       "The study buddy's greeting at the top of an example conversation on a public page.",
-    message: "Hi! Ask me anything about what you're studying.",
+    message: "Hi! Ask me anything about what you’re studying.",
   });
 
   const turns: Record<Asked, DemoTutorTurn> = {
@@ -139,7 +139,7 @@ export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
         description:
           "An example answer from the study buddy on a public page, in the conversation shown there, beside an SQL lesson on joining two tables. Keep the SQL as written. Markdown is allowed.",
         message:
-          "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book's author** next to its title.",
+          "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book’s author** next to its title.",
       }),
       planChange: null,
       question: t({
@@ -187,7 +187,7 @@ export async function getLessonTutor(answers: DemoTutorAnswers): Promise<DemoLes
         description:
           "The study buddy's answer when a visitor types their own question beside an example lesson on a public page, where it can only answer the questions it suggests.",
         message:
-          "This lesson is an example, so here I can only answer the questions I suggest. In your own lessons, ask me anything about what's on your screen.",
+          "This lesson is an example, so here I can only answer the questions I suggest. In your own lessons, ask me anything about what’s on your screen.",
       }),
     },
     suggestions: await wordTutorSuggestions(locale),

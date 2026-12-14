@@ -14,7 +14,7 @@ func subjectScore(share: Double?, qualifyingParts: [QualifyingPart]?, group: Str
     }
     return requirements + [
       String(
-        localized: "Doesn't count toward the total", table: "Mock",
+        localized: "Doesn’t count toward the total", table: "Mock",
         comment: "A qualifying test that only has to reach its minimum")
     ]
   }

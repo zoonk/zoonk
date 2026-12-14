@@ -25,6 +25,6 @@
     <string name="mock_chooser_day_without">Day %1$d, without %2$s</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->
     <string name="mock_chooser_full_exam_without">The full exam, without %1$s</string>
-    <string name="mock_chooser_failed">We couldn\'t start the mock exam. Try again.</string>
+    <string name="mock_chooser_failed">We couldn’t start the mock exam. Try again.</string>
     <string name="mock_chooser_last_mock">Your last mock exam</string>
 </resources>

@@ -20,7 +20,7 @@ export async function loadConfirmationWords(language: string) {
       "Below you can choose where to focus, or take a short test that chooses for you.",
     ),
     contentCountry: t("Below you can change the country your lessons are about."),
-    conversationCall: t("Below you can start a short practice call whenever you're ready."),
+    conversationCall: t("Below you can start a short practice call whenever you’re ready."),
     essay: (subject: string) =>
       t("Below you can see when your plan practices {subject}.", { subject }),
     homeCountry: t("Below you can save where you live for new goals and your examples."),
@@ -30,7 +30,7 @@ export async function loadConfirmationWords(language: string) {
     mockExam: t("Below you can choose a mock exam to take now."),
     plus: t("Below you can subscribe."),
     pronunciation: t("Below you can say again the words that were hard to pronounce."),
-    proposal: t("I've put the change to your plan below. Nothing changes until you apply it."),
+    proposal: t("I’ve put the change to your plan below. Nothing changes until you apply it."),
     startGoal: t("Below you can start it as a new goal."),
     stats: t("Below are your statistics."),
     variety: t("Below you can choose that variety for your buddy and practice calls."),

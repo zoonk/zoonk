@@ -82,7 +82,7 @@ function MockTimeUp() {
 
         <StepHeader>
           <MockEyebrow />
-          <StepTitle>{t("Time's up")}</StepTitle>
+          <StepTitle>{t("Time’s up")}</StepTitle>
           {runner.saveStatus === "saved" && <StepDetail>{t("Your answers are saved.")}</StepDetail>}
         </StepHeader>
       </StepCard>

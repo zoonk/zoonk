@@ -20,7 +20,7 @@ async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
       answer: t({
         description: "{exams} lists exams people in the reader's country study for.",
         message:
-          "Any exam, such as {exams}. We read the exam's official documents to get its subjects, format and dates. If we can't find them, you can upload the syllabus or the guide you study from.",
+          "Any exam, such as {exams}. We read the exam’s official documents to get its subjects, format and dates. If we can’t find them, you can upload the syllabus or the guide you study from.",
         values: { exams: examList },
       }),
       id: "which-exams",
@@ -50,10 +50,10 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
           alt: t("The personal tutor offering to give percentages more room in a plan."),
           feature: "personal-tutor",
           plate: "examTutor",
-          what: t("Ask about the question you're on"),
+          what: t("Ask about the question you’re on"),
         },
         {
-          alt: t("A speaking task's estimated band for each criterion."),
+          alt: t("A speaking task’s estimated band for each criterion."),
           feature: "conversation-practice",
           plate: "examSpeaking",
           what: t("Speaking tasks for language exams"),
@@ -85,14 +85,14 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
         headline: t("Everything on your exam, in order."),
         label: t({ description: "An idea's label on the Exam prep page.", message: "The plan" }),
         lead: t(
-          "We read your exam's official documents and turn every subject into short lessons, with what counts most first.",
+          "We read your exam’s official documents and turn every subject into short lessons, with what counts most first.",
         ),
         scene: (
           <Scene>
             <Said lead={t("I want to")} words={goal} />
             <Stem />
             <Plate
-              alt={t("Today's lessons in a study plan for {exam}.", { exam: label })}
+              alt={t("Today’s lessons in a study plan for {exam}.", { exam: label })}
               name="examPlan"
             />
           </Scene>
@@ -100,7 +100,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
       },
       {
         feature: "short-lessons",
-        headline: t("Questions like the ones you'll get."),
+        headline: t("Questions like the ones you’ll get."),
         label: t({ description: "An idea's label on the Exam prep page.", message: "The lessons" }),
         lead: t("Each lesson works through an example, then asks you one the way your exam would."),
         scene: (
@@ -138,7 +138,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
       },
       {
         feature: "mistake-review",
-        headline: t("Every miss returns until it's fixed."),
+        headline: t("Every miss returns until it’s fixed."),
         label: t({
           description: "An idea's label on the Exam prep page.",
           message: "The mistakes",

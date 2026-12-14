@@ -327,7 +327,7 @@ final class PlacementTestShots: XCTestCase {
         subject: "Língua Inglesa", number: 3, total: 10, question: question, labels: .trueFalse,
         isSaving: false, failures: 0,
         stopHint: LocalizedStringResource(
-          "Haven't studied most of this yet? That's fine. You can stop here and start learning.",
+          "Haven’t studied most of this yet? That’s fine. You can stop here and start learning.",
           table: "FocusTest"), onReport: {}, onAnswer: { _ in }, onStop: {}), scheme: .light)
     try await waitForLayout(in: focus)
     try await Task.sleep(for: .milliseconds(600))

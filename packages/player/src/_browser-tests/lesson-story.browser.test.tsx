@@ -107,7 +107,7 @@ describe("a lesson's end", () => {
 
       await expect
         .element(page.getByRole("alert"))
-        .toHaveTextContent("That didn't save. Try again.");
+        .toHaveTextContent("That didn’t save. Try again.");
 
       await expect.element(wear).toBeEnabled();
       expect(wearGlasses).toHaveBeenCalledExactlyOnceWith("star");

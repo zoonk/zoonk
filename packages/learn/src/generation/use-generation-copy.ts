@@ -61,7 +61,7 @@ function useUnderstandingCopy(): KindCopy<"understanding"> {
         lines: [
           t("Reading what you wrote…"),
           t("Working out what you want to reach…"),
-          t("Checking if it's an exam, a language or a subject…"),
+          t("Checking if it’s an exam, a language or a subject…"),
         ],
       },
     },
@@ -131,7 +131,7 @@ function useCourseOutlineCopy(): KindCopy<"courseOutline"> {
     phases: {
       outline: {
         label: t("Outlining your courses"),
-        lines: [t("Starting with the part you'll reach first…")],
+        lines: [t("Starting with the part you’ll reach first…")],
         numbered: {
           count: 6,
           line: (number) => t("Outlining chapter {number}…", { number: String(number) }),

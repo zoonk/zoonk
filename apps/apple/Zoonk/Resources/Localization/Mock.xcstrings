@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ can't be part of a mock exam." : {
+    "%@ can’t be part of a mock exam." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -177,7 +177,7 @@
         }
       }
     },
-    "%@ isn't in mock exams yet." : {
+    "%@ isn’t in mock exams yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -235,7 +235,7 @@
         }
       }
     },
-    "%@ isn't in your mock exams until you pick which one you take." : {
+    "%@ isn’t in your mock exams until you pick which one you take." : {
       "comment" : "The argument is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet",
       "localizations" : {
         "de" : {
@@ -294,7 +294,7 @@
         }
       }
     },
-    "%@ needs %@ and isn't in this mock exam." : {
+    "%@ needs %@ and isn’t in this mock exam." : {
       "comment" : "A test's minimum this mock couldn't check; the second argument is like '8 points'",
       "localizations" : {
         "de" : {
@@ -306,7 +306,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ needs %2$@ and isn't in this mock exam."
+            "value" : "%1$@ needs %2$@ and isn’t in this mock exam."
           }
         },
         "es" : {
@@ -359,7 +359,7 @@
         }
       }
     },
-    "%@ needs %@ of its points and isn't in this mock exam." : {
+    "%@ needs %@ of its points and isn’t in this mock exam." : {
       "comment" : "A test's minimum share of points this mock couldn't check",
       "localizations" : {
         "de" : {
@@ -371,7 +371,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ needs %2$@ of its points and isn't in this mock exam."
+            "value" : "%1$@ needs %2$@ of its points and isn’t in this mock exam."
           }
         },
         "es" : {
@@ -2248,7 +2248,7 @@
         }
       }
     },
-    "%lld questions are blank and you're not sure of %lld." : {
+    "%lld questions are blank and you’re not sure of %lld." : {
       "comment" : "Before handing in a mock exam: how many of its questions are blank, or marked with the \"Not sure\" button. Both numbers are 1 or more.",
       "localizations" : {
         "de" : {
@@ -2300,7 +2300,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%#@blank@ and you're not sure of %#@unsure@."
+            "value" : "%#@blank@ and you’re not sure of %#@unsure@."
           },
           "substitutions" : {
             "blank" : {
@@ -3350,7 +3350,7 @@
         }
       }
     },
-    "%lld tasks aren't done, so this paper gets no estimate. After this, you can't do them in this mock." : {
+    "%lld tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock." : {
       "comment" : "Handing in speaking with tasks left",
       "localizations" : {
         "de" : {
@@ -3377,13 +3377,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld task isn't done, so this paper gets no estimate. After this, you can't do it in this mock."
+                  "value" : "%lld task isn’t done, so this paper gets no estimate. After this, you can’t do it in this mock."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld tasks aren't done, so this paper gets no estimate. After this, you can't do them in this mock."
+                  "value" : "%lld tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock."
                 }
               }
             }
@@ -3849,7 +3849,7 @@
         }
       }
     },
-    "A task couldn't be graded, so the speaking part has no estimate." : {
+    "A task couldn’t be graded, so the speaking part has no estimate." : {
       "comment" : "A speaking paper with a task that couldn't be graded",
       "localizations" : {
         "de" : {
@@ -4096,7 +4096,7 @@
         }
       }
     },
-    "About %@ on the exam's scale, from %@ to %@." : {
+    "About %@ on the exam’s scale, from %@ to %@." : {
       "comment" : "The mock's score on the exam's scale",
       "localizations" : {
         "de" : {
@@ -4108,7 +4108,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "About %1$@ on the exam's scale, from %2$@ to %3$@."
+            "value" : "About %1$@ on the exam’s scale, from %2$@ to %3$@."
           }
         },
         "es" : {
@@ -4220,7 +4220,7 @@
         }
       }
     },
-    "After this, your answers can't change." : {
+    "After this, your answers can’t change." : {
       "comment" : "Handing in is final",
       "localizations" : {
         "de" : {
@@ -4464,7 +4464,7 @@
         }
       }
     },
-    "An answer wasn't saved." : {
+    "An answer wasn’t saved." : {
       "comment" : "During a mock exam: one of the learner's answers couldn't be saved.",
       "localizations" : {
         "de" : {
@@ -4640,7 +4640,7 @@
         }
       }
     },
-    "Answer each question to move on. You can't go back to it." : {
+    "Answer each question to move on. You can’t go back to it." : {
       "comment" : "A forward-only section that asks for an answer",
       "localizations" : {
         "de" : {
@@ -4873,7 +4873,7 @@
         }
       }
     },
-    "Answers you weren't sure of" : {
+    "Answers you weren’t sure of" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4989,7 +4989,7 @@
         }
       }
     },
-    "Below %@ on this paper, the whole exam isn't passed." : {
+    "Below %@ on this paper, the whole exam isn’t passed." : {
       "comment" : "A speaking paper's floor for the whole exam",
       "localizations" : {
         "de" : {
@@ -6055,7 +6055,7 @@
         }
       }
     },
-    "Doesn't count toward the total" : {
+    "Doesn’t count toward the total" : {
       "comment" : "A qualifying test that only has to reach its minimum",
       "localizations" : {
         "de" : {
@@ -6409,7 +6409,7 @@
         }
       }
     },
-    "Every task is done. After this, you can't do them again in this mock exam." : {
+    "Every task is done. After this, you can’t do them again in this mock exam." : {
       "comment" : "Handing in speaking with every task done",
       "localizations" : {
         "de" : {
@@ -6703,7 +6703,7 @@
         }
       }
     },
-    "Grading it with the exam's rubric. It can take up to 30 seconds." : {
+    "Grading it with the exam’s rubric. It can take up to 30 seconds." : {
       "comment" : "An essay is being graded",
       "localizations" : {
         "de" : {
@@ -7234,7 +7234,7 @@
         }
       }
     },
-    "It hasn't been graded yet." : {
+    "It hasn’t been graded yet." : {
       "comment" : "An ungraded essay",
       "localizations" : {
         "de" : {
@@ -7528,7 +7528,7 @@
         }
       }
     },
-    "Leaving the ones you weren't sure of blank would have added %lld points." : {
+    "Leaving the ones you weren’t sure of blank would have added %lld points." : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -7554,13 +7554,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "Leaving the ones you weren't sure of blank would have added %lld point."
+                  "value" : "Leaving the ones you weren’t sure of blank would have added %lld point."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "Leaving the ones you weren't sure of blank would have added %lld points."
+                  "value" : "Leaving the ones you weren’t sure of blank would have added %lld points."
                 }
               }
             }
@@ -7770,7 +7770,7 @@
         }
       }
     },
-    "Listening isn't in mock exams yet." : {
+    "Listening isn’t in mock exams yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8187,7 +8187,7 @@
         }
       }
     },
-    "Mock exams didn't load" : {
+    "Mock exams didn’t load" : {
       "comment" : "Loading failed",
       "localizations" : {
         "de" : {
@@ -9111,7 +9111,7 @@
         }
       }
     },
-    "Not every task was done, so there's no estimate for this paper." : {
+    "Not every task was done, so there’s no estimate for this paper." : {
       "comment" : "A speaking paper with tasks left undone",
       "localizations" : {
         "de" : {
@@ -11517,7 +11517,7 @@
         }
       }
     },
-    "That didn't go through. Try again in a moment." : {
+    "That didn’t go through. Try again in a moment." : {
       "comment" : "A mock step failed\nApplying the plan change failed\nGrading failed",
       "localizations" : {
         "de" : {
@@ -11576,7 +11576,7 @@
         }
       }
     },
-    "That didn't go through. Your answers are saved. Try again in a moment." : {
+    "That didn’t go through. Your answers are saved. Try again in a moment." : {
       "comment" : "A mock step failed; the answers are saved",
       "localizations" : {
         "de" : {
@@ -11635,7 +11635,7 @@
         }
       }
     },
-    "The answers you weren't sure of still earned points, so keep answering them." : {
+    "The answers you weren’t sure of still earned points, so keep answering them." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12053,7 +12053,7 @@
         }
       }
     },
-    "The mock exam didn't load" : {
+    "The mock exam didn’t load" : {
       "comment" : "Loading a mock failed",
       "localizations" : {
         "de" : {
@@ -12171,7 +12171,7 @@
         }
       }
     },
-    "The objective tests together need %@ of their points, and this mock exam doesn't have them all." : {
+    "The objective tests together need %@ of their points, and this mock exam doesn’t have them all." : {
       "comment" : "A minimum share of points this mock couldn't check",
       "localizations" : {
         "de" : {
@@ -12230,7 +12230,7 @@
         }
       }
     },
-    "The objective tests together need %@, and this mock exam doesn't have them all." : {
+    "The objective tests together need %@, and this mock exam doesn’t have them all." : {
       "comment" : "A minimum this mock couldn't check; the argument is like '60 points'",
       "localizations" : {
         "de" : {
@@ -12289,7 +12289,7 @@
         }
       }
     },
-    "The official guide doesn't say the exam's size, so this mock exam used %lld questions in %@." : {
+    "The official guide doesn’t say the exam’s size, so this mock exam used %lld questions in %@." : {
       "comment" : "A mock exam's size when the exam's official guide doesn't state it",
       "localizations" : {
         "de" : {
@@ -12316,13 +12316,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "The official guide doesn't say the exam's size, so this mock exam used %lld question in %@."
+                  "value" : "The official guide doesn’t say the exam’s size, so this mock exam used %lld question in %@."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "The official guide doesn't say the exam's size, so this mock exam used %lld questions in %@."
+                  "value" : "The official guide doesn’t say the exam’s size, so this mock exam used %lld questions in %@."
                 }
               }
             }
@@ -12480,7 +12480,7 @@
         }
       }
     },
-    "The practical test can't be part of a mock exam." : {
+    "The practical test can’t be part of a mock exam." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12727,7 +12727,7 @@
         }
       }
     },
-    "The speaking part isn't in mock exams yet." : {
+    "The speaking part isn’t in mock exams yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12843,7 +12843,7 @@
         }
       }
     },
-    "This mock exam had %lld of the exam's %lld questions." : {
+    "This mock exam had %lld of the exam’s %lld questions." : {
       "comment" : "A mock that asked fewer questions than the exam",
       "localizations" : {
         "de" : {
@@ -12882,13 +12882,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "new",
-                      "value" : "%arg of the exam's %2$lld questions"
+                      "value" : "%arg of the exam’s %2$lld questions"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "new",
-                      "value" : "%arg of the exam's %2$lld questions"
+                      "value" : "%arg of the exam’s %2$lld questions"
                     }
                   }
                 }
@@ -13284,7 +13284,7 @@
         }
       }
     },
-    "This one doesn't count." : {
+    "This one doesn’t count." : {
       "comment" : "Why an abandoned mock has no result",
       "localizations" : {
         "de" : {
@@ -13579,7 +13579,7 @@
         }
       }
     },
-    "Time's up" : {
+    "Time’s up" : {
       "comment" : "A mock section's time ran out",
       "localizations" : {
         "de" : {
@@ -14048,7 +14048,7 @@
         }
       }
     },
-    "We couldn't start the mock exam. Try again." : {
+    "We couldn’t start the mock exam. Try again." : {
       "comment" : "Start failed",
       "localizations" : {
         "de" : {
@@ -14702,7 +14702,7 @@
         }
       }
     },
-    "You can't go back to a question once you move on." : {
+    "You can’t go back to a question once you move on." : {
       "comment" : "A forward-only section",
       "localizations" : {
         "de" : {
@@ -15233,7 +15233,7 @@
         }
       }
     },
-    "You're not sure of %lld answers." : {
+    "You’re not sure of %lld answers." : {
       "comment" : "Before handing in a mock exam: how many of its questions are blank, or marked with the \"Not sure\" button.",
       "localizations" : {
         "de" : {
@@ -15260,13 +15260,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "You're not sure of %lld answer."
+                  "value" : "You’re not sure of %lld answer."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "You're not sure of %lld answers."
+                  "value" : "You’re not sure of %lld answers."
                 }
               }
             }
@@ -15721,7 +15721,7 @@
         }
       }
     },
-    "Your material doesn't say the test's size, so this mock exam used %lld questions in %@." : {
+    "Your material doesn’t say the test’s size, so this mock exam used %lld questions in %@." : {
       "comment" : "A mock exam's size when the learner's material for a class test doesn't state it",
       "localizations" : {
         "de" : {
@@ -15755,7 +15755,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Your material doesn't say the test's size, so this mock exam used %#@count@ in %2$@."
+            "value" : "Your material doesn’t say the test’s size, so this mock exam used %#@count@ in %2$@."
           },
           "substitutions" : {
             "count" : {
@@ -16065,7 +16065,7 @@
         }
       }
     },
-    "Your plan didn't need to change." : {
+    "Your plan didn’t need to change." : {
       "comment" : "A plan change the plan already had",
       "localizations" : {
         "de" : {
@@ -16299,7 +16299,7 @@
         }
       }
     },
-    "Your speaking paper opens as soon as it's ready." : {
+    "Your speaking paper opens as soon as it’s ready." : {
       "comment" : "A mock's speaking part opens by itself once its paper is written",
       "localizations" : {
         "de" : {

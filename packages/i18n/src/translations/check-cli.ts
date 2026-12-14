@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readCatalogs } from "./catalogs.ts";
 import { type Notice, type Problem, checkCatalogs } from "./check.ts";
+import { checkEnglishCopy } from "./english-copy.ts";
 import { addressOf } from "./groups.ts";
 
 const SENSE_HELP =
@@ -26,6 +27,10 @@ function describeWordings(problem: Extract<Problem, { kind: "wordings" }>) {
 }
 
 function describe(problem: Problem) {
+  if (problem.kind === "apostrophe") {
+    return `${problem.address}: use ’ in English contractions and possessives in "${problem.english}".`;
+  }
+
   if (problem.kind === "wordings") {
     return describeWordings(problem);
   }
@@ -48,10 +53,19 @@ function describeNotice(notice: Notice) {
   return `"${notice.english}" has senses ${notice.senses.map((sense) => `[${sense}]`).join(", ")} that read the same in every language. Keep them only if the places mean different things.`;
 }
 
-const { problems, notices } = checkCatalogs(await readCatalogs());
+const [catalogs, englishProblems] = await Promise.all([readCatalogs(), checkEnglishCopy()]);
+const { problems, notices } = checkCatalogs(catalogs);
 
 if (notices.length > 0) {
   process.stdout.write(`${notices.map((notice) => describeNotice(notice)).join("\n")}\n\n`);
+}
+
+if (englishProblems.length > 0) {
+  process.stderr.write(
+    `Use ’ in English contractions and possessives in:\n${englishProblems.join("\n")}\n`,
+  );
+
+  process.exitCode = 1;
 }
 
 if (problems.length > 0) {
@@ -62,6 +76,6 @@ if (problems.length > 0) {
   );
 
   process.exitCode = 1;
-} else {
+} else if (englishProblems.length === 0) {
   process.stdout.write("✓ Every string reads the same in every catalog\n");
 }

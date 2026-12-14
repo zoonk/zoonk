@@ -41,14 +41,14 @@ private struct ExamContent: View {
         }
       } description: {
         Text(
-          "Your exam's areas, how ready you are for each, and its mock exams.", tableName: "Exam",
+          "Your exam’s areas, how ready you are for each, and its mock exams.", tableName: "Exam",
           comment: "What the exam page shows, for a goal that isn't an exam")
       }
       .lonePage()
     case .failed:
       PageLoadFailure {
         Label {
-          Text("Your exam didn't load", tableName: "Exam", comment: "Loading the exam failed")
+          Text("Your exam didn’t load", tableName: "Exam", comment: "Loading the exam failed")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -300,7 +300,7 @@ private struct ExamHero: View {
           if change.outcome == false {
             FailureLine(
               message: LocalizedStringResource(
-                "That didn't go through. Try again in a moment.", table: "Exam",
+                "That didn’t go through. Try again in a moment.", table: "Exam",
                 comment: "Changing the date failed"))
           }
         }
@@ -469,7 +469,7 @@ private struct ExamDateTag: View {
     if exam.namedMonth {
       return (
         String(localized: "Day not set yet", table: "Exam"),
-        String(localized: "We'll tell you the day once it's set.", table: "Exam")
+        String(localized: "We’ll tell you the day once it’s set.", table: "Exam")
       )
     }
 
@@ -478,7 +478,7 @@ private struct ExamDateTag: View {
         String(
           localized: "Estimated dates", table: "Exam", comment: "Tag after estimated exam dates"),
         String(
-          localized: "The official dates aren't out yet. We'll tell you when they are.",
+          localized: "The official dates aren’t out yet. We’ll tell you when they are.",
           table: "Exam", comment: "Opened from the Estimated dates tag")
       )
       : nil
@@ -579,7 +579,7 @@ private struct ExamResultSection: View {
       if saving.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't go through. Try again in a moment.", table: "Exam",
+            "That didn’t go through. Try again in a moment.", table: "Exam",
             comment: "Saving the result failed"))
       }
 
@@ -896,7 +896,7 @@ private struct ExamMapSection: View {
       } header: {
         if index == 0 {
           SectionTitle(
-            Text("What's on the exam", tableName: "Exam", comment: "The exam's subjects"))
+            Text("What’s on the exam", tableName: "Exam", comment: "The exam's subjects"))
         }
       } footer: {
         if index == groups.count - 1, let source = map.questionsSource {
@@ -1033,7 +1033,7 @@ private struct SpeakingMockSection: View {
           VStack(alignment: .leading, spacing: 2) {
             Text("Calls are paused", tableName: "Exam", comment: "Live calls are paused")
             Text(
-              "It's the same for everyone right now. Try again later.", tableName: "Exam",
+              "It’s the same for everyone right now. Try again later.", tableName: "Exam",
               comment: "Why calls are paused"
             )
             .foregroundStyle(.mutedForeground)
@@ -1046,7 +1046,7 @@ private struct SpeakingMockSection: View {
           title: Text(
             "Writing your mock", tableName: "Exam", comment: "A speaking mock is being written"),
           hint: Text(
-            "Your mock opens as soon as it's ready.", tableName: "Exam",
+            "Your mock opens as soon as it’s ready.", tableName: "Exam",
             comment: "A speaking mock opens by itself once it's written"))
       } else if !pinsAction {
         ExamSpeakingMockAction(
@@ -1070,7 +1070,7 @@ private struct SpeakingMockSection: View {
 }
 
 private let speakingMockFailure = LocalizedStringResource(
-  "The mock didn't start. Try again in a moment.", table: "Exam",
+  "The mock didn’t start. Try again in a moment.", table: "Exam",
   comment: "Starting the speaking mock failed")
 
 extension ExamView.SpeakingMock {
@@ -1153,11 +1153,11 @@ private struct ExamScoringRow: View {
             .foregroundStyle(Color(.foreground))
             if calibration.advice == .blankUnsure {
               Text(
-                "When you're not sure, leave it blank: those answers cost more than they earn.",
+                "When you’re not sure, leave it blank: those answers cost more than they earn.",
                 tableName: "Exam")
             } else if calibration.advice == .keepAnswering {
               Text(
-                "When you're not sure, still answer: those answers earn points.",
+                "When you’re not sure, still answer: those answers earn points.",
                 tableName: "Exam")
             }
           }
@@ -1211,7 +1211,7 @@ private struct ExamScoringRow: View {
             table: "Exam", comment: "Net scoring with a partial penalty"),
         String(
           localized:
-            "Answer only when you're more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
+            "Answer only when you’re more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
           table: "Exam", comment: "When answering pays")
       )
     case .irt:

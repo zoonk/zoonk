@@ -316,10 +316,10 @@ private struct WritingNextStepSection: View {
   private var limitText: String {
     lines.map {
       String(
-        localized: "Graders stop at line \(String($0)), so the rest isn't read.", table: "Essay")
+        localized: "Graders stop at line \(String($0)), so the rest isn’t read.", table: "Essay")
     }
       ?? String(
-        localized: "Graders stop at the line limit, so the rest isn't read.", table: "Essay")
+        localized: "Graders stop at the line limit, so the rest isn’t read.", table: "Essay")
   }
 
   /// A zeroed answer's step, by the rule it broke: the notice's rule shows above it, so the step is
@@ -488,7 +488,7 @@ private struct WritingCriteriaSection: View {
   private var footer: String? {
     if grade.points == nil, prompt.criteria.allSatisfy({ $0.points == nil }) {
       return String(
-        localized: "The exam notice doesn't say how many points each criterion is worth.",
+        localized: "The exam notice doesn’t say how many points each criterion is worth.",
         table: "Essay")
     }
 
@@ -500,7 +500,7 @@ private struct WritingCriteriaSection: View {
       }
 
       return String(
-        localized: "Graded by level. A points estimate isn't available for this answer yet.",
+        localized: "Graded by level. A points estimate isn’t available for this answer yet.",
         table: "Essay")
     }
 

@@ -25,7 +25,7 @@ test("signing in with a real token lands a learner on an interactive Today", asy
 
     await expectHydrated(findTodayStart(page));
 
-    await expect(page.getByRole("heading", { name: "This page didn't load" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "This page didn’t load" })).toHaveCount(0);
   } finally {
     await context.close();
   }

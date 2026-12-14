@@ -76,7 +76,7 @@ describe("exact lesson mistake practice", () => {
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("That didn't go through. Your answers are kept. Try again");
+      .toHaveTextContent("That didn’t go through. Your answers are kept. Try again");
 
     await expect.element(field).toHaveValue("Where the electron is likely to be");
 
@@ -166,7 +166,7 @@ describe("exact lesson mistake practice", () => {
     async (kind) => {
       const step = languageStep(kind);
       const actions = openPractice(step);
-      await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+      await page.getByRole("button", { exact: true, name: "I don’t know yet" }).click();
 
       await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
@@ -276,7 +276,7 @@ describe("exact lesson mistake practice", () => {
 
   it("offers no typing for a speaking mistake the learner can't say, keeping the way back to Record", async () => {
     openPractice(spokenAnswerStep(), { record: vi.fn<NonNullable<Actions["record"]>>() });
-    await page.getByRole("button", { name: "I can't talk now" }).click();
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
 
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
 
@@ -394,7 +394,7 @@ describe("the end of a mistake practice run", () => {
     await page.getByRole("button", { name: /^Practice again/u }).click();
 
     await expect
-      .element(page.getByText("That didn't go through. Your answers are kept."))
+      .element(page.getByText("That didn’t go through. Your answers are kept."))
       .toBeVisible();
 
     await page.getByRole("button", { name: /^Practice again/u }).click();
@@ -457,7 +457,7 @@ describe("the end of a mistake practice run", () => {
     await expect.element(page.getByRole("heading", { name: "Already fixed" })).toBeVisible();
 
     await expect
-      .element(page.getByText("We couldn't mark it done. Check your connection."))
+      .element(page.getByText("We couldn’t mark it done. Check your connection."))
       .toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();

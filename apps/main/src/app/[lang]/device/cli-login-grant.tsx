@@ -107,7 +107,7 @@ export function Grant({ email }: { email: string }) {
         >
           <p className="text-muted-foreground">
             {t(
-              "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours.",
+              "It can run the repairs a release adds to learners’ plans and progress. Each repair is logged as yours.",
             )}
           </p>
         </SheetRow>
@@ -116,7 +116,7 @@ export function Grant({ email }: { email: string }) {
           <GrantRowParts
             icon={<XIcon aria-hidden="true" />}
             muted
-            title={t("It can't change course content by itself.")}
+            title={t("It can’t change course content by itself.")}
           />
         </ListRow>
 

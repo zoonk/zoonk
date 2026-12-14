@@ -67,7 +67,7 @@ export function StartEntrySkeleton() {
       <OnboardingFrame>
         <OnboardingColumn aria-busy="true" bar={<GoalEntrySubmit disabled pinned />}>
           <OnboardingHeading>
-            <OnboardingTitle>{t("What's your goal?")}</OnboardingTitle>
+            <OnboardingTitle>{t("What’s your goal?")}</OnboardingTitle>
           </OnboardingHeading>
 
           <Skeleton className="@container w-full px-3 py-2">

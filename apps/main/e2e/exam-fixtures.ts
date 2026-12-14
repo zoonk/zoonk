@@ -74,7 +74,7 @@ async function handInMock(page: Page) {
 
   const dialog = page.getByRole("alertdialog");
 
-  await expect(dialog).toContainText("You're not sure of 2 answers.");
+  await expect(dialog).toContainText("You’re not sure of 2 answers.");
   await dialog.getByRole("button", { name: "Hand in" }).click();
 }
 

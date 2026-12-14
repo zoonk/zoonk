@@ -461,7 +461,7 @@ private struct MaterialChip: View {
 
     if item.source?.isUnavailable == true {
       return Text(
-        "Can't be read anymore", tableName: "Onboarding",
+        "Can’t be read anymore", tableName: "Onboarding",
         comment:
           "Read by screen readers after the name of an attached file that's gone, so it must be added again."
       )
@@ -1153,13 +1153,13 @@ enum MaterialUnread {
 
     return unavailable.count == 1
       ? LocalizedStringResource(
-        "We can't read “\(first.title)” anymore. Remove it and add it again.",
+        "We can’t read “\(first.title)” anymore. Remove it and add it again.",
         table: "Onboarding",
         comment:
           "Under the learner's attached material when one item sent with their goal can't be read anymore. {title} is its name, like \"Cell cycle.pdf\"."
       )
       : LocalizedStringResource(
-        "We can't read some of your files anymore. Remove them and add them again.",
+        "We can’t read some of your files anymore. Remove them and add them again.",
         table: "Onboarding",
         comment:
           "Under the learner's attached material when several items sent with their goal can't be read anymore."
@@ -1180,7 +1180,7 @@ enum MaterialUnread {
     return unreadable.count == 1
       ? .unreadableMaterial(title: first.title)
       : LocalizedStringResource(
-        "We couldn't read these files. Try sharper photos or paste the text.",
+        "We couldn’t read these files. Try sharper photos or paste the text.",
         table: "Onboarding",
         comment:
           "Under the learner's attached material when nothing could be read on several of their files, like blurry photos of notes. The files are marked in red above."
@@ -1246,7 +1246,7 @@ extension LocalizedStringResource {
     let title = title.isEmpty ? AttachedSource.untitled : title
 
     return LocalizedStringResource(
-      "We couldn't read “\(title)”. Try a sharper photo or paste the text.",
+      "We couldn’t read “\(title)”. Try a sharper photo or paste the text.",
       table: "Onboarding",
       comment:
         "Under the learner's attached material when nothing could be read on one file, like a blurry photo of notes. {title} is its name, like \"Notes.jpg\"."

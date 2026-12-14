@@ -188,7 +188,7 @@ describe("the buddy's conversations", () => {
 
     const lost = page.getByRole("alert");
 
-    await expect.element(lost).toHaveTextContent("We couldn't send your last question. Try again.");
+    await expect.element(lost).toHaveTextContent("We couldn’t send your last question. Try again.");
 
     await page.getByRole("button", { name: "Open the new one" }).click();
 

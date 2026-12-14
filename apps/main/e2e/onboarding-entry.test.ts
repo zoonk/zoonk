@@ -49,7 +49,7 @@ test.describe("Sending a goal", () => {
       "learn to cook for my family",
     );
 
-    await expect(page.getByRole("heading", { name: "What's your goal?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What’s your goal?" })).toBeVisible();
 
     await expect
       .poll(() =>
@@ -65,7 +65,7 @@ test.describe("Sending a goal", () => {
     await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
     await sendGoal(page, goal);
 
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
 
     const release = Promise.withResolvers<null>();
 
@@ -143,7 +143,7 @@ test.describe("Coming back", () => {
 
     await expect(page).toHaveURL(/\/today$/u);
     await expect(page.getByRole("main").getByText(goal, { exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
   });
 
   test("a start that failed offers to try again, which moves on once the words can be read, and a refresh follows a read to the card", async ({
@@ -222,7 +222,7 @@ test.describe("Coming back", () => {
 
     release.resolve(null);
 
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
     await expect(page.getByText("Juggling", { exact: true })).toBeVisible();
   });
 });

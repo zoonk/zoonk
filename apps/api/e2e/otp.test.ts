@@ -79,7 +79,7 @@ test.describe("OTP Login Flow", () => {
 
     const input = page.getByRole("textbox", { name: "Code from the email" });
     const continueButton = page.getByRole("button", { name: /^continue$/iu });
-    const wrong = page.getByText("That code isn't right. Try again.");
+    const wrong = page.getByText("That code isn’t right. Try again.");
     const tooMany = page.getByText("Too many wrong tries. Get a new code.");
     const checkedCodes: string[] = [];
 
@@ -171,7 +171,7 @@ test.describe("OTP Login Flow", () => {
     await input.fill(wrongCode);
     await checks[0]?.continue();
 
-    await expect(page.getByText("That code isn't right. Try again.")).toBeVisible();
+    await expect(page.getByText("That code isn’t right. Try again.")).toBeVisible();
 
     expect(checkedCodes()).toEqual([wrongCode]);
 
@@ -242,12 +242,12 @@ test.describe("OTP Login Flow", () => {
     await page.route(newCodeUrl, (route) => route.abort("internetdisconnected"));
     await sendAgain.click();
 
-    await expect(page.getByText("We couldn't send a new code. Try again.")).toBeVisible();
+    await expect(page.getByText("We couldn’t send a new code. Try again.")).toBeVisible();
 
     await page.unroute(newCodeUrl);
     await input.fill(wrongCode);
 
-    await expect(page.getByText("That code isn't right. Try again.")).toBeVisible();
+    await expect(page.getByText("That code isn’t right. Try again.")).toBeVisible();
 
     const newCodeRequests = await holdRequests(page, newCodeUrl);
     await sendAgain.click();

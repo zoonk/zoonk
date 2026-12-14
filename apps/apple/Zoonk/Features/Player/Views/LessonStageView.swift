@@ -70,7 +70,7 @@ struct LessonStageView: View {
     if state.checkFailed {
       return BarNote(
         LocalizedStringResource(
-          "We couldn't check your answer this time. Try again.", table: "Player"))
+          "We couldn’t check your answer this time. Try again.", table: "Player"))
     }
 
     if isCheckSlow, state.phase == .checking {
@@ -420,7 +420,7 @@ extension LessonPlayerState.Notice {
     switch self {
     case .answerNotSaved:
       String(
-        localized: "Your answer here didn't save. Answer it again to finish the lesson.",
+        localized: "Your answer here didn’t save. Answer it again to finish the lesson.",
         table: "Player")
     case .pictureReady:
       String(
@@ -497,7 +497,7 @@ struct LessonActionBar: View {
           store.dontKnow()
         } label: {
           Text(
-            "I don't know yet", tableName: "Player"
+            "I don’t know yet", tableName: "Player"
           )
         }
         // Main's `QuestionDontKnow`: tighter on a phone, so Check keeps the larger part of the row.

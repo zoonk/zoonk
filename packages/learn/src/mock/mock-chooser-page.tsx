@@ -91,7 +91,7 @@ function useChooserNote({
   if (!busy && status.kind === "failed") {
     return (
       <p className="text-destructive-text text-sm" role="alert">
-        {t("We couldn't start the mock exam. Try again.")}
+        {t("We couldn’t start the mock exam. Try again.")}
       </p>
     );
   }

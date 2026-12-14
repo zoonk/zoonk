@@ -8,6 +8,8 @@
 
 ## Plain words first
 
+- Use a typographic apostrophe in English contractions and possessives (“you’ve”, “today’s”, “learners’”). Keep code, literal examples, names and anything a learner entered exactly as written.
+
 - A learner knows a product term only after the screen that shows it. Until then use the plain thing. A term whose "Taught on" starts with "never" doesn't appear in front of a learner or a visitor at all:
 
   | Term                                                            | Taught on                                                                                                                                                                                  | Before that, say                                     |

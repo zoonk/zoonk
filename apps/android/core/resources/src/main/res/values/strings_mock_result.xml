@@ -47,7 +47,7 @@
     <string name="mock_result_scale">The real exam scores from %1$s to %2$s.</string>
     <!-- %1$s is the mock's score on the exam's scale; %2$s is the scale's name; %3$s and %4$s are its lowest and highest scores. -->
     <string name="mock_result_scale_score_named">About %1$s on the %2$s scale, from %3$s to %4$s.</string>
-    <string name="mock_result_scale_score">About %1$s on the exam\'s scale, from %2$s to %3$s.</string>
+    <string name="mock_result_scale_score">About %1$s on the exam’s scale, from %2$s to %3$s.</string>
     <!-- %1$s is the rule in the notice's own words. -->
     <string name="mock_result_notice_scoring">How the real exam scores it: %1$s</string>
     <string name="mock_result_relative">The real exam ranks you against the other candidates.</string>
@@ -56,28 +56,28 @@
     <string name="mock_result_shows_raw_points">This mock exam shows your raw points, before the real exam converts them.</string>
     <string name="mock_result_left_out_written_in_full">%1$s is only in full mock exams.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
-    <string name="mock_result_left_out_named">%1$s isn\'t in mock exams yet.</string>
-    <string name="mock_result_left_out_listening">Listening isn\'t in mock exams yet.</string>
-    <string name="mock_result_left_out_speaking">The speaking part isn\'t in mock exams yet.</string>
+    <string name="mock_result_left_out_named">%1$s isn’t in mock exams yet.</string>
+    <string name="mock_result_left_out_listening">Listening isn’t in mock exams yet.</string>
+    <string name="mock_result_left_out_speaking">The speaking part isn’t in mock exams yet.</string>
     <!-- %1$s is the exam's name for a practical test, such as "Driving test". -->
-    <string name="mock_result_left_out_practical_named">%1$s can\'t be part of a mock exam.</string>
-    <string name="mock_result_left_out_practical">The practical test can\'t be part of a mock exam.</string>
+    <string name="mock_result_left_out_practical_named">%1$s can’t be part of a mock exam.</string>
+    <string name="mock_result_left_out_practical">The practical test can’t be part of a mock exam.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s isn\'t in your mock exams until you pick which one you take.</string>
+    <string name="mock_result_left_out_choice">%1$s isn’t in your mock exams until you pick which one you take.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
-        <item quantity="one">This mock exam had %1$d of the exam\'s %2$s questions.</item>
-        <item quantity="other">This mock exam had %1$d of the exam\'s %2$s questions.</item>
+        <item quantity="one">This mock exam had %1$d of the exam’s %2$s questions.</item>
+        <item quantity="other">This mock exam had %1$d of the exam’s %2$s questions.</item>
     </plurals>
     <!-- %2$s is a duration, such as "4 hr". -->
     <plurals name="mock_result_size_guide">
-        <item quantity="one">The official guide doesn\'t say the exam\'s size, so this mock exam used %1$d question in %2$s.</item>
-        <item quantity="other">The official guide doesn\'t say the exam\'s size, so this mock exam used %1$d questions in %2$s.</item>
+        <item quantity="one">The official guide doesn’t say the exam’s size, so this mock exam used %1$d question in %2$s.</item>
+        <item quantity="other">The official guide doesn’t say the exam’s size, so this mock exam used %1$d questions in %2$s.</item>
     </plurals>
     <!-- %2$s is a duration, such as "4 hr". -->
     <plurals name="mock_result_size_material">
-        <item quantity="one">Your material doesn\'t say the test\'s size, so this mock exam used %1$d question in %2$s.</item>
-        <item quantity="other">Your material doesn\'t say the test\'s size, so this mock exam used %1$d questions in %2$s.</item>
+        <item quantity="one">Your material doesn’t say the test’s size, so this mock exam used %1$d question in %2$s.</item>
+        <item quantity="other">Your material doesn’t say the test’s size, so this mock exam used %1$d questions in %2$s.</item>
     </plurals>
     <plurals name="mock_result_repeats">
         <item quantity="one">%d question was a repeat.</item>
@@ -94,28 +94,28 @@
     <!-- A row for the exam's objective tests counted together, against the least they must reach together. -->
     <string name="mock_result_tests_together">Objective tests together</string>
     <!-- A qualifying test: it only has to reach its minimum, and its points aren't added to the exam's total. -->
-    <string name="mock_result_qualifying">Doesn\'t count toward the total</string>
+    <string name="mock_result_qualifying">Doesn’t count toward the total</string>
     <string name="mock_result_written_no_estimate">No points estimate yet</string>
     <!-- A part of the exam's mock, projected onto the whole exam. %1$s is the projected points; %2$s the exam's most points. -->
     <string name="mock_result_projected_total">About %1$s of %2$s points on the whole exam.</string>
     <!-- A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%". -->
-    <string name="mock_result_unjudged_together_percent">The objective tests together need %1$s of their points, and this mock exam doesn\'t have them all.</string>
+    <string name="mock_result_unjudged_together_percent">The objective tests together need %1$s of their points, and this mock exam doesn’t have them all.</string>
     <!-- A minimum this mock couldn't check. %1$s is the points the objective tests need together, possibly a decimal. -->
     <plurals name="mock_result_unjudged_together_points">
-        <item quantity="one">The objective tests together need %1$s point, and this mock exam doesn\'t have them all.</item>
-        <item quantity="other">The objective tests together need %1$s points, and this mock exam doesn\'t have them all.</item>
+        <item quantity="one">The objective tests together need %1$s point, and this mock exam doesn’t have them all.</item>
+        <item quantity="other">The objective tests together need %1$s points, and this mock exam doesn’t have them all.</item>
     </plurals>
     <!-- A minimum this mock couldn't check, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the points the objective tests need together, with decimals. -->
-    <string name="mock_result_unjudged_together_points_decimal">The objective tests together need %1$s points, and this mock exam doesn\'t have them all.</string>
+    <string name="mock_result_unjudged_together_points_decimal">The objective tests together need %1$s points, and this mock exam doesn’t have them all.</string>
     <!-- A minimum this mock couldn't check. %1$s is the test, such as "Essay"; %2$s is the percent of its points it needs, such as "50%". -->
-    <string name="mock_result_unjudged_percent">%1$s needs %2$s of its points and isn\'t in this mock exam.</string>
+    <string name="mock_result_unjudged_percent">%1$s needs %2$s of its points and isn’t in this mock exam.</string>
     <!-- A minimum this mock couldn't check. %1$s is the test, such as "Essay"; %2$s is the points it needs, possibly a decimal. -->
     <plurals name="mock_result_unjudged_points">
-        <item quantity="one">%1$s needs %2$s point and isn\'t in this mock exam.</item>
-        <item quantity="other">%1$s needs %2$s points and isn\'t in this mock exam.</item>
+        <item quantity="one">%1$s needs %2$s point and isn’t in this mock exam.</item>
+        <item quantity="other">%1$s needs %2$s points and isn’t in this mock exam.</item>
     </plurals>
     <!-- A minimum this mock couldn't check, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the test, such as "Essay"; %2$s is the points it needs, with decimals. -->
-    <string name="mock_result_unjudged_points_decimal">%1$s needs %2$s points and isn\'t in this mock exam.</string>
+    <string name="mock_result_unjudged_points_decimal">%1$s needs %2$s points and isn’t in this mock exam.</string>
     <string name="mock_result_by_topic">By topic</string>
     <string name="mock_result_by_area">By subject</string>
     <plurals name="mock_result_more_topics">
@@ -139,7 +139,7 @@
         <item quantity="other">You missed %d easy questions. Review those first.</item>
     </plurals>
     <!-- The answers the learner marked "Not sure" (mock_not_sure) while taking the mock exam. -->
-    <string name="mock_result_unsure_answers">Answers you weren\'t sure of</string>
+    <string name="mock_result_unsure_answers">Answers you weren’t sure of</string>
     <!-- Read with mock_result_calibration_detail: "8 of 10 right". -->
     <plurals name="mock_result_right_of">
         <item quantity="one">%1$d of %2$d right</item>
@@ -149,31 +149,31 @@
     <string name="mock_result_calibration_detail">Sure: %1$s. Not sure: %2$s.</string>
     <!-- %1$s can be a decimal, such as "1.5". -->
     <plurals name="mock_result_blank_gain">
-        <item quantity="one">Leaving the ones you weren\'t sure of blank would have added %1$s point.</item>
-        <item quantity="other">Leaving the ones you weren\'t sure of blank would have added %1$s points.</item>
+        <item quantity="one">Leaving the ones you weren’t sure of blank would have added %1$s point.</item>
+        <item quantity="other">Leaving the ones you weren’t sure of blank would have added %1$s points.</item>
     </plurals>
-    <string name="mock_result_keep_answering">The answers you weren\'t sure of still earned points, so keep answering them.</string>
+    <string name="mock_result_keep_answering">The answers you weren’t sure of still earned points, so keep answering them.</string>
     <string name="mock_result_review">Questions to review</string>
     <string name="mock_result_question">Question %1$d</string>
     <string name="mock_result_left_blank">You left it blank.</string>
-    <string name="mock_result_grading">Grading it with the exam\'s rubric. It can take up to 30 seconds.</string>
+    <string name="mock_result_grading">Grading it with the exam’s rubric. It can take up to 30 seconds.</string>
     <string name="mock_result_grading_slow">Still grading. This is taking longer than usual.</string>
-    <string name="mock_result_grading_failed">That didn\'t go through. Try again in a moment.</string>
-    <string name="mock_result_not_graded">It hasn\'t been graded yet.</string>
+    <string name="mock_result_grading_failed">That didn’t go through. Try again in a moment.</string>
+    <string name="mock_result_not_graded">It hasn’t been graded yet.</string>
     <string name="mock_result_grade_it">Grade it</string>
     <string name="mock_result_no_estimate">No estimate</string>
     <!-- %1$s is the estimated points, %2$s the paper's total. -->
     <string name="mock_result_about_points">About %1$s of %2$s</string>
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Estimated score, from 0 to %1$s</string>
-    <string name="mock_result_not_every_task">Not every task was done, so there\'s no estimate for this paper.</string>
+    <string name="mock_result_not_every_task">Not every task was done, so there’s no estimate for this paper.</string>
     <string name="mock_result_typed_no_estimate">You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one.</string>
-    <string name="mock_result_task_not_graded">A task couldn\'t be graded, so the speaking part has no estimate.</string>
+    <string name="mock_result_task_not_graded">A task couldn’t be graded, so the speaking part has no estimate.</string>
     <string name="mock_result_typed_estimate">You typed in at least one task, so the estimate leaves out how you sounded there.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">The exam asks for at least %1$s of %2$s on this paper and listening together.</string>
     <string name="mock_result_pass_paper">The exam asks for at least %1$s on this paper.</string>
-    <string name="mock_result_pass_floor">Below %1$s on this paper, the whole exam isn\'t passed.</string>
+    <string name="mock_result_pass_floor">Below %1$s on this paper, the whole exam isn’t passed.</string>
     <string name="mock_result_see_feedback">See feedback</string>
     <string name="mock_result_not_done">Not done</string>
     <string name="mock_result_your_preparation">Your preparation</string>
@@ -190,8 +190,8 @@
     <string name="mock_result_up_from">Up from %1$s</string>
     <!-- The share the learner is prepared fell since the last mock exam: "Down from 15%". -->
     <string name="mock_result_down_from">Down from %1$s</string>
-    <string name="mock_result_plan_unchanged">Your plan didn\'t need to change.</string>
-    <string name="mock_result_plan_not_saved">That didn\'t save. Try again.</string>
+    <string name="mock_result_plan_unchanged">Your plan didn’t need to change.</string>
+    <string name="mock_result_plan_not_saved">That didn’t save. Try again.</string>
     <plurals name="mock_result_skip_done">
         <item quantity="one">%d lesson skipped.</item>
         <item quantity="other">%d lessons skipped.</item>

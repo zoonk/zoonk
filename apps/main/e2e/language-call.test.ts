@@ -324,7 +324,7 @@ test.describe("Language calls", () => {
     await page.clock.fastForward("00:16");
 
     await expect(
-      page.getByRole("alert").filter({ hasText: "The call didn't connect" }),
+      page.getByRole("alert").filter({ hasText: "The call didn’t connect" }),
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();
@@ -370,7 +370,7 @@ test.describe("Language calls", () => {
     await expect(drawer.getByText("Ask questions about this call")).toBeVisible();
     await expect(drawer.getByRole("button", { name: "How else could I say it?" })).toBeVisible();
 
-    await drawer.getByRole("button", { name: "Why didn't I get every goal across?" }).click();
+    await drawer.getByRole("button", { name: "Why didn’t I get every goal across?" }).click();
 
     await expect(drawer.getByText(answer)).toBeVisible();
 
@@ -384,7 +384,7 @@ test.describe("Language calls", () => {
     await page.reload();
     await ask.click();
 
-    await expect(drawer.getByText("Why didn't I get every goal across?")).toBeVisible();
+    await expect(drawer.getByText("Why didn’t I get every goal across?")).toBeVisible();
     await expect(drawer.getByText(answer)).toBeVisible();
 
     await page.context().close();
@@ -433,13 +433,13 @@ test.describe("Language practice in the plan", () => {
 
     await expect(testQuestion(page, 5, 12)).toBeVisible();
     await expect(leave).toHaveAttribute("aria-haspopup", "dialog");
-    await expect(page.getByRole("button", { name: "Can't listen now" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Can’t listen now" })).toBeVisible();
 
     // A message that doesn't play leaves one way to try it again: the button that plays it.
     await page.route("**/v1/speech-clips", (route) => route.fulfill({ status: 503 }), { times: 1 });
     await page.getByRole("button", { name: "Play the message" }).click();
 
-    await expect(page.getByText("The audio didn't play.")).toBeVisible();
+    await expect(page.getByText("The audio didn’t play.")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Try again" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Skip this question" })).toBeVisible();
 
@@ -458,7 +458,7 @@ test.describe("Language practice in the plan", () => {
 
     expect(clip.fileLoaded()).toBe(true);
 
-    await page.getByRole("button", { name: "I didn't understand" }).click();
+    await page.getByRole("button", { name: "I didn’t understand" }).click();
 
     await expect(testQuestion(page, 6, 12)).toBeVisible();
 
@@ -470,7 +470,7 @@ test.describe("Language practice in the plan", () => {
     await expect(stopAudio).toBeVisible();
 
     await holdActionAnswer(page, `/start/${goal.id}`, {
-      start: () => page.getByRole("button", { name: "Can't listen now" }).click(),
+      start: () => page.getByRole("button", { name: "Can’t listen now" }).click(),
       whileHeld: () => expect(stopAudio).toBeHidden(),
     });
 
@@ -564,7 +564,7 @@ test.describe("Language practice in the plan", () => {
     await holdActionAnswer(page, `/start/${goal.id}`, {
       start: () => stopTest(page),
       whileHeld: async () => {
-        await expect(page.getByRole("button", { name: "Can't listen now" })).toBeDisabled();
+        await expect(page.getByRole("button", { name: "Can’t listen now" })).toBeDisabled();
         await expect(page.getByRole("radio", { name: /^Right [ABC][12]$/u })).toBeDisabled();
       },
     });

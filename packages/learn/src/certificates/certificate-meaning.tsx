@@ -9,7 +9,7 @@ import { LearnLink } from "../learn-link";
 
 function useMeaning(facts: CertificateFacts): string[] {
   const t = useExtracted();
-  const nameNote = t("Names aren't checked against an ID.");
+  const nameNote = t("Names aren’t checked against an ID.");
 
   if (facts.kind === "languageLevel") {
     const cefr = t(

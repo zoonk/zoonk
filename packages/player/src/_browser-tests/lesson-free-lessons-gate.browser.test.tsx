@@ -32,7 +32,7 @@ describe("the free lessons gate", () => {
     });
 
     await expect
-      .element(page.getByRole("heading", { name: "You've used your free lessons" }))
+      .element(page.getByRole("heading", { name: "You’ve used your free lessons" }))
       .toBeVisible();
 
     expect(page.getByRole("button", { exact: true, name: "Start" }).query()).toBeNull();
@@ -65,7 +65,7 @@ describe("the free lessons gate", () => {
     });
 
     await expect
-      .element(page.getByRole("heading", { name: "This lesson isn't available" }))
+      .element(page.getByRole("heading", { name: "This lesson isn’t available" }))
       .toBeVisible();
 
     await expect.element(page.getByRole("link", { name: "Leave" })).toBeVisible();

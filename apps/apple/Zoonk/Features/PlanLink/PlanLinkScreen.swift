@@ -36,7 +36,7 @@ struct PlanLinkScreen: View {
             StateMessage {
               Label {
                 Text(
-                  "This plan isn't available", tableName: "PlanLink",
+                  "This plan isn’t available", tableName: "PlanLink",
                   comment: "A shared plan link that doesn't exist")
               } icon: {
                 Image(systemName: "link")
@@ -46,7 +46,7 @@ struct PlanLinkScreen: View {
           case .failed:
             PageLoadFailure {
               Text(
-                "We couldn't load this plan", tableName: "PlanLink",
+                "We couldn’t load this plan", tableName: "PlanLink",
                 comment: "A shared plan failed to load")
             } retry: {
               await resource.refresh()
@@ -288,7 +288,7 @@ struct PlanLinkScreen: View {
           ? refused
           : GoalError(
             message: LocalizedStringResource(
-              "That didn't work. Try again in a moment.", table: "PlanLink",
+              "That didn’t work. Try again in a moment.", table: "PlanLink",
               comment: "Starting from a shared plan failed"), isFailure: true)
       }
     }

@@ -23,7 +23,7 @@ export function FailedMoment({
   return (
     <>
       <TaskBody data-slot="failed-moment">
-        <MomentHeader title={title ?? t("Your lesson isn't saved yet")}>
+        <MomentHeader title={title ?? t("Your lesson isn’t saved yet")}>
           <AnswersSaveError failures={failures} message={message} />
         </MomentHeader>
       </TaskBody>

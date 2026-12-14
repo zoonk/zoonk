@@ -34,7 +34,7 @@ function usePassRule(pass: SpeakingSectionView["pass"]): string | null {
     case "paper":
       return t("The exam asks for at least {min, number} on this paper.", pass);
     case "floor":
-      return t("Below {min, number} on this paper, the whole exam isn't passed.", pass);
+      return t("Below {min, number} on this paper, the whole exam isn’t passed.", pass);
     case "none":
       return null;
     default:
@@ -63,7 +63,7 @@ function useNoEstimateReason({ done, estimate }: { done: boolean; estimate: Esti
   const t = useExtracted();
 
   if (!done) {
-    return t("Not every task was done, so there's no estimate for this paper.");
+    return t("Not every task was done, so there’s no estimate for this paper.");
   }
 
   if (estimate.typed) {
@@ -72,7 +72,7 @@ function useNoEstimateReason({ done, estimate }: { done: boolean; estimate: Esti
     );
   }
 
-  return t("A task couldn't be graded, so the speaking part has no estimate.");
+  return t("A task couldn’t be graded, so the speaking part has no estimate.");
 }
 
 function SpeakingTaskRows({ tasks }: { tasks: SpeakingSectionView["tasks"] }) {

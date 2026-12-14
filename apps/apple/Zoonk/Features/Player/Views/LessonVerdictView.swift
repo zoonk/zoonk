@@ -172,7 +172,7 @@ extension ShownVerdict {
 
     if result.correctAnswer == nil {
       return LocalizedStringResource(
-        "This question was updated after you started, so this answer doesn't count.",
+        "This question was updated after you started, so this answer doesn’t count.",
         table: "Player",
         comment:
           "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way."
@@ -180,7 +180,7 @@ extension ShownVerdict {
     }
 
     return LocalizedStringResource(
-      "This question was already checked a few times today, so this answer doesn't count.",
+      "This question was already checked a few times today, so this answer doesn’t count.",
       table: "Player",
       comment:
         "Under “Not checked this time”, over a sample answer the learner can compare theirs with.")
@@ -614,7 +614,7 @@ private struct LessonExplainAnswerView: View {
 
   private static var failedLine: String {
     String(
-      localized: "We couldn't explain it right now. Try again in a moment.", table: "Player")
+      localized: "We couldn’t explain it right now. Try again in a moment.", table: "Player")
   }
 }
 
@@ -642,7 +642,7 @@ extension LessonVerdict {
         tone: .right, name: "guessRight")
       : LessonVerdict(
         title: LocalizedStringResource(
-          "Here's the answer", table: "Player"),
+          "Here’s the answer", table: "Player"),
         tone: .neutral, name: "guess")
   }
 
@@ -650,7 +650,7 @@ extension LessonVerdict {
     if result.isSampleAnswer {
       return LessonVerdict(
         title: LocalizedStringResource(
-          "Here's a good answer", table: "Player"),
+          "Here’s a good answer", table: "Player"),
         tone: .neutral, name: "sampleAnswer")
     }
 

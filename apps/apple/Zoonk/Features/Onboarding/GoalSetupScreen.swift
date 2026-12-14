@@ -55,7 +55,7 @@ struct GoalLoadFailure: View {
   var body: some View {
     PageLoadFailure {
       Text(
-        "We couldn't load your goal", tableName: "Onboarding",
+        "We couldn’t load your goal", tableName: "Onboarding",
         comment: "A goal's onboarding failed to load")
     } retry: {
       await retry()
@@ -240,7 +240,7 @@ private struct GoalSteps: View {
           answer(["forever": true, "question": "skipProfile"], for: step)
         } label: {
           Text(
-            "Don't ask me these again", tableName: "AboutYou",
+            "Don’t ask me these again", tableName: "AboutYou",
             comment: "Declines every About you question not answered yet")
           Text(
             "You can still answer them anytime in Settings › About you.", tableName: "AboutYou",
@@ -559,7 +559,7 @@ struct SetupNote {
 
   static var notSaved: String {
     String(
-      localized: "That didn't save. Try again.", table: "Onboarding",
+      localized: "That didn’t save. Try again.", table: "Onboarding",
       comment: "A change couldn't be saved")
   }
 

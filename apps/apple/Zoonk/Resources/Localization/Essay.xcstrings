@@ -923,7 +923,7 @@
         }
       }
     },
-    "A new question like the ones on your exam. It opens here when it's ready." : {
+    "A new question like the ones on your exam. It opens here when it’s ready." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -981,7 +981,7 @@
         }
       }
     },
-    "A short exercise on what you just learned. It opens here when it's ready." : {
+    "A short exercise on what you just learned. It opens here when it’s ready." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1470,7 +1470,7 @@
         }
       }
     },
-    "about %lld of %lld lines · the end won't be read" : {
+    "about %lld of %lld lines · the end won’t be read" : {
       "comment" : "The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.",
       "localizations" : {
         "de" : {
@@ -1482,7 +1482,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "about %1$lld of %2$lld lines · the end won't be read"
+            "value" : "about %1$lld of %2$lld lines · the end won’t be read"
           }
         },
         "es" : {
@@ -2817,7 +2817,7 @@
         }
       }
     },
-    "Graded by level. A points estimate isn't available for this answer yet." : {
+    "Graded by level. A points estimate isn’t available for this answer yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2875,7 +2875,7 @@
         }
       }
     },
-    "Graders stop at line %@, so the rest isn't read." : {
+    "Graders stop at line %@, so the rest isn’t read." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2933,7 +2933,7 @@
         }
       }
     },
-    "Graders stop at the line limit, so the rest isn't read." : {
+    "Graders stop at the line limit, so the rest isn’t read." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3107,7 +3107,7 @@
         }
       }
     },
-    "It's kept on this device and saves when you're back online." : {
+    "It’s kept on this device and saves when you’re back online." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3165,7 +3165,7 @@
         }
       }
     },
-    "Keep the version you're writing here, or switch to the other one." : {
+    "Keep the version you’re writing here, or switch to the other one." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3987,7 +3987,7 @@
         }
       }
     },
-    "Not saved yet. It's kept on this device." : {
+    "Not saved yet. It’s kept on this device." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5215,7 +5215,7 @@
         }
       }
     },
-    "That didn't go through. Try again in a moment." : {
+    "That didn’t go through. Try again in a moment." : {
       "comment" : "Finishing or rewriting a written task failed",
       "localizations" : {
         "de" : {
@@ -5274,7 +5274,7 @@
         }
       }
     },
-    "That didn't go through. Your text is still here. Try again in a moment." : {
+    "That didn’t go through. Your text is still here. Try again in a moment." : {
       "comment" : "Grading failed",
       "localizations" : {
         "de" : {
@@ -5392,7 +5392,7 @@
         }
       }
     },
-    "The answer didn't load" : {
+    "The answer didn’t load" : {
       "comment" : "Loading failed",
       "localizations" : {
         "de" : {
@@ -5451,7 +5451,7 @@
         }
       }
     },
-    "The exam notice doesn't say how many points each criterion is worth." : {
+    "The exam notice doesn’t say how many points each criterion is worth." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5568,7 +5568,7 @@
         }
       }
     },
-    "The question didn't load" : {
+    "The question didn’t load" : {
       "comment" : "Loading failed",
       "localizations" : {
         "de" : {
@@ -6278,7 +6278,7 @@
         }
       }
     },
-    "We couldn't write your exercise" : {
+    "We couldn’t write your exercise" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6336,7 +6336,7 @@
         }
       }
     },
-    "We couldn't write your question" : {
+    "We couldn’t write your question" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7273,7 +7273,7 @@
         }
       }
     },
-    "You'll have more tomorrow." : {
+    "You’ll have more tomorrow." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7390,7 +7390,7 @@
         }
       }
     },
-    "Your answer isn't saved yet" : {
+    "Your answer isn’t saved yet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7448,7 +7448,7 @@
         }
       }
     },
-    "Your exam notice changed, so it's out of your plan. Nothing was graded." : {
+    "Your exam notice changed, so it’s out of your plan. Nothing was graded." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

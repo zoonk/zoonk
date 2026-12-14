@@ -64,7 +64,7 @@ async function QuestionScreen({
             ? t({
                 description:
                   "Chip above the lesson's opening question, which the learner answers before being taught. Guesses are never scored.",
-                message: "Just a guess, it doesn't count",
+                message: "Just a guess, it doesn’t count",
               })
             : t("Quick question")}
         </Eyebrow>
@@ -103,7 +103,7 @@ async function ContinueLesson({ href, secondary }: { href: string; secondary: bo
   return (
     <>
       <p className={cn(DISCLOSURE_ANSWER_CLASS, "mb-5")}>
-        {t("You've started this lesson. It picks up where you left off.")}
+        {t("You’ve started this lesson. It picks up where you left off.")}
       </p>
 
       {secondary ? (

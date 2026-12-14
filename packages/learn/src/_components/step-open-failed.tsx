@@ -8,7 +8,7 @@ export function StepOpenFailed({ className }: { className?: string }) {
 
   return (
     <p className={cn("text-destructive-text text-xs leading-4", className)} role="alert">
-      {t("We couldn't open this step. Try again.")}
+      {t("We couldn’t open this step. Try again.")}
     </p>
   );
 }

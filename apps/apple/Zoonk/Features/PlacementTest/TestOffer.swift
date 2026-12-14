@@ -152,7 +152,7 @@ private struct TestOfferCardView: View {
 /// The words every placement test's screens share, from main's copy deck.
 enum TestCopy {
   static let saveFailure = LocalizedStringResource(
-    "That didn't save. Try again.", table: "Onboarding", comment: "A change couldn't be saved")
+    "That didn’t save. Try again.", table: "Onboarding", comment: "A change couldn't be saved")
 
   static let start = LocalizedStringResource(
     "Start", table: "Onboarding", comment: "[start-button] Starts the test the learner picked")
@@ -184,7 +184,7 @@ enum TestCopy {
     "Leave the test?", table: "Onboarding", comment: "Title of the sheet behind a test's ✕")
 
   static let stopKeepsAnswered = LocalizedStringResource(
-    "If you stop now, questions you haven't answered won't count.", table: "Onboarding",
+    "If you stop now, questions you haven’t answered won’t count.", table: "Onboarding",
     comment: "Under the title of the sheet behind a test's ✕")
 
   static let startLesson = LocalizedStringResource(
@@ -202,7 +202,7 @@ enum TestCopy {
     "Up next", table: "Onboarding", comment: "Over the lesson the plan goes on with")
 
   static let cantListen = LocalizedStringResource(
-    "Can't listen now", table: "Onboarding",
+    "Can’t listen now", table: "Onboarding",
     comment:
       "Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test."
   )

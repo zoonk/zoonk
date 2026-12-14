@@ -94,16 +94,16 @@ function useMeasureNote({ forExam, preparation }: { forExam: boolean; preparatio
 
   if (forExam && preparation.components.mocks.kind === "fullReviews") {
     return t(
-      "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once.",
+      "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once.",
     );
   }
 
   return forExam
     ? t(
-        "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam.",
+        "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam.",
       )
     : t(
-        "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.",
+        "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.",
       );
 }
 
@@ -290,7 +290,7 @@ export function PreparationDetails({
         preparation={preparation}
         stillNeeded={stillNeeded}
       />
-      <QuietDisclosure label={t("How it's calculated")}>
+      <QuietDisclosure label={t("How it’s calculated")}>
         <p className="text-muted-foreground text-compact pt-2 leading-normal">{note}</p>
       </QuietDisclosure>
     </div>

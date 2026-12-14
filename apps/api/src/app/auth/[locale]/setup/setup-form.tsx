@@ -40,7 +40,7 @@ export function SetupProfileForm({
   const isNameTooLong = isNameChangeTooLong({ name, savedName: defaultName });
   const tellsNameTooLong = isNameTooLong || state.status === "nameTooLong";
 
-  const failure = state.status === "error" ? t("We couldn't save your profile. Try again.") : "";
+  const failure = state.status === "error" ? t("We couldn’t save your profile. Try again.") : "";
 
   return (
     <AuthForm action={formAction}>

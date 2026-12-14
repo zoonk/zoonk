@@ -150,7 +150,7 @@ export const SCENARIOS: Scenario[] = [
       persona: { flags: ["--free", "--day", "1"], name: "maya" },
       state: "lessons-used-up",
     },
-    proof: "You've used your free lessons",
+    proof: "You’ve used your free lessons",
     reach: [],
     screen: "/session",
     sizes: PHONE_AND_LAPTOP,

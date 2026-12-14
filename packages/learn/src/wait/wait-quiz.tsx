@@ -365,7 +365,7 @@ export function WaitQuizCard({
 
       {pickedId === null && (
         <p className="text-muted-foreground text-sm">
-          {t("Just for fun. Your answers don't count.")}
+          {t("Just for fun. Your answers don’t count.")}
         </p>
       )}
 

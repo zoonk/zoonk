@@ -1,4 +1,5 @@
 import { type BranchCopy, branchCopiesOf, branchTranslation, readsLikeBranch } from "./branches.ts";
+import { hasStraightApostrophe } from "./english-copy.ts";
 import {
   type Catalog,
   type Group,
@@ -15,6 +16,7 @@ import {
 type Wording = { text: string; occurrences: Occurrence[] };
 
 export type Problem =
+  | { kind: "apostrophe"; address: string; english: string }
   | { kind: "wordings"; group: Group; locale: string; wordings: Wording[] }
   | { kind: "unmarked"; english: string; senses: string[]; unmarked: Occurrence[] }
   | { kind: "two-senses"; address: string; senses: string[] }
@@ -163,6 +165,13 @@ export function checkCatalogs(catalogs: Catalog[]) {
     groups,
     notices: notices(groups),
     problems: [
+      ...occurrences
+        .filter(({ message }) => hasStraightApostrophe(message.english))
+        .map((copy): Problem => ({
+          address: addressOf(copy),
+          english: copy.message.english,
+          kind: "apostrophe",
+        })),
       ...twoSenseProblems(occurrences),
       ...unmarkedProblems(occurrences),
       ...groups.flatMap((group) => wordingProblems(group)),

@@ -6,7 +6,7 @@ func planNoticeDayText(date: String, estimated: Bool) -> Text {
   let day = PlanDate.format(date, .sentence, today: PlanDate.today())
 
   if estimated {
-    return Text("The exam's likely date is \(day).", tableName: "Plan")
+    return Text("The exam’s likely date is \(day).", tableName: "Plan")
   }
 
   return Text("The official exam date is \(day). Use it?", tableName: "Plan")

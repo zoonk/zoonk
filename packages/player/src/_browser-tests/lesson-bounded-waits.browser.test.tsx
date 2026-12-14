@@ -65,7 +65,7 @@ describe("bounded waits", () => {
 
     await vi.advanceTimersByTimeAsync(CHECK_BOUNDS.timeoutMs.typed);
 
-    await expect.poll(barNote).toBe("We couldn't check your answer this time. Try again.");
+    await expect.poll(barNote).toBe("We couldn’t check your answer this time. Try again.");
 
     await page.getByRole("button", { name: /^Check/u }).click();
 

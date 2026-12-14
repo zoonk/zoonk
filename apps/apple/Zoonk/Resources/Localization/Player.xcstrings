@@ -3855,7 +3855,7 @@
         }
       }
     },
-    "Couldn't save" : {
+    "Couldn’t save" : {
       "comment" : "Title of an error saving a lesson setting",
       "localizations" : {
         "de" : {
@@ -5493,7 +5493,7 @@
         }
       }
     },
-    "Here's a good answer" : {
+    "Here’s a good answer" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5551,7 +5551,7 @@
         }
       }
     },
-    "Here's the answer" : {
+    "Here’s the answer" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5958,7 +5958,7 @@
         }
       }
     },
-    "I can't listen now" : {
+    "I can’t listen now" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6016,7 +6016,7 @@
         }
       }
     },
-    "I can't talk now" : {
+    "I can’t talk now" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6074,7 +6074,7 @@
         }
       }
     },
-    "I didn't get this" : {
+    "I didn’t get this" : {
       "comment" : "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.",
       "localizations" : {
         "de" : {
@@ -6133,7 +6133,7 @@
         }
       }
     },
-    "I don't know yet" : {
+    "I don’t know yet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6430,7 +6430,7 @@
         }
       }
     },
-    "Just a guess, it doesn't count" : {
+    "Just a guess, it doesn’t count" : {
       "comment" : "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.",
       "localizations" : {
         "de" : {
@@ -7267,7 +7267,7 @@
         }
       }
     },
-    "Mapping the choices you'll face…" : {
+    "Mapping the choices you’ll face…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9483,7 +9483,7 @@
         }
       }
     },
-    "Rewriting the parts that didn't add up…" : {
+    "Rewriting the parts that didn’t add up…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10182,7 +10182,7 @@
         }
       }
     },
-    "Some answers aren't saved yet. We'll keep trying while this lesson is open." : {
+    "Some answers aren’t saved yet. We’ll keep trying while this lesson is open." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11408,7 +11408,7 @@
         }
       }
     },
-    "That didn't go through. Your answers are kept." : {
+    "That didn’t go through. Your answers are kept." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11466,7 +11466,7 @@
         }
       }
     },
-    "This challenge isn't ready yet" : {
+    "This challenge isn’t ready yet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11524,7 +11524,7 @@
         }
       }
     },
-    "This device can't record your voice." : {
+    "This device can’t record your voice." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11640,7 +11640,7 @@
         }
       }
     },
-    "This lesson isn't available" : {
+    "This lesson isn’t available" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11698,7 +11698,7 @@
         }
       }
     },
-    "This lesson isn't ready yet" : {
+    "This lesson isn’t ready yet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11932,7 +11932,7 @@
         }
       }
     },
-    "This question was already checked a few times today, so this answer doesn't count." : {
+    "This question was already checked a few times today, so this answer doesn’t count." : {
       "comment" : "Under “Not checked this time”, over a sample answer the learner can compare theirs with.",
       "localizations" : {
         "de" : {
@@ -11991,7 +11991,7 @@
         }
       }
     },
-    "This question was updated after you started, so this answer doesn't count." : {
+    "This question was updated after you started, so this answer doesn’t count." : {
       "comment" : "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.",
       "localizations" : {
         "de" : {
@@ -12634,7 +12634,7 @@
         }
       }
     },
-    "Update the app to do it, or continue without it. It won't count against you." : {
+    "Update the app to do it, or continue without it. It won’t count against you." : {
       "comment" : "Under the title of a lesson screen the installed app can't show. \"Continue\" is the button that goes on to the next screen.",
       "localizations" : {
         "de" : {
@@ -12926,7 +12926,7 @@
         }
       }
     },
-    "We couldn't check your answer this time. Try again." : {
+    "We couldn’t check your answer this time. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12984,7 +12984,7 @@
         }
       }
     },
-    "We couldn't explain it right now. Try again in a moment." : {
+    "We couldn’t explain it right now. Try again in a moment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13042,7 +13042,7 @@
         }
       }
     },
-    "We couldn't get this challenge ready" : {
+    "We couldn’t get this challenge ready" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13100,7 +13100,7 @@
         }
       }
     },
-    "We couldn't get this lesson ready" : {
+    "We couldn’t get this lesson ready" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13158,7 +13158,7 @@
         }
       }
     },
-    "We couldn't open this lesson" : {
+    "We couldn’t open this lesson" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13507,7 +13507,7 @@
         }
       }
     },
-    "What you'll learn in this lesson" : {
+    "What you’ll learn in this lesson" : {
       "comment" : "Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach.",
       "localizations" : {
         "de" : {
@@ -13566,7 +13566,7 @@
         }
       }
     },
-    "What's next" : {
+    "What’s next" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14614,7 +14614,7 @@
         }
       }
     },
-    "Your answer hasn't been checked, so it won't be kept." : {
+    "Your answer hasn’t been checked, so it won’t be kept." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14672,7 +14672,7 @@
         }
       }
     },
-    "Your answer here didn't save. Answer it again to finish the lesson." : {
+    "Your answer here didn’t save. Answer it again to finish the lesson." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15023,7 +15023,7 @@
         }
       }
     },
-    "Your lesson isn't saved yet" : {
+    "Your lesson isn’t saved yet" : {
       "comment" : "Title at a lesson's end when saving it failed",
       "localizations" : {
         "de" : {

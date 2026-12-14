@@ -147,7 +147,7 @@ export function QuestionDontKnow({
       size="xl"
       variant="outline"
     >
-      {children || t("I don't know yet")}
+      {children || t("I don’t know yet")}
     </Button>
   );
 }

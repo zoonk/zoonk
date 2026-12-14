@@ -237,7 +237,7 @@ describe("a code runner in a language our servers run", () => {
 
     await runButton().click();
 
-    await expect.element(page.getByText("We couldn't run your code.")).toBeVisible();
+    await expect.element(page.getByText("We couldn’t run your code.")).toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();
 

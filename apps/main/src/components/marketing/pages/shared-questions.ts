@@ -8,7 +8,7 @@ export async function getMockScoreQuestion(): Promise<MarketingQuestion> {
 
   return {
     answer: t(
-      "No. It shows how you did on the mock exam. Depending on the exam, you'll see how many you got right, the points you earned or an estimated range.",
+      "No. It shows how you did on the mock exam. Depending on the exam, you’ll see how many you got right, the points you earned or an estimated range.",
     ),
     id: "score",
     question: t("Is my mock exam score official?"),
@@ -20,7 +20,7 @@ export async function getAiLessonsQuestion(): Promise<MarketingQuestion> {
 
   return {
     answer: t(
-      "Lessons are made with the latest AI models and pass automatic checks before they reach you. Then another AI model reviews them and fixes the mistakes it finds. AI can still make mistakes. See one? Tell us from the lesson and we'll look into it.",
+      "Lessons are made with the latest AI models and pass automatic checks before they reach you. Then another AI model reviews them and fixes the mistakes it finds. AI can still make mistakes. See one? Tell us from the lesson and we’ll look into it.",
     ),
     id: "ai-lessons",
     question: t("Can I trust lessons made by AI?"),

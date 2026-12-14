@@ -3573,7 +3573,7 @@
         }
       }
     },
-    "Each idea you study comes back right before you'd start to forget it." : {
+    "Each idea you study comes back right before you’d start to forget it." : {
       "comment" : "How reviews work: when an idea comes back",
       "localizations" : {
         "de" : {
@@ -4457,7 +4457,7 @@
         }
       }
     },
-    "For winning your plan's last challenge." : {
+    "For winning your plan’s last challenge." : {
       "comment" : "What earned the glasses",
       "localizations" : {
         "de" : {
@@ -4516,7 +4516,7 @@
         }
       }
     },
-    "Get it right and it returns in days, then weeks, then months. Miss it and it's back sooner." : {
+    "Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner." : {
       "comment" : "How reviews work: how answers move an idea's next review",
       "localizations" : {
         "de" : {
@@ -4988,7 +4988,7 @@
         }
       }
     },
-    "It starts here when it's ready." : {
+    "It starts here when it’s ready." : {
       "comment" : "A challenge whose questions are being made",
       "localizations" : {
         "de" : {
@@ -7413,7 +7413,7 @@
         }
       }
     },
-    "The session didn't load" : {
+    "The session didn’t load" : {
       "comment" : "Load failed",
       "localizations" : {
         "de" : {
@@ -7472,7 +7472,7 @@
         }
       }
     },
-    "The summary didn't load" : {
+    "The summary didn’t load" : {
       "comment" : "Load failed",
       "localizations" : {
         "de" : {
@@ -7649,7 +7649,7 @@
         }
       }
     },
-    "This lesson didn't finish writing." : {
+    "This lesson didn’t finish writing." : {
       "comment" : "A lesson whose writing failed, offered again with Try again",
       "localizations" : {
         "de" : {
@@ -7708,7 +7708,7 @@
         }
       }
     },
-    "This lesson isn't available" : {
+    "This lesson isn’t available" : {
       "comment" : "A lesson its quality checks set aside",
       "localizations" : {
         "de" : {
@@ -7944,7 +7944,7 @@
         }
       }
     },
-    "We couldn't open the next step. Try again." : {
+    "We couldn’t open the next step. Try again." : {
       "comment" : "Opening the next step failed",
       "localizations" : {
         "de" : {

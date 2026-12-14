@@ -132,7 +132,7 @@ function FailureNote({ failure, id }: { failure: CliLoginFailure; id: string }) 
 
   const messages: Record<CliLoginFailure, string> = {
     expired: t("This code has expired. Run {command} again for a new one.", values),
-    failed: t("That didn't work. Try again in a moment."),
+    failed: t("That didn’t work. Try again in a moment."),
     tooMany: t(
       "Too many tries from this network. Wait 30 minutes, then run {command} again.",
       values,
@@ -158,7 +158,7 @@ function Outcome({ email, outcome }: { email: string; outcome: CliLoginOutcome }
   const text: Record<CliLoginOutcome, { body: string; title: string }> = {
     approved: {
       body: t("Go back to your terminal. The CLI is ready to use."),
-      title: t("You're logged in"),
+      title: t("You’re logged in"),
     },
     denied: {
       body: t("The CLI got no access. You can close this page."),
@@ -166,7 +166,7 @@ function Outcome({ email, outcome }: { email: string; outcome: CliLoginOutcome }
     },
     needsStaff: {
       body: t(
-        "The CLI got no access, because {email} isn't a staff account. Log in with your staff account, then run {command} again.",
+        "The CLI got no access, because {email} isn’t a staff account. Log in with your staff account, then run {command} again.",
         { command: LOGIN_COMMAND, email },
       ),
       title: t("This login needs a Zoonk staff account"),
@@ -238,7 +238,7 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
           {t({
             description:
               "The warning above Deny and Approve on the CLI login page: someone may have sent the learner this link to get into their account.",
-            message: "Didn't start this login? Deny it.",
+            message: "Didn’t start this login? Deny it.",
           })}
         </p>
       </div>

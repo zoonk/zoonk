@@ -257,7 +257,7 @@ struct LessonCompletionView: View {
       SaveFailureNotice(
         failures: completion.saveFailures,
         firstMessage: LocalizedStringResource(
-          "That didn't go through. Your answers are kept.", table: "Player"),
+          "That didn’t go through. Your answers are kept.", table: "Player"),
         onReport: { showsSaveReport = true })
     case .saved:
       EmptyView()
@@ -277,7 +277,7 @@ struct LessonCompletionView: View {
       .foregroundStyle(.mutedForeground)
     case .failed:
       Text(
-        "Your lesson isn't saved yet", tableName: "Player",
+        "Your lesson isn’t saved yet", tableName: "Player",
         comment: "Title at a lesson's end when saving it failed")
     case .ready, .saved:
       if completion.testedOut {
@@ -336,7 +336,7 @@ struct LessonCompletionView: View {
     if let planReveal {
       VStack(alignment: .leading, spacing: 8) {
         SectionLabel(
-          Text("What's next", tableName: "Player"))
+          Text("What’s next", tableName: "Player"))
 
         ListRow(planRevealTitle(planReveal), description: Text(planReveal.goalTitle)) {
           if planReveal.planReady {
@@ -673,17 +673,17 @@ private struct LessonUnavailableBody: View {
     switch refusal {
     case .failed:
       LocalizedStringResource(
-        "We couldn't open this lesson", table: "Player")
+        "We couldn’t open this lesson", table: "Player")
     case .slowDown:
       LocalizedStringResource(
         "Take a short break", table: "Player")
     case .notFound:
       LocalizedStringResource(
-        "This lesson isn't available", table: "Player")
+        "This lesson isn’t available", table: "Player")
     case .limitReached:
       refusal.limit?.words(.lessons, now: now).title
         ?? LocalizedStringResource(
-          "We couldn't open this lesson", table: "Player")
+          "We couldn’t open this lesson", table: "Player")
     }
   }
 
@@ -844,8 +844,8 @@ enum LessonWaitWords {
 
   var notReady: LocalizedStringResource {
     switch self {
-    case .lesson: LocalizedStringResource("This lesson isn't ready yet", table: "Player")
-    case .challenge: LocalizedStringResource("This challenge isn't ready yet", table: "Player")
+    case .lesson: LocalizedStringResource("This lesson isn’t ready yet", table: "Player")
+    case .challenge: LocalizedStringResource("This challenge isn’t ready yet", table: "Player")
     }
   }
 
@@ -865,9 +865,9 @@ enum LessonWaitWords {
 
   var stopped: LocalizedStringResource {
     switch self {
-    case .lesson: LocalizedStringResource("We couldn't get this lesson ready", table: "Player")
+    case .lesson: LocalizedStringResource("We couldn’t get this lesson ready", table: "Player")
     case .challenge:
-      LocalizedStringResource("We couldn't get this challenge ready", table: "Player")
+      LocalizedStringResource("We couldn’t get this challenge ready", table: "Player")
     }
   }
 
@@ -1045,7 +1045,7 @@ struct LessonWaitingView: View {
     "Getting it ready takes a few minutes.", table: "Player")
 
   private static let setAsideTitle = LocalizedStringResource(
-    "This lesson isn't available", table: "Player")
+    "This lesson isn’t available", table: "Player")
 
   private static let setAsideLine = LocalizedStringResource(
     "Your plan goes on without it.", table: "Player")
@@ -1179,7 +1179,7 @@ struct LessonGuestGateView: View {
         if startFailed {
           FailureLine(
             message: LocalizedStringResource(
-              "We couldn't open this lesson", table: "Player")
+              "We couldn’t open this lesson", table: "Player")
           )
           .typeStyle(.note)
         }

@@ -14,7 +14,7 @@
         <item quantity="other">%1$d countries</item>
     </plurals>
     <!-- Shown in the country picker when the full list of countries didn't load; a Try again button follows. -->
-    <string name="country_load_failed">Couldn\'t load the list.</string>
+    <string name="country_load_failed">Couldn’t load the list.</string>
     <!-- Read by TalkBack for the country the learner said they live in; %1$s is the country's name. -->
     <string name="country_home_label">%1$s, where you live</string>
     <!-- A label in the plan: the country a course's content is about, such as its laws or taxes, or whose examples it uses. The country's name follows it as a value. -->
@@ -26,12 +26,12 @@
     <!-- The title of a dialog confirming a new content country for a started plan. -->
     <string name="country_change_title">Change country?</string>
     <!-- The body of that dialog; %1$s is the new country's name in the reader's language, after the colon so it needs no article or case. -->
-    <string name="country_change_body">New country: %1$s. We\'ll make a new plan for it. Finished lessons stay done.</string>
+    <string name="country_change_body">New country: %1$s. We’ll make a new plan for it. Finished lessons stay done.</string>
     <!-- The dialog's button that saves the new country and rebuilds the plan for it. -->
     <string name="country_change_confirm">Change country</string>
     <string name="country_rebuild_title">Getting your new plan ready</string>
     <string name="country_rebuild_body">Keep studying this one until then.</string>
     <string name="country_rebuild_ready">Your new plan is ready.</string>
-    <string name="country_rebuild_failed_title">Your new plan couldn\'t be made</string>
+    <string name="country_rebuild_failed_title">Your new plan couldn’t be made</string>
     <string name="country_rebuild_failed_body">Your plan is as it was.</string>
 </resources>

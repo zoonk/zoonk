@@ -66,7 +66,7 @@ function MapText({ asText, map }: { asText: boolean; map: OwnMindMapView }) {
     <>
       {ready && !map.image && (
         <p className="text-muted-foreground text-sm">
-          {t("Its picture had mistakes, so here's the mind map as text.")}
+          {t("Its picture had mistakes, so here’s the mind map as text.")}
         </p>
       )}
       <MindMapOutline outline={map.outline} />
@@ -202,7 +202,7 @@ export function OwnMindMapScreen({
     setDeleting(false);
 
     if (!removed) {
-      showErrorToast(t("We couldn't delete this map. Try again."));
+      showErrorToast(t("We couldn’t delete this map. Try again."));
       return;
     }
 
@@ -215,7 +215,7 @@ export function OwnMindMapScreen({
       setMap({ ...map, shareCode: null });
       showSuccessToast(t("The link no longer opens this map."));
     } else {
-      showErrorToast(t("We couldn't stop sharing. Try again."));
+      showErrorToast(t("We couldn’t stop sharing. Try again."));
     }
   };
 
@@ -250,14 +250,14 @@ export function OwnMindMapScreen({
       {map.status === "notDrawn" && <NotDrawn guest={guest} links={links} map={map} />}
 
       {map.status === "refused" && (
-        <StopScreen title={t("We can't make a map of that")}>
+        <StopScreen title={t("We can’t make a map of that")}>
           <p className="text-muted-foreground">{t("Try another topic.")}</p>
           <Maker />
         </StopScreen>
       )}
 
       {map.status === "failed" && (
-        <StopScreen title={t("We couldn't make this map")}>
+        <StopScreen title={t("We couldn’t make this map")}>
           <p className="text-muted-foreground">
             {t("Something went wrong on our side. Try again.")}
           </p>

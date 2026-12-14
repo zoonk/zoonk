@@ -225,14 +225,14 @@ function useUncheckedReason(result: LessonStepResult): string | null {
     return t({
       description:
         "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.",
-      message: "This question was updated after you started, so this answer doesn't count.",
+      message: "This question was updated after you started, so this answer doesn’t count.",
     });
   }
 
   return t({
     description:
       "Under “Not checked this time”, over a sample answer the learner can compare theirs with.",
-    message: "This question was already checked a few times today, so this answer doesn't count.",
+    message: "This question was already checked a few times today, so this answer doesn’t count.",
   });
 }
 

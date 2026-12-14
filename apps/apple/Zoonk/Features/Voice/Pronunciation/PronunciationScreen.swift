@@ -87,7 +87,7 @@ private struct PronunciationLoadFailure: View {
     PageLoadFailure {
       Label {
         Text(
-          "The sentences didn't load", tableName: "Voice",
+          "The sentences didn’t load", tableName: "Voice",
           comment: "Loading the pronunciation round failed")
       } icon: {
         Image(systemName: "wifi.exclamationmark")
@@ -393,7 +393,7 @@ private struct PronunciationRoundView: View {
       SaveFailureNotice(
         failures: round.finishFailures,
         firstMessage: LocalizedStringResource(
-          "We couldn't save your answers.", table: "Voice",
+          "We couldn’t save your answers.", table: "Voice",
           comment: "Finishing the round failed"),
         onReport: { showsSaveReport = true }
       )

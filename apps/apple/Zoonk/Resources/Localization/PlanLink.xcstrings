@@ -725,7 +725,7 @@
         }
       }
     },
-    "That didn't work. Try again in a moment." : {
+    "That didn’t work. Try again in a moment." : {
       "comment" : "Starting from a shared plan failed",
       "localizations" : {
         "de" : {
@@ -843,7 +843,7 @@
         }
       }
     },
-    "This plan isn't available" : {
+    "This plan isn’t available" : {
       "comment" : "A shared plan link that doesn't exist",
       "localizations" : {
         "de" : {
@@ -961,7 +961,7 @@
         }
       }
     },
-    "We couldn't load this plan" : {
+    "We couldn’t load this plan" : {
       "comment" : "A shared plan failed to load",
       "localizations" : {
         "de" : {

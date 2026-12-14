@@ -53,7 +53,7 @@ export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
                 name="materialUnderstood"
               />,
               <Plate
-                alt={t("Today's lessons in the plan made from that biology chapter.")}
+                alt={t("Today’s lessons in the plan made from that biology chapter.")}
                 key="plan"
                 name="materialPlan"
               />,
@@ -75,14 +75,14 @@ export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
         scene: (
           <IdeaPlate
             alt={t(
-              "What we understood from a learner's math class notes, before their plan is made.",
+              "What we understood from a learner’s math class notes, before their plan is made.",
             )}
             name="materialNotes"
           />
         ),
       },
       {
-        headline: t("Or a course's syllabus."),
+        headline: t("Or a course’s syllabus."),
         label: t({
           description: "The word beside an idea's number: a course's or an exam's syllabus.",
           message: "Syllabus",
@@ -91,7 +91,7 @@ export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
         scene: (
           <IdeaPlate
             alt={t(
-              "What we understood from a marketing course's syllabus, before the plan is made.",
+              "What we understood from a marketing course’s syllabus, before the plan is made.",
             )}
             name="materialSyllabus"
           />
@@ -109,10 +109,10 @@ export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
       },
       {
         answer: t(
-          "Yes. If we can't find an exam's official documents, upload its syllabus or guide and the plan follows it.",
+          "Yes. If we can’t find an exam’s official documents, upload its syllabus or guide and the plan follows it.",
         ),
         id: "syllabus",
-        question: t("Can I use an exam's syllabus?"),
+        question: t("Can I use an exam’s syllabus?"),
       },
       freeQuestion,
     ],
@@ -121,7 +121,7 @@ export async function getYourOwnMaterialPage(): Promise<FeaturePageContent> {
       description:
         "The Your own material page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>Your class has its own order and its own words.</b> A course made for everyone won't follow them. <b>Your plan will.</b>",
+        "<b>Your class has its own order and its own words.</b> A course made for everyone won’t follow them. <b>Your plan will.</b>",
       values: { b },
     }),
     title: t("Your own material: a study plan from your PDFs and notes | Zoonk"),

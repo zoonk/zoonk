@@ -184,7 +184,7 @@ extension MockPoints.Test {
       minimum?.line,
       qualifying
         ? String(
-          localized: "Doesn't count toward the total", table: "Mock",
+          localized: "Doesn’t count toward the total", table: "Mock",
           comment: "A qualifying test that only has to reach its minimum")
         : nil,
     ].compactMap { $0 }
@@ -200,22 +200,22 @@ extension MockPoints.Unjudged {
     case (nil, .percent):
       String(
         localized:
-          "The objective tests together need \(MockLabels.minimum(minimum)) of their points, and this mock exam doesn't have them all.",
+          "The objective tests together need \(MockLabels.minimum(minimum)) of their points, and this mock exam doesn’t have them all.",
         table: "Mock", comment: "A minimum share of points this mock couldn't check")
     case (nil, .points):
       String(
         localized:
-          "The objective tests together need \(MockLabels.points(minimum.value)), and this mock exam doesn't have them all.",
+          "The objective tests together need \(MockLabels.points(minimum.value)), and this mock exam doesn’t have them all.",
         table: "Mock",
         comment: "A minimum this mock couldn't check; the argument is like '60 points'")
     case (let name?, .percent):
       String(
         localized:
-          "\(name) needs \(MockLabels.minimum(minimum)) of its points and isn't in this mock exam.",
+          "\(name) needs \(MockLabels.minimum(minimum)) of its points and isn’t in this mock exam.",
         table: "Mock", comment: "A test's minimum share of points this mock couldn't check")
     case (let name?, .points):
       String(
-        localized: "\(name) needs \(MockLabels.points(minimum.value)) and isn't in this mock exam.",
+        localized: "\(name) needs \(MockLabels.points(minimum.value)) and isn’t in this mock exam.",
         table: "Mock",
         comment: "A test's minimum this mock couldn't check; the second argument is like '8 points'"
       )

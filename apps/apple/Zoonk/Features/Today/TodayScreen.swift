@@ -70,7 +70,7 @@ struct TodayScreen: View {
     case .failed(let error) where error != .unauthorized:
       PageLoadFailure {
         Label {
-          Text("Today didn't load", tableName: "Today", comment: "Today failed to load")
+          Text("Today didn’t load", tableName: "Today", comment: "Today failed to load")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -188,7 +188,7 @@ private struct UnfinishedGoalCard: View {
           .lineLimit(2)
 
         Text(
-          "You didn't finish setting this up.", tableName: "Today",
+          "You didn’t finish setting this up.", tableName: "Today",
           comment: "Under a goal the learner typed and didn't confirm"
         )
         .typeStyle(.note)
@@ -251,7 +251,7 @@ private struct TodayPreparing: View {
             "Building your \(displayName) plan", table: "Today",
             comment: "A plan is being built for the goal"),
           description: LocalizedStringResource(
-            "It takes a minute or two. Your first lessons open here as soon as they're ready.",
+            "It takes a minute or two. Your first lessons open here as soon as they’re ready.",
             table: "Today", comment: "While a goal's plan is being built"),
           generationID: nil,
           kind: .firstLesson,
@@ -399,7 +399,7 @@ private struct TodayGoalPaused: View {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "Couldn't save. Check your connection and try again.", table: "Today",
+          "Couldn’t save. Check your connection and try again.", table: "Today",
           comment: "Resuming the goal failed"))
     }
   }

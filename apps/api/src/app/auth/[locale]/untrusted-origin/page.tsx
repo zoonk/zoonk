@@ -7,7 +7,7 @@ export default async function UntrustedOriginPage() {
   return (
     <OpenZoonkScreen
       description={t("Go to Zoonk and log in again.")}
-      title={t("That link didn't work")}
+      title={t("That link didn’t work")}
     />
   );
 }

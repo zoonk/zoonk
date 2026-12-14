@@ -66,7 +66,7 @@ struct TestOutRun: View {
         let picked = question.answerToSubmit(draft)
         PracticeActionRow {
           QuestionDontKnowButton(
-            title: LocalizedStringResource("I don't know yet", table: "Practice"),
+            title: LocalizedStringResource("I don’t know yet", table: "Practice"),
             isBusy: isPending && saving == .notSure,
             isDisabled: locked
           ) { answer(.dontKnow, to: question, by: .notSure) }
@@ -155,7 +155,7 @@ struct PracticeQuestionsPreparingView: View {
         if failure != nil, limit == nil {
           FailureLine(
             message: LocalizedStringResource(
-              "We couldn't write your test. Try again.", table: "Practice",
+              "We couldn’t write your test. Try again.", table: "Practice",
               comment: "Writing a test's questions failed.")
           )
           .typeStyle(.body)

@@ -210,7 +210,7 @@ async function PlanLinkBody({ params }: Props) {
           id="plan-link-phases"
           title={t({
             description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
-            message: "What's in it",
+            message: "What’s in it",
           })}
         >
           <ClientMessagesProvider scope="learn">

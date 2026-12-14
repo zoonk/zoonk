@@ -168,7 +168,7 @@ private struct HookStepView: View {
     if content.asksGuess, let question = content.question {
       Chip(
         Text(
-          "Just a guess, it doesn't count", tableName: "Player",
+          "Just a guess, it doesn’t count", tableName: "Player",
           comment:
             "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored."
         ),
@@ -560,7 +560,7 @@ private struct SpokenAnswerStepView: View {
     case .cantAnswer:
       // Only where nothing leaves this screen out, such as the mistakes notebook.
       if recording.input == nil {
-        Text("This device can't record your voice.", tableName: "Player")
+        Text("This device can’t record your voice.", tableName: "Player")
           .foregroundStyle(.mutedForeground)
       }
     case .listen:
@@ -589,7 +589,7 @@ private struct SpokenAnswerStepView: View {
         if mode == .speak {
           Label {
             Text(
-              "I can't talk now", tableName: "Player"
+              "I can’t talk now", tableName: "Player"
             )
           } icon: {
             Image(systemName: "mic.slash")

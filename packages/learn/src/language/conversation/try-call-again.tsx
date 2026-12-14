@@ -36,7 +36,7 @@ export function TryCallAgain({
       >
         {children}
       </QuestionSecondAction>
-      <CallStartNote call={call} failed={t("The call didn't start. Try again in a moment.")} />
+      <CallStartNote call={call} failed={t("The call didn’t start. Try again in a moment.")} />
     </>
   );
 }

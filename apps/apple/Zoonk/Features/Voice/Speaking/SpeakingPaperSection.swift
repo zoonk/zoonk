@@ -146,7 +146,7 @@ struct SpeakingPaperSection: View {
           Text("Calls are paused", tableName: "Voice")
             .typeStyle(.rowTitle)
           Text(
-            "It's the same for everyone right now. Try again later.", tableName: "Voice",
+            "It’s the same for everyone right now. Try again later.", tableName: "Voice",
             comment:
               "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
           )
@@ -265,7 +265,7 @@ struct SpeakingPaperSection: View {
       case .failed:
         FailureLine(
           message: LocalizedStringResource(
-            "The task didn't start. Try again in a moment.", table: "Voice")
+            "The task didn’t start. Try again in a moment.", table: "Voice")
         )
         .typeStyle(.body)
       case .opened, nil:

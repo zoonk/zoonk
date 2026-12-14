@@ -41,7 +41,7 @@ function useFavoritesField(question: ChipQuestion) {
       };
     case "activities":
       return {
-        label: t("Anything else you're into? (optional)"),
+        label: t("Anything else you’re into? (optional)"),
         placeholder: t("E.g., baking bread, cars, astronomy"),
       };
     default:

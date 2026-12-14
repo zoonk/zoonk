@@ -41,7 +41,7 @@ export function FormulaModelDescription({
       {readoutSentences(readouts)}
       {space}
       {compared &&
-        t("For comparison, at {input} it's {value}.", { input: compared.x, value: compared.y })}
+        t("For comparison, at {input} it’s {value}.", { input: compared.x, value: compared.y })}
     </ActivityTextAlternative>
   );
 }

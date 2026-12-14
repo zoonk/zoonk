@@ -482,33 +482,33 @@ extension HelpLimit {
   private static func usedUpTitle(_ kind: Kind?) -> LocalizedStringResource {
     switch kind {
     case .lessons:
-      LocalizedStringResource("You've used your free lessons", table: "Subscriptions")
+      LocalizedStringResource("You’ve used your free lessons", table: "Subscriptions")
     case .messages:
-      LocalizedStringResource("You've used your messages", table: "Subscriptions")
+      LocalizedStringResource("You’ve used your messages", table: "Subscriptions")
     case .explanations:
-      LocalizedStringResource("You've used your explanations", table: "Subscriptions")
+      LocalizedStringResource("You’ve used your explanations", table: "Subscriptions")
     case .quickExplanations:
-      LocalizedStringResource("You've used your quick explanations", table: "Subscriptions")
+      LocalizedStringResource("You’ve used your quick explanations", table: "Subscriptions")
     case .mindMaps:
-      LocalizedStringResource("You've used your mind maps", table: "Subscriptions")
+      LocalizedStringResource("You’ve used your mind maps", table: "Subscriptions")
     case .previews:
       LocalizedStringResource(
-        "You've used your early lessons", table: "Subscriptions",
+        "You’ve used your early lessons", table: "Subscriptions",
         comment:
           "Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons."
       )
     case .goals:
-      LocalizedStringResource("You've started all the new goals you can", table: "Subscriptions")
+      LocalizedStringResource("You’ve started all the new goals you can", table: "Subscriptions")
     case .uploads:
-      LocalizedStringResource("You've used your uploads", table: "Subscriptions")
+      LocalizedStringResource("You’ve used your uploads", table: "Subscriptions")
     case .questions:
-      LocalizedStringResource("You've used your questions", table: "Subscriptions")
+      LocalizedStringResource("You’ve used your questions", table: "Subscriptions")
     case .callTime:
-      LocalizedStringResource("You've used your call time", table: "Subscriptions")
+      LocalizedStringResource("You’ve used your call time", table: "Subscriptions")
     case .runs:
-      LocalizedStringResource("You've used your code runs", table: "Subscriptions")
+      LocalizedStringResource("You’ve used your code runs", table: "Subscriptions")
     case nil:
-      LocalizedStringResource("You've reached your limit", table: "Subscriptions")
+      LocalizedStringResource("You’ve reached your limit", table: "Subscriptions")
     }
   }
 
@@ -547,7 +547,7 @@ extension HelpLimit {
       LocalizedStringResource("No more material today", table: "Subscriptions")
     case .quickExplanations, .goals, nil:
       LocalizedStringResource(
-        "You've reached today's limit", table: "Subscriptions",
+        "You’ve reached today’s limit", table: "Subscriptions",
         comment: "The learner used today's AI checks, clips and similar")
     }
   }
@@ -573,7 +573,7 @@ extension HelpLimit {
         "Calls need a free account", table: "Subscriptions", comment: "A guest can't call")
     default:
       LocalizedStringResource(
-        "That's all you can try without an account", table: "Subscriptions",
+        "That’s all you can try without an account", table: "Subscriptions",
         comment: "A guest used what they can try without an account")
     }
   }
@@ -698,7 +698,7 @@ extension HelpLimit {
       return LimitWords(
         title: title,
         line: LocalizedStringResource(
-          "You'll have enough later today, or subscribe to create it now.", table: "Subscriptions",
+          "You’ll have enough later today, or subscribe to create it now.", table: "Subscriptions",
           comment:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet."
         ))
@@ -706,7 +706,7 @@ extension HelpLimit {
       return LimitWords(
         title: title,
         line: LocalizedStringResource(
-          "You'll have enough tomorrow, or subscribe to create it now.", table: "Subscriptions",
+          "You’ll have enough tomorrow, or subscribe to create it now.", table: "Subscriptions",
           comment:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet."
         ))
@@ -714,7 +714,7 @@ extension HelpLimit {
       return LimitWords(
         title: title,
         line: LocalizedStringResource(
-          "You'll have enough on \(date), or subscribe to create it now.", table: "Subscriptions",
+          "You’ll have enough on \(date), or subscribe to create it now.", table: "Subscriptions",
           comment:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English."
         ))

@@ -37,7 +37,7 @@ export async function getSolutionsIndexMetadata(): Promise<Metadata> {
       href: "/solutions",
       locale: language,
     }),
-    title: { absolute: t("Solutions: one plan for whatever you're learning | Zoonk") },
+    title: { absolute: t("Solutions: one plan for whatever you’re learning | Zoonk") },
   };
 }
 
@@ -61,25 +61,25 @@ async function getSolutionLines(): Promise<Record<SolutionSlug, { alt: string; l
       ),
     },
     "exam-prep": {
-      alt: t("A mock exam's questions to go over, starting with the one answered wrong."),
+      alt: t("A mock exam’s questions to go over, starting with the one answered wrong."),
       line: t("Everything on your exam in one plan, and a mock exam that shows what to go over."),
     },
     "grow-your-business": {
-      alt: t("A lesson step with a chart of where a business's first customers came from."),
+      alt: t("A lesson step with a chart of where a business’s first customers came from."),
       line: t(
         "One step at a time, with examples from businesses like yours and answers about your own.",
       ),
     },
     "language-learning": {
       alt: t("A practice call about to start, with what to get across."),
-      line: t("The words for the situations you'll be in, and someone to say them to first."),
+      line: t("The words for the situations you’ll be in, and someone to say them to first."),
     },
     "learn-anything": {
       alt: t("A finished lesson, with the Brain Power it earned."),
-      line: t("Start from what you'd wonder about and learn it a few minutes at a time."),
+      line: t("Start from what you’d wonder about and learn it a few minutes at a time."),
     },
     "school-and-college": {
-      alt: t("What we understood from a student's linear algebra lecture notes."),
+      alt: t("What we understood from a student’s linear algebra lecture notes."),
       line: t("Attach your notes, slides or syllabus, and the plan follows your class."),
     },
   };

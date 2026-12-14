@@ -107,11 +107,11 @@ describe("the tutor's call offer", () => {
     await expect.element(page.getByText("Calls are paused", { exact: true })).toBeVisible();
 
     await expect
-      .element(page.getByText("It's the same for everyone right now. Try again later."))
+      .element(page.getByText("It’s the same for everyone right now. Try again later."))
       .toBeVisible();
 
     await expect
-      .element(page.getByText("The call didn't start. Try again in a moment."))
+      .element(page.getByText("The call didn’t start. Try again in a moment."))
       .not.toBeInTheDocument();
 
     startConversation.mockResolvedValueOnce(true);
@@ -136,11 +136,11 @@ describe("the tutor's call offer", () => {
     await page.getByRole("button", { name: "Practice" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
 
-    await expect.element(page.getByText("You've used your call time")).toBeVisible();
+    await expect.element(page.getByText("You’ve used your call time")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Continue" })).not.toBeInTheDocument();
 
     await expect.element(page.getByRole("button", { name: "Continue" })).toBeVisible();
-    await expect.element(page.getByText("You've used your call time")).not.toBeInTheDocument();
+    await expect.element(page.getByText("You’ve used your call time")).not.toBeInTheDocument();
 
     startConversation.mockResolvedValueOnce(true);
     await page.getByRole("button", { name: "Continue" }).click();

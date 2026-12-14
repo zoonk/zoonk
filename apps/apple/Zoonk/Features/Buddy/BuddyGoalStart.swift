@@ -21,7 +21,7 @@ struct BuddyGoalStart<Header: View>: View {
 
         // The hello says the buddy is an AI, since it opens the conversation.
         Text(
-          "Hi! I'm \(name), your AI study buddy. Tell me what you want to learn, and I'll build your plan.",
+          "Hi! I’m \(name), your AI study buddy. Tell me what you want to learn, and I’ll build your plan.",
           tableName: "Buddy",
           comment: "The buddy's hello before the learner has a goal; the argument is its name"
         )

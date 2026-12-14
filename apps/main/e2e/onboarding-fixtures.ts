@@ -69,7 +69,7 @@ export function testLeave(page: Page): Locator {
 
 export async function answerDontKnow(page: Page) {
   const asked = await questionOnScreen(page);
-  await page.getByRole("button", { name: "I don't know yet" }).click();
+  await page.getByRole("button", { name: "I don’t know yet" }).click();
   await expect(asked).toBeHidden();
 }
 

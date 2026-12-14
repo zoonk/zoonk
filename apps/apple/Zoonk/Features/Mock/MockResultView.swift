@@ -811,7 +811,7 @@ struct MockScoreSections: View {
           }
             ?? String(
               localized:
-                "About \(shown) on the exam's scale, from \(min) to \(max).",
+                "About \(shown) on the exam’s scale, from \(min) to \(max).",
               table: "Mock", comment: "The mock's score on the exam's scale"))
       } else if scale.score == nil {
         lines.append(
@@ -1056,7 +1056,7 @@ private struct MockInsightsSection: View {
 
         if let calibration = unsure {
           NoteRow(
-            Text("Answers you weren't sure of", tableName: "Mock"),
+            Text("Answers you weren’t sure of", tableName: "Mock"),
             systemImage: "bookmark"
           ) {
             Text(
@@ -1064,11 +1064,11 @@ private struct MockInsightsSection: View {
               tableName: "Mock")
             if calibration.advice == .blankUnsure {
               Text(
-                "Leaving the ones you weren't sure of blank would have added \(Int(calibration.blankingGain.rounded())) points.",
+                "Leaving the ones you weren’t sure of blank would have added \(Int(calibration.blankingGain.rounded())) points.",
                 tableName: "Mock")
             } else if calibration.advice == .keepAnswering {
               Text(
-                "The answers you weren't sure of still earned points, so keep answering them.",
+                "The answers you weren’t sure of still earned points, so keep answering them.",
                 tableName: "Mock")
             }
           }
@@ -1106,7 +1106,7 @@ private struct MockInsightsSection: View {
 private struct MockEssaySections: View {
   static var grading: String {
     String(
-      localized: "Grading it with the exam's rubric. It can take up to 30 seconds.", table: "Mock",
+      localized: "Grading it with the exam’s rubric. It can take up to 30 seconds.", table: "Mock",
       comment: "An essay is being graded")
   }
 
@@ -1164,10 +1164,10 @@ private struct MockEssaySections: View {
         if run.essayGrading == .failed {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't go through. Try again in a moment.", table: "Mock",
+              "That didn’t go through. Try again in a moment.", table: "Mock",
               comment: "Grading failed"))
         } else {
-          Text("It hasn't been graded yet.", tableName: "Mock", comment: "An ungraded essay")
+          Text("It hasn’t been graded yet.", tableName: "Mock", comment: "An ungraded essay")
             .foregroundStyle(.mutedForeground)
         }
         Button {
@@ -1257,7 +1257,7 @@ private struct MockSpeakingSection: View {
 
     if paper.tasks.contains(where: { $0.status != .completed }) {
       return String(
-        localized: "Not every task was done, so there's no estimate for this paper.",
+        localized: "Not every task was done, so there’s no estimate for this paper.",
         table: "Mock", comment: "A speaking paper with tasks left undone")
     }
 
@@ -1269,7 +1269,7 @@ private struct MockSpeakingSection: View {
     }
 
     return String(
-      localized: "A task couldn't be graded, so the speaking part has no estimate.", table: "Mock",
+      localized: "A task couldn’t be graded, so the speaking part has no estimate.", table: "Mock",
       comment: "A speaking paper with a task that couldn't be graded")
   }
 
@@ -1287,7 +1287,7 @@ private struct MockSpeakingSection: View {
     case .floor(let min):
       String(
         localized:
-          "Below \(MockLabels.number(min)) on this paper, the whole exam isn't passed.",
+          "Below \(MockLabels.number(min)) on this paper, the whole exam isn’t passed.",
         table: "Mock", comment: "A speaking paper's floor for the whole exam")
     case .none:
       nil
@@ -1501,7 +1501,7 @@ private struct MockSkipRows: View {
         if answers.answer == .failed {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't go through. Try again in a moment.", table: "Mock",
+              "That didn’t go through. Try again in a moment.", table: "Mock",
               comment: "Applying the plan change failed"))
         }
 
@@ -1532,7 +1532,7 @@ private struct MockSkipRows: View {
         comment: "Lessons skipped")
     case .outcome(.unchanged):
       String(
-        localized: "Your plan didn't need to change.", table: "Mock",
+        localized: "Your plan didn’t need to change.", table: "Mock",
         comment: "A plan change the plan already had")
     case .failed, nil:
       nil
@@ -1705,7 +1705,7 @@ private struct MockNotesSection: View {
     guard let examQuestions = view.examQuestions, examQuestions > view.questions else { return nil }
     return String(
       localized:
-        "This mock exam had \(view.questions) of the exam's \(examQuestions) questions.",
+        "This mock exam had \(view.questions) of the exam’s \(examQuestions) questions.",
       table: "Mock", locale: .appLanguage,
       comment: "A mock that asked fewer questions than the exam")
   }

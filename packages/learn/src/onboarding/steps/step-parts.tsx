@@ -50,7 +50,7 @@ export function StepLoadFailed({ onRetry }: { onRetry: () => Promise<void> }) {
           {t({
             description:
               "Headline when a screen failed to load. Next to it is a “Try again” button.",
-            message: "This didn't open",
+            message: "This didn’t open",
           })}
         </OnboardingTitle>
         <OnboardingDescription role="alert">

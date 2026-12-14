@@ -72,7 +72,7 @@ async function getGateWords(gate: Gate): Promise<{ description?: string; title: 
       title: t({
         description:
           "Title on a page that needs an account, once the learner is logged out of Zoonk. Not about a study session, which the app also calls a session.",
-        message: "You've been logged out",
+        message: "You’ve been logged out",
       }),
     },
     login: { title: t("Log in to continue") },

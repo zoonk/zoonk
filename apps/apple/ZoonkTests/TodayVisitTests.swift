@@ -111,7 +111,7 @@ final class TodayVisitTests: XCTestCase {
 
   private static let resume = String(localized: "Resume", table: "Today")
   private static let resumeFailure = String(
-    localized: "Couldn't save. Check your connection and try again.", table: "Today")
+    localized: "Couldn’t save. Check your connection and try again.", table: "Today")
 
   /// Today in a tab tall enough to draw all of it.
   private func todayVisit(_ view: TodayView, goal: LearnerGoal.Kind, holding: String) async throws

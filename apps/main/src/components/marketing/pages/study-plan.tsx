@@ -77,7 +77,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
                   description:
                     "Describes a picture of the app for screen readers: today's lessons in a study plan.",
                   message:
-                    "Today's lessons in a plan to {goal}: one done, the next ready, a review and a practice among them, and what comes after.",
+                    "Today’s lessons in a plan to {goal}: one done, the next ready, a review and a practice among them, and what comes after.",
                   values: { goal: goals[slug] },
                 })}
                 name={plate}
@@ -108,7 +108,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
         scene: (
           <IdeaPlate
             alt={t(
-              "What we understood from a learner's math class notes, before their plan is made.",
+              "What we understood from a learner’s math class notes, before their plan is made.",
             )}
             name="planNotes"
           />
@@ -119,10 +119,10 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
     questions: [
       {
         answer: t(
-          "You pick up at the same lesson. Nothing piles up while you're away, and a short review brings back what you'd started to forget.",
+          "You pick up at the same lesson. Nothing piles up while you’re away, and a short review brings back what you’d started to forget.",
         ),
         id: "time-away",
-        question: t("What if I don't study for a while?"),
+        question: t("What if I don’t study for a while?"),
       },
       {
         answer: t(
@@ -138,7 +138,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
       description:
         "The Study plan page's statement: the pain, then what the plan does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>A big goal doesn't tell you where to start.</b> Each day you'd have to work out what comes next and what to go over again. <b>Your plan does.</b>",
+        "<b>A big goal doesn’t tell you where to start.</b> Each day you’d have to work out what comes next and what to go over again. <b>Your plan does.</b>",
       values: { b },
     }),
     title: t("Study plan: a few lessons at a time, as often as you like | Zoonk"),

@@ -89,7 +89,7 @@ struct MockRunnerView: View {
         verbatim: [
           MockSectionCounts(run: run).leftOpen,
           String(
-            localized: "After this, your answers can't change.", table: "Mock",
+            localized: "After this, your answers can’t change.", table: "Mock",
             comment: "Handing in is final"),
         ].joinedSentences()
       )
@@ -506,11 +506,11 @@ private struct MovesNote: View {
           comment: "A forward-only section's review")
       } else if moves.forwardOnly, moves.mustAnswer {
         Text(
-          "Answer each question to move on. You can't go back to it.", tableName: "Mock",
+          "Answer each question to move on. You can’t go back to it.", tableName: "Mock",
           comment: "A forward-only section that asks for an answer")
       } else if moves.forwardOnly {
         Text(
-          "You can't go back to a question once you move on.", tableName: "Mock",
+          "You can’t go back to a question once you move on.", tableName: "Mock",
           comment: "A forward-only section")
       } else if moves.mustAnswer {
         Text("Answer each question to move on.", tableName: "Mock", comment: "Answers required")
@@ -604,7 +604,7 @@ struct MockSectionCounts {
     if blank > 0, unsure > 0 {
       parts.append(
         String(
-          localized: "\(blank) questions are blank and you're not sure of \(unsure).",
+          localized: "\(blank) questions are blank and you’re not sure of \(unsure).",
           table: "Mock",
           locale: .appLanguage,
           comment:
@@ -621,7 +621,7 @@ struct MockSectionCounts {
     } else if unsure > 0 {
       parts.append(
         String(
-          localized: "You're not sure of \(unsure) answers.", table: "Mock",
+          localized: "You’re not sure of \(unsure) answers.", table: "Mock",
           locale: .appLanguage,
           comment:
             "Before handing in a mock exam: how many of its questions are blank, or marked with the \"Not sure\" button."

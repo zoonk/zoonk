@@ -127,7 +127,7 @@ export async function getCallStory({
     runningMockId: null,
     situation: t({
       description: "The situation of an example practice call on a public page.",
-      message: "You're visiting a flat to rent. Ask about it and agree on a day to move in.",
+      message: "You’re visiting a flat to rent. Ask about it and agree on a day to move in.",
     }),
     status: completed ? "completed" : "ready",
     targetLanguage,

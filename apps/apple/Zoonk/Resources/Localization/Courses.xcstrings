@@ -1806,7 +1806,7 @@
         }
       }
     },
-    "Couldn't load more courses." : {
+    "Couldn’t load more courses." : {
       "comment" : "Message when another course page cannot be loaded.",
       "localizations" : {
         "de" : {
@@ -1865,7 +1865,7 @@
         }
       }
     },
-    "Couldn't load more while offline." : {
+    "Couldn’t load more while offline." : {
       "comment" : "Message when another course page cannot load because the device is offline.",
       "localizations" : {
         "de" : {
@@ -3163,7 +3163,7 @@
         }
       }
     },
-    "Just a guess, it doesn't count" : {
+    "Just a guess, it doesn’t count" : {
       "comment" : "Over a lesson's first question on its Library page, which the learner answers before being taught: it's only a guess, and a guess never earns or loses points.",
       "localizations" : {
         "de" : {
@@ -4106,7 +4106,7 @@
         }
       }
     },
-    "Once you build your plan, we prepare this course's lessons, starting from what you already know." : {
+    "Once you build your plan, we prepare this course’s lessons, starting from what you already know." : {
       "comment" : "A course outline before its chapters are written",
       "localizations" : {
         "de" : {
@@ -4934,7 +4934,7 @@
         }
       }
     },
-    "Start from a course, or tell Zoonk what you're getting ready for." : {
+    "Start from a course, or tell Zoonk what you’re getting ready for." : {
       "comment" : "The line under the catalog's title",
       "localizations" : {
         "de" : {
@@ -5347,7 +5347,7 @@
         }
       }
     },
-    "This chapter's lessons are prepared when you start." : {
+    "This chapter’s lessons are prepared when you start." : {
       "comment" : "Under a chapter's start when its lessons aren't written yet",
       "localizations" : {
         "de" : {
@@ -5816,7 +5816,7 @@
         }
       }
     },
-    "We couldn't switch goals. Try again." : {
+    "We couldn’t switch goals. Try again." : {
       "comment" : "Continuing the plan of a goal that follows this course didn't go through",
       "localizations" : {
         "de" : {
@@ -5875,7 +5875,7 @@
         }
       }
     },
-    "What you'll be able to do" : {
+    "What you’ll be able to do" : {
       "comment" : "Header of what a course makes someone able to do",
       "localizations" : {
         "de" : {
@@ -5934,7 +5934,7 @@
         }
       }
     },
-    "What you'll learn" : {
+    "What you’ll learn" : {
       "comment" : "Header of what a chapter teaches\nHeader of what a lesson teaches",
       "localizations" : {
         "de" : {
@@ -5993,7 +5993,7 @@
         }
       }
     },
-    "Who it's for" : {
+    "Who it’s for" : {
       "comment" : "Header of who a course is for",
       "localizations" : {
         "de" : {
@@ -6052,7 +6052,7 @@
         }
       }
     },
-    "Write what you want to learn in the box above, and we'll build a plan for it." : {
+    "Write what you want to learn in the box above, and we’ll build a plan for it." : {
       "comment" : "Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”.",
       "localizations" : {
         "de" : {
@@ -6347,7 +6347,7 @@
         }
       }
     },
-    "You're offline" : {
+    "You’re offline" : {
       "comment" : "Title when catalog content cannot load because the device is offline.",
       "localizations" : {
         "de" : {
@@ -7291,7 +7291,7 @@
         }
       }
     },
-    "understand the world's religions" : {
+    "understand the world’s religions" : {
       "comment" : "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.",
       "localizations" : {
         "de" : {

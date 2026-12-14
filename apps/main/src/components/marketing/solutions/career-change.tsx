@@ -30,7 +30,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
           alt: t("The personal tutor giving another example of joining two tables with SQL."),
           feature: "personal-tutor",
           plate: "careerTutor",
-          what: t("Ask about the question you're on"),
+          what: t("Ask about the question you’re on"),
         },
       ],
       span: "half",
@@ -118,7 +118,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
         scene: (
           <Scene>
             <Plate
-              alt={t("A certificate of completion with the learner's name.")}
+              alt={t("A certificate of completion with the learner’s name.")}
               name="homeCertificate"
             />
           </Scene>
@@ -142,7 +142,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
       },
       {
         answer: t(
-          "We can't promise a job. We teach what the job asks for and show how far you've come. The applications and interviews are yours.",
+          "We can’t promise a job. We teach what the job asks for and show how far you’ve come. The applications and interviews are yours.",
         ),
         id: "job",
         question: t("Will this get me a job?"),

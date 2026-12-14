@@ -38,9 +38,9 @@
     </plurals>
     <string name="mindmaps_lessons_count_free">Creating maps counts toward your free lessons.</string>
     <string name="mindmaps_writing_lessons">Writing the lessons, then the mind map…</string>
-    <string name="mindmaps_writing_lessons_wait">This takes a few minutes. You can leave; it\'ll be here.</string>
+    <string name="mindmaps_writing_lessons_wait">This takes a few minutes. You can leave; it’ll be here.</string>
     <string name="mindmaps_drawing">Drawing the mind map…</string>
-    <string name="mindmaps_drawing_wait">About half a minute. You can leave; it\'ll be here.</string>
+    <string name="mindmaps_drawing_wait">About half a minute. You can leave; it’ll be here.</string>
     <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
     <string name="mindmaps_ready">Mind map ready</string>
     <string name="mindmaps_chapter_finished">Chapter finished</string>
@@ -53,12 +53,12 @@
     <string name="mindmaps_open_spoken">Open the mind map of %1$s</string>
     <!-- What screen readers say for a row's Try again, naming its chapter. -->
     <string name="mindmaps_try_again_spoken">Try the mind map of %1$s again</string>
-    <string name="mindmaps_failed">It couldn\'t be made this time.</string>
-    <string name="mindmaps_unreachable">We couldn\'t reach the server. Check your connection.</string>
-    <string name="mindmaps_as_text_note">Its picture had mistakes, so here\'s the mind map as text.</string>
+    <string name="mindmaps_failed">It couldn’t be made this time.</string>
+    <string name="mindmaps_unreachable">We couldn’t reach the server. Check your connection.</string>
+    <string name="mindmaps_as_text_note">Its picture had mistakes, so here’s the mind map as text.</string>
     <string name="mindmaps_download">Download</string>
     <string name="mindmaps_saved">Mind map saved</string>
-    <string name="mindmaps_save_failed">The mind map didn\'t save. Try again.</string>
+    <string name="mindmaps_save_failed">The mind map didn’t save. Try again.</string>
     <string name="mindmaps_in_short">In short:</string>
     <string name="mindmaps_zoom_in">Zoom in</string>
     <string name="mindmaps_zoom_out">Zoom out</string>
@@ -100,8 +100,8 @@
     <string name="mindmaps_remove_spoken">Remove %1$s from saved maps</string>
     <!-- Under "Not made yet", while chapter maps are being made. %1$s is how many. -->
     <plurals name="mindmaps_being_made">
-        <item quantity="one">%1$s on the way. You can leave while it\'s made.</item>
-        <item quantity="other">%1$s on the way. You can leave while they\'re made.</item>
+        <item quantity="one">%1$s on the way. You can leave while it’s made.</item>
+        <item quantity="other">%1$s on the way. You can leave while they’re made.</item>
     </plurals>
     <!-- Beside the cells of new mind maps a free learner has left today, as in "2 left today". -->
     <plurals name="mindmaps_left_today">
@@ -121,8 +121,8 @@
     <string name="mindmaps_saved_named">Saved %1$s</string>
     <!-- Removes a map from the saved ones, from a row's menu. -->
     <string name="mindmaps_unsave">Remove from saved</string>
-    <string name="mindmaps_save_map_failed">Couldn\'t save this map. Try again.</string>
-    <string name="mindmaps_remove_map_failed">Couldn\'t remove this map. Try again.</string>
+    <string name="mindmaps_save_map_failed">Couldn’t save this map. Try again.</string>
+    <string name="mindmaps_remove_map_failed">Couldn’t remove this map. Try again.</string>
     <!-- The study screen's menu of other ways to go. -->
     <string name="mindmaps_options">More options</string>
     <string name="mindmaps_previous">Previous</string>
@@ -135,7 +135,7 @@
     <string name="mindmaps_open_lesson">Open lesson</string>
     <!-- What screen readers say a tap on a map's picture does. -->
     <string name="mindmaps_zoom">Zoom</string>
-    <string name="mindmaps_map_gone">This map isn\'t available anymore.</string>
+    <string name="mindmaps_map_gone">This map isn’t available anymore.</string>
     <string name="mindmaps_shown_as">Show the map as</string>
     <!-- [display-mode] The study screen's switch: shows a map as a diagram. -->
     <string name="mindmaps_shown_map">Map</string>
@@ -161,7 +161,7 @@
     <string name="mindmaps_cancel">Cancel</string>
     <string name="mindmaps_more">More options</string>
     <string name="mindmaps_create_account">Create a free account</string>
-    <string name="mindmaps_not_drawn">We haven\'t drawn this one yet</string>
+    <string name="mindmaps_not_drawn">We haven’t drawn this one yet</string>
     <!-- Under a mind map in the learner's list while it's still being made. -->
     <string name="mindmaps_own_being_made">Being made</string>
     <!-- Under a mind map in the learner's list made from their own material: only they can open it. -->
@@ -183,26 +183,26 @@
     <!-- After the link “Create a free account”, when a visitor without one asks for another new mind map. -->
     <string name="mindmaps_to_make_more">to make more maps.</string>
     <!-- Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows. -->
-    <string name="mindmaps_used_up">You\'ve used your mind maps. Subscribe to make this one now.</string>
+    <string name="mindmaps_used_up">You’ve used your mind maps. Subscribe to make this one now.</string>
     <!-- Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can. -->
-    <string name="mindmaps_used_up_guest">You\'ve made all the maps you can without an account.</string>
+    <string name="mindmaps_used_up_guest">You’ve made all the maps you can without an account.</string>
     <!-- Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made. -->
     <string name="mindmaps_open_now">Maps you can open now</string>
     <string name="mindmaps_subscribe">Subscribe</string>
     <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
     <string name="mindmaps_no_more_for_now">No more new mind maps for now.</string>
-    <string name="mindmaps_start_failed">We couldn\'t start your map. Try again.</string>
-    <string name="mindmaps_refused_title">We can\'t make a map of that</string>
+    <string name="mindmaps_start_failed">We couldn’t start your map. Try again.</string>
+    <string name="mindmaps_refused_title">We can’t make a map of that</string>
     <string name="mindmaps_refused_line">Try another topic.</string>
-    <string name="mindmaps_own_failed_title">We couldn\'t make this map</string>
+    <string name="mindmaps_own_failed_title">We couldn’t make this map</string>
     <string name="mindmaps_own_failed_line">Something went wrong on our side. Try again.</string>
     <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
-    <string name="mindmaps_material_missing">The file this map came from isn\'t in your library anymore. Add it again to make the map.</string>
+    <string name="mindmaps_material_missing">The file this map came from isn’t in your library anymore. Add it again to make the map.</string>
     <string name="mindmaps_delete_private">Its link stops working. Files you added stay in your library.</string>
     <string name="mindmaps_delete_public">It leaves your list. Anyone can still find the map itself.</string>
-    <string name="mindmaps_delete_failed">We couldn\'t delete this map. Try again.</string>
-    <string name="mindmaps_share_failed">We couldn\'t share this map. Try again.</string>
-    <string name="mindmaps_stop_sharing_failed">We couldn\'t stop sharing. Try again.</string>
+    <string name="mindmaps_delete_failed">We couldn’t delete this map. Try again.</string>
+    <string name="mindmaps_share_failed">We couldn’t share this map. Try again.</string>
+    <string name="mindmaps_stop_sharing_failed">We couldn’t stop sharing. Try again.</string>
     <string name="mindmaps_link_stopped">The link no longer opens this map.</string>
     <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
     <string name="mindmaps_understand_title">understand %1$s</string>

@@ -115,7 +115,7 @@ extension VisitRequest<PracticeEnd> {
       case .failed:
         return PracticeEnd.note(
           String(
-            localized: "That didn't work. Try again in a moment.", table: "Plan",
+            localized: "That didn’t work. Try again in a moment.", table: "Plan",
             comment: "Says the practice didn't start"), isFailure: true)
       case .obsolete:
         return nil

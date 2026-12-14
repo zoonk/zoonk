@@ -23,7 +23,7 @@ export async function getSkipWhatYouKnowPage(): Promise<FeaturePageContent> {
     headline: t.rich({
       description:
         "The Skip what you know page's headline. <em> marks the highlighted phrase, drawn in the accent color.",
-      message: "Don't study what <em>you know.</em>",
+      message: "Don’t study what <em>you know.</em>",
       values: { em },
     }),
     hero: (
@@ -66,15 +66,15 @@ export async function getSkipWhatYouKnowPage(): Promise<FeaturePageContent> {
         ),
       },
       {
-        headline: t("Start on what's new to you."),
+        headline: t("Start on what’s new to you."),
         label: t({
           description: "The word beside an idea's number: the learner's plan after the test.",
           message: "Your plan",
         }),
-        lead: t("Your first lessons are the ones you don't know yet, and the next ones follow."),
+        lead: t("Your first lessons are the ones you don’t know yet, and the next ones follow."),
         scene: (
           <IdeaPlate
-            alt={t("Today's lessons in a language plan that starts at the learner's level.")}
+            alt={t("Today’s lessons in a language plan that starts at the learner’s level.")}
             name="skipPlan"
           />
         ),
@@ -99,7 +99,7 @@ export async function getSkipWhatYouKnowPage(): Promise<FeaturePageContent> {
       description:
         "The Skip what you know page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>Starting at lesson one wastes the time you have.</b> You'd sit through what you know before you reach what you don't. <b>We start where you are.</b>",
+        "<b>Starting at lesson one wastes the time you have.</b> You’d sit through what you know before you reach what you don’t. <b>We start where you are.</b>",
       values: { b },
     }),
     title: t("Skip what you know: a short test finds your level | Zoonk"),

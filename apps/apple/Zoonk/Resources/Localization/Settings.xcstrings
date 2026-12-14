@@ -1014,7 +1014,7 @@
         }
       }
     },
-    "Couldn't load this page" : {
+    "Couldn’t load this page" : {
       "comment" : "Title shown when a settings page couldn't load",
       "localizations" : {
         "de" : {
@@ -1073,7 +1073,7 @@
         }
       }
     },
-    "Couldn't undo. It changed since." : {
+    "Couldn’t undo. It changed since." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1131,7 +1131,7 @@
         }
       }
     },
-    "Couldn't undo. Try again." : {
+    "Couldn’t undo. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2896,7 +2896,7 @@
         }
       }
     },
-    "Say it the way it's true for you." : {
+    "Say it the way it’s true for you." : {
       "comment" : "\"It\" is the note Zoonk keeps about the learner, edited in this dialog.",
       "localizations" : {
         "de" : {
@@ -3248,7 +3248,7 @@
         }
       }
     },
-    "That didn't save. Try again." : {
+    "That didn’t save. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3424,7 +3424,7 @@
         }
       }
     },
-    "We couldn't prepare the download. Try again." : {
+    "We couldn’t prepare the download. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -407,7 +407,7 @@ private struct MindMapChaptersTab: View {
         // A finished chapter's map is claimed like any other, so it waits while the maps are used up.
         if maps.createOffer.stop == nil {
           Text(
-            "Your plan's chapters show here once they're ready, each with its mind map.",
+            "Your plan’s chapters show here once they’re ready, each with its mind map.",
             tableName: "MindMaps", comment: "Why the mind maps page has no chapters yet")
         }
       }
@@ -615,7 +615,7 @@ private struct MindMapCreateSection: View {
     case .unreachable:
       FailureLine(
         message: LocalizedStringResource(
-          "We couldn't reach the server. Check your connection.", table: "MindMaps"))
+          "We couldn’t reach the server. Check your connection.", table: "MindMaps"))
     case .stopped(let limit) where limit.resource == .mindMap:
       LimitNotice(limit: limit.limit, kind: .mindMaps, allowance: stopAllowance(limit))
     case .stopped(let limit):
@@ -632,7 +632,7 @@ private struct MindMapCreateSection: View {
     switch line {
     case .onTheWay(let count):
       String(
-        localized: "\(count) on the way. You can leave while they're made.", table: "MindMaps",
+        localized: "\(count) on the way. You can leave while they’re made.", table: "MindMaps",
         locale: .appLanguage, comment: "How many chapter maps are being made now")
     case .fewer(let count):
       String(

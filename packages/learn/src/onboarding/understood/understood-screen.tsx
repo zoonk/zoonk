@@ -255,7 +255,7 @@ export function UnderstoodScreen({
       />
 
       <OnboardingHeading>
-        <OnboardingTitle>{t("Here's what we understood")}</OnboardingTitle>
+        <OnboardingTitle>{t("Here’s what we understood")}</OnboardingTitle>
       </OnboardingHeading>
 
       {draft.goals.map((understood, index) => (

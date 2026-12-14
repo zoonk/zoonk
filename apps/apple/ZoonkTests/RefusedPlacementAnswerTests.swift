@@ -31,7 +31,7 @@ final class RefusedPlacementAnswerTests: XCTestCase {
     try await waitForTestCondition("The question didn't show: \(spoken(in: window))") {
       spoken(in: window).contains { $0.contains("Which fraction is smaller?") }
     }
-    try await activate("I don't know yet", in: window)
+    try await activate("I don’t know yet", in: window)
 
     try await waitForTestCondition("The finished test's result didn't show: \(spoken(in: window))")
     {

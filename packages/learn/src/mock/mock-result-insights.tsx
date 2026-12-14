@@ -112,7 +112,7 @@ function CalibrationInsight({ result }: { result: MockResult }) {
   }
 
   return (
-    <Insight icon={BookmarkIcon} title={t("Answers you weren't sure of")}>
+    <Insight icon={BookmarkIcon} title={t("Answers you weren’t sure of")}>
       <p>
         {t(
           "Sure: {sureRight, plural, =0 {# of {sureAnswered} right} one {# of {sureAnswered} right} other {# of {sureAnswered} right}}. Not sure: {unsureRight, plural, =0 {# of {unsureAnswered} right} one {# of {unsureAnswered} right} other {# of {unsureAnswered} right}}.",
@@ -127,13 +127,13 @@ function CalibrationInsight({ result }: { result: MockResult }) {
       {calibration.advice === "blankUnsure" && (
         <p>
           {t(
-            "Leaving the ones you weren't sure of blank would have added {points, plural, one {# point} other {# points}}.",
+            "Leaving the ones you weren’t sure of blank would have added {points, plural, one {# point} other {# points}}.",
             { points: calibration.blankingGain },
           )}
         </p>
       )}
       {calibration.advice === "keepAnswering" && (
-        <p>{t("The answers you weren't sure of still earned points, so keep answering them.")}</p>
+        <p>{t("The answers you weren’t sure of still earned points, so keep answering them.")}</p>
       )}
     </Insight>
   );

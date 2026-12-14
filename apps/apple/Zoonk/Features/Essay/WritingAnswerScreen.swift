@@ -21,7 +21,7 @@ struct WritingAnswerScreen: View {
         case .failed:
           PageLoadFailure {
             Label {
-              Text("The answer didn't load", tableName: "Essay", comment: "Loading failed")
+              Text("The answer didn’t load", tableName: "Essay", comment: "Loading failed")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
             }

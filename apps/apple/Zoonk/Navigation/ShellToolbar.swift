@@ -182,7 +182,7 @@ private struct GoalSwitcherRetry: View {
     }
     .accessibilityLabel(
       Text(
-        "Your goals didn't load. Try again", tableName: "Navigation",
+        "Your goals didn’t load. Try again", tableName: "Navigation",
         comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
       ))
   }
@@ -483,11 +483,11 @@ struct GoalSwitcher: View {
     switch failure {
     case .start:
       Text(
-        "We couldn't start this goal. Try again.", tableName: "Navigation",
+        "We couldn’t start this goal. Try again.", tableName: "Navigation",
         comment: "A goal waiting in the goal switcher didn't start")
     case .switchGoal:
       Text(
-        "We couldn't switch goals. Try again.", tableName: "Navigation",
+        "We couldn’t switch goals. Try again.", tableName: "Navigation",
         comment: "Switching to another goal in the goal switcher didn't go through")
     }
   }

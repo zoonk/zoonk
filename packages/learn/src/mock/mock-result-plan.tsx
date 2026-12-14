@@ -69,7 +69,7 @@ function useAnswerLine() {
     }
 
     if (answer.outcome.status !== "applied") {
-      return t("Your plan didn't need to change.");
+      return t("Your plan didn’t need to change.");
     }
 
     return t("{count, plural, one {# lesson} other {# lessons}} skipped.", {

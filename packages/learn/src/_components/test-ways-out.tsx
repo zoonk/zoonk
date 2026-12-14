@@ -35,7 +35,7 @@ export function TestWaysOut({
         <DrawerHeader closeLabel={t("Close")}>
           <DrawerTitle>{t("Leave the test?")}</DrawerTitle>
           <DrawerDescription>
-            {hint ?? t("If you stop now, questions you haven't answered won't count.")}
+            {hint ?? t("If you stop now, questions you haven’t answered won’t count.")}
           </DrawerDescription>
         </DrawerHeader>
 

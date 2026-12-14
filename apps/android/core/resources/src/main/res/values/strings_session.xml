@@ -36,9 +36,9 @@
     <string name="session_next_continue">Continue</string>
     <string name="session_review_intro_title">How reviews work</string>
     <string name="session_review_intro_forget_title">Just before you forget</string>
-    <string name="session_review_intro_forget">Each idea you study comes back right before you\'d start to forget it.</string>
+    <string name="session_review_intro_forget">Each idea you study comes back right before you’d start to forget it.</string>
     <string name="session_review_intro_spacing_title">Right answers wait longer</string>
-    <string name="session_review_intro_spacing">Get it right and it returns in days, then weeks, then months. Miss it and it\'s back sooner.</string>
+    <string name="session_review_intro_spacing">Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner.</string>
     <string name="session_review_intro_short_title">Always short</string>
     <string name="session_review_intro_short">Ten questions at most, even after days away.</string>
     <string name="session_review_intro_early">Questions on what you studied before, so it stays with you.</string>

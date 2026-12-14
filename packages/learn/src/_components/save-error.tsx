@@ -86,7 +86,7 @@ export function AnswersSaveError({
     <div className="flex flex-col items-start gap-1">
       <p className={cn("text-destructive-text text-sm", SENTENCE_WITH_ACTION_CLASS)} role="alert">
         {failures > 1 && t("Still not going through. You can come back later.")}
-        {failures <= 1 && (message ?? t("That didn't go through. Your answers are kept."))}
+        {failures <= 1 && (message ?? t("That didn’t go through. Your answers are kept."))}
         {onRetry && (
           <>
             {space}
@@ -103,7 +103,7 @@ export function AnswersSaveError({
 
 export function useChangeSaveErrorMessage(): string {
   const t = useExtracted();
-  return t("That didn't save. Try again.");
+  return t("That didn’t save. Try again.");
 }
 
 /** A change that didn't save says so in the shared toast, so nothing under its control moves. */

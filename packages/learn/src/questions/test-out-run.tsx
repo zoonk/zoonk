@@ -86,7 +86,7 @@ function useResultTitle(outcome: GradedTestOut) {
 
   return outcome.answered < outcome.total
     ? t("Your answers are saved")
-    : t("Not yet, and that's fine");
+    : t("Not yet, and that’s fine");
 }
 
 function useResultFacts({ answered, correct, total }: GradedTestOut) {

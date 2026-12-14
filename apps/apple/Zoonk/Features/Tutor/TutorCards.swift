@@ -82,7 +82,7 @@ struct TutorPlanChangeCard: View {
         if failed {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Tutor")
+              "That didn’t save. Try again.", table: "Tutor")
           )
           .typeStyle(.note)
         }
@@ -231,7 +231,7 @@ struct TutorMissionMoment: View {
     let done = moment.missions.filter { $0.status == .done }.count
 
     return String(
-      localized: "Today's missions: \(done) of \(moment.missions.count)", table: "Tutor",
+      localized: "Today’s missions: \(done) of \(moment.missions.count)", table: "Tutor",
       locale: .appLanguage, comment: "The day's missions done, after asking the buddy")
   }
 }

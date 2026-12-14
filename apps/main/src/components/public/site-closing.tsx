@@ -27,7 +27,7 @@ export async function SiteClosing({
   return (
     <section aria-labelledby="closing-title" className="st-close st-wrap">
       <h2 className="st-display st-trim" id="closing-title">
-        {question ?? t("What's your goal?")}
+        {question ?? t("What’s your goal?")}
       </h2>
       <div className="st-close-bar">
         <Buddy

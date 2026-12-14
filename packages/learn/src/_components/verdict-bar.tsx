@@ -48,7 +48,7 @@ function useVerdictWord(verdict: Verdict): string {
     }),
     blank: t("Left blank"),
     correct: t("Correct!"),
-    guess: t("Here's the answer"),
+    guess: t("Here’s the answer"),
     guessRight: t("Good guess!"),
     incorrect: t({
       description:
@@ -60,8 +60,8 @@ function useVerdictWord(verdict: Verdict): string {
         "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.",
       message: "Not counted",
     }),
-    notSure: t("I don't know yet"),
-    sampleAnswer: t("Here's a good answer"),
+    notSure: t("I don’t know yet"),
+    sampleAnswer: t("Here’s a good answer"),
     typo: t("Right, watch the spelling"),
     unchecked: t({
       description: "Verdict when the learner's answer wasn't checked this time.",

@@ -26,7 +26,7 @@
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
     <string name="catalog_goal_example_communication">speak with confidence in meetings</string>
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
-    <string name="catalog_goal_example_culture">understand the world\'s religions</string>
+    <string name="catalog_goal_example_culture">understand the world’s religions</string>
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
     <string name="catalog_goal_example_economics">understand why prices go up</string>
     <!-- A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation. -->
@@ -51,7 +51,7 @@
     <string name="catalog_goal_example_society">understand how elections work</string>
     <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
     <string name="catalog_goal_example_tech">become a data analyst</string>
-    <string name="catalog_subtitle">Start from a course, or tell Zoonk what you\'re getting ready for.</string>
+    <string name="catalog_subtitle">Start from a course, or tell Zoonk what you’re getting ready for.</string>
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">All</string>
     <string name="catalog_categories">Course categories</string>
@@ -61,7 +61,7 @@
     </plurals>
     <string name="catalog_empty_title">No courses here yet</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
-    <string name="catalog_empty_description">Write what you want to learn in the box above, and we\'ll build a plan for it.</string>
+    <string name="catalog_empty_description">Write what you want to learn in the box above, and we’ll build a plan for it.</string>
     <string name="catalog_loading_more">Loading more courses…</string>
     <string name="catalog_load_more_failed">Something went wrong. Please try again.</string>
 
@@ -77,7 +77,7 @@
     <string name="catalog_try_free">Try a lesson · free</string>
     <string name="catalog_try_place">%1$s · lesson %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
-    <string name="catalog_guess_chip">Just a guess, it doesn\'t count</string>
+    <string name="catalog_guess_chip">Just a guess, it doesn’t count</string>
     <string name="catalog_quick_question">Quick question</string>
     <string name="catalog_answer_starts_lesson">Your answer starts the lesson.</string>
 
@@ -91,8 +91,8 @@
         <item quantity="other">%1$d lessons</item>
     </plurals>
 
-    <string name="catalog_audience">Who it\'s for</string>
-    <string name="catalog_outcomes">What you\'ll be able to do</string>
+    <string name="catalog_audience">Who it’s for</string>
+    <string name="catalog_outcomes">What you’ll be able to do</string>
 
     <!-- Heading over the list of a course's chapters and lessons. Not the learner's study plan. -->
     <string name="catalog_outline">Course outline</string>
@@ -104,7 +104,7 @@
     <string name="catalog_level_unwritten">Chapters are ready by the time you reach this level.</string>
     <!-- Marks the chapter (or level) of the next lesson in the learner's plan on the course's outline. -->
     <string name="catalog_you_are_here">You are here</string>
-    <string name="catalog_outline_unwritten">Build your plan and Zoonk gets this course\'s lessons ready, starting from what you already know.</string>
+    <string name="catalog_outline_unwritten">Build your plan and Zoonk gets this course’s lessons ready, starting from what you already know.</string>
     <string name="catalog_level_overview">Overview</string>
     <string name="catalog_level_beginner">Beginner</string>
     <!-- Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong -->
@@ -124,7 +124,7 @@
     <string name="catalog_closing_steps">A few quick questions, then your plan and your first lesson.</string>
 
     <string name="catalog_chapter_writes_lessons">Start here and Zoonk writes its lessons for your level.</string>
-    <string name="catalog_what_you_learn">What you\'ll learn</string>
+    <string name="catalog_what_you_learn">What you’ll learn</string>
     <string name="catalog_chapter_closing">Start from this chapter</string>
     <string name="catalog_chapter_closing_steps">You get a plan from this chapter to the end of the course, a few lessons at a time.</string>
     <string name="catalog_lessons">Lessons</string>
@@ -144,7 +144,7 @@
     <string name="catalog_go_to_chapter">Go to the chapter</string>
     <string name="catalog_keep_going_with">Keep going with %1$s</string>
     <string name="catalog_continue_lesson">Continue the lesson</string>
-    <string name="catalog_lesson_started">You\'ve started this lesson. It picks up where you left off.</string>
+    <string name="catalog_lesson_started">You’ve started this lesson. It picks up where you left off.</string>
     <!-- Marks a course written for people who work in its field, such as doctors, beside another course with the same title for everyone. -->
     <string name="catalog_for_professionals">For professionals</string>
     <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->

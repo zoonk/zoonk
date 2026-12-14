@@ -207,7 +207,7 @@ function useCapWords(limit: HelpLimit, titles: CapTitles): LimitWords {
 function useHelpTitles(kind: HelpKind | undefined): CapTitles {
   const t = useExtracted();
   const labels = useLimitLabels();
-  const guest = t("That's all you can try without an account");
+  const guest = t("That’s all you can try without an account");
 
   switch (kind) {
     case "messages":
@@ -215,42 +215,42 @@ function useHelpTitles(kind: HelpKind | undefined): CapTitles {
         day: t("No more messages today"),
         guest,
         label: labels.messages,
-        rolling: t("You've used your messages"),
+        rolling: t("You’ve used your messages"),
       };
     case "explanations":
       return {
         day: t("No more explanations today"),
         guest,
         label: labels.explanations,
-        rolling: t("You've used your explanations"),
+        rolling: t("You’ve used your explanations"),
       };
     case "questions":
       return {
         day: t("No more questions today"),
         guest,
         label: labels.questions,
-        rolling: t("You've used your questions"),
+        rolling: t("You’ve used your questions"),
       };
     case "runs":
       return {
         day: t("No more code runs today"),
         guest,
         label: labels.runs,
-        rolling: t("You've used your code runs"),
+        rolling: t("You’ve used your code runs"),
       };
     case "uploads":
       return {
         day: t("No more material today"),
         guest,
         label: labels.uploads,
-        rolling: t("You've used your uploads"),
+        rolling: t("You’ve used your uploads"),
       };
     case undefined:
       return {
-        day: t("You've reached today's limit"),
+        day: t("You’ve reached today’s limit"),
         guest,
         label: labels.limit,
-        rolling: t("You've reached your limit"),
+        rolling: t("You’ve reached your limit"),
       };
     default:
       return kind satisfies never;
@@ -277,7 +277,7 @@ export function useLessonLimitWords(limit: LessonLimit): LimitWords {
     day: t("No more new lessons today"),
     guest: t("No more lessons without an account"),
     label: labels.newLessons,
-    rolling: t("You've used your free lessons"),
+    rolling: t("You’ve used your free lessons"),
     rollingLabel: labels.freeLessons,
   });
 
@@ -295,7 +295,7 @@ function useMindMapRefusalWords(limit: MindMapLimit): LimitWords {
     day: t("No more new mind maps today"),
     guest: t("No more mind maps without an account"),
     label: labels.maps,
-    rolling: t("You've used your mind maps"),
+    rolling: t("You’ve used your mind maps"),
   });
 
   if (limit.resource === "chapterLessons" && mapLessons) {
@@ -328,7 +328,7 @@ function useOutlineLimitWords(limit: OutlineLimit): LimitWords {
     rolling: t({
       description:
         "Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons.",
-      message: "You've used your early lessons",
+      message: "You’ve used your early lessons",
     }),
   });
 }

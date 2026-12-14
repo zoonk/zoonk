@@ -24,7 +24,7 @@
     </plurals>
 
     <string name="testout_passed">You passed the test</string>
-    <string name="testout_not_passed">Not yet, and that\'s fine</string>
+    <string name="testout_not_passed">Not yet, and that’s fine</string>
     <!-- A test's result after the learner stopped it early. -->
     <string name="testout_stopped">Your answers are saved</string>
     <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->

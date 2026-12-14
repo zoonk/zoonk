@@ -30,7 +30,7 @@
     <string name="generation_understanding_read">Reading your goal</string>
     <string name="generation_understanding_read_line_1">Reading what you wrote…</string>
     <string name="generation_understanding_read_line_2">Working out what you want to reach…</string>
-    <string name="generation_understanding_read_line_3">Checking if it\'s an exam, a language or a subject…</string>
+    <string name="generation_understanding_read_line_3">Checking if it’s an exam, a language or a subject…</string>
     <string name="generation_understanding_dates">Checking the exam dates</string>
     <string name="generation_understanding_dates_line_1">Looking up the exam calendar…</string>
     <string name="generation_understanding_dates_line_2">Finding the dates for your year…</string>

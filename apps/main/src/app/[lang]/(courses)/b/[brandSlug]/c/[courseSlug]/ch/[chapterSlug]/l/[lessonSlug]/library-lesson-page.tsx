@@ -34,7 +34,7 @@ async function LessonIdeas({ ideas }: { ideas: string[] }) {
   return (
     <section aria-labelledby="lesson-ideas" className="st-sec st-ideas st-wrap st-grid">
       <h2 className="st-h2 st-trim" id="lesson-ideas">
-        {t("What you'll learn")}
+        {t("What you’ll learn")}
       </h2>
 
       <ol className="st-ideas-list">

@@ -116,7 +116,7 @@ private struct WinRows: View {
             if store.nextWins == .failed {
               FailureLine(
                 message: LocalizedStringResource(
-                  "Couldn't load more wins. Try again.", table: "Buddy",
+                  "Couldn’t load more wins. Try again.", table: "Buddy",
                   comment: "Earlier challenge wins didn't load")
               )
               .typeStyle(.note)

@@ -36,7 +36,7 @@ struct DataExportRow: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "We couldn't prepare the download. Try again.", table: "Settings")
+            "We couldn’t prepare the download. Try again.", table: "Settings")
         )
         .typeStyle(.body)
       }

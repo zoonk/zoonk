@@ -55,7 +55,7 @@ struct CatalogFailureRecoveryView: View {
   private var title: some View {
     if failure == .network {
       Text(
-        "You're offline",
+        "You’re offline",
         tableName: "Courses",
         comment: "Title when catalog content cannot load because the device is offline.")
     } else {

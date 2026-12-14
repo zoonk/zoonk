@@ -43,7 +43,7 @@ function useStateCopy(shown: TopicOutlineShown): { action: string | null; messag
   if (shown === "unreachable") {
     return {
       action: t("Try again"),
-      message: t("We couldn't reach the server. Check your connection."),
+      message: t("We couldn’t reach the server. Check your connection."),
     };
   }
 

@@ -184,10 +184,10 @@ test.describe("An exam's Focus test in onboarding", () => {
     await expect(question(page, 1)).toBeVisible();
 
     // The answer reached the server and only its reply was lost, so a read finds the test moved on.
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I don’t know yet" }).click();
 
     await expect(question(page, 2)).toBeVisible();
-    await expect(page.getByRole("alert").filter({ hasText: "didn't go through" })).toBeHidden();
+    await expect(page.getByRole("alert").filter({ hasText: "didn’t go through" })).toBeHidden();
 
     const release = await holdScripts(page);
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -283,7 +283,7 @@ test("a skip that doesn't save says so on the wait for questions, and the same b
   const skip = page.getByRole("button", { exact: true, name: "Skip" });
   await skip.click();
 
-  await expect(page.getByRole("alert").filter({ hasText: "That didn't save." })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "That didn’t save." })).toBeVisible();
   await expect(skip).toBeEnabled();
 
   await allowCompletion();

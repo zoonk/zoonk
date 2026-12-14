@@ -1122,7 +1122,7 @@
         }
       }
     },
-    "%lld on the way. You can leave while they're made." : {
+    "%lld on the way. You can leave while they’re made." : {
       "comment" : "How many chapter maps are being made now",
       "localizations" : {
         "de" : {
@@ -1149,13 +1149,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld on the way. You can leave while it's made."
+                  "value" : "%lld on the way. You can leave while it’s made."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld on the way. You can leave while they're made."
+                  "value" : "%lld on the way. You can leave while they’re made."
                 }
               }
             }
@@ -1412,7 +1412,7 @@
         }
       }
     },
-    "About half a minute. You can leave; it'll be here." : {
+    "About half a minute. You can leave; it’ll be here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2176,7 +2176,7 @@
         }
       }
     },
-    "Couldn't remove this map. Try again." : {
+    "Couldn’t remove this map. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2234,7 +2234,7 @@
         }
       }
     },
-    "Couldn't save this map. Try again." : {
+    "Couldn’t save this map. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2937,7 +2937,7 @@
         }
       }
     },
-    "It couldn't be made this time." : {
+    "It couldn’t be made this time." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3113,7 +3113,7 @@
         }
       }
     },
-    "Its picture had mistakes, so here's the mind map as text." : {
+    "Its picture had mistakes, so here’s the mind map as text." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6292,7 +6292,7 @@
         }
       }
     },
-    "The mind map couldn't be made this time." : {
+    "The mind map couldn’t be made this time." : {
       "comment" : "Shown when a chapter has no map to show",
       "localizations" : {
         "de" : {
@@ -6351,7 +6351,7 @@
         }
       }
     },
-    "This map isn't available anymore." : {
+    "This map isn’t available anymore." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6409,7 +6409,7 @@
         }
       }
     },
-    "This takes a few minutes. You can leave; it'll be here." : {
+    "This takes a few minutes. You can leave; it’ll be here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6821,7 +6821,7 @@
         }
       }
     },
-    "We can't make a map of that" : {
+    "We can’t make a map of that" : {
       "comment" : "Title when the learner's words can't become a mind map",
       "localizations" : {
         "de" : {
@@ -6880,7 +6880,7 @@
         }
       }
     },
-    "We couldn't delete this map. Try again." : {
+    "We couldn’t delete this map. Try again." : {
       "comment" : "Deleting the learner's map failed",
       "localizations" : {
         "de" : {
@@ -6939,7 +6939,7 @@
         }
       }
     },
-    "We couldn't make this map" : {
+    "We couldn’t make this map" : {
       "comment" : "Title when making a mind map failed",
       "localizations" : {
         "de" : {
@@ -6998,7 +6998,7 @@
         }
       }
     },
-    "We couldn't reach the server." : {
+    "We couldn’t reach the server." : {
       "comment" : "A map that failed to load",
       "localizations" : {
         "de" : {
@@ -7057,7 +7057,7 @@
         }
       }
     },
-    "We couldn't reach the server. Check your connection." : {
+    "We couldn’t reach the server. Check your connection." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7115,7 +7115,7 @@
         }
       }
     },
-    "We couldn't share this map. Try again." : {
+    "We couldn’t share this map. Try again." : {
       "comment" : "Making a private map's link failed",
       "localizations" : {
         "de" : {
@@ -7174,7 +7174,7 @@
         }
       }
     },
-    "We couldn't start your map. Try again." : {
+    "We couldn’t start your map. Try again." : {
       "comment" : "Under the mind map maker box when the request didn't reach the server",
       "localizations" : {
         "de" : {
@@ -7233,7 +7233,7 @@
         }
       }
     },
-    "We couldn't stop sharing. Try again." : {
+    "We couldn’t stop sharing. Try again." : {
       "comment" : "Stopping a map's link failed",
       "localizations" : {
         "de" : {
@@ -7292,7 +7292,7 @@
         }
       }
     },
-    "We haven't drawn this one yet" : {
+    "We haven’t drawn this one yet" : {
       "comment" : "Title when the learner's maps are used up and no map like theirs exists yet",
       "localizations" : {
         "de" : {
@@ -7582,7 +7582,7 @@
         }
       }
     },
-    "You've made all the maps you can without an account." : {
+    "You’ve made all the maps you can without an account." : {
       "comment" : "Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can.",
       "localizations" : {
         "de" : {
@@ -7641,7 +7641,7 @@
         }
       }
     },
-    "You've used your mind maps. Subscribe to make this one now." : {
+    "You’ve used your mind maps. Subscribe to make this one now." : {
       "comment" : "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.",
       "localizations" : {
         "de" : {
@@ -7759,7 +7759,7 @@
         }
       }
     },
-    "Your plan's chapters show here once they're ready, each with its mind map." : {
+    "Your plan’s chapters show here once they’re ready, each with its mind map." : {
       "comment" : "Why the mind maps page has no chapters yet",
       "localizations" : {
         "de" : {
@@ -7877,7 +7877,7 @@
         }
       }
     },
-    "The file this map came from isn't in your library anymore. Add it again to make the map." : {
+    "The file this map came from isn’t in your library anymore. Add it again to make the map." : {
       "comment" : "Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words.",
       "localizations" : {
         "de" : {

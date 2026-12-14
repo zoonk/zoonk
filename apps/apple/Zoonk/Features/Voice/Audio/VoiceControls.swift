@@ -94,15 +94,15 @@ enum RecordNote: Equatable {
     case .noSpeech:
       BarNote(
         LocalizedStringResource(
-          "We couldn't hear any words. Try again.", table: "Voice"), tone: .waiting)
+          "We couldn’t hear any words. Try again.", table: "Voice"), tone: .waiting)
     case .noWholeSentence:
       BarNote(
         LocalizedStringResource(
-          "We couldn't hear the whole sentence. Try again.", table: "Voice"), tone: .waiting)
+          "We couldn’t hear the whole sentence. Try again.", table: "Voice"), tone: .waiting)
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "We couldn't check your answer this time. Try again.", table: "Voice"))
+          "We couldn’t check your answer this time. Try again.", table: "Voice"))
     case .slow:
       BarNote(
         LocalizedStringResource(
@@ -110,7 +110,7 @@ enum RecordNote: Equatable {
     case .microphoneUnavailable:
       BarNote(
         LocalizedStringResource(
-          "We can't use your microphone. Check it, then tap Record.", table: "Voice",
+          "We can’t use your microphone. Check it, then tap Record.", table: "Voice",
           comment:
             "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording."
         ),
@@ -118,7 +118,7 @@ enum RecordNote: Equatable {
     case .microphoneUnavailableSkip:
       BarNote(
         LocalizedStringResource(
-          "We can't use your microphone", table: "Voice"),
+          "We can’t use your microphone", table: "Voice"),
         tone: .status)
     case .microphoneOff(let line):
       BarNote(

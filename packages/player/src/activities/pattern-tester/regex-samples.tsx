@@ -37,7 +37,7 @@ function SampleRow({ result, shouldMatch }: { result: SampleResult; shouldMatch:
 
   const status = (() => {
     if (result.passes) {
-      return shouldMatch ? t("matches") : t("doesn't match");
+      return shouldMatch ? t("matches") : t("doesn’t match");
     }
 
     return shouldMatch ? t("no match") : t("matched");
@@ -95,7 +95,7 @@ function RegexListNote({
           problem === "unsafe" ? "text-destructive-text font-medium" : "text-muted-foreground",
         )}
       >
-        {problem === "unsafe" ? t("Don't repeat a repeating group") : t("Finish the pattern")}
+        {problem === "unsafe" ? t("Don’t repeat a repeating group") : t("Finish the pattern")}
       </p>
     );
   }

@@ -40,7 +40,7 @@ private struct MockChooserContent: View {
     case .failed:
       PageLoadFailure {
         Label {
-          Text("Mock exams didn't load", tableName: "Mock", comment: "Loading failed")
+          Text("Mock exams didn’t load", tableName: "Mock", comment: "Loading failed")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -326,7 +326,7 @@ private struct MockChooser: View {
   private var failure: String? {
     status == .failed
       ? String(
-        localized: "We couldn't start the mock exam. Try again.", table: "Mock",
+        localized: "We couldn’t start the mock exam. Try again.", table: "Mock",
         comment: "Start failed")
       : nil
   }

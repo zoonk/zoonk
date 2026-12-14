@@ -503,7 +503,7 @@ struct GenerationWait: Equatable, Sendable {
               "Working out what you want to reach…", table: "Onboarding",
               comment: "What the wait is doing while a typed goal is read"),
             LocalizedStringResource(
-              "Checking if it's an exam, a language or a subject…", table: "Onboarding",
+              "Checking if it’s an exam, a language or a subject…", table: "Onboarding",
               comment: "What the wait is doing while a typed goal is read"),
           ]),
         Phase(
@@ -699,7 +699,7 @@ struct GenerationWait: Equatable, Sendable {
             LocalizedStringResource(
               "Picking the situation…", table: "Player"),
             LocalizedStringResource(
-              "Mapping the choices you'll face…", table: "Player"),
+              "Mapping the choices you’ll face…", table: "Player"),
           ]),
         Phase(
           id: "write",
@@ -722,7 +722,7 @@ struct GenerationWait: Equatable, Sendable {
           isOptional: true, seconds: 25,
           lines: [
             LocalizedStringResource(
-              "Rewriting the parts that didn't add up…", table: "Player"),
+              "Rewriting the parts that didn’t add up…", table: "Player"),
             LocalizedStringResource(
               "Checking every path…", table: "Player"),
           ]),

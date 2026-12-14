@@ -52,7 +52,7 @@ export function useSubjectScore() {
           const requirement = minimumLine(part) ?? t("Pass required");
           return part.name === group ? requirement : [part.name, requirement].join(FACT_SEPARATOR);
         }),
-        t("Doesn't count toward the total"),
+        t("Doesn’t count toward the total"),
       ];
     }
 

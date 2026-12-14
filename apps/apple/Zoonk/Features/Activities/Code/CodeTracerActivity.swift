@@ -206,13 +206,13 @@ private struct CodeTracerCanvas: View {
     if step < lastStep {
       asksNothing || fields.pauses.indices.allSatisfy({ predictions[String($0)] != nil })
         ? nil
-        : Text("We'll stop for you to predict a value.", tableName: "ActivitiesCode")
+        : Text("We’ll stop for you to predict a value.", tableName: "ActivitiesCode")
     } else if context.phase == .explore {
       Text(
-        "That's the whole run.", tableName: "ActivitiesCode")
+        "That’s the whole run.", tableName: "ActivitiesCode")
     } else {
       Text(
-        "That's the whole run. Check your predictions when you're ready.",
+        "That’s the whole run. Check your predictions when you’re ready.",
         tableName: "ActivitiesCode")
     }
   }
@@ -262,7 +262,7 @@ private struct CodeTracerCanvas: View {
           ? Text(
             "Predict first. Then step forward to see what happens.", tableName: "ActivitiesCode")
           : Text(
-            "Step forward to see if you're right.", tableName: "ActivitiesCode")
+            "Step forward to see if you’re right.", tableName: "ActivitiesCode")
       )
       .opacity(isChecked ? 0 : 1)
       .accessibilityHidden(isChecked)

@@ -72,7 +72,7 @@ extension TutorSuggestion {
         ? TutorSuggestion(
           id: "goals",
           label: String(
-            localized: "Why didn't I get every goal across?", table: "Tutor",
+            localized: "Why didn’t I get every goal across?", table: "Tutor",
             comment:
               "A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for."
           ))
@@ -222,7 +222,7 @@ extension TutorScope {
         TutorSuggestion(
           id: "left",
           label: String(
-            localized: "What's left to study here?", table: "Tutor")),
+            localized: "What’s left to study here?", table: "Tutor")),
         TutorSuggestion(
           id: "covered",
           label: String(
@@ -300,11 +300,11 @@ extension TutorFailure {
     case .invalid:
       return LimitWords(
         line: LocalizedStringResource(
-          "We couldn't send this question. Try again.", table: "Tutor"))
+          "We couldn’t send this question. Try again.", table: "Tutor"))
     case .signedOut:
       return LimitWords(
         line: LocalizedStringResource(
-          "You've been logged out.", table: "Tutor"))
+          "You’ve been logged out.", table: "Tutor"))
     case .conflict, .failed:
       return LimitWords(
         line: LocalizedStringResource(

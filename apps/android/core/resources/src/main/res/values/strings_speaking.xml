@@ -11,7 +11,7 @@
     <string name="speaking_section">Speaking</string>
     <string name="speaking_gate">Speaking practice needs a subscription</string>
     <string name="speaking_opens_when_ready">Your task opens as soon as its card is ready.</string>
-    <string name="speaking_start_failed">The task didn\'t start. Try again in a moment.</string>
+    <string name="speaking_start_failed">The task didn’t start. Try again in a moment.</string>
     <string name="speaking_official_format">Official format</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Start</string>
@@ -29,12 +29,12 @@
     <string name="speaking_mock_toefl">Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Start</string>
-    <string name="speaking_mock_opens">Your mock opens as soon as it\'s ready.</string>
-    <string name="speaking_mock_failed">The mock didn\'t start. Try again in a moment.</string>
+    <string name="speaking_mock_opens">Your mock opens as soon as it’s ready.</string>
+    <string name="speaking_mock_failed">The mock didn’t start. Try again in a moment.</string>
     <string name="speaking_writing_mock">Writing your mock</string>
-    <string name="speaking_writing_mock_phase">Writing the examiner\'s script</string>
+    <string name="speaking_writing_mock_phase">Writing the examiner’s script</string>
     <string name="speaking_writing_mock_line_1">Choosing your examiner…</string>
-    <string name="speaking_writing_mock_line_2">Writing the examiner\'s questions…</string>
+    <string name="speaking_writing_mock_line_2">Writing the examiner’s questions…</string>
     <string name="speaking_writing_mock_line_3">Fitting the parts into about five minutes…</string>
     <string name="speaking_writing_mock_line_4">Adding phrases you can lean on…</string>
 </resources>

@@ -27,12 +27,12 @@ function useMaterialNote() {
         ? t({
             description:
               "Under the learner's files on the goal card, when none of them could be read: nothing on them could be read, or they're gone.",
-            message: "We couldn't read these files, so your plan won't follow them.",
+            message: "We couldn’t read these files, so your plan won’t follow them.",
           })
         : t({
             description:
               "Under the learner's material on the goal card, when none of it could be read: nothing on it could be read, or it's gone. \"It\" is that material.",
-            message: "We couldn't read it, so your plan won't follow it.",
+            message: "We couldn’t read it, so your plan won’t follow it.",
           });
     }
 
@@ -40,7 +40,7 @@ function useMaterialNote() {
       return t({
         description:
           'Under the learner\'s material on the goal card, when nothing could be read on one of their files. "This material" is what the row lists; {title} is the file it couldn\'t read, like "Notes.jpg".',
-        message: "Your plan and lessons follow only this material. We couldn't read “{title}”.",
+        message: "Your plan and lessons follow only this material. We couldn’t read “{title}”.",
         values: { title: onlyUnreadable.title || t("Your text") },
       });
     }
@@ -51,12 +51,12 @@ function useMaterialNote() {
           description:
             'Under the learner\'s material on the goal card, when nothing could be read on several of their files. "This material" is what the row lists.',
           message:
-            "Your plan and lessons follow only this material. We couldn't read the other files.",
+            "Your plan and lessons follow only this material. We couldn’t read the other files.",
         })
       : t({
           description:
             'Under the learner\'s material on the goal card, when some of it is gone. "This material" is what the row lists.',
-          message: "Your plan and lessons follow only this material. We couldn't read the rest.",
+          message: "Your plan and lessons follow only this material. We couldn’t read the rest.",
         });
   };
 }

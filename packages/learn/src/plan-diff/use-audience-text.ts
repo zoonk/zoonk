@@ -12,12 +12,12 @@ export function useAudienceText() {
       ? t({
           description: "What switching to lessons for someone who works in the goal's field does",
           message:
-            "Your next lessons will use the field's terms and cases. Finished lessons stay done.",
+            "Your next lessons will use the field’s terms and cases. Finished lessons stay done.",
         })
       : t({
           description: "What switching to lessons for someone new to the goal's field does",
           message:
-            "Your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
+            "Your next lessons will explain the field’s terms as they come up. Finished lessons stay done.",
         });
   };
 }

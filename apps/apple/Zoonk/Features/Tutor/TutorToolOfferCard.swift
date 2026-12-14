@@ -287,7 +287,7 @@ struct TutorToolOfferCard: View {
               "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
           ),
           description: Text(
-            "We'll make a new plan for it. Finished lessons stay done.", tableName: "Tutor"),
+            "We’ll make a new plan for it. Finished lessons stay done.", tableName: "Tutor"),
           apply: .contentCountry(country.country, goalID: country.goalId))
       case .homeCountry:
         return Content(
@@ -298,7 +298,7 @@ struct TutorToolOfferCard: View {
               "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
           ),
           description: Text(
-            "For new goals and your examples. It doesn't change the plans you already have.",
+            "For new goals and your examples. It doesn’t change the plans you already have.",
             tableName: "Tutor"),
           apply: .homeCountry(CountryChoice(code: country.country, name: country.countryName)))
       }
@@ -555,7 +555,7 @@ private struct TutorApplyCard: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't save. Try again.", table: "Tutor")
+            "That didn’t save. Try again.", table: "Tutor")
         )
         .typeStyle(.body)
       }

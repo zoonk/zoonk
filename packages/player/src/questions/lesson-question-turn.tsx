@@ -79,8 +79,8 @@ export function EarlierTurns({ page = false }: { page?: boolean }) {
       {state.earlierLoadFailed && (
         <p className="text-destructive-text text-center text-sm" role="alert">
           {page
-            ? t("Couldn't load earlier messages. Try again.")
-            : t("Couldn't load earlier questions. Try again.")}
+            ? t("Couldn’t load earlier messages. Try again.")
+            : t("Couldn’t load earlier questions. Try again.")}
         </p>
       )}
       <Button

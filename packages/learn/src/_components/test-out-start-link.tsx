@@ -69,7 +69,7 @@ export function TestOutStartStatus({
 
       {shown?.status === "failed" && (
         <p className={cn("text-muted-foreground", compact ? "text-xs leading-4" : "text-sm")}>
-          {t("The test didn't open. Try again.")}
+          {t("The test didn’t open. Try again.")}
         </p>
       )}
     </StatusRegion>

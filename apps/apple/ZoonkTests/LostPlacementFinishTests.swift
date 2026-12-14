@@ -41,7 +41,7 @@ final class LostPlacementFinishTests: XCTestCase {
       }
       try await activate("Continue", in: window)
       try await waitForTestCondition("The lost reply didn't offer a retry: \(spoken(in: window))") {
-        spoken(in: window).contains { $0.contains("That didn't save") }
+        spoken(in: window).contains { $0.contains("That didn’t save") }
       }
 
       try await activate("Continue", in: window)

@@ -49,7 +49,7 @@ export async function CourseStatement({ kind }: { kind: CourseKind }) {
       description:
         "A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.",
       message:
-        "<b>You don't have to start at page one.</b> A few questions find what you already know, and <b>your plan starts after it.</b>",
+        "<b>You don’t have to start at page one.</b> A few questions find what you already know, and <b>your plan starts after it.</b>",
       values: { b: bold },
     }),
     exam: t.rich({
@@ -63,14 +63,14 @@ export async function CourseStatement({ kind }: { kind: CourseKind }) {
       description:
         "A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.",
       message:
-        "<b>Knowing the words isn't the same as saying them.</b> Here you practice the situations you'll be in, out loud, <b>before you're standing in them.</b>",
+        "<b>Knowing the words isn’t the same as saying them.</b> Here you practice the situations you’ll be in, out loud, <b>before you’re standing in them.</b>",
       values: { b: bold },
     }),
     new: t.rich({
       description:
         "A two-tone statement on a course's page: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.",
       message:
-        "<b>No two people start a subject alike.</b> So this course's lessons are written when you build your plan, <b>for where you are.</b>",
+        "<b>No two people start a subject alike.</b> So this course’s lessons are written when you build your plan, <b>for where you are.</b>",
       values: { b: bold },
     }),
   };
@@ -113,7 +113,7 @@ async function getScenes({
       {
         headline: t("Stuck? Ask about it."),
         lead: t(
-          "Your personal tutor sees the question you're on, so the answer is about that exact question.",
+          "Your personal tutor sees the question you’re on, so the answer is about that exact question.",
         ),
         name: t("Your tutor"),
         picture: null,
@@ -124,14 +124,14 @@ async function getScenes({
       {
         headline: t("Everything on the test, in order."),
         lead: t(
-          "We read the exam's official documents and turn every part of it into short lessons, starting from what you already know.",
+          "We read the exam’s official documents and turn every part of it into short lessons, starting from what you already know.",
         ),
         name: t("Your plan"),
         picture: "plan",
         rows: ["study-plan", "skip-what-you-know", "study-reminders"],
       },
       {
-        headline: t("Questions like the ones you'll get."),
+        headline: t("Questions like the ones you’ll get."),
         lead: t(
           "Short lessons ask questions the way your exam does, and show why each answer is right.",
         ),
@@ -160,9 +160,9 @@ async function getScenes({
         rows: ["skip-what-you-know", "study-plan", "study-reminders"],
       },
       {
-        headline: t("Words for where you'll use them."),
+        headline: t("Words for where you’ll use them."),
         lead: t(
-          "Lessons put you in the situations you'll be in and show what people there would say.",
+          "Lessons put you in the situations you’ll be in and show what people there would say.",
         ),
         name: t("The lessons"),
         picture: "lesson",
@@ -248,7 +248,7 @@ async function getCoursePictures({
     ) : null,
     plan: firstChapter ? (
       <div
-        aria-label={t("This course's first lessons in a new plan, the first one ready to start.")}
+        aria-label={t("This course’s first lessons in a new plan, the first one ready to start.")}
         className="st-plate st-today"
         role="img"
       >

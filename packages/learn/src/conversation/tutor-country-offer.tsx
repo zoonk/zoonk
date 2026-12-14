@@ -19,7 +19,7 @@ export function ContentCountryOffer({ offer, onApply, saved }: CountryOfferProps
   return (
     <ApplyOfferCard
       applyLabel={t("Change country")}
-      description={t("We'll make a new plan for it. Finished lessons stay done.")}
+      description={t("We’ll make a new plan for it. Finished lessons stay done.")}
       onApply={onApply}
       saved={saved}
       savedText={t("Saved. Your new plan is getting ready, and you can keep studying.")}
@@ -41,7 +41,7 @@ export function HomeCountryOffer({ offer, onApply, saved }: CountryOfferProps) {
     <ApplyOfferCard
       applyLabel={t("Save")}
       description={t(
-        "For new goals and your examples. It doesn't change the plans you already have.",
+        "For new goals and your examples. It doesn’t change the plans you already have.",
       )}
       onApply={onApply}
       saved={saved}

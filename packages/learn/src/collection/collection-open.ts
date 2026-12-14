@@ -44,7 +44,7 @@ export function useCollectionOpen({
         const { data: opened } = await safeAsync(() => links.openStop({ goalId, setId, stopKey }));
 
         if (!opened) {
-          showErrorToast(t("We couldn't open this step. Try again."));
+          showErrorToast(t("We couldn’t open this step. Try again."));
         }
       });
     },

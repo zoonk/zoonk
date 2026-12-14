@@ -103,7 +103,7 @@ describe("numbered pictures", () => {
     renderLessonPlayer({ adapters: buildAdapters(lesson, { getLessonPictures }), lesson });
 
     const seeAnswer = page.getByRole("button", { name: /^See answer/u });
-    const revealed = page.getByRole("status").filter({ hasText: "Here's the answer" });
+    const revealed = page.getByRole("status").filter({ hasText: "Here’s the answer" });
 
     await expect.element(seeAnswer).toBeDisabled();
 

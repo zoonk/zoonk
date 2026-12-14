@@ -140,7 +140,7 @@ export function ExplainGoal({
           {t({
             description:
               "Offers a quick explanation of the learner's question, written once they tap Explain it",
-            message: "We'll write you a short explanation that takes about 5 minutes to read.",
+            message: "We’ll write you a short explanation that takes about 5 minutes to read.",
           })}
         </OnboardingDescription>
       </OnboardingHeading>
@@ -166,10 +166,10 @@ export function DeclinedGoal({ goal, onRetry }: { goal: string; onRetry: () => v
         <HandHeartIcon />
       </span>
       <OnboardingHeading>
-        <OnboardingTitle>{t("We can't help with this goal")}</OnboardingTitle>
+        <OnboardingTitle>{t("We can’t help with this goal")}</OnboardingTitle>
         <OnboardingDescription>
           {t(
-            "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?",
+            "Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?",
           )}
         </OnboardingDescription>
       </OnboardingHeading>
@@ -195,7 +195,7 @@ export function UnclearGoal({ goal, onRetry }: { goal: string; onRetry: () => vo
       <OnboardingHeading>
         <OnboardingTitle>{t("Write your goal again")}</OnboardingTitle>
         <OnboardingDescription>
-          {t("We couldn't tell what you want to learn.")}
+          {t("We couldn’t tell what you want to learn.")}
         </OnboardingDescription>
       </OnboardingHeading>
     </OnboardingColumn>
@@ -215,7 +215,7 @@ function WaitlistNote({
   if (outcome === "joined") {
     return (
       <p className="text-success-text text-sm font-medium" role="status">
-        {t("You're on the list. We'll let you know when lessons for playing are ready.")}
+        {t("You’re on the list. We’ll let you know when lessons for playing are ready.")}
       </p>
     );
   }
@@ -293,7 +293,7 @@ export function InstrumentGoal({
           {t({
             description:
               '{instrument} names what the learner wants to play, or singing, like "guitar".',
-            message: "We can't teach {instrument} yet",
+            message: "We can’t teach {instrument} yet",
             values: { instrument },
           })}
         </OnboardingTitle>

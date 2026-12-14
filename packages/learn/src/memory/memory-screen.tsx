@@ -100,8 +100,8 @@ function useUndoToast(undo: MemoryActions["undo"]) {
   const t = useExtracted();
   const removed = t("Removed from memory");
   const undoLabel = t("Undo");
-  const failed = t("Couldn't undo. Try again.");
-  const changed = t("Couldn't undo. It changed since.");
+  const failed = t("Couldn’t undo. Try again.");
+  const changed = t("Couldn’t undo. It changed since.");
 
   return (change: MemoryChange) =>
     showSuccessToast(removed, {

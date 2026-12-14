@@ -51,7 +51,7 @@ function FocusTestQuestion({
       stopHint={
         sitting.hint === "manyUnknown"
           ? t(
-              "Haven't studied most of this yet? That's fine. You can stop here and start learning.",
+              "Haven’t studied most of this yet? That’s fine. You can stop here and start learning.",
             )
           : undefined
       }

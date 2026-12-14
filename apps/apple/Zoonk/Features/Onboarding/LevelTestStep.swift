@@ -150,7 +150,7 @@ struct LevelTestQuestionScreen: View {
 
   static let skipQuestion = LocalizedStringResource("Skip this question", table: "Onboarding")
   static let didntUnderstand = LocalizedStringResource(
-    "I didn't understand", table: "Onboarding",
+    "I didn’t understand", table: "Onboarding",
     comment:
       "Button on a listening question, after the learner played the message: they heard it and didn't understand it."
   )
@@ -361,7 +361,7 @@ private struct ListeningMessage: View {
 struct ListeningFailedNote: View {
   static var audioDidntPlay: String {
     String(
-      localized: "The audio didn't play.", table: "Onboarding",
+      localized: "The audio didn’t play.", table: "Onboarding",
       comment: "A level test listening question's message failed to play")
   }
 

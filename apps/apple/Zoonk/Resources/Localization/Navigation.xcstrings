@@ -2007,7 +2007,7 @@
         }
       }
     },
-    "Tell us what you want to learn, and we'll plan your lessons until you get there." : {
+    "Tell us what you want to learn, and we’ll plan your lessons until you get there." : {
       "comment" : "Explains what starting a goal does, on a page that needs one",
       "localizations" : {
         "de" : {
@@ -2066,7 +2066,7 @@
         }
       }
     },
-    "That's as many goals as you can study at once. Pause one to start this one." : {
+    "That’s as many goals as you can study at once. Pause one to start this one." : {
       "comment" : "In the sheet that makes room for a goal waiting to start, above the learner's goals",
       "localizations" : {
         "de" : {
@@ -2243,7 +2243,7 @@
         }
       }
     },
-    "This isn't here anymore" : {
+    "This isn’t here anymore" : {
       "comment" : "Title shown when a link leads to something that doesn't exist",
       "localizations" : {
         "de" : {
@@ -2479,7 +2479,7 @@
         }
       }
     },
-    "We couldn't start this goal. Try again." : {
+    "We couldn’t start this goal. Try again." : {
       "comment" : "A goal waiting in the goal switcher didn't start",
       "localizations" : {
         "de" : {
@@ -2538,7 +2538,7 @@
         }
       }
     },
-    "We couldn't switch goals. Try again." : {
+    "We couldn’t switch goals. Try again." : {
       "comment" : "Switching to another goal in the goal switcher didn't go through",
       "localizations" : {
         "de" : {
@@ -2597,7 +2597,7 @@
         }
       }
     },
-    "What you'll study to reach your goal, and what it covers." : {
+    "What you’ll study to reach your goal, and what it covers." : {
       "comment" : "What the plan shows, under its title until it can open",
       "localizations" : {
         "de" : {
@@ -2656,7 +2656,7 @@
         }
       }
     },
-    "You've been logged out" : {
+    "You’ve been logged out" : {
       "comment" : "Title shown instead of a page that needs an account, to someone whose session ended",
       "localizations" : {
         "de" : {
@@ -2892,7 +2892,7 @@
         }
       }
     },
-    "Your goals didn't load. Try again" : {
+    "Your goals didn’t load. Try again" : {
       "comment" : "Spoken label of the toolbar button shown when the learner's goals didn't load",
       "localizations" : {
         "de" : {

@@ -70,7 +70,7 @@ struct LogbookScreen: View {
         case .failed(let error) where error != .unauthorized:
           PageLoadFailure {
             Label {
-              Text("The summary didn't load", tableName: "Session", comment: "Load failed")
+              Text("The summary didn’t load", tableName: "Session", comment: "Load failed")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
             }

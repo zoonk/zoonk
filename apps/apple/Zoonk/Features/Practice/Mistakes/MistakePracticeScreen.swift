@@ -279,9 +279,9 @@ struct MistakePracticeScreen: View {
           QuestionDontKnowButton(
             title: step.entry.drill.kind == .noGuessing
               ? LocalizedStringResource(
-                "I'm not sure", table: "Practice")
+                "I’m not sure", table: "Practice")
               : LocalizedStringResource(
-                "I don't know yet", table: "Practice"
+                "I don’t know yet", table: "Practice"
               ),
             isBusy: checking == .notSure,
             isDisabled: !state.acceptsAnswer
@@ -410,7 +410,7 @@ struct MistakePracticeScreen: View {
         SaveFailureNotice(
           failures: finishFailures,
           firstMessage: LocalizedStringResource(
-            "We couldn't mark it done. Check your connection.", table: "Practice",
+            "We couldn’t mark it done. Check your connection.", table: "Practice",
             comment:
               "Under \"Already fixed\" when marking the day's practice done didn't reach the server."
           )
@@ -452,14 +452,14 @@ struct MistakePracticeScreen: View {
       SaveFailureNotice(
         failures: finishFailures,
         firstMessage: LocalizedStringResource(
-          "We couldn't mark it done. Check your connection.", table: "Practice",
+          "We couldn’t mark it done. Check your connection.", table: "Practice",
           comment:
             "Under \"Already fixed\" when marking the day's practice done didn't reach the server.")
       ) { showsSaveReport = true }
     } else {
       PracticeResultTitle(
         title: LocalizedStringResource(
-          "Your practice isn't saved yet", table: "Practice",
+          "Your practice isn’t saved yet", table: "Practice",
           comment:
             "Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet."
         ),

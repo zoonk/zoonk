@@ -26,7 +26,7 @@ struct ChapterScreen: View {
           PageLoadFailure {
             Label {
               Text(
-                "Couldn't load this chapter", tableName: "Plan",
+                "Couldn’t load this chapter", tableName: "Plan",
                 comment: "Title shown when a chapter failed to load")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
@@ -90,7 +90,7 @@ struct ChapterScreen: View {
     StateMessage {
       Label {
         Text(
-          "This chapter isn't in your plan", tableName: "Plan",
+          "This chapter isn’t in your plan", tableName: "Plan",
           comment: "Shown for a chapter that isn't in the learner's plan")
       } icon: {
         Image(systemName: "book")

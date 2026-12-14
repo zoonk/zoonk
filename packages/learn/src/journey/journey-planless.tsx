@@ -59,7 +59,7 @@ export function JourneySetup({
         <p className="text-muted-foreground text-sm">
           {paused
             ? t("Nothing is planned until you resume it.")
-            : t("Answer them and we'll plan your lessons until you reach your goal.")}
+            : t("Answer them and we’ll plan your lessons until you reach your goal.")}
         </p>
       </PageSection>
 
@@ -98,7 +98,7 @@ export function JourneyBuilding({
       <section className="flex max-w-xl flex-col gap-8">
         <GenerationWait kind="curriculum" run={run}>
           <GenerationTimelineDescription>
-            {t("It usually takes a minute or two. Your plan opens here as soon as it's ready.")}
+            {t("It usually takes a minute or two. Your plan opens here as soon as it’s ready.")}
           </GenerationTimelineDescription>
         </GenerationWait>
       </section>

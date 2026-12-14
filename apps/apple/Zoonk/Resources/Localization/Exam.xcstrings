@@ -1350,7 +1350,7 @@
         }
       }
     },
-    "A good night's sleep" : {
+    "A good night’s sleep" : {
       "comment" : "Checklist",
       "localizations" : {
         "de" : {
@@ -1763,7 +1763,7 @@
         }
       }
     },
-    "Answer only when you're more than %@ sure." : {
+    "Answer only when you’re more than %@ sure." : {
       "comment" : "When answering pays",
       "localizations" : {
         "de" : {
@@ -3016,7 +3016,7 @@
         }
       }
     },
-    "It's the same for everyone right now. Try again later." : {
+    "It’s the same for everyone right now. Try again later." : {
       "comment" : "Why calls are paused",
       "localizations" : {
         "de" : {
@@ -4260,7 +4260,7 @@
         }
       }
     },
-    "That didn't go through. Try again in a moment." : {
+    "That didn’t go through. Try again in a moment." : {
       "comment" : "Changing the date failed\nSaving the result failed",
       "localizations" : {
         "de" : {
@@ -4545,7 +4545,7 @@
         }
       }
     },
-    "The mock didn't start. Try again in a moment." : {
+    "The mock didn’t start. Try again in a moment." : {
       "comment" : "Starting the speaking mock failed",
       "localizations" : {
         "de" : {
@@ -4604,7 +4604,7 @@
         }
       }
     },
-    "The official dates aren't out yet. We'll tell you when they are." : {
+    "The official dates aren’t out yet. We’ll tell you when they are." : {
       "comment" : "Opened from the Estimated dates tag",
       "localizations" : {
         "de" : {
@@ -5076,7 +5076,7 @@
         }
       }
     },
-    "We'll tell you the day once it's set." : {
+    "We’ll tell you the day once it’s set." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5252,7 +5252,7 @@
         }
       }
     },
-    "What's on the exam" : {
+    "What’s on the exam" : {
       "comment" : "The exam's subjects",
       "localizations" : {
         "de" : {
@@ -5370,7 +5370,7 @@
         }
       }
     },
-    "When you're not sure, leave it blank: those answers cost more than they earn." : {
+    "When you’re not sure, leave it blank: those answers cost more than they earn." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5428,7 +5428,7 @@
         }
       }
     },
-    "When you're not sure, still answer: those answers earn points." : {
+    "When you’re not sure, still answer: those answers earn points." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5722,7 +5722,7 @@
         }
       }
     },
-    "Your exam didn't load" : {
+    "Your exam didn’t load" : {
       "comment" : "Loading the exam failed",
       "localizations" : {
         "de" : {
@@ -5781,7 +5781,7 @@
         }
       }
     },
-    "Your exam's areas, how ready you are for each, and its mock exams." : {
+    "Your exam’s areas, how ready you are for each, and its mock exams." : {
       "comment" : "What the exam page shows, for a goal that isn't an exam",
       "localizations" : {
         "de" : {
@@ -5840,7 +5840,7 @@
         }
       }
     },
-    "Your mock opens as soon as it's ready." : {
+    "Your mock opens as soon as it’s ready." : {
       "comment" : "A speaking mock opens by itself once it's written",
       "localizations" : {
         "de" : {

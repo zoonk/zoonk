@@ -90,7 +90,7 @@ function BuddyEnergy({
 
   return (
     <LearnLink className={cn(HEADER_LINK_CLASS, "gap-2")} data-slot="buddy-energy" href={href}>
-      <span className="sr-only">{t("{buddy}'s Energy", { buddy: name })}</span>
+      <span className="sr-only">{t("{buddy}’s Energy", { buddy: name })}</span>
       <EnergyBattery
         className="w-8 group-has-[[data-slot=message][data-align=end]]/buddy:w-7"
         share={energy === null ? 0 : energy / PERCENT}

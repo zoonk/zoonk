@@ -366,7 +366,7 @@ struct Story: View {
 
   private static let saveFailure = BarNote(
     LocalizedStringResource(
-      "That didn't save. Try again.", table: "Today", comment: "A change couldn't be saved"))
+      "That didn’t save. Try again.", table: "Today", comment: "A change couldn't be saved"))
 
   // MARK: - Reminder
 

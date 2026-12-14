@@ -3755,7 +3755,7 @@
         }
       }
     },
-    "Couldn't load earlier messages. Try again." : {
+    "Couldn’t load earlier messages. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4220,7 +4220,7 @@
         }
       }
     },
-    "For new goals and your examples. It doesn't change the plans you already have." : {
+    "For new goals and your examples. It doesn’t change the plans you already have." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7303,7 +7303,7 @@
         }
       }
     },
-    "That didn't save. Try again." : {
+    "That didn’t save. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7537,7 +7537,7 @@
         }
       }
     },
-    "This one wasn't answered." : {
+    "This one wasn’t answered." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7595,7 +7595,7 @@
         }
       }
     },
-    "This step isn't available anymore." : {
+    "This step isn’t available anymore." : {
       "comment" : "Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since",
       "localizations" : {
         "de" : {
@@ -7712,7 +7712,7 @@
         }
       }
     },
-    "Today's missions: %lld of %lld" : {
+    "Today’s missions: %lld of %lld" : {
       "comment" : "The day's missions done, after asking the buddy",
       "localizations" : {
         "de" : {
@@ -7724,7 +7724,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Today's missions: %1$lld of %2$lld"
+            "value" : "Today’s missions: %1$lld of %2$lld"
           }
         },
         "es" : {
@@ -8069,7 +8069,7 @@
         }
       }
     },
-    "We couldn't finish this answer." : {
+    "We couldn’t finish this answer." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8127,7 +8127,7 @@
         }
       }
     },
-    "We couldn't open this step. Try again." : {
+    "We couldn’t open this step. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8185,7 +8185,7 @@
         }
       }
     },
-    "We couldn't send this question. Try again." : {
+    "We couldn’t send this question. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8243,7 +8243,7 @@
         }
       }
     },
-    "We couldn't send your last question. Try again." : {
+    "We couldn’t send your last question. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8301,7 +8301,7 @@
         }
       }
     },
-    "We'll make a new plan for it. Finished lessons stay done." : {
+    "We’ll make a new plan for it. Finished lessons stay done." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8823,7 +8823,7 @@
         }
       }
     },
-    "What's left to study here?" : {
+    "What’s left to study here?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9114,7 +9114,7 @@
         }
       }
     },
-    "Why didn't I get every goal across?" : {
+    "Why didn’t I get every goal across?" : {
       "comment" : "A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.",
       "localizations" : {
         "de" : {
@@ -9290,7 +9290,7 @@
         }
       }
     },
-    "You've been logged out." : {
+    "You’ve been logged out." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

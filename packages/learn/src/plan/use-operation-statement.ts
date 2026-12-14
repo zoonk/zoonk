@@ -35,7 +35,7 @@ function useFollowsGuideSentence() {
       description:
         'In the "notice" form the document is the exam\'s public notice (Brazil\'s "edital"); otherwise it is an official guide.',
       message:
-        "{document, select, notice {Your plan follows the exam's official guide.} other {Your plan follows the exam's official guide.}}",
+        "{document, select, notice {Your plan follows the exam’s official guide.} other {Your plan follows the exam’s official guide.}}",
       values: { document },
     });
 }
@@ -79,7 +79,7 @@ function useAreaStatement() {
         );
       case "skipAreas":
         return t(
-          "{count, plural, one {{subjects} isn't in your plan.} other {{subjects} aren't in your plan.}}",
+          "{count, plural, one {{subjects} isn’t in your plan.} other {{subjects} aren’t in your plan.}}",
           { count, subjects },
         );
       case "restoreAreas":
@@ -216,7 +216,7 @@ function useSettingStatement() {
     if (operation.kind === "setExtras") {
       return operation.skillIds.length > 0
         ? t("Exam strategy added to your plan.")
-        : t("Exam strategy isn't in your plan.");
+        : t("Exam strategy isn’t in your plan.");
     }
 
     return operation.kind === "setExamChoice"

@@ -85,7 +85,7 @@ export function UnderstoodWords({
       {charactersLeft.hint}
 
       <p className="text-muted-foreground text-sm" id={hintId}>
-        {t("We'll read it again. To fix one detail, use its pencil below.")}
+        {t("We’ll read it again. To fix one detail, use its pencil below.")}
       </p>
 
       <div className="flex flex-wrap gap-2">

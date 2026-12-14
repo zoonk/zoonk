@@ -152,7 +152,7 @@ describe("the buddy's conversation", () => {
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("We couldn't send your last question. Try again.");
+      .toHaveTextContent("We couldn’t send your last question. Try again.");
 
     await expect.element(turn).not.toBeInTheDocument();
     await expect.element(composer).toHaveValue(question);
@@ -336,7 +336,7 @@ describe("the buddy's conversation", () => {
     stream.close();
 
     const lesson = page.getByRole("link", { name: "Atoms" });
-    const failure = page.getByText("We couldn't open this step. Try again.");
+    const failure = page.getByText("We couldn’t open this step. Try again.");
 
     await lesson.click();
 

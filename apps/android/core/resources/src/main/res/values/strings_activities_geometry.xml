@@ -106,7 +106,7 @@
 
     <string name="activities_geometry_badge_move_curve">Move a line</string>
     <string name="activities_geometry_line_move">Move the line %1$s</string>
-    <string name="activities_geometry_line_unmoved_line">%1$s hasn\'t moved.</string>
+    <string name="activities_geometry_line_unmoved_line">%1$s hasn’t moved.</string>
     <string name="activities_geometry_line_moved_right">%1$s moved right.</string>
     <string name="activities_geometry_line_moved_left">%1$s moved left.</string>
     <string name="activities_geometry_line_moved_up">%1$s moved up.</string>

@@ -377,7 +377,7 @@ private struct BuddyContent: View {
       }
 
       Text(
-        "Hi! I'm \(name), your AI study buddy. Ask me anything, or tell me what to change in your plan.",
+        "Hi! I’m \(name), your AI study buddy. Ask me anything, or tell me what to change in your plan.",
         tableName: "Buddy",
         comment: "The buddy's hello at the top of its conversation; the argument is its name"
       )
@@ -386,7 +386,7 @@ private struct BuddyContent: View {
       if saving.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
-            "We couldn't save your buddy. Try again.", table: "Buddy",
+            "We couldn’t save your buddy. Try again.", table: "Buddy",
             comment: "Saving the buddy failed")
         )
         .typeStyle(.note)
@@ -500,7 +500,7 @@ private struct BuddyContent: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(
-        "\(name)'s Energy", tableName: "Buddy",
+        "\(name)’s Energy", tableName: "Buddy",
         comment: "The buddy's Energy; the argument is its name")
     )
     .accessibilityValue(

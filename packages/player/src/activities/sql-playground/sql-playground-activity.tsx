@@ -42,7 +42,7 @@ function QueryFailure({ run }: { run: Exclude<QueryRun, { status: "done" }> }) {
   if (run.status === "unavailable") {
     return (
       <RunFailure role="status" tone="neutral">
-        {t("SQLite didn't load. Check your connection and try again.")}
+        {t("SQLite didn’t load. Check your connection and try again.")}
       </RunFailure>
     );
   }

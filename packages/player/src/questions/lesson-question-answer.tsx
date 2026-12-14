@@ -28,7 +28,7 @@ function AnswerFailureMessage({ error }: { error: LessonQuestionApiError | null 
     return <RequestErrorMessage error={error} />;
   }
 
-  return <>{t("We couldn't finish this answer.")}</>;
+  return <>{t("We couldn’t finish this answer.")}</>;
 }
 
 function useAnswerLinks({
@@ -116,7 +116,7 @@ export function QuestionAnswer({
         )}
         {refusal ? (
           <>
-            <p className="text-muted-foreground text-sm">{t("This one wasn't answered.")}</p>
+            <p className="text-muted-foreground text-sm">{t("This one wasn’t answered.")}</p>
             {!liveRefusal && <TryAgainButton disabled={disabled} onRetry={onRetry} />}
           </>
         ) : (

@@ -112,7 +112,7 @@ function WinRows({ list }: { list: ChallengeWinList }) {
         <div className="flex flex-col items-start gap-2">
           {list.more.failed && (
             <p className="text-muted-foreground text-sm" role="alert">
-              {t("Couldn't load more wins. Try again.")}
+              {t("Couldn’t load more wins. Try again.")}
             </p>
           )}
           <Button busy={list.more.busy} onClick={list.more.show} size="sm" variant="outline">

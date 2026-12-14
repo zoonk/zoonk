@@ -72,7 +72,7 @@ describe("lesson screens", () => {
 
       await expect
         .element(
-          page.getByText("Your answer here didn't save. Answer it again to finish the lesson."),
+          page.getByText("Your answer here didn’t save. Answer it again to finish the lesson."),
         )
         .toBeVisible();
 

@@ -65,7 +65,7 @@ export function CheckpointCallPreparing({
         <p className="text-muted-foreground">
           {t("A short voice call with an AI character, about this unit.")}
         </p>
-        <CallStartNote call={call} failed={t("The call didn't start. Try again in a moment.")} />
+        <CallStartNote call={call} failed={t("The call didn’t start. Try again in a moment.")} />
       </header>
     </TaskFrame>
   );

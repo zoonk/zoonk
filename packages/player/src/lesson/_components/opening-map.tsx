@@ -167,7 +167,7 @@ export function OpeningMap({ ideas }: { ideas: readonly MapIdea[] }) {
           {t({
             description:
               "Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach.",
-            message: "What you'll learn in this lesson",
+            message: "What you’ll learn in this lesson",
           })}
         </span>
         <span className="text-muted-foreground">

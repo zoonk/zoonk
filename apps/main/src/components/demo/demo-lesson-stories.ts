@@ -18,7 +18,7 @@ export async function getSqlLesson(): Promise<DemoLessonStory> {
   const output = t({
     description:
       "A sentence after a table of rows an SQL query returned, in a lesson on a public page.",
-    message: "Every order now has its customer's name next to it.",
+    message: "Every order now has its customer’s name next to it.",
   });
 
   const query = [
@@ -66,13 +66,13 @@ export async function getSqlLesson(): Promise<DemoLessonStory> {
         description:
           "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
         message:
-          "Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts each book's author next to its title.",
+          "Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts each book’s author next to its title.",
       }),
       simpler: t({
         description:
           "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
         message:
-          "`JOIN` puts two tables side by side and lines up the rows that belong together. `ON` says how to tell: an order's `customer_id` is the same as its customer's `id`.",
+          "`JOIN` puts two tables side by side and lines up the rows that belong together. `ON` says how to tell: an order’s `customer_id` is the same as its customer’s `id`.",
       }),
     },
   };
@@ -260,7 +260,7 @@ export async function getMatrixReviewLesson(): Promise<DemoLessonStory> {
           t({
             description:
               "Why an answer is right, in an example linear algebra review question on a public page.",
-            message: "Right: a row holds one equation's numbers, x's, then y's, then the answer.",
+            message: "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer.",
           }),
           t({
             description:
@@ -270,7 +270,7 @@ export async function getMatrixReviewLesson(): Promise<DemoLessonStory> {
           t({
             description:
               "Why an answer is wrong, in an example linear algebra review question on a public page.",
-            message: "That's the first equation backwards. Keep x, then y, then the answer.",
+            message: "That’s the first equation backwards. Keep x, then y, then the answer.",
           }),
         ],
         options: ["(1, 2, 5)", "(1, 3, 5)", "(5, 2, 1)"],
@@ -292,7 +292,7 @@ export async function getMatrixReviewLesson(): Promise<DemoLessonStory> {
         description:
           "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
         message:
-          "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you'd work on the equations.",
+          "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations.",
       }),
       example: t({
         description:
@@ -303,7 +303,7 @@ export async function getMatrixReviewLesson(): Promise<DemoLessonStory> {
         description:
           "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
         message:
-          "Write down only the numbers of each equation, in the same order every time: x's number, y's number, then the answer.",
+          "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer.",
       }),
     },
   };

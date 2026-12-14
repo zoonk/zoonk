@@ -140,8 +140,8 @@ msgid "Scroll right"
 msgstr "Scorri a destra"
 
 #: src/activities/_components/activity-sound-button.tsx
-msgctxt "ZmADei"
-msgid "The sound couldn't load. You can still see every note."
+msgctxt "5nJ3sB"
+msgid "The sound couldn’t load. You can still see every note."
 msgstr "Non siamo riusciti a caricare il suono. Puoi comunque vedere tutte le note."
 
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
@@ -156,8 +156,8 @@ msgid "Play without pressing a fret"
 msgstr "Suona senza premere alcun tasto"
 
 #: src/activities/_components/guitar-fretboard.tsx
-msgctxt "hKgOZu"
-msgid "Don't play this string"
+msgctxt "dgQ_kd"
+msgid "Don’t play this string"
 msgstr "Non suonare questa corda"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
@@ -166,8 +166,8 @@ msgid "Running {runtime} code needs a connection."
 msgstr "Per eseguire il codice {runtime} serve una connessione."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "Gu9UFI"
-msgid "We couldn't run your code."
+msgctxt "BA_QQo"
+msgid "We couldn’t run your code."
 msgstr "Non siamo riusciti a eseguire il tuo codice."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
@@ -176,8 +176,8 @@ msgid "This program is too long to run. Shorten it and try again."
 msgstr "Questo programma è troppo lungo da eseguire. Accorcialo e riprova."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "eYmsAC"
-msgid "{runtime} didn't load. Check your connection and try again."
+msgctxt "GIRtse"
+msgid "{runtime} didn’t load. Check your connection and try again."
 msgstr "Non siamo riusciti a caricare {runtime}. Controlla la connessione e riprova."
 
 #. In a code exercise's output box while the program is being started.
@@ -604,8 +604,8 @@ msgid "Cause"
 msgstr "Causa"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "_tv81B"
-msgid "{cause} didn't lead straight to {effect} here. Try another link."
+msgctxt "P_Jwjz"
+msgid "{cause} didn’t lead straight to {effect} here. Try another link."
 msgstr "In questa storia non c’è un nesso diretto da {cause} a {effect}. Prova un altro nesso."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
@@ -806,18 +806,18 @@ msgid "This output is for your input. Reset the input to check your answer."
 msgstr "Questo output corrisponde al tuo input. Reimposta l’input per controllare la tua risposta."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "3yH3qo"
-msgid "We'll stop for you to predict a value."
+msgctxt "JBfTsD"
+msgid "We’ll stop for you to predict a value."
 msgstr "Ci fermeremo per permetterti di prevedere un valore."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "6uNMzr"
-msgid "That's the whole run."
+msgctxt "Av2xxz"
+msgid "That’s the whole run."
 msgstr "L’esecuzione finisce qui."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "PZfuUl"
-msgid "That's the whole run. Check your predictions when you're ready."
+msgctxt "QUqKDT"
+msgid "That’s the whole run. Check your predictions when you’re ready."
 msgstr "L’esecuzione finisce qui. Controlla le tue previsioni quando vuoi."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
@@ -851,8 +851,8 @@ msgid "Predict first. Then step forward to see what happens."
 msgstr "Prima fai una previsione. Poi vai avanti per vedere cosa succede."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "OsfnDf"
-msgid "Step forward to see if you're right."
+msgctxt "5vWdFH"
+msgid "Step forward to see if you’re right."
 msgstr "Vai avanti per vedere se hai ragione."
 
 #: src/activities/code-tracer/tracer-parts.tsx
@@ -1077,13 +1077,13 @@ msgid "Problem"
 msgstr "Problema"
 
 #: src/activities/find-error/find-error-activity.tsx
-msgctxt "-gEihu"
-msgid "The AI's answer. One step is wrong: spot the AI's mistake."
+msgctxt "kx-uSp"
+msgid "The AI’s answer. One step is wrong: spot the AI’s mistake."
 msgstr "La risposta dell’IA. Un passaggio è sbagliato: trova l’errore dell’IA."
 
 #: src/activities/find-error/find-error-activity.tsx
-msgctxt "x9tWpR"
-msgid "The AI assistant's answer"
+msgctxt "Rfb1x6"
+msgid "The AI assistant’s answer"
 msgstr "La risposta dell’assistente IA"
 
 #: src/activities/find-error/find-error-activity.tsx
@@ -1092,8 +1092,8 @@ msgid "Worked answer"
 msgstr "Soluzione passo passo"
 
 #: src/activities/find-error/find-error-activity.tsx
-msgctxt "QiUVvv"
-msgid "An AI assistant's answer in {count} steps. One step is wrong; pick it."
+msgctxt "dIHdOc"
+msgid "An AI assistant’s answer in {count} steps. One step is wrong; pick it."
 msgstr "La risposta di un assistente IA in {count} passaggi. Un passaggio è sbagliato; selezionalo."
 
 #: src/activities/find-error/find-error-activity.tsx
@@ -1132,8 +1132,8 @@ msgid "Sliders and a chart of {output} across {variable}."
 msgstr "Cursori e un grafico di {output} al variare di {variable}."
 
 #: src/activities/formula-model/formula-model-description.tsx
-msgctxt "ASiIBJ"
-msgid "For comparison, at {input} it's {value}."
+msgctxt "i3eM_x"
+msgid "For comparison, at {input} it’s {value}."
 msgstr "Per confronto, a {input} il valore è {value}."
 
 #: src/activities/formula-model/formula-model-events.tsx
@@ -1264,8 +1264,8 @@ msgid "Same notes on guitar"
 msgstr "Stesse note sulla chitarra"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
-msgctxt "H31CQX"
-msgid "These notes don't fit in one hand shape on the guitar."
+msgctxt "s0_POV"
+msgid "These notes don’t fit in one hand shape on the guitar."
 msgstr "Queste note non si possono suonare sulla chitarra con un’unica posizione della mano."
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
@@ -1422,8 +1422,8 @@ msgid "Pick a name for spot {number}, or drag it onto any spot."
 msgstr "Scegli un nome per il punto {number}, oppure trascinalo su un punto qualsiasi."
 
 #: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "S_5x1D"
-msgid "{count, plural, one {# name doesn't belong on the diagram.} other {# names don't belong on the diagram.}}"
+msgctxt "mRm4Dc"
+msgid "{count, plural, one {# name doesn’t belong on the diagram.} other {# names don’t belong on the diagram.}}"
 msgstr "{count, plural, one {# nome non va inserito nel diagramma.} other {# nomi non vanno inseriti nel diagramma.}}"
 
 #: src/activities/labeled-diagram/name-bank.tsx
@@ -1465,8 +1465,8 @@ msgid "Move the line {line}"
 msgstr "Sposta la linea {line}"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "vomz5L"
-msgid "{line} hasn't moved."
+msgctxt "M-HS9V"
+msgid "{line} hasn’t moved."
 msgstr "La linea {line} non si è spostata."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
@@ -1543,8 +1543,8 @@ msgid "{map} with {count} places to explore: {places}."
 msgstr "{map} con {count} luoghi da esplorare: {places}."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "2p1LR9"
-msgid "This map can't be shown. Continue to the next screen."
+msgctxt "cvHifG"
+msgid "This map can’t be shown. Continue to the next screen."
 msgstr "Non è possibile mostrare questa mappa. Passa alla schermata successiva."
 
 #. A place labeled on a map: use its usual name in your language.
@@ -1734,8 +1734,8 @@ msgid "Borders are simplified."
 msgstr "I confini sono semplificati."
 
 #: src/activities/map-explorer/use-base-map-words.ts
-msgctxt "kLw_vQ"
-msgid "Simplified street plan, after John Snow's 1854 map."
+msgctxt "yfivzh"
+msgid "Simplified street plan, after John Snow’s 1854 map."
 msgstr "Pianta stradale semplificata, basata sulla mappa di John Snow del 1854."
 
 #: src/activities/match-pairs/match-pairs-activity.tsx
@@ -1972,8 +1972,8 @@ msgid "Melody"
 msgstr "Melodia"
 
 #: src/activities/notation-player/notation-player-activity.tsx
-msgctxt "rVVJz4"
-msgid "The music couldn't load. Check your connection and try again."
+msgctxt "eekTeX"
+msgid "The music couldn’t load. Check your connection and try again."
 msgstr "Non siamo riusciti a caricare la musica. Controlla la connessione e riprova."
 
 #: src/activities/notation-player/notation-player-activity.tsx
@@ -2059,8 +2059,8 @@ msgstr "corrisponde"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 #: src/activities/pattern-tester/regex-samples.tsx
-msgctxt "UV4gWf"
-msgid "doesn't match"
+msgctxt "OVDUec"
+msgid "doesn’t match"
 msgstr "non corrisponde"
 
 #: src/activities/pattern-tester/formula-examples.tsx
@@ -2112,19 +2112,19 @@ msgstr "Completa la formula per vedere i risultati."
 
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "eqf4iQ"
-msgid "There's no {name} in this task. Use {names}."
+msgctxt "cflc0s"
+msgid "There’s no {name} in this task. Use {names}."
 msgstr "In questo esercizio non c’è {name}. Usa {names}."
 
 #. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "TcEdiz"
-msgid "Can't read what comes after “{start}”."
+msgctxt "hGSAjL"
+msgid "Can’t read what comes after “{start}”."
 msgstr "Non riesco a leggere cosa viene dopo «{start}»."
 
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "ANWDnL"
-msgid "Can't read this formula."
+msgctxt "7G9uQb"
+msgid "Can’t read this formula."
 msgstr "Non riesco a leggere questa formula."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
@@ -2250,8 +2250,8 @@ msgid "Symbols"
 msgstr "Simboli"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "hhwcvA"
-msgid "A text box for a regular expression, tested live against examples that should and shouldn't match."
+msgctxt "Ro4WiR"
+msgid "A text box for a regular expression, tested live against examples that should and shouldn’t match."
 msgstr "Un campo di testo per un’espressione regolare, verificata in tempo reale su esempi che devono corrispondere e altri che non devono."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
@@ -2285,8 +2285,8 @@ msgid "matched"
 msgstr "corrisponde"
 
 #: src/activities/pattern-tester/regex-samples.tsx
-msgctxt "ZZjn6Y"
-msgid "Don't repeat a repeating group"
+msgctxt "P-sn3Q"
+msgid "Don’t repeat a repeating group"
 msgstr "Non ripetere un gruppo ripetuto"
 
 #: src/activities/pattern-tester/regex-samples.tsx
@@ -2458,8 +2458,8 @@ msgid "Tap with each click · {click} of {total}"
 msgstr "Tocca a ogni clic · {click} di {total}"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-msgctxt "U3WmLU"
-msgid "We couldn't match enough taps to the clicks. Try again, tapping with each one."
+msgctxt "0rKMvV"
+msgid "We couldn’t match enough taps to the clicks. Try again, tapping with each one."
 msgstr "Non siamo riusciti ad abbinare abbastanza colpi ai clic. Riprova, toccando a ogni clic."
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
@@ -2602,8 +2602,8 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "Due fonti da confrontare: {first} e {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
+msgctxt "I8aAH0"
+msgid "SQLite didn’t load. Check your connection and try again."
 msgstr "SQLite non si è caricato. Controlla la connessione e riprova."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
@@ -2647,8 +2647,8 @@ msgid "A query that works"
 msgstr "Una query che funziona"
 
 #: src/activities/sql-playground/sql-result.tsx
-msgctxt "4Mvrfh"
-msgid "The query ran but didn't return a table. Use SELECT to get rows."
+msgctxt "M8ytsD"
+msgid "The query ran but didn’t return a table. Use SELECT to get rows."
 msgstr "La query è stata eseguita ma non ha restituito una tabella. Usa SELECT per ottenere delle righe."
 
 #: src/activities/sql-playground/sql-result.tsx
@@ -2895,8 +2895,8 @@ msgid "I can listen now"
 msgstr "Ora posso ascoltare"
 
 #: src/components/cant-listen-switch.tsx
-msgctxt "K8wsFm"
-msgid "I can't listen now"
+msgctxt "VNboNe"
+msgid "I can’t listen now"
 msgstr "Ora non posso ascoltare"
 
 #. Keyboard hint under an answer box, right after a picture of the Enter key: pressing Enter checks the answer. Lowercase, one word if possible.
@@ -3054,8 +3054,8 @@ msgstr "Idea {current} di {total}"
 
 #. Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach.
 #: src/lesson/_components/opening-map.tsx
-msgctxt "K3OgeW"
-msgid "What you'll learn in this lesson"
+msgctxt "NU9JUx"
+msgid "What you’ll learn in this lesson"
 msgstr "Cosa imparerai in questa lezione"
 
 #. Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.
@@ -3118,8 +3118,8 @@ msgid "Nothing was lost. Try again in a moment."
 msgstr "Non hai perso nulla. Riprova tra un momento."
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "ObBVZr"
-msgid "We couldn't open this lesson"
+msgctxt "PW2aYb"
+msgid "We couldn’t open this lesson"
 msgstr "Non siamo riusciti ad aprire questa lezione"
 
 #: src/lesson/access/lesson-access-screen.tsx
@@ -3134,13 +3134,13 @@ msgid "The link may be old or mistyped."
 msgstr "Il link potrebbe essere vecchio o contenere un errore di battitura."
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "t12Boe"
-msgid "This lesson isn't available"
+msgctxt "jRli8g"
+msgid "This lesson isn’t available"
 msgstr "Questa lezione non è disponibile"
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "bBaQAY"
-msgid "You've been logged out"
+msgctxt "_bnFyB"
+msgid "You’ve been logged out"
 msgstr "Disconnessione effettuata"
 
 #: src/lesson/access/lesson-slow-down.tsx
@@ -3169,8 +3169,8 @@ msgid "Back to chapter"
 msgstr "Torna al capitolo"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "U_fdgH"
-msgid "What's next"
+msgctxt "WjqxOk"
+msgid "What’s next"
 msgstr "Prossimi passi"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
@@ -3215,8 +3215,8 @@ msgstr "No, grazie"
 
 #. Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.
 #: src/lesson/controls/didnt-get-it-button.tsx
-msgctxt "hmESnc"
-msgid "I didn't get this"
+msgctxt "qxNLfl"
+msgid "I didn’t get this"
 msgstr "Non ho capito"
 
 #. Button the learner taps to see the lesson's explanation before answering this question.
@@ -3250,8 +3250,8 @@ msgid "Explain my answer"
 msgstr "Spiega la mia risposta"
 
 #: src/lesson/feedback/explain-answer.tsx
-msgctxt "I_NpAB"
-msgid "We couldn't explain it right now. Try again in a moment."
+msgctxt "7-wGfI"
+msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "Al momento non riusciamo a darti una spiegazione. Riprova tra poco."
 
 #: src/lesson/feedback/lesson-explain.tsx
@@ -3313,14 +3313,14 @@ msgstr "Cosa abbiamo sentito"
 
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
 #: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "FtNhyg"
-msgid "This question was updated after you started, so this answer doesn't count."
+msgctxt "XDB5H3"
+msgid "This question was updated after you started, so this answer doesn’t count."
 msgstr "Questa domanda è stata aggiornata dopo che hai iniziato, quindi questa risposta non viene conteggiata."
 
 #. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
 #: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "anAJb5"
-msgid "This question was already checked a few times today, so this answer doesn't count."
+msgctxt "pxTzWR"
+msgid "This question was already checked a few times today, so this answer doesn’t count."
 msgstr "Questa domanda è già stata controllata alcune volte oggi, quindi questa risposta non viene conteggiata."
 
 #: src/lesson/feedback/lesson-verdict.tsx
@@ -3388,8 +3388,8 @@ msgid "Again"
 msgstr "Di nuovo"
 
 #: src/lesson/lesson-notice.tsx
-msgctxt "KC15MC"
-msgid "Your answer here didn't save. Answer it again to finish the lesson."
+msgctxt "Oyoc_w"
+msgid "Your answer here didn’t save. Answer it again to finish the lesson."
 msgstr "Questa risposta non è stata salvata. Rispondi di nuovo per completare la lezione."
 
 #: src/lesson/lesson-notice.tsx
@@ -3419,8 +3419,8 @@ msgid "Leave"
 msgstr "Esci"
 
 #: src/lesson/lesson-player-header.tsx
-msgctxt "evHhXy"
-msgid "Your answer hasn't been checked, so it won't be kept."
+msgctxt "jkU8PM"
+msgid "Your answer hasn’t been checked, so it won’t be kept."
 msgstr "La tua risposta non è stata controllata, quindi non verrà salvata."
 
 #: src/lesson/lesson-player-header.tsx
@@ -3434,8 +3434,8 @@ msgid "Not saved yet"
 msgstr "Salvataggio in sospeso"
 
 #: src/lesson/lesson-player-header.tsx
-msgctxt "4fcWWV"
-msgid "Some answers aren't saved yet. We'll keep trying while this lesson is open."
+msgctxt "RgSCx5"
+msgid "Some answers aren’t saved yet. We’ll keep trying while this lesson is open."
 msgstr "Alcune risposte non sono ancora state salvate. Continueremo a riprovare finché questa lezione resterà aperta."
 
 #: src/lesson/lesson-player-header.tsx
@@ -3597,8 +3597,8 @@ msgstr "Esempio quotidiano"
 
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
-msgctxt "AlhfZ4"
-msgid "Just a guess, it doesn't count"
+msgctxt "cSoCkw"
+msgid "Just a guess, it doesn’t count"
 msgstr "È solo un’ipotesi, non conta"
 
 #: src/lesson/steps/lesson-answer-field.tsx
@@ -3614,13 +3614,13 @@ msgstr "Consenti l’accesso al microfono dalle impostazioni del browser, poi to
 
 #. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "idhizk"
-msgid "We can't use your microphone. Check it, then tap Record."
+msgctxt "7bAGHZ"
+msgid "We can’t use your microphone. Check it, then tap Record."
 msgstr "Non possiamo usare il tuo microfono. Controllalo, poi tocca Registra."
 
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "begRkt"
-msgid "I can't talk now"
+msgctxt "Du_2Gi"
+msgid "I can’t talk now"
 msgstr "Ora non posso parlare"
 
 #: src/lesson/steps/spoken-answer-step.tsx
@@ -3629,8 +3629,8 @@ msgid "I can talk now"
 msgstr "Ora posso parlare"
 
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "2fUdG_"
-msgid "This device can't record your voice."
+msgctxt "2Ti7Hb"
+msgid "This device can’t record your voice."
 msgstr "Questo dispositivo non può registrare la tua voce."
 
 #: src/lesson/steps/summary-step.tsx
@@ -3733,8 +3733,8 @@ msgid "Map {current, number} of {total, number}"
 msgstr "Mappa {current, number} di {total, number}"
 
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "Vxnu0A"
-msgid "Its picture had mistakes, so here's the mind map as text."
+msgctxt "F7hTXT"
+msgid "Its picture had mistakes, so here’s the mind map as text."
 msgstr "L’immagine conteneva errori, quindi ecco la mappa mentale in versione testuale."
 
 #: src/mind-maps/mind-map-slides.tsx
@@ -3760,13 +3760,13 @@ msgid "Tap the map to zoom in"
 msgstr "Tocca la mappa per ingrandirla"
 
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "7FWazb"
-msgid "We couldn't reach the server. Check your connection."
+msgctxt "OOPNmG"
+msgid "We couldn’t reach the server. Check your connection."
 msgstr "Non siamo riusciti a contattare il server. Controlla la connessione."
 
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "WE1JdL"
-msgid "This map isn't available anymore."
+msgctxt "zT5fGr"
+msgid "This map isn’t available anymore."
 msgstr "Questa mappa non è più disponibile."
 
 #: src/questions/ask-call-tutor-button.tsx
@@ -3843,8 +3843,8 @@ msgstr "Perché ho ottenuto questa stima?"
 
 #. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "4I1pjJ"
-msgid "Why didn't I get every goal across?"
+msgctxt "3XId8P"
+msgid "Why didn’t I get every goal across?"
 msgstr "Perché non sono riuscito a comunicare tutti gli obiettivi?"
 
 #. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
@@ -3906,8 +3906,8 @@ msgid "About your answer to “<question></question>”"
 msgstr "Sulla tua risposta a “<question></question>”"
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "KQvwZ5"
-msgid "We couldn't finish this answer."
+msgctxt "39YKla"
+msgid "We couldn’t finish this answer."
 msgstr "Non siamo riusciti a completare questa risposta."
 
 #. The study buddy is writing its answer; it speaks as "I".
@@ -3922,8 +3922,8 @@ msgid "Get answer"
 msgstr "Chiedi una risposta"
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "TtobyB"
-msgid "This one wasn't answered."
+msgctxt "-mnrSy"
+msgid "This one wasn’t answered."
 msgstr "Questa domanda non ha ricevuto risposta."
 
 #: src/questions/lesson-question-answer.tsx
@@ -3937,8 +3937,8 @@ msgid "No answer available."
 msgstr "Nessuna risposta disponibile."
 
 #: src/questions/lesson-question-composer.tsx
-msgctxt "pLRK5_"
-msgid "We couldn't send your last question. Try again."
+msgctxt "Gq2TIL"
+msgid "We couldn’t send your last question. Try again."
 msgstr "Non siamo riusciti a inviare la tua ultima domanda. Riprova."
 
 #: src/questions/lesson-question-composer.tsx
@@ -3957,8 +3957,8 @@ msgid "Ask a question"
 msgstr "Fai una domanda"
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "NYRAZH"
-msgid "You've been logged out."
+msgctxt "OsQ4dT"
+msgid "You’ve been logged out."
 msgstr "La sessione è terminata."
 
 #: src/questions/lesson-question-errors.tsx
@@ -3972,8 +3972,8 @@ msgid "This lesson is no longer available."
 msgstr "Questa lezione non è più disponibile."
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "g4aIUa"
-msgid "We couldn't send this question. Try again."
+msgctxt "nYCYdK"
+msgid "We couldn’t send this question. Try again."
 msgstr "Non siamo riusciti a inviare questa domanda. Riprova."
 
 #: src/questions/lesson-question-errors.tsx
@@ -4117,13 +4117,13 @@ msgid "About this question"
 msgstr "Su questa domanda"
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "wfxYSP"
-msgid "Couldn't load earlier messages. Try again."
+msgctxt "vgFpvo"
+msgid "Couldn’t load earlier messages. Try again."
 msgstr "Non siamo riusciti a caricare i messaggi precedenti. Riprova."
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "wMoDaY"
-msgid "Couldn't load earlier questions. Try again."
+msgctxt "nfW0Bk"
+msgid "Couldn’t load earlier questions. Try again."
 msgstr "Non abbiamo potuto caricare le domande precedenti. Riprova."
 
 #: src/questions/lesson-question-turn.tsx
@@ -4230,14 +4230,14 @@ msgid "Open link"
 msgstr "Apri il link"
 
 #: src/questions/tutor-markdown.tsx
-msgctxt "xpHtfD"
-msgid "We couldn't open this step. Try again."
+msgctxt "kIrDAE"
+msgid "We couldn’t open this step. Try again."
 msgstr "Non siamo riusciti ad aprire questo passaggio. Riprova."
 
 #. Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since
 #: src/questions/tutor-markdown.tsx
-msgctxt "GYMJ1y"
-msgid "This step isn't available anymore."
+msgctxt "CUjwGu"
+msgid "This step isn’t available anymore."
 msgstr "Questo passaggio non è più disponibile."
 
 #: src/questions/tutor-suggestion-words.ts
@@ -4286,8 +4286,8 @@ msgid "What comes next?"
 msgstr "Cosa viene dopo?"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "rhcjoX"
-msgid "What's left to study here?"
+msgctxt "o4mdul"
+msgid "What’s left to study here?"
 msgstr "Cosa mi resta da studiare qui?"
 
 #: src/questions/use-tutor-suggestions.ts

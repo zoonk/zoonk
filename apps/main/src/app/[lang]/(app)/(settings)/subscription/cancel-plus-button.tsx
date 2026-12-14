@@ -52,7 +52,7 @@ export function CancelPlusButton({
 
       if (outcome === "failed") {
         showErrorToast(
-          t("We couldn't cancel Plus. Try again or email {email}.", {
+          t("We couldn’t cancel Plus. Try again or email {email}.", {
             email: t("hello@zoonk.com"),
           }),
         );
@@ -77,7 +77,7 @@ export function CancelPlusButton({
         <AlertDialogHeader>
           <AlertDialogTitle>{t("Cancel Plus?")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {endsNow && t("Plus ends right away, and you won't be charged again.")}
+            {endsNow && t("Plus ends right away, and you won’t be charged again.")}
             {!endsNow &&
               (paidUntil
                 ? t.rich("You have Plus until <mono>{date}</mono>.", {

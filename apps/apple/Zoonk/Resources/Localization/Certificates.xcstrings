@@ -3348,7 +3348,7 @@
         }
       }
     },
-    "Names aren't checked against an ID." : {
+    "Names aren’t checked against an ID." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3876,7 +3876,7 @@
         }
       }
     },
-    "That didn't work. Try again in a moment." : {
+    "That didn’t work. Try again in a moment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

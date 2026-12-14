@@ -60,7 +60,7 @@ export async function getPercentTutor(): Promise<DemoTutorAnswers> {
       description:
         "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
       message:
-        "A percent change always compares with **where it started**. That's why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number.",
+        "A percent change always compares with **where it started**. That’s why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number.",
       values: { step: percent.format(SHARES.step) },
     }),
     example: t({
@@ -122,7 +122,7 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
         t({
           description:
             "An example exam question on a public page, in a short lesson a visitor can try.",
-          message: "That's the change in people. A percent compares it with where it started.",
+          message: "That’s the change in people. A percent compares it with where it started.",
         }),
       ],
       options: [
@@ -154,7 +154,7 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
         t({
           description:
             "An example exam question on a public page, in a short lesson a visitor can try.",
-          message: "It's back where it began, but this change starts from {to}.",
+          message: "It’s back where it began, but this change starts from {to}.",
           values: { to },
         }),
       ],
@@ -166,7 +166,7 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
       question: t({
         description:
           "An example exam question on a public page, in a short lesson a visitor can try.",
-        message: "A year later it shrinks from {to} back to {from}. What's the percent change?",
+        message: "A year later it shrinks from {to} back to {from}. What’s the percent change?",
         values: { from, to },
       }),
     },

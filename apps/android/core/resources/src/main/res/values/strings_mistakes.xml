@@ -22,9 +22,9 @@
     <string name="mistakes_empty_fixed">Mistakes you fix in practice show up here.</string>
     <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Show more</string>
-    <string name="mistakes_more_failed">That didn\'t load. Try again.</string>
+    <string name="mistakes_more_failed">That didn’t load. Try again.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
-    <string name="mistakes_cause_gap">Didn\'t know it</string>
+    <string name="mistakes_cause_gap">Didn’t know it</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Misread</string>
     <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
@@ -49,10 +49,10 @@
     <!-- Under "These mistakes need the latest Zoonk", above Update and Done. -->
     <string name="mistakes_practice_unsupported_description">Update the app to practice them.</string>
     <!-- Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet. -->
-    <string name="mistakes_practice_not_saved">Your practice isn\'t saved yet</string>
+    <string name="mistakes_practice_not_saved">Your practice isn’t saved yet</string>
     <!-- Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere. -->
     <string name="mistakes_practice_already_fixed">Already fixed</string>
     <!-- Under "Already fixed" when marking the day's practice done didn't reach the server. -->
-    <string name="mistakes_practice_not_marked">We couldn\'t mark it done. Check your connection.</string>
+    <string name="mistakes_practice_not_marked">We couldn’t mark it done. Check your connection.</string>
     <string name="mistakes_open_lesson">Open the lesson</string>
 </resources>

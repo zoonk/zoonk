@@ -309,7 +309,7 @@ struct WrittenStandingLine: View {
         )
         .foregroundStyle(.mutedForeground)
       case .unmeasured:
-        Text("Can't say yet whether this reaches the \(points) points needed", tableName: "Plan")
+        Text("Can’t say yet whether this reaches the \(points) points needed", tableName: "Plan")
           .foregroundStyle(.mutedForeground)
       case .unrecognized, nil:
         EmptyView()
@@ -383,7 +383,7 @@ private struct WriteNowAction: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't go through. Try again in a moment.", table: "Plan"))
+            "That didn’t go through. Try again in a moment.", table: "Plan"))
       }
     }
   }

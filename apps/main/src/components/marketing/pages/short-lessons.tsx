@@ -26,7 +26,7 @@ async function AskAlso() {
         span="third"
         what={tools["study-plan"].line}
       >
-        <Plate alt={t("Today's lessons in a plan to become a data analyst.")} name="askAlsoPlan" />
+        <Plate alt={t("Today’s lessons in a plan to become a data analyst.")} name="askAlsoPlan" />
       </Cell>
       <Cell
         href={getFeatureHref("personal-tutor")}
@@ -73,7 +73,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
     headline: t.rich({
       description:
         "The Ask a question page's headline: a question becomes a short lesson. <em> marks the highlighted phrase.",
-      message: "A lesson you'll <em>actually finish.</em>",
+      message: "A lesson you’ll <em>actually finish.</em>",
       values: { em },
     }),
     hero: (
@@ -125,7 +125,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
         scene: (
           <IdeaPlate
             alt={t(
-              "A short lesson's question on percent change, with three answers to choose from.",
+              "A short lesson’s question on percent change, with three answers to choose from.",
             )}
             name="askTry"
           />
@@ -137,7 +137,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
         link: { name: names["study-plan"].name, slug: "study-plan" },
         scene: (
           <IdeaPlate
-            alt={t("Today's lessons in a plan about supply and demand, the next one ready.")}
+            alt={t("Today’s lessons in a plan about supply and demand, the next one ready.")}
             name="askPlan"
           />
         ),
@@ -147,7 +147,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
     questions: [
       {
         answer: t(
-          "Yes. Take a photo of the page and ask about it, or just send it, and the lesson explains what's on it. It's yours alone.",
+          "Yes. Take a photo of the page and ask about it, or just send it, and the lesson explains what’s on it. It’s yours alone.",
         ),
         id: "photo",
         question: t("Can I ask about a page from my book?"),

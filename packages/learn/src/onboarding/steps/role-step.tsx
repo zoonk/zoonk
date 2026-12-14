@@ -62,7 +62,7 @@ export function RoleStep({ onAnswer, pending, purpose }: RoleStepProps) {
           />
           <TextField
             autoFocus={false}
-            label={t("What you'll use it for")}
+            label={t("What you’ll use it for")}
             onChange={setSecond}
             placeholder={t("E.g., reports, A/B tests")}
             value={second}

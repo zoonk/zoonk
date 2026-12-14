@@ -159,7 +159,7 @@ struct MissionRow: View {
       if failed {
         FailureLine(
           message: LocalizedStringResource(
-            "We couldn't open this step. Try again.", table: "Today",
+            "We couldn’t open this step. Try again.", table: "Today",
             comment: "Under a step of the day, or a mission, that didn't open")
         )
         .layoutPart(.note)

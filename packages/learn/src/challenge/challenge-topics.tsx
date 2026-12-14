@@ -49,7 +49,7 @@ export function useTopicsTitle(): string | null {
     : t({
         description:
           "Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
-        message: "What it'll ask",
+        message: "What it’ll ask",
       });
 }
 

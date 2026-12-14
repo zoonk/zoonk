@@ -189,7 +189,7 @@ export function CallProblem({
     >
       <ProblemMessage
         text={t("This happens sometimes. Try again in a moment.")}
-        title={t("The call didn't connect")}
+        title={t("The call didn’t connect")}
       />
     </TaskFrame>
   );
@@ -206,7 +206,7 @@ export function SavingLine({ grading }: { grading: boolean }) {
   if (grading) {
     return isSlow
       ? t("Still rating your speaking. This is taking longer than usual.")
-      : t("Rating your speaking on the exam's criteria. It usually takes about half a minute.");
+      : t("Rating your speaking on the exam’s criteria. It usually takes about half a minute.");
   }
 
   return isSlow
@@ -250,7 +250,7 @@ export function CallEndedStatus({
       <p className="text-sm" role="alert">
         {state === "closing"
           ? t("The call is still closing. Try again in a moment.")
-          : t("We couldn't save the call.")}
+          : t("We couldn’t save the call.")}
       </p>
       <TaskActions>
         <TaskMainButton onClick={onRetry}>{t("Try again")}</TaskMainButton>

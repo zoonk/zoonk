@@ -78,7 +78,7 @@ function TricksterPanel() {
         />
 
         <section className="flex flex-col gap-3">
-          <h3 className="sr-only">{t("The Trickster's shield")}</h3>
+          <h3 className="sr-only">{t("The Trickster’s shield")}</h3>
           <TricksterShieldPlates beat={beat} broken={broken} segments={plates} size="band" />
           <TricksterShieldRings beat={beat} chances={chances} misses={misses} size="band" />
 

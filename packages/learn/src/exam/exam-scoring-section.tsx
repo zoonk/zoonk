@@ -41,12 +41,12 @@ function Calibration() {
       </ListRowDescription>
       {calibration.advice === "blankUnsure" && (
         <ListRowDescription>
-          {t("When you're not sure, leave it blank: those answers cost more than they earn.")}
+          {t("When you’re not sure, leave it blank: those answers cost more than they earn.")}
         </ListRowDescription>
       )}
       {calibration.advice === "keepAnswering" && (
         <ListRowDescription>
-          {t("When you're not sure, still answer: those answers earn points.")}
+          {t("When you’re not sure, still answer: those answers earn points.")}
         </ListRowDescription>
       )}
     </>
@@ -68,7 +68,7 @@ function useScoringRule(): { rule: string; title: string } | null {
       return {
         rule: t({
           description: '{share} is a percentage, like "25%".',
-          message: "Answer only when you're more than {share} sure.",
+          message: "Answer only when you’re more than {share} sure.",
           values: { share: formatShare(getBreakEven(wrongPenalty)) },
         }),
         title:

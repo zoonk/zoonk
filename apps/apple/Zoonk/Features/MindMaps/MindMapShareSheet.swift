@@ -102,7 +102,7 @@ struct MindMapShareSheet: View {
 
   static var stopFailed: LocalizedStringResource {
     LocalizedStringResource(
-      "We couldn't stop sharing. Try again.", table: "MindMaps",
+      "We couldn’t stop sharing. Try again.", table: "MindMaps",
       comment: "Stopping a map's link failed")
   }
 

@@ -26,7 +26,7 @@ export function LessonCompletionPlan({ reveal }: { reveal: PlanReveal }) {
 
   return (
     <section className="flex flex-col gap-2" data-slot="lesson-completion-plan">
-      <PageSectionLabel>{t("What's next")}</PageSectionLabel>
+      <PageSectionLabel>{t("What’s next")}</PageSectionLabel>
 
       <ListGroup>
         <ListRow>

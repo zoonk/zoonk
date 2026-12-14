@@ -9,7 +9,7 @@ import { type GoalStatusOutcome } from "./goal-actions";
 
 export function useGoalLimitText() {
   const t = useExtracted();
-  return t("That's as many goals as you can study at once. Pause another goal to resume this one.");
+  return t("That’s as many goals as you can study at once. Pause another goal to resume this one.");
 }
 
 function ResumeError({ outcome }: { outcome: Exclude<GoalStatusOutcome, "saved"> }) {

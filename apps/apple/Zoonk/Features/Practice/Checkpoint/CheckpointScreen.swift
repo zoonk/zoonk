@@ -417,7 +417,7 @@ struct CheckpointResultView: View {
               "The questions were removed", table: "Practice",
               comment: "A checkpoint ended without questions."),
             detail: LocalizedStringResource(
-              "You hadn't answered any yet, so this challenge isn't scored. Nothing is lost.",
+              "You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost.",
               table: "Practice",
               comment: "Why a checkpoint without questions isn't scored."))
         } actions: {

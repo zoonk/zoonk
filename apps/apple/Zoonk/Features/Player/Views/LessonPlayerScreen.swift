@@ -228,7 +228,7 @@ private struct LessonPlayerContent: View {
     )
     .alert(
       Text(
-        "Couldn't save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
+        "Couldn’t save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
       isPresented: $store.scriptSwitchFailed
     ) {
     } message: {
@@ -450,7 +450,7 @@ private struct LessonPlayerContent: View {
       }
     } message: {
       Text(
-        "Your answer hasn't been checked, so it won't be kept.", tableName: "Player")
+        "Your answer hasn’t been checked, so it won’t be kept.", tableName: "Player")
     }
   }
 
@@ -677,7 +677,7 @@ private struct UnsavedAnswersButton: View {
     .tint(.mutedForeground)
     .popover(isPresented: $explains) {
       Text(
-        "Some answers aren't saved yet. We'll keep trying while this lesson is open.",
+        "Some answers aren’t saved yet. We’ll keep trying while this lesson is open.",
         tableName: "Player"
       )
       .typeStyle(.note)

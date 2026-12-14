@@ -33,7 +33,7 @@ export function PlanStartNotice({ run }: { run: GenerationRun }) {
       <CircleAlertIcon aria-hidden="true" />
       <AlertTitle>
         {run.failure === "notStarted"
-          ? t("Your plan didn't start")
+          ? t("Your plan didn’t start")
           : t("Building your plan stopped")}
       </AlertTitle>
       <AlertDescription>{t("Your answers are saved.")}</AlertDescription>

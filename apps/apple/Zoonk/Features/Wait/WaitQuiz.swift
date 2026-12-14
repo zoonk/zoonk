@@ -74,7 +74,7 @@ struct WaitQuiz: View {
 
       if dealt.picked == nil {
         Text(
-          "Just for fun. Your answers don't count.", tableName: "Onboarding",
+          "Just for fun. Your answers don’t count.", tableName: "Onboarding",
           comment:
             "Under a quiz question shown while the learner waits for their course: a guess never counts. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it."
         )

@@ -36,7 +36,7 @@ async function PlanChapter({ example, names }: { example: string; names: Names }
           <Said lead={t("I want to")} words={example} />
           <Stem />
           <Plate
-            alt={t("Today's lessons in a plan about quantum physics, the next one ready to start.")}
+            alt={t("Today’s lessons in a plan about quantum physics, the next one ready to start.")}
             name="homePlan"
           />
         </Scene>
@@ -71,7 +71,7 @@ async function LearnChapter({ names }: { names: Names }) {
       scene={
         <Scene>
           <Plate
-            alt={t("A lesson's question with three answers to pick from.")}
+            alt={t("A lesson’s question with three answers to pick from.")}
             name="homeQuestion"
           />
           <Stem />
@@ -83,16 +83,16 @@ async function LearnChapter({ names }: { names: Names }) {
       }
     >
       <SectionNumber name={groups.learn} number="02" />
-      <h2 className="st-h2 st-trim">{t("Lessons you'll actually finish.")}</h2>
+      <h2 className="st-h2 st-trim">{t("Lessons you’ll actually finish.")}</h2>
       <p className="st-lead st-trim">
         {t(
-          "Each one takes a few minutes and gives you something to do on every screen. Stuck? Ask about the question you're on.",
+          "Each one takes a few minutes and gives you something to do on every screen. Stuck? Ask about the question you’re on.",
         )}
       </p>
       <FeatureRows
         rows={rows(names, [
           ["short-lessons", t("A few minutes each")],
-          ["personal-tutor", t("Ask where you're stuck")],
+          ["personal-tutor", t("Ask where you’re stuck")],
           ["mind-maps", t("A lesson on one page")],
           ["mistake-review", t("Every miss comes back")],
           ["spaced-review", t("Before you forget it")],
@@ -116,14 +116,14 @@ async function PracticeChapter({ names }: { names: Names }) {
           />
           <Stem />
           <Plate
-            alt={t("A certificate of completion with the learner's name.")}
+            alt={t("A certificate of completion with the learner’s name.")}
             name="homeCertificate"
           />
         </Scene>
       }
     >
       <SectionNumber name={groups.practice} number="03" />
-      <h2 className="st-h2 st-trim">{t("See if you're ready before it counts.")}</h2>
+      <h2 className="st-h2 st-trim">{t("See if you’re ready before it counts.")}</h2>
       <p className="st-lead st-trim">
         {t(
           "Mock exams, conversations out loud, essays with feedback and a rival to beat. Then a certificate with your name on it.",
@@ -133,7 +133,7 @@ async function PracticeChapter({ names }: { names: Names }) {
         rows={rows(names, [
           ["mock-exams", t("Timed like the real one")],
           ["conversation-practice", t("Out loud")],
-          ["writing-feedback", t("By your exam's criteria")],
+          ["writing-feedback", t("By your exam’s criteria")],
           ["challenges", t("A rival to beat")],
           ["certificates", t("For each course you finish")],
         ])}

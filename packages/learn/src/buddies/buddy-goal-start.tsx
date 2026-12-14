@@ -55,7 +55,7 @@ export function BuddyGoalStart({
   // The hello says the buddy is an AI, since it opens the conversation (EU AI Act art. 50;
   // Decreto 12.880/2026 art. 11 for minors).
   const greeting = t(
-    "Hi! I'm {name}, your AI study buddy. Tell me what you want to learn, and I'll build your plan.",
+    "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, and I’ll build your plan.",
     { name: identity.name },
   );
 

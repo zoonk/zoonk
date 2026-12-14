@@ -48,7 +48,7 @@ export function TricksterShieldPlates({
 
   return (
     <div
-      aria-label={t("The Trickster's shield")}
+      aria-label={t("The Trickster’s shield")}
       aria-valuemax={segments}
       aria-valuemin={0}
       aria-valuenow={cracked}

@@ -291,7 +291,7 @@ private struct PlanNoToolsPath: View {
     return await editor.apply(
       sentence: String(
         localized:
-          "You won't use \(names.formatted(.list(type: .and))): you'll learn with examples.",
+          "You won’t use \(names.formatted(.list(type: .and))): you’ll learn with examples.",
         table: "Plan")
     ) { api, token in
       try await api.chooseTools(
@@ -347,7 +347,7 @@ struct PlanToolChoiceSheet: View {
               "Adding a setup lesson", tableName: "Plan",
               comment: "A tool's setup lesson is being written"),
             hint: Text(
-              "Your plan updates as soon as it's ready.", tableName: "Plan",
+              "Your plan updates as soon as it’s ready.", tableName: "Plan",
               comment: "The plan takes the setup lesson by itself once it's written"))
         } else {
           choices.disabled(editor.isSaving)
@@ -355,7 +355,7 @@ struct PlanToolChoiceSheet: View {
           if failed {
             FailureLine(
               message: LocalizedStringResource(
-                "That didn't save. Try again.", table: "Plan",
+                "That didn’t save. Try again.", table: "Plan",
                 comment: "The tool choice didn't save; Save tries again"))
           }
         }
@@ -406,13 +406,13 @@ struct PlanToolChoiceSheet: View {
     Section {
       option(
         .have, Text("I have it", tableName: "Plan"),
-        Text("You'll practice on your own device.", tableName: "Plan"))
+        Text("You’ll practice on your own device.", tableName: "Plan"))
       option(
-        .setup, Text("I'll set it up", tableName: "Plan"),
+        .setup, Text("I’ll set it up", tableName: "Plan"),
         Text("A short lesson shows how, right before you need it.", tableName: "Plan"))
       option(
-        .none, Text("I won't use it", tableName: "Plan"),
-        Text("You'll practice with examples instead.", tableName: "Plan"))
+        .none, Text("I won’t use it", tableName: "Plan"),
+        Text("You’ll practice with examples instead.", tableName: "Plan"))
     } header: {
       VStack(alignment: .leading, spacing: 4) {
         if let names = ToolName(tool.name).choices {
@@ -462,10 +462,10 @@ struct PlanToolChoiceSheet: View {
           table: "Plan", comment: "Says a setup lesson comes first")
       case .have:
         String(
-          localized: "You have \(names), so there's nothing to set up.", table: "Plan",
+          localized: "You have \(names), so there’s nothing to set up.", table: "Plan",
           comment: "Says the learner has the tool")
       case .none:
-        String(localized: "You won't use \(names): you'll learn with examples.", table: "Plan")
+        String(localized: "You won’t use \(names): you’ll learn with examples.", table: "Plan")
       }
 
     let saved = await editor.apply(sentence: sentence) { api, token in

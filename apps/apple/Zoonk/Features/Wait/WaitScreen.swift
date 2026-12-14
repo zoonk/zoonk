@@ -375,7 +375,7 @@ struct WaitBar<Extra: View>: View {
       }
     case .allGuessed:
       Text(
-        "That's all for now.", tableName: "Onboarding",
+        "That’s all for now.", tableName: "Onboarding",
         comment: "Under a quiz's last answer: there are no more guesses"
       )
       .typeStyle(.note)

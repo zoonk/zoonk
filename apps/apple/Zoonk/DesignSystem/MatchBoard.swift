@@ -563,7 +563,7 @@ enum MatchAnnouncement {
   static func missed(_ left: String, _ right: String) -> String {
     fill(
       String(
-        localized: "\(slot.left) and \(slot.right) don't go together.", table: "Activities"),
+        localized: "\(slot.left) and \(slot.right) don’t go together.", table: "Activities"),
       left: left, right: right)
   }
 

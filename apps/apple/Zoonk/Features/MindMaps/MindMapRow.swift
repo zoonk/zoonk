@@ -275,16 +275,16 @@ struct MindMapRow: View {
     case .ready:
       if map.image == nil {
         return String(
-          localized: "Its picture had mistakes, so here's the mind map as text.", table: "MindMaps")
+          localized: "Its picture had mistakes, so here’s the mind map as text.", table: "MindMaps")
       }
 
       return ready
     case .failed:
       return String(
-        localized: "It couldn't be made this time.", table: "MindMaps")
+        localized: "It couldn’t be made this time.", table: "MindMaps")
     case .unreachable:
       return String(
-        localized: "We couldn't reach the server. Check your connection.", table: "MindMaps")
+        localized: "We couldn’t reach the server. Check your connection.", table: "MindMaps")
     case .writingLessons, .drawing:
       return nil
     }
@@ -306,10 +306,10 @@ struct MindMapRow: View {
     switch shown {
     case .writingLessons:
       String(
-        localized: "This takes a few minutes. You can leave; it'll be here.", table: "MindMaps")
+        localized: "This takes a few minutes. You can leave; it’ll be here.", table: "MindMaps")
     case .drawing:
       String(
-        localized: "About half a minute. You can leave; it'll be here.", table: "MindMaps")
+        localized: "About half a minute. You can leave; it’ll be here.", table: "MindMaps")
     default:
       nil
     }

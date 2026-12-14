@@ -64,24 +64,24 @@ export function useStateLines(input: MindMapCopyInput): {
 
   if (input.shown === "writingLessons") {
     return {
-      hint: t("This takes a few minutes. You can leave; it'll be here."),
+      hint: t("This takes a few minutes. You can leave; it’ll be here."),
       line: t("Writing the lessons, then the mind map…"),
     };
   }
 
   if (input.shown === "drawing") {
     return {
-      hint: t("About half a minute. You can leave; it'll be here."),
+      hint: t("About half a minute. You can leave; it’ll be here."),
       line: t("Drawing the mind map…"),
     };
   }
 
   if (input.shown === "failed") {
-    return { hint: null, line: t("It couldn't be made this time.") };
+    return { hint: null, line: t("It couldn’t be made this time.") };
   }
 
   if (input.shown === "unreachable") {
-    return { hint: null, line: t("We couldn't reach the server. Check your connection.") };
+    return { hint: null, line: t("We couldn’t reach the server. Check your connection.") };
   }
 
   return { hint: null, line: input.shown === "ready" ? ready : available };

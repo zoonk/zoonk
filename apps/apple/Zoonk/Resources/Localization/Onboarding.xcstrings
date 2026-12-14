@@ -2297,7 +2297,7 @@
         }
       }
     },
-    "Can't be read anymore" : {
+    "Can’t be read anymore" : {
       "comment" : "Read by screen readers after the name of an attached file that's gone, so it must be added again.",
       "localizations" : {
         "de" : {
@@ -2356,7 +2356,7 @@
         }
       }
     },
-    "Can't listen now" : {
+    "Can’t listen now" : {
       "comment" : "Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.",
       "localizations" : {
         "de" : {
@@ -2592,7 +2592,7 @@
         }
       }
     },
-    "Checking if it's an exam, a language or a subject…" : {
+    "Checking if it’s an exam, a language or a subject…" : {
       "comment" : "What the wait is doing while a typed goal is read",
       "localizations" : {
         "de" : {
@@ -5782,7 +5782,7 @@
         }
       }
     },
-    "From its usual dates. We'll tell you when the official ones are out." : {
+    "From its usual dates. We’ll tell you when the official ones are out." : {
       "comment" : "Under exam dates estimated from past years",
       "localizations" : {
         "de" : {
@@ -6312,7 +6312,7 @@
         }
       }
     },
-    "Here's what we understood" : {
+    "Here’s what we understood" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6606,7 +6606,7 @@
         }
       }
     },
-    "I didn't understand" : {
+    "I didn’t understand" : {
       "comment" : "Button on a listening question, after the learner played the message: they heard it and didn't understand it.",
       "localizations" : {
         "de" : {
@@ -6665,7 +6665,7 @@
         }
       }
     },
-    "I don't know yet" : {
+    "I don’t know yet" : {
       "comment" : "Answers a placement question without guessing\nAnswers the exam date question: the learner doesn't know the date yet",
       "localizations" : {
         "de" : {
@@ -7192,7 +7192,7 @@
         }
       }
     },
-    "If you stop now, questions you haven't answered won't count." : {
+    "If you stop now, questions you haven’t answered won’t count." : {
       "comment" : "Under the title of the sheet behind a test's ✕",
       "localizations" : {
         "de" : {
@@ -7487,7 +7487,7 @@
         }
       }
     },
-    "Just for fun. Your answers don't count." : {
+    "Just for fun. Your answers don’t count." : {
       "comment" : "Under a quiz question shown while the learner waits for their course: a guess never counts. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it.",
       "localizations" : {
         "de" : {
@@ -8083,7 +8083,7 @@
         }
       }
     },
-    "Let's start with your lessons" : {
+    "Let’s start with your lessons" : {
       "comment" : "Title when no test could be made for a goal; nothing is wrong",
       "localizations" : {
         "de" : {
@@ -9086,7 +9086,7 @@
         }
       }
     },
-    "Next, we'll show you what we understood." : {
+    "Next, we’ll show you what we understood." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9850,7 +9850,7 @@
         }
       }
     },
-    "Nothing, I'm just starting" : {
+    "Nothing, I’m just starting" : {
       "comment" : "Level choice",
       "localizations" : {
         "de" : {
@@ -9968,7 +9968,7 @@
         }
       }
     },
-    "Only what's new or hard" : {
+    "Only what’s new or hard" : {
       "comment" : "Level choice detail",
       "localizations" : {
         "de" : {
@@ -12451,7 +12451,7 @@
         }
       }
     },
-    "Reading the exam's official documents" : {
+    "Reading the exam’s official documents" : {
       "comment" : "Title while an exam's official documents are read",
       "localizations" : {
         "de" : {
@@ -12510,7 +12510,7 @@
         }
       }
     },
-    "Reading the last edition's official documents" : {
+    "Reading the last edition’s official documents" : {
       "comment" : "Title while the last edition of an exam's official documents is read",
       "localizations" : {
         "de" : {
@@ -13630,7 +13630,7 @@
         }
       }
     },
-    "Save your plan so it's here next time." : {
+    "Save your plan so it’s here next time." : {
       "comment" : "A guest's plan isn't saved to an account yet",
       "localizations" : {
         "de" : {
@@ -13807,7 +13807,7 @@
         }
       }
     },
-    "See it whenever you're ready." : {
+    "See it whenever you’re ready." : {
       "comment" : "Under \"Your plan is ready\" when the plan shows next",
       "localizations" : {
         "de" : {
@@ -16177,7 +16177,7 @@
         }
       }
     },
-    "That didn't save. Try again." : {
+    "That didn’t save. Try again." : {
       "comment" : "A change couldn't be saved",
       "localizations" : {
         "de" : {
@@ -16236,7 +16236,7 @@
         }
       }
     },
-    "That's all for now." : {
+    "That’s all for now." : {
       "comment" : "Under a quiz's last answer: there are no more guesses",
       "localizations" : {
         "de" : {
@@ -16295,7 +16295,7 @@
         }
       }
     },
-    "That's all the goals you can study at once" : {
+    "That’s all the goals you can study at once" : {
       "comment" : "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month",
       "localizations" : {
         "de" : {
@@ -16354,7 +16354,7 @@
         }
       }
     },
-    "That's all the goals you can study at once. Pause one, or subscribe to study more." : {
+    "That’s all the goals you can study at once. Pause one, or subscribe to study more." : {
       "comment" : "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress",
       "localizations" : {
         "de" : {
@@ -16413,7 +16413,7 @@
         }
       }
     },
-    "The audio didn't play." : {
+    "The audio didn’t play." : {
       "comment" : "A level test listening question's message failed to play",
       "localizations" : {
         "de" : {
@@ -16647,7 +16647,7 @@
         }
       }
     },
-    "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes." : {
+    "The next edition’s documents aren’t out yet, so your plan follows the last one’s subjects and topics. We’ll tell you when the new ones are out. This usually takes a few minutes." : {
       "comment" : "While the last edition of an exam's documents is read",
       "localizations" : {
         "de" : {
@@ -16706,7 +16706,7 @@
         }
       }
     },
-    "The official date comes out in the exam's notice. Know it already? Set it here." : {
+    "The official date comes out in the exam’s notice. Know it already? Set it here." : {
       "comment" : "Under an exam date that isn't out yet, from its notice",
       "localizations" : {
         "de" : {
@@ -16765,7 +16765,7 @@
         }
       }
     },
-    "The official date comes out on the exam's official calendar. Know it already? Set it here." : {
+    "The official date comes out on the exam’s official calendar. Know it already? Set it here." : {
       "comment" : "Under an exam date that isn't out yet",
       "localizations" : {
         "de" : {
@@ -17419,7 +17419,7 @@
         }
       }
     },
-    "This plan follows the exam's usual structure while we finish reading its official documents. If they change your plan, you'll decide on Today." : {
+    "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today." : {
       "comment" : "Under a plan revealed before its exam's official documents were read",
       "localizations" : {
         "de" : {
@@ -18849,7 +18849,7 @@
         }
       }
     },
-    "We can't help with this goal" : {
+    "We can’t help with this goal" : {
       "comment" : "A goal the app declines",
       "localizations" : {
         "de" : {
@@ -18908,7 +18908,7 @@
         }
       }
     },
-    "We can't read “%@” anymore. Remove it and add it again." : {
+    "We can’t read “%@” anymore. Remove it and add it again." : {
       "comment" : "Under the learner's attached material when one item sent with their goal can't be read anymore. {title} is its name, like \"Cell cycle.pdf\".",
       "localizations" : {
         "de" : {
@@ -18967,7 +18967,7 @@
         }
       }
     },
-    "We can't read some of your files anymore. Remove them and add them again." : {
+    "We can’t read some of your files anymore. Remove them and add them again." : {
       "comment" : "Under the learner's attached material when several items sent with their goal can't be read anymore.",
       "localizations" : {
         "de" : {
@@ -19026,7 +19026,7 @@
         }
       }
     },
-    "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text." : {
+    "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text." : {
       "comment" : "A file of a kind that can't be read",
       "localizations" : {
         "de" : {
@@ -19085,7 +19085,7 @@
         }
       }
     },
-    "We can't teach %@ yet" : {
+    "We can’t teach %@ yet" : {
       "comment" : "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'guitar'",
       "localizations" : {
         "de" : {
@@ -19144,7 +19144,7 @@
         }
       }
     },
-    "We couldn't add that. Try again in a moment." : {
+    "We couldn’t add that. Try again in a moment." : {
       "comment" : "Adding material failed",
       "localizations" : {
         "de" : {
@@ -19203,7 +19203,7 @@
         }
       }
     },
-    "We couldn't answer that. Try again in a moment." : {
+    "We couldn’t answer that. Try again in a moment." : {
       "comment" : "Answering a material question failed",
       "localizations" : {
         "de" : {
@@ -19262,7 +19262,7 @@
         }
       }
     },
-    "We couldn't load your goal" : {
+    "We couldn’t load your goal" : {
       "comment" : "A goal's onboarding failed to load",
       "localizations" : {
         "de" : {
@@ -19321,7 +19321,7 @@
         }
       }
     },
-    "We couldn't load your material." : {
+    "We couldn’t load your material." : {
       "comment" : "The material saved on Start couldn't be loaded",
       "localizations" : {
         "de" : {
@@ -19380,7 +19380,7 @@
         }
       }
     },
-    "We couldn't read “%@”. Try a sharper photo or paste the text." : {
+    "We couldn’t read “%@”. Try a sharper photo or paste the text." : {
       "comment" : "Under the learner's attached material when nothing could be read on one file, like a blurry photo of notes. {title} is its name, like \"Notes.jpg\".",
       "localizations" : {
         "de" : {
@@ -19439,7 +19439,7 @@
         }
       }
     },
-    "We couldn't read it, so your plan won't follow it." : {
+    "We couldn’t read it, so your plan won’t follow it." : {
       "comment" : "Under the learner's material on the goal card, when none of it could be read: nothing on it could be read, or it's gone. \"It\" is that material.",
       "localizations" : {
         "de" : {
@@ -19498,7 +19498,7 @@
         }
       }
     },
-    "We couldn't read that page. Try another link or paste its text." : {
+    "We couldn’t read that page. Try another link or paste its text." : {
       "comment" : "When a link the learner added leads to a page with nothing we can read on it. Nothing was added.",
       "localizations" : {
         "de" : {
@@ -19557,7 +19557,7 @@
         }
       }
     },
-    "We couldn't read these files, so your plan won't follow them." : {
+    "We couldn’t read these files, so your plan won’t follow them." : {
       "comment" : "Under the learner's files on the goal card, when none of them could be read: nothing on them could be read, or they're gone.",
       "localizations" : {
         "de" : {
@@ -19616,7 +19616,7 @@
         }
       }
     },
-    "We couldn't read these files. Try sharper photos or paste the text." : {
+    "We couldn’t read these files. Try sharper photos or paste the text." : {
       "comment" : "Under the learner's attached material when nothing could be read on several of their files, like blurry photos of notes. The files are marked in red above.",
       "localizations" : {
         "de" : {
@@ -19675,7 +19675,7 @@
         }
       }
     },
-    "We couldn't read your goal. Try again in a moment." : {
+    "We couldn’t read your goal. Try again in a moment." : {
       "comment" : "Sending a typed goal failed",
       "localizations" : {
         "de" : {
@@ -19734,7 +19734,7 @@
         }
       }
     },
-    "We couldn't save your goal. Try again in a moment." : {
+    "We couldn’t save your goal. Try again in a moment." : {
       "comment" : "Creating the confirmed goals failed",
       "localizations" : {
         "de" : {
@@ -19793,7 +19793,7 @@
         }
       }
     },
-    "We couldn't save your material." : {
+    "We couldn’t save your material." : {
       "comment" : "The material is still in this box but couldn't be saved for another visit",
       "localizations" : {
         "de" : {
@@ -19969,7 +19969,7 @@
         }
       }
     },
-    "We'll read it again. To fix one detail, use its pencil below." : {
+    "We’ll read it again. To fix one detail, use its pencil below." : {
       "comment" : "Under the typed words while they're being changed",
       "localizations" : {
         "de" : {
@@ -20028,7 +20028,7 @@
         }
       }
     },
-    "We'll write you a short explanation that takes about 5 minutes to read." : {
+    "We’ll write you a short explanation that takes about 5 minutes to read." : {
       "comment" : "Offers a quick explanation of the learner's question, written once they tap Explain it",
       "localizations" : {
         "de" : {
@@ -20040,7 +20040,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We'll write you a short explanation that takes about 5 minutes to read."
+            "value" : "We’ll write you a short explanation that takes about 5 minutes to read."
           }
         },
         "es" : {
@@ -20093,7 +20093,7 @@
         }
       }
     },
-    "We're choosing what you learn first. A new subject can take a minute or two." : {
+    "We’re choosing what you learn first. A new subject can take a minute or two." : {
       "comment" : "Shown while a goal's plan is built",
       "localizations" : {
         "de" : {
@@ -20623,7 +20623,7 @@
         }
       }
     },
-    "What you'll use it for" : {
+    "What you’ll use it for" : {
       "comment" : "Box for what the learner uses the subject for at work",
       "localizations" : {
         "de" : {
@@ -20682,7 +20682,7 @@
         }
       }
     },
-    "What's your goal?" : {
+    "What’s your goal?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21210,7 +21210,7 @@
         }
       }
     },
-    "Which country's exam is it?" : {
+    "Which country’s exam is it?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22857,7 +22857,7 @@
         }
       }
     },
-    "You're adding material quickly. Try again in a few minutes." : {
+    "You’re adding material quickly. Try again in a few minutes." : {
       "comment" : "Material is added too quickly",
       "localizations" : {
         "de" : {
@@ -22916,7 +22916,7 @@
         }
       }
     },
-    "You're asking quickly. Try again in a few minutes." : {
+    "You’re asking quickly. Try again in a few minutes." : {
       "comment" : "Material questions are asked too quickly",
       "localizations" : {
         "de" : {
@@ -22975,7 +22975,7 @@
         }
       }
     },
-    "You're on the list. We'll let you know when lessons for playing are ready." : {
+    "You’re on the list. We’ll let you know when lessons for playing are ready." : {
       "comment" : "After joining the instrument waitlist",
       "localizations" : {
         "de" : {
@@ -23034,7 +23034,7 @@
         }
       }
     },
-    "You're starting goals quickly. Try again in a few minutes." : {
+    "You’re starting goals quickly. Try again in a few minutes." : {
       "comment" : "The learner is starting goals too quickly",
       "localizations" : {
         "de" : {
@@ -23798,7 +23798,7 @@
         }
       }
     },
-    "Your plan and lessons follow only this material. We couldn't read “%@”." : {
+    "Your plan and lessons follow only this material. We couldn’t read “%@”." : {
       "comment" : "Under the learner's material on the goal card, when nothing could be read on one of their files. \"This material\" is what the row lists; {title} is the file it couldn't read, like \"Notes.jpg\".",
       "localizations" : {
         "de" : {
@@ -23857,7 +23857,7 @@
         }
       }
     },
-    "Your plan and lessons follow only this material. We couldn't read the other files." : {
+    "Your plan and lessons follow only this material. We couldn’t read the other files." : {
       "comment" : "Under the learner's material on the goal card, when nothing could be read on several of their files. \"This material\" is what the row lists.",
       "localizations" : {
         "de" : {
@@ -23916,7 +23916,7 @@
         }
       }
     },
-    "Your plan and lessons follow only this material. We couldn't read the rest." : {
+    "Your plan and lessons follow only this material. We couldn’t read the rest." : {
       "comment" : "Under the learner's material on the goal card, when some of it is gone. \"This material\" is what the row lists.",
       "localizations" : {
         "de" : {
@@ -24328,7 +24328,7 @@
         }
       }
     },
-    "Your plan will follow the exam's subjects, topics and dates. This usually takes a few minutes." : {
+    "Your plan will follow the exam’s subjects, topics and dates. This usually takes a few minutes." : {
       "comment" : "While an exam's public notice is read",
       "localizations" : {
         "de" : {
@@ -24387,7 +24387,7 @@
         }
       }
     },
-    "Your plan will follow the official guide's parts, topics and dates. This usually takes a few minutes." : {
+    "Your plan will follow the official guide’s parts, topics and dates. This usually takes a few minutes." : {
       "comment" : "While a language certificate's official guide is read",
       "localizations" : {
         "de" : {
@@ -24800,7 +24800,7 @@
         }
       }
     },
-    "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?" : {
+    "Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?" : {
       "comment" : "Why a goal is declined",
       "localizations" : {
         "de" : {

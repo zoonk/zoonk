@@ -85,7 +85,7 @@ export function CountryStep({
       pending={pending}
       subject={subject}
       title={
-        exam ? t("Which country's exam is it?") : t("Which country should your lessons be about?")
+        exam ? t("Which country’s exam is it?") : t("Which country should your lessons be about?")
       }
     >
       <ListGroup>

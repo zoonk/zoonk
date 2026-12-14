@@ -43,7 +43,7 @@ async function getDuelQuestions(): Promise<Question[]> {
         t({
           description:
             "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "It can't pass through two slits",
+          message: "It can’t pass through two slits",
         }),
       ],
       question: t({
@@ -63,7 +63,7 @@ async function getDuelQuestions(): Promise<Question[]> {
         t({
           description:
             "An example challenge question on a public page, about light and quantum physics, for a visitor to try.",
-          message: "A packet of light's energy",
+          message: "A packet of light’s energy",
         }),
         t({
           description:

@@ -70,7 +70,7 @@ private struct TutorConversationView<Header: View>: View {
                   FailureLine(
                     message: failure == .failed
                       ? String(
-                        localized: "We couldn't send your last question. Try again.", table: "Tutor"
+                        localized: "We couldn’t send your last question. Try again.", table: "Tutor"
                       )
                       : failure.message,
                     reports: failure == .failed ? .line : nil
@@ -243,7 +243,7 @@ private struct TutorConversationView<Header: View>: View {
         if conversation.earlierFailed {
           FailureLine(
             message: LocalizedStringResource(
-              "Couldn't load earlier messages. Try again.", table: "Tutor")
+              "Couldn’t load earlier messages. Try again.", table: "Tutor")
           )
           .typeStyle(.note)
         }

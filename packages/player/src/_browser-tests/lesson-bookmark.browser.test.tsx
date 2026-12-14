@@ -7,7 +7,7 @@ import { type LessonPlayerProviderProps } from "../lesson/lesson-player-provider
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
 
-const FAILED = "Couldn't save this lesson. Try again.";
+const FAILED = "Couldn’t save this lesson. Try again.";
 const RIGHT_OPTION = "Where the electron is most likely to be found";
 
 /** The toasts' titles: with no styles loaded, they sit out of view. */

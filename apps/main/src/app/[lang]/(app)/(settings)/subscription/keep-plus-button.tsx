@@ -28,7 +28,7 @@ export function KeepPlusButton({ place = "bar" }: { place?: "bar" | "row" }) {
       }
 
       if (outcome === "failed") {
-        showErrorToast(t("We couldn't keep Plus. Try again or email hello@zoonk.com."));
+        showErrorToast(t("We couldn’t keep Plus. Try again or email hello@zoonk.com."));
       }
 
       if (outcome === "unavailable") {

@@ -941,7 +941,7 @@
         }
       }
     },
-    "We couldn't load this explanation" : {
+    "We couldn’t load this explanation" : {
       "comment" : "A quick explanation failed to load",
       "localizations" : {
         "de" : {

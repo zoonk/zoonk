@@ -6,10 +6,10 @@
     <string name="buddy_page_past_conversations">Past conversations</string>
 
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
-    <string name="buddy_page_greeting">Hi! I\'m %1$s, your AI study buddy. Ask me anything, or tell me what to change in your plan.</string>
+    <string name="buddy_page_greeting">Hi! I’m %1$s, your AI study buddy. Ask me anything, or tell me what to change in your plan.</string>
     <string name="buddy_page_goal_placeholder">What you want to learn</string>
     <string name="buddy_page_goal_label">Your goal</string>
-    <string name="buddy_page_goal_greeting">Hi! I\'m %1$s, your AI study buddy. Tell me what you want to learn, and I\'ll build your plan.</string>
+    <string name="buddy_page_goal_greeting">Hi! I’m %1$s, your AI study buddy. Tell me what you want to learn, and I’ll build your plan.</string>
     <string name="buddy_page_placeholder">Ask anything</string>
     <string name="buddy_page_suggest_next">What should I study next?</string>
     <string name="buddy_page_suggest_known">Can I skip what I already know?</string>
@@ -22,10 +22,10 @@
     <string name="buddy_page_new_conversation">New conversation</string>
     <!-- A button under a list that loads more of its rows. -->
     <string name="buddy_page_show_more">Show more</string>
-    <string name="buddy_page_conversations_more_failed">Couldn\'t load more conversations. Try again.</string>
+    <string name="buddy_page_conversations_more_failed">Couldn’t load more conversations. Try again.</string>
 
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
-    <string name="buddy_page_energy_named">%1$s\'s Energy</string>
+    <string name="buddy_page_energy_named">%1$s’s Energy</string>
     <string name="buddy_page_remembers">What %1$s remembers</string>
 
 </resources>

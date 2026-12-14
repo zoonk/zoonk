@@ -98,14 +98,14 @@ export function NotDrawn({
   const t = useExtracted();
 
   return (
-    <StopScreen title={t("We haven't drawn this one yet")}>
+    <StopScreen title={t("We haven’t drawn this one yet")}>
       {guest ? (
         <div className="flex flex-col items-start gap-2" data-slot="sign-up-gate" role="status">
           <GateWords
             line={t({
               description:
                 "Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can.",
-              message: "You've made all the maps you can without an account.",
+              message: "You’ve made all the maps you can without an account.",
             })}
           />
           <CreateAccountLink href={links.signUp} />
@@ -115,7 +115,7 @@ export function NotDrawn({
           {t({
             description:
               "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.",
-            message: "You've used your mind maps. Subscribe to make this one now.",
+            message: "You’ve used your mind maps. Subscribe to make this one now.",
           })}
         </SubscribeGate>
       )}

@@ -11,7 +11,7 @@ import { LONG_NOTES, LONG_NOTES_TITLE, pasteInto } from "./paste";
 
 const PHOTO = "Cell cycle notes.jpg";
 const NOTES = "Interphase: G1, S and G2.\n\nMitosis: prophase, metaphase, anaphase, telophase.";
-const UNREADABLE_LINE = `We couldn't read “${PHOTO}”. Try a sharper photo or paste the text.`;
+const UNREADABLE_LINE = `We couldn’t read “${PHOTO}”. Try a sharper photo or paste the text.`;
 const DRAFT_URL = /\/start\?draft=[0-9a-f-]{36}$/u;
 
 async function addUpload({
@@ -152,10 +152,10 @@ async function refuseFile(
   await release?.();
 
   await expect(
-    page.getByText(period === "day" ? "No more material today" : "You've used your uploads"),
+    page.getByText(period === "day" ? "No more material today" : "You’ve used your uploads"),
   ).toBeVisible();
 
-  await expect(page.getByText("We couldn't add that", { exact: false })).toBeHidden();
+  await expect(page.getByText("We couldn’t add that", { exact: false })).toBeHidden();
   await expect(page.locator('[data-slot="uploads-left"]')).toHaveCount(0);
   await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
   expect(signs).toHaveLength(1);
@@ -436,7 +436,7 @@ test.describe("Material that's read after it's added", () => {
 
     finishAdding();
 
-    await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
+    await expect(page.getByText("We couldn’t add that. Try again in a moment.")).toBeVisible();
     await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(words);
     await expect(page).toHaveURL(/\/start$/u);
   });
@@ -455,7 +455,7 @@ test.describe("Material that's read after it's added", () => {
     const goalBox = page.getByRole("textbox", { name: "I want to" });
     await pasteInto(goalBox, "https://example.com/syllabus");
 
-    await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
+    await expect(page.getByText("We couldn’t add that. Try again in a moment.")).toBeVisible();
     await expect(page.getByRole("list", { name: "Your material" })).toBeHidden();
   });
 
@@ -546,7 +546,7 @@ test.describe("Today's upload request with material that's read after it's added
       await pasteInto(field, LONG_NOTES);
 
       await expect(page.getByRole("button", { exact: true, name: "Send" })).toBeEnabled();
-      await expect(page.getByText("You've used your uploads")).toBeVisible();
+      await expect(page.getByText("You’ve used your uploads")).toBeVisible();
     });
   });
 

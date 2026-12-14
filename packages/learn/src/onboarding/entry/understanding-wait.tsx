@@ -61,7 +61,7 @@ function UnderstandingWaitScreen({
           <OnboardingHeading>
             <OnboardingTitle>{t("Understanding your goal")}</OnboardingTitle>
             <OnboardingDescription>
-              {t("Next, we'll show you what we understood.")}
+              {t("Next, we’ll show you what we understood.")}
             </OnboardingDescription>
           </OnboardingHeading>
           <GenerationTimelineProgress

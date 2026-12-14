@@ -25,12 +25,12 @@
     <string name="activities_music_play_sound">Play the sound</string>
     <string name="activities_music_play_then_pick">Play the sound, then pick.</string>
     <string name="activities_music_legend_open">Play without pressing a fret</string>
-    <string name="activities_music_legend_muted">Don\'t play this string</string>
+    <string name="activities_music_legend_muted">Don’t play this string</string>
     <string name="activities_music_your_notes">Your notes</string>
-    <string name="activities_music_cant_listen_now">I can\'t listen now</string>
+    <string name="activities_music_cant_listen_now">I can’t listen now</string>
     <string name="activities_music_can_listen_now">I can listen now</string>
     <string name="activities_music_sound_notes">The sound plays: %1$s</string>
-    <string name="activities_music_sound_unavailable">The sound couldn\'t load. You can still see every note.</string>
+    <string name="activities_music_sound_unavailable">The sound couldn’t load. You can still see every note.</string>
 
     <string name="activities_music_piano_keys">Piano keys</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
@@ -41,7 +41,7 @@
     <string name="activities_music_same_chord_guitar">Same chord on guitar</string>
     <string name="activities_music_same_notes_guitar">Same notes on guitar</string>
     <string name="activities_music_answer_on_guitar">One way to play the answer</string>
-    <string name="activities_music_no_hand_shape">These notes don\'t fit in one hand shape on the guitar.</string>
+    <string name="activities_music_no_hand_shape">These notes don’t fit in one hand shape on the guitar.</string>
     <string name="activities_music_lower_frets">Lower frets</string>
     <string name="activities_music_higher_frets">Higher frets</string>
     <string name="activities_music_frets">Frets %1$d to %2$d</string>
@@ -118,7 +118,7 @@
     </plurals>
     <string name="activities_music_sound_check_listen">Listen to the clicks…</string>
     <string name="activities_music_sound_check_tap">Tap with each click · %1$d of %2$d</string>
-    <string name="activities_music_sound_check_failed">We couldn\'t match enough taps to the clicks. Try again, tapping with each one.</string>
+    <string name="activities_music_sound_check_failed">We couldn’t match enough taps to the clicks. Try again, tapping with each one.</string>
     <string name="activities_music_sound_check_done">All set.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="activities_music_sound_check_start">Start</string>

@@ -32,7 +32,7 @@ struct ReviewIntro: View {
           "Just before you forget", tableName: "Session",
           comment: "How reviews work: when an idea comes back"),
         Text(
-          "Each idea you study comes back right before you'd start to forget it.",
+          "Each idea you study comes back right before you’d start to forget it.",
           tableName: "Session", comment: "How reviews work: when an idea comes back"))
 
       row(
@@ -41,7 +41,7 @@ struct ReviewIntro: View {
           "Right answers wait longer", tableName: "Session",
           comment: "How reviews work: how answers move an idea's next review"),
         Text(
-          "Get it right and it returns in days, then weeks, then months. Miss it and it's back sooner.",
+          "Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner.",
           tableName: "Session",
           comment: "How reviews work: how answers move an idea's next review"))
 

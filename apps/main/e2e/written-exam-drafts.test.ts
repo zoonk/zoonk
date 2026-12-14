@@ -156,7 +156,7 @@ test.describe("Written answer drafts", () => {
       await sending;
       await second.getByLabel("Your answer").fill("Unsaved in the second tab");
 
-      await expect(second.getByText("Not saved yet. It's kept on this device.")).toBeVisible();
+      await expect(second.getByText("Not saved yet. It’s kept on this device.")).toBeVisible();
 
       release(null);
       await first.getByRole("link", { exact: true, name: "Leave" }).click();
@@ -221,7 +221,7 @@ test.describe("Written answer drafts", () => {
   }) => {
     const learner = await createWrittenExamGoal();
     const page = await openAs(browser, learner.user);
-    const notSaved = page.getByText("Not saved yet. It's kept on this device.");
+    const notSaved = page.getByText("Not saved yet. It’s kept on this device.");
 
     try {
       const { blockId } = await startWrittenQuestion(page);
@@ -245,7 +245,7 @@ test.describe("Written answer drafts", () => {
       await page.getByRole("link", { exact: true, name: "Leave" }).click();
 
       await page
-        .getByRole("alertdialog", { name: "Your answer isn't saved yet" })
+        .getByRole("alertdialog", { name: "Your answer isn’t saved yet" })
         .getByRole("button", { name: "Keep writing" })
         .click();
 
@@ -307,7 +307,7 @@ test.describe("Written answer drafts", () => {
 
       await page.getByRole("button", { name: "Grade answer" }).click();
 
-      await expect(page.getByText(/That didn't go through/u)).toBeVisible();
+      await expect(page.getByText(/That didn’t go through/u)).toBeVisible();
 
       let lateSaves = 0;
 

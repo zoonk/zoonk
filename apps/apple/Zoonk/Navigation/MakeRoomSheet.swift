@@ -20,7 +20,7 @@ struct MakeRoomSheet: View {
       ZoonkList {
         Section {
           Text(
-            "That's as many goals as you can study at once. Pause one to start this one.",
+            "That’s as many goals as you can study at once. Pause one to start this one.",
             tableName: "Navigation",
             comment:
               "In the sheet that makes room for a goal waiting to start, above the learner's goals"
@@ -36,7 +36,7 @@ struct MakeRoomSheet: View {
             if failed {
               FailureLine(
                 message: LocalizedStringResource(
-                  "We couldn't start this goal. Try again.", table: "Navigation",
+                  "We couldn’t start this goal. Try again.", table: "Navigation",
                   comment: "A goal waiting in the goal switcher didn't start"))
             }
           }

@@ -338,7 +338,7 @@ private struct ListeningPlayerView: View {
       if recordings.failed.contains(playsKey) {
         FailureLine(
           message: LocalizedStringResource(
-            "The recording didn't load. Check your connection and try again.",
+            "The recording didn’t load. Check your connection and try again.",
             table: "Practice")
         )
         .typeStyle(.note)
@@ -436,7 +436,7 @@ private struct ListeningPlayerView: View {
 
     if isPlaying {
       return LocalizedStringResource(
-        "Playing. It doesn't pause, like in the exam.", table: "Practice")
+        "Playing. It doesn’t pause, like in the exam.", table: "Practice")
     }
 
     if played == 0 {
@@ -451,7 +451,7 @@ private struct ListeningPlayerView: View {
       ? LocalizedStringResource(
         "You can listen one more time.", table: "Practice")
       : LocalizedStringResource(
-        "You've used every play. Answer from what you heard.", table: "Practice")
+        "You’ve used every play. Answer from what you heard.", table: "Practice")
   }
 
   private func play() {

@@ -172,7 +172,7 @@ test.describe("Course certificates", () => {
       await visitorPage.goto(`/c/${certificate.code}`);
 
       await expect(
-        visitorPage.getByRole("heading", { level: 1, name: "We couldn't find this certificate" }),
+        visitorPage.getByRole("heading", { level: 1, name: "We couldn’t find this certificate" }),
       ).toBeVisible();
     } finally {
       await visitor.close();

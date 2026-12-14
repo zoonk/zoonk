@@ -54,7 +54,7 @@ export function CallIntro({ call }: { call: ChallengeCall }) {
           message: "A live call where you get your point across. Speak or type.",
         })}
         eyebrow={eyebrow}
-        title={call.title ?? t("The unit's call")}
+        title={call.title ?? t("The unit’s call")}
       />
 
       <TaskMeta

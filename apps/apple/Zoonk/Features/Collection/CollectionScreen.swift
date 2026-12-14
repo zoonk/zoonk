@@ -108,7 +108,7 @@ private struct CollectionContent: View {
         if wearing.outcome == false {
           FailureLine(
             message: LocalizedStringResource(
-              "We couldn't save your buddy. Try again.", table: "Buddy",
+              "We couldn’t save your buddy. Try again.", table: "Buddy",
               comment: "Saving the buddy failed")
           )
           .typeStyle(.note)
@@ -137,7 +137,7 @@ private struct CollectionContent: View {
         Section {
           FailureLine(
             message: LocalizedStringResource(
-              "We couldn't open this step. Try again.", table: "Today",
+              "We couldn’t open this step. Try again.", table: "Today",
               comment: "Under a step of the day, or a mission, that didn't open")
           )
           .typeStyle(.note)

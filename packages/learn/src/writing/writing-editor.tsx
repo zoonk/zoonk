@@ -49,7 +49,7 @@ export function WritingLineCount({
       return t({
         description:
           "The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.",
-        message: "about {used} of {lines} lines · the end won't be read",
+        message: "about {used} of {lines} lines · the end won’t be read",
         values,
       });
     }

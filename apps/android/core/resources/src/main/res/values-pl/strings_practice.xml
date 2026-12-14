@@ -18,11 +18,11 @@
   "practice_net_wrong": "aa70d02750bc22a47b7dd598a080fce51c979cf49e753f68697760350c08c1cb",
   "practice_next": "db5842247527a7dceca527a2cd6df1dcb109b1be2a02dfd2b6632bf64b0c2e06",
   "practice_progress": "08fa73db955304ed92ba8210656ac208124a90228a708c6a3a09d6ce51ca03bb",
-  "practice_save_error": "93fb049ab782f7702b498355f494032d6e634ad383e00d5b1af046c329fc0c3d",
+  "practice_save_error": "4ff0f2ae012fc0b2c94fe5340807a425ba3fc24191c08360b0116d1df59a636b",
   "practice_save_error_repeat": "9aff8583bd1d46205c6bba294b5b375c2bbd2b94e86ce26e76202a7e7618ecac",
   "practice_try_again": "5f8fcdce5874ccd9d0649e13dc2ed5b3120620af80a79b0e9af00a2079bf7fa2",
   "practice_undo": "a5c9b6b240f0fece8ff899b45a50de8db01237455a8963513435fc54fa379fd5",
-  "practice_undo_failed": "c92602014ff29d295293db1535919f34e18a8233b568be34b4d2913a8873ee09"
+  "practice_undo_failed": "b1fcde58e5f8030e1c0ea9be6b7e9901b1502c441f7ffdb7f815d48ae93db116"
 }
 -->
 <resources>

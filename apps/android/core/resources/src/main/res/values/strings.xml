@@ -18,13 +18,13 @@
     <string name="task_leave">Leave</string>
     <string name="gate_sign_in_title">Log in to continue</string>
     <!-- Title on a page that needs an account, once the learner is logged out of Zoonk. Not about a study session, which the app also calls a session. -->
-    <string name="gate_session_ended_title">You\'ve been logged out</string>
+    <string name="gate_session_ended_title">You’ve been logged out</string>
     <!-- Under "You've been logged out". Their plan is still saved; logging in shows it again. -->
     <string name="gate_session_ended_description">Log in to get back to your plan.</string>
     <string name="gate_log_in">Log in</string>
     <string name="gate_build_plan">Build my plan</string>
     <string name="gate_start_goal_title">Start with a goal</string>
-    <string name="gate_start_goal_description">Tell us what you want to learn, and we\'ll plan your lessons until you get there.</string>
+    <string name="gate_start_goal_description">Tell us what you want to learn, and we’ll plan your lessons until you get there.</string>
     <string name="gate_start_goal">New goal</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>
@@ -46,12 +46,12 @@
     <string name="answer_tag_your_answer">Your answer</string>
     <!-- [option-tag] Tags the learner's pick when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">Your guess</string>
-    <string name="load_failed_title">This page didn\'t load</string>
+    <string name="load_failed_title">This page didn’t load</string>
     <string name="load_failed_description">Check your connection and try again.</string>
     <string name="load_failed_try_again">Try again</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">View</string>
-    <string name="suggestion_save_failed">That didn\'t save. Try again.</string>
+    <string name="suggestion_save_failed">That didn’t save. Try again.</string>
     <string name="suggestion_other_options">Other options</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">Pick up to %1$d.</string>
@@ -79,7 +79,7 @@
     <string name="test_out_unit">Skip this unit with a test</string>
     <string name="test_out_skip_chapter">Pass the test to skip the rest of this chapter.</string>
     <string name="test_out_skip_unit">Pass the test to skip the rest of this unit.</string>
-    <string name="not_found_title">We couldn\'t find this page</string>
+    <string name="not_found_title">We couldn’t find this page</string>
     <string name="not_found_description">The link may be old or mistyped.</string>
     <string name="not_found_go_home">Today</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->
@@ -98,7 +98,7 @@
     <string name="citation_page">%1$s, page %2$s</string>
     <string name="citation_slide">%1$s, slide %2$s</string>
     <string name="player_not_saved">Not saved yet</string>
-    <string name="player_not_saved_description">Some answers aren\'t saved yet. We\'ll keep trying while this lesson is open.</string>
+    <string name="player_not_saved_description">Some answers aren’t saved yet. We’ll keep trying while this lesson is open.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Unit: %1$s</string>
     <string name="verdict_right_answer">Right answer:</string>

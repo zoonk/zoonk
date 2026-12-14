@@ -338,7 +338,7 @@ private enum AboutYouCopy {
     case .tools:
       Text("Apps and tools", tableName: "AboutYou", comment: "About you row")
     case .studies:
-      Text("What you've studied", tableName: "AboutYou", comment: "About you row")
+      Text("What you’ve studied", tableName: "AboutYou", comment: "About you row")
     case .watch:
       Text("What you watch", tableName: "AboutYou", comment: "What the learner likes to watch.")
     case .listen:

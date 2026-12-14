@@ -106,7 +106,7 @@ export function MakeRoomSheet({
         <SheetHeader>
           <DrawerTitle>{t("Make room for {goal}", { goal })}</DrawerTitle>
           <DrawerDescription>
-            {t("That's as many goals as you can study at once. Pause one to start this one.")}
+            {t("That’s as many goals as you can study at once. Pause one to start this one.")}
           </DrawerDescription>
         </SheetHeader>
 
@@ -125,7 +125,7 @@ export function MakeRoomSheet({
 
           {state.failed && !isStarting && (
             <p className="text-destructive-text text-sm" role="alert">
-              {t("We couldn't start this goal. Try again.")}
+              {t("We couldn’t start this goal. Try again.")}
             </p>
           )}
 

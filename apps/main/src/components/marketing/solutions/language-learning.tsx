@@ -25,7 +25,7 @@ async function getLanguageLearningQuestions(): Promise<SolutionContent["question
         "No. A short test at the start finds your level, and you can test out of any part of your plan you already know.",
       ),
       id: "level",
-      question: t("I'm not a beginner. Do I start from zero?"),
+      question: t("I’m not a beginner. Do I start from zero?"),
     },
     freeQuestion,
   ];
@@ -51,7 +51,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
     also: {
       cells: [
         {
-          alt: t("A certificate of completion for a language level, with the learner's name."),
+          alt: t("A certificate of completion for a language level, with the learner’s name."),
           center: true,
           feature: "certificates",
           plate: "languageCertificate",
@@ -68,7 +68,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
       span: "half",
     },
     description: t(
-      "Tell Zoonk why you're learning a language. It builds a plan around the situations you'll be in, with conversation practice out loud, pronunciation and reviews timed before you forget. Start free.",
+      "Tell Zoonk why you’re learning a language. It builds a plan around the situations you’ll be in, with conversation practice out loud, pronunciation and reviews timed before you forget. Start free.",
     ),
     examples: [
       goal,
@@ -84,13 +84,13 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
     ideas: [
       {
         feature: "short-lessons",
-        headline: t("Lessons set where you'll be."),
+        headline: t("Lessons set where you’ll be."),
         label: t({
           description: "An idea's label on the Language learning page.",
           message: "The situations",
         }),
         lead: t(
-          "Tell us why you're learning. Lessons put you in those situations and show what people there would say.",
+          "Tell us why you’re learning. Lessons put you in those situations and show what people there would say.",
         ),
         scene: (
           <Scene>
@@ -132,7 +132,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
           message: "The writing",
         }),
         lead: t(
-          "Write in the language you're learning and get one thing to improve, with an example of how.",
+          "Write in the language you’re learning and get one thing to improve, with an example of how.",
         ),
         scene: (
           <Scene>
@@ -167,7 +167,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
     promise: t.rich({
       description:
         "The Language learning page's headline. <em> marks the highlighted phrase, drawn in the accent color.",
-      message: "Learn the language <em>you'll actually use.</em>",
+      message: "Learn the language <em>you’ll actually use.</em>",
       values: { em },
     }),
     questions,
@@ -175,7 +175,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
       description:
         "The Language learning page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.",
       message:
-        "<ink>You know the words. Then someone answers back.</ink> Picking the right answer on a screen isn't the same as holding a conversation. <ink>We start there.</ink>",
+        "<ink>You know the words. Then someone answers back.</ink> Picking the right answer on a screen isn’t the same as holding a conversation. <ink>We start there.</ink>",
       values: { ink },
     }),
     title: t("Language learning for real conversations | Zoonk"),

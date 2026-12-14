@@ -106,7 +106,7 @@ private struct CatalogLessonList: View {
           Label {
             if guess {
               Text(
-                "Just a guess, it doesn't count", tableName: "Courses",
+                "Just a guess, it doesn’t count", tableName: "Courses",
                 comment:
                   "Over a lesson's first question on its Library page, which the learner answers before being taught: it's only a guess, and a guess never earns or loses points."
               )
@@ -163,7 +163,7 @@ private struct CatalogLessonList: View {
             ForEach(ideas, id: \.self) { idea in CheckLine { LessonRichText(idea) } }
           } label: {
             Text(
-              "What you'll learn", tableName: "Courses",
+              "What you’ll learn", tableName: "Courses",
               comment: "Header of what a lesson teaches")
           }
         }

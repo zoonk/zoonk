@@ -1535,7 +1535,7 @@
         }
       }
     },
-    "Couldn't save. Check your connection and try again." : {
+    "Couldn’t save. Check your connection and try again." : {
       "comment" : "Resuming the goal failed",
       "localizations" : {
         "de" : {
@@ -2374,7 +2374,7 @@
         }
       }
     },
-    "It takes a minute or two. Your first lessons open here as soon as they're ready." : {
+    "It takes a minute or two. Your first lessons open here as soon as they’re ready." : {
       "comment" : "While a goal's plan is being built",
       "localizations" : {
         "de" : {
@@ -4741,7 +4741,7 @@
         }
       }
     },
-    "Thanks. We're reading it now, and your plan will update in a few minutes." : {
+    "Thanks. We’re reading it now, and your plan will update in a few minutes." : {
       "comment" : "After the learner uploaded the document research asked for",
       "localizations" : {
         "de" : {
@@ -4800,7 +4800,7 @@
         }
       }
     },
-    "That didn't save. Try again." : {
+    "That didn’t save. Try again." : {
       "comment" : "A change couldn't be saved",
       "localizations" : {
         "de" : {
@@ -5095,7 +5095,7 @@
         }
       }
     },
-    "Today didn't load" : {
+    "Today didn’t load" : {
       "comment" : "Today failed to load",
       "localizations" : {
         "de" : {
@@ -5632,7 +5632,7 @@
         }
       }
     },
-    "We couldn't confirm the exam's details" : {
+    "We couldn’t confirm the exam’s details" : {
       "comment" : "What research found didn't match the exam",
       "localizations" : {
         "de" : {
@@ -5691,7 +5691,7 @@
         }
       }
     },
-    "We couldn't find the official guide" : {
+    "We couldn’t find the official guide" : {
       "comment" : "Research found no official guide for a language certificate",
       "localizations" : {
         "de" : {
@@ -5750,7 +5750,7 @@
         }
       }
     },
-    "We couldn't find the official notice" : {
+    "We couldn’t find the official notice" : {
       "comment" : "Research found no exam notice",
       "localizations" : {
         "de" : {
@@ -5809,7 +5809,7 @@
         }
       }
     },
-    "We couldn't find the official source" : {
+    "We couldn’t find the official source" : {
       "comment" : "Research found no official source for the goal",
       "localizations" : {
         "de" : {
@@ -5868,7 +5868,7 @@
         }
       }
     },
-    "We couldn't open the next step. Try again." : {
+    "We couldn’t open the next step. Try again." : {
       "comment" : "Opening the day's next step failed",
       "localizations" : {
         "de" : {
@@ -5927,7 +5927,7 @@
         }
       }
     },
-    "We couldn't open this step. Try again." : {
+    "We couldn’t open this step. Try again." : {
       "comment" : "Under a step of the day, or a mission, that didn't open",
       "localizations" : {
         "de" : {
@@ -6163,7 +6163,7 @@
         }
       }
     },
-    "You didn't finish setting this up." : {
+    "You didn’t finish setting this up." : {
       "comment" : "Under a goal the learner typed and didn't confirm",
       "localizations" : {
         "de" : {
@@ -6517,7 +6517,7 @@
         }
       }
     },
-    "Your teacher's test isn't published anywhere. Upload the slides, notes or list of topics so your plan follows your class." : {
+    "Your teacher’s test isn’t published anywhere. Upload the slides, notes or list of topics so your plan follows your class." : {
       "comment" : "Why a class's material is asked for",
       "localizations" : {
         "de" : {

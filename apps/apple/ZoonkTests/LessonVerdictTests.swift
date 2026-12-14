@@ -33,7 +33,7 @@ final class LessonVerdictTests: XCTestCase {
       String(localized: LessonVerdict.of(restored, step: check).title), "Not checked this time")
     XCTAssertEqual(
       String(localized: LessonVerdict.of(.sampleAnswer("Paris"), step: check).title),
-      "Here's a good answer")
+      "Here’s a good answer")
   }
 
   func testMatchColumnsVerdictShowsFirstTryCountAfterOneCorrection() throws {

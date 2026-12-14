@@ -17,7 +17,7 @@
     <string name="questions_place_wrong">Place %1$d, wrong place</string>
     <string name="questions_matched_with">%1$s, matched with %2$s</string>
     <string name="questions_match_paired">Matched %1$s with %2$s. Pairs matched: %3$d of %4$d.</string>
-    <string name="questions_match_not_a_pair">%1$s and %2$s don\'t go together.</string>
+    <string name="questions_match_not_a_pair">%1$s and %2$s don’t go together.</string>
     <string name="questions_match_unpaired">Unmatched %1$s and %2$s.</string>
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">You first matched:</string>
@@ -41,7 +41,7 @@
 Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">Not quite</string>
     <string name="questions_left_blank">Left blank</string>
-    <string name="questions_dont_know_yet">I don\'t know yet</string>
+    <string name="questions_dont_know_yet">I don’t know yet</string>
     <string name="questions_right_answer">Right answer: %1$s</string>
     <string name="questions_result">Result</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
@@ -57,12 +57,12 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_map">Question %1$d of %2$d on this map</string>
     <string name="questions_set_place_text">Question %1$d of %2$d on this text</string>
     <string name="questions_quoted_source">Past exam question · %1$s</string>
-    <string name="questions_drill_spot_the_trap">There\'s a trap in here. Find it before you answer.</string>
-    <string name="questions_drill_no_guessing">Only answer when you\'re sure. Saying you\'re not sure is fine.</string>
+    <string name="questions_drill_spot_the_trap">There’s a trap in here. Find it before you answer.</string>
+    <string name="questions_drill_no_guessing">Only answer when you’re sure. Saying you’re not sure is fine.</string>
     <string name="questions_drill_start">Start the questions</string>
-    <string name="questions_drill_not_sure_praise">Good call. Saying you\'re not sure beats a guess.</string>
+    <string name="questions_drill_not_sure_praise">Good call. Saying you’re not sure beats a guess.</string>
     <string name="questions_drill_trap">The trap:</string>
-    <string name="questions_drill_not_sure">I\'m not sure</string>
+    <string name="questions_drill_not_sure">I’m not sure</string>
     <string name="questions_drill_open_lesson">Go over the lesson</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->
     <plurals name="questions_drill_redo">

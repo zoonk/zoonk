@@ -140,8 +140,8 @@ msgid "Scroll right"
 msgstr "Sağa kaydır"
 
 #: src/activities/_components/activity-sound-button.tsx
-msgctxt "ZmADei"
-msgid "The sound couldn't load. You can still see every note."
+msgctxt "5nJ3sB"
+msgid "The sound couldn’t load. You can still see every note."
 msgstr "Ses yüklenemedi. Yine de tüm notaları görebilirsin."
 
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
@@ -156,8 +156,8 @@ msgid "Play without pressing a fret"
 msgstr "Perdeye basmadan çal"
 
 #: src/activities/_components/guitar-fretboard.tsx
-msgctxt "hKgOZu"
-msgid "Don't play this string"
+msgctxt "dgQ_kd"
+msgid "Don’t play this string"
 msgstr "Bu teli çalma"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
@@ -166,8 +166,8 @@ msgid "Running {runtime} code needs a connection."
 msgstr "{runtime} kodunu çalıştırmak için internet bağlantısı gerekiyor."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "Gu9UFI"
-msgid "We couldn't run your code."
+msgctxt "BA_QQo"
+msgid "We couldn’t run your code."
 msgstr "Kodunu çalıştıramadık."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
@@ -176,8 +176,8 @@ msgid "This program is too long to run. Shorten it and try again."
 msgstr "Bu program çalıştırılamayacak kadar uzun. Kısaltıp tekrar dene."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "eYmsAC"
-msgid "{runtime} didn't load. Check your connection and try again."
+msgctxt "GIRtse"
+msgid "{runtime} didn’t load. Check your connection and try again."
 msgstr "{runtime} yüklenemedi. Bağlantını kontrol edip tekrar dene."
 
 #. In a code exercise's output box while the program is being started.
@@ -604,8 +604,8 @@ msgid "Cause"
 msgstr "Neden"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "_tv81B"
-msgid "{cause} didn't lead straight to {effect} here. Try another link."
+msgctxt "P_Jwjz"
+msgid "{cause} didn’t lead straight to {effect} here. Try another link."
 msgstr "{cause} burada doğrudan {effect} sonucuna yol açmadı. Başka bir ilişki dene."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
@@ -806,18 +806,18 @@ msgid "This output is for your input. Reset the input to check your answer."
 msgstr "Bu çıktı girdin için. Cevabını kontrol etmek için girdiyi sıfırla."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "3yH3qo"
-msgid "We'll stop for you to predict a value."
+msgctxt "JBfTsD"
+msgid "We’ll stop for you to predict a value."
 msgstr "Bir değeri tahmin etmen için duraklayacağız."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "6uNMzr"
-msgid "That's the whole run."
+msgctxt "Av2xxz"
+msgid "That’s the whole run."
 msgstr "Çalıştırma tamamlandı."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "PZfuUl"
-msgid "That's the whole run. Check your predictions when you're ready."
+msgctxt "QUqKDT"
+msgid "That’s the whole run. Check your predictions when you’re ready."
 msgstr "Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
@@ -851,8 +851,8 @@ msgid "Predict first. Then step forward to see what happens."
 msgstr "Önce tahmin et. Sonra ne olduğunu görmek için bir adım ilerle."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "OsfnDf"
-msgid "Step forward to see if you're right."
+msgctxt "5vWdFH"
+msgid "Step forward to see if you’re right."
 msgstr "Tahmininin doğru olup olmadığını görmek için bir adım ilerle."
 
 #: src/activities/code-tracer/tracer-parts.tsx
@@ -1077,13 +1077,13 @@ msgid "Problem"
 msgstr "Soru"
 
 #: src/activities/find-error/find-error-activity.tsx
-msgctxt "-gEihu"
-msgid "The AI's answer. One step is wrong: spot the AI's mistake."
+msgctxt "kx-uSp"
+msgid "The AI’s answer. One step is wrong: spot the AI’s mistake."
 msgstr "Yapay zekânın cevabı. Bir adım yanlış: yapay zekânın hatasını bul."
 
 #: src/activities/find-error/find-error-activity.tsx
-msgctxt "x9tWpR"
-msgid "The AI assistant's answer"
+msgctxt "Rfb1x6"
+msgid "The AI assistant’s answer"
 msgstr "Yapay zekâ asistanının cevabı"
 
 #: src/activities/find-error/find-error-activity.tsx
@@ -1092,8 +1092,8 @@ msgid "Worked answer"
 msgstr "Adım adım çözüm"
 
 #: src/activities/find-error/find-error-activity.tsx
-msgctxt "QiUVvv"
-msgid "An AI assistant's answer in {count} steps. One step is wrong; pick it."
+msgctxt "dIHdOc"
+msgid "An AI assistant’s answer in {count} steps. One step is wrong; pick it."
 msgstr "Yapay zekâ asistanının {count} adımlık cevabı. Bir adım yanlış; onu seç."
 
 #: src/activities/find-error/find-error-activity.tsx
@@ -1132,8 +1132,8 @@ msgid "Sliders and a chart of {output} across {variable}."
 msgstr "Kaydırıcılar ve {output} değerinin {variable} ile nasıl değiştiğini gösteren grafik."
 
 #: src/activities/formula-model/formula-model-description.tsx
-msgctxt "ASiIBJ"
-msgid "For comparison, at {input} it's {value}."
+msgctxt "i3eM_x"
+msgid "For comparison, at {input} it’s {value}."
 msgstr "Karşılaştırmak gerekirse, {input} için sonuç {value}."
 
 #: src/activities/formula-model/formula-model-events.tsx
@@ -1264,8 +1264,8 @@ msgid "Same notes on guitar"
 msgstr "Gitarda aynı notalar"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
-msgctxt "H31CQX"
-msgid "These notes don't fit in one hand shape on the guitar."
+msgctxt "s0_POV"
+msgid "These notes don’t fit in one hand shape on the guitar."
 msgstr "Bu notalar gitarda tek bir el pozisyonuyla çalınamıyor."
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
@@ -1422,8 +1422,8 @@ msgid "Pick a name for spot {number}, or drag it onto any spot."
 msgstr "{number} numaralı nokta için bir ad seç veya bir adı istediğin noktaya sürükle."
 
 #: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "S_5x1D"
-msgid "{count, plural, one {# name doesn't belong on the diagram.} other {# names don't belong on the diagram.}}"
+msgctxt "mRm4Dc"
+msgid "{count, plural, one {# name doesn’t belong on the diagram.} other {# names don’t belong on the diagram.}}"
 msgstr "{count, plural, one {# isim şemaya uymuyor.} other {# isim şemaya uymuyor.}}"
 
 #: src/activities/labeled-diagram/name-bank.tsx
@@ -1465,8 +1465,8 @@ msgid "Move the line {line}"
 msgstr "{line} çizgisini kaydır"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "vomz5L"
-msgid "{line} hasn't moved."
+msgctxt "M-HS9V"
+msgid "{line} hasn’t moved."
 msgstr "{line} yer değiştirmedi."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
@@ -1543,8 +1543,8 @@ msgid "{map} with {count} places to explore: {places}."
 msgstr "{map}. Keşfedilecek {count} yer: {places}."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "2p1LR9"
-msgid "This map can't be shown. Continue to the next screen."
+msgctxt "cvHifG"
+msgid "This map can’t be shown. Continue to the next screen."
 msgstr "Bu harita gösterilemiyor. Sonraki ekrana geç."
 
 #. A place labeled on a map: use its usual name in your language.
@@ -1734,8 +1734,8 @@ msgid "Borders are simplified."
 msgstr "Sınırlar sadeleştirildi."
 
 #: src/activities/map-explorer/use-base-map-words.ts
-msgctxt "kLw_vQ"
-msgid "Simplified street plan, after John Snow's 1854 map."
+msgctxt "yfivzh"
+msgid "Simplified street plan, after John Snow’s 1854 map."
 msgstr "John Snow’un 1854 tarihli haritasından uyarlanmış sadeleştirilmiş sokak planı."
 
 #: src/activities/match-pairs/match-pairs-activity.tsx
@@ -1972,8 +1972,8 @@ msgid "Melody"
 msgstr "Melodi"
 
 #: src/activities/notation-player/notation-player-activity.tsx
-msgctxt "rVVJz4"
-msgid "The music couldn't load. Check your connection and try again."
+msgctxt "eekTeX"
+msgid "The music couldn’t load. Check your connection and try again."
 msgstr "Müzik yüklenemedi. Bağlantını kontrol edip tekrar dene."
 
 #: src/activities/notation-player/notation-player-activity.tsx
@@ -2059,8 +2059,8 @@ msgstr "eşleşiyor"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 #: src/activities/pattern-tester/regex-samples.tsx
-msgctxt "UV4gWf"
-msgid "doesn't match"
+msgctxt "OVDUec"
+msgid "doesn’t match"
 msgstr "eşleşmiyor"
 
 #: src/activities/pattern-tester/formula-examples.tsx
@@ -2112,19 +2112,19 @@ msgstr "Sonuçlarını görmek için formülü tamamla."
 
 #. Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "eqf4iQ"
-msgid "There's no {name} in this task. Use {names}."
+msgctxt "cflc0s"
+msgid "There’s no {name} in this task. Use {names}."
 msgstr "Bu etkinlikte {name} yok. {names} kullan."
 
 #. Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read.
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "TcEdiz"
-msgid "Can't read what comes after “{start}”."
+msgctxt "hGSAjL"
+msgid "Can’t read what comes after “{start}”."
 msgstr "“{start}” ifadesinden sonrası okunamıyor."
 
 #: src/activities/pattern-tester/pattern-status.tsx
-msgctxt "ANWDnL"
-msgid "Can't read this formula."
+msgctxt "7G9uQb"
+msgid "Can’t read this formula."
 msgstr "Bu formül okunamıyor."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
@@ -2250,8 +2250,8 @@ msgid "Symbols"
 msgstr "Semboller"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "hhwcvA"
-msgid "A text box for a regular expression, tested live against examples that should and shouldn't match."
+msgctxt "Ro4WiR"
+msgid "A text box for a regular expression, tested live against examples that should and shouldn’t match."
 msgstr "Düzenli ifadeni eşleşmesi ve eşleşmemesi gereken örneklerle anında test eden bir metin kutusu."
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
@@ -2285,8 +2285,8 @@ msgid "matched"
 msgstr "eşleşti"
 
 #: src/activities/pattern-tester/regex-samples.tsx
-msgctxt "ZZjn6Y"
-msgid "Don't repeat a repeating group"
+msgctxt "P-sn3Q"
+msgid "Don’t repeat a repeating group"
 msgstr "Tekrarlayan bir grubu tekrar etme"
 
 #: src/activities/pattern-tester/regex-samples.tsx
@@ -2458,8 +2458,8 @@ msgid "Tap with each click · {click} of {total}"
 msgstr "Her tıkta dokun · {click} / {total}"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-msgctxt "U3WmLU"
-msgid "We couldn't match enough taps to the clicks. Try again, tapping with each one."
+msgctxt "0rKMvV"
+msgid "We couldn’t match enough taps to the clicks. Try again, tapping with each one."
 msgstr "Yeterli sayıda vuruşu tık sesleriyle eşleştiremedik. Her tık sesinde dokunarak tekrar dene."
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
@@ -2602,8 +2602,8 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "Karşılaştırılacak iki kaynak: {first} ve {second}."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
-msgctxt "ubVY3z"
-msgid "SQLite didn't load. Check your connection and try again."
+msgctxt "I8aAH0"
+msgid "SQLite didn’t load. Check your connection and try again."
 msgstr "SQLite yüklenemedi. Bağlantını kontrol edip tekrar dene."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
@@ -2647,8 +2647,8 @@ msgid "A query that works"
 msgstr "Çalışan bir sorgu"
 
 #: src/activities/sql-playground/sql-result.tsx
-msgctxt "4Mvrfh"
-msgid "The query ran but didn't return a table. Use SELECT to get rows."
+msgctxt "M8ytsD"
+msgid "The query ran but didn’t return a table. Use SELECT to get rows."
 msgstr "Sorgu çalıştı ama tablo döndürmedi. Satırları almak için SELECT kullan."
 
 #: src/activities/sql-playground/sql-result.tsx
@@ -2895,8 +2895,8 @@ msgid "I can listen now"
 msgstr "Artık dinleyebilirim"
 
 #: src/components/cant-listen-switch.tsx
-msgctxt "K8wsFm"
-msgid "I can't listen now"
+msgctxt "VNboNe"
+msgid "I can’t listen now"
 msgstr "Şu an dinleyemiyorum"
 
 #. Keyboard hint under an answer box, right after a picture of the Enter key: pressing Enter checks the answer. Lowercase, one word if possible.
@@ -3054,8 +3054,8 @@ msgstr "Kavram {current} / {total}"
 
 #. Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach.
 #: src/lesson/_components/opening-map.tsx
-msgctxt "K3OgeW"
-msgid "What you'll learn in this lesson"
+msgctxt "NU9JUx"
+msgid "What you’ll learn in this lesson"
 msgstr "Bu derste öğreneceklerin"
 
 #. Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.
@@ -3118,8 +3118,8 @@ msgid "Nothing was lost. Try again in a moment."
 msgstr "Hiçbir şey kaybolmadı. Birazdan tekrar dene."
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "ObBVZr"
-msgid "We couldn't open this lesson"
+msgctxt "PW2aYb"
+msgid "We couldn’t open this lesson"
 msgstr "Bu dersi açamadık"
 
 #: src/lesson/access/lesson-access-screen.tsx
@@ -3134,13 +3134,13 @@ msgid "The link may be old or mistyped."
 msgstr "Bağlantı eski veya yanlış yazılmış olabilir."
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "t12Boe"
-msgid "This lesson isn't available"
+msgctxt "jRli8g"
+msgid "This lesson isn’t available"
 msgstr "Bu ders kullanılamıyor"
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "bBaQAY"
-msgid "You've been logged out"
+msgctxt "_bnFyB"
+msgid "You’ve been logged out"
 msgstr "Oturumun kapandı"
 
 #: src/lesson/access/lesson-slow-down.tsx
@@ -3169,8 +3169,8 @@ msgid "Back to chapter"
 msgstr "Üniteye dön"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "U_fdgH"
-msgid "What's next"
+msgctxt "WjqxOk"
+msgid "What’s next"
 msgstr "Sıradaki adımlar"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
@@ -3215,8 +3215,8 @@ msgstr "Hayır, teşekkürler"
 
 #. Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.
 #: src/lesson/controls/didnt-get-it-button.tsx
-msgctxt "hmESnc"
-msgid "I didn't get this"
+msgctxt "qxNLfl"
+msgid "I didn’t get this"
 msgstr "Anlamadım"
 
 #. Button the learner taps to see the lesson's explanation before answering this question.
@@ -3250,8 +3250,8 @@ msgid "Explain my answer"
 msgstr "Cevabımı açıkla"
 
 #: src/lesson/feedback/explain-answer.tsx
-msgctxt "I_NpAB"
-msgid "We couldn't explain it right now. Try again in a moment."
+msgctxt "7-wGfI"
+msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "Şu anda açıklayamadık. Biraz sonra tekrar dene."
 
 #: src/lesson/feedback/lesson-explain.tsx
@@ -3313,14 +3313,14 @@ msgstr "Duyduklarımız"
 
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
 #: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "FtNhyg"
-msgid "This question was updated after you started, so this answer doesn't count."
+msgctxt "XDB5H3"
+msgid "This question was updated after you started, so this answer doesn’t count."
 msgstr "Bu soru sen başladıktan sonra güncellendi, bu yüzden bu cevap sayılmıyor."
 
 #. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
 #: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "anAJb5"
-msgid "This question was already checked a few times today, so this answer doesn't count."
+msgctxt "pxTzWR"
+msgid "This question was already checked a few times today, so this answer doesn’t count."
 msgstr "Bu soru bugün birkaç kez kontrol edildiği için bu cevap sayılmıyor."
 
 #: src/lesson/feedback/lesson-verdict.tsx
@@ -3388,8 +3388,8 @@ msgid "Again"
 msgstr "Tekrar"
 
 #: src/lesson/lesson-notice.tsx
-msgctxt "KC15MC"
-msgid "Your answer here didn't save. Answer it again to finish the lesson."
+msgctxt "Oyoc_w"
+msgid "Your answer here didn’t save. Answer it again to finish the lesson."
 msgstr "Bu soruya verdiğin cevap kaydedilmedi. Dersi bitirmek için tekrar cevapla."
 
 #: src/lesson/lesson-notice.tsx
@@ -3419,8 +3419,8 @@ msgid "Leave"
 msgstr "Çık"
 
 #: src/lesson/lesson-player-header.tsx
-msgctxt "evHhXy"
-msgid "Your answer hasn't been checked, so it won't be kept."
+msgctxt "jkU8PM"
+msgid "Your answer hasn’t been checked, so it won’t be kept."
 msgstr "Cevabın henüz kontrol edilmediği için kaydedilmeyecek."
 
 #: src/lesson/lesson-player-header.tsx
@@ -3434,8 +3434,8 @@ msgid "Not saved yet"
 msgstr "Henüz kaydedilmedi"
 
 #: src/lesson/lesson-player-header.tsx
-msgctxt "4fcWWV"
-msgid "Some answers aren't saved yet. We'll keep trying while this lesson is open."
+msgctxt "RgSCx5"
+msgid "Some answers aren’t saved yet. We’ll keep trying while this lesson is open."
 msgstr "Bazı cevaplar henüz kaydedilmedi. Bu ders açık kaldığı sürece kaydetmeyi denemeye devam edeceğiz."
 
 #: src/lesson/lesson-player-header.tsx
@@ -3597,8 +3597,8 @@ msgstr "Günlük hayattan örnek"
 
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
-msgctxt "AlhfZ4"
-msgid "Just a guess, it doesn't count"
+msgctxt "cSoCkw"
+msgid "Just a guess, it doesn’t count"
 msgstr "Sadece bir tahmin, puanlanmaz"
 
 #: src/lesson/steps/lesson-answer-field.tsx
@@ -3614,13 +3614,13 @@ msgstr "Tarayıcı ayarlarından mikrofona izin ver, sonra Kaydet’e dokun."
 
 #. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "idhizk"
-msgid "We can't use your microphone. Check it, then tap Record."
+msgctxt "7bAGHZ"
+msgid "We can’t use your microphone. Check it, then tap Record."
 msgstr "Mikrofonunu kullanamıyoruz. Kontrol et, sonra Kaydet’e dokun."
 
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "begRkt"
-msgid "I can't talk now"
+msgctxt "Du_2Gi"
+msgid "I can’t talk now"
 msgstr "Şu an konuşamam"
 
 #: src/lesson/steps/spoken-answer-step.tsx
@@ -3629,8 +3629,8 @@ msgid "I can talk now"
 msgstr "Şimdi konuşabilirim"
 
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "2fUdG_"
-msgid "This device can't record your voice."
+msgctxt "2Ti7Hb"
+msgid "This device can’t record your voice."
 msgstr "Bu cihaz sesini kaydedemiyor."
 
 #: src/lesson/steps/summary-step.tsx
@@ -3733,8 +3733,8 @@ msgid "Map {current, number} of {total, number}"
 msgstr "Harita {current, number} / {total, number}"
 
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "Vxnu0A"
-msgid "Its picture had mistakes, so here's the mind map as text."
+msgctxt "F7hTXT"
+msgid "Its picture had mistakes, so here’s the mind map as text."
 msgstr "Görselde hatalar vardı, bu yüzden zihin haritasını metin olarak gösteriyoruz."
 
 #: src/mind-maps/mind-map-slides.tsx
@@ -3760,13 +3760,13 @@ msgid "Tap the map to zoom in"
 msgstr "Yakınlaştırmak için haritaya dokun"
 
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "7FWazb"
-msgid "We couldn't reach the server. Check your connection."
+msgctxt "OOPNmG"
+msgid "We couldn’t reach the server. Check your connection."
 msgstr "Sunucuya ulaşamadık. Bağlantını kontrol et."
 
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "WE1JdL"
-msgid "This map isn't available anymore."
+msgctxt "zT5fGr"
+msgid "This map isn’t available anymore."
 msgstr "Bu harita artık kullanılamıyor."
 
 #: src/questions/ask-call-tutor-button.tsx
@@ -3843,8 +3843,8 @@ msgstr "Bu tahmini neden aldım?"
 
 #. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "4I1pjJ"
-msgid "Why didn't I get every goal across?"
+msgctxt "3XId8P"
+msgid "Why didn’t I get every goal across?"
 msgstr "Neden tüm hedefleri dile getiremedim?"
 
 #. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
@@ -3906,8 +3906,8 @@ msgid "About your answer to “<question></question>”"
 msgstr "“<question></question>” sorusuna verdiğin cevap hakkında"
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "KQvwZ5"
-msgid "We couldn't finish this answer."
+msgctxt "39YKla"
+msgid "We couldn’t finish this answer."
 msgstr "Bu cevabı tamamlayamadık."
 
 #. The study buddy is writing its answer; it speaks as "I".
@@ -3922,8 +3922,8 @@ msgid "Get answer"
 msgstr "Cevap al"
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "TtobyB"
-msgid "This one wasn't answered."
+msgctxt "-mnrSy"
+msgid "This one wasn’t answered."
 msgstr "Bu soru cevaplanmadı."
 
 #: src/questions/lesson-question-answer.tsx
@@ -3937,8 +3937,8 @@ msgid "No answer available."
 msgstr "Cevap yok."
 
 #: src/questions/lesson-question-composer.tsx
-msgctxt "pLRK5_"
-msgid "We couldn't send your last question. Try again."
+msgctxt "Gq2TIL"
+msgid "We couldn’t send your last question. Try again."
 msgstr "Son sorunu gönderemedik. Tekrar dene."
 
 #: src/questions/lesson-question-composer.tsx
@@ -3957,8 +3957,8 @@ msgid "Ask a question"
 msgstr "Soru sor"
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "NYRAZH"
-msgid "You've been logged out."
+msgctxt "OsQ4dT"
+msgid "You’ve been logged out."
 msgstr "Oturumun kapandı."
 
 #: src/questions/lesson-question-errors.tsx
@@ -3972,8 +3972,8 @@ msgid "This lesson is no longer available."
 msgstr "Bu ders artık mevcut değil."
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "g4aIUa"
-msgid "We couldn't send this question. Try again."
+msgctxt "nYCYdK"
+msgid "We couldn’t send this question. Try again."
 msgstr "Bu soruyu gönderemedik. Tekrar dene."
 
 #: src/questions/lesson-question-errors.tsx
@@ -4117,13 +4117,13 @@ msgid "About this question"
 msgstr "Bu soru hakkında"
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "wfxYSP"
-msgid "Couldn't load earlier messages. Try again."
+msgctxt "vgFpvo"
+msgid "Couldn’t load earlier messages. Try again."
 msgstr "Önceki mesajları yükleyemedik. Tekrar dene."
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "wMoDaY"
-msgid "Couldn't load earlier questions. Try again."
+msgctxt "nfW0Bk"
+msgid "Couldn’t load earlier questions. Try again."
 msgstr "Önceki soruları yükleyemedik. Tekrar dene."
 
 #: src/questions/lesson-question-turn.tsx
@@ -4230,14 +4230,14 @@ msgid "Open link"
 msgstr "Bağlantıyı aç"
 
 #: src/questions/tutor-markdown.tsx
-msgctxt "xpHtfD"
-msgid "We couldn't open this step. Try again."
+msgctxt "kIrDAE"
+msgid "We couldn’t open this step. Try again."
 msgstr "Bu adımı açamadık. Tekrar dene."
 
 #. Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since
 #: src/questions/tutor-markdown.tsx
-msgctxt "GYMJ1y"
-msgid "This step isn't available anymore."
+msgctxt "CUjwGu"
+msgid "This step isn’t available anymore."
 msgstr "Bu adıma artık erişilemiyor."
 
 #: src/questions/tutor-suggestion-words.ts
@@ -4286,8 +4286,8 @@ msgid "What comes next?"
 msgstr "Sırada ne var?"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "rhcjoX"
-msgid "What's left to study here?"
+msgctxt "o4mdul"
+msgid "What’s left to study here?"
 msgstr "Burada çalışmam gereken neler kaldı?"
 
 #: src/questions/use-tutor-suggestions.ts

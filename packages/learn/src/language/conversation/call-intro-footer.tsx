@@ -172,7 +172,7 @@ export function useMicrophoneOffWords({
         text: t(
           "Check that a microphone is connected and no other app is using it, or do this call by typing.",
         ),
-        title: t("We can't use your microphone"),
+        title: t("We can’t use your microphone"),
       }
     : {
         text: t(
@@ -221,7 +221,7 @@ function CallIntroActions({
     <>
       {start === "failed" && (
         <p className="text-destructive-text text-sm" role="alert">
-          {t("The call didn't start. Try again in a moment.")}
+          {t("The call didn’t start. Try again in a moment.")}
         </p>
       )}
 

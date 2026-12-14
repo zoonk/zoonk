@@ -127,7 +127,7 @@ export function RemindersScreen({
       {view.quiet && (
         <NoticeCard>
           <PauseIcon aria-hidden="true" />
-          {t("Paused while you're away. Studying turns them back on.")}
+          {t("Paused while you’re away. Studying turns them back on.")}
         </NoticeCard>
       )}
     </div>

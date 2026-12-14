@@ -18,7 +18,7 @@ export async function CertificateNotFound() {
     <section className="bg-ground flex-1">
       <div className={cn(PUBLIC_CONTAINER_CLASS, "py-12 sm:py-24")}>
         <div className="max-w-column">
-          <h1 className="text-headline">{t("We couldn't find this certificate")}</h1>
+          <h1 className="text-headline">{t("We couldn’t find this certificate")}</h1>
           <p className="text-lead mt-2.5">
             {t("Check the link. It ends in a code like {example}.", { example: EXAMPLE_LINK })}
           </p>

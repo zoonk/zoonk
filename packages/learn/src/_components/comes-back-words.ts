@@ -264,20 +264,20 @@ export function useMapLessonsWords(limit: MindMapLimit): LimitWords | null {
         t({
           description:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English.",
-          message: "You'll have enough on {date}, or subscribe to create it now.",
+          message: "You’ll have enough on {date}, or subscribe to create it now.",
           values: { date },
         }),
       today: () =>
         t({
           description:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
-          message: "You'll have enough later today, or subscribe to create it now.",
+          message: "You’ll have enough later today, or subscribe to create it now.",
         }),
       tomorrow: () =>
         t({
           description:
             "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
-          message: "You'll have enough tomorrow, or subscribe to create it now.",
+          message: "You’ll have enough tomorrow, or subscribe to create it now.",
         }),
     }),
     provisional: !known,

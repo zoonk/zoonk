@@ -102,7 +102,7 @@ function useCriteriaFooter(prompt: WritingPrompt, grade: WritingResult): string 
   const t = useExtracted();
 
   if (grade.kind === "levels" && prompt.criteria.every(({ points }) => points === null)) {
-    return t("The exam notice doesn't say how many points each criterion is worth.");
+    return t("The exam notice doesn’t say how many points each criterion is worth.");
   }
 
   if (grade.kind === "levels") {
@@ -110,7 +110,7 @@ function useCriteriaFooter(prompt: WritingPrompt, grade: WritingResult): string 
 
     return turnedBack
       ? null
-      : t("Graded by level. A points estimate isn't available for this answer yet.");
+      : t("Graded by level. A points estimate isn’t available for this answer yet.");
   }
 
   return prompt.keySource === "notice"

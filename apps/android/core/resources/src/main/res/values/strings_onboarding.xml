@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="onboarding_start_title">What\'s your goal?</string>
+    <string name="onboarding_start_title">What’s your goal?</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">Your plan starts from the plan someone shared with you.</string>
     <!-- Aside on wide screens. -->
@@ -20,21 +20,21 @@
     <string name="onboarding_your_text">Your text</string>
 
     <string name="onboarding_limit_daily_explanations">No more quick explanations today. More tomorrow, or subscribe to keep going.</string>
-    <string name="onboarding_limit_daily_goals">You\'ve started as many new goals as your plan allows today. Try again tomorrow.</string>
+    <string name="onboarding_limit_daily_goals">You’ve started as many new goals as your plan allows today. Try again tomorrow.</string>
     <string name="onboarding_limit_guest">Without an account, you can follow one goal. Create a free account to keep going.</string>
     <string name="onboarding_limit_sign_up_required">Create your free account to continue.</string>
-    <string name="onboarding_limit_slow_down">You\'re starting goals quickly. Try again in a few minutes.</string>
+    <string name="onboarding_limit_slow_down">You’re starting goals quickly. Try again in a few minutes.</string>
     <string name="onboarding_read_limit_guest">Without an account, you can send a few new goals a day. Create a free account to keep going.</string>
-    <string name="onboarding_read_limit_plus">You\'ve sent as many new goals as your plan allows today. Try again tomorrow.</string>
+    <string name="onboarding_read_limit_plus">You’ve sent as many new goals as your plan allows today. Try again tomorrow.</string>
     <string name="onboarding_read_limit_free_day">No more new goals today. More tomorrow, or subscribe to keep going.</string>
     <string name="onboarding_error_one_moment">One moment. Try again in a few seconds.</string>
-    <string name="onboarding_error_could_not_read">We couldn\'t read your goal. Try again in a moment.</string>
-    <string name="onboarding_error_could_not_save">We couldn\'t save your goal. Try again in a moment.</string>
-    <string name="onboarding_save_failed">We couldn\'t save that. Try again.</string>
+    <string name="onboarding_error_could_not_read">We couldn’t read your goal. Try again in a moment.</string>
+    <string name="onboarding_error_could_not_save">We couldn’t save your goal. Try again in a moment.</string>
+    <string name="onboarding_save_failed">We couldn’t save that. Try again.</string>
 
     <string name="onboarding_go_to_plan">See plan</string>
     <!-- The new-goal page for a learner already studying as many goals at once as they can. -->
-    <string name="onboarding_goals_at_once_title">That\'s all the goals you can study at once</string>
+    <string name="onboarding_goals_at_once_title">That’s all the goals you can study at once</string>
     <string name="onboarding_goals_at_once_line">Pause one in your Plan, or subscribe to study more at once.</string>
     <string name="onboarding_create_account">Create a free account</string>
     <string name="onboarding_guest_gate_title">Create a free account to start another goal</string>
@@ -43,9 +43,9 @@
 
     <!-- The wait while a typed goal is read. -->
     <string name="onboarding_understanding_title">Understanding your goal</string>
-    <string name="onboarding_understanding_description">Next, we\'ll show you what we understood.</string>
+    <string name="onboarding_understanding_description">Next, we’ll show you what we understood.</string>
 
-    <string name="onboarding_understood_title">Here\'s what we understood</string>
+    <string name="onboarding_understood_title">Here’s what we understood</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">More goals at once come with a free account</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
@@ -56,7 +56,7 @@
     <string name="onboarding_looks_right">Looks right</string>
     <string name="onboarding_fix_something">Fix something</string>
     <string name="onboarding_what_you_wrote">What you wrote</string>
-    <string name="onboarding_rewrite_hint">We\'ll read it again. To fix one detail, use its pencil below.</string>
+    <string name="onboarding_rewrite_hint">We’ll read it again. To fix one detail, use its pencil below.</string>
     <string name="onboarding_read_again">Read it again</string>
     <string name="onboarding_cancel">Cancel</string>
     <string name="onboarding_save">Save</string>
@@ -68,8 +68,8 @@
 
     <string name="onboarding_row_goal">Goal</string>
     <string name="onboarding_row_subjects">Subjects</string>
-    <string name="onboarding_material_load_failed">We couldn\'t load your material.</string>
-    <string name="onboarding_material_save_failed">We couldn\'t save your material.</string>
+    <string name="onboarding_material_load_failed">We couldn’t load your material.</string>
+    <string name="onboarding_material_save_failed">We couldn’t save your material.</string>
     <!-- Row with what the learner said they already know about their goal's subject, such as "I know a few things". -->
     <string name="onboarding_row_level">What you know</string>
     <!-- Row with whom the learner's lessons are written for, such as "For professionals" -->
@@ -96,15 +96,15 @@
     <string name="onboarding_row_material">Your material</string>
     <string name="onboarding_row_material_note">Your plan and lessons follow this material</string>
     <!-- Under the learner's material on the goal card, when some of it is gone. "This material" is what the row lists. -->
-    <string name="onboarding_row_material_missing_note">Your plan and lessons follow only this material. We couldn\'t read the rest.</string>
+    <string name="onboarding_row_material_missing_note">Your plan and lessons follow only this material. We couldn’t read the rest.</string>
     <!-- Under the learner's material on the goal card, when nothing could be read on one of their files. "This material" is what the row lists; {title} is the file it couldn't read, like "Notes.jpg". -->
-    <string name="onboarding_row_material_unread_one_note">Your plan and lessons follow only this material. We couldn\'t read “%1$s”.</string>
+    <string name="onboarding_row_material_unread_one_note">Your plan and lessons follow only this material. We couldn’t read “%1$s”.</string>
     <!-- Under the learner's material on the goal card, when nothing could be read on several of their files. "This material" is what the row lists. -->
-    <string name="onboarding_row_material_unread_some_note">Your plan and lessons follow only this material. We couldn\'t read the other files.</string>
+    <string name="onboarding_row_material_unread_some_note">Your plan and lessons follow only this material. We couldn’t read the other files.</string>
     <!-- Under the learner's material on the goal card, when none of it could be read: nothing on it could be read, or it's gone. "It" is that material. -->
-    <string name="onboarding_row_material_all_missing_note">We couldn\'t read it, so your plan won\'t follow it.</string>
+    <string name="onboarding_row_material_all_missing_note">We couldn’t read it, so your plan won’t follow it.</string>
     <!-- Under the learner's files on the goal card, when none of them could be read: nothing on them could be read, or they're gone. -->
-    <string name="onboarding_row_material_all_unread_note">We couldn\'t read these files, so your plan won\'t follow them.</string>
+    <string name="onboarding_row_material_all_unread_note">We couldn’t read these files, so your plan won’t follow them.</string>
     <string name="onboarding_row_exam_date">Exam date</string>
     <!-- An exam's dates when it takes several days. -->
     <string name="onboarding_row_exam_dates">Exam dates</string>
@@ -119,31 +119,31 @@
     <string name="onboarding_row_date_to_be_confirmed">%1$s, to be confirmed</string>
     <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
     <string name="onboarding_row_date_unknown">Know the date? Set it here.</string>
-    <string name="onboarding_row_date_not_out_notice">The official date comes out in the exam\'s notice. Know it already? Set it here.</string>
-    <string name="onboarding_row_date_not_out_guide">The official date comes out on the exam\'s official calendar. Know it already? Set it here.</string>
-    <string name="onboarding_row_dates_estimated">From its usual dates. We\'ll tell you when the official ones are out.</string>
+    <string name="onboarding_row_date_not_out_notice">The official date comes out in the exam’s notice. Know it already? Set it here.</string>
+    <string name="onboarding_row_date_not_out_guide">The official date comes out on the exam’s official calendar. Know it already? Set it here.</string>
+    <string name="onboarding_row_dates_estimated">From its usual dates. We’ll tell you when the official ones are out.</string>
     <string name="onboarding_row_pick_date">Pick your date</string>
     <string name="onboarding_row_several_sittings">This exam is held several times a year. Until you pick one, your plan uses the first.</string>
     <string name="onboarding_row_notice_says">The official exam date is %1$s. Use it?</string>
 
     <!-- After a goal the learner typed turned out to be a question. %1$s is how long it takes to read, such as "5 min". -->
     <!-- Offers a quick explanation of the learner's question, written once they tap Explain it -->
-    <string name="onboarding_explain_description">We\'ll write you a short explanation that takes about 5 minutes to read.</string>
+    <string name="onboarding_explain_description">We’ll write you a short explanation that takes about 5 minutes to read.</string>
     <string name="onboarding_explain_it">Explain it</string>
-    <string name="onboarding_declined_title">We can\'t help with this goal</string>
-    <string name="onboarding_declined_description">Zoonk doesn\'t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you\'d like to learn?</string>
+    <string name="onboarding_declined_title">We can’t help with this goal</string>
+    <string name="onboarding_declined_description">Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?</string>
     <string name="onboarding_try_another_goal">New goal</string>
     <string name="onboarding_unclear_title">Tell us a bit more</string>
     <string name="onboarding_unclear_description">What do you want to learn or be able to do? For example: “pass the driving test”, “understand statistics for work” or “speak French on my trip”.</string>
     <string name="onboarding_write_again">Edit goal</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
-    <string name="onboarding_instrument_title">We can\'t teach %1$s yet</string>
+    <string name="onboarding_instrument_title">We can’t teach %1$s yet</string>
     <string name="onboarding_instrument_description">You can start with the basics of music today: reading notes, rhythm and training your ear.</string>
     <string name="onboarding_musicianship_card">Musicianship for %1$s: hear chords, read short melodies and keep the beat. No microphone needed.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Start</string>
     <string name="onboarding_join_waitlist">Join waitlist</string>
-    <string name="onboarding_waitlist_joined">You\'re on the list. We\'ll let you know when lessons for playing are ready.</string>
+    <string name="onboarding_waitlist_joined">You’re on the list. We’ll let you know when lessons for playing are ready.</string>
     <string name="onboarding_waitlist_sign_in">Create an account so we can let you know.</string>
     <!-- Title of the goal that teaches musicianship for an instrument. %1$s is the instrument. -->
     <string name="onboarding_musicianship_title">Musicianship for %1$s</string>
@@ -172,10 +172,10 @@
     <string name="onboarding_paste_too_long">This text is too long to add. Save it as a file and attach that instead.</string>
     <!-- Removes an attached file or text. %1$s is its title. -->
     <string name="onboarding_remove_material">Remove %1$s</string>
-    <string name="onboarding_attach_slow_down">You\'re adding material quickly. Try again in a few minutes.</string>
-    <string name="onboarding_attach_unsupported">We can\'t read this file. Try a PDF, a photo, Word, PowerPoint or text.</string>
+    <string name="onboarding_attach_slow_down">You’re adding material quickly. Try again in a few minutes.</string>
+    <string name="onboarding_attach_unsupported">We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text.</string>
     <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
-    <string name="onboarding_attach_unreadable_link">We couldn\'t read that page. Try another link or paste its text.</string>
+    <string name="onboarding_attach_unreadable_link">We couldn’t read that page. Try another link or paste its text.</string>
     <string name="onboarding_attach_sign_in">Create an account to add your own material.</string>
     <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
     <string name="onboarding_over_bound_pages">More than one page</string>
@@ -190,19 +190,19 @@
     </plurals>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">We already read this document. Upload a different one.</string>
-    <string name="onboarding_attach_failed">We couldn\'t add that. Try again in a moment.</string>
+    <string name="onboarding_attach_failed">We couldn’t add that. Try again in a moment.</string>
     <!-- Under the learner's attached material when one item sent with their goal can't be read anymore. %1$s is its name, like "Cell cycle.pdf". -->
-    <string name="onboarding_material_unreadable_one">We can\'t read “%1$s” anymore. Remove it and add it again.</string>
+    <string name="onboarding_material_unreadable_one">We can’t read “%1$s” anymore. Remove it and add it again.</string>
     <!-- Under the learner's attached material when several items sent with their goal can't be read anymore. -->
-    <string name="onboarding_material_unreadable_some">We can\'t read some of your files anymore. Remove them and add them again.</string>
+    <string name="onboarding_material_unreadable_some">We can’t read some of your files anymore. Remove them and add them again.</string>
     <!-- Under the learner's attached material when nothing could be read on one file, like a blurry photo of notes. {title} is its name, like "Notes.jpg". -->
-    <string name="onboarding_material_unread_one">We couldn\'t read “%1$s”. Try a sharper photo or paste the text.</string>
+    <string name="onboarding_material_unread_one">We couldn’t read “%1$s”. Try a sharper photo or paste the text.</string>
     <!-- Under the learner's attached material when nothing could be read on several of their files, like blurry photos of notes. The files are marked in red above. -->
-    <string name="onboarding_material_unread_some">We couldn\'t read these files. Try sharper photos or paste the text.</string>
+    <string name="onboarding_material_unread_some">We couldn’t read these files. Try sharper photos or paste the text.</string>
     <!-- Read by screen readers after the name of an attached file, like a blurry photo of notes, where nothing could be read. -->
     <string name="onboarding_material_unreadable_state">Nothing on it could be read</string>
     <!-- Read by screen readers after the name of an attached file that's gone, so it must be added again. -->
-    <string name="onboarding_material_gone_state">Can\'t be read anymore</string>
+    <string name="onboarding_material_gone_state">Can’t be read anymore</string>
     <!-- Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read. -->
     <string name="onboarding_material_reading_state">Being read</string>
     <!-- Under the goal box when the learner has added as much material as a goal can use (files, photos, links and texts), so the paperclip is off. %1$s is that limit, like 5. -->
@@ -220,26 +220,26 @@
     <string name="onboarding_questions_reading">Reading your material…</string>
     <string name="onboarding_your_question">Your question</string>
     <string name="onboarding_ask">Ask</string>
-    <string name="onboarding_question_failed">We couldn\'t answer that. Try again in a moment.</string>
+    <string name="onboarding_question_failed">We couldn’t answer that. Try again in a moment.</string>
     <string name="onboarding_question_sign_in">Create an account to ask about your material.</string>
-    <string name="onboarding_question_slow_down">You\'re asking quickly. Try again in a few minutes.</string>
+    <string name="onboarding_question_slow_down">You’re asking quickly. Try again in a few minutes.</string>
 
     <string name="onboarding_placement_waiting_material">Reading your material takes a few minutes.</string>
     <!-- Shown while the learner waits for their first questions to be prepared. “This” is the wait. -->
     <string name="onboarding_placement_waiting_time">This takes a minute or two.</string>
     <string name="onboarding_placement_ready">Your test is ready</string>
-    <string name="onboarding_placement_dont_know">I don\'t know yet</string>
+    <string name="onboarding_placement_dont_know">I don’t know yet</string>
     <string name="onboarding_placement_confirm">Confirm</string>
     <string name="onboarding_placement_stop">Stop and use my answers</string>
-    <string name="onboarding_placement_answer_failed">That didn\'t go through. Your answers are kept.</string>
-    <string name="onboarding_placement_unavailable_title">Let\'s start with your lessons</string>
+    <string name="onboarding_placement_answer_failed">That didn’t go through. Your answers are kept.</string>
+    <string name="onboarding_placement_unavailable_title">Let’s start with your lessons</string>
 
     <string name="onboarding_language_test_use_app_in">Use the app in %1$s</string>
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
-    <string name="onboarding_language_test_did_not_understand">I didn\'t understand</string>
+    <string name="onboarding_language_test_did_not_understand">I didn’t understand</string>
     <string name="onboarding_language_test_skip_question">Skip this question</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">Can\'t listen now</string>
+    <string name="onboarding_language_test_cant_listen">Can’t listen now</string>
     <string name="onboarding_language_test_audio_on_its_way">The voice message is on its way…</string>
     <string name="onboarding_language_test_play">Play the message</string>
     <string name="onboarding_language_test_play_again">Play the message again</string>
@@ -250,21 +250,21 @@
 
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Building your plan</string>
-    <string name="onboarding_reveal_building_description">We\'re choosing what you learn first. A new subject can take a minute or two.</string>
+    <string name="onboarding_reveal_building_description">We’re choosing what you learn first. A new subject can take a minute or two.</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">A Library course fits your goal. Start it now</string>
-    <string name="onboarding_reveal_reading_title">Reading the exam\'s official documents</string>
-    <string name="onboarding_reveal_reading_last_title">Reading the last edition\'s official documents</string>
-    <string name="onboarding_reveal_reading_notice">Your plan will follow the exam\'s subjects, topics and dates.</string>
-    <string name="onboarding_reveal_reading_guide">Your plan will follow the official guide\'s parts, topics and dates. This usually takes a few minutes.</string>
-    <string name="onboarding_reveal_reading_last">The next edition\'s documents aren\'t out yet, so your plan follows the last one\'s subjects and topics. We\'ll tell you when the new ones are out. This usually takes a few minutes.</string>
+    <string name="onboarding_reveal_reading_title">Reading the exam’s official documents</string>
+    <string name="onboarding_reveal_reading_last_title">Reading the last edition’s official documents</string>
+    <string name="onboarding_reveal_reading_notice">Your plan will follow the exam’s subjects, topics and dates.</string>
+    <string name="onboarding_reveal_reading_guide">Your plan will follow the official guide’s parts, topics and dates. This usually takes a few minutes.</string>
+    <string name="onboarding_reveal_reading_last">The next edition’s documents aren’t out yet, so your plan follows the last one’s subjects and topics. We’ll tell you when the new ones are out. This usually takes a few minutes.</string>
     <string name="onboarding_reveal_reading_done_step">Your plan, from what you told us</string>
     <string name="onboarding_reveal_reading_step">Reading the official documents</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Start</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">Start lesson 1</string>
-    <string name="onboarding_reveal_save_note">Save your plan so it\'s here next time.</string>
+    <string name="onboarding_reveal_save_note">Save your plan so it’s here next time.</string>
     <string name="onboarding_reveal_phases">Phases</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">No exam date in %1$s</string>
@@ -309,16 +309,16 @@
     <string name="onboarding_course_build">Build my plan</string>
     <!-- Read out while Build my plan starts the course. -->
     <string name="onboarding_course_starting">Starting your plan…</string>
-    <string name="onboarding_course_failed">We couldn\'t start this course.</string>
+    <string name="onboarding_course_failed">We couldn’t start this course.</string>
     <string name="onboarding_course_start_free">Start free, no account needed.</string>
-    <string name="onboarding_level_none">Nothing, I\'m just starting</string>
+    <string name="onboarding_level_none">Nothing, I’m just starting</string>
     <string name="onboarding_level_none_description">Start at the beginning of the topic</string>
     <string name="onboarding_level_basic">The basics</string>
     <string name="onboarding_level_basic_description">I know a few things</string>
     <string name="onboarding_level_intermediate">I studied it before</string>
     <string name="onboarding_level_intermediate_description">Skip what I already know</string>
     <string name="onboarding_level_advanced">I know it well</string>
-    <string name="onboarding_level_advanced_description">Only what\'s new or hard</string>
+    <string name="onboarding_level_advanced_description">Only what’s new or hard</string>
     <string name="onboarding_level_test">Not sure, give me a short test</string>
     <!-- [duration] %1$s is a duration, like "2 min". -->
     <string name="onboarding_level_test_description">About %1$s</string>
@@ -340,11 +340,11 @@
     <string name="onboarding_role_career_title">Where are you headed?</string>
     <string name="onboarding_role_career_description">The plan covers what that role needs on day one.</string>
     <string name="onboarding_role_work_title">What do you do at work?</string>
-    <string name="onboarding_role_work_description">We\'ll use cases from your work.</string>
+    <string name="onboarding_role_work_description">We’ll use cases from your work.</string>
     <string name="onboarding_role_wanted_placeholder">E.g., data analyst, nurse</string>
     <string name="onboarding_role_now_placeholder">E.g., teacher, student</string>
     <string name="onboarding_role_placeholder">E.g., nurse, teacher</string>
-    <string name="onboarding_role_tasks">What you\'ll use it for</string>
+    <string name="onboarding_role_tasks">What you’ll use it for</string>
     <string name="onboarding_role_tasks_placeholder">E.g., reports, A/B tests</string>
     <string name="onboarding_exam_expected">This is the expected date until the notice confirms it.</string>
     <string name="onboarding_another_date">Another date</string>
@@ -372,17 +372,17 @@
     </plurals>
     <string name="onboarding_answers_saved">Your answers are saved.</string>
     <!-- On a setup question when the plan's run never started. -->
-    <string name="onboarding_plan_not_started">We couldn\'t start building your plan</string>
+    <string name="onboarding_plan_not_started">We couldn’t start building your plan</string>
     <!-- On a setup question when the plan's run failed. -->
     <string name="onboarding_plan_stopped">Building your plan stopped</string>
-    <string name="onboarding_plan_answers_saved">Your answers are saved. Try again so it\'s ready when you finish.</string>
+    <string name="onboarding_plan_answers_saved">Your answers are saved. Try again so it’s ready when you finish.</string>
     <!-- Detail lines while an exam's official documents are read. -->
     <string name="onboarding_reveal_reading_line_notice">Finding the subjects and topics on the exam…</string>
     <string name="onboarding_reveal_reading_line_guide">Finding the parts and topics the official guide lists…</string>
-    <string name="onboarding_reveal_reading_line_dates">Checking the exam\'s dates and format…</string>
+    <string name="onboarding_reveal_reading_line_dates">Checking the exam’s dates and format…</string>
     <string name="onboarding_reveal_reading_line_fit">Fitting them into your plan…</string>
     <string name="onboarding_see_plan">See plan</string>
-    <string name="onboarding_whats_next">What\'s next</string>
+    <string name="onboarding_whats_next">What’s next</string>
     <string name="onboarding_your_plan_ready">Your plan is ready</string>
     <string name="onboarding_aim_travel">Get by on trips</string>
     <string name="onboarding_aim_talk">Everyday conversations</string>
@@ -403,9 +403,9 @@
     <string name="onboarding_reason_certificate">Pass a certificate</string>
     <string name="onboarding_reason_other_description">In your own words</string>
     <string name="onboarding_reason_which_exam">Which one?</string>
-    <string name="onboarding_reason_exam_plan">Your plan follows that exam\'s papers and score.</string>
+    <string name="onboarding_reason_exam_plan">Your plan follows that exam’s papers and score.</string>
     <string name="onboarding_reason_your_words">In your own words</string>
-    <string name="onboarding_reason_choices">Why you\'re learning it</string>
+    <string name="onboarding_reason_choices">Why you’re learning it</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
     <string name="onboarding_variety_title">Country</string>
     <!-- Under the title of the sheet choosing the country whose way of speaking a language goal follows; %1$s is the language as lessons teach it, such as "Spanish (Mexico)", lowercase mid-sentence where the language needs it. -->
@@ -417,7 +417,7 @@
     <!-- The title of the setup question asking which country a course should be about, for a subject that changes by country such as law or taxes. -->
     <string name="onboarding_country_title">Which country should your lessons be about?</string>
     <string name="onboarding_country_description">We use it for examples, money and units in your lessons.</string>
-    <string name="onboarding_country_title_exam">Which country\'s exam is it?</string>
+    <string name="onboarding_country_title_exam">Which country’s exam is it?</string>
     <!-- The last choice of that question, which opens the full list of countries. -->
     <string name="onboarding_country_other">Another country</string>
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
@@ -452,5 +452,5 @@
     <!-- Label of the list of an exam's open dates -->
     <string name="onboarding_exam_date_label">Exam date</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
-    <string name="onboarding_date_dont_know">I don\'t know yet</string>
+    <string name="onboarding_date_dont_know">I don’t know yet</string>
 </resources>

@@ -11,7 +11,7 @@
     <string name="conversation_sound_note">Turn your sound on.</string>
     <string name="conversation_call">Call %1$s</string>
     <string name="conversation_start">Start call</string>
-    <string name="conversation_start_failed">The call didn\'t start. Try again in a moment.</string>
+    <string name="conversation_start_failed">The call didn’t start. Try again in a moment.</string>
     <string name="conversation_challenge_gate_title">This call needs a subscription</string>
     <string name="conversation_challenge_gate_line">Your plan goes on without it.</string>
     <!-- [android-permission] The microphone permission was denied; the character's name. -->
@@ -59,7 +59,7 @@
     <string name="conversation_help">Help</string>
     <!-- Asked when the learner goes back or closes the screen during a call. -->
     <string name="conversation_end_title">End the call?</string>
-    <string name="conversation_end_description">You\'ll get feedback on what you said so far.</string>
+    <string name="conversation_end_description">You’ll get feedback on what you said so far.</string>
     <string name="conversation_keep_talking">Keep talking</string>
     <string name="conversation_mute">Mute</string>
     <string name="conversation_end">End</string>
@@ -73,8 +73,8 @@
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
     <string name="conversation_row_paused">Paused</string>
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
-    <string name="conversation_paused">It\'s the same for everyone right now. Try again later.</string>
-    <string name="conversation_in_progress_title">You\'re in another call</string>
+    <string name="conversation_paused">It’s the same for everyone right now. Try again later.</string>
+    <string name="conversation_in_progress_title">You’re in another call</string>
     <string name="conversation_in_progress">That call is open on another device or in your browser. Starting this one ends it without feedback.</string>
     <!-- Starts this call on this device and ends it in the other tab or device. -->
     <string name="conversation_take_over">Start here</string>
@@ -82,15 +82,15 @@
     <string name="conversation_dropped">Call again, or end the call to get feedback on what you said.</string>
     <string name="conversation_end_call">End call</string>
     <string name="conversation_call_again">Call again</string>
-    <string name="conversation_not_connected_title">The call didn\'t connect</string>
+    <string name="conversation_not_connected_title">The call didn’t connect</string>
     <string name="conversation_not_connected">This happens sometimes. Try again in a moment.</string>
     <string name="conversation_try_again">Try again</string>
     <string name="conversation_writing_feedback">Writing your feedback…</string>
     <string name="conversation_writing_feedback_slow">Still writing your feedback. This is taking longer than usual.</string>
-    <string name="conversation_rating">Rating your speaking on the exam\'s criteria. It usually takes about half a minute.</string>
+    <string name="conversation_rating">Rating your speaking on the exam’s criteria. It usually takes about half a minute.</string>
     <string name="conversation_rating_slow">Still rating your speaking. This is taking longer than usual.</string>
     <string name="conversation_still_closing">The call is still closing. Try again in a moment.</string>
-    <string name="conversation_save_failed">We couldn\'t save the call.</string>
+    <string name="conversation_save_failed">We couldn’t save the call.</string>
 
     <plurals name="conversation_stars">
         <item quantity="one">%1$d of 3 stars</item>
@@ -130,7 +130,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_practice_with">with %1$s · %2$s</string>
     <string name="conversation_call_length">Call length</string>
     <string name="conversation_longer_calls_gate">Longer calls need a subscription</string>
-    <string name="conversation_opens_when_ready">Your call opens as soon as it\'s ready.</string>
+    <string name="conversation_opens_when_ready">Your call opens as soon as it’s ready.</string>
     <!-- [start-button] Starts the speaking checkpoint. -->
     <string name="conversation_get_ready">Start</string>
     <string name="conversation_get_ready_description">A short voice call with an AI character, about this unit.</string>
@@ -138,7 +138,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_opens_here">This takes about half a minute.</string>
     <string name="conversation_writing_call">Writing your call</string>
     <string name="conversation_writing_call_phase">Writing the call for your level</string>
-    <string name="conversation_writing_call_line_1">Choosing who you\'ll talk to…</string>
+    <string name="conversation_writing_call_line_1">Choosing who you’ll talk to…</string>
     <string name="conversation_writing_call_line_2">Writing what they say first…</string>
     <string name="conversation_writing_call_line_3">Picking what to get across…</string>
     <string name="conversation_writing_call_line_4">Adding phrases you can lean on…</string>
@@ -165,7 +165,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_criterion_grammar">Grammar</string>
     <string name="conversation_criterion_grammar_vocabulary">Grammar and vocabulary</string>
     <string name="conversation_criterion_interaction">Interaction</string>
-    <string name="conversation_criterion_interviewer">The examiner\'s overall rating</string>
+    <string name="conversation_criterion_interviewer">The examiner’s overall rating</string>
     <!-- [speaking-criterion] The language criterion on a speaking assessment result. -->
     <string name="conversation_criterion_language">Language</string>
     <string name="conversation_criterion_language_use">Use of language</string>
@@ -181,7 +181,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_below_level">Below %1$s</string>
     <string name="conversation_level_line">On these scales, %1$s is the %2$s level.</string>
     <string name="conversation_typed_note">You typed your replies, so this estimate leaves out how you sound.</string>
-    <string name="conversation_brief_note">You didn\'t say much, so this estimate is rough.</string>
+    <string name="conversation_brief_note">You didn’t say much, so this estimate is rough.</string>
     <string name="conversation_focus">Focus</string>
     <string name="conversation_not_rated">Not rated</string>
     <string name="conversation_estimate">An estimate, not an official score.</string>
@@ -196,16 +196,16 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_mock_band_toefl">Estimated band, from 1 to 6</string>
     <string name="conversation_mock_estimate">An estimate from one short mock, not an official score.</string>
     <string name="conversation_no_score_title">This mock has no score</string>
-    <string name="conversation_no_score">Try another one when you\'re ready.</string>
+    <string name="conversation_no_score">Try another one when you’re ready.</string>
     <string name="conversation_try_another_mock">Try another mock</string>
     <string name="conversation_mock_delivery">Pace and pronunciation</string>
     <string name="conversation_mock_elaboration">Clear, developed answers</string>
     <string name="conversation_mock_fluency_coherence">Fluency and coherence</string>
     <string name="conversation_mock_repetition">Repeating sentences</string>
     <string name="conversation_writing_task">Writing your task</string>
-    <string name="conversation_writing_task_phase">Writing a card like the exam\'s</string>
+    <string name="conversation_writing_task_phase">Writing a card like the exam’s</string>
     <string name="conversation_writing_task_line_1">Picking a new topic…</string>
-    <string name="conversation_writing_task_line_2">Writing the card\'s instructions…</string>
+    <string name="conversation_writing_task_line_2">Writing the card’s instructions…</string>
     <string name="conversation_writing_task_line_3">Preparing what the examiner says…</string>
     <string name="conversation_writing_task_line_4">Adding phrases you can lean on…</string>
     <string name="conversation_time_used">%1$s</string>

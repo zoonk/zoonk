@@ -24,11 +24,11 @@ struct SubjectScreen: View {
               Label {
                 if goal.kind == .exam {
                   Text(
-                    "Couldn't load this subject", tableName: "Plan",
+                    "Couldn’t load this subject", tableName: "Plan",
                     comment: "Title shown when a subject failed to load")
                 } else {
                   Text(
-                    "Couldn't load this module", tableName: "Plan",
+                    "Couldn’t load this module", tableName: "Plan",
                     comment:
                       "Title shown when a module failed to load. A module is a part of a plan that isn't for an exam."
                   )
@@ -44,11 +44,11 @@ struct SubjectScreen: View {
               Label {
                 if goal.kind == .exam {
                   Text(
-                    "This subject isn't in your plan", tableName: "Plan",
+                    "This subject isn’t in your plan", tableName: "Plan",
                     comment: "Shown for a subject the learner's plan doesn't have")
                 } else {
                   Text(
-                    "This module isn't in your plan", tableName: "Plan",
+                    "This module isn’t in your plan", tableName: "Plan",
                     comment:
                       "Shown for a module the learner's plan doesn't have. A module is a part of a plan that isn't for an exam."
                   )
@@ -207,7 +207,7 @@ private struct SubjectContent: View {
     if writeFailed {
       return BarNote(
         LocalizedStringResource(
-          "That didn't go through. Try again in a moment.", table: "Plan"))
+          "That didn’t go through. Try again in a moment.", table: "Plan"))
     }
 
     guard let choice = written?.pendingChoice else { return nil }
@@ -441,7 +441,7 @@ private struct SubjectContent: View {
         if cadenceChange.outcome == false {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Plan",
+              "That didn’t save. Try again.", table: "Plan",
               comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
           )
           .listRowSeparator(.hidden)
@@ -1240,20 +1240,20 @@ private struct SubjectNotPlannedNotice: View {
           .controlSize(.small)
         case .missing where module:
           Text(
-            "This module isn't in your plan yet.", tableName: "Plan",
+            "This module isn’t in your plan yet.", tableName: "Plan",
             comment:
               "On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet."
           )
         case .missing:
           Text(
-            "This subject isn't in your plan yet.", tableName: "Plan",
+            "This subject isn’t in your plan yet.", tableName: "Plan",
             comment: "Why a subject isn't in the plan: no lesson teaches it yet")
         }
 
         if restoring.outcome == false {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't work. Try again in a moment.", table: "Plan",
+              "That didn’t work. Try again in a moment.", table: "Plan",
               comment: "Says the subject didn't come back into the plan")
           )
         }

@@ -36,7 +36,7 @@ async function MapNotFound() {
       <div className={cn(PAGE_COLUMN_CLASS, "flex max-w-xl flex-col gap-6")}>
         <DetailHero>
           <DetailHeroText>
-            <PageTitle>{t("We couldn't find this map")}</PageTitle>
+            <PageTitle>{t("We couldn’t find this map")}</PageTitle>
           </DetailHeroText>
         </DetailHero>
         <MapMaker />

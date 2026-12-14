@@ -23,7 +23,7 @@ export function useCheckNote({
   if (failed) {
     return (
       <p className="text-destructive-text">
-        {t("We couldn't check your answer this time. Try again.")}
+        {t("We couldn’t check your answer this time. Try again.")}
       </p>
     );
   }

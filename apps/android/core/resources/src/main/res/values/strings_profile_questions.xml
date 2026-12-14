@@ -4,14 +4,14 @@
     <string name="profile_questions_description">Your answers shape your examples and your buddy.</string>
     <string name="profile_questions_skip_all">Skip all</string>
     <string name="profile_questions_skip_all_label">Skip the rest of the questions about you</string>
-    <string name="profile_questions_never_ask">Don\'t ask me these again</string>
+    <string name="profile_questions_never_ask">Don’t ask me these again</string>
     <string name="profile_questions_never_ask_help">You can still answer them anytime in Settings › About you.</string>
     <string name="profile_questions_work_title">What do you do now?</string>
-    <string name="profile_questions_work_description">We\'ll use situations from your day in your examples.</string>
+    <string name="profile_questions_work_description">We’ll use situations from your day in your examples.</string>
     <string name="profile_questions_job">Your job (optional)</string>
     <string name="profile_questions_job_placeholder">E.g., software engineer, nurse</string>
     <string name="profile_questions_earlier_answer">From your earlier answer</string>
-    <string name="profile_questions_prefer_not">I\'d rather not say</string>
+    <string name="profile_questions_prefer_not">I’d rather not say</string>
     <string name="profile_questions_tools_title">Which apps and tools do you use most?</string>
     <string name="profile_questions_tools_other">Others (optional)</string>
     <string name="profile_questions_tools_placeholder">E.g., Photoshop, Python, SAP</string>
@@ -33,7 +33,7 @@
     <string name="profile_questions_read_favorites">Favorite books, writers or sites (optional)</string>
     <string name="profile_questions_read_placeholder">E.g., Dune, The Economist</string>
     <string name="profile_questions_activities_title">What do you like to do?</string>
-    <string name="profile_questions_activities_favorites">Anything else you\'re into? (optional)</string>
+    <string name="profile_questions_activities_favorites">Anything else you’re into? (optional)</string>
     <string name="profile_questions_activities_placeholder">E.g., baking bread, cars, astronomy</string>
     <string name="profile_questions_conditions_title">Do any of these apply to you?</string>
     <string name="profile_questions_conditions_description">Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings.</string>
@@ -47,14 +47,14 @@
     <string name="profile_questions_something_else">+ Something else that helps</string>
     <string name="profile_questions_support_note">What helps you, in your words (optional)</string>
     <string name="profile_questions_support_placeholder">E.g., I understand diagrams better than text</string>
-    <string name="profile_questions_support_note_help">We\'ll remember this. You can delete it anytime in Settings.</string>
-    <string name="profile_questions_support_note_help_settings">We\'ll remember this. You can delete it anytime.</string>
+    <string name="profile_questions_support_note_help">We’ll remember this. You can delete it anytime in Settings.</string>
+    <string name="profile_questions_support_note_help_settings">We’ll remember this. You can delete it anytime.</string>
     <string name="profile_questions_your_day">Your day</string>
     <string name="profile_questions_for_fun">For fun</string>
     <string name="profile_questions_how_learn">How you learn</string>
     <string name="profile_questions_row_work">What you do now</string>
     <string name="profile_questions_row_tools">Apps and tools</string>
-    <string name="profile_questions_row_studies">What you\'ve studied</string>
+    <string name="profile_questions_row_studies">What you’ve studied</string>
     <!-- What the learner likes to watch. -->
     <string name="profile_questions_row_watch">What you watch</string>
     <!-- What the learner likes to listen to. -->
@@ -81,7 +81,7 @@
         <item quantity="one">%1$d saved</item>
         <item quantity="other">%1$d saved</item>
     </plurals>
-    <string name="profile_questions_memory_off">Memory is off, so Zoonk isn\'t using your day or what you do for fun. Turn it on in Memory to change them.</string>
+    <string name="profile_questions_memory_off">Memory is off, so Zoonk isn’t using your day or what you do for fun. Turn it on in Memory to change them.</string>
     <string name="profile_questions_you_told_us">You told us</string>
     <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
     <plurals name="profile_questions_answered_of">

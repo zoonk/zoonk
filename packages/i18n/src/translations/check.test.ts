@@ -52,6 +52,24 @@ function summary(catalogs: Catalog[]) {
 }
 
 describe(checkCatalogs, () => {
+  it("flags English prose in a single catalog while preserving code, names and ICU quotes", () => {
+    const catalogs = [
+      catalog("learn", [
+        { english: "{n, plural, one {You've got one} other {You've got #}}" },
+        { english: "Use `don't` and <code>it's</code> with O'Neill and '{name}'." },
+        { english: "You’ve got it.", translations: { pt: "d'água" } },
+      ]),
+      catalog("apple", [{ english: "{arg1}'s Energy" }]),
+      catalog("android", [{ english: "The learners' plans" }]),
+    ];
+
+    expect(summary(catalogs)).toStrictEqual([
+      { address: "learn/learn-0", kind: "apostrophe" },
+      { address: "apple/apple/apple-0", kind: "apostrophe" },
+      { address: "android/android/android-0", kind: "apostrophe" },
+    ]);
+  });
+
   it("passes when every copy reads the same, whatever its comment or argument names", () => {
     const catalogs = [
       catalog("learn", [

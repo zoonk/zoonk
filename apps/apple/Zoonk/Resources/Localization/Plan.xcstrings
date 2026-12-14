@@ -835,7 +835,7 @@
         }
       }
     },
-    "%@ aren't in your plan." : {
+    "%@ aren’t in your plan." : {
       "comment" : "Says several subjects left the plan",
       "localizations" : {
         "de" : {
@@ -1378,7 +1378,7 @@
         }
       }
     },
-    "%@ isn't in your plan." : {
+    "%@ isn’t in your plan." : {
       "comment" : "Says one subject left the plan",
       "localizations" : {
         "de" : {
@@ -8788,7 +8788,7 @@
         }
       }
     },
-    "Answer them and we'll plan your lessons until you reach your goal." : {
+    "Answer them and we’ll plan your lessons until you reach your goal." : {
       "comment" : "Why the Plan waits for the goal's setup questions",
       "localizations" : {
         "de" : {
@@ -10171,7 +10171,7 @@
         }
       }
     },
-    "Can't say yet whether this reaches the %@ points needed" : {
+    "Can’t say yet whether this reaches the %@ points needed" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11624,7 +11624,7 @@
         }
       }
     },
-    "Couldn't load the list." : {
+    "Couldn’t load the list." : {
       "comment" : "The list of every country didn't load; the suggested ones still work",
       "localizations" : {
         "de" : {
@@ -11683,7 +11683,7 @@
         }
       }
     },
-    "Couldn't load this chapter" : {
+    "Couldn’t load this chapter" : {
       "comment" : "Title shown when a chapter failed to load",
       "localizations" : {
         "de" : {
@@ -11742,7 +11742,7 @@
         }
       }
     },
-    "Couldn't load this module" : {
+    "Couldn’t load this module" : {
       "comment" : "Title shown when a module failed to load. A module is a part of a plan that isn't for an exam.",
       "localizations" : {
         "de" : {
@@ -11801,7 +11801,7 @@
         }
       }
     },
-    "Couldn't load this subject" : {
+    "Couldn’t load this subject" : {
       "comment" : "Title shown when a subject failed to load",
       "localizations" : {
         "de" : {
@@ -11860,7 +11860,7 @@
         }
       }
     },
-    "Couldn't load this unit" : {
+    "Couldn’t load this unit" : {
       "comment" : "Title shown when a language unit failed to load",
       "localizations" : {
         "de" : {
@@ -11919,7 +11919,7 @@
         }
       }
     },
-    "Couldn't load your plan" : {
+    "Couldn’t load your plan" : {
       "comment" : "Title shown when the plan failed to load",
       "localizations" : {
         "de" : {
@@ -11978,7 +11978,7 @@
         }
       }
     },
-    "Couldn't save" : {
+    "Couldn’t save" : {
       "comment" : "Title of an error saving the goal or the plan",
       "localizations" : {
         "de" : {
@@ -12763,7 +12763,7 @@
         }
       }
     },
-    "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once." : {
+    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12821,7 +12821,7 @@
         }
       }
     },
-    "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam." : {
+    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam." : {
       "comment" : "How the exam preparation number is worked out",
       "localizations" : {
         "de" : {
@@ -13881,7 +13881,7 @@
         }
       }
     },
-    "Exam strategy isn't in your plan." : {
+    "Exam strategy isn’t in your plan." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15287,7 +15287,7 @@
         }
       }
     },
-    "How it's calculated" : {
+    "How it’s calculated" : {
       "comment" : "Shows how a plan's number is worked out",
       "localizations" : {
         "de" : {
@@ -15587,7 +15587,7 @@
         }
       }
     },
-    "I won't use it" : {
+    "I won’t use it" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15645,7 +15645,7 @@
         }
       }
     },
-    "I'll set it up" : {
+    "I’ll set it up" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15878,7 +15878,7 @@
         }
       }
     },
-    "It usually takes a minute or two. Your plan opens here as soon as it's ready." : {
+    "It usually takes a minute or two. Your plan opens here as soon as it’s ready." : {
       "comment" : "Explains that the plan appears on its own once it's built",
       "localizations" : {
         "de" : {
@@ -15937,7 +15937,7 @@
         }
       }
     },
-    "It's the same for everyone right now. Try again later." : {
+    "It’s the same for everyone right now. Try again later." : {
       "comment" : "Explains paused practice calls",
       "localizations" : {
         "de" : {
@@ -16776,7 +16776,7 @@
         }
       }
     },
-    "Lessons explain the field's terms as they come up" : {
+    "Lessons explain the field’s terms as they come up" : {
       "comment" : "Under the choice of being new to the goal's field",
       "localizations" : {
         "de" : {
@@ -17129,7 +17129,7 @@
         }
       }
     },
-    "Lessons use the field's terms and cases" : {
+    "Lessons use the field’s terms and cases" : {
       "comment" : "Under the choice of working in the goal's field",
       "localizations" : {
         "de" : {
@@ -21394,7 +21394,7 @@
         }
       }
     },
-    "Practice stays in each exam's style." : {
+    "Practice stays in each exam’s style." : {
       "comment" : "On one exam's plan, after saying which topics it shares with other exams",
       "localizations" : {
         "de" : {
@@ -25183,7 +25183,7 @@
         }
       }
     },
-    "That change doesn't fit your plan." : {
+    "That change doesn’t fit your plan." : {
       "comment" : "Says the API refused a plan change",
       "localizations" : {
         "de" : {
@@ -25242,7 +25242,7 @@
         }
       }
     },
-    "That didn't go through. Try again in a moment." : {
+    "That didn’t go through. Try again in a moment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25300,7 +25300,7 @@
         }
       }
     },
-    "That didn't save. Try again." : {
+    "That didn’t save. Try again." : {
       "comment" : "A change couldn't be saved\nA plan suggestion's change or its Undo didn't save; trying again may work\nResuming the paused goal didn't save\nStarting the new plan again failed\nThe tool choice didn't save; Save tries again",
       "localizations" : {
         "de" : {
@@ -25359,7 +25359,7 @@
         }
       }
     },
-    "That didn't work. Try again in a moment." : {
+    "That didn’t work. Try again in a moment." : {
       "comment" : "Says skipping the alphabet failed\nSays the practice didn't start\nSays the subject didn't come back into the plan",
       "localizations" : {
         "de" : {
@@ -25418,7 +25418,7 @@
         }
       }
     },
-    "That's as many goals as you can study at once. Pause another goal to resume this one." : {
+    "That’s as many goals as you can study at once. Pause another goal to resume this one." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25476,7 +25476,7 @@
         }
       }
     },
-    "The call didn't start. Try again in a moment." : {
+    "The call didn’t start. Try again in a moment." : {
       "comment" : "Says the practice call didn't start",
       "localizations" : {
         "de" : {
@@ -25594,7 +25594,7 @@
         }
       }
     },
-    "The exam's likely date is %@." : {
+    "The exam’s likely date is %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25710,7 +25710,7 @@
         }
       }
     },
-    "The share of your plan's lessons you've studied or already knew." : {
+    "The share of your plan’s lessons you’ve studied or already knew." : {
       "comment" : "What the goal's progress number is made of",
       "localizations" : {
         "de" : {
@@ -25769,7 +25769,7 @@
         }
       }
     },
-    "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them." : {
+    "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them." : {
       "comment" : "How the goal's progress number is worked out",
       "localizations" : {
         "de" : {
@@ -25946,7 +25946,7 @@
         }
       }
     },
-    "This chapter isn't in your plan" : {
+    "This chapter isn’t in your plan" : {
       "comment" : "Shown for a chapter that isn't in the learner's plan",
       "localizations" : {
         "de" : {
@@ -26064,7 +26064,7 @@
         }
       }
     },
-    "This module isn't in your plan" : {
+    "This module isn’t in your plan" : {
       "comment" : "Shown for a module the learner's plan doesn't have. A module is a part of a plan that isn't for an exam.",
       "localizations" : {
         "de" : {
@@ -26123,7 +26123,7 @@
         }
       }
     },
-    "This module isn't in your plan yet." : {
+    "This module isn’t in your plan yet." : {
       "comment" : "On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet.",
       "localizations" : {
         "de" : {
@@ -26182,7 +26182,7 @@
         }
       }
     },
-    "This subject isn't in your plan" : {
+    "This subject isn’t in your plan" : {
       "comment" : "Shown for a subject the learner's plan doesn't have",
       "localizations" : {
         "de" : {
@@ -26241,7 +26241,7 @@
         }
       }
     },
-    "This subject isn't in your plan yet." : {
+    "This subject isn’t in your plan yet." : {
       "comment" : "Why a subject isn't in the plan: no lesson teaches it yet",
       "localizations" : {
         "de" : {
@@ -26359,7 +26359,7 @@
         }
       }
     },
-    "This unit isn't in your plan" : {
+    "This unit isn’t in your plan" : {
       "comment" : "Shown for a unit that isn't in the learner's plan",
       "localizations" : {
         "de" : {
@@ -27500,7 +27500,7 @@
         }
       }
     },
-    "We couldn't check what changes." : {
+    "We couldn’t check what changes." : {
       "comment" : "A change's preview failed to load",
       "localizations" : {
         "de" : {
@@ -27559,7 +27559,7 @@
         }
       }
     },
-    "We couldn't reach the server. Check your connection." : {
+    "We couldn’t reach the server. Check your connection." : {
       "comment" : "A far topic's lessons couldn't be asked for",
       "localizations" : {
         "de" : {
@@ -27677,7 +27677,7 @@
         }
       }
     },
-    "We'll make a new plan for %@. Finished lessons stay done." : {
+    "We’ll make a new plan for %@. Finished lessons stay done." : {
       "comment" : "Body of the question before a goal's plan is rebuilt for another country; the argument is a country's name, such as Portugal",
       "localizations" : {
         "de" : {
@@ -29097,7 +29097,7 @@
         }
       }
     },
-    "You have %@, so there's nothing to set up." : {
+    "You have %@, so there’s nothing to set up." : {
       "comment" : "Says the learner has the tool",
       "localizations" : {
         "de" : {
@@ -29515,7 +29515,7 @@
         }
       }
     },
-    "You won't use %@: you'll learn with examples." : {
+    "You won’t use %@: you’ll learn with examples." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29573,7 +29573,7 @@
         }
       }
     },
-    "You'll practice on your own device." : {
+    "You’ll practice on your own device." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29631,7 +29631,7 @@
         }
       }
     },
-    "You'll practice with examples instead." : {
+    "You’ll practice with examples instead." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29805,7 +29805,7 @@
         }
       }
     },
-    "Your answers are graded by level. A points estimate isn't available for this test yet." : {
+    "Your answers are graded by level. A points estimate isn’t available for this test yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29863,7 +29863,7 @@
         }
       }
     },
-    "Your call opens as soon as it's ready." : {
+    "Your call opens as soon as it’s ready." : {
       "comment" : "A practice call opens by itself once it's written",
       "localizations" : {
         "de" : {
@@ -30335,7 +30335,7 @@
         }
       }
     },
-    "Your new plan couldn't be made" : {
+    "Your new plan couldn’t be made" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30451,7 +30451,7 @@
         }
       }
     },
-    "Your next lessons will explain the field's terms as they come up. Finished lessons stay done." : {
+    "Your next lessons will explain the field’s terms as they come up. Finished lessons stay done." : {
       "comment" : "What switching to lessons for someone new to the goal's field does",
       "localizations" : {
         "de" : {
@@ -30510,7 +30510,7 @@
         }
       }
     },
-    "Your next lessons will use the field's terms and cases. Finished lessons stay done." : {
+    "Your next lessons will use the field’s terms and cases. Finished lessons stay done." : {
       "comment" : "What switching to lessons for someone who works in the goal's field does",
       "localizations" : {
         "de" : {
@@ -30746,7 +30746,7 @@
         }
       }
     },
-    "Your plan changed after this, so it can't be undone. Adjust it again instead." : {
+    "Your plan changed after this, so it can’t be undone. Adjust it again instead." : {
       "comment" : "In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own.",
       "localizations" : {
         "de" : {
@@ -30805,7 +30805,7 @@
         }
       }
     },
-    "Your plan changed since you saw this. Here's what it does now." : {
+    "Your plan changed since you saw this. Here’s what it does now." : {
       "comment" : "Over a plan change the learner accepted: its numbers changed since it was worked out, so it asks again with today's",
       "localizations" : {
         "de" : {
@@ -31041,7 +31041,7 @@
         }
       }
     },
-    "Your plan couldn't be built this time." : {
+    "Your plan couldn’t be built this time." : {
       "comment" : "Says the run building the plan failed",
       "localizations" : {
         "de" : {
@@ -31569,7 +31569,7 @@
         }
       }
     },
-    "Your plan updates as soon as it's ready." : {
+    "Your plan updates as soon as it’s ready." : {
       "comment" : "The plan takes the setup lesson by itself once it's written",
       "localizations" : {
         "de" : {

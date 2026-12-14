@@ -94,11 +94,11 @@ struct PlanAudienceSection: View {
     switch value {
     case .general:
       String(
-        localized: "Lessons explain the field's terms as they come up", table: "Plan",
+        localized: "Lessons explain the field’s terms as they come up", table: "Plan",
         comment: "Under the choice of being new to the goal's field")
     case .practitioner:
       String(
-        localized: "Lessons use the field's terms and cases", table: "Plan",
+        localized: "Lessons use the field’s terms and cases", table: "Plan",
         comment: "Under the choice of working in the goal's field")
     }
   }
@@ -157,7 +157,7 @@ private struct AudiencePickWords: View {
     case .preparing:
       String(localized: "Getting your new plan ready", table: "Plan")
     case .failed:
-      String(localized: "Your new plan couldn't be made", table: "Plan")
+      String(localized: "Your new plan couldn’t be made", table: "Plan")
     default:
       PlanAudienceSection.detail(value)
     }

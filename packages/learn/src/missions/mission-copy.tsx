@@ -79,7 +79,7 @@ function useOpensLabel(buddy: LearnBuddy | null) {
   const buddyName = useBuddyName(buddy);
 
   const mock = (opens?: MissionOpens) =>
-    opens?.kind === "mockChooser" ? t(", choose a mock exam") : t(", go to today's mock");
+    opens?.kind === "mockChooser" ? t(", choose a mock exam") : t(", go to today’s mock");
 
   const ask = (asks: boolean) =>
     asks ? t(", write your question") : t(", go to {buddy}", { buddy: buddyName });
@@ -87,21 +87,21 @@ function useOpensLabel(buddy: LearnBuddy | null) {
   return ({ asks, kind, opens }: MissionState): string => {
     switch (kind) {
       case "review":
-        return t(", go to today's review");
+        return t(", go to today’s review");
       case "somethingNew":
-        return t(", go to today's new lesson");
+        return t(", go to today’s new lesson");
       case "finishChapter":
-        return t(", go to the chapter's next lesson");
+        return t(", go to the chapter’s next lesson");
       case "challenge":
       case "weeklyChallenge":
         return t(", go to the challenge");
       case "mock":
         return mock(opens);
       case "essay":
-        return t(", go to today's essay");
+        return t(", go to today’s essay");
       case "practice":
       case "weakSpot":
-        return t(", go to today's practice");
+        return t(", go to today’s practice");
       case "pronunciation":
         return t(", go to pronunciation practice");
       case "call":

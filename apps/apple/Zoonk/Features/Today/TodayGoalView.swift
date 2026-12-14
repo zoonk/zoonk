@@ -188,7 +188,7 @@ struct TodayGoalView: View {
     case .main:
       return BarNote(
         LocalizedStringResource(
-          "We couldn't open the next step. Try again.", table: "Today",
+          "We couldn’t open the next step. Try again.", table: "Today",
           comment: "Opening the day's next step failed"))
     case .keepGoing, .prepare, .skip:
       return BarNote(SuggestionSaveError.message)

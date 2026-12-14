@@ -233,7 +233,7 @@ enum PracticeVerdict: Equatable {
         "Left blank", table: "Practice")
     case .notSure:
       LocalizedStringResource(
-        "I don't know yet", table: "Practice")
+        "I don’t know yet", table: "Practice")
     }
   }
 

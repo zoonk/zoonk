@@ -3693,7 +3693,7 @@
         }
       }
     },
-    "Calls in the language you're learning, at your level." : {
+    "Calls in the language you’re learning, at your level." : {
       "comment" : "What speaking practice is, without a goal",
       "localizations" : {
         "de" : {
@@ -5929,7 +5929,7 @@
         }
       }
     },
-    "It's the same for everyone right now. Try again later." : {
+    "It’s the same for everyone right now. Try again later." : {
       "comment" : "Under the title \"Calls are paused\": the pause applies to every learner, not only this one.",
       "localizations" : {
         "de" : {
@@ -8574,7 +8574,7 @@
         }
       }
     },
-    "Rating your speaking on the exam's criteria. It usually takes about half a minute." : {
+    "Rating your speaking on the exam’s criteria. It usually takes about half a minute." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9806,7 +9806,7 @@
         }
       }
     },
-    "Speaking practice didn't load" : {
+    "Speaking practice didn’t load" : {
       "comment" : "Loading failed",
       "localizations" : {
         "de" : {
@@ -11099,7 +11099,7 @@
         }
       }
     },
-    "The call didn't connect" : {
+    "The call didn’t connect" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11157,7 +11157,7 @@
         }
       }
     },
-    "The call didn't load" : {
+    "The call didn’t load" : {
       "comment" : "Loading a conversation failed",
       "localizations" : {
         "de" : {
@@ -11216,7 +11216,7 @@
         }
       }
     },
-    "The call didn't start. Try again in a moment." : {
+    "The call didn’t start. Try again in a moment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11390,7 +11390,7 @@
         }
       }
     },
-    "The examiner's overall rating" : {
+    "The examiner’s overall rating" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11448,7 +11448,7 @@
         }
       }
     },
-    "The mock didn't start. Try again in a moment." : {
+    "The mock didn’t start. Try again in a moment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11564,7 +11564,7 @@
         }
       }
     },
-    "The sentences didn't load" : {
+    "The sentences didn’t load" : {
       "comment" : "Loading the pronunciation round failed",
       "localizations" : {
         "de" : {
@@ -11623,7 +11623,7 @@
         }
       }
     },
-    "The sound didn't play. Try again." : {
+    "The sound didn’t play. Try again." : {
       "comment" : "Playing a word's sound failed",
       "localizations" : {
         "de" : {
@@ -11682,7 +11682,7 @@
         }
       }
     },
-    "The task didn't start. Try again in a moment." : {
+    "The task didn’t start. Try again in a moment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12438,7 +12438,7 @@
         }
       }
     },
-    "Try another one when you're ready." : {
+    "Try another one when you’re ready." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13019,7 +13019,7 @@
         }
       }
     },
-    "We can't use your microphone" : {
+    "We can’t use your microphone" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13077,7 +13077,7 @@
         }
       }
     },
-    "We can't use your microphone. Check it, then tap Record." : {
+    "We can’t use your microphone. Check it, then tap Record." : {
       "comment" : "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.",
       "localizations" : {
         "de" : {
@@ -13136,7 +13136,7 @@
         }
       }
     },
-    "We couldn't check your answer this time. Try again." : {
+    "We couldn’t check your answer this time. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13194,7 +13194,7 @@
         }
       }
     },
-    "We couldn't hear any words. Try again." : {
+    "We couldn’t hear any words. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13252,7 +13252,7 @@
         }
       }
     },
-    "We couldn't hear the whole sentence. Try again." : {
+    "We couldn’t hear the whole sentence. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13310,7 +13310,7 @@
         }
       }
     },
-    "We couldn't save the call." : {
+    "We couldn’t save the call." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13368,7 +13368,7 @@
         }
       }
     },
-    "We couldn't save your answers." : {
+    "We couldn’t save your answers." : {
       "comment" : "Finishing the round failed",
       "localizations" : {
         "de" : {
@@ -13427,7 +13427,7 @@
         }
       }
     },
-    "We couldn't take this answer back. Wait a moment and try “%@” again." : {
+    "We couldn’t take this answer back. Wait a moment and try “%@” again." : {
       "comment" : "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.",
       "localizations" : {
         "de" : {
@@ -14242,7 +14242,7 @@
         }
       }
     },
-    "You didn't say much, so this estimate is rough." : {
+    "You didn’t say much, so this estimate is rough." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14476,7 +14476,7 @@
         }
       }
     },
-    "You're in another call" : {
+    "You’re in another call" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14592,7 +14592,7 @@
         }
       }
     },
-    "Your mock opens as soon as it's ready." : {
+    "Your mock opens as soon as it’s ready." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

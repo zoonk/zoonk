@@ -66,7 +66,7 @@
         }
       }
     },
-    "%@ and %@ don't go together." : {
+    "%@ and %@ don’t go together." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -77,7 +77,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ and %2$@ don't go together."
+            "value" : "%1$@ and %2$@ don’t go together."
           }
         },
         "es" : {
@@ -311,7 +311,7 @@
         }
       }
     },
-    "%@ didn't lead straight to %@ here. Try another link." : {
+    "%@ didn’t lead straight to %@ here. Try another link." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -322,7 +322,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ didn't lead straight to %2$@ here. Try another link."
+            "value" : "%1$@ didn’t lead straight to %2$@ here. Try another link."
           }
         },
         "es" : {
@@ -7616,7 +7616,7 @@
         }
       }
     },
-    "Simplified street plan, after John Snow's 1854 map." : {
+    "Simplified street plan, after John Snow’s 1854 map." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8847,7 +8847,7 @@
         }
       }
     },
-    "The AI's answer. One step is wrong: spot the AI's mistake." : {
+    "The AI’s answer. One step is wrong: spot the AI’s mistake." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9145,7 +9145,7 @@
         }
       }
     },
-    "This map can't be shown. Continue to the next screen." : {
+    "This map can’t be shown. Continue to the next screen." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

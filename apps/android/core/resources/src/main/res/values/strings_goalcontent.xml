@@ -55,7 +55,7 @@
         <item quantity="one">Topics shared with your %d other exam count for both exams, so you study them once.</item>
         <item quantity="other">Topics shared with your %d other exams count for every exam that has them, so you study them once.</item>
     </plurals>
-    <string name="goalcontent_shared_exams_practice">Practice stays in each exam\'s style.</string>
+    <string name="goalcontent_shared_exams_practice">Practice stays in each exam’s style.</string>
     <!-- Marks a subject on one exam's plan that the learner's other exams named in %1$s also test. -->
     <string name="goalcontent_also_in_exams">Also in %1$s</string>
     <!-- Marks a subject on one exam's plan that the learner's other exams also test. -->
@@ -96,15 +96,15 @@
         <item quantity="other">%d lessons</item>
     </plurals>
     <string name="goalcontent_subject_skipped">You took this subject out of your plan.</string>
-    <string name="goalcontent_subject_missing">This subject isn\'t in your plan yet.</string>
+    <string name="goalcontent_subject_missing">This subject isn’t in your plan yet.</string>
     <!-- On a module's page, on a plan that isn't for an exam: the learner took this module out of their plan. Followed by a button to add it back. -->
     <string name="goalcontent_module_skipped">You took this module out of your plan.</string>
     <!-- On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet. -->
-    <string name="goalcontent_module_missing">This module isn\'t in your plan yet.</string>
+    <string name="goalcontent_module_missing">This module isn’t in your plan yet.</string>
     <!-- Titles the list of what a subject or module contains, on its page while it's out of the learner's plan, so they can decide whether to add it back. Their plan doesn't teach it, so the title names its contents without promising they'll learn them. -->
     <string name="goalcontent_covers">What it covers</string>
     <string name="goalcontent_add_back">Add it back</string>
-    <string name="goalcontent_save_failed">That didn\'t save. Try again.</string>
+    <string name="goalcontent_save_failed">That didn’t save. Try again.</string>
     <plurals name="goalcontent_chapters_done">
         <item quantity="one">%d chapter done</item>
         <item quantity="other">%d chapters done</item>
@@ -143,7 +143,7 @@
     <string name="goalcontent_next_unit">Next unit</string>
     <string name="goalcontent_practice_chapter">Practice this chapter</string>
     <string name="goalcontent_practice_nothing">Nothing to practice in this chapter yet.</string>
-    <string name="goalcontent_practice_failed">That didn\'t work. Try again in a moment.</string>
+    <string name="goalcontent_practice_failed">That didn’t work. Try again in a moment.</string>
     <!-- Heading over material to look things up in, such as a mind map and a summary, rather than lessons to do. -->
     <string name="goalcontent_for_reference">For reference</string>
     <string name="goalcontent_chapter_summary">Chapter summary</string>
@@ -157,7 +157,7 @@
     <string name="goalcontent_written_estimated">Estimated score</string>
     <string name="goalcontent_written_minimum">Minimum to pass: %1$s</string>
     <string name="goalcontent_written_minimum_of">Minimum to pass: %1$s of %2$s</string>
-    <string name="goalcontent_written_levels">Your answers are graded by level. A points estimate isn\'t available for this test yet.</string>
+    <string name="goalcontent_written_levels">Your answers are graded by level. A points estimate isn’t available for this test yet.</string>
     <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="goalcontent_written_questions">
         <item quantity="one">%d question</item>

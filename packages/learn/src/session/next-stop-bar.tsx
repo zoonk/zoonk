@@ -100,7 +100,7 @@ function BarNote({
   return (
     <>
       {startFailed && (
-        <ChangeSaveError>{t("We couldn't open this step. Try again.")}</ChangeSaveError>
+        <ChangeSaveError>{t("We couldn’t open this step. Try again.")}</ChangeSaveError>
       )}
       <OpeningWaitLine wait={wait} />
     </>

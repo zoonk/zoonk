@@ -129,7 +129,7 @@ export function PracticeStepActions({
       secondary={
         answering && (
           <QuestionDontKnow busy={sender === "notSure"} disabled={checking} onPress={run.notSure}>
-            {step.entry.drill.kind === "noGuessing" && t("I'm not sure")}
+            {step.entry.drill.kind === "noGuessing" && t("I’m not sure")}
           </QuestionDontKnow>
         )
       }

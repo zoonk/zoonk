@@ -14,7 +14,7 @@ export function NoVerdictStep() {
       <StepHeader>
         <StepTitle>{t("The questions were removed")}</StepTitle>
         <StepDetail>
-          {t("You hadn't answered any yet, so this challenge isn't scored. Nothing is lost.")}
+          {t("You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost.")}
         </StepDetail>
       </StepHeader>
     </StepCard>

@@ -31,15 +31,15 @@
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Skip</string>
     <string name="today_get_lessons">Get lessons</string>
-    <string name="today_open_failed">We couldn\'t open the next step. Try again.</string>
-    <string name="today_step_open_failed">We couldn\'t open this step. Try again.</string>
+    <string name="today_open_failed">We couldn’t open the next step. Try again.</string>
+    <string name="today_step_open_failed">We couldn’t open this step. Try again.</string>
 
-    <string name="today_save_failed">That didn\'t save. Try again.</string>
+    <string name="today_save_failed">That didn’t save. Try again.</string>
 
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">You finished your %1$s goal.</string>
     <string name="today_building_plan_goal">Building your %1$s plan</string>
-    <string name="today_building_plan_detail">It takes a minute or two. Your first lessons open here as soon as they\'re ready.</string>
+    <string name="today_building_plan_detail">It takes a minute or two. Your first lessons open here as soon as they’re ready.</string>
     <string name="today_quick_explanation">Quick explanation</string>
     <string name="today_continue_draft">Continue</string>
     <string name="today_start_goal">Start a goal</string>
@@ -73,7 +73,7 @@
     <string name="today_week_loss">%1$s this week</string>
     <string name="today_plan_finished">You finished your plan.</string>
     <string name="today_resume">Resume</string>
-    <string name="today_unfinished_setup">You didn\'t finish setting this up.</string>
+    <string name="today_unfinished_setup">You didn’t finish setting this up.</string>
     <string name="study_block_skip_call">Skip this call</string>
     <string name="study_block_skip_challenge">Skip this challenge</string>
     <string name="study_block_skip_lesson">Skip this lesson</string>

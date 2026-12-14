@@ -98,7 +98,7 @@ struct TodayExamChoiceSection: View {
     if editor?.failed == true {
       FailureLine(
         message: LocalizedStringResource(
-          "That didn't save. Try again.", table: "Today",
+          "That didn’t save. Try again.", table: "Today",
           comment: "A change couldn't be saved")
       )
       .typeStyle(.note)
@@ -247,7 +247,7 @@ struct TodayUploadRequestSection: View {
     if dismissal.outcome == false {
       FailureLine(
         message: LocalizedStringResource(
-          "That didn't save. Try again.", table: "Today",
+          "That didn’t save. Try again.", table: "Today",
           comment: "A change couldn't be saved")
       )
       .typeStyle(.note)
@@ -338,7 +338,7 @@ struct TodayUploadRequestSection: View {
 
   private var thanks: String {
     String(
-      localized: "Thanks. We're reading it now, and your plan will update in a few minutes.",
+      localized: "Thanks. We’re reading it now, and your plan will update in a few minutes.",
       table: "Today", comment: "After the learner uploaded the document research asked for")
   }
 
@@ -352,19 +352,19 @@ struct TodayUploadRequestSection: View {
         comment: "Asks for a class's material, since the teacher's test isn't published")
     case (_, let kind) where kind != .exam:
       String(
-        localized: "We couldn't find the official source", table: "Today",
+        localized: "We couldn’t find the official source", table: "Today",
         comment: "Research found no official source for the goal")
     case (.unverified, _):
       String(
-        localized: "We couldn't confirm the exam's details", table: "Today",
+        localized: "We couldn’t confirm the exam’s details", table: "Today",
         comment: "What research found didn't match the exam")
     case (.noOfficialSource, _):
       isNotice
         ? String(
-          localized: "We couldn't find the official notice", table: "Today",
+          localized: "We couldn’t find the official notice", table: "Today",
           comment: "Research found no exam notice")
         : String(
-          localized: "We couldn't find the official guide", table: "Today",
+          localized: "We couldn’t find the official guide", table: "Today",
           comment: "Research found no official guide for a language certificate")
     }
   }
@@ -374,7 +374,7 @@ struct TodayUploadRequestSection: View {
     case (.classMaterial, _):
       String(
         localized:
-          "Your teacher's test isn't published anywhere. Upload the slides, notes or list of topics so your plan follows your class.",
+          "Your teacher’s test isn’t published anywhere. Upload the slides, notes or list of topics so your plan follows your class.",
         table: "Today", comment: "Why a class's material is asked for")
     case (_, let kind) where kind != .exam:
       String(

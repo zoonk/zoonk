@@ -6226,7 +6226,7 @@
         }
       }
     },
-    "Didn't know it" : {
+    "Didn’t know it" : {
       "comment" : "Why the learner got a question wrong: they didn't know the content yet. Not missing course content.",
       "localizations" : {
         "de" : {
@@ -6988,7 +6988,7 @@
         }
       }
     },
-    "Good call. Saying you're not sure beats a guess." : {
+    "Good call. Saying you’re not sure beats a guess." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7222,7 +7222,7 @@
         }
       }
     },
-    "I don't know yet" : {
+    "I don’t know yet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7280,7 +7280,7 @@
         }
       }
     },
-    "I'm not sure" : {
+    "I’m not sure" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7517,7 +7517,7 @@
         }
       }
     },
-    "It starts here when it's ready." : {
+    "It starts here when it’s ready." : {
       "comment" : "A challenge waits for its questions.",
       "localizations" : {
         "de" : {
@@ -8685,7 +8685,7 @@
         }
       }
     },
-    "Not yet, and that's fine" : {
+    "Not yet, and that’s fine" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8918,7 +8918,7 @@
         }
       }
     },
-    "Only answer when you're sure. Saying you're not sure is fine." : {
+    "Only answer when you’re sure. Saying you’re not sure is fine." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9383,7 +9383,7 @@
         }
       }
     },
-    "Playing. It doesn't pause, like in the exam." : {
+    "Playing. It doesn’t pause, like in the exam." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12405,7 +12405,7 @@
         }
       }
     },
-    "That didn't go through. Try again in a moment." : {
+    "That didn’t go through. Try again in a moment." : {
       "comment" : "A challenge's start or move failed.",
       "localizations" : {
         "de" : {
@@ -12464,7 +12464,7 @@
         }
       }
     },
-    "That didn't go through. Your answers are kept." : {
+    "That didn’t go through. Your answers are kept." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12817,7 +12817,7 @@
         }
       }
     },
-    "The recording didn't load. Check your connection and try again." : {
+    "The recording didn’t load. Check your connection and try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13051,7 +13051,7 @@
         }
       }
     },
-    "The Trickster's shield" : {
+    "The Trickster’s shield" : {
       "comment" : "Name of the meter of plates in a quiz duel: one breaks for each right answer",
       "localizations" : {
         "de" : {
@@ -13110,7 +13110,7 @@
         }
       }
     },
-    "The unit's call" : {
+    "The unit’s call" : {
       "comment" : "Title of a language goal's challenge, a speaking practice call, before it's written.",
       "localizations" : {
         "de" : {
@@ -13169,7 +13169,7 @@
         }
       }
     },
-    "There's a trap in here. Find it before you answer." : {
+    "There’s a trap in here. Find it before you answer." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13402,7 +13402,7 @@
         }
       }
     },
-    "This didn't load" : {
+    "This didn’t load" : {
       "comment" : "Title when a practice screen can't load.",
       "localizations" : {
         "de" : {
@@ -14281,7 +14281,7 @@
         }
       }
     },
-    "We couldn't mark it done. Check your connection." : {
+    "We couldn’t mark it done. Check your connection." : {
       "comment" : "Under \"Already fixed\" when marking the day's practice done didn't reach the server.",
       "localizations" : {
         "de" : {
@@ -14340,7 +14340,7 @@
         }
       }
     },
-    "We couldn't put the lessons back. Try again." : {
+    "We couldn’t put the lessons back. Try again." : {
       "comment" : "Undoing a test-out's skip failed.",
       "localizations" : {
         "de" : {
@@ -14399,7 +14399,7 @@
         }
       }
     },
-    "We couldn't write your test. Try again." : {
+    "We couldn’t write your test. Try again." : {
       "comment" : "Writing a test's questions failed.",
       "localizations" : {
         "de" : {
@@ -14575,7 +14575,7 @@
         }
       }
     },
-    "What it'll ask" : {
+    "What it’ll ask" : {
       "comment" : "Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
       "localizations" : {
         "de" : {
@@ -14926,7 +14926,7 @@
         }
       }
     },
-    "You hadn't answered any yet, so this challenge isn't scored. Nothing is lost." : {
+    "You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost." : {
       "comment" : "Why a checkpoint without questions isn't scored.",
       "localizations" : {
         "de" : {
@@ -15277,7 +15277,7 @@
         }
       }
     },
-    "You're offline" : {
+    "You’re offline" : {
       "comment" : "Title when a practice screen can't load offline.",
       "localizations" : {
         "de" : {
@@ -15336,7 +15336,7 @@
         }
       }
     },
-    "You've got this rule." : {
+    "You’ve got this rule." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15394,7 +15394,7 @@
         }
       }
     },
-    "You've used every play. Answer from what you heard." : {
+    "You’ve used every play. Answer from what you heard." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15452,7 +15452,7 @@
         }
       }
     },
-    "You've used your free lessons" : {
+    "You’ve used your free lessons" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15982,7 +15982,7 @@
         }
       }
     },
-    "Your practice isn't saved yet" : {
+    "Your practice isn’t saved yet" : {
       "comment" : "Title of a practice of mistakes whose end didn't reach the server, so it doesn't count yet.",
       "localizations" : {
         "de" : {
@@ -16099,7 +16099,7 @@
         }
       }
     },
-    "Your recent mistakes were typos, not a rule you're missing. There's nothing to practice." : {
+    "Your recent mistakes were typos, not a rule you’re missing. There’s nothing to practice." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

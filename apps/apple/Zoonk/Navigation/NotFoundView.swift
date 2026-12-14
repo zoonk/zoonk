@@ -7,7 +7,7 @@ struct NotFoundView: View {
     StateMessage {
       Label {
         Text(
-          "This isn't here anymore", tableName: "Navigation",
+          "This isn’t here anymore", tableName: "Navigation",
           comment: "Title shown when a link leads to something that doesn't exist")
       } icon: {
         Image(systemName: "magnifyingglass")

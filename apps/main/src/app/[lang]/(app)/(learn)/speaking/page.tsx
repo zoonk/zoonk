@@ -40,7 +40,7 @@ async function SpeakingContent() {
       <>
         <SpeakingBar />
         <LearnNoGoal
-          description={t("Calls in the language you're learning, at your level.")}
+          description={t("Calls in the language you’re learning, at your level.")}
           next="/speaking"
           title={t("Speaking practice")}
         />

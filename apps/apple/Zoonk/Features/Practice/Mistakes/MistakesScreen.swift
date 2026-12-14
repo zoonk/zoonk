@@ -472,7 +472,7 @@ private struct MistakeEntryView: View {
     if lesson.failed.contains(mistake.id) {
       FailureLine(
         message: LocalizedStringResource(
-          "We couldn't open this step. Try again.", table: "Today",
+          "We couldn’t open this step. Try again.", table: "Today",
           comment: "Under a step of the day, or a mission, that didn't open")
       )
       .typeStyle(.note)
@@ -495,7 +495,7 @@ private struct MistakeEntryView: View {
     switch mistake.cause?.value1 {
     case .gap:
       String(
-        localized: "Didn't know it", table: "Practice",
+        localized: "Didn’t know it", table: "Practice",
         comment:
           "Why the learner got a question wrong: they didn't know the content yet. Not missing course content."
       )

@@ -70,7 +70,7 @@ async function getQuestions({
     return [
       {
         answer: t(
-          "This course's lessons are written when you build your plan, so they start from what you already know. You see your first lessons right after a few quick questions.",
+          "This course’s lessons are written when you build your plan, so they start from what you already know. You see your first lessons right after a few quick questions.",
         ),
         id: "no-lessons",
         question: t("Why is there no list of lessons yet?"),

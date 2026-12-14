@@ -20,7 +20,7 @@ const STATISTICS = { kind: "learn", subject: "Statistics", title: "Learn statist
 
 const LOCKED_NOTE = /More goals at once need a subscription/u;
 
-const FULL = "That's all the goals you can study at once";
+const FULL = "That’s all the goals you can study at once";
 
 async function createLearnerFollowing(count: number) {
   const user = await createE2EUser(getBaseURL());
@@ -71,7 +71,7 @@ async function typeCard({ page, userId }: { page: Page; userId: string }) {
   await page.getByRole("textbox", { name: "I want to" }).fill(words);
   await page.getByRole("button", { name: "Build my plan" }).click();
 
-  await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
 
   return words;
 }

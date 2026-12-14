@@ -87,7 +87,7 @@ export function LessonGuestGate({
     >
       {failed && (
         <p className="text-sm" role="alert">
-          {t("We couldn't open the lesson. Try again, or log in to keep going.")}
+          {t("We couldn’t open the lesson. Try again, or log in to keep going.")}
         </p>
       )}
       {!failed && (

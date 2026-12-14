@@ -162,7 +162,7 @@ function OutlinePane({ outline, pictureFailed }: { outline: Outline; pictureFail
       <div className="max-w-column mx-auto flex flex-col gap-5">
         {pictureFailed && (
           <p className="text-muted-foreground text-sm">
-            {t("Its picture had mistakes, so here's the mind map as text.")}
+            {t("Its picture had mistakes, so here’s the mind map as text.")}
           </p>
         )}
         <MindMapOutline outline={outline} />

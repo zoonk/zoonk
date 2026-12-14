@@ -15,7 +15,7 @@ export async function getNotFoundWords(locale?: SupportedLocale) {
   return {
     description: t("The link may be old or mistyped."),
     home: t("Go to the home page"),
-    title: t("This page isn't here"),
+    title: t("This page isn’t here"),
     today: t("Today"),
   };
 }
