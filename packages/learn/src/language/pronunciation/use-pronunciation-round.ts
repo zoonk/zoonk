@@ -6,7 +6,6 @@ import {
   type PronunciationRoundResult,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { type Recording } from "@zoonk/ui/hooks/use-voice-recorder";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { type TaskSegment } from "../../_components/task-header";
@@ -18,6 +17,7 @@ import {
   openSpokenDispute,
   useSpokenDisputes,
 } from "../../speech/spoken-dispute";
+import { type Recording } from "../../speech/use-voice-recorder";
 
 export type PronunciationAnswerOutcome =
   | { grade: PronunciationAnswerGrade; status: "graded" }

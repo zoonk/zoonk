@@ -314,6 +314,7 @@
     "./speech/speech-player-provider": "./src/speech/speech-player-provider.tsx",
     "./speech/spoken-dispute": "./src/speech/spoken-dispute.tsx",
     "./speech/use-spoken-audio": "./src/speech/use-spoken-audio.ts",
+    "./speech/use-voice-recorder": "./src/speech/use-voice-recorder.ts",
     "./syllabus/names-modules": "./src/syllabus/names-modules.ts",
     "./syllabus/subject-icon": "./src/syllabus/subject-icon.tsx",
     "./syllabus/subject-screen": "./src/syllabus/subject-screen.tsx",

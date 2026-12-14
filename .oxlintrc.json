@@ -563,7 +563,7 @@
       "files": [
         "packages/ui/src/lib/sounds.ts",
         "packages/ui/src/lib/held-press-script.ts",
-        "packages/ui/src/hooks/use-voice-recorder.ts",
+        "packages/learn/src/speech/use-voice-recorder.ts",
         "packages/learn/src/speech/speech-player-provider.tsx",
         "packages/learn/src/language/conversation/use-call-microphone.ts",
         "packages/player/src/use-word-audio.ts",
