@@ -71,7 +71,7 @@ struct UpNextScreen: View {
       if writing { waitedFor = stop.key }
     }
     .onChange(of: isWrittenWhileWaiting(stop)) { _, written in
-      if written { announceWritten() }
+      if written, stop.kind == .lesson { announceWritten() }
     }
     .announcesStatus(refusedLine(readiness))
     .studySkipOptions(
@@ -104,7 +104,7 @@ struct UpNextScreen: View {
       dots: story?.dots, set: next,
       kind: lessonKind, deckID: deckID, goalID: goalID, held: held,
       isWritten: lessonRead?.status == .ready,
-      isWaiting: readiness == .writing || held != nil, note: note(stop, readiness: readiness)
+      isWaiting: readiness == .writing || held != nil, note: note
     ) { _ in
       Section {
         UpNextLine(
@@ -169,7 +169,16 @@ struct UpNextScreen: View {
           stop: stop, line: readiness == .failed ? Self.unfinished : reviewLine(stop),
           isReady: readiness == .ready)
 
-        if let line = waitLine(stop, readiness: readiness) {
+        if stop.kind == .mock, readiness == .writing {
+          MockPreparingNote(
+            title: MockPreparing.title, goalID: goalID, surface: "nextStop",
+            read: { [exam, goalID] in await exam.mockWriting(goalId: goalID, planned: true) },
+            written: {
+              ended = stop.key
+              return true
+            },
+            stopped: { ended = stop.key })
+        } else if let line = waitLine(stop, readiness: readiness) {
           line
         }
 
@@ -306,7 +315,7 @@ struct UpNextScreen: View {
     }
   }
 
-  private func note(_ stop: GoalStop, readiness: StopReadiness) -> BarNote? {
+  private var note: BarNote? {
     if starting.outcome == true {
       return BarNote(
         LocalizedStringResource(
@@ -314,23 +323,7 @@ struct UpNextScreen: View {
           comment: "Opening the next step failed"))
     }
 
-    guard stop.kind == .mock, readiness == .writing else {
-      return nil
-    }
-
-    return BarNote {
-      MockPreparingNote(
-        title: MockPreparing.title, goalID: goalID, surface: "nextStop",
-        read: { [exam, goalID] in
-          let writing = await exam.mockWriting(goalId: goalID)
-          if writing?.status == MockWriting.Status.none { ended = stop.key }
-          return writing
-        },
-        written: {
-          ended = stop.key
-          return true
-        })
-    }
+    return nil
   }
 
   private func readiness(_ stop: GoalStop) -> StopReadiness {

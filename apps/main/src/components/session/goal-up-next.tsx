@@ -85,7 +85,10 @@ function useStopWriting({ goalId, wait }: { goalId: string; wait: StopWait | nul
       kind: "mockPaper" as const,
       onEnded: end,
       readRun: async () => {
-        const { generationId, namespace, status } = await readMockWriting({ goalId });
+        const { generationId, namespace, status } = await readMockWriting({
+          goalId,
+          planned: true,
+        });
 
         if (status === "none") {
           end();
