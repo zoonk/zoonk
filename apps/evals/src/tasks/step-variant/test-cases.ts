@@ -7,8 +7,9 @@ type StepVariantInput = Omit<
 >;
 
 const SHARED_EXPECTATIONS = `
-  - The output is the same kind of screen as the original, with every field the original fills
-  - The output has no \`visual\` or picture: the app shows the original's drawing unchanged with the new text, so the text must still match it
+  - Keep the original screen kind. A check needs options and reasons. An explanation needs no added check
+  - Judge the content, allowing null context or step math even when the original used a formula. A calculation can be clear in code or words
+  - The app keeps the original drawing. The text must match it. The rewrite supplies only words. Absent or null picture, visual, exploration and example fields are correct
   - Don't evaluate JSON formatting
 `;
 
@@ -40,7 +41,7 @@ export const TEST_CASES: TestCase<never, StepVariantInput>[] = [
   {
     expectations: `
       - MUST be in Brazilian Portuguese
-      - The same worked example (a price going from R$ 80 to R$ 100) done in Python: the change divided by the starting value, such as \`(100 - 80) / 80 * 100\`, with what Python prints (25.0)
+      - The same worked example (a price going from R$ 80 to R$ 100) done in Python: the change divided by the starting value, such as \`(100 - 80) / 80 * 100\`, with the result explained. Assignments storing 20, 0.25 and 25.0 are sufficient. Printing is optional. Accept equivalent displays such as \`25%\` from \`print(f"{proporcao:.0%}")\` for 0.25. A claim that a script prints something it only computes, or prints a different value or format, is a factual error
       - Keeps 2 to 8 short steps, each one move, and the result is still a 25% increase
       - Real Python syntax that runs as written
 

@@ -25,7 +25,6 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearningProfile
-import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.launch
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -127,25 +126,21 @@ class AccountPagesScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun certificatesNext() = capture("certificates-next", { withGoals(EXAM_GOAL) }) { app, navigator -> CertificatesScreen(app, navigator) }
+    fun certificatesNone() =
+        capture("certificates-none", { withoutCertificates() }) { app, navigator -> CertificatesScreen(app, navigator) }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun certificatesNextDark() =
-        capture("certificates-next-dark", { withGoals(EXAM_GOAL) }) { app, navigator -> CertificatesScreen(app, navigator) }
+    fun certificatesNoneDark() =
+        capture("certificates-none-dark", { withoutCertificates() }) { app, navigator -> CertificatesScreen(app, navigator) }
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)
-    fun certificatesNextLargeText() =
-        capture("certificates-next-large-text", { withGoals(EXAM_GOAL) }) { app, navigator -> CertificatesScreen(app, navigator) }
+    fun certificatesNoneLargeText() =
+        capture("certificates-none-large-text", { withoutCertificates() }) { app, navigator -> CertificatesScreen(app, navigator) }
 
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun certificatesNone() = capture("certificates-none", { withGoals() }) { app, navigator -> CertificatesScreen(app, navigator) }
-
-    private fun AppContainer.withGoals(vararg goals: String) {
+    private fun AppContainer.withoutCertificates() {
         certificates.certificates.replace(emptyList())
-        certificates.goals.replace(goals.map { ApiJson.decodeFromString<PathGoal>(it) })
     }
 
     private fun capture(
@@ -185,16 +180,6 @@ class AccountPagesScreenshots {
                    "buddy":{"glasses":"round","kind":"zu","name":null,"picked":false},"shareUsageData":null,"soundsEnabled":true}""",
             )
         }
-        val EXAM_GOAL =
-            """
-            {"createdAt":"2026-11-03T00:00:00.000Z","details":{},"examBlueprintId":null,
-             "id":"$PLAN_GOAL","isActive":true,"kind":"exam","language":"en",
-             "plan":{"currentPhase":null,"lessonsDone":1,"lessonsTotal":240,"phaseCount":3,"ready":true},
-             "primaryCourseId":null,"prompt":"ENEM 2027","status":"active",
-             "examDate":"2027-11-14","targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,
-             "examCountry":null,"examplesCountry":null,"languageCountry":{"code":"BR","name":"Brazil"},"suggested":[],"timezone":null,
-             "title":"ENEM 2027","displayName":"ENEM 2027"}
-            """.trimIndent()
         const val RESTORE_TRIES = 100
         const val RESTORE_WAIT_MILLIS = 20L
     }

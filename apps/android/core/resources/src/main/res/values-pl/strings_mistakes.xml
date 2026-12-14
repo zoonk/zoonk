@@ -6,9 +6,10 @@
   "mistakes_cause_misread": "1d4f6ad1c3e9e01bfaee9d0873af89f7eac2142596288df4a0cd2a32eedc0a35",
   "mistakes_cause_time": "934d3db8b3451d464b494c08cc6a0a5362791f3d1adad337615d17434765eb48",
   "mistakes_cause_trap": "c37453a343375cb2fed19eb3d40bfaf0f99f6de0a8adb84c2683508a2bb6013c",
+  "mistakes_continue_practice": "5eaa99a562070af7f6bfcbc7131465d5c773e6635c6e00de41a6edb5864808d3",
   "mistakes_empty_fixed": "45b50378449df1c85f77856e0bbdc0c4d2ec26fa59dc2fb56601e340861fbd96",
   "mistakes_empty_open": "d3eef8f7e463b3f1eb90cb54d04b3c6d3d592091848d428af8c22aab406e9b9f",
-  "mistakes_fixed_count": "d8665270f401e1f3d583cd0d1a9275e74a77a1ab85282b75f8b61d7c19ef6868",
+  "mistakes_empty_unavailable": "d9694e69ffab964a10b5c8bb907293ebcf9ebf1361474d19e8aef9a8efa24397",
   "mistakes_more_failed": "fc2c5639801a4f48d709e7fffedd1a979d28426ca3cf068e9d15c74cef279484",
   "mistakes_notebook_title": "5e4fc88162a0e06b2515a3bf7b83b1da04e5aad877ea8d08eb68d9407c08cde1",
   "mistakes_nothing_title": "32cb2c2ef6acaf09ecbdbec829362f5a5c6f284ae6ccd40d021284c37e29922e",
@@ -32,7 +33,9 @@
   "mistakes_show_more": "4c7eaa4048f97c4eac056802c445f864b1efd56b6a0b13f7b95c8d8e2904383b",
   "mistakes_tab_fixed": "993a8c5470c5379ff8f0dc74b55cfac4cacd2abbc78eb0568879189eca18427a",
   "mistakes_tab_open": "73710df6dbe5a518c5b13e608afb7a73dafa21e6bca4283bcc11ee59f50829c4",
-  "mistakes_to_fix_count": "1c0dd20143f305a984e9ec7e43f62f363e51ed5bca7d300a1ba77936fdfa606b"
+  "mistakes_tab_unavailable": "700b606f472c7ad3ae826688761d8e94bcf9c2fc2a419d5bb5aef4099ff9b529",
+  "mistakes_to_fix_count": "1c0dd20143f305a984e9ec7e43f62f363e51ed5bca7d300a1ba77936fdfa606b",
+  "mistakes_unavailable_reason": "465e669abb5d857e811d369d98cb460852d35a3abb202b04dee5f1d68b8da683"
 }
 -->
 <resources>
@@ -50,11 +53,13 @@
     </plurals>
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
     <string name="mistakes_to_fix_count">%1$s do poprawy</string>
-    <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
-    <string name="mistakes_fixed_count">Poprawione: %1$s</string>
     <string name="mistakes_tab_open">Do poprawy</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Poprawione</string>
+    <string name="mistakes_empty_unavailable">Nie ma niedostępnych pytań.</string>
+    <string name="mistakes_tab_unavailable">Niedostępne</string>
+    <string name="mistakes_unavailable_reason">Te pytania zostały zmienione lub usunięte, więc nie musisz już ich ćwiczyć.</string>
+    <string name="mistakes_continue_practice">Kontynuuj ćwiczenia</string>
     <string name="mistakes_other_questions">Inne pytania</string>
     <string name="mistakes_empty_open">Na razie nie ma nic do poprawy. Tu pojawią się błędy z twoich lekcji i powtórek.</string>
     <string name="mistakes_empty_fixed">Tu pojawią się błędy poprawione podczas ćwiczeń.</string>

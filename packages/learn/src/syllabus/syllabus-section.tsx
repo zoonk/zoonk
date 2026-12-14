@@ -1,5 +1,6 @@
 "use client";
 
+import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CoverageBar, CoverageLegend } from "../_components/coverage-bar";
@@ -107,9 +108,11 @@ function SubjectRow({
 }
 
 export function SyllabusSection({
+  choices,
   subjectHref,
   syllabus,
 }: {
+  choices: readonly ExamChoiceView[];
   subjectHref: (key: string) => string;
   syllabus: SyllabusSectionView;
 }) {
@@ -131,6 +134,7 @@ export function SyllabusSection({
       <SharedExamsNote sharedExams={syllabus.sharedExams} />
 
       <SubjectGroups
+        choices={choices}
         renderSubject={(subject) => (
           <SubjectRow
             href={subjectHref(subject.key)}

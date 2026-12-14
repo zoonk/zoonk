@@ -14,7 +14,7 @@ let listSectionGap: CGFloat = 24
 struct ZoonkList<Content: View>: View {
   @ViewBuilder let content: Content
 
-  @Environment(\.listRowMargin) private var rowMargin
+  @Environment(\.listRowGutter) private var rowMargin
   @Environment(\.isInSheet) private var isInSheet
 
   var body: some View {
@@ -39,6 +39,9 @@ struct ZoonkList<Content: View>: View {
 
   private var list: some View {
     let margin = rowMargin
+    // After a resize UIKit lays the separators of retained cells out from its 8pt margin,
+    // even with wider row insets. Keep the rest inside the row so its guides move with its text.
+    let cellInset: CGFloat = 8
     return List {
       // Main's 11pt sits outside a 20pt line, which centers Geist's own 18pt line at 14pt.
       // A row as wide as the list's column, so its hairline ends where the column does even when
@@ -56,14 +59,13 @@ struct ZoonkList<Content: View>: View {
               }
               .frame(maxWidth: .infinity, alignment: .leading)
               .listRowInsets(.vertical, 12)
-              .listRowInsets(.horizontal, margin)
+              .listRowInsets(.horizontal, cellInset)
               // The list's surface is the row's, so no row bands cross a sheet.
               .listRowBackground(Color.clear)
               .modifier(RowSeparators())
               .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
-              .alignmentGuide(.listRowSeparatorTrailing) {
-                margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
-              }
+              .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
+              .padding(.horizontal, margin - cellInset)
               .rowLabelColumn()
           }
         } header: {

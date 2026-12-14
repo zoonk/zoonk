@@ -154,7 +154,11 @@ export async function prepare(options: PrepareOptions) {
       : variant,
   };
 
-  const packets = buildPackets({ ...frozen, runsCompared, variants }, outputs);
+  const packets = buildPackets(
+    { ...frozen, runsCompared, variants },
+    outputs,
+    options.task.readerOutput,
+  );
 
   return writeRecord(path.join(dir, "manifest.json"), manifestSchema, {
     ...frozen,
@@ -220,6 +224,29 @@ function assertOutputType({
   }
 }
 
+function readerControls(
+  controls: z.infer<typeof controlsSchema> | null,
+  read: RegisteredTask["readerOutput"],
+) {
+  if (!controls || !read) {
+    return controls;
+  }
+
+  return {
+    pairs: controls.pairs.map((pair) => ({
+      ...pair,
+      clean:
+        typeof pair.clean === "string"
+          ? read({ input: pair.input, output: pair.clean })
+          : pair.clean,
+      flawed:
+        typeof pair.flawed === "string"
+          ? read({ input: pair.input, output: pair.flawed })
+          : pair.flawed,
+    })),
+  };
+}
+
 async function freeze(options: PrepareOptions) {
   const { task } = options;
 
@@ -265,7 +292,7 @@ async function freeze(options: PrepareOptions) {
     cases,
     challengerModel: challenger.model.id,
     codeCheck: image ? "background and frame" : task.codeChecks && "code checks",
-    controls,
+    controls: readerControls(controls, task.readerOutput),
     criteria: task.criteria ?? (image ? task.scoreCategories : []) ?? [],
     date: new Date().toISOString(),
     id: options.id,

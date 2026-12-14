@@ -166,6 +166,7 @@ export function BlockBar({
           <BlockQuestionActions
             ask={phase.kind !== "alreadyAnswered" && ask}
             blockDrill={blockDrill}
+            detail={detail}
             draft={draft}
             lessonHref={lessonHref}
             question={question}

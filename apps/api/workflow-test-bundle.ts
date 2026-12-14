@@ -1,6 +1,15 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BaseBuilder, createBaseBuilderConfig } from "@workflow/builders";
+import { type TestProject } from "vitest/node";
+
+declare module "vitest" {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- Only an interface merges.
+  interface ProvidedContext {
+    workflowTestRoot: string;
+  }
+}
 
 /** Where `@workflow/vitest` looks for the bundle by default. */
 const OUT_DIR = join(import.meta.dirname, ".workflow-vitest");
@@ -41,6 +50,12 @@ class ApiWorkflowTestBuilder extends BaseBuilder {
   }
 }
 
-export default async function setup() {
+export default async function setup(project: TestProject) {
   await new ApiWorkflowTestBuilder().build();
+
+  const root = await mkdtemp(join(tmpdir(), "zoonk-workflow-test-"));
+  project.provide("workflowTestRoot", root);
+
+  // Local queues can still write during global teardown. Vitest closes the worker pool before onClose.
+  project.vitest.onClose(() => rm(root, { force: true, recursive: true }));
 }

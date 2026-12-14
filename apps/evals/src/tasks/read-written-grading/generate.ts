@@ -1,4 +1,4 @@
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import {
   type WrittenGradingInput,
   type WrittenTaskGrading,
@@ -47,6 +47,7 @@ export async function generateWrittenGrading(
     exam: input.exam,
     model: input.model,
     reasoning: input.reasoning,
+    serviceTier: taskServiceTier("read-written-grading"),
     tasks: input.tasks,
     useFallback: false,
   });

@@ -34,9 +34,10 @@ function toPhase(plan: PlanPathView): PlanScopeContext["phase"] {
 
   return {
     chapters: shown.map((chapter) => ({
-      lessonsDone: chapter.lessonsDone,
+      lessonsDone: chapter.lessonsDone - (chapter.lessonsKnown ?? 0),
+      lessonsKnown: chapter.lessonsKnown ?? 0,
       lessonsTotal: chapter.lessonsTotal,
-      state: chapter.state,
+      state: chapter.testedOut ? "testedOut" : chapter.state,
       title: chapter.title,
     })),
     chaptersDone: phase.chapters.length - ahead.length,

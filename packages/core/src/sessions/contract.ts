@@ -104,6 +104,7 @@ type StudyAnswerFeedback = {
   /** Checkpoints withhold answers and explanations until the duel ends. */
   correctAnswer: QuestionAnswer | null;
   explanation: string | null;
+  formattedAnswer?: string;
   hyperdrive: { level: number; streak: number };
   isCorrect: boolean;
   /** A saved mistake this answer fixed (answered right on a later day). */

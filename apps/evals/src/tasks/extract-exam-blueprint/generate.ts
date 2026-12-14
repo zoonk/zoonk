@@ -1,5 +1,5 @@
 import { meterAsExtra } from "@zoonk/ai/provenance/billed-calls";
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
 import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
 import {
@@ -114,7 +114,9 @@ async function keepCheckedFacts({
   const cited = toCitedFacts(facts);
 
   const checks = await Promise.all(
-    toCheckBatches(cited).map((batch) => checkCitedFacts({ facts: batch })),
+    toCheckBatches(cited).map((batch) =>
+      checkCitedFacts({ facts: batch, serviceTier: taskServiceTier("check-cited-facts") }),
+    ),
   );
 
   const supportedIds = checks.flatMap((check) => check.data.supportedIds);
@@ -156,6 +158,7 @@ async function readChecked({
     exam: input.exam,
     model: input.model,
     reasoning: input.reasoning,
+    serviceTier: taskServiceTier("extract-exam-blueprint"),
     useFallback: false,
   });
 
@@ -171,6 +174,7 @@ async function readChecked({
         : checkExamReading({
             documents,
             exam: input.exam,
+            serviceTier: taskServiceTier("check-exam-reading"),
             subjects: checked.subjects.map((subject) => ({
               headings: (subject.topicHeadings ?? []).map((heading) => heading.name),
               name: subject.name,

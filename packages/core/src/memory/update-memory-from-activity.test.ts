@@ -128,6 +128,7 @@ describe(updateMemoryFromActivity, () => {
         input: "Learner: I switched from Medicine to Law",
         language: "en",
         source: "chat",
+        wait: "soon",
       }),
     );
 

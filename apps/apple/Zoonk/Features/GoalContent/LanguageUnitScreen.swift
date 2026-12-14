@@ -150,7 +150,7 @@ struct LanguageUnitScreen: View {
             await unit.refresh()
           }
         case .idle, .loading:
-          ProgressView()
+          PageLoading()
         }
       }
       .barTitleAfterHero(

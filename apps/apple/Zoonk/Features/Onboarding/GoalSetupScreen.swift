@@ -66,8 +66,7 @@ struct GoalLoadFailure: View {
 /// On the background the steps' forms have, so going from one step to the next doesn't flash white.
 struct StepLoading: View {
   var body: some View {
-    ProgressView()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    PageLoading()
       .background(Color(.systemBackground))
   }
 }

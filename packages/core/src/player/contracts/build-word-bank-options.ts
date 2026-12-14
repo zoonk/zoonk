@@ -1,16 +1,11 @@
-import { sanitizeDistractors } from "@zoonk/utils/distractors";
-import {
-  segmentLearnerWords,
-  segmentWords,
-  stripPunctuation,
-  trimPunctuation,
-} from "@zoonk/utils/string";
+import { segmentWords, trimPunctuation } from "@zoonk/utils/string";
 import {
   type StepContentByKind,
   parseStepContent,
   safeParseStepContent,
 } from "../../library/steps/contract/step-contract";
 import { getTileRomanization } from "./_utils/tile-romanization";
+import { type BankSentence, getArrangeBankWords, getReadingBankWords } from "./arrange-bank-words";
 import {
   type SerializedStep,
   type SerializedWord,
@@ -28,8 +23,6 @@ type WordDataInput = {
 };
 
 type WordMetadata = Omit<WordBankOption, "word">;
-
-const WORD_BANK_DISTRACTOR_LIMIT = 4;
 
 /** Texts with the same key share one Word row and its audio. */
 export function normalizeWordKey({ language, word }: { language: string; word: string }): string {
@@ -166,28 +159,11 @@ export function buildSentenceWordOptions({
 
 export type LessonLanguages = { language: string; targetLanguage: string };
 
-type BankSentence = { distractors: string[]; sentence: string };
-
-type BankStep = { content: unknown; kind: string; sentenceId: string | null };
-
-/**
- * Distractor tiles keep the case they are written in: it is part of the spelling ("Hund", "Sie",
- * "I"), and one that could start the sentence keeps the capital the real first word has.
- */
-function getReadingBankWords(sentence: BankSentence) {
-  return {
-    correctWords: segmentWords(sentence.sentence),
-    distractors: sanitizeDistractors({
-      distractors: sentence.distractors,
-      input: sentence.sentence,
-      shape: "single-word",
-    }),
-  };
-}
-
 function getFillBlankWords(content: StepContentByKind["fillBlank"]): string[] {
   return [...content.answers, ...content.distractors];
 }
+
+type BankStep = { content: unknown; kind: string; sentenceId: string | null };
 
 type BankWordsInput = { sentences: ReadonlyMap<string, BankSentence> };
 
@@ -235,7 +211,6 @@ export function listVoicedBankWords({ sentences, steps }: BankWordsList): string
 type WordBankConfig = {
   correctWords: string[];
   distractors: string[];
-  language: string;
   usesTargetLanguageMetadata: boolean;
 };
 
@@ -243,43 +218,20 @@ function getWordBankConfig(
   step: SerializedStep,
   languages: LessonLanguages,
 ): WordBankConfig | null {
-  if (step.kind === "reading" && step.sentence) {
-    return {
-      ...getReadingBankWords(step.sentence),
-      language: languages.targetLanguage,
-      usesTargetLanguageMetadata: true,
-    };
+  if ((step.kind !== "reading" && step.kind !== "listening") || !step.sentence) {
+    return null;
   }
 
-  if (step.kind === "listening" && step.sentence) {
-    return {
-      correctWords: segmentLearnerWords(step.sentence.translation),
-      distractors: sanitizeDistractors({
-        distractors: step.sentence.translationDistractors,
-        input: step.sentence.translation,
-        shape: "single-learner-word",
-      }),
-      language: languages.language,
-      usesTargetLanguageMetadata: false,
-    };
-  }
+  const isReading = step.kind === "reading";
 
-  return null;
-}
-
-function removeCanonicalWordCollisions({
-  correctWords,
-  distractors,
-  language,
-}: {
-  correctWords: string[];
-  distractors: string[];
-  language: string;
-}): string[] {
-  const toKey = (word: string) => stripPunctuation(word).toLocaleLowerCase(language).trim();
-  const canonicalWordKeys = new Set(correctWords.map((word) => toKey(word)));
-
-  return distractors.filter((word) => !canonicalWordKeys.has(toKey(word)));
+  return {
+    ...getArrangeBankWords({
+      kind: step.kind,
+      language: isReading ? languages.targetLanguage : languages.language,
+      sentence: step.sentence,
+    }),
+    usesTargetLanguageMetadata: isReading,
+  };
 }
 
 export function buildWordBankOptions(
@@ -295,10 +247,8 @@ export function buildWordBankOptions(
     return [];
   }
 
-  const distractors = removeCanonicalWordCollisions(config).slice(0, WORD_BANK_DISTRACTOR_LIMIT);
-
   const words = stableOrder({
-    items: [...config.correctWords, ...distractors],
+    items: [...config.correctWords, ...config.distractors],
     key: `${step.id}:wordBank`,
     text: (word) => word,
   });

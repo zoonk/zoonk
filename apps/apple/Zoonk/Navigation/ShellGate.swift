@@ -161,9 +161,7 @@ private struct GoalLoading: View {
         await learner.summary.refresh()
       }
     } else {
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .lonePage()
+      PageLoading()
     }
   }
 }

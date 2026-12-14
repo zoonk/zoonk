@@ -149,7 +149,6 @@ fun OwnMindMapScreen(
     val sender = viewModel(key = "own-mind-map-goal-$id") { GoalSenderViewModel(app.onboarding, app.analytics) }
     val goalWords = rememberTextFieldState()
     val context = LocalContext.current
-    val language = currentLocale().language
     val guest = host.tier() == LimitTier.Guest
 
     VisitOf(vm.visit)
@@ -157,7 +156,7 @@ fun OwnMindMapScreen(
     ActOn(vm.outcome) { outcome ->
         when (outcome) {
             is OwnMapOutcome.Shared -> {
-                outcome.slug?.let { context.shareLink(AppLink.webUrl("/map/$it", language)) }
+                outcome.slug?.let { context.shareLink(AppLink.shareUrl("/map/$it")) }
             }
 
             OwnMapOutcome.StoppedSharing -> {
@@ -817,8 +816,7 @@ private fun ShareSheet(
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val language = currentLocale().language
-    val link = map.shareCode?.let { AppLink.webUrl("/m/$it", language) }
+    val link = map.shareCode?.let { AppLink.shareUrl("/m/$it") }
     TitledSheet(title = stringResource(R.string.mindmaps_share_title), onDismiss = actions.closeShare) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             map.image?.let { MapMark(it.thumbnailUrl, MindMapShown.Ready) }

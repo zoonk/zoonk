@@ -119,6 +119,36 @@ describe(transcribeSpeech, () => {
     expect(provenance.costUsd).toBe(0.02);
   });
 
+  it("costs a Google transcription what the gateway priced it at, since it reports no length", async () => {
+    vi.mocked(transcribe).mockResolvedValueOnce(
+      heard("Is the apartment still available?", {
+        providerMetadata: {
+          gateway: {
+            gatewayCost: "0",
+            marketCost: "0.00014375",
+            routing: {
+              modelAttempts: [
+                {
+                  canonicalSlug: "google/gemini-transcribe-1",
+                  providerAttempts: [{ credentialType: "byok", success: true }],
+                  success: true,
+                },
+              ],
+            },
+          },
+        },
+      }),
+    );
+
+    const { provenance } = await transcribeSpeech({
+      audio: AUDIO,
+      language: "en",
+      model: "google/gemini-transcribe-1",
+    });
+
+    expect(provenance).toMatchObject({ costUsd: 1.4375e-4, gatewayCostUsd: 1.4375e-4 });
+  });
+
   it("never lets a gateway call leave the process during tests", async () => {
     const actual = await vi.importActual<typeof Ai>("ai");
     vi.mocked(transcribe).mockImplementationOnce(actual.transcribe);
