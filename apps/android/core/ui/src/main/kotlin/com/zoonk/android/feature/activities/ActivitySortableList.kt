@@ -301,6 +301,7 @@ private fun SortableRow(
         with(LocalDensity.current) {
             type.labelSmall.lineHeight.toDp() + type.labelLarge.lineHeight.toDp()
         }
+    val textInset = with(LocalDensity.current) { (leadHeight - type.bodyMedium.lineHeight.toDp()) / 2 }
     val right = answerTone(picked = false, result = AnswerResult.Right)
     val line =
         when {
@@ -328,13 +329,17 @@ private fun SortableRow(
             .heightIn(min = 48.dp)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
         Box(
             Modifier.widthIn(min = ORDER_MARK_SIZE * glyphScale()).heightIn(min = leadHeight),
             contentAlignment = Alignment.Center,
         ) { lead() }
-        content()
+        Row(
+            Modifier.weight(1f).padding(vertical = textInset),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
     }
 }
 

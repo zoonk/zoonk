@@ -123,26 +123,26 @@ private fun RowScope.StepFace(
     icon: ProcessIconName?,
     text: String,
 ) {
-    Row(
-        Modifier.weight(1f),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        icon?.let(::processIcon)?.let {
-            Box(Modifier.height(stepLineHeight()), contentAlignment = Alignment.Center) {
-                Icon(
-                    painterResource(it),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    icon?.let(::processIcon)?.let {
+        val line =
+            with(LocalDensity.current) {
+                MaterialTheme.typography.bodyMedium.lineHeight
+                    .toDp()
             }
+        Box(Modifier.height(line), contentAlignment = Alignment.Center) {
+            Icon(
+                painterResource(it),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        RichText(
-            text,
-            Modifier.weight(1f).padding(vertical = TEXT_TOP),
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-        )
     }
+    RichText(
+        text,
+        Modifier.weight(1f),
+        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+    )
 }
 
 /** Where the right order is, in Explain: each step with why it comes there, and where the learner had put it. */

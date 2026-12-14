@@ -2,7 +2,6 @@ package com.zoonk.android.feature.questions
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,7 +41,7 @@ internal fun OrderQuestion(
         ) { item, _ ->
             ItemLine(
                 item.label,
-                Modifier.weight(1f).padding(vertical = 6.dp),
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
             )
         }
