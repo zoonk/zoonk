@@ -133,10 +133,13 @@ struct SubscriptionView: View {
       SubscriptionMarketingContent(
         freePlan: settings.freePlan,
         viewer: settings.allowance.value?.tier == .free ? .free : .subscribed,
-        allowance: settings.allowance.value)
+        allowance: settings.allowance.value
+      )
+      // StoreKit makes its filled capsule the button style of everything in the store, so a
+      // question's row would be drawn as one.
+      .buttonStyle(.borderless)
     }
-    .subscriptionStoreControlStyle(.prominentPicker)
-    .subscriptionStoreButtonLabel(.multiline)
+    .subscriptionStoreControlStyle(PlusStoreControls())
     .storeButton(.hidden, for: .cancellation)
     .storeButton(.hidden, for: .restorePurchases)
     .storeButton(.visible, for: .policies)
@@ -307,6 +310,36 @@ struct SubscriptionView: View {
     case nil:
       nil
     }
+  }
+}
+
+/// StoreKit's plans and the renewal terms it writes over "Subscribe", with the screen's main
+/// action as the button.
+private struct PlusStoreControls: SubscriptionStoreControlStyle {
+  typealias Placement = PickerSubscriptionStoreControlStyle.Placement
+
+  func makeBody(configuration: Configuration) -> some View {
+    SubscriptionStorePicker {
+      ForEach(configuration.options) { option in
+        SubscriptionPickerOption(option)
+      }
+    } confirmation: { option in
+      SubscribeButton(option)
+        .buttonStyle(StoreMainAction())
+    }
+  }
+}
+
+/// StoreKit's label sets its own font, which a button style can't change, so the button is drawn
+/// again with our words. It fills the bar on every width, under the terms StoreKit centers over it.
+private struct StoreMainAction: PrimitiveButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    Button(role: configuration.role, action: configuration.trigger) {
+      Text("Subscribe", tableName: "Subscriptions")
+    }
+    .buttonStyle(.mainAction)
+    .controlSize(.large)
+    .environment(\.mainActionFillsRow, true)
   }
 }
 

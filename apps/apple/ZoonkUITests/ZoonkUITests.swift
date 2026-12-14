@@ -93,6 +93,15 @@ final class ZoonkUITests: XCTestCase {
     XCTAssertFalse(
       app.buttons["Close"].exists,
       "Expected navigation Back to be the only way out of the pushed subscription screen")
+
+    let store = try XCTUnwrap(storeKitSession)
+    // StoreKit reads its terms and Subscribe as one button.
+    app.buttons["Subscription Store View Button"].tap()
+    let purchase = XCTNSPredicateExpectation(
+      predicate: NSPredicate { _, _ in !store.allTransactions().isEmpty }, object: nil)
+    XCTAssertEqual(
+      XCTWaiter().wait(for: [purchase], timeout: 10), .completed,
+      "Expected Subscribe to buy the picked plan from the App Store")
   }
 
   @MainActor
