@@ -85,13 +85,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val combinationGridRenderer =
     ActivityRenderer(
-        badge = {
-            if (CombinationGrid.of((it as CombinationGridContent).value.fields)?.isFillable == true) {
-                ActivityBadge(R.string.activities_reasoning_badge_fill_square, R.drawable.ic_window)
-            } else {
-                ActivityBadge(R.string.activities_badge_read_chart, R.drawable.ic_show_chart)
-            }
-        },
+        badge = { null },
         canvas = { CombinationGridActivity(it) },
     )
 
@@ -398,6 +392,7 @@ private fun RowScope.CellButton(
 ) {
     val colors = MaterialTheme.colorScheme
     val accent = MaterialTheme.zoonk.vizAccent
+    val activeFill = MaterialTheme.zoonk.vizAccentSoft
     val description =
         if (value == null) {
             stringResource(R.string.activities_reasoning_grid_square_empty, number, place.row, place.column)
@@ -421,7 +416,7 @@ private fun RowScope.CellButton(
                         cornerRadius = CornerRadius(corner + ring),
                     )
                 }
-                drawRoundRect(colors.surface, cornerRadius = CornerRadius(corner))
+                drawRoundRect(if (active) activeFill else colors.surface, cornerRadius = CornerRadius(corner))
                 val line = if (active) 2.dp.toPx() else 1.dp.toPx()
                 drawRoundRect(
                     if (active) accent else colors.outline,

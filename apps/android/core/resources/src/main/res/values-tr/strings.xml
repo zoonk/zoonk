@@ -75,8 +75,10 @@
   "suggestion_save_failed": "5cc011d4b7131953d9a5f823412ce23c8c8db104766c9cd7b976a8113cd6117e",
   "suggestion_view": "799e8a8e64f4edb7717e2b3beefe1eceb16653f9c0332451ce582f7fae866997",
   "task_leave": "5bb4b8874aee4d8c407570dac2ed6d6ecb135327e6334f11dab50946e081cb1b",
-  "test_out_take": "af182a8d534ed0a03e86fc922352d6cee380c9fd5e772db58e4c6542105783df",
-  "test_out_title": "acd9c1387dbb5f920ae66bf94e42347cde96e4f41098db48833df29e841708e3",
+  "test_out_chapter": "230e6803b3cf39e4718a3c5279f8674dc69d8dcdad8bac40c240c8d65bd25b14",
+  "test_out_skip_chapter": "3f2bd16af90e0a7e72267f6a447ebff8455b0926eb19658167ad06cda617b19f",
+  "test_out_skip_unit": "18a274e0bacab04e8df1ddfb42234582243095769c14cf8a91e7b2e043a4bc5f",
+  "test_out_unit": "8700a31145a4236401a64e510381fb1e0e711553cd0373b09c26cabf93d0a691",
   "verdict_count_of": "9a45aa6637536f6d7c5345773c893f7ae9f2849351e82b2ec9f4946a1a5c8c83",
   "verdict_explain": "faa4c02b4925b6fcdfa13e6584bfe2028d0e5561bf0c8ab06473be1f3b013bce",
   "verdict_fixed": "324f84601a82108526bf930af7ead9451358735c517d973d4fe87b147508fa11",
@@ -164,8 +166,10 @@
     <string name="lessons_up_next">Sıradaki</string>
     <string name="lessons_coming_up">Sırada</string>
     <string name="lesson_summaries_title">Özetler</string>
-    <string name="test_out_title">Bunu zaten biliyor musun?</string>
-    <string name="test_out_take">Testi çöz</string>
+    <string name="test_out_chapter">Testle bu üniteyi atla</string>
+    <string name="test_out_unit">Testle bu üniteyi atla</string>
+    <string name="test_out_skip_chapter">Testi geçerek bu ünitenin geri kalanını atla.</string>
+    <string name="test_out_skip_unit">Testi geçerek bu ünitenin geri kalanını atla.</string>
     <string name="not_found_title">Bu sayfayı bulamadık</string>
     <string name="not_found_description">Bağlantı eski veya yanlış yazılmış olabilir.</string>
     <string name="not_found_go_home">Bugün</string>
