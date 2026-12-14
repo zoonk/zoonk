@@ -112,6 +112,7 @@ describe("a scanned timetable", () => {
     });
 
     assert(draft && !draft.filtered);
+
     expect(draft.documents[0]?.text).toContain(line);
 
     expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0].documents[0]?.file?.mediaType).toBe(
