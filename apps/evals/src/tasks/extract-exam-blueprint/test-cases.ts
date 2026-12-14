@@ -1066,6 +1066,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
       facts: [
         { in: "mock", kind: "questionCount", value: 240 },
         { format: "trueFalse", kind: "format" },
+        { kind: "scoring", method: "wrongCancelsRight" },
         { kind: "wrongPenalty", value: 0.25 },
         { kind: "totalMinimum", minimum: { unit: "points", value: 120 } },
         { date: "2026-03-29", dateKind: "exam", kind: "date" },

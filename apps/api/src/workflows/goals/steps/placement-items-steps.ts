@@ -1,9 +1,7 @@
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
-import { createItems } from "@zoonk/core/library/items/create-items";
 import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
 import { toPlacementItemBatches } from "@zoonk/core/library/items/placement-item-batches";
 import {
@@ -23,6 +21,7 @@ import {
 } from "@zoonk/core/lookahead/placement-item-skills";
 import { settle } from "../../_shared/workflow-report";
 import { startPictureChecks } from "../../images/start-picture-checks";
+import { loadSkillDataTablesStep, saveItems } from "./store-items";
 
 const DEFAULT_QUICK_COUNT = 1;
 
@@ -71,7 +70,7 @@ async function storeSkillItems({
     return 0;
   }
 
-  const { created, unchecked } = await createItems({
+  const { count, unchecked } = await saveItems({
     ...written,
     analytics,
     examBlueprintId: skill.exam?.blueprintId ?? null,
@@ -86,7 +85,7 @@ async function storeSkillItems({
 
   await startPictureChecks({ analytics, assetIds: unchecked });
 
-  return created.length;
+  return count;
 }
 
 async function storePlacementItems({
@@ -211,9 +210,7 @@ export async function storePlacementBatchStep({
   /** The guideline edition the batch was written from, so a newer one flags its questions. */
   source?: SourceVersion | null;
 }): Promise<string[]> {
-  "use step";
-
-  const tables = await loadSkillDataTables(skills.map((skill) => skill.id));
+  const tables = await loadSkillDataTablesStep(skills.map((skill) => skill.id));
 
   const stored = await settle(
     "placementItemStores",

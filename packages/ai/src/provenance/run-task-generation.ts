@@ -141,7 +141,11 @@ export function streamTaskGeneration<TGeneration extends StreamedGeneration>({
   const generation = collectStreamCalls(billed, stream);
 
   const provenance = Promise.all([generation.finalStep, generation.steps]).then(
-    ([finalStep, steps]) => run.finish({ finalStep, steps }),
+    ([finalStep, steps]) =>
+      run.finish(
+        { finalStep, steps },
+        finalStep.finishReason === "content-filter" ? true : undefined,
+      ),
     async (error: unknown) => {
       await run.finishFailed(billed, model);
       throw error;

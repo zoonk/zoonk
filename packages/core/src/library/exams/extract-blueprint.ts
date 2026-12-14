@@ -3,6 +3,7 @@ import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
 import {
   type BlueprintExtraction,
+  ContentFilteredError,
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import {
@@ -11,7 +12,6 @@ import {
 } from "@zoonk/ai/tasks/research/read-written-grading";
 import { isTopicsCorrection } from "@zoonk/ai/tasks/research/subject-topics";
 import { safeAsync } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
 import { type checkSourceFacts } from "../sources/check-source-facts";
 import { type SourceDocument, loadSourceDocuments } from "../sources/load-source-documents";
 import { type ResearchAnalytics } from "../sources/research-analytics";
@@ -63,24 +63,18 @@ export async function checkBlueprintReading({
   extraction: BlueprintExtraction;
   serviceTier: ReturnType<typeof chooseServiceTier>;
 }) {
-  const { data, error } = await safeAsync(async () => {
-    const documents = await loadSourceDocuments(sourceIds, { preferText: true });
+  const documents = await loadSourceDocuments(sourceIds, { preferText: true });
 
-    return checkExamReading({
-      analytics,
-      documents,
-      exam,
-      serviceTier,
-      subjects: toReadSubjects(extraction),
-      total: extraction.mock?.totalQuestions ?? extraction.edition.questionCount,
-    });
+  const { data } = await checkExamReading({
+    analytics,
+    documents,
+    exam,
+    serviceTier,
+    subjects: toReadSubjects(extraction),
+    total: extraction.mock?.totalQuestions ?? extraction.edition.questionCount,
   });
 
-  if (error) {
-    reportFailure("Checking an exam reading failed", { details: { exam }, error });
-  }
-
-  return data?.data ?? null;
+  return data;
 }
 
 export type BlueprintRequest = {
@@ -98,7 +92,8 @@ export async function extractBlueprintDraft({
   corrections = [],
   exam,
   sourceIds,
-}: BlueprintRequest) {
+  fallbackModel,
+}: BlueprintRequest & { fallbackModel?: string }) {
   const documents = await loadSourceDocuments(sourceIds);
   const [notice] = documents;
 
@@ -116,14 +111,30 @@ export async function extractBlueprintDraft({
     toReadingCorrections({ documents: extractionDocuments, problem }),
   );
 
-  const extraction = await extractExamBlueprint({
-    analytics,
-    corrections: readingCorrections,
-    documents,
-    exam,
-    readFollowUps: false,
-    serviceTier,
-  });
+  const { data: extraction, error } = await safeAsync(() =>
+    extractExamBlueprint({
+      ...(fallbackModel && { model: fallbackModel, useFallback: false }),
+      analytics,
+      corrections: readingCorrections,
+      documents,
+      exam,
+      readFollowUps: false,
+      serviceTier,
+    }),
+  );
+
+  if (error instanceof ContentFilteredError) {
+    const { model, rawFinishReason, runId } = error;
+
+    return {
+      fallbackModel: error.fallbackModel,
+      filtered: { model, rawFinishReason, runId, sourceId: notice.id },
+    };
+  }
+
+  if (error) {
+    throw error;
+  }
 
   return {
     documents: documents.map(({ contentHash, id, official, text, url }) => ({
@@ -179,7 +190,7 @@ export function assembleBlueprint({
   documents: BlueprintTextDocument[];
   extraction: BlueprintExtraction;
   facts: ReturnType<typeof listBlueprintFacts>;
-  findings: Awaited<ReturnType<typeof checkBlueprintReading>>;
+  findings: Awaited<ReturnType<typeof checkBlueprintReading>> | null;
   provenance: Awaited<ReturnType<typeof extractExamBlueprint>>["provenance"];
   shared: boolean;
 }): BlueprintReading | null {
