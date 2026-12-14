@@ -20,17 +20,20 @@ import basePrompt from "./language-sentence-orders.prompt.md";
  * keep 1 wrong order against 8 at its default, and kept 127 of 147 right orders against 135 on the
  * 47 runs both finished, at $7.89 against $16.57 per 1k lessons and a 14 s p95 against 48 s. A
  * wrong order a learner is told is right counts three times a right one refused, so low runs.
- * Carbon stays at high, its default, where it was measured. Haiku 5.5 at low (9 Dec 2026, 8
- * lessons × 2 runs through the review) passed 44 of 56 order checks to Terra's 41 of 48 and kept 2
- * wrong orders in one run at $6.37 per 1k against $8.88, too small a saving to risk one. With
- * answers that leave out a word or use a distractor tile (14 Dec 2026, 11 lessons x 3 runs through
- * the review), Terra passed 200 of 222 order checks at $8.48 per 1k, keeping "É alta" for "Ela é
- * alta" in 2 runs; Carbon at the high level it runs at passed 207 of 215, but reasoned about 20k
- * tokens a call ($393 per 1k, 205 s p50) where its provider default reasons about 550 ($28, 18 s).
+ * Haiku 5.5 at low (9 Dec 2026, 8 lessons × 2 runs through the review) passed 44 of 56 order checks
+ * to Terra's 41 of 48 and kept 2 wrong orders in one run at $6.37 per 1k against $8.88, too small a
+ * saving to risk one. With answers that leave out a word or use a distractor tile (14 Dec 2026, 11
+ * lessons x 3 runs through the review), Terra passed 200 of 222 order checks at $8.48 per 1k,
+ * keeping "É alta" for "Ela é alta" in 2 runs. Carbon was chosen at Google's default reasoning,
+ * about 550 tokens a call, but a fallback must name its level. On those 11 lessons, medium reasoned
+ * about 530 tokens, passed 208 of 222 and kept no wrong order at $22.87 per 1k and 16 s p50; high
+ * reasoned about 19k tokens and passed 207 of 215 at $393 and 205 s p50. Low (8 lessons x 2 runs)
+ * skipped reasoning and kept "in the morning I only drink tea" in one run, so Carbon backs Terra up
+ * at medium.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";
-const fallbackModels = [{ model: "google/gemini-4-carbon", reasoning: "high" }] as const;
+const fallbackModels = [{ model: "google/gemini-4-carbon", reasoning: "medium" }] as const;
 
 const orders = z.array(z.string());
 
