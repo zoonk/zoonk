@@ -398,18 +398,16 @@ private struct MistakeEntryView: View {
     let snapshot = mistake.snapshot
 
     VStack(alignment: .leading, spacing: 12) {
-      AccessibilityStack {
-        Group {
-          if let cause = causeLabel {
-            Chip(Text(cause), systemImage: causeIcon, filled: true)
-          }
+      if let cause = causeLabel {
+        Label {
+          Text(cause)
+        } icon: {
+          Image(systemName: causeIcon)
+            .foregroundStyle(mistake.cause?.value1 == .gap ? Color.energy : .mutedForeground)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-        Text(entryDate)
-          .typeStyle(.data)
+        .typeStyle(.small.weight(.medium))
+        .foregroundStyle(.mutedForeground)
       }
-      .foregroundStyle(.mutedForeground)
 
       if let set = try? snapshot.set.map({ try PracticeJSON.recode($0.value1) as PracticeItemSet })
       {
@@ -461,7 +459,8 @@ private struct MistakeEntryView: View {
         .buttonStyle(.outline)
       }
 
-      BusyButton(isBusy: lesson.mistakeId == mistake.id && lesson.request.isRunning) {
+      BusyButton(isBusy: lesson.mistakeId == mistake.id && lesson.request.isRunning, icon: .lesson)
+      {
         lesson.open(mistake, practice: practice, hooks: hooks)
       } label: {
         Text(
@@ -478,11 +477,6 @@ private struct MistakeEntryView: View {
       )
       .typeStyle(.note)
     }
-  }
-
-  private var entryDate: String {
-    let date = mistake.status == .fixed ? (mistake.fixedAt ?? mistake.createdAt) : mistake.createdAt
-    return PlanDate.momentDay(date)
   }
 
   private var causeIcon: String {

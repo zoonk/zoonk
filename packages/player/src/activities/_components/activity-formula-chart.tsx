@@ -183,6 +183,8 @@ export function ActivityFormulaChart({
       <ActivityPlotGridY format={format} ticks={ticks} />
       <ActivityPlotAxisX format={formatX} ticks={[xDomain[0], xDomain[1]]} />
 
+      {yDomain[0] >= 0 && <ActivityPlotArea points={current.points} />}
+
       {baseline && (
         <ActivityPlotLine
           className="stroke-muted-foreground stroke-2 [stroke-dasharray:5_5]"
@@ -190,7 +192,6 @@ export function ActivityFormulaChart({
         />
       )}
 
-      {yDomain[0] >= 0 && <ActivityPlotArea points={current.points} />}
       <ActivityPlotLine points={current.points} />
 
       {baseline?.y !== null && baseline?.y !== undefined && current.y !== null && deltaLabel && (

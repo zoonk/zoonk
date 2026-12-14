@@ -4,6 +4,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { downloadFile } from "@zoonk/utils/download";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
@@ -29,7 +30,11 @@ export function DownloadRow({
 
   const download = () => {
     startTransition(async () => {
-      const { data } = await safeAsync(load);
+      const { data } = await safeAsync(() => untilNavigation(load()));
+
+      if (data === LEFT) {
+        return;
+      }
 
       if (!data) {
         showErrorToast(t("We couldn't prepare the download. Try again."));

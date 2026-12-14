@@ -3,17 +3,12 @@
 {
   "activities_badge_before_after": "f1cd01d6043cbdc97d0b0e8d1d94e0d606abb895726c8cbd25c30316e83628b5",
   "activities_badge_estimate_first": "96e279dc771ba264e695c73763c4fdd3354be1a9764477095b3737483793f5c4",
-  "activities_badge_find_error": "4e59e37f9ba714e416e153fe7a51bbbb9257a7fff4544d57fa36038cc63549d1",
-  "activities_badge_read_chart": "66443945d5a213050d4b1a29f2d4334ccefd7b6bd162f5647a9511555b257c13",
-  "activities_badge_reply": "6016c33f19b66338f411655df3a8aeadc6d51c3b62be1804699c834a3f682ba7",
-  "activities_badge_spot_pattern": "eecffdd0deb5c1aaca6336c960f77959d9d90644601c22e7f2e5262f7db7ecc0",
   "activities_badge_step_by_step": "d293b73a6e3c1a2b567545142d4a8b726d663225216f60ddb13b8bf2396c3472",
   "activities_before_after_less": "c3d6dff3f3c09fe468fa222ba03a7a20c5d88123f0263e882c2d9f284dfb8960",
   "activities_before_after_more": "5d80cd5debfaa549e72def209541005dec55ffe2cbe87592c7ccc542fbe36a7b",
   "activities_before_after_no_change": "aff9abc721453c02c26bee0c8762970d66e0355c0cefaa041e8037d0fb4ce004",
   "activities_before_after_show": "83abd02e6686759f23bf36911daa073b8e7ab30410da77eea29139713ddafaba",
   "activities_chart_description": "27c3f3ff63d3f1064f729ab34b5016e5252e04144012f3b21d05e6efaa8c4419",
-  "activities_chart_rate": "b303008a51e375ee2fd04dbba839f914bbf8628c9ff877c425b3034021a4c508",
   "activities_chart_span": "e95f5115ecbb98e632cfea5a10f7d038044a11d41faf55befa64db466cd46d5f",
   "activities_chart_spans": "f37695631e0203edb3f0e4ce0bf4b3d1637fac5c6f7fec02937a5b8862221be1",
   "activities_correct_answer": "0a936b8371d46fa3ded540d0dc2c3f601e2bbe7c6a8cc4c248d6c04e1a35aff0",
@@ -64,12 +59,8 @@
 <resources>
     <!-- A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count. -->
     <string name="activities_badge_estimate_first">Twój strzał się liczy</string>
-    <string name="activities_badge_read_chart">Odczytaj wykres</string>
     <string name="activities_badge_before_after">Przed i po</string>
-    <string name="activities_badge_find_error">Znajdź błąd</string>
     <string name="activities_badge_step_by_step">Krok po kroku</string>
-    <string name="activities_badge_spot_pattern">Znajdź regułę</string>
-    <string name="activities_badge_reply">Odpowiedz</string>
     <string name="activities_guess_scale">%1$s i %2$s to krańce skali.</string>
     <string name="activities_guess_scale_revealed">%1$s i %2$s to krańce skali. %3$s to rzeczywista wartość.</string>
     <string name="activities_guess_real_value">Rzeczywista wartość: %1$s</string>
@@ -90,7 +81,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_spans">Części wykresu do zmierzenia</string>
-    <string name="activities_chart_rate">%1$s na jednostkę osi: %2$s</string>
     <string name="activities_find_error_ai_asked">Ktoś zapytał asystenta AI</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Zadanie</string>

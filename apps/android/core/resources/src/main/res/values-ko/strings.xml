@@ -75,8 +75,10 @@
   "suggestion_save_failed": "005d7ad697f9009ef97d508c547648b7d3fbee6ce1f9945cd6ffb1faea6d50b8",
   "suggestion_view": "e3a1fb8f637296b1df8426e16ce50ab0f7e50bd50aacf93f195548bbe8f8599a",
   "task_leave": "c1f53a985e7316412400f7f986d42a52663c3a0411340458979daf05c7a44180",
-  "test_out_take": "54800a5c836e54c02ff908fac473b2b57cc7346f84f5c90bdcce971589b7d055",
-  "test_out_title": "99d0a6baeb202c06b9c436031d22cbe2cd84ecfbbbc4f4d3b79c8ad07e1be040",
+  "test_out_chapter": "c2b07a20c3dc3be6c14a41e51f2222224128c555822f44423b07d74c97e1a51b",
+  "test_out_skip_chapter": "5730651d3c2e0e0dcd4a534b0b4b967eb3075e6b18bc6ce46d572772ca8a3c06",
+  "test_out_skip_unit": "91719cfd079631b3b812ef26537f5e745c5887bbcbbeef0ca43a880c56cdb555",
+  "test_out_unit": "ab669af1081f598b5dabf9d559043cc35f96c39dcd8c4eef87a62810280c8975",
   "verdict_count_of": "e4edfe912d31331940910c9b479aae77ce7b34a910548f7c00eb5aedaf08f091",
   "verdict_explain": "297da9af0c9b555a58ca47d5a8336c1ed9f13092e374f9c854a69627ec8e4c75",
   "verdict_fixed": "e13018ad0b8583233581537052bc8bfa3b2d6c14e38c7953ffea74c5b202745d",
@@ -164,8 +166,10 @@
     <string name="lessons_up_next">다음</string>
     <string name="lessons_coming_up">학습 예정</string>
     <string name="lesson_summaries_title">요약</string>
-    <string name="test_out_title">이미 아는 내용인가요?</string>
-    <string name="test_out_take">테스트 보기</string>
+    <string name="test_out_chapter">테스트로 이 챕터 건너뛰기</string>
+    <string name="test_out_unit">테스트로 이 단원 건너뛰기</string>
+    <string name="test_out_skip_chapter">테스트에 통과하면 이 챕터의 나머지를 건너뛸 수 있어요.</string>
+    <string name="test_out_skip_unit">테스트에 통과하면 이 단원의 나머지를 건너뛸 수 있어요.</string>
     <string name="not_found_title">페이지를 찾을 수 없어요</string>
     <string name="not_found_description">오래된 링크이거나 주소가 잘못 입력되었을 수 있어요.</string>
     <string name="not_found_go_home">오늘</string>

@@ -3,17 +3,12 @@
 {
   "activities_badge_before_after": "9d235ee0417c7abb12967cecd1ffacd543798f633c81414445759eeff5cb4b99",
   "activities_badge_estimate_first": "e8d007aadd941f5870e73a745868b711a8ca6fbd9799d1a14ddc08bcbcf6a7b1",
-  "activities_badge_find_error": "eaae67c226da686a63eb227fa73ac2efa8d32c0ddb20db33bfe88e9eed56d9f6",
-  "activities_badge_read_chart": "df663c7f9850f88c2304fdce4f423023f3e699fae450fb81f4b152532c2b3482",
-  "activities_badge_reply": "f7388df6931244165abf985a6a71e7adcfdd8071404f637ac4f80d2b63384731",
-  "activities_badge_spot_pattern": "240f20d522fb2a6596aae2d2a9557caee6bc2a3bcc19178ed7841d535405fb50",
   "activities_badge_step_by_step": "b329ae73eee20d618bb6c1254c2f0df20cc75b5ada9c992fbe77541b5d291218",
   "activities_before_after_less": "7b2cf630c398b68c6b53155fb2dcb612232a86f60411297c63ab2afbd36ea11b",
   "activities_before_after_more": "b218620552452917e9e598ad276b482f8503dc67d6c503887140df39fe965137",
   "activities_before_after_no_change": "f62c4ec614641316624cee1c804cb76bb8f21ff543020ed313b63c5890063f4e",
   "activities_before_after_show": "cd94150e4773267959d2a72a07d2a75cccbd8772b8d4d00338162e9871b74dfc",
   "activities_chart_description": "8b9756aa3fe27b62186ed9118eb325c57593bb60cb98e43ef0ad65b23fbaa4e2",
-  "activities_chart_rate": "8d94a5a41740fdf74bf5514eca6688d7b40f2e821e93f3e3cec3d766592f7650",
   "activities_chart_span": "c6893f1684024303131c96088d3469467bf7f79c2adc6bf8cca3b4ebd1d82d62",
   "activities_chart_spans": "5b398d2bbb2b525065212ad8200b908a5d4bc50fe148387fae67f11315fd7460",
   "activities_correct_answer": "0b9f3cec4f7af6fba38736136b0fb6121690b29b855436ce9f42acb294284021",
@@ -64,12 +59,8 @@
 <resources>
     <!-- A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count. -->
     <string name="activities_badge_estimate_first">La tua ipotesi conta</string>
-    <string name="activities_badge_read_chart">Leggi il grafico</string>
     <string name="activities_badge_before_after">Prima e dopo</string>
-    <string name="activities_badge_find_error">Trova l’errore</string>
     <string name="activities_badge_step_by_step">Passo dopo passo</string>
-    <string name="activities_badge_spot_pattern">Trova la regola</string>
-    <string name="activities_badge_reply">Rispondi</string>
     <string name="activities_guess_scale">Una scala da %1$s a %2$s.</string>
     <string name="activities_guess_scale_revealed">Una scala da %1$s a %2$s. Il valore reale è %3$s.</string>
     <string name="activities_guess_real_value">Valore reale: %1$s</string>
@@ -90,7 +81,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_spans">Parti del grafico da misurare</string>
-    <string name="activities_chart_rate">%1$s per %2$s</string>
     <string name="activities_find_error_ai_asked">Qualcuno ha fatto una domanda a un assistente IA</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Problema</string>

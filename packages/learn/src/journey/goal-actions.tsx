@@ -13,6 +13,7 @@ import {
 import { DropdownMenuGroup, DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { ArchiveIcon, PauseIcon, PencilIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -58,7 +59,11 @@ export function useSetGoalStatus(onSetStatus: GoalStatusControl["onSetStatus"] |
     }
 
     startTransition(async () => {
-      const { data: outcome, error } = await safeAsync(() => onSetStatus(status));
+      const { data: outcome, error } = await safeAsync(() => untilNavigation(onSetStatus(status)));
+
+      if (outcome === LEFT) {
+        return;
+      }
 
       if (error) {
         showError("failed");
