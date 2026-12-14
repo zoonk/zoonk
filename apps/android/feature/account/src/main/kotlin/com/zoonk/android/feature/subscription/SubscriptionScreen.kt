@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.subscription
 
 import android.app.Activity
+import android.content.Context
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,11 +70,13 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -90,6 +93,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OnFirstLine
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphInk
@@ -109,6 +113,7 @@ import com.zoonk.api.models.StripeSubscriptionCancellation
 import com.zoonk.api.models.StripeSubscriptionCancellation.State
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -127,11 +132,13 @@ fun SubscriptionScreen(
     navigator: AppNavigator,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
+    val isAccount = (session as? SessionState.SignedIn)?.isGuest == false
+    val plusChange = if (isAccount) rememberPlusChange(app.subscriptions) else null
 
-    SubscriptionPage(onBack = { navigator.back() }) {
+    SubscriptionPage(onBack = { navigator.back() }, bottomBar = keepPlusBar(app.subscriptions, plusChange)) {
         when (val state = session) {
             is SessionState.SignedIn -> {
-                if (state.isGuest) Offer(app, navigator, PlanViewer.Guest) else Account(app, navigator)
+                if (state.isGuest) Offer(app, navigator, PlanViewer.Guest) else Account(app, navigator, plusChange)
             }
 
             is SessionState.SignedOut -> {
@@ -153,11 +160,14 @@ fun SubscriptionScreen(
 @Composable
 internal fun SubscriptionPage(
     onBack: () -> Unit,
+    bottomBar: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     PageScaffold(
         onBack = onBack,
         title = { Text(stringResource(R.string.account_menu_subscription)) },
+        bottomBar = bottomBar,
+        barWidth = PAGE_WIDTH,
         columnWidth = TWO_PLANS_WIDTH,
     ) { padding ->
         Box(
@@ -178,6 +188,7 @@ internal enum class PlanViewer { Visitor, Guest, Free }
 private fun Account(
     app: AppContainer,
     navigator: AppNavigator,
+    plusChange: PlusChangeControl?,
 ) {
     val account by app.subscriptions.account.collectShown()
     val purchase by app.subscriptions.purchase.collectAsStateWithLifecycle()
@@ -190,6 +201,7 @@ private fun Account(
                 alreadyPlus = purchase == PurchaseState.AlreadyPlus,
                 website = website,
                 navigator = navigator,
+                plusChange = plusChange,
                 onRetryWebsite = { scope.launch { app.subscriptions.websiteSubscription.refresh() } },
                 offer = { Offer(app, navigator, PlanViewer.Free) },
             )
@@ -213,12 +225,13 @@ internal fun AccountPlans(
     onRetryWebsite: () -> Unit,
     offer: @Composable () -> Unit,
     alreadyPlus: Boolean = false,
+    plusChange: PlusChangeControl? = null,
 ) {
     val storePlan = subscription?.takeUnless { it.provider == STRIPE }
     if (storePlan != null) {
         PageColumn {
             if (alreadyPlus) AlreadyPlusMessage(storePlan.provider)
-            CurrentPlan(storePlan, navigator)
+            CurrentPlan(storePlan, navigator, plusChange)
             when (website) {
                 is LoadState.Loaded -> {
                     WebPlusPlan(website.value, standalone = false)
@@ -346,6 +359,7 @@ private fun PageColumn(
 internal fun CurrentPlan(
     subscription: MeSubscription,
     navigator: AppNavigator,
+    plusChange: PlusChangeControl? = null,
 ) {
     val context = LocalContext.current
     val isEnding = subscription.cancelAt != null || subscription.cancelAtPeriodEnd == true
@@ -360,6 +374,10 @@ internal fun CurrentPlan(
             else -> PlanDate(PlanDateKind.Until, subscription.periodEnd!!)
         }
 
+    // Play changes Plus in its own dialog, placed as Main places website Plus's: Cancel Plus is the row's
+    // small action, and Keep Plus, once all of Plus is ending, the page's main action in its bottom bar.
+    val change = plusChange?.takeIf { provider == GOOGLE }
+    val cancel = change?.takeIf { it.change.kind == PlusChangeKind.Cancel }
     PlusCard(if (isEnding) PlusState.Ending else PlusState.Active, date)
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         if (isStore) {
@@ -378,6 +396,15 @@ internal fun CurrentPlan(
                     )
                 },
                 leading = { MarkIcon(R.drawable.ic_credit_card) },
+                meta =
+                    cancel?.let {
+                        {
+                            OutlinedButton(
+                                onClick = { it.onChange(it.change) },
+                                busy = it.isChanging,
+                            ) { Text(stringResource(R.string.subscription_cancel_plus)) }
+                        }
+                    },
             )
         } else {
             ListRow(
@@ -398,14 +425,10 @@ internal fun CurrentPlan(
     if (isStore) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (provider == GOOGLE) {
-                Button(
-                    onClick = {
-                        openWebPage(
-                            context,
-                            "https://play.google.com/store/account/subscriptions?sku=$PLUS_PRODUCT_ID&package=${context.packageName}",
-                        )
-                    },
-                ) { Text(stringResource(R.string.subscription_manage_google)) }
+                val manage = { openPlaySubscription(context) }
+                val label = @Composable { Text(stringResource(R.string.subscription_manage_google)) }
+                // Beside Play's own dialog, its page is for everything else, such as the card it charges.
+                if (change == null) Button(onClick = manage) { label() } else OutlinedButton(onClick = manage) { label() }
             } else {
                 OutlinedButton(onClick = { openWebPage(context, "https://apps.apple.com/account/subscriptions") }) {
                     Text(stringResource(R.string.subscription_manage_apple))
@@ -917,15 +940,9 @@ internal fun rememberCheckout(subscriptions: SubscriptionStore): ((BillingPeriod
     return checkout::buy
 }
 
-/**
- * A Plus checkout belongs to the visit that started it: a width change, a fold or a rotation while it reads fresh
- * offers is the same visit, and Play's sheet opens on the window shown then; leaving ends the checkout and its outcome.
- */
-internal class Checkout(
-    private val subscriptions: SubscriptionStore,
-) : ViewModel() {
+/** Play's sheets open on the window shown when they open: a width change, a fold or a rotation replaces the one shown before. */
+internal open class PlayWindow : ViewModel() {
     private val host = MutableStateFlow<Activity?>(null)
-    private var buying: Job? = null
 
     /** [activity] hosts Play's sheet until the returned call, when its screen goes. */
     fun show(activity: Activity): () -> Unit {
@@ -933,8 +950,20 @@ internal class Checkout(
         return { host.compareAndSet(activity, null) }
     }
 
+    protected suspend fun shown(): Activity = host.filterNotNull().first()
+}
+
+/**
+ * A Plus checkout belongs to the visit that started it: a width change, a fold or a rotation while it reads fresh
+ * offers is the same visit, and Play's sheet opens on the window shown then; leaving ends the checkout and its outcome.
+ */
+internal class Checkout(
+    private val subscriptions: SubscriptionStore,
+) : PlayWindow() {
+    private var buying: Job? = null
+
     fun buy(period: BillingPeriod) {
-        buying = viewModelScope.launch { subscriptions.buy({ host.filterNotNull().first() }, period) }
+        buying = viewModelScope.launch { subscriptions.buy(::shown, period) }
     }
 
     /** The learner left: a checkout not yet on Play's sheet ends, and what it led to is gone on their return. */
@@ -944,3 +973,87 @@ internal class Checkout(
         subscriptions.forgetCheckout()
     }
 }
+
+/** The change Play offers for this account's Plus, and the call that opens Play's dialog for it. */
+internal class PlusChangeControl(
+    val change: PlusChange,
+    val isChanging: Boolean,
+    val onChange: (PlusChange) -> Unit,
+)
+
+@Composable
+internal fun rememberPlusChange(subscriptions: SubscriptionStore): PlusChangeControl? {
+    val activity = LocalActivity.current ?: return null
+    val changes = viewModel { PlusChanges(subscriptions) }
+    DisposableEffect(changes, activity) { onDispose(changes.show(activity)) }
+    VisitOf(changes.visit)
+    ActOn(changes.playPage) { openPlaySubscription(activity) }
+    val change by subscriptions.plusChange.collectShown()
+    val isChanging by changes.isChanging.collectAsStateWithLifecycle()
+    return change.value?.let { PlusChangeControl(it, isChanging, changes::change) }
+}
+
+/** Opens Play's dialog for a change; where Play can't make it here, the visit that asked opens Play's page for Plus instead. */
+internal class PlusChanges(
+    private val subscriptions: SubscriptionStore,
+) : PlayWindow() {
+    private var changingJob: Job? = null
+
+    /** Leaving ends a change that hasn't reached Play's dialog; one already open answers through Play's purchase update. */
+    val visit = Visit(onEnd = { changingJob?.cancel() })
+    val playPage = visit.outcome<PlayPage>()
+
+    private val changing = MutableStateFlow(false)
+    val isChanging: StateFlow<Boolean> = changing
+
+    fun change(change: PlusChange) {
+        if (!changing.compareAndSet(expect = false, update = true)) return
+        val started = visit.number
+        changingJob =
+            viewModelScope.launch {
+                try {
+                    if (subscriptions.change(::shown, change) == PlusChangeOutcome.Unavailable) playPage.send(started, PlayPage)
+                } finally {
+                    changing.value = false
+                }
+            }
+    }
+}
+
+/** Play's page for Plus, owed to the visit whose change Play couldn't make in its dialog. */
+internal data object PlayPage
+
+/** Plus's own page in Play's subscriptions, where every change to it is made. */
+private fun openPlaySubscription(context: Context) =
+    openWebPage(context, "https://play.google.com/store/account/subscriptions?sku=$PLUS_PRODUCT_ID&package=${context.packageName}")
+
+/** Keep Plus in the page's bottom bar, its main action, while Plus bought in Google Play runs to its end. */
+@Composable
+private fun keepPlusBar(
+    subscriptions: SubscriptionStore,
+    plusChange: PlusChangeControl?,
+): (@Composable ColumnScope.() -> Unit)? {
+    val account by subscriptions.account.collectShown()
+    val provider =
+        account.value
+            ?.account
+            ?.subscription
+            ?.provider
+    return plusChange?.takeIf { provider == GOOGLE }?.let { keepPlusBar(it) }
+}
+
+internal fun keepPlusBar(control: PlusChangeControl): (@Composable ColumnScope.() -> Unit)? =
+    if (control.change.kind != PlusChangeKind.Keep) {
+        null
+    } else {
+        {
+            TaskActions { main ->
+                Button(
+                    onClick = { control.onChange(control.change) },
+                    modifier = main,
+                    busy = control.isChanging,
+                    leadingIcon = { ButtonIcon(R.drawable.ic_undo) },
+                ) { Text(stringResource(R.string.subscription_keep_plus)) }
+            }
+        }
+    }
