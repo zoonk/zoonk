@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { parseShardSpec, partitionWeightedItems } from "../../../scripts/e2e/shard-partition.mts";
 
 const DEFAULT_MODULE_WEIGHT = 25;
 
@@ -26,18 +27,6 @@ const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":feature:practice": 20,
   ":feature:today": 11,
 };
-
-export function parseShardSpec(spec: string): { current: number; total: number } {
-  const match = /^(?<current>\d+)\/(?<total>\d+)$/u.exec(spec);
-  const current = Number(match?.groups?.current);
-  const total = Number(match?.groups?.total);
-
-  if (!match || current < 1 || total < 1 || current > total) {
-    throw new Error(`Invalid --shard value "${spec}". Expected "<current>/<total>" (1-based).`);
-  }
-
-  return { current, total };
-}
 
 export function extractModules(settingsText: string): string[] {
   const modules = new Set<string>();
@@ -66,26 +55,14 @@ export function partitionModuleTasks({
   modules: readonly string[];
   total: number;
 }): string[] {
-  const bins: string[][] = Array.from({ length: total }, () => []);
-  const loads: number[] = Array.from({ length: total }, () => 0);
-
-  const ordered = modules.toSorted((left, right) => {
-    const leftWeight = MODULE_WEIGHTS[left] ?? DEFAULT_MODULE_WEIGHT;
-    const rightWeight = MODULE_WEIGHTS[right] ?? DEFAULT_MODULE_WEIGHT;
-    return rightWeight - leftWeight || left.localeCompare(right);
+  return partitionWeightedItems({
+    current,
+    items: modules.map((modulePath) => ({
+      key: taskForModule(modulePath),
+      weight: MODULE_WEIGHTS[modulePath] ?? DEFAULT_MODULE_WEIGHT,
+    })),
+    total,
   });
-
-  for (const modulePath of ordered) {
-    const target = loads.reduce(
-      (best, load, index) => (load < (loads[best] ?? Infinity) ? index : best),
-      0,
-    );
-
-    bins[target]?.push(taskForModule(modulePath));
-    loads[target] = (loads[target] ?? 0) + (MODULE_WEIGHTS[modulePath] ?? DEFAULT_MODULE_WEIGHT);
-  }
-
-  return (bins[current - 1] ?? []).toSorted((left, right) => left.localeCompare(right));
 }
 
 async function main(): Promise<void> {

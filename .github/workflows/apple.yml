@@ -153,7 +153,7 @@ jobs:
 
       - name: Trim build cache bloat
         if: github.ref == 'refs/heads/main' && steps.last.outputs.build-hit != 'true'
-        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/ModuleCache.noindex apps/apple/DerivedData/Make/Build/ProfileData
+        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/Build/ProfileData
 
       - name: Save this build
         if: github.ref == 'refs/heads/main' && steps.last.outputs.build-hit != 'true'
@@ -203,7 +203,7 @@ jobs:
 
       - name: Trim build cache bloat
         if: github.ref == 'refs/heads/main' && steps.last.outputs.build-hit != 'true'
-        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/ModuleCache.noindex apps/apple/DerivedData/Make/Build/ProfileData
+        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/Build/ProfileData
 
       - name: Save this build
         if: github.ref == 'refs/heads/main' && steps.last.outputs.build-hit != 'true'

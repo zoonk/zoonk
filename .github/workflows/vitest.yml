@@ -44,22 +44,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - part: core and api 1 of 4
+          - part: core and api 1 of 3
             task: test
             filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=1/4"
-          - part: core and api 2 of 4
+            args: "-- --shard=1/3"
+          - part: core and api 2 of 3
             task: test
             filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=2/4"
-          - part: core and api 3 of 4
+            args: "-- --shard=2/3"
+          - part: core and api 3 of 3
             task: test
             filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=3/4"
-          - part: core and api 4 of 4
-            task: test
-            filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=4/4"
+            args: "-- --shard=3/3"
           - part: player 1 of 2
             task: test
             filter: "--filter=@zoonk/player"
@@ -74,14 +70,10 @@ jobs:
             task: test
             filter: "--filter=!@zoonk/core --filter=!api --filter=!@zoonk/player"
             args: ""
-          - part: api workflows 1 of 2
+          - part: api workflows
             task: test:workflow
             filter: "--filter=api"
-            args: "-- --shard=1/2"
-          - part: api workflows 2 of 2
-            task: test:workflow
-            filter: "--filter=api"
-            args: "-- --shard=2/2"
+            args: ""
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_test
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_test

@@ -31,8 +31,6 @@ internal fun Project.configureAndroid(android: CommonExtension) {
 
         lint.apply {
             abortOnError = true
-            ignoreTestFixturesSources = true
-            ignoreTestSources = true
             lintConfig =
                 isolated.rootProject.projectDirectory
                     .file("lint.xml")

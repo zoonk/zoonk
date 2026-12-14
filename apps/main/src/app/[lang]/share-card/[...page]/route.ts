@@ -1,4 +1,4 @@
-import { prerenderLocales } from "@/i18n/routing";
+import { routing } from "@/i18n/routing";
 import {
   PAGE_SHARE_CARD_PATHS,
   createPageOpenGraphImage,
@@ -14,7 +14,7 @@ export const maxDuration = 10;
 
 /** These pages change only with a release, so each card is drawn once, at build. */
 export function generateStaticParams() {
-  return prerenderLocales.flatMap((lang) =>
+  return routing.locales.flatMap((lang) =>
     PAGE_SHARE_CARD_PATHS.map((path) => ({ lang, page: path.split("/").filter(Boolean) })),
   );
 }
