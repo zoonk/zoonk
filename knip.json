@@ -13,6 +13,7 @@
         "scripts/agents/guard-command.mts",
         "scripts/agents/guard-delegation.mts",
         "scripts/agents/guard-pr-push.mts",
+        "scripts/deploy/trim-build-cache.mts",
         "scripts/worktree/claude-create.mts",
         "scripts/verify/scenarios/seed.mts"
       ],
