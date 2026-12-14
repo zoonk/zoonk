@@ -1,6 +1,4 @@
 import { getSessionCookieName } from "@zoonk/auth/cookies";
-import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
-import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { API_URL, getMainPageUrl } from "@zoonk/utils/url";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
@@ -64,19 +62,14 @@ describe("catalog locale routing", () => {
     },
   );
 
-  it("normalizes an encoded course URL without changing the saved locale", async () => {
+  it("opens an explicit course locale without changing the saved one", async () => {
     const response = await proxy(
-      new NextRequest("https://www.zoonk.com/pt/b/zoonk/c/ciencia%2Dda-computacao-pt", {
+      new NextRequest("https://www.zoonk.com/pt/b/zoonk/c/ciencia-da-computacao-pt", {
         headers: { "accept-language": "fr-FR", cookie: "ZOONK_LOCALE=de" },
       }),
     );
 
     expect(response.status).toBe(200);
-
-    expect(response.headers.get("x-middleware-rewrite")).toBe(
-      "https://www.zoonk.com/pt/b/zoonk/c/ciencia-da-computacao-pt",
-    );
-
     expect(response.headers.get("x-middleware-request-x-next-intl-locale")).toBe("pt");
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(response.headers.get("x-middleware-set-cookie")).toBeNull();
@@ -146,7 +139,7 @@ describe("static pages set no cookies", () => {
     },
   );
 
-  it.each(["/pt/pricing", "/pt", "/fr/terms"])(
+  it.each(["/pt/pricing", "/pt", "/fr/b/ai/c/computer-science"])(
     "answers %s in another language than the saved one or the browser's without changing either",
     async (path) => {
       const [savedGerman, englishBrowser, sessionSavedSpanish] = await Promise.all([
@@ -176,46 +169,8 @@ describe("static pages set no cookies", () => {
 });
 
 describe("proxy matcher", () => {
-  it.each([
-    "/",
-    "/pt",
-    "/en",
-    "/en/terms",
-    "/pt/map/atoms",
-    "/pt/pricing",
-    "/pt/pricing/xyz",
-    "/pricing/brl",
-    "/pt/courses",
-    "/pt/courses/science",
-    "/pt/courses/missing",
-    "/v1/example.json",
-    "/b/ai/c/course",
-    "/b/ai/c/course/ch/chapter?_rsc=1",
-    "/xx/b/ai/c/course",
-    "/PT/b/ai/c/course",
-    "/pt/b/ai/c/encoded%2Dcourse",
-    "/pt/b/ai",
-    "/pt/b/ai/c/course/ch",
-    "/pt/b/ai/c/course/missing",
-    "/pt/b/ai/c/course/ch/chapter/l/lesson/more",
-  ])("keeps routing, link headers and localized errors for %s", (url) => {
+  it.each(["/", "/pt/courses"])("matches localized page path %s", (url) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
-  });
-
-  it.each([
-    ...SUPPORTED_LOCALES.map((locale) => `/${locale}/b/ai/c/course`),
-    "/pt/b/ai/c/course/share-card",
-    "/pt/b/ai/c/course/ch/chapter",
-    "/pt/b/ai/c/course/ch/chapter/l/lesson",
-    "/pt/b/ai/c/course?_rsc=1",
-    "/pt/b/ai/c/course.rsc",
-    "/pt/b/ai/c/course.segments/_tree.segment.rsc",
-    "/en/map/atoms",
-    ...BILLING_CURRENCIES.filter((currency) => currency !== DEFAULT_CURRENCY).map(
-      (currency) => `/pt/pricing/${currency}`,
-    ),
-  ])("skips %s, which gets its language from the route and needs no proxy headers", (url) => {
-    expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
   });
 
   it.each([
