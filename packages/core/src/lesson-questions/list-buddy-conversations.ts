@@ -28,15 +28,15 @@ async function findCursor({ cursor, goalId, userId }: ConversationScope & { curs
   }
 
   const separator = parsed.data.indexOf("/");
-  const activity = parsed.data.slice(0, separator);
+  const updatedAt = new Date(parsed.data.slice(0, separator));
   const id = parsed.data.slice(separator + 1);
 
-  const thread = await prisma.lessonQuestionThread.findFirst({
-    select: { id: true },
-    where: { goalId, id, kind: "plan", questions: { some: {} }, userId },
+  const activity = await prisma.tutorQuestionActivity.findFirst({
+    select: { questionId: true },
+    where: { conversationId: id, goalId, userId },
   });
 
-  return thread ? { id: thread.id, updatedAt: new Date(activity) } : null;
+  return activity ? { id, updatedAt } : null;
 }
 
 function readConversations({
