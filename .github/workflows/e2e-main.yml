@@ -69,7 +69,7 @@ jobs:
         with:
           name: nextjs-e2e-main
           path: apps/main/.next-e2e/cache
-          fingerprint: ${{ hashFiles('pnpm-lock.yaml', 'apps/main/**/*.ts', 'apps/main/**/*.tsx', 'packages/**/*.ts', 'packages/**/*.tsx') }}
+          fingerprint: ${{ hashFiles('pnpm-lock.yaml', 'apps/main/**/*.ts', 'apps/main/**/*.tsx', '!apps/main/e2e/**/*.test.ts', '!apps/main/e2e/**/*.spec.ts', 'packages/**/*.ts', 'packages/**/*.tsx') }}
 
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
@@ -162,6 +162,7 @@ jobs:
         uses: ./.github/actions/last-build
         with:
           save: "true"
+          retention-days: 7
           path: apps/main/.next-e2e/cache
           name: ${{ steps.main-cache.outputs.name }}
           fingerprint: ${{ steps.main-cache.outputs.fingerprint }}
@@ -184,7 +185,7 @@ jobs:
         with:
           name: nextjs-e2e-api
           path: apps/api/.next-e2e/cache
-          fingerprint: ${{ hashFiles('pnpm-lock.yaml', 'apps/api/**/*.ts', 'apps/api/**/*.tsx', 'packages/**/*.ts', 'packages/**/*.tsx') }}
+          fingerprint: ${{ hashFiles('pnpm-lock.yaml', 'apps/api/**/*.ts', 'apps/api/**/*.tsx', '!apps/api/e2e/**/*.test.ts', '!apps/api/e2e/**/*.spec.ts', 'packages/**/*.ts', 'packages/**/*.tsx') }}
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -211,6 +212,7 @@ jobs:
         uses: ./.github/actions/last-build
         with:
           save: "true"
+          retention-days: 7
           path: apps/api/.next-e2e/cache
           name: ${{ steps.api-cache.outputs.name }}
           fingerprint: ${{ steps.api-cache.outputs.fingerprint }}

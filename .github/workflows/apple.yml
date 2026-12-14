@@ -164,6 +164,7 @@ jobs:
         uses: ./.github/actions/last-build
         with:
           save: "true"
+          retention-days: 7
           path: apps/apple/DerivedData/Make
           name: ${{ steps.last.outputs.build-key }}
           fingerprint: ${{ steps.last.outputs.build-fingerprint }}
@@ -216,6 +217,7 @@ jobs:
         uses: ./.github/actions/last-build
         with:
           save: "true"
+          retention-days: 7
           path: apps/apple/DerivedData/Make
           name: ${{ steps.last.outputs.build-key }}
           fingerprint: ${{ steps.last.outputs.build-fingerprint }}

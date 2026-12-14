@@ -14,6 +14,9 @@ inputs:
   fingerprint:
     description: Identifies identical inputs within a set of compatible builds.
     default: ""
+  retention-days:
+    description: How long to keep the artifact after this upload.
+    default: "90"
   save:
     description: Save the directory instead of restoring it.
     default: "false"
@@ -93,7 +96,5 @@ runs:
         name: ${{ inputs.name }}
         path: ${{ runner.temp }}/last-build
         compression-level: 0
-        # Frequently changing builds only need to span a quiet week. Exact versions of
-        # packages and tools can stay current for months.
-        retention-days: ${{ inputs.fingerprint && 7 || 90 }}
+        retention-days: ${{ inputs.retention-days }}
         overwrite: true
