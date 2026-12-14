@@ -568,13 +568,13 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun longSampleAnswerInExplain() {
+    fun longSampleAnswerInPlace() {
         val sample =
             "A cloud forms when moist air rises and cools. Water vapor then condenses on tiny particles in the air, " +
                 "creating droplets that scatter light and become visible."
         val feedback = readingFeedback(isCorrect = false)
         show(
-            "long-mistake-sample-explain",
+            "long-mistake-sample-bar",
             entry =
                 replay(
                     "typedAnswer",
@@ -585,14 +585,16 @@ class MistakePracticeScreenshots {
                         put("sampleAnswer", JsonPrimitive(sample))
                     },
                 ),
-            feedback = { feedback.copy(lessonResult = feedback.lessonResult?.copy(correctAnswer = sample, feedback = null)) },
-            sheet = true,
+            feedback = {
+                feedback.copy(
+                    lessonResult = feedback.lessonResult?.copy(checked = false, correctAnswer = sample, feedback = null),
+                )
+            },
             play = {
                 rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()
                 rule.onNodeWithText(appString(R.string.player_verdict_sample_answer)).assertIsDisplayed()
-                write("long-mistake-sample-bar")
-                rule.onNodeWithText(appString(R.string.verdict_explain)).tapForRender()
                 rule.onNodeWithText(sample).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.verdict_explain)).assertDoesNotExist()
             },
         )
     }

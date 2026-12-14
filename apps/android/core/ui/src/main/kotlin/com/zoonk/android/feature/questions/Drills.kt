@@ -133,20 +133,18 @@ fun DrillStartButton(
     Button(onClick = onStart, modifier = modifier, trailingIcon = enterHint()) { Text(stringResource(R.string.questions_drill_start)) }
 }
 
-/** A drill's line over its question (main's `DrillNote`): what it asks until it's answered, or the lesson behind a content gap. */
 @Composable
 fun DrillNote(
     drill: Drill,
     onOpenLesson: ((lessonId: String) -> Unit)?,
     modifier: Modifier = Modifier,
-    answered: Boolean = false,
 ) {
     val lesson = drill.lesson.takeIf { drill.kind == Drill.Kind.Reteach }
     if (lesson != null && onOpenLesson != null) {
         LessonLink(lesson, onOpenLesson, modifier)
         return
     }
-    val line = (if (answered) null else drillLine(drill)) ?: return
+    val line = drillLine(drill) ?: return
 
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         NoteIcon(drill.kind.icon)

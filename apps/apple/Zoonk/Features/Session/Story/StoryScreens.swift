@@ -214,6 +214,7 @@ struct AnswerMarks: View {
     case .right: .success
     case .wrong: Color.destructive.opacity(0.7)
     case .partial: .warning
+    case .skipped: Color(.foreground).opacity(0.25)
     }
   }
 }

@@ -176,7 +176,7 @@ fun verdict(
     when {
         isCorrect -> Verdict(stringResource(R.string.questions_correct), FeedbackTone.Right)
         blank -> Verdict(stringResource(R.string.questions_left_blank), FeedbackTone.Neutral)
-        notSure -> Verdict(stringResource(R.string.questions_dont_know_yet), FeedbackTone.Neutral)
+        notSure -> Verdict(stringResource(R.string.player_verdict_sample_answer), FeedbackTone.Neutral)
         else -> Verdict(stringResource(R.string.questions_not_quite), FeedbackTone.Wrong)
     }
 

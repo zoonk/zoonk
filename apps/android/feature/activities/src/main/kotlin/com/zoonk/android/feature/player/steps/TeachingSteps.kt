@@ -636,7 +636,10 @@ internal fun TypedAnswerView(
             }
         }
 
-        if (part.showsTurn) {
+        val sample = state.results[step.id]?.takeIf { !it.checked && it.answerText == null }?.correctAnswer
+        if (part.showsTurn && sample != null) {
+            if (sample.length > StepResult.BAR_ANSWER_LENGTH) RichText(text = sample, style = MaterialTheme.zoonkType.lessonText)
+        } else if (part.showsTurn) {
             AnswerField(
                 plainText(typed.question),
                 text,

@@ -265,7 +265,7 @@ export function MistakePracticeRun({
   const { phase } = run.state;
   usePreloadMath(run.state.steps);
 
-  const asking = !isOver(phase.kind) && Boolean(run.step);
+  const asking = getPracticeTutorItem(run);
   const asideRoot = tutor && asking ? getTaskAsideRootProps() : null;
 
   const content =
@@ -295,7 +295,7 @@ export function MistakePracticeRun({
 
         <AnswerFeelContext value={feel}>
           <PracticeBody
-            askButton={tutor?.button}
+            askButton={asking && tutor?.button}
             doneHref={doneHref ?? backHref}
             dayBlock={dayBlock}
             key={`${run.state.roundId}:${run.step?.entry.mistakeId}`}
@@ -314,5 +314,5 @@ export function MistakePracticeRun({
       </div>
     );
 
-  return tutor ? tutor.wrap(getPracticeTutorItem(run), content) : content;
+  return tutor ? tutor.wrap(asking, content) : content;
 }

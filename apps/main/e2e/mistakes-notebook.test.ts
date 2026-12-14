@@ -25,6 +25,7 @@ test.describe("Mistakes notebook", () => {
     });
 
     const other = await mistakeFixture({
+      cause: "guess",
       createdAt: new Date(drill.mistake.createdAt.getTime() + 1),
       itemId: drill.original.id,
       skillId: drill.skill.id,
@@ -90,7 +91,12 @@ test.describe("Mistakes notebook", () => {
 
     await expect(page.getByRole("progressbar", { name: "Question 2 of 2" })).toBeVisible();
 
-    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await page.getByRole("button", { name: "I'm not sure" }).click();
+
+    await expect(page.getByRole("region", { name: "Answer feedback" })).toContainText(
+      "Here's a good answer",
+    );
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();

@@ -8526,6 +8526,7 @@ msgid "Day {day}"
 msgstr "Dia {day}"
 
 #: src/mock/mock-options.tsx
+#: src/session/question-block/block-question.tsx
 #: src/session/question-block/true-false-question.tsx
 msgctxt "-IhwDy"
 msgid "Leave blank"

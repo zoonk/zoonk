@@ -123,7 +123,6 @@ struct MistakePracticeGrade: Equatable {
   /// Right on the day of the miss: it counts, and fixes the entry only on a later day.
   var requiresLaterDay = false
   var lessonResult: LessonStepResult? = nil
-  var notSure = false
   var workedSteps: [String] = []
 }
 
@@ -711,7 +710,11 @@ extension MistakePracticeGrade {
       isCorrect: grade.isCorrect,
       reached: try PracticeJSON.recode(grade.reached), trap: grade.trap,
       requiresLaterDay: grade.requiresLaterDay,
-      lessonResult: grade.lessonResult.map { LessonStepResult($0.value1) },
+      lessonResult: grade.lessonResult.map {
+        var result = LessonStepResult($0.value1)
+        result.isSampleAnswer = !result.checked && grade.answerId != nil
+        return result
+      },
       workedSteps: grade.workedSteps)
   }
 }

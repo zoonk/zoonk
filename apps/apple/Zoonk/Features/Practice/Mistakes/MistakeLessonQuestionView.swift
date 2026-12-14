@@ -82,7 +82,10 @@ struct MistakeLessonQuestionView: View {
   }
 
   private var notes: MistakeAnswerNotes? {
-    grade.flatMap { MistakeAnswerNotes(drill: entry.drill, grade: $0, notSure: $0.notSure) }
+    grade.flatMap {
+      MistakeAnswerNotes(
+        drill: entry.drill, grade: $0, notSure: $0.lessonResult?.isSampleAnswer == true)
+    }
   }
 
   private var band: BarBand? {
@@ -164,7 +167,7 @@ struct MistakeLessonQuestionView: View {
       band: band, fillsHeight: replay.step.keepsBankAtBottom()
     ) {
       if !entry.drill.isIdeaFirst {
-        DrillNoteView(drill: entry.drill, isAnswered: grade != nil)
+        DrillNoteView(drill: entry.drill)
       }
       content(.screen)
     } response: {
@@ -228,18 +231,15 @@ struct MistakeLessonQuestionView: View {
   private var actionRow: some View {
     PracticeActionRow {
       if grade == nil {
-        QuestionDontKnowButton(
-          title: entry.drill.kind == .noGuessing
-            ? LocalizedStringResource(
-              "I'm not sure", table: "Practice")
-            : LocalizedStringResource(
-              "I don't know yet", table: "Practice"),
+        PracticeNotSureButton(
+          drill: entry.drill,
+          freeResponse: [.typedAnswer, .spokenAnswer, .fillBlank].contains(replay.step.kind)
+            || replay.step.checksEachPair,
           isBusy: state.phase == .checking && sentDontKnow,
           isDisabled: speechChecking || state.phase != .playing
         ) {
           Task { await send(dontKnow: true) }
         }
-        .practiceFocus(.notSure)
       }
       if let promptURL = shownPrompt {
         LessonAudioButton(url: promptURL, style: .bar)
@@ -251,14 +251,19 @@ struct MistakeLessonQuestionView: View {
           action: goOn
         )
         .practiceFocus(.next)
-      } else if case .challenge(let challenge) = replay.step.content,
-        !isChallengeEnded(challenge)
-      {
+      } else if let primary = LessonActionBar.PrimaryAction.challenge(replay.step, state: state) {
         PracticeMainButton(
-          title: LocalizedStringResource(
-            "Continue", table: "Practice"),
-          isDisabled: !challengeCanContinue(challenge)
-        ) { state.continueLesson() }
+          title: primary.title,
+          isBusy: state.phase == .checking && !sentDontKnow,
+          isDisabled: primary.isDisabled || state.phase != .playing
+        ) {
+          if primary.action == .check {
+            check()
+          } else {
+            state.continueLesson()
+          }
+        }
+        .practiceFocus(.check)
       } else if let record = recordInBar.button, !speechChecking {
         record
           .practiceMainAction()
@@ -309,32 +314,9 @@ struct MistakeLessonQuestionView: View {
       })
   }
 
-  private func isChallengeEnded(_ content: ChallengeContent) -> Bool {
-    if case .ended = ChallengeProgress(
-      content: content,
-      picks: state.challengePicks(replay.step.id), shown: state.revealed[replay.step.id] ?? 0)
-    {
-      true
-    } else {
-      false
-    }
-  }
-
-  private func challengeCanContinue(_ content: ChallengeContent) -> Bool {
-    switch ChallengeProgress(
-      content: content,
-      picks: state.challengePicks(replay.step.id), shown: state.revealed[replay.step.id] ?? 0)
-    {
-    case .intro: true
-    case .deciding(_, _, _, let pending): pending != nil
-    case .ended: false
-    }
-  }
-
   private func show(_ feedback: MistakePracticeGrade) {
     var result = feedback
-    result.notSure = sentDontKnow
-    result.lessonResult?.isSampleAnswer = result.notSure
+    if case .typedAnswer(let text) = sent { result.lessonResult?.answerText = text }
     grade = result
     if let lessonResult = result.lessonResult {
       state.showReplayResult(replay.step.id, result: lessonResult)

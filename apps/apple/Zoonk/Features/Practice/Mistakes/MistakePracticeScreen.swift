@@ -216,7 +216,7 @@ struct MistakePracticeScreen: View {
       DrillIdeaView(drill: drill, lesson: lesson)
     } else {
       if step.isFirstOfEntry && !drill.isIdeaFirst {
-        DrillNoteView(drill: drill, isAnswered: graded != nil)
+        DrillNoteView(drill: drill)
       }
 
       if let question = step.question { asked(question, step: step).stimulus }
@@ -309,20 +309,13 @@ struct MistakePracticeScreen: View {
 
       PracticeActionRow {
         if graded == nil {
-          QuestionDontKnowButton(
-            title: step.entry.drill.kind == .noGuessing
-              ? LocalizedStringResource(
-                "I'm not sure", table: "Practice")
-              : LocalizedStringResource(
-                "I don't know yet", table: "Practice"
-              ),
+          PracticeNotSureButton(
+            drill: step.entry.drill, question: step.question,
             isBusy: checking == .notSure,
             isDisabled: !state.acceptsAnswer
           ) {
             Task { await check(.dontKnow, by: .notSure) }
           }
-          .practiceFocus(.notSure)
-
         }
 
         let automatic = step.question?.checksEachPair == true
