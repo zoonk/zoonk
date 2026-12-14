@@ -25212,65 +25212,6 @@
         }
       }
     },
-    "These lessons aren't ready yet. Try again later." : {
-      "comment" : "A topic whose lessons can't be made ready now",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Lektionen sind noch nicht fertig. Versuch es später noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas lecciones aún no están listas. Inténtalo de nuevo más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces leçons ne sont pas encore prêtes. Réessaie plus tard."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Queste lezioni non sono ancora pronte. Riprova più tardi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レッスンはまだ準備ができていません。時間をおいてもう一度試してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 레슨이 준비되지 않았어요. 나중에 다시 시도해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te lekcje nie są jeszcze gotowe. Spróbuj ponownie później."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essas aulas ainda não estão prontas. Tente de novo mais tarde."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu dersler henüz hazır değil. Daha sonra tekrar dene."
-          }
-        }
-      }
-    },
     "This chapter isn't in your plan" : {
       "comment" : "Shown for a chapter that isn't in the learner's plan",
       "localizations" : {
@@ -26106,7 +26047,7 @@
       }
     },
     "Try again" : {
-      "comment" : "Asks again after it failed\nAsks for a far topic's lessons again\nLoads the list of countries again\nStarts building the plan again\nStarts preparing the new plan again",
+      "comment" : "Asks again after it failed\nLoads the list of countries again\nRetries the failed read or request for a far topic\nStarts building the plan again\nStarts preparing the new plan again",
       "localizations" : {
         "de" : {
           "stringUnit" : {

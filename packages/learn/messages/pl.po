@@ -5092,6 +5092,7 @@ msgstr "Więcej"
 #: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
+#: src/topic-outline/far-topic-sheet.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "Twoje lekcje"
@@ -13110,6 +13111,12 @@ msgctxt "Wvd9Tn"
 msgid "Getting these lessons ready takes about half a minute."
 msgstr "Przygotowanie tych lekcji zajmuje około pół minuty."
 
+#: src/topic-outline/far-topic-sheet.tsx
+#: src/wait/first-lesson-row.tsx
+msgctxt "zbkRbA"
+msgid "Ready to start"
+msgstr "Możesz już zacząć"
+
 #. [upcoming-lessons] Status while upcoming lessons are still being prepared.
 #: src/topic-outline/use-far-topic-line.ts
 msgctxt "5CkyMG"
@@ -13145,11 +13152,6 @@ msgstr "Linie odniesienia"
 msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
-
-#: src/wait/first-lesson-row.tsx
-msgctxt "zbkRbA"
-msgid "Ready to start"
-msgstr "Możesz już zacząć"
 
 #: src/wait/lesson-wait-status.tsx
 msgctxt "uaZ--2"
