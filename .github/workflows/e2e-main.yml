@@ -270,17 +270,17 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      # Duration-balanced sharding (`scripts/e2e/shard-tests.mts`) keeps every chromium shard near
-      # the same wall-clock time instead of grouping heavy A-F specs into shard 1/6.
+      # Duration-balanced sharding (`scripts/e2e/shard-tests.mts`) spreads every spec across 7 equal
+      # chromium shards instead of leaving one runner idle on a single spec.
       matrix:
         include:
-          - { suite: chromium 1/6, project: chromium, shard: 1/6 }
-          - { suite: chromium 2/6, project: chromium, shard: 2/6 }
-          - { suite: chromium 3/6, project: chromium, shard: 3/6 }
-          - { suite: chromium 4/6, project: chromium, shard: 4/6 }
-          - { suite: chromium 5/6, project: chromium, shard: 5/6 }
-          - { suite: chromium 6/6, project: chromium, shard: 6/6 }
-          - { suite: live-call-states, project: live-call-states, shard: "" }
+          - { suite: chromium 1/7, project: chromium, shard: 1/7 }
+          - { suite: chromium 2/7, project: chromium, shard: 2/7 }
+          - { suite: chromium 3/7, project: chromium, shard: 3/7 }
+          - { suite: chromium 4/7, project: chromium, shard: 4/7 }
+          - { suite: chromium 5/7, project: chromium, shard: 5/7 }
+          - { suite: chromium 6/7, project: chromium, shard: 6/7 }
+          - { suite: chromium 7/7, project: chromium, shard: 7/7 }
 
     steps:
       - name: Check out code
@@ -323,23 +323,17 @@ jobs:
       # turbo's CI default holds a task's output until it ends, and a hung task's never does.
       - name: Run E2E tests
         run: |
-          if [ -n "${{ matrix.shard }}" ]; then
-            selected=$(
-              node scripts/e2e/shard-tests.mts --root apps/main --dir e2e --suite main \
-                --shard "${{ matrix.shard }}" --exclude e2e/live-call-states.test.ts \
-                --format playwright-regex
-            )
-            if [ -z "$selected" ]; then
-              echo "No tests assigned to shard ${{ matrix.shard }}."
-              exit 0
-            fi
-            mapfile -t files <<< "$selected"
-            pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
-              --log-prefix=none -- --project=${{ matrix.project }} --workers=2 "${files[@]}"
-          else
-            pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
-              --log-prefix=none -- --project=${{ matrix.project }} --workers=2
+          selected=$(
+            node scripts/e2e/shard-tests.mts --root apps/main --dir e2e --suite main \
+              --shard "${{ matrix.shard }}" --format playwright-regex
+          )
+          if [ -z "$selected" ]; then
+            echo "No tests assigned to shard ${{ matrix.shard }}."
+            exit 0
           fi
+          mapfile -t files <<< "$selected"
+          pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
+            --log-prefix=none -- --project=${{ matrix.project }} --workers=2 "${files[@]}"
 
       - name: Summarize failure contexts
         if: failure()

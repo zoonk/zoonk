@@ -33,6 +33,7 @@
     "e2e/lesson-start-activation.test.ts": 7,
     "e2e/lesson-waiting.test.ts": 11.2,
     "e2e/library-lesson-player.test.ts": 14.2,
+    "e2e/live-call-states.test.ts": 31.4,
     "e2e/live-call-webrtc.test.ts": 55.5,
     "e2e/material-reading.test.ts": 26.6,
     "e2e/mind-map-maker.test.ts": 20.9,
