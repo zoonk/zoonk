@@ -21,6 +21,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.received
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.CreateUploadRequestFile
 import com.zoonk.api.models.CreateUploadRequestLink
@@ -185,6 +186,7 @@ class OnboardingStore(
     private val clock: Clock = Clock.systemUTC(),
     /** Where a goal box keeps the text it holds on the device, for a reclaimed process to find. */
     val heldTexts: HeldTexts = HeldTexts.Unkept,
+    val allowance: Resource<AllowanceResponse>? = null,
     private val startGuest: suspend () -> SignInResult,
 ) {
     /**

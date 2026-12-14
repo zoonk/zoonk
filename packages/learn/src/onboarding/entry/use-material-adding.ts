@@ -90,7 +90,7 @@ export function useMaterialAdding({
   const removed = useRef(new Set<string>());
   // The box as last drawn, so material added while a send waits goes with it too.
   const shown = useRef(items);
-  const { refresh, spendUpload } = useAllowanceActions();
+  const { finishUpload, startUpload } = useAllowanceActions();
 
   useEffect(() => {
     shown.current = items;
@@ -103,16 +103,18 @@ export function useMaterialAdding({
     item: StartAttachment;
     run: () => Promise<AttachOutcome>;
   }): Promise<StartAttachment | null> => {
+    if (takesUpload(item)) {
+      startUpload();
+    }
+
     const outcome = await run().catch((): AttachOutcome => ({ status: "failed" }));
     pending.current.delete(item.id);
 
     if (takesUpload(item)) {
       // Reused material can be free, and a lost response can still have spent the upload.
-      if (outcome.status === "attached" || outcome.status === "failed") {
-        refresh();
-      } else {
-        spendUpload(-1);
-      }
+      finishUpload(
+        outcome.status === "attached" || outcome.status === "failed" ? "refresh" : "refused",
+      );
     }
 
     if (outcome.status !== "attached") {
@@ -157,9 +159,6 @@ export function useMaterialAdding({
 
   /** A file or a link that couldn't be added leaves the box; the line under it says why. */
   const start = ({ item, run }: { item: StartAttachment; run: () => Promise<AttachOutcome> }) => {
-    // A file or a link takes one of the learner's uploads as it starts, so the count moves once.
-    spendUpload();
-
     const added = settle({ item, run }).then((result) => {
       if (!result) {
         setItems((current) =>
@@ -175,19 +174,14 @@ export function useMaterialAdding({
     pending.current.set(item.id, added);
   };
 
-  const registerHeld = (item: StartAttachment) => {
-    if (takesUpload(item)) {
-      spendUpload();
-    }
-
-    return settle({
+  const registerHeld = (item: StartAttachment) =>
+    settle({
       item,
       run: () =>
         item.url
           ? attach.link({ language, url: item.url })
           : attach.text({ language, text: item.text ?? "", title: item.title }),
     });
-  };
 
   const ready = (item: StartAttachment): Promise<StartAttachment | null> => {
     if (item.adding) {

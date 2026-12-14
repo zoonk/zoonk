@@ -59,9 +59,11 @@ import com.zoonk.android.feature.onboarding.failedDraft
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
 import com.zoonk.android.feature.onboarding.readingDraft
 import com.zoonk.android.feature.onboarding.understoodDraft
+import com.zoonk.android.feature.research.uploadAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -143,10 +145,11 @@ class StartGoalFlowTest {
     private fun show(
         route: AppRoute.StartGoal = AppRoute.StartGoal(),
         caps: AllowanceResponse? = null,
+        readCaps: () -> AllowanceResponse? = { caps },
     ) {
         cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
-        store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
-        val allowance = cache.resource(Audience.SignedIn) { caps }
+        val allowance = cache.resource(Audience.SignedIn, setOf(DataDomain.Allowance)) { readCaps() }
+        store = OnboardingStore(api, cache, session, allowance = allowance) { SignInResult.SignedIn }
         rule.setContent {
             backDispatcher = requireNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
             hostExtras = (LocalViewModelStoreOwner.current as HasDefaultViewModelProviderFactory).defaultViewModelCreationExtras
@@ -295,6 +298,36 @@ class StartGoalFlowTest {
         rule.mainClock.advanceTimeBy(READ_CHECK_MS * 2)
         rule.waitForIdle()
         assertEquals(listOf(photo.id, photo.id), api.sourceReads)
+    }
+
+    @Test
+    fun aReusedFileLeavesTheOtherFileCountedWhileItUploads() = overlappingUploads(reusedFirst = true)
+
+    @Test
+    fun aNewFileLeavesTheLastSlotReservedUntilTheDuplicateReturns() = overlappingUploads(reusedFirst = false)
+
+    private fun overlappingUploads(reusedFirst: Boolean) {
+        val reused = CompletableDeferred<ApiException?>()
+        val fresh = CompletableDeferred<ApiException?>()
+        api.attachTurns += listOf(reused, fresh)
+        api.uploadIds += listOf(UPLOAD_ID, FILE_ID)
+        show { uploadAllowance(if (fresh.isCompleted) 1 else 2) }
+        addFile()
+        addFile()
+        val clip = rule.onNodeWithContentDescription(appString(R.string.onboarding_attach_material))
+        clip.assertDoesNotExist()
+        rule.runOnUiThread { (if (reusedFirst) reused else fresh).complete(null) }
+        rule.waitForIdle()
+        if (reusedFirst) {
+            clip.assertExists()
+            rule.onNodeWithText(appPlural(R.plurals.onboarding_uploads_left, 1, "1")).assertExists()
+        } else {
+            clip.assertDoesNotExist()
+        }
+        rule.runOnUiThread { (if (reusedFirst) fresh else reused).complete(null) }
+        rule.waitForIdle()
+        rule.onNodeWithText(appPlural(R.plurals.onboarding_uploads_left, 1, "1")).assertExists()
+        clip.assertExists()
     }
 
     @Test

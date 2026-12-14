@@ -110,15 +110,18 @@ val MindMapGeneration.Status.shown: MindMapShown
 fun AllowanceResponse.item(kind: AllowanceItem.Kind): AllowanceItem? = items.firstOrNull { it.kind == kind }
 
 /** Main's `getReachedCap`: the learner's plan has no [kind] left now, and until when. */
-fun AllowanceResponse.reachedCap(kind: AllowanceItem.Kind): Limit.Reached? {
+fun AllowanceResponse.reachedCap(
+    kind: AllowanceItem.Kind,
+    spent: Int = 0,
+): Limit.Reached? {
     val item = item(kind) ?: return null
     val remaining = item.remaining
-    if (remaining == null || remaining > 0) return null
+    if (remaining == null || remaining > spent) return null
 
     val period =
         when {
-            usedUp(item.totalLimit, item.usedTotal) -> LimitPeriod.Total
-            usedUp(item.rollingLimit, item.usedLast30Days) -> LimitPeriod.Rolling30Days
+            usedUp(item.totalLimit, item.usedTotal + spent) -> LimitPeriod.Total
+            usedUp(item.rollingLimit, item.usedLast30Days + spent) -> LimitPeriod.Rolling30Days
             else -> LimitPeriod.Day
         }
     val tier =

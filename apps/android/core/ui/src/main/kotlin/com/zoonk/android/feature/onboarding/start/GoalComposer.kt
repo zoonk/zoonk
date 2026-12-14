@@ -67,6 +67,8 @@ import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.zoonk.android.R
 import com.zoonk.android.data.KeyedResources
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.certificates.CertificateFiles
 import com.zoonk.android.feature.onboarding.MaterialKind
@@ -600,8 +602,10 @@ fun AttachFailure(
  */
 @Composable
 fun MaterialComposer.shownUploads(read: AllowanceResponse?): ShownAllowance? {
-    val counted = remember(read) { landedUploads }
-    return read.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
+    val current = allowance?.collectShown()?.value?.value ?: read
+    // A reused file can return exactly the same allowance.
+    val counted = remember(current, allowance?.revision) { landedUploads }
+    return current.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
 }
 
 @Composable

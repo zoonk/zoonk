@@ -319,6 +319,29 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.spentUploads, 0)
   }
 
+  func testReadingTheAllowanceKeepsTheOtherUploadUntilItLands() async throws {
+    for first in [0, 1] {
+      let composer = MaterialComposer()
+      let files = [UploadGate(), UploadGate()]
+
+      for (index, file) in files.enumerated() {
+        composer.add(BoxMaterial(kind: .file, value: "\(index).pdf", isAdding: true)) {
+          try await file.wait()
+        }
+      }
+
+      try await waitForTestCondition { files.allSatisfy(\.isWaiting) }
+      for index in [first, 1 - first] {
+        let source = AttachedSource(id: "\(index)", title: "\(index).pdf", readStatus: .readable)
+        files[index].open(.success(source))
+        try await waitForTestCondition { !composer.items[index].isAdding }
+        XCTAssertEqual(composer.spentUploads, index == first ? 2 : 1)
+        composer.allowanceRead()
+        XCTAssertEqual(composer.spentUploads, index == first ? 1 : 0)
+      }
+    }
+  }
+
   func testOnlyTheFirstCopyOfAnUploadCounts() async throws {
     let composer = MaterialComposer()
     let source = AttachedSource(id: "notes", title: "notes.pdf", readStatus: .readable)

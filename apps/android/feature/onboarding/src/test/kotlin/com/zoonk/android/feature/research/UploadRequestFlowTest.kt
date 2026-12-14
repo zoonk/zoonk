@@ -20,7 +20,9 @@ import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
@@ -59,14 +61,11 @@ class UploadRequestFlowTest {
     private var layout by mutableStateOf(SuggestionLayout.Panel)
     private var allowance by mutableStateOf<AllowanceResponse?>(null)
 
-    private fun show() {
+    private fun show(readAllowance: (() -> AllowanceResponse)? = null) {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
-        val store =
-            OnboardingStore(
-                api,
-                AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)),
-                session,
-            ) { SignInResult.SignedIn }
+        val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+        val uploads = readAllowance?.let { read -> cache.resource(Audience.SignedIn, setOf(DataDomain.Allowance)) { read() } }
+        val store = OnboardingStore(api, cache, session, allowance = uploads) { SignInResult.SignedIn }
         rule.setContent {
             ZoonkTheme {
                 UploadRequestNotice(
@@ -256,6 +255,18 @@ class UploadRequestFlowTest {
     }
 
     @Test
+    fun aLostResponseUsesTheLastUploadEvenWhenTodayStillShowsOneLeft() {
+        allowance = uploadAllowance(1)
+        api.attachFailure = ApiException(ApiError.Unavailable)
+        show { uploadAllowance(if (api.attachRequests.isEmpty()) 1 else 0) }
+
+        pasteLink()
+
+        rule.onNodeWithContentDescription(appString(R.string.limit_uploads_day), substring = true).assertExists()
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_attach_material)).assertDoesNotExist()
+    }
+
+    @Test
     fun aFailedLinkLeavesTheUploadForItsRetry() {
         allowance = uploadAllowance(3)
         api.attachFailure = ApiException(ApiError.Unavailable)
@@ -287,7 +298,7 @@ class UploadRequestFlowTest {
 private const val READ_CHECK_MS = 3_000L
 
 /** A free learner with [left] of three uploads left today. */
-private fun uploadAllowance(left: Int): AllowanceResponse =
+internal fun uploadAllowance(left: Int): AllowanceResponse =
     ApiJson.decodeFromString(
         """
         {"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,

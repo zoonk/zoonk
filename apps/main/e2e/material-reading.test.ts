@@ -446,6 +446,74 @@ test.describe("Material that's read after it's added", () => {
     await expect(page).toHaveURL(/\/start$/u);
   });
 
+  for (const first of ["existing", "new"]) {
+    test(`a pending link keeps its place when the ${first} link lands first`, async ({
+      noProgressUser: user,
+      userWithoutProgress: page,
+    }) => {
+      const previous = await addUpload({
+        extractedText: NOTES,
+        title: "Syllabus",
+        userId: user.id,
+      });
+
+      const fresh = await addUpload({ extractedText: LONG_NOTES, title: "Notes", userId: user.id });
+      const existing = Promise.withResolvers<Route>();
+      const added = Promise.withResolvers<Route>();
+
+      await page.route("**/v1/uploads", (route) => {
+        const request =
+          route.request().postDataJSON().url === "https://example.com/syllabus" ? existing : added;
+
+        request.resolve(route);
+      });
+
+      await page.goto("/start");
+      const box = page.getByRole("textbox", { name: "I want to" });
+      await pasteInto(box, "https://example.com/syllabus");
+      await pasteInto(box, "https://example.com/notes");
+      const [reuse, upload] = await Promise.all([existing.promise, added.promise]);
+
+      const finish = async (route: Route) => {
+        const source = route === reuse ? previous : fresh;
+
+        if (route === upload) {
+          // A second device spent another upload between reads.
+          await prisma.usageRecord.createMany({ data: [uploadUse(user.id), uploadUse(user.id)] });
+        }
+
+        await route.fulfill({
+          json: { source: { id: source.id, readStatus: "readable", title: source.title } },
+        });
+      };
+
+      const left = page.locator('[data-slot="uploads-left"]');
+      const paperclip = page.getByLabel("Add a file or a photo");
+
+      await expect(left).toHaveText("1 upload left");
+
+      if (first === "existing") {
+        await finish(reuse);
+
+        await expect(left).toHaveText("2 uploads left");
+
+        await finish(upload);
+      } else {
+        await finish(upload);
+
+        await expect(page.getByText("No more material today")).toBeVisible();
+        await expect(paperclip).toHaveCount(0);
+
+        await finish(reuse);
+      }
+
+      await expect(page.getByRole("button", { name: "Remove Notes" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Remove Syllabus" })).toBeVisible();
+      await expect(left).toHaveText("1 upload left");
+      await expect(paperclip).toHaveCount(1);
+    });
+  }
+
   test("a lost response after registration leaves the last upload counted", async ({
     noProgressUser: user,
     userWithoutProgress: page,

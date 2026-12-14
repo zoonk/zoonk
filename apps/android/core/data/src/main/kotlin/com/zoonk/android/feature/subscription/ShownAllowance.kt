@@ -39,5 +39,5 @@ fun AllowanceResponse?.shownAllowance(
             .minByOrNull { it.first }
             ?.second ?: return null
 
-    return ShownAllowance(remaining.toInt(), total.toInt(), reachedCap(kind))
+    return ShownAllowance(remaining.toInt(), total.toInt(), reachedCap(kind, spent))
 }

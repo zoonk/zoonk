@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.AttachedSource
 import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
@@ -18,6 +19,7 @@ import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.canAttachMaterial
 import com.zoonk.android.feature.onboarding.linkHost
 import com.zoonk.android.feature.onboarding.pastedTitle
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.OnboardingDraftSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -144,7 +146,12 @@ class MaterialComposer(
     val landedUploads get() = uploads.size
 
     /** Files and links being added now; each counts as an upload from the moment it starts. */
-    val addingUploads get() = chips.count { it.adding && it.counts }
+    var addingUploads by mutableIntStateOf(0)
+        private set
+
+    /** Follow fresh reads from the first upload, even if its response was lost. */
+    internal var allowance by mutableStateOf<Resource<AllowanceResponse>?>(null)
+        private set
 
     /** Until an upload limit's day comes, the last refusal keeps files and links out. */
     val uploadsOpen get() = failure.canAttachMaterial(Instant.now())
@@ -329,8 +336,15 @@ class MaterialComposer(
         failed.clear()
         set(chips + chip)
         val started = visit.number
+        allowance = store.allowance
+        addingUploads++
         scope.launch {
-            val outcome = register()
+            val outcome =
+                try {
+                    register()
+                } finally {
+                    addingUploads--
+                }
             if (outcome is WriteOutcome.Done) uploads += outcome.value.id
             // Taken out while it was added: its answer, or its failure, belongs to nothing in the box now.
             if (chips.none { it.key == chip.key }) return@launch

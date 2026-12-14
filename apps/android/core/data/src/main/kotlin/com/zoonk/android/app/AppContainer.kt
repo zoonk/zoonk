@@ -367,6 +367,7 @@ class AppContainer private constructor(
             api = LiveOnboardingApi(api, baseMaps),
             cache = cache,
             sessions = sessions,
+            allowance = subscriptions.allowance,
             heldTexts = FileHeldTexts(File(context.noBackupFilesDir, "held-texts"), scope),
             startGuest = account::startAsGuest,
         )

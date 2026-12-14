@@ -110,7 +110,7 @@ struct MaterialBox<Send: View>: View {
     .loads(
       composer != nil && learner.canAttachMaterial ? [settings.allowance] : [], refreshable: false
     )
-    .onChange(of: settings.allowance.value) {
+    .onChange(of: settings.allowance.revision) {
       composer?.allowanceRead()
     }
     .onDrop(of: MaterialDrop.types, isTargeted: nil) { providers in

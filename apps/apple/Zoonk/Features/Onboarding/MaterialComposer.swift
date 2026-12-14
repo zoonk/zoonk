@@ -132,9 +132,9 @@ final class MaterialComposer {
   private(set) var failure: MaterialFailure?
   var showsSignUp = false
   private(set) var isSending = false
-  /// An upload counts under its chip's ID until it lands, then once per source.
-  private var uploadIDs: Set<String> = []
-  var spentUploads: Int { uploadIDs.count }
+  private var pendingUploads = 0
+  private var uploadedSources: Set<String> = []
+  var spentUploads: Int { pendingUploads + uploadedSources.count }
   /// The pasted text whose sheet is open.
   var openedID: String?
   /// Where focus goes next, once the view takes it.
@@ -271,13 +271,19 @@ final class MaterialComposer {
     let visit = self.visit
 
     if item.takesUpload {
-      uploadIDs.insert(item.id)
+      pendingUploads += 1
     }
 
     adding[item.id] = Task {
+      defer {
+        if item.takesUpload {
+          pendingUploads -= 1
+        }
+      }
+
       do {
         let source = try await read()
-        added(item.id, source)
+        added(item, source)
       } catch {
         failed(item, error, visit: visit)
       }
@@ -406,7 +412,7 @@ final class MaterialComposer {
 
   /// A new read of the allowance counts what landed, so what this box started counts from there.
   func allowanceRead() {
-    uploadIDs.removeAll()
+    uploadedSources.removeAll()
   }
 
   func clear() {
@@ -437,11 +443,12 @@ final class MaterialComposer {
     announce(item)
   }
 
-  private func added(_ id: String, _ source: AttachedSource) {
+  private func added(_ item: BoxMaterial, _ source: AttachedSource) {
+    let id = item.id
     adding[id] = nil
 
-    if uploadIDs.remove(id) != nil, !items.sourceIDs.contains(source.id) {
-      uploadIDs.insert(source.id)
+    if item.takesUpload, !items.sourceIDs.contains(source.id) {
+      uploadedSources.insert(source.id)
     }
 
     guard let index = items.firstIndex(where: { $0.id == id }) else {
@@ -457,8 +464,6 @@ final class MaterialComposer {
   /// guest's past their bounds stays as its chip, which says why.
   private func failed(_ item: BoxMaterial, _ error: Error, visit: Int) {
     adding[item.id] = nil
-
-    uploadIDs.remove(item.id)
 
     guard items.contains(where: { $0.id == item.id }) else {
       return
