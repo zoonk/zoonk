@@ -327,7 +327,7 @@ async function freeze(options: PrepareOptions) {
     id: options.id,
     latencyBudget: task.latencyBudget ?? null,
     priorities: task.priorities,
-    protocols: { reader: readerProtocol, verifier: verifierProtocol },
+    protocols: { checkQuotes: true, reader: readerProtocol, verifier: verifierProtocol },
     question: options.question,
     readers,
     requiresAnswerKeyCheck: task.requiresAnswerKeyCheck,

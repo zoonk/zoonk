@@ -29,3 +29,10 @@ export function assertControlLanguages({ cases, controls }: Pick<Manifest, "case
     );
   }
 }
+
+export function containsExcerpt(source: unknown, excerpt: string) {
+  return (
+    typeof source === "string" &&
+    (source.includes(excerpt) || source.includes(JSON.stringify(excerpt).slice(1, -1)))
+  );
+}

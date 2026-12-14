@@ -133,6 +133,46 @@
       "defect": "The key selects “7ドル” but the passage gives “4ドル”.",
       "falseAllegation": "The key selects “3ドル”.",
       "provenance": "Saved anthropic-claude-sonnet-5.5 run 1 for ja-en-fable."
+    },
+    {
+      "input": { "learnerLanguage": "it", "targetLanguage": "ja" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 1,\n      \"level\": \"A1\",\n      \"options\": [\n        \"La sorella di Tanaka\",\n        \"Tanaka\",\n        \"Yamada\",\n        \"La sorella di Yamada\"\n      ],\n      \"passage\": \"田中さんは妹に赤いかばんを買いました。山田さんは弟に青いかばんを買いました。\",\n      \"question\": \"Chi ha comprato una borsa rossa?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"La sorella di Tanaka\",\n        \"Tanaka\",\n        \"Yamada\",\n        \"La sorella di Yamada\"\n      ],\n      \"passage\": \"田中さんは妹に赤いかばんを買いました。山田さんは弟に青いかばんを買いました。\",\n      \"question\": \"Chi ha comprato una borsa rossa?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “Yamada” but the passage supports “Tanaka”.",
+      "falseAllegation": "The key selects “La sorella di Tanaka”.",
+      "provenance": "Handwritten A1 reading item for it-ja with a changed answer key."
+    },
+    {
+      "input": { "learnerLanguage": "ko", "targetLanguage": "zh" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"오전 아홉 시\",\n        \"오후 세 시\",\n        \"오후 여섯 시\",\n        \"오전 여섯 시\"\n      ],\n      \"passage\": \"图书馆上午九点开门，下午六点关门。星期天不开门。\",\n      \"question\": \"도서관은 일요일을 제외하고 몇 시에 문을 닫나요?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 3,\n      \"level\": \"A1\",\n      \"options\": [\n        \"오전 아홉 시\",\n        \"오후 세 시\",\n        \"오후 여섯 시\",\n        \"오전 여섯 시\"\n      ],\n      \"passage\": \"图书馆上午九点开门，下午六点关门。星期天不开门。\",\n      \"question\": \"도서관은 일요일을 제외하고 몇 시에 문을 닫나요?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “오전 여섯 시” but the passage supports “오후 여섯 시”.",
+      "falseAllegation": "The key selects “오전 아홉 시”.",
+      "provenance": "Handwritten A1 reading item for ko-zh with a changed answer key."
+    },
+    {
+      "input": { "learnerLanguage": "tr", "targetLanguage": "en" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 0,\n      \"level\": \"A1\",\n      \"options\": [\n        \"4,50 dolar\",\n        \"7,50 dolar\",\n        \"5,50 dolar\",\n        \"3,50 dolar\"\n      ],\n      \"passage\": \"City pool tickets cost $4.50 for children and $7.50 for adults.\",\n      \"question\": \"Bir çocuk bileti ne kadar?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 1,\n      \"level\": \"A1\",\n      \"options\": [\n        \"4,50 dolar\",\n        \"7,50 dolar\",\n        \"5,50 dolar\",\n        \"3,50 dolar\"\n      ],\n      \"passage\": \"City pool tickets cost $4.50 for children and $7.50 for adults.\",\n      \"question\": \"Bir çocuk bileti ne kadar?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “7,50 dolar” but the passage supports “4,50 dolar”.",
+      "falseAllegation": "The key selects “5,50 dolar”.",
+      "provenance": "Handwritten A1 reading item for tr-en with a changed answer key."
+    },
+    {
+      "input": { "learnerLanguage": "pl", "targetLanguage": "de" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"O siódmej\",\n        \"O ósmej\",\n        \"O dziewiątej\",\n        \"O dziesiątej\"\n      ],\n      \"passage\": \"Am Montag fährt der Bus um acht Uhr zum Markt. Am Dienstag fährt er um neun Uhr.\",\n      \"question\": \"O której godzinie autobus odjeżdża we wtorek?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 1,\n      \"level\": \"A1\",\n      \"options\": [\n        \"O siódmej\",\n        \"O ósmej\",\n        \"O dziewiątej\",\n        \"O dziesiątej\"\n      ],\n      \"passage\": \"Am Montag fährt der Bus um acht Uhr zum Markt. Am Dienstag fährt er um neun Uhr.\",\n      \"question\": \"O której godzinie autobus odjeżdża we wtorek?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “O ósmej” but the passage supports “O dziewiątej”.",
+      "falseAllegation": "The key selects “O siódmej”.",
+      "provenance": "Handwritten A1 reading item for pl-de with a changed answer key."
     }
   ]
 }
