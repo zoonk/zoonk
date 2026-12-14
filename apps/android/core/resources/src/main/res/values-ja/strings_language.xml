@@ -9,15 +9,9 @@
   "language_can_do_not_yet": "cd161210e9c1d56e91b17f8b6bce14ef3c2356e2b8783decd39933b744e95e52",
   "language_estimate_listening": "b67c582504318ba44e7a2aff92d2d4856d98e355d117c8738c783788872be408",
   "language_estimate_reading": "7de110cb1a6aeb1afa83481ce43a2ed2322c637381cdff5674cf1422d236ff2a",
-  "language_estimate_rose_listening": "1caefac220c2e99f20a95ca031176e5d1ee1afd1b5205b422df9db79982b4024",
-  "language_estimate_rose_reading": "fd45aa10406ac0a05cec677a37c2de2140aa0930a0b989f57f68367e703f32ad",
-  "language_estimate_rose_speaking": "af5f11ca542a0f01bef0c66f4e4fd02db23d5c9d688c293566dfb8507c8843ab",
-  "language_estimate_rose_writing": "6e873f69d41d281d9c6f6fa3e874893342de3b637bd95f1f274aeb09cb1af32d",
   "language_estimate_speaking": "6ae8a3cfc34b054421b71335e460eaa7a805d6543b7b9055ef5bfe0f15143562",
   "language_estimate_trend": "899b762999f7ec5c8623187cf57cc3afc583ccade4f345df65fbc52b44d609fe",
   "language_estimate_writing": "0d5e2f07e78b1501201947315eab35914e80707f28e15f958328172cf4984430",
-  "language_estimates_note": "b91513d493ac11758cef7c160ec7125390f146f0f9036efa4a05a462024b3356",
-  "language_estimates_rose": "8d1c78024de2fcb96fc0383409eb2db680fb5d2502c8d53d53530aa1b0ec21c6",
   "language_lesson_level": "b11601c4e826d826b0fb78afac260f54c5d04a37c7aa91513b22e6b5efd65e0b",
   "language_level_down": "918d63dd1a30371c09f4a7bfe72adfd354210b5f3560c889e395540c4eac0a65",
   "language_level_goal": "8e8cb95bce0d853740f18257f8cd9708bbffb1fbda606f8153c5dc263e871002",
@@ -91,17 +85,6 @@
     <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
     <string name="language_level_down">開始時より下がっています</string>
     <string name="language_levels_move">練習すると、ここにレベルが表示されます。</string>
-    <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
-    <string name="language_estimates_note">推定レベルをもとに練習の難しさを調整します。証明書は、学習計画で終えたレッスンに応じて取得できます。</string>
-    <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
-    <string name="language_estimate_rose_reading">学習を始めてから、リーディングの推定レベルが%1$sまで上がりました</string>
-    <string name="language_estimate_rose_listening">学習を始めてから、リスニングの推定レベルが%1$sまで上がりました</string>
-    <string name="language_estimate_rose_speaking">学習を始めてから、スピーキングの推定レベルが%1$sまで上がりました</string>
-    <string name="language_estimate_rose_writing">学習を始めてから、ライティングの推定レベルが%1$sまで上がりました</string>
-    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates have risen since you started". -->
-    <plurals name="language_estimates_rose">
-        <item quantity="other">学習を始めてから、%1$sの推定スコアが上がりました</item>
-    </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">できるようになったこと…</string>
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->

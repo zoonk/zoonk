@@ -16,22 +16,6 @@ extension LanguageStanding {
         localized: "Not yet", table: "Progress",
         comment: "[stat-placeholder] A stat without a value yet")
   }
-
-  var risingSkills: [Level] {
-    levels.filter { $0.trend == "up" }.sorted { $0.gain > $1.gain }
-  }
-
-  var rise: String? {
-    let rises = risingSkills
-    guard let first = rises.first else { return nil }
-    if rises.count == 1 { return first.rise }
-
-    let names = rises.map { languageSkillName($0.skill) }.formatted(
-      .list(type: .and).locale(.appLanguage))
-    return String(
-      localized: "\(names) estimates have risen since you started", table: "Plan",
-      comment: "Two or more language skills, listed by name")
-  }
 }
 
 extension LanguageStanding.Target {
@@ -63,12 +47,6 @@ struct LessonLevelValue: View {
 }
 
 extension LanguageStanding.Level {
-  fileprivate var gain: Double {
-    let label = startLabel.replacingOccurrences(of: "+", with: "")
-    guard let index = LanguageLevelBar.bands.firstIndex(of: label) else { return 0 }
-    return score - Double(index) - (startLabel.hasSuffix("+") ? 0.5 : 0)
-  }
-
   fileprivate var direction: String? {
     switch trend {
     case "up":
@@ -80,27 +58,6 @@ extension LanguageStanding.Level {
         localized: "down since you started", table: "Plan",
         comment: "VoiceOver after a falling estimate")
     default: nil
-    }
-  }
-
-  fileprivate var rise: String {
-    switch skill {
-    case "reading":
-      String(
-        localized: "Your reading estimate has risen to \(label) since you started", table: "Plan",
-        comment: "A CEFR estimate, such as B2")
-    case "listening":
-      String(
-        localized: "Your listening estimate has risen to \(label) since you started", table: "Plan",
-        comment: "A CEFR estimate, such as B2")
-    case "speaking":
-      String(
-        localized: "Your speaking estimate has risen to \(label) since you started", table: "Plan",
-        comment: "A CEFR estimate, such as B2")
-    default:
-      String(
-        localized: "Your writing estimate has risen to \(label) since you started", table: "Plan",
-        comment: "A CEFR estimate, such as B2")
     }
   }
 
@@ -172,25 +129,13 @@ struct LanguageLevelSheet: View {
             )
             .foregroundStyle(.mutedForeground)
           } else {
-            SkillLevelGrid(standing: standing)
-            if let rise = standing.rise {
-              HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Image(systemName: "arrow.up.right").foregroundStyle(Color.successText)
-                  .accessibilityHidden(true)
-                Text(verbatim: rise)
-              }
-            }
-            Text(
-              "These estimates guide practice difficulty. Certificates follow the lessons completed in your plan.",
-              tableName: "Plan", comment: "Why skills and lessons can show different levels"
-            )
-            .foregroundStyle(.mutedForeground)
+            SkillLevelGrid(standing: standing, assessment: assessment)
           }
         }
         .typeStyle(.body)
       }
 
-      if let assessment, !assessment.skillRanges.isEmpty {
+      if standing.levels.isEmpty, let assessment, !assessment.skillRanges.isEmpty {
         Section {
           VStack(alignment: .leading, spacing: 4) {
             SectionTitle(Text(PlacementTestCopy.levelTestName(standing.goal.targetLanguage)))
@@ -224,18 +169,20 @@ struct LanguageLevelSheet: View {
     let done = standing.canDo.filter(\.done)
     if !done.isEmpty {
       Section {
-        VStack(alignment: .leading, spacing: 10) {
-          ForEach(Array(done.enumerated()), id: \.offset) { _, item in
-            ability(item)
+        DisclosureGroup {
+          VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(done.enumerated()), id: \.offset) { _, item in
+              ability(item)
+            }
+            if let next = standing.canDo.first(where: { !$0.done }) {
+              ability(next)
+            }
           }
-          if let next = standing.canDo.first(where: { !$0.done }) {
-            ability(next)
-          }
-        }
-      } header: {
-        SectionTitle(
+        } label: {
           Text(
-            "I can already…", tableName: "Plan", comment: "Section of what a finished unit taught"))
+            "Skills", tableName: "Plan",
+            comment: "Opens a list of language skills from the learner's units")
+        }
       }
     }
   }
@@ -260,6 +207,7 @@ private struct SkillLevelGrid: View {
   @Environment(\.stacksContent) private var stacks
   @ScaledMetric(relativeTo: .caption) private var bandWidth = 22.0
   let standing: LanguageStanding
+  let assessment: PlacementTestResult?
 
   var body: some View {
     ViewThatFits(in: .horizontal) {
@@ -309,6 +257,13 @@ private struct SkillLevelGrid: View {
           .frame(minHeight: 44)
           .accessibilityHidden(true)
         }
+      }
+      if let assessment, !assessment.skillRanges.isEmpty {
+        SectionTitle(Text(PlacementTestCopy.levelTestName(standing.goal.targetLanguage)))
+          .gridCellColumns(stacked ? 2 : 3)
+          .padding(.top, 28)
+          .padding(.bottom, 4)
+        LanguageLevelRanges(ranges: assessment.ranges, stacked: stacked).rows
       }
     }
   }

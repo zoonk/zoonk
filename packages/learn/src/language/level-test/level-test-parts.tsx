@@ -141,18 +141,6 @@ export function ListeningMessage({
   );
 }
 
-/**
- * What follows the rows in their group (what the test skipped) is about every row, so a hairline
- * closes the rows over it: right under the last row, it would read as that row's own line.
- */
-function LevelRows({ children }: { children: React.ReactNode }) {
-  return (
-    <ul className="border-border grid grid-cols-[auto_1fr_auto] items-center gap-x-4 not-last:border-b">
-      {children}
-    </ul>
-  );
-}
-
 function LevelRow({
   bar,
   label,
@@ -167,8 +155,10 @@ function LevelRow({
   const skillName = useSkillName();
 
   return (
-    <li className="border-border col-span-3 grid min-h-11 grid-cols-subgrid items-center border-t py-2.5 first:border-t-0">
-      <span className="text-sm font-medium">{skillName(skill)}</span>
+    <li className="border-border col-span-full grid min-h-11 grid-cols-subgrid items-center gap-y-1.5 border-t py-2.5 first:border-t-0">
+      <span className="text-sm font-medium @max-[21rem]/levels:col-span-full">
+        {skillName(skill)}
+      </span>
       {bar}
       <span
         className={cn(
@@ -215,11 +205,22 @@ export function useLevelRangeFacts() {
 const RANGE_SKILLS = ["reading", "listening"] as const;
 
 /** Both skills, always: one the test didn't finish says so instead of showing a level. */
-export function LevelRanges({ ranges }: { ranges: LevelTestRanges }) {
+export function LevelRanges({
+  ranges,
+  aligned = false,
+}: {
+  ranges: LevelTestRanges;
+  aligned?: boolean;
+}) {
   const t = useExtracted();
 
   return (
-    <LevelRows>
+    <ul
+      className={cn(
+        "border-border grid items-center not-last:border-b",
+        aligned ? "col-span-full grid-cols-subgrid" : "grid-cols-[auto_1fr_auto] gap-x-4",
+      )}
+    >
       {RANGE_SKILLS.map((skill) => {
         const range = ranges[skill];
 
@@ -233,6 +234,6 @@ export function LevelRanges({ ranges }: { ranges: LevelTestRanges }) {
           />
         );
       })}
-    </LevelRows>
+    </ul>
   );
 }

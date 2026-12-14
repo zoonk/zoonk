@@ -9,15 +9,9 @@
   "language_can_do_not_yet": "8a900297345b752fe01b12ffa439dc39d4c0cabd2bd6ed5edd8f604fbd3061a2",
   "language_estimate_listening": "637b7c125ffef32dbd13f27a91022368223d9013a1f5adb82280664cef93b0ad",
   "language_estimate_reading": "c538a8415cc9ae596d06b7cc97842a1c3c0d9a41797742a98fe47944caa0f258",
-  "language_estimate_rose_listening": "c198fb53499732aade515a655e5007bf966e9d060ae7b9af1d8a0b7d0451c4df",
-  "language_estimate_rose_reading": "d2a0ed2dce093cbefc0cb0ad6260210986dadb794127ef09d68a8a76db76c4b8",
-  "language_estimate_rose_speaking": "0e25e5dc08043c7d4b79a97161d15848bbe1eaf6e2c86790930a92d7d60ddd44",
-  "language_estimate_rose_writing": "a5e4c5ae53f847c6e0a4bc5a6a79d961934f9d195f3adc7fcfaa9d9442fc8c49",
   "language_estimate_speaking": "808a4e32764474c15f1aa90518de8d5f274d634e6371c40072c50fa5c8365324",
   "language_estimate_trend": "46e643025715cb7cffee07a649a66b0f9e70f2ea79c3f6f438b233d41578de1d",
   "language_estimate_writing": "f0e547334b0f076f370dbd2d78c8f7d236bd623ddf356b33ef115383274214b5",
-  "language_estimates_note": "4d2a4f54f6dfb5250c3fb8724e186b3ab4ad398d9c52f5791ae0d49bc3bcc3e6",
-  "language_estimates_rose": "319934e7ee0f7d4980fe8343087eb64a98082864b0a7938c02d69e2712b47a2a",
   "language_lesson_level": "e26e547e0e77a8e60772d8d9d35e0967815bbbfa932efa22b58217216662b6f4",
   "language_level_down": "7d167c6a48472e6466acb77887f2179ef355901a5b03937890c21612d05f6c8c",
   "language_level_goal": "9e261aadab0e4439091c1b7dfc4f65ede67a2719dd4b5e6c5c4680628cdde4c7",
@@ -91,18 +85,6 @@
     <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
     <string name="language_level_down">başladığından beri düştü</string>
     <string name="language_levels_move">Pratik yaptığında seviyen burada görünür.</string>
-    <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
-    <string name="language_estimates_note">Bu tahminler alıştırmaların zorluk düzeyini belirler. Sertifikalar planında tamamladığın derslere göre verilir.</string>
-    <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
-    <string name="language_estimate_rose_reading">Başladığından beri okuma seviyen %1$s düzeyine yükseldi</string>
-    <string name="language_estimate_rose_listening">Başladığından beri dinleme seviyen %1$s düzeyine yükseldi</string>
-    <string name="language_estimate_rose_speaking">Başladığından beri konuşma seviyen %1$s düzeyine yükseldi</string>
-    <string name="language_estimate_rose_writing">Başladığından beri yazma seviyen %1$s düzeyine yükseldi</string>
-    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates have risen since you started". -->
-    <plurals name="language_estimates_rose">
-        <item quantity="one">%1$s için tahmini puanlar başladığından beri yükseldi</item>
-        <item quantity="other">%1$s için tahmini puanlar başladığından beri yükseldi</item>
-    </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">Artık şunları yapabiliyorum…</string>
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->

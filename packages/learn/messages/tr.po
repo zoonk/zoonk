@@ -6756,10 +6756,9 @@ msgid "Your recent mistakes were typos, not a rule you're missing. There's nothi
 msgstr "Son yaptığın hatalar bilmediğin bir kuraldan değil, yazım yanlışlarından kaynaklanıyordu. Alıştırma yapmana gerek yok."
 
 #: src/language/progress/can-do-list.tsx
-#: src/language/unit/unit-sections.tsx
-msgctxt "ckVYxx"
-msgid "I can already…"
-msgstr "Artık şunları yapabiliyorum…"
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "Beceriler"
 
 #. [stat-placeholder] A stat without a value yet
 #: src/language/progress/level-value.tsx
@@ -6800,26 +6799,6 @@ msgid "Estimated writing level: {level}"
 msgstr "Tahmini yazma seviyesi: {level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "OoYyNQ"
-msgid "Your listening estimate has risen to {level} since you started"
-msgstr "Başladığından beri dinleme seviyen {level} düzeyine yükseldi"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "yNWNUA"
-msgid "Your reading estimate has risen to {level} since you started"
-msgstr "Başladığından beri okuma seviyen {level} düzeyine yükseldi"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "xXVYpO"
-msgid "Your speaking estimate has risen to {level} since you started"
-msgstr "Başladığından beri konuşma seviyen {level} düzeyine yükseldi"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "zfnnO0"
-msgid "Your writing estimate has risen to {level} since you started"
-msgstr "Başladığından beri yazma seviyen {level} düzeyine yükseldi"
-
-#: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
 msgid "up since you started"
 msgstr "başladığından beri yükseldi"
@@ -6828,12 +6807,6 @@ msgstr "başladığından beri yükseldi"
 msgctxt "-OMMIa"
 msgid "down since you started"
 msgstr "başladığından beri düştü"
-
-#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "HL7jKl"
-msgid "{skills} estimates have risen since you started"
-msgstr "Başladığından beri {skills} seviyelerin yükseldi"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "JinbRe"
@@ -6844,11 +6817,6 @@ msgstr "Tahmini beceri seviyeleri"
 msgctxt "gShZPM"
 msgid "Your level shows here once you practice."
 msgstr "Pratik yaptığında seviyen burada görünür."
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "Ep338j"
-msgid "These estimates guide practice difficulty. Certificates follow the lessons completed in your plan."
-msgstr "Bu tahminler alıştırmaların zorluk düzeyini belirler. Sertifikalar planında tamamladığın derslere göre verilir."
 
 #: src/language/progress/speaking-mock-card.tsx
 msgctxt "v806h7"
@@ -7027,6 +6995,11 @@ msgstr "Kelime bilgisi"
 msgctxt "-o0CFi"
 msgid "All mistakes"
 msgstr "Tüm yanlışlar"
+
+#: src/language/unit/unit-sections.tsx
+msgctxt "ckVYxx"
+msgid "I can already…"
+msgstr "Artık şunları yapabiliyorum…"
 
 #: src/language/unit/unit-sections.tsx
 msgctxt "P_b2Sz"

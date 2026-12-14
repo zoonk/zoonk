@@ -1260,65 +1260,6 @@
         }
       }
     },
-    "%@ estimates have risen since you started" : {
-      "comment" : "Two or more language skills, listed by name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Einschätzungen für %@ sind seit deinem Start gestiegen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subieron los niveles estimados de %@ desde que empezaste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les niveaux estimés pour %@ ont progressé depuis tes débuts"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I tuoi livelli stimati in %@ sono aumentati da quando hai iniziato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習を始めてから、%@の推定レベルが上がりました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시작한 뒤 %@ 예상 레벨이 올랐어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od początku nauki wzrosły twoje szacowane poziomy umiejętności: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As estimativas de %@ aumentaram desde que você começou"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başladığından beri %@ seviyelerin yükseldi"
-          }
-        }
-      }
-    },
     "%@ for now. Pick the day when you know it." : {
       "comment" : "A month the learner named stands until they pick the day; the argument is the month the learner named, like 'May 2027'",
       "localizations" : {
@@ -22783,6 +22724,65 @@
         }
       }
     },
+    "Skills" : {
+      "comment" : "Opens a list of language skills from the learner's units",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fähigkeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habilidades"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétences"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Competenze"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스킬"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umiejętności"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habilidades"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beceriler"
+          }
+        }
+      }
+    },
     "Skip" : {
       "comment" : "Prerequisite option: leave it out",
       "localizations" : {
@@ -25386,65 +25386,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hilebaz"
-          }
-        }
-      }
-    },
-    "These estimates guide practice difficulty. Certificates follow the lessons completed in your plan." : {
-      "comment" : "Why skills and lessons can show different levels",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Einschätzungen bestimmen, wie schwer die Übungen sind. Für Zertifikate zählen die abgeschlossenen Lektionen in deinem Plan."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas estimaciones sirven para ajustar la dificultad de la práctica. Los certificados dependen de las lecciones que completes en tu plan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces estimations servent à adapter la difficulté de l’entraînement. Les certificats dépendent des leçons terminées dans ton plan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Queste stime servono a regolare la difficoltà degli esercizi. I certificati si basano sulle lezioni completate nel tuo piano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推定レベルをもとに練習の難しさを調整します。証明書は、学習計画で終えたレッスンに応じて取得できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 추정치에 맞춰 연습 난이도를 정해요. 인증서는 계획에서 완료한 레슨을 기준으로 발급돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te szacunki określają poziom trudności ćwiczeń. Certyfikaty zależą od lekcji ukończonych w twoim planie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essas estimativas ajudam a definir a dificuldade da prática. Os certificados dependem das aulas concluídas no seu plano."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu tahminler alıştırmaların zorluk düzeyini belirler. Sertifikalar planında tamamladığın derslere göre verilir."
           }
         }
       }
@@ -29898,65 +29839,6 @@
         }
       }
     },
-    "Your listening estimate has risen to %@ since you started" : {
-      "comment" : "A CEFR estimate, such as B2",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein geschätztes Level im Hören ist seit deinem Start auf %@ gestiegen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu nivel estimado de Escucha subió a %@ desde que empezaste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton niveau estimé en Écoute est passé à %@ depuis tes débuts"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua stima in Ascolto è salita a %@ da quando hai iniziato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習を始めてから、リスニングの推定レベルが%@まで上がりました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시작한 뒤 듣기 예상 레벨이 %@까지 올랐어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od początku nauki twój szacowany poziom słuchania wzrósł do %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua estimativa de escuta subiu para %@ desde que você começou"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başladığından beri dinleme seviyen %@ düzeyine yükseldi"
-          }
-        }
-      }
-    },
     "Your mistakes" : {
       "comment" : "Section of a unit's mistakes",
       "localizations" : {
@@ -31545,65 +31427,6 @@
         }
       }
     },
-    "Your reading estimate has risen to %@ since you started" : {
-      "comment" : "A CEFR estimate, such as B2",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein geschätztes Level im Lesen ist seit deinem Start auf %@ gestiegen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu nivel estimado de Lectura subió a %@ desde que empezaste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton niveau estimé en Lecture est passé à %@ depuis tes débuts"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua stima in Lettura è salita a %@ da quando hai iniziato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習を始めてから、リーディングの推定レベルが%@まで上がりました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시작한 뒤 읽기 예상 레벨이 %@까지 올랐어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od początku nauki twój szacowany poziom czytania wzrósł do %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua estimativa de leitura subiu para %@ desde que você começou"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başladığından beri okuma seviyen %@ düzeyine yükseldi"
-          }
-        }
-      }
-    },
     "Your recent mistakes were typos, not a rule to learn." : {
       "localizations" : {
         "de" : {
@@ -31658,124 +31481,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son hataların yazım hatasıydı, öğrenilecek bir kural değil."
-          }
-        }
-      }
-    },
-    "Your speaking estimate has risen to %@ since you started" : {
-      "comment" : "A CEFR estimate, such as B2",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein geschätztes Level im Sprechen ist seit deinem Start auf %@ gestiegen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu nivel estimado de Expresión oral subió a %@ desde que empezaste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton niveau estimé en Expression orale est passé à %@ depuis tes débuts"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua stima in Parlato è salita a %@ da quando hai iniziato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習を始めてから、スピーキングの推定レベルが%@まで上がりました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시작한 뒤 말하기 예상 레벨이 %@까지 올랐어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od początku nauki twój szacowany poziom mówienia wzrósł do %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua estimativa de Conversação subiu para %@ desde que você começou"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başladığından beri konuşma seviyen %@ düzeyine yükseldi"
-          }
-        }
-      }
-    },
-    "Your writing estimate has risen to %@ since you started" : {
-      "comment" : "A CEFR estimate, such as B2",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein geschätztes Level im Schreiben ist seit deinem Start auf %@ gestiegen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu nivel estimado de Expresión escrita subió a %@ desde que empezaste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton niveau estimé en Expression écrite est passé à %@ depuis tes débuts"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua stima in Scrittura è salita a %@ da quando hai iniziato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習を始めてから、ライティングの推定レベルが%@まで上がりました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시작한 뒤 쓰기 예상 레벨이 %@까지 올랐어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od początku nauki twój szacowany poziom pisania wzrósł do %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua estimativa de escrita subiu para %@ desde que você começou"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başladığından beri yazma seviyen %@ düzeyine yükseldi"
           }
         }
       }

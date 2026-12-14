@@ -536,7 +536,6 @@ struct LanguageStanding: Decodable, Equatable, Sendable {
     let label: String
     let score: Double
     let skill: String
-    let startLabel: String
     let trend: String
   }
 

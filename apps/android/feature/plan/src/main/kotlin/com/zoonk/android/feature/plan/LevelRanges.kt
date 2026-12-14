@@ -17,8 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LevelRangeBar
@@ -33,22 +35,36 @@ fun LevelRanges(
     ranges: Map<String, LanguageLevelTestResultResultRangesValue>,
     captioned: Boolean = false,
 ) {
-    val levels =
-        RANGE_SKILLS.map { (key, skill) ->
-            val range = ranges[key]
-            val name =
-                skillName(skill)
-            if (range == null) {
-                LevelRow(name, stringResource(R.string.placementtest_not_tested), muted = true) { LevelRangeBar(-1, -1, it) }
-            } else {
-                LevelRow(name, levelRange(range)) {
-                    LevelRangeBar(CEFR_LEVELS.indexOf(range.low.value), CEFR_LEVELS.indexOf(range.high.value), it)
-                }
+    val levels = rangeRows(ranges)
+    val nameStyle = MaterialTheme.typography.labelLarge
+    val labelStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val nameWidth = with(density) { levels.maxOf { measurer.measure(it.name, nameStyle).size.width }.toDp() }
+    val labelWidth = with(density) { levels.maxOf { measurer.measure(it.label, labelStyle).size.width }.toDp() }
+
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val nameColumn = nameWidth.coerceAtMost(maxWidth * NAME_SHARE_LIMIT)
+        Column {
+            RangeRows(levels, nameColumn, labelWidth, 16.dp, nameStyle)
+            if (captioned) HorizontalDivider()
+        }
+    }
+}
+
+@Composable
+internal fun rangeRows(ranges: Map<String, LanguageLevelTestResultResultRangesValue>): List<RangeRow> =
+    RANGE_SKILLS.map { (key, skill) ->
+        val range = ranges[key]
+        val name = skillName(skill)
+        if (range == null) {
+            RangeRow(name, stringResource(R.string.placementtest_not_tested), muted = true) { LevelRangeBar(-1, -1, it) }
+        } else {
+            RangeRow(name, levelRange(range)) {
+                LevelRangeBar(CEFR_LEVELS.indexOf(range.low.value), CEFR_LEVELS.indexOf(range.high.value), it)
             }
         }
-
-    LevelRows(levels, captioned)
-}
+    }
 
 private val CEFR_LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private const val READING = "reading"
@@ -61,54 +77,41 @@ private val RANGE_SKILLS =
     )
 
 /** A skill's row: its name, its level's bar and its level, [muted] when the skill wasn't tested. */
-private class LevelRow(
+internal class RangeRow(
     val name: String,
     val label: String,
     val muted: Boolean = false,
     val bar: @Composable (Modifier) -> Unit,
 )
 
-/**
- * The names and levels take their widest one's width, so every bar starts and ends together. With [captioned], a
- * hairline closes the rows over the caption under them, which is about every row: right under the last row, it would
- * read as that row's own line.
- */
 @Composable
-private fun LevelRows(
-    levels: List<LevelRow>,
-    captioned: Boolean = false,
+internal fun RangeRows(
+    levels: List<RangeRow>,
+    nameWidth: Dp?,
+    labelWidth: Dp,
+    gap: Dp,
+    nameStyle: TextStyle,
 ) {
-    val names = levels.map { it.name }
-    val labels = levels.map { it.label }
-    val nameStyle = MaterialTheme.typography.labelLarge
     val labelStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val nameWidth = with(density) { names.maxOf { measurer.measure(it, nameStyle).size.width }.toDp() }
-    val labelWidth = with(density) { labels.maxOf { measurer.measure(it, labelStyle).size.width }.toDp() }
-
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val nameColumn = nameWidth.coerceAtMost(maxWidth * NAME_SHARE_LIMIT)
-        Column {
-            levels.forEachIndexed { index, level ->
-                if (index > 0) HorizontalDivider()
-                Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(names[index], modifier = Modifier.width(nameColumn), style = nameStyle)
-                    level.bar(Modifier.weight(1f))
-                    Text(
-                        labels[index],
-                        modifier = Modifier.width(labelWidth),
-                        color = if (level.muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                        style = if (level.muted) labelStyle.copy(fontWeight = FontWeight.Normal) else labelStyle,
-                        textAlign = layoutEnd(),
-                    )
-                }
+    levels.forEachIndexed { index, level ->
+        if (index > 0) HorizontalDivider()
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+            if (nameWidth == null) Text(level.name, style = nameStyle)
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (nameWidth != null) Text(level.name, modifier = Modifier.width(nameWidth), style = nameStyle)
+                level.bar(Modifier.weight(1f))
+                Text(
+                    level.label,
+                    modifier = Modifier.width(labelWidth),
+                    color = if (level.muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                    style = if (level.muted) labelStyle.copy(fontWeight = FontWeight.Normal) else labelStyle,
+                    textAlign = layoutEnd(),
+                )
             }
-            if (captioned) HorizontalDivider()
         }
     }
 }

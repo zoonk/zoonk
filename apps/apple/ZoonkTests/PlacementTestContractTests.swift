@@ -49,8 +49,7 @@ final class PlacementTestContractTests: XCTestCase {
     XCTAssertEqual(standing.speakingMock, .ielts)
     XCTAssertEqual(standing.level?.label, "A1")
     XCTAssertEqual(standing.target?.score, 2.5)
-    XCTAssertEqual(standing.levels.last?.trend, "down")
-    XCTAssertEqual(standing.risingSkills.map(\.skill), ["listening", "reading"])
+    XCTAssertEqual(standing.levels.map(\.trend), ["up", "up", "down"])
   }
 
   func testALanguageFinishAndItsPlanReadWithAndWithoutALessonUpNext() throws {

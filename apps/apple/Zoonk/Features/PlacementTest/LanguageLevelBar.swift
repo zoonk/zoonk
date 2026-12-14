@@ -34,22 +34,25 @@ struct LanguageLevelBar: View {
 struct LanguageLevelRanges: View {
   let ranges: [String: LevelRange]?
   var captioned = false
+  var stacked = false
 
   var body: some View {
-    Grid(horizontalSpacing: 16, verticalSpacing: 0) {
-      ForEach(Array(skills.enumerated()), id: \.element) { index, skill in
-        if index > 0 {
-          RowDivider()
-        }
+    Grid(horizontalSpacing: 16, verticalSpacing: 0) { rows }
+  }
 
-        row(skill)
-      }
-
-      // The caption under the rows is about every row: right under the last one, it would
-      // read as that row's own line.
-      if captioned {
+  @ViewBuilder var rows: some View {
+    ForEach(Array(skills.enumerated()), id: \.element) { index, skill in
+      if index > 0 {
         RowDivider()
       }
+
+      row(skill)
+    }
+
+    // The caption under the rows is about every row: right under the last one, it would
+    // read as that row's own line.
+    if captioned {
+      RowDivider()
     }
   }
 
@@ -59,18 +62,19 @@ struct LanguageLevelRanges: View {
   private func row(_ skill: LevelTest.Skill) -> some View {
     let range = ranges?[skill.rawValue]
 
-    GridRow {
-      Text(verbatim: languageSkillName(skill.rawValue))
-        .typeStyle(.meta.weight(.medium))
-        .gridColumnAlignment(.leading)
-        .frame(minHeight: 44)
-        .accessibilityLabel(
-          range.map { Text(PlacementTestCopy.skillRange(skill, $0)) }
-            ?? Text(
-              verbatim: [languageSkillName(skill.rawValue), String(localized: TestCopy.notTested)]
-                .joinedFacts()))
+    let name = Text(verbatim: languageSkillName(skill.rawValue))
+      .typeStyle(.meta.weight(.medium))
+      .accessibilityLabel(
+        range.map { Text(PlacementTestCopy.skillRange(skill, $0)) }
+          ?? Text(
+            verbatim: [languageSkillName(skill.rawValue), String(localized: TestCopy.notTested)]
+              .joinedFacts()))
 
+    if stacked { name.gridCellColumns(2).padding(.top, 8) }
+    GridRow {
+      if !stacked { name.gridColumnAlignment(.leading) }
       LanguageLevelBar(value: .range(range))
+        .frame(minHeight: 44)
         .frame(minWidth: 32, maxWidth: .infinity)
 
       if let range {

@@ -1,4 +1,4 @@
-import { CEFR_LEVELS, type CefrLevel, MAX_CEFR_SCORE, parseCefrScore } from "@zoonk/utils/cefr";
+import { CEFR_LEVELS, type CefrLevel, MAX_CEFR_SCORE } from "@zoonk/utils/cefr";
 import { type DayMeterPart } from "../../today/day-segments";
 
 const BAND_COUNT = CEFR_LEVELS.length;
@@ -32,12 +32,4 @@ export function getRangeStates(range?: { high: CefrLevel; low: CefrLevel }): Day
 
     return { id, state: index <= high ? "current" : "ahead" };
   });
-}
-
-export function listRises<TLevel extends { score: number; startLabel: string; trend: string }>(
-  levels: readonly TLevel[],
-): TLevel[] {
-  const rise = (level: TLevel) => level.score - (parseCefrScore(level.startLabel) ?? level.score);
-
-  return levels.filter((level) => level.trend === "up").toSorted((a, b) => rise(b) - rise(a));
 }

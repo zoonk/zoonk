@@ -4,7 +4,7 @@ import { type LanguageProgressView } from "@zoonk/core/view-models/language/lang
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { SectionLabel } from "../../_components/section-label";
+import { QuietDisclosure } from "../../_components/quiet-disclosure";
 import { DoneMark } from "../../_components/status-mark";
 
 /** An open circle until it's earned, then a check. */
@@ -32,9 +32,8 @@ export function CanDoList({ canDo: all }: { canDo: LanguageProgressView["canDo"]
   const canDo = [...done, ...(next ? [next] : [])];
 
   return (
-    <section aria-labelledby="language-can-do" className="flex flex-col gap-3">
-      <SectionLabel id="language-can-do">{t("I can already…")}</SectionLabel>
-      <ul className="flex flex-col gap-2.5 text-sm">
+    <QuietDisclosure label={t("Skills")}>
+      <ul className="flex flex-col gap-2.5 pt-3 text-sm">
         {canDo.map((item) => (
           <li
             className={cn("flex items-start gap-3", !item.done && "text-muted-foreground")}
@@ -50,6 +49,6 @@ export function CanDoList({ canDo: all }: { canDo: LanguageProgressView["canDo"]
           </li>
         ))}
       </ul>
-    </section>
+    </QuietDisclosure>
   );
 }

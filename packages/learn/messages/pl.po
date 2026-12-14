@@ -6756,10 +6756,9 @@ msgid "Your recent mistakes were typos, not a rule you're missing. There's nothi
 msgstr "Ostatnie błędy to literówki. Zasady już znasz, więc nie ma tu nic do ćwiczenia."
 
 #: src/language/progress/can-do-list.tsx
-#: src/language/unit/unit-sections.tsx
-msgctxt "ckVYxx"
-msgid "I can already…"
-msgstr "Umiem już…"
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "Umiejętności"
 
 #. [stat-placeholder] A stat without a value yet
 #: src/language/progress/level-value.tsx
@@ -6800,26 +6799,6 @@ msgid "Estimated writing level: {level}"
 msgstr "Szacowany poziom pisania: {level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "OoYyNQ"
-msgid "Your listening estimate has risen to {level} since you started"
-msgstr "Od początku nauki twój szacowany poziom słuchania wzrósł do {level}"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "yNWNUA"
-msgid "Your reading estimate has risen to {level} since you started"
-msgstr "Od początku nauki twój szacowany poziom czytania wzrósł do {level}"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "xXVYpO"
-msgid "Your speaking estimate has risen to {level} since you started"
-msgstr "Od początku nauki twój szacowany poziom mówienia wzrósł do {level}"
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "zfnnO0"
-msgid "Your writing estimate has risen to {level} since you started"
-msgstr "Od początku nauki twój szacowany poziom pisania wzrósł do {level}"
-
-#: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
 msgid "up since you started"
 msgstr "wyżej od początku nauki"
@@ -6828,12 +6807,6 @@ msgstr "wyżej od początku nauki"
 msgctxt "-OMMIa"
 msgid "down since you started"
 msgstr "niżej od początku nauki"
-
-#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "HL7jKl"
-msgid "{skills} estimates have risen since you started"
-msgstr "Od początku nauki wzrosły twoje szacowane poziomy umiejętności: {skills}"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "JinbRe"
@@ -6844,11 +6817,6 @@ msgstr "Szacowane poziomy"
 msgctxt "gShZPM"
 msgid "Your level shows here once you practice."
 msgstr "Gdy zaczniesz ćwiczyć, zobaczysz tu swój poziom."
-
-#: src/language/progress/skill-levels-card.tsx
-msgctxt "Ep338j"
-msgid "These estimates guide practice difficulty. Certificates follow the lessons completed in your plan."
-msgstr "Te szacunki określają poziom trudności ćwiczeń. Certyfikaty zależą od lekcji ukończonych w twoim planie."
 
 #: src/language/progress/speaking-mock-card.tsx
 msgctxt "v806h7"
@@ -7027,6 +6995,11 @@ msgstr "Słownictwo"
 msgctxt "-o0CFi"
 msgid "All mistakes"
 msgstr "Wszystkie błędy"
+
+#: src/language/unit/unit-sections.tsx
+msgctxt "ckVYxx"
+msgid "I can already…"
+msgstr "Umiem już…"
 
 #: src/language/unit/unit-sections.tsx
 msgctxt "P_b2Sz"

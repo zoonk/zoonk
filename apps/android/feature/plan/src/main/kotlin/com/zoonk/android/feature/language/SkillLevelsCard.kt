@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -31,45 +30,54 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.plan.LevelRanges
+import com.zoonk.android.feature.plan.RangeRow
+import com.zoonk.android.feature.plan.RangeRows
+import com.zoonk.android.feature.plan.levelTestName
+import com.zoonk.android.feature.plan.rangeRows
 import com.zoonk.android.ui.components.LevelBar
 import com.zoonk.android.ui.components.LevelRangeBar
-import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.levelShare
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.LanguageProgress
 import com.zoonk.api.models.LanguageSkillLevel
 
 @Composable
 fun SkillLevelsCard(
     progress: LanguageProgress,
+    ranges: Map<String, LanguageLevelTestResultResultRangesValue>,
     modifier: Modifier = Modifier,
 ) {
     val target = progress.target
     val levels = progress.levels.filterNot { it.skill == LanguageSkillLevel.Skill.UNKNOWN_DEFAULT_OPEN_API }
+
+    val testName = if ("reading" in ranges || "listening" in ranges) levelTestName(progress.goal.targetLanguage) else null
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(stringResource(R.string.language_practice_estimates)) {
             if (target != null) TargetLabel(target.label)
         }
         if (levels.isNotEmpty()) {
-            LevelGrid(levels, target?.let { levelShare(it.score) })
+            LevelGrid(levels, target?.let { levelShare(it.score) }, testName, if (testName == null) emptyList() else rangeRows(ranges))
         } else {
             Box(Modifier.fillMaxWidth()) {
                 LevelRangeBar(low = -1, high = -1)
                 target?.let { MeterTick(levelShare(it.score).toFloat(), Modifier.matchParentSize()) }
             }
-        }
-        RiseLine(levels)
-        if (levels.isNotEmpty()) {
             Text(
-                stringResource(R.string.language_estimates_note),
+                stringResource(R.string.language_levels_move),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
+        }
+    }
+    if (levels.isEmpty() && testName != null) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SectionHeader(testName)
+            LevelRanges(ranges)
         }
     }
 }
@@ -100,26 +108,6 @@ private fun estimatedLevel(level: LanguageSkillLevel): String {
         level.label,
     )
 }
-
-@Composable
-private fun estimateRose(level: LanguageSkillLevel): String {
-    return stringResource(
-        when (level.skill) {
-            LanguageSkillLevel.Skill.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            LanguageSkillLevel.Skill.READING -> R.string.language_estimate_rose_reading
-            LanguageSkillLevel.Skill.LISTENING -> R.string.language_estimate_rose_listening
-            LanguageSkillLevel.Skill.SPEAKING -> R.string.language_estimate_rose_speaking
-            LanguageSkillLevel.Skill.WRITING -> R.string.language_estimate_rose_writing
-        },
-        level.label,
-    )
-}
-
-/** Skills that rose since the learner started, the biggest rise first. */
-internal fun listRises(levels: List<LanguageSkillLevel>): List<LanguageSkillLevel> =
-    levels
-        .filter { it.trend == LanguageSkillLevel.Trend.UP }
-        .sortedByDescending { it.score - (parseCefrScore(it.startLabel) ?: it.score) }
 
 /** "B1" is 2 and "B1+" 2.5, from A1 (0) to C2 (5); null for anything else. */
 fun parseCefrScore(label: String): Double? {
@@ -156,11 +144,13 @@ private fun TargetLabel(label: String) {
 private fun LevelGrid(
     levels: List<LanguageSkillLevel>,
     targetShare: Double?,
+    testName: String?,
+    tests: List<RangeRow>,
 ) {
     val nameStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
     val levelStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
     val bandStyle = MaterialTheme.typography.labelSmall.withTabularFigures()
-    val names = levels.map { skillName(it.skill) }
+    val names = levels.map { skillName(it.skill) } + tests.map { it.name }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val trendSize = with(density) { levelStyle.lineHeight.toDp() }
@@ -169,7 +159,8 @@ private fun LevelGrid(
         val nameWidth = with(density) { (names.maxOfOrNull { measurer.measure(it, nameStyle).size.width } ?: 0).toDp() }
         val levelLabelWidth = with(density) { (levels.maxOfOrNull { measurer.measure(it.label, levelStyle).size.width } ?: 0).toDp() }
         val bandWidth = with(density) { CEFR_LEVELS.maxOf { measurer.measure(it, bandStyle).size.width }.toDp() } + BAND_ROOM
-        val level = levelLabelWidth + TREND_GAP + trendSize
+        val rangeWidth = with(density) { (tests.maxOfOrNull { measurer.measure(it.label, levelStyle).size.width } ?: 0).toDp() }
+        val level = maxOf(levelLabelWidth + TREND_GAP + trendSize, rangeWidth)
         val barsBeside = maxWidth - nameWidth - level - COLUMN_GAP * 2
         val columns = Columns(name = nameWidth.takeIf { barsBeside >= bandWidth * CEFR_LEVELS.size }, level = level)
 
@@ -178,6 +169,12 @@ private fun LevelGrid(
             levels.forEachIndexed { index, level ->
                 if (index > 0) HorizontalDivider()
                 LevelRow(level, names[index], columns, nameStyle, levelStyle, trendSize, targetShare)
+            }
+            if (testName != null) {
+                Column(Modifier.padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SectionHeader(testName)
+                    Column { RangeRows(tests, columns.name, columns.level, COLUMN_GAP, nameStyle) }
+                }
             }
         }
     }
@@ -284,44 +281,6 @@ private fun TrendArrow(trend: LanguageSkillLevel.Trend) {
         }
 
         LanguageSkillLevel.Trend.SAME -> {}
-    }
-}
-
-@Composable
-private fun RiseLine(levels: List<LanguageSkillLevel>) {
-    val rises = listRises(levels)
-    val only = rises.firstOrNull()
-    val style = MaterialTheme.typography.bodyMedium
-
-    if (only == null) {
-        if (levels.isEmpty()) {
-            Text(stringResource(R.string.language_levels_move), color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
-        }
-        return
-    }
-
-    val text =
-        if (rises.size == 1) {
-            estimateRose(only)
-        } else {
-            pluralStringResource(
-                R.plurals.language_estimates_rose,
-                rises.size,
-                formatList(rises.map { skillName(it.skill) }, currentLocale()),
-            )
-        }
-    MarkedLine(
-        style,
-        mark = {
-            Icon(
-                painterResource(R.drawable.ic_trending_up),
-                contentDescription = null,
-                modifier = Modifier.size(with(LocalDensity.current) { style.fontSize.toDp() }),
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-        },
-    ) {
-        Text(text, style = style)
     }
 }
 

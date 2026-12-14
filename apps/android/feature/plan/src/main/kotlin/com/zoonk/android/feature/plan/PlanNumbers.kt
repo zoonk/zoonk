@@ -101,13 +101,7 @@ internal fun LanguageDetails(
         detail =
             language.level?.label ?: stringResource(R.string.stats_not_yet),
     )
-    SkillLevelsCard(language)
-    if ("reading" in ranges || "listening" in ranges) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SectionHeader(levelTestName(language.goal.targetLanguage))
-            LevelRanges(ranges)
-        }
-    }
+    SkillLevelsCard(language, ranges)
     CanDoList(language.canDo)
     if (language.speaking != null) SpeakingPracticeRow(onOpen = links::speaking, modifier = Modifier.bleed(LIST_ITEM_INSET))
     language.speakingMock?.let { exam ->

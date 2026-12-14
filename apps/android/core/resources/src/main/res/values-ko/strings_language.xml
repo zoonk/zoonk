@@ -9,15 +9,9 @@
   "language_can_do_not_yet": "b2b2b979f68f3c47debe2149a806f2f3c609332076a5793c3a8e3e3d439d0c42",
   "language_estimate_listening": "877d4bc2fa61c0ba8eb0996418260188b136b8da10799b90305de41aeb397a48",
   "language_estimate_reading": "28051c0ee0366c1757e112db09edbb031fd860897a841be371bf0fc0d50b4ece",
-  "language_estimate_rose_listening": "e649e2efa64f7f5d4bb04326446fb0e9a5ca4288c4cd9ecfe032542fc81dd6d5",
-  "language_estimate_rose_reading": "e6569b4fe0a3a900ab92289ae88735725f22d3b70cc93dabe8d987fc29bc6be4",
-  "language_estimate_rose_speaking": "3f03a53112a2b1b6719d3a609731ca43d63460cefb1240abfe7fe80bfd3ac219",
-  "language_estimate_rose_writing": "3cf40b91d3928e6e347b288664e4f4317dc7f942d1103d2e505e27898f4635e2",
   "language_estimate_speaking": "518f5dc9015bb1cdb3d225878bf4c96fb1c162814a76f5783784a3dc3031c9fd",
   "language_estimate_trend": "7b5c986b77258c30676c4ee0efbfc2dbcf912f235006a3c0247093be7e61e3b4",
   "language_estimate_writing": "e98428c0e533a474919ce4a3f24e0e89707fd1c7758809fa9b0b21b5fb93d7b6",
-  "language_estimates_note": "b42974d14d0c8d89c471490d20e66774d5b6b1cb0d93b2acfa99e670877bcf8d",
-  "language_estimates_rose": "d6bc91136452dd3342a17b80dc0d182fa97a57b1a0e451ddafb510508aeb144f",
   "language_lesson_level": "0c71808d7e5fa301929850578872221d9db9b28cd50927e324682c481eb1a8a2",
   "language_level_down": "f3ebeee02d5947c5ea75098ccbb74c06ecc53bb7cf070d710e49270a05f0e725",
   "language_level_goal": "45fe4b27a6163c8eb7418d5758e0d4dada7205efb37de94edbb72f78f2880171",
@@ -91,17 +85,6 @@
     <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
     <string name="language_level_down">시작한 뒤로 하락</string>
     <string name="language_levels_move">연습하면 여기에 레벨이 표시돼요.</string>
-    <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
-    <string name="language_estimates_note">이 추정치에 맞춰 연습 난이도를 정해요. 인증서는 계획에서 완료한 레슨을 기준으로 발급돼요.</string>
-    <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
-    <string name="language_estimate_rose_reading">시작한 뒤 읽기 예상 레벨이 %1$s까지 올랐어요</string>
-    <string name="language_estimate_rose_listening">시작한 뒤 듣기 예상 레벨이 %1$s까지 올랐어요</string>
-    <string name="language_estimate_rose_speaking">시작한 뒤 말하기 예상 레벨이 %1$s까지 올랐어요</string>
-    <string name="language_estimate_rose_writing">시작한 뒤 쓰기 예상 레벨이 %1$s까지 올랐어요</string>
-    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates have risen since you started". -->
-    <plurals name="language_estimates_rose">
-        <item quantity="other">학습을 시작한 뒤로 %1$s 예상 점수가 올랐어요</item>
-    </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">이제 할 수 있어요…</string>
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
