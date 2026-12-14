@@ -69,3 +69,23 @@ test("rows that only moved down below a taller line are left out", async () => {
   expect(places).toHaveLength(1);
   expect(places[0]?.y).toBeLessThan(200);
 });
+
+test("a row that moved down and also changed is kept", async () => {
+  const value = { x: ROW.x + ROW.width + 8 };
+
+  const before = await screen([
+    { ...ROW, y: 80 },
+    { ...ROW, y: 300 },
+    { ...value, width: 8, y: 300 },
+  ]);
+
+  const after = await screen([
+    { ...ROW, height: 40, y: 80 },
+    { ...ROW, y: 324 },
+    { ...value, width: 12, y: 324 },
+  ]);
+
+  const { places } = await compareShots({ after, before, scale: 1 });
+
+  expect(places.some((place) => place.y > 200)).toBe(true);
+});

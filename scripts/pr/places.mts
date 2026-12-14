@@ -26,9 +26,6 @@ const WHOLE_SCREEN = 0.75;
  */
 const MOVE_LEVELS = 16;
 
-/** What may still differ once a moved place is shifted back, of what differs in place, such as a cursor. */
-const MOVED_SHARE = 0.05;
-
 /** A crop's sides stay in the same column when they share more than this part of the narrower one's width. */
 const SAME_COLUMN = 0.25;
 
@@ -224,13 +221,11 @@ function onlyMoved({
     return false;
   }
 
-  const inPlace = mismatches({ after, before, box, most: Infinity, shift: 0 });
-  const allowed = inPlace * MOVED_SHARE;
   const farthest = MOST_MOVED * scale;
 
   for (let shift = -farthest; shift <= farthest; shift += 1) {
-    if (shift !== 0 && mismatches({ after, before, box, most: allowed, shift }) <= allowed) {
-      return inPlace > 0;
+    if (shift !== 0 && mismatches({ after, before, box, most: 0, shift }) === 0) {
+      return true;
     }
   }
 
