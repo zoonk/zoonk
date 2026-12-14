@@ -361,7 +361,7 @@ private struct PatternCases: View {
     if !examples.isEmpty {
       VStack(alignment: .leading, spacing: 16) {
         ForEach(Array(examples.enumerated()), id: \.offset) { index, example in
-          if index > 0 { Divider() }
+          if index > 0 { RowDivider() }
 
           let parts = ChangedWords.of(answer: example.answer, correct: example.correctAnswer)
           VStack(alignment: .leading, spacing: 8) {
@@ -395,7 +395,7 @@ private struct PatternContrast: View {
     if !contrast.isEmpty {
       VStack(alignment: .leading, spacing: 0) {
         ForEach(Array(contrast.enumerated()), id: \.offset) { index, row in
-          if index > 0 { Divider() }
+          if index > 0 { RowDivider() }
 
           let form = label(row.label)
           let example = Text(row.example).foregroundStyle(.mutedForeground)

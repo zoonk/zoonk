@@ -177,6 +177,16 @@ describe("the week's rings in a story", () => {
     await expect(practice.finish()).resolves.toStrictEqual(first);
 
     await expect(getStudyBlockStory(practice.request)).resolves.toMatchObject({ story: first });
+
+    vi.setSystemTime(new Date("2026-12-10T03:00:00Z"));
+    const replay = await getStudyBlockStory(practice.request);
+
+    if (replay.status !== "ready") {
+      throw new Error(replay.status);
+    }
+
+    expect(replay.story.beats[0]).toStrictEqual(first?.beats[0]);
+    expect(getWeek(replay.story)).toBeUndefined();
   });
 
   it("belongs to the notebook when its practice is the day's first activity", async () => {
@@ -339,7 +349,10 @@ describe("the reminder ask in a lesson's story", () => {
 
     vi.setSystemTime(new Date(EVENING.getTime() + 24 * 3_600_000));
 
-    expect(getWeek(await complete())).toMatchObject({ reminder: null, today: "2026-12-09" });
+    const replay = await complete();
+
+    expect(replay?.beats[0]?.kind).toBe("done");
+    expect(getWeek(replay)).toBeUndefined();
 
     await updateStudyReminder({ emailOn: true, locale: "en" });
 
