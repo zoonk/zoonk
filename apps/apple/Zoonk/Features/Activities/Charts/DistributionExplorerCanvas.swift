@@ -204,7 +204,7 @@ struct DistributionExplorerCanvas: View {
       Chart {
         ForEach(area(curve), id: \.x) { point in
           AreaMark(x: .value(verbatim: "x", point.x), y: .value(verbatim: "density", point.y))
-            .foregroundStyle(Color.vizAccent.opacity(0.25))
+            .foregroundStyle(Color.vizAccentSoft)
         }
 
         ForEach(curve, id: \.x) { point in
@@ -232,7 +232,7 @@ struct DistributionExplorerCanvas: View {
                 verbatim:
                   "\(ActivityNumberFormat.format(fields.target.from)) – \(ActivityNumberFormat.format(fields.target.to)): \(percentText(DistributionModel.percent(fields.distribution, fields.target)))"
               )
-              .typeStyle(.meta.weight(.semibold).monospaced())
+              .typeStyle(.meta.weight(.semibold).monospacedDigit())
               .foregroundStyle(.vizHighlight)
             }
         }
@@ -305,7 +305,7 @@ struct DistributionExplorerCanvas: View {
 
   private func tail(_ share: Double) -> some View {
     Text(verbatim: percentText(share))
-      .typeStyle(.small.monospaced())
+      .typeStyle(.small.monospacedDigit())
       .foregroundStyle(.mutedForeground)
       .chartsLabelHalo()
       .accessibilityHidden(true)

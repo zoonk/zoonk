@@ -221,6 +221,21 @@ describe("parseDocument with a ZIP archive", () => {
     expect(parsed.pages).toBe(4);
   });
 
+  it("recognizes a PDF by its header only when the declared type is generic", async () => {
+    const bytes = await readFixture("notice.pdf");
+    const types = ["", "application/octet-stream", "binary/octet-stream; charset=utf-8"];
+
+    const readings = await Promise.all(
+      types.map((contentType) => parseDocument({ bytes, contentType })),
+    );
+
+    expect(readings.every((reading) => reading.text?.includes("ENEM 2026"))).toBe(true);
+
+    await expect(
+      parseDocument({ bytes: Buffer.from("not a PDF"), contentType: "application/octet-stream" }),
+    ).rejects.toThrow("Unsupported document type");
+  });
+
   it("recognizes an archive by its bytes when the server calls it octet-stream", async () => {
     const zip = await zipFixtures(["notice.pdf"]);
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { type ExamDomains, sizeExamDomains } from "../path/exam-domain-size";
-import { sizeLanguageGraph } from "../path/language-size";
+import { keepSituationLessons, sizeLanguageGraph } from "../path/language-size";
 import { type PlanState } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
 import { getSettledSkillIds, getStartedSkillIds } from "../path/settled-skills";
@@ -54,13 +54,18 @@ export function shapePlannerInputs<
   state: PlanState;
   writtenSkillIds?: readonly string[];
 }) {
-  const lessons = keepFinishedTopics({ items: context.items, lessons: loaded.lessons });
-  const settledSkillIds = getSettledSkillIds({ ...loaded, items: context.items, lessons });
+  const credited = keepFinishedTopics({ items: context.items, lessons: loaded.lessons });
+
+  const settledSkillIds = getSettledSkillIds({
+    ...loaded,
+    items: context.items,
+    lessons: credited,
+  });
 
   const sized = sizeExamDomains({
     domains: examDomains,
     graph: resolved,
-    lessons,
+    lessons: credited,
     settled: settledSkillIds,
     written: new Set(writtenSkillIds),
   });
@@ -75,17 +80,22 @@ export function shapePlannerInputs<
     state,
   });
 
+  const lessons = keepPastBasicsBands({
+    graph,
+    keepSkillIds: loaded.missedSkillIds,
+    lessons: credited,
+    pastBasicsAreas: state.settings.pastBasicsAreas,
+  });
+
   return {
     fullGraph,
     graph,
     inputs: {
       ...loaded,
-      lessons: keepPastBasicsBands({
-        graph,
-        keepSkillIds: loaded.missedSkillIds,
-        lessons,
-        pastBasicsAreas: state.settings.pastBasicsAreas,
-      }),
+      lessons:
+        context.goal.kind === "language"
+          ? keepSituationLessons({ graph, items: context.items, lessons, settings: state.settings })
+          : lessons,
     },
   };
 }

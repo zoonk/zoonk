@@ -59,3 +59,45 @@ final class SwitchingAccountAPI: AccountAPIClient, @unchecked Sendable {
     -> CurrentAccount
   { throw APIError.unavailable }
 }
+
+extension AccountAPIClient {
+  func deleteAccount(
+    token: String,
+    appleCredentials: AppleSignInCredentials?,
+    emailCredentials: EmailReauthenticationCredentials?
+  ) async throws -> AccountDeletionResponse {
+    throw AccountAPIError.invalidResponse
+  }
+
+  func sendEmailCode(email: String) async throws {
+    throw AccountAPIError.invalidResponse
+  }
+
+  func signInWithApple(_ credentials: AppleSignInCredentials, guestToken: String?) async throws
+    -> String
+  {
+    throw AccountAPIError.invalidResponse
+  }
+
+  func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
+    throw AccountAPIError.invalidResponse
+  }
+
+  func signInAsGuest() async throws -> String {
+    throw AccountAPIError.invalidResponse
+  }
+
+  func updateProfile(token: String, name: String?, username: String?) async throws
+    -> CurrentAccount
+  {
+    throw AccountAPIError.invalidResponse
+  }
+
+  func getUsernameSuggestion(token: String) async throws -> String? {
+    throw AccountAPIError.invalidResponse
+  }
+
+  func isUsernameAvailable(_ username: String) async throws -> Bool {
+    throw AccountAPIError.invalidResponse
+  }
+}

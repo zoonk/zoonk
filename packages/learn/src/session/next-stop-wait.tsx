@@ -13,6 +13,7 @@ import { GenerationFailureNotice } from "../generation/generation-wait";
 import { useReportStopped } from "../generation/use-report-stopped";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
+import { MockWritingProgress } from "../mock/mock-preparing";
 import { WaitContent } from "../wait/wait-screen";
 import { type NextStopLesson } from "./next-stop-screen";
 import { type StopWritingKind, WritingSteps } from "./next-stop-steps";
@@ -76,16 +77,21 @@ export function Waiting({
   const content = (run: GenerationRun) => {
     const shown = toAwaitedRun(run);
 
-    const line =
-      shown.status === "failed" ? (
+    let line;
+
+    if (shown.status === "failed") {
+      line = (
         <GenerationFailureNotice
           barHasMainAction={barHasMainAction}
           failure={shown.failure ?? "connection"}
           retry={shown.retry}
         />
-      ) : (
-        <WritingSteps held={held} kind={kind} run={shown} />
       );
+    } else if (kind === "mockPaper") {
+      line = <MockWritingProgress run={shown} />;
+    } else {
+      line = <WritingSteps held={held} kind={kind} run={shown} />;
+    }
 
     return (
       <>

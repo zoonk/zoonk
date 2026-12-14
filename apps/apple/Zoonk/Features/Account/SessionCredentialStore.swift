@@ -2,12 +2,6 @@ import Foundation
 import OSLog
 import Security
 
-protocol SessionCredentialStoring {
-  func delete() throws
-  func read() throws -> String?
-  func save(_ token: String) throws
-}
-
 enum SessionCredentialStoreError: Error {
   case invalidData
   case keychain(OSStatus)
@@ -109,25 +103,5 @@ struct SessionCredentialStore: SessionCredentialStoring {
     guard status == errSecSuccess else {
       throw SessionCredentialStoreError.keychain(status)
     }
-  }
-}
-
-final class InMemorySessionCredentialStore: SessionCredentialStoring {
-  private var token: String?
-
-  init(token: String? = nil) {
-    self.token = token
-  }
-
-  func delete() throws {
-    token = nil
-  }
-
-  func read() throws -> String? {
-    token
-  }
-
-  func save(_ token: String) throws {
-    self.token = token
   }
 }

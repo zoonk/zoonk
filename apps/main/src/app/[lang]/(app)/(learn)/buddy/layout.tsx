@@ -1,5 +1,6 @@
 import { AuthGatePage } from "@/components/auth-gate";
 import { getReadAt } from "@/lib/learn/read-at";
+import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { listBuddyConversations } from "@zoonk/core/lesson-questions/list-buddy-conversations";
 import { getBuddyStatus } from "@zoonk/core/milestones/get-buddy-status";
 import { countGoalMistakes } from "@zoonk/core/mistakes/count-goal-mistakes";
@@ -42,7 +43,7 @@ async function readConversations({ canAsk, goalId }: { canAsk: boolean; goalId: 
 async function BuddyContent() {
   const [readAt, result, goal, session] = await Promise.all([
     getReadAt(),
-    getBuddyStatus({}),
+    getStudyTimeZone().then((timeZone) => getBuddyStatus({ timeZone })),
     findBuddyGoal(),
     getSession(),
   ]);
