@@ -22,6 +22,7 @@ import {
   useLessonQuestionSessions,
 } from "./use-lesson-question-sessions";
 import { useLessonQuestionThread } from "./use-lesson-question-thread";
+import { useRefreshTutorOffers } from "./use-refresh-tutor-offers";
 import { useSendLessonQuestion } from "./use-send-lesson-question";
 
 export type LessonQuestionHost = {
@@ -104,6 +105,14 @@ export function useLessonQuestions({
     dispatch,
     dispatchToContext,
     getState,
+    state,
+    target,
+  });
+
+  useRefreshTutorOffers({
+    connection,
+    dispatch,
+    shown: canAskQuestions && (page || state.isOpen),
     state,
     target,
   });
