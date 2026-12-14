@@ -58,6 +58,7 @@ import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.scaffold.passageFitsBeside
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 
 internal data class SetupLayout(
@@ -128,10 +129,13 @@ private fun SetupColumnFrame(
 ) {
     Box(Modifier.fillMaxSize().imePadding()) {
         val scroll = rememberScrollState()
-        val spread = fold?.takeIf { aside == null }
+
         val barSlot = remember { mutableStateOf<PageBar?>(null) }
         val noteRoom = rememberBarNoteRoom()
         val bar = barSlot.value
+        val spread = fold?.takeIf { aside == null }
+        val beside = spread == null && aside == null && bar?.hasPassage == true && passageFitsBeside()
+        val single = spread == null && !beside
 
         Column(
             when {
@@ -158,11 +162,9 @@ private fun SetupColumnFrame(
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val height = maxHeight
 
-                CompositionLocalProvider(LocalSetupPage provides SetupPage(spread, scroll, barSlot)) {
+                CompositionLocalProvider(LocalSetupPage provides SetupPage(spread, scroll, barSlot, maxWidth.takeIf { beside }?.div(2))) {
                     Box(
-                        if (spread ==
-                            null
-                        ) {
+                        if (single) {
                             Modifier.fillMaxSize().barNoteViewport(noteRoom).verticalScroll(scroll)
                         } else {
                             Modifier.fillMaxSize()
@@ -171,7 +173,7 @@ private fun SetupColumnFrame(
                     ) {
                         Column(
                             modifier =
-                                if (spread == null) {
+                                if (single) {
                                     Modifier
                                         .widthIn(max = SETUP_COLUMN_WIDTH)
                                         .fillMaxWidth()
@@ -185,7 +187,7 @@ private fun SetupColumnFrame(
                             verticalArrangement = Arrangement.spacedBy(GAP),
                         ) {
                             content()
-                            if (spread == null) BarNoteInPage(noteRoom)
+                            if (single) BarNoteInPage(noteRoom)
                         }
                     }
                 }
@@ -213,6 +215,7 @@ internal data class SetupPage(
     val fold: PageFold?,
     val scroll: ScrollState,
     val bar: MutableState<PageBar?>,
+    val passageWidth: Dp?,
 )
 
 internal val LocalSetupPage = compositionLocalOf<SetupPage?> { null }
@@ -223,6 +226,7 @@ internal data class PageBar(
     val actions: State<@Composable () -> Unit>? = null,
     val visible: Boolean = true,
     val note: State<(@Composable () -> Unit)?>? = null,
+    val hasPassage: Boolean = false,
 )
 
 /**
@@ -245,6 +249,7 @@ internal fun PageHold(
 internal fun PageActions(
     hold: ReadyHold? = null,
     visible: Boolean = true,
+    hasPassage: Boolean = false,
     note: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -256,7 +261,7 @@ internal fun PageActions(
     }
     val actions = rememberUpdatedState(content)
     val shownNote = rememberUpdatedState(note)
-    val bar = PageBar(hold, "", actions, visible, shownNote)
+    val bar = PageBar(hold, "", actions, visible, shownNote, hasPassage)
     SideEffect { slot.value = bar }
     DisposableEffect(slot) { onDispose { slot.value = null } }
 }
@@ -290,13 +295,15 @@ private fun SetupActionBar(
 @Composable
 internal fun ColumnScope.QuestionPages(
     questionId: String,
+    hasPassage: Boolean,
     read: @Composable ColumnScope.() -> Unit,
     answer: @Composable ColumnScope.() -> Unit,
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     SetupContent {
         val page = LocalSetupPage.current
-        val fold = page?.fold
+        val leading = page?.fold?.start ?: page?.passageWidth
+        val trailing = page?.fold?.end ?: page?.passageWidth
         val answerScroll = rememberScrollState()
         // Saved, so a recreated screen keeps the learner's place in the question it already showed.
         var scrolledTo by rememberSaveable { mutableStateOf<String?>(null) }
@@ -309,21 +316,21 @@ internal fun ColumnScope.QuestionPages(
         }
 
         // Number keys pick the question's options or cards, as main's do.
-        NumberKeys(if (fold == null) Modifier.fillMaxWidth() else Modifier.weight(1f).fillMaxWidth()) {
+        NumberKeys(if (trailing == null) Modifier.fillMaxWidth() else Modifier.weight(1f).fillMaxWidth()) {
             // The answer's page is the one column's place, so what the learner picked, typed or recorded stays as the book opens or closes.
             Column(
-                if (fold == null) {
+                if (trailing == null) {
                     Modifier.fillMaxWidth()
                 } else {
                     Modifier
                         .fillMaxSize()
-                        .padding(start = fold.end)
+                        .padding(start = trailing)
                         .semantics { isTraversalGroup = true }
                 },
-                verticalArrangement = Arrangement.spacedBy(if (fold == null) GAP else 0.dp),
+                verticalArrangement = Arrangement.spacedBy(if (trailing == null) GAP else 0.dp),
             ) {
                 Column(
-                    if (fold == null) {
+                    if (trailing == null) {
                         Modifier
                     } else {
                         Modifier
@@ -334,19 +341,19 @@ internal fun ColumnScope.QuestionPages(
                     },
                     verticalArrangement = Arrangement.spacedBy(GAP),
                 ) {
-                    if (fold == null) read()
+                    if (trailing == null) read()
                     answer()
                 }
-                PageActions { Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions) }
+                PageActions(hasPassage = hasPassage) { Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions) }
             }
 
-            if (fold != null) {
+            if (leading != null) {
                 Column(
                     Modifier
-                        .width(fold.start)
+                        .width(leading)
                         .fillMaxHeight()
                         .semantics { isTraversalGroup = true }
-                        .verticalScroll(page.scroll)
+                        .verticalScroll(requireNotNull(page).scroll)
                         .padding(horizontal = pageMargin(), vertical = EDGE),
                     verticalArrangement = Arrangement.spacedBy(GAP),
                     content = read,

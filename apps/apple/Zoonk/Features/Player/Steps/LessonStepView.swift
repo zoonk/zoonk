@@ -1,5 +1,17 @@
 import SwiftUI
 
+extension LessonStep {
+  var hasPassage: Bool {
+    switch content {
+    case .check(let check): check.context?.contains { !$0.isWhitespace } == true
+    case .typedAnswer(let typed): typed.context?.contains { !$0.isWhitespace } == true
+    case .language(let exercise, _) where exercise.kind == .multipleChoice:
+      exercise.content.context?.contains { !$0.isWhitespace } == true
+    default: false
+    }
+  }
+}
+
 enum LessonStepPart {
   case screen
   case turn
@@ -345,6 +357,7 @@ private struct CheckStepView: View {
   let step: LessonStep
   let content: CheckContent
   let context: LessonStepContext
+  @Environment(\.passageBeside) private var passageBeside
   let part: LessonStepPart
 
   var body: some View {
@@ -360,8 +373,9 @@ private struct CheckStepView: View {
         LessonVisualView(visual: visual, isQuestion: true)
       }
 
-      LessonQuestionText(text: content.question)
+      if !passageBeside { LessonQuestionText(text: content.question) }
     case .turn:
+      if passageBeside { LessonQuestionText(text: content.question) }
       LessonOptionList(
         options: content.options.map {
           LessonOption(
@@ -380,6 +394,7 @@ private struct CheckStepView: View {
 private struct TypedAnswerStepView: View {
   let content: TypedAnswerContent
   let context: LessonStepContext
+  @Environment(\.passageBeside) private var passageBeside
   let part: LessonStepPart
   @FocusState private var isFocused: Bool
 
@@ -397,12 +412,13 @@ private struct TypedAnswerStepView: View {
           systemImage: "pencil.line")
       }
 
-      LessonQuestionText(text: content.question)
+      if !passageBeside { LessonQuestionText(text: content.question) }
 
       if let visual = content.visual {
         LessonVisualView(visual: visual, isQuestion: true)
       }
     case .turn:
+      if passageBeside { LessonQuestionText(text: content.question) }
       let question = LessonQuestionParts(content.question).question
 
       LessonAnswerField(

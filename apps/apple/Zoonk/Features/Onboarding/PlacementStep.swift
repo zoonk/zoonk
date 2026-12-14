@@ -264,7 +264,7 @@ struct PlacementQuestionScreen<Media: View>: View {
   }
 
   var body: some View {
-    PracticeTaskLayout {
+    PracticeTaskLayout(hasPassage: question.hasPassage) {
       media()
       asked.stimulus
     } response: {

@@ -1,0 +1,49 @@
+.question-pages,
+.question-reading,
+.question-turn {
+  display: contents;
+  gap: inherit;
+}
+
+@media (35rem <= width < 64rem) and (height < 480px) {
+  :is(
+    [data-slot="task-body"],
+    [data-slot="lesson-screen"] .max-w-column,
+    [data-slot="player-choice-scene"],
+    [data-slot="interactive-step-layout"],
+    [data-slot="onboarding-column"]
+  ):has(.question-pages) {
+    max-width: none;
+  }
+
+  .question-pages {
+    display: flex;
+    container: question / inline-size;
+    flex-wrap: wrap;
+  }
+
+  .question-reading,
+  .question-turn {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 min(100%, 15rem);
+    min-width: 0;
+  }
+
+  @container question (width >= 32rem) {
+    .question-reading {
+      position: sticky;
+      top: 4.5rem;
+      align-self: flex-start;
+      max-height: max(
+        5rem,
+        100dvh - 5rem - var(--task-dock, 5.5rem) - var(--page-safe-bottom, 0px)
+      );
+      overflow-y: auto;
+    }
+
+    [data-slot="lesson-screen"] .question-reading {
+      top: 1rem;
+    }
+  }
+}

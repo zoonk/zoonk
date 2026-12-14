@@ -1,6 +1,7 @@
 "use client";
 
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -26,30 +27,40 @@ export function TypedAnswerStepView({
   const isExplanation = !isNumber && (step.content.acceptedAnswers ?? []).length === 0;
   const { data, question } = splitQuestionData(step.content.question);
 
+  const support = (
+    <>
+      {isExplanation && (
+        <Eyebrow icon={<PenLineIcon aria-hidden="true" />}>{t("In your own words")}</Eyebrow>
+      )}
+      <LessonQuestionSupport
+        context={step.content.context}
+        data={data}
+        visual={step.content.visual}
+      />
+    </>
+  );
+
+  const beside = Boolean(step.content.context?.trim());
+
   return (
     <InteractiveStepLayout>
-      <div className="flex flex-col gap-3">
-        {isExplanation && (
-          <Eyebrow icon={<PenLineIcon aria-hidden="true" />}>{t("In your own words")}</Eyebrow>
-        )}
-        <LessonQuestionSupport
-          context={step.content.context}
-          data={data}
-          visual={step.content.visual}
+      <QuestionPages support={beside && support}>
+        <div className="flex flex-col gap-3">
+          {!beside && support}
+          <LessonQuestion>{question}</LessonQuestion>
+        </div>
+
+        <LessonAnswerField
+          autoFocusOnPointer
+          isLocked={isLocked}
+          isNumber={isNumber}
+          label={spoken.blocks(question)}
+          onChange={(value) => onAnswer(value ? { kind: "typedAnswer", text: value } : null)}
+          value={text}
         />
-        <LessonQuestion>{question}</LessonQuestion>
-      </div>
 
-      <LessonAnswerField
-        autoFocusOnPointer
-        isLocked={isLocked}
-        isNumber={isNumber}
-        label={spoken.blocks(question)}
-        onChange={(value) => onAnswer(value ? { kind: "typedAnswer", text: value } : null)}
-        value={text}
-      />
-
-      <ExplainFirstButton />
+        <ExplainFirstButton />
+      </QuestionPages>
     </InteractiveStepLayout>
   );
 }

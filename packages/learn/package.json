@@ -54,6 +54,7 @@
     "./_components/picture-box": "./src/_components/picture-box.ts",
     "./_components/progress-ring": "./src/_components/progress-ring.tsx",
     "./_components/question-actions": "./src/_components/question-actions.tsx",
+    "./_components/question-pages": "./src/_components/question-pages.tsx",
     "./_components/question-title": "./src/_components/question-title.tsx",
     "./_components/reveal-when-shown": "./src/_components/reveal-when-shown.tsx",
     "./_components/rich-table": "./src/_components/rich-table.tsx",

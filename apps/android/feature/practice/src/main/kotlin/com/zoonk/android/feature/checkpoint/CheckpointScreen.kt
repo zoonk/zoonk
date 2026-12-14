@@ -72,7 +72,6 @@ import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.WorkedSteps
 import com.zoonk.android.feature.questions.initialAnswer
@@ -296,6 +295,7 @@ internal fun DuelPlay(
         title = stringResource(if (read.isDuel) R.string.checkpoint_trickster else R.string.checkpoint_weekly),
         spokenTitle = read.isDuel,
         duel = read.isDuel,
+        hasPassage = !question?.context.isNullOrBlank(),
         question = null,
         place = read.questions.indexOf(question),
         app = app,
@@ -359,7 +359,6 @@ private fun QuestionCard(
     if (part.showsScreen) {
         question.set?.takeIf { it.listening != null }?.let { ListeningSet(it) }
         ItemSupport(question)
-        if (question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question, graded = feedback != null)
     }
     // A wrong pick never reveals the right one until the end.
     QuestionAnswer(

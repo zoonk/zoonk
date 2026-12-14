@@ -1,5 +1,6 @@
 "use client";
 
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { PlayerChoiceScene, PlayerChoiceScenePrompt } from "../../components/player-choice-scene";
 import { LessonChoiceOptions } from "../_components/lesson-choice-options";
 import { LessonPictureOptions } from "../_components/lesson-picture-options";
@@ -26,39 +27,43 @@ export function CheckStepView({
     onAnswer(optionId ? { kind: "check", optionId } : null);
   }
 
+  const support = (
+    <LessonQuestionSupport context={step.content.context} data={data} visual={step.content.visual}>
+      <LessonStepPicture asks step={step} />
+    </LessonQuestionSupport>
+  );
+
+  const beside = Boolean(step.content.context?.trim());
+
   return (
     <PlayerChoiceScene>
-      <PlayerChoiceScenePrompt>
-        <LessonQuestionSupport
-          context={step.content.context}
-          data={data}
-          visual={step.content.visual}
-        >
-          <LessonStepPicture asks step={step} />
-        </LessonQuestionSupport>
-        <LessonQuestion>{question}</LessonQuestion>
-      </PlayerChoiceScenePrompt>
+      <QuestionPages support={beside && support}>
+        <PlayerChoiceScenePrompt>
+          {!beside && support}
+          <LessonQuestion>{question}</LessonQuestion>
+        </PlayerChoiceScenePrompt>
 
-      {hasPictureOptions ? (
-        <LessonPictureOptions
-          isChecked={Boolean(result)}
-          isLocked={isLocked || isRequiredPictureDrawing}
-          onSelect={select}
-          options={step.content.options}
-          selectedId={selectedId}
-          step={step}
-        />
-      ) : (
-        <LessonChoiceOptions
-          isChecked={Boolean(result)}
-          isLocked={isLocked || isRequiredPictureDrawing}
-          onSelect={select}
-          options={step.content.options}
-          selectedId={selectedId}
-        />
-      )}
+        {hasPictureOptions ? (
+          <LessonPictureOptions
+            isChecked={Boolean(result)}
+            isLocked={isLocked || isRequiredPictureDrawing}
+            onSelect={select}
+            options={step.content.options}
+            selectedId={selectedId}
+            step={step}
+          />
+        ) : (
+          <LessonChoiceOptions
+            isChecked={Boolean(result)}
+            isLocked={isLocked || isRequiredPictureDrawing}
+            onSelect={select}
+            options={step.content.options}
+            selectedId={selectedId}
+          />
+        )}
 
-      <ExplainFirstButton />
+        <ExplainFirstButton />
+      </QuestionPages>
     </PlayerChoiceScene>
   );
 }

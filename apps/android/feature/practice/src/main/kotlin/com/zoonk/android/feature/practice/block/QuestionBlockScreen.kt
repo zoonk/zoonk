@@ -26,6 +26,7 @@ import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
+import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
@@ -45,6 +46,7 @@ import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.TrueFalseWords
+import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.studyBlockSkip
@@ -309,6 +311,7 @@ internal fun Runner(
     RunFrame(
         title = blockTitle(detail.block),
         question = question,
+        hasPassage = run.stage != DrillStage.Ideas && question?.hasPassage == true,
         place = run.index,
         app = app,
         onClose = onClose,

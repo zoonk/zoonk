@@ -7,6 +7,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../../_components/question-actions";
+import { QuestionPages } from "../../_components/question-pages";
 import { QuestionTitle } from "../../_components/question-title";
 import { AnswersSaveError } from "../../_components/save-error";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
@@ -151,6 +152,15 @@ export function PlacementQuestionScreen({
     }
   };
 
+  const beside = Boolean(question.context?.trim());
+
+  const support = (
+    <div className={beside ? "flex flex-col gap-5" : "flex flex-col gap-5 pb-4 empty:hidden"}>
+      {media}
+      <ItemSupport context={question.context} image={question.image} visual={question.visual} />
+    </div>
+  );
+
   return (
     <OnboardingTestQuestion
       answered={answered}
@@ -193,32 +203,26 @@ export function PlacementQuestionScreen({
         // A question's title sits as far over its options as in a session and the wait's quiz.
         className="gap-5"
       >
-        <OnboardingHeading>
-          <div className="flex flex-col gap-5 pb-4 empty:hidden">
-            {media}
-            <ItemSupport
-              context={question.context}
-              image={question.image}
-              visual={question.visual}
-            />
-          </div>
+        <QuestionPages support={beside && support}>
+          <OnboardingHeading className={beside ? "empty:hidden" : undefined}>
+            {!beside && support}
+            {!drawsOwnTitle(question.format) && (
+              <QuestionTitle {...titleProps} text={question.question} />
+            )}
+          </OnboardingHeading>
 
-          {!drawsOwnTitle(question.format) && (
-            <QuestionTitle {...titleProps} text={question.question} />
-          )}
-        </OnboardingHeading>
-
-        <QuestionInputs
-          order={value && "order" in value ? value.order : undefined}
-          allowBlank={false}
-          disabled={pending}
-          onChange={(answer) => setValue(answer && toTestAnswer(answer))}
-          onSubmit={confirm}
-          question={toTestInputs(question)}
-          result={null}
-          title={titleProps}
-          trueFalseLabels={trueFalseLabels}
-        />
+          <QuestionInputs
+            order={value && "order" in value ? value.order : undefined}
+            allowBlank={false}
+            disabled={pending}
+            onChange={(answer) => setValue(answer && toTestAnswer(answer))}
+            onSubmit={confirm}
+            question={toTestInputs(question)}
+            result={null}
+            title={titleProps}
+            trueFalseLabels={trueFalseLabels}
+          />
+        </QuestionPages>
       </OnboardingColumn>
     </OnboardingTestQuestion>
   );

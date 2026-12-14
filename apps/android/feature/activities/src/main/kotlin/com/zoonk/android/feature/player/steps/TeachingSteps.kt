@@ -130,6 +130,7 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.typesetMath
+import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -632,11 +633,12 @@ internal fun TypedAnswerView(
                 if (inOwnWords) Eyebrow(stringResource(R.string.player_in_your_own_words), icon = R.drawable.ic_edit)
                 ContextText(typed.context)
                 LessonStepVisual(typed.visual, compact = true)
-                QuestionText(typed.question)
+                if (!passageBeside()) QuestionText(typed.question)
             }
         }
 
         if (part.showsTurn) {
+            if (passageBeside()) QuestionText(typed.question)
             AnswerField(
                 plainText(typed.question),
                 text,

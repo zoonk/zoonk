@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LessonStageView: View {
+  @Environment(\.windowHeight) private var windowHeight
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.lessonTutor) private var tutor
   @Environment(\.lessonAudio) private var audio
@@ -145,7 +146,13 @@ struct LessonStageView: View {
         let isExplainingBeside = pages != nil && isExplaining
         let isAskingBeside = pages != nil && store.isAsking && !isExplainingBeside
         let isPanelBeside = isAskingBeside || isExplainingBeside
-        let spread = isPanelBeside ? nil : pages
+        let spread =
+          isPanelBeside
+          ? nil
+          : space.panes(
+            primaryShare: 0.5, stacked: isStacked,
+            passageHeight: step.hasPassage ? windowHeight : nil
+          )
         // Help that's always beside a teaching screen leaves its pause nothing to offer.
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
@@ -208,7 +215,7 @@ struct LessonStageView: View {
                 }
 
                 // One container, so the id names the whole turn rather than each of its views.
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: spread?.passageBeside == true ? 8 : 20) {
                   LessonStepView(step: step, state: state, store: store, part: .turn)
 
                   if offersHelp {
@@ -308,6 +315,7 @@ struct LessonStageView: View {
           }
         }
         .paneSplit(spread != nil)
+        .environment(\.passageBeside, spread?.passageBeside == true)
         .environment(\.isLessonStepChecked, isChecked)
         .environment(\.answerArrives, !state.reviewing)
         .environment(

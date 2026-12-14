@@ -22,9 +22,11 @@ import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lessonMap
 import com.zoonk.android.feature.player.engine.pickChallengeChoice
+import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.languageOptionAnswer
+import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -143,6 +145,27 @@ fun StepView(
     val explained = LocalStepChecked.current && step.kind != StepKind.Challenge
     if (part.showsScreen && !explained && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
+
+val LessonStep.hasPassage: Boolean
+    get() =
+        when (val part = content) {
+            is StepContent.Check -> {
+                !part.content.context.isNullOrBlank()
+            }
+
+            is StepContent.Language -> {
+                part.kind == StepKind.MultipleChoice &&
+                    !(part.exercise.toExercise()?.content as? ExerciseContent.MultipleChoice)?.content?.context.isNullOrBlank()
+            }
+
+            is StepContent.TypedAnswer -> {
+                !part.content.context.isNullOrBlank()
+            }
+
+            else -> {
+                false
+            }
+        }
 
 val LessonStep.drawsTurn: Boolean
     get() =

@@ -51,6 +51,9 @@ import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.spaceAfterSentence
 import java.time.Instant
 
+val Question.hasPassage: Boolean
+    get() = !context.isNullOrBlank() || (set?.listening == null && !set?.text.isNullOrBlank())
+
 /** What a question stands on before it's asked: its situation, picture and chart. Pictures load through [com.zoonk.android.ui.components.LocalPrivatePictures]. */
 @Composable
 fun ItemSupport(

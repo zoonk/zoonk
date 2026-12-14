@@ -36,6 +36,7 @@ import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.UpdateAppButton
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
+import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
 import com.zoonk.android.feature.practice.RunFrame
@@ -51,6 +52,7 @@ import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.questions.MistakeNote
+import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
@@ -204,6 +206,7 @@ internal fun PracticeRun(
     RunFrame(
         title = stringResource(R.string.mistakes_practice_title),
         question = question,
+        hasPassage = run.stage != DrillStage.Ideas && question?.hasPassage == true,
         place = run.index,
         app = app,
         onClose = viewModel::leave,

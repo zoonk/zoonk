@@ -1,5 +1,12 @@
 import SwiftUI
 
+extension PracticeQuestion {
+  var hasPassage: Bool {
+    context?.contains { !$0.isWhitespace } == true
+      || (set?.listening == nil && set?.text?.contains { !$0.isWhitespace } == true)
+  }
+}
+
 /// A spread draws it in two parts: `stimulus` on the leading page and `response` on the trailing
 /// one. In one column `stimulus` draws the question whole and `response` draws nothing.
 struct PracticeQuestionView: View {
@@ -10,6 +17,7 @@ struct PracticeQuestionView: View {
   }
 
   let question: PracticeQuestion
+  @Environment(\.passageBeside) private var passageBeside
   let translation: String
   let labels: PracticeTrueFalseLabels
   let allowsBlank: Bool
@@ -69,6 +77,7 @@ struct PracticeQuestionView: View {
         }
       }
     case .response:
+      if passageBeside { title }
       responseContent
     case nil:
       EmptyView()
@@ -88,7 +97,7 @@ struct PracticeQuestionView: View {
   }
 
   private var statementLeads: Bool {
-    drawn != .whole && question.format == .trueFalse
+    !passageBeside && drawn != .whole && question.format == .trueFalse
   }
 
   private var showsStatementCard: Bool {
@@ -117,14 +126,7 @@ struct PracticeQuestionView: View {
 
     ItemSupportView(context: question.context, image: question.image, visual: question.visual)
 
-    if showsTitle {
-      VStack(alignment: .leading, spacing: 4) {
-        QuestionTitle(text: question.question, isMuted: result != nil)
-        if !translation.isEmpty {
-          Text(translation).foregroundStyle(.mutedForeground)
-        }
-      }
-    }
+    if !passageBeside || drawn == .whole { title }
 
     if showsStatementCard {
       TrueFalseStatementCard(
@@ -132,6 +134,17 @@ struct PracticeQuestionView: View {
         draft: $draft
       )
       .id(question.id)
+    }
+  }
+
+  @ViewBuilder private var title: some View {
+    if showsTitle {
+      VStack(alignment: .leading, spacing: 4) {
+        QuestionTitle(text: question.question, isMuted: result != nil)
+        if !translation.isEmpty {
+          Text(translation).foregroundStyle(.mutedForeground)
+        }
+      }
     }
   }
 
@@ -151,6 +164,7 @@ struct PracticeQuestionView: View {
 }
 
 struct QuestionTitle: View {
+  @Environment(\.passageBeside) private var passageBeside
   let text: String
   var isMuted = false
   /// False where the question is a sentence in a list, not the screen's heading.
@@ -158,7 +172,7 @@ struct QuestionTitle: View {
 
   var body: some View {
     LessonTextBlocks(text, wordTraits: isHeading ? .isHeader : [])
-      .typeStyle(.section)
+      .typeStyle(passageBeside ? .reading.weight(.semibold) : .section)
       .foregroundStyle(isMuted ? .mutedForeground : .primary)
   }
 }

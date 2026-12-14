@@ -1,11 +1,27 @@
 import SwiftUI
 
+extension EnvironmentValues {
+  @Entry var passageBeside = false
+}
+
+struct QuestionPageInsets: ViewModifier {
+  @Environment(\.passageBeside) private var passageBeside
+
+  func body(content: Content) -> some View {
+    content
+      .scenePadding(passageBeside ? .horizontal : .all)
+      .padding(.vertical, passageBeside ? 6 : 0)
+  }
+}
+
 struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
   /// The primary pane's share of the width where there's no hinge.
   let primaryShare: CGFloat
   /// A question and the learner's turn read as one screen, so text too large for two pages makes
   /// it one column, even at a hinge (`PaneSpace.panes(primaryShare:stacked:)`).
   let isSpread: Bool
+  let hasPassage: Bool
+  @Environment(\.windowHeight) private var windowHeight
   let primary: Primary
   let secondary: Secondary
   let single: Single
@@ -14,13 +30,14 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
 
   init(
     primaryShare: CGFloat = 0.5,
-    isSpread: Bool = false,
+    isSpread: Bool = false, hasPassage: Bool = false,
     @ViewBuilder primary: () -> Primary,
     @ViewBuilder secondary: () -> Secondary,
     @ViewBuilder single: () -> Single
   ) {
     self.primaryShare = primaryShare
     self.isSpread = isSpread
+    self.hasPassage = hasPassage
     self.primary = primary()
     self.secondary = secondary()
     self.single = single()
@@ -33,7 +50,9 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
       let space = PaneSpace(proxy)
       let panes =
         isSpread
-        ? space.panes(primaryShare: primaryShare, stacked: isStacked)
+        ? space.panes(
+          primaryShare: primaryShare, stacked: isStacked,
+          passageHeight: hasPassage ? windowHeight : nil)
         : space.pages(primaryShare: primaryShare, stacked: isStacked)
 
       Group {
@@ -50,6 +69,7 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
               .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
           }
           .paneSplit(true)
+          .environment(\.passageBeside, panes.passageBeside)
           // A list right under the bar has no top margin, but SwiftUI decides it once per
           // collection view and gives a pane one it kept off screen through a fold or resize,
           // which brings back the margin it had there: one page would start lower than the other.
@@ -132,6 +152,7 @@ struct PaneSpace: Equatable {
   struct Panes: Equatable {
     var primary: CGFloat
     var gap: CGFloat
+    var passageBeside = false
   }
 
   var width: CGFloat
@@ -167,8 +188,12 @@ struct PaneSpace: Equatable {
 
   /// A spread: a question and the learner's turn. One column where content stacks
   /// (`stacksContent`), whose text is too large for the two halves to read as one screen.
-  func panes(primaryShare: CGFloat, stacked: Bool) -> Panes? {
-    stacked ? nil : panes(primaryShare: primaryShare)
+  func panes(primaryShare: CGFloat, stacked: Bool, passageHeight: CGFloat? = nil) -> Panes? {
+    guard !stacked else { return nil }
+    if let passageHeight, passageHeight > 0, passageHeight < 480, width >= 560, hinge == nil {
+      return Panes(primary: width / 2, gap: 0, passageBeside: true)
+    }
+    return panes(primaryShare: primaryShare)
   }
 
   /// A page and what supports it. At a hinge they keep a page each at any text size: the hinge sets

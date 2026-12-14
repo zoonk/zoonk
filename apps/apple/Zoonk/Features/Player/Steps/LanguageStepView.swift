@@ -352,6 +352,7 @@ private struct AlphabetView: View {
 }
 
 private struct MultipleChoiceView: View {
+  @Environment(\.passageBeside) private var passageBeside
   let exercise: LanguageExercise
   let context: LessonStepContext
   let part: LessonStepPart
@@ -363,10 +364,13 @@ private struct MultipleChoiceView: View {
         LessonRichText(text).foregroundStyle(.mutedForeground)
       }
 
-      if let question = exercise.content.question {
+      if !passageBeside, let question = exercise.content.question {
         LessonQuestionText(text: question)
       }
     case .turn:
+      if passageBeside, let question = exercise.content.question {
+        LessonQuestionText(text: question)
+      }
       options
     }
   }

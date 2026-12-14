@@ -96,23 +96,32 @@ class MockAudio(
 )
 
 @Composable
-internal fun MockQuestionCard(
-    viewModel: MockRunnerViewModel,
+internal fun MockSupport(
     run: MockRun,
     question: MockQuestion,
 ) {
     val previous = run.questions.getOrNull(run.position - 1)
     val set = question.question.set
 
+    if (set != null && set.listening == null) ItemSetText(set, continued = previous?.question?.set?.id == set.id)
+    if (!question.essay) ItemSupport(question.question)
+}
+
+@Composable
+internal fun MockQuestionCard(
+    viewModel: MockRunnerViewModel,
+    run: MockRun,
+    question: MockQuestion,
+    passageBeside: Boolean,
+) {
     val writing = question.writing.takeIf { question.essay }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (set != null && set.listening == null) ItemSetText(set, continued = previous?.question?.set?.id == set.id)
+        if (!passageBeside) MockSupport(run, question)
         if (writing != null) {
             // A written test's question reads as a practice question does: its topic, then the support text and what to write.
             Text(writing.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             WritingQuestionBody(question.question.context, question.question.question)
         } else {
-            ItemSupport(question.question)
             QuestionTitle(question.question.question)
         }
         AnswerInput(viewModel, run, question)

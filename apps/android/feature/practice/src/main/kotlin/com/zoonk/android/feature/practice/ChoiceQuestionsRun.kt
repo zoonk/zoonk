@@ -32,8 +32,6 @@ import com.zoonk.android.feature.questions.ListeningStimulus
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
-import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.ui.components.Button
@@ -190,7 +188,6 @@ internal fun ChoiceQuestionsRun(
                     }
                 }
                 ItemSupport(question)
-                if (question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question)
             }
             QuestionAnswer(
                 question = question,

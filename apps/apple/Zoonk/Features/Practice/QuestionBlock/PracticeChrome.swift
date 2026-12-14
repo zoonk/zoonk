@@ -15,6 +15,7 @@ private enum PracticeTaskKind {
 struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   @Environment(\.practiceActionsHidden) private var actionsHidden
   private let kind: PracticeTaskKind
+  private var hasPassage = false
   private let segments: [TaskSegment]?
   private let index: Int
   private let fillsHeight: Bool
@@ -29,7 +30,8 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   /// `note` is the bar's one line, right over its buttons, as `bottomBar`'s. `fillsHeight`: one
   /// column is at least the screen's height, so a word bank waits at its bottom, as in a lesson.
   init(
-    isResult: Bool = false, isSpread: Bool = true, segments: [TaskSegment]? = nil, index: Int = 0,
+    isResult: Bool = false, isSpread: Bool = true, hasPassage: Bool = false,
+    segments: [TaskSegment]? = nil, index: Int = 0,
     note: BarNote? = nil, band: BarBand? = nil, fillsHeight: Bool = false,
     @ViewBuilder stimulus: @escaping () -> Stimulus,
     @ViewBuilder response: @escaping () -> Response,
@@ -40,6 +42,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       segments: segments, index: index, note: note,
       band: band, fillsHeight: fillsHeight, stimulus: stimulus, response: response,
       actions: actions)
+    self.hasPassage = hasPassage
   }
 
   fileprivate init(
@@ -87,6 +90,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       } else {
         QuestionSpread(
           readableWidth: PracticeLayout.readableWidth, spacing: 20, isSpread: kind == .spread,
+          hasPassage: hasPassage,
           fillsHeight: fillsHeight, centersContent: centersContent,
           note: actionsHidden ? nil : note, band: actionsHidden ? nil : band,
           usesPracticeBar: !actionsHidden
@@ -147,7 +151,7 @@ private struct PracticeBar: ViewModifier {
       .frame(maxWidth: .infinity)
       .frame(maxWidth: readableWidth)
       // The bottom bar's inset, so a run's actions sit where every screen's do.
-      .scenePadding()
+      .modifier(QuestionPageInsets())
       .frame(maxWidth: .infinity)
       .barBackdrop(hairline: !hasNote, tone: tone)
   }
@@ -192,6 +196,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   let readableWidth: CGFloat
   let spacing: CGFloat
   var isSpread = true
+  var hasPassage = false
   /// Only one column fills the height: on a spread, the turn's page leaves its bank under the turn.
   var fillsHeight = false
   var centersContent = false
@@ -205,7 +210,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   @ViewBuilder let actions: () -> Actions
 
   var body: some View {
-    PaneSplit(isSpread: isSpread) {
+    PaneSplit(isSpread: isSpread, hasPassage: hasPassage) {
       ScrollingPage(readableWidth: readableWidth, spacing: spacing, content: stimulus)
         .pageHeader(header)
     } secondary: {
@@ -307,6 +312,7 @@ extension View {
 }
 
 private struct ScrollingPage<Content: View>: View {
+  @Environment(\.passageBeside) private var passageBeside
   let readableWidth: CGFloat
   let spacing: CGFloat
   var fillsHeight = false
@@ -315,12 +321,12 @@ private struct ScrollingPage<Content: View>: View {
 
   var body: some View {
     FillingScrollView(fillsHeight: fillsHeight, centersContent: centersContent) {
-      VStack(alignment: .leading, spacing: spacing) {
+      VStack(alignment: .leading, spacing: passageBeside ? 8 : spacing) {
         content()
       }
       .frame(maxWidth: readableWidth, alignment: .leading)
       .frame(maxWidth: .infinity)
-      .scenePadding()
+      .modifier(QuestionPageInsets())
     }
     .scrollDismissesKeyboard(.interactively)
   }

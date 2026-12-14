@@ -52,8 +52,6 @@ import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
-import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.warmup.ReadyHold
 import com.zoonk.android.feature.warmup.rememberReadyHold
@@ -205,10 +203,10 @@ internal fun ColumnScope.PlacementQuestion(
 
     QuestionPages(
         questionId = item.itemId,
+        hasPassage = !item.context.isNullOrBlank(),
         read = {
             media()
             ItemSupport(item)
-            if (item.format != QuestionFormat.TrueFalse) QuestionTitle(item.question)
             // Across an open book's fold a statement's card stays on the page before it, as in practice.
             if (LocalSetupPage.current?.fold != null) ask(StepPart.Screen)
         },

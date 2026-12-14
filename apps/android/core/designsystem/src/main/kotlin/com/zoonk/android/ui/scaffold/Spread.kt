@@ -9,13 +9,14 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 
 /**
  * A screen that shows as two pages: across an unfolded book's fold, and down the middle of a window
  * Material calls expanded (840dp and wider) with or without one. It decides once for the whole
  * screen, so its frame, top bar, docked action bar, snackbars, sheets and pages ([spreadFold]) agree
- * on every frame. Phones, an outer display and narrower windows stay one column, and so does text too
+ * on every frame. A short phone can split for [hasPassage]. Otherwise narrower windows stay one column, as does text too
  * large for two pages, except while the screen shows its [result] ([ResultPages]): the fold sets each
  * page's width, so a result keeps its two pages there at any text size. Dialogs keep to the fold alone
  * ([pageFold]): off a fold they stay centered. While the screen shows one column of its own, such as a
@@ -25,9 +26,13 @@ import androidx.window.core.layout.WindowSizeClass
 fun SpreadScreen(
     result: Boolean = false,
     spreads: Boolean = true,
+    hasPassage: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSpread provides spread(acrossWindow = spreads, result = result), content = content)
+    CompositionLocalProvider(
+        LocalSpread provides spread(acrossWindow = spreads, result = result, hasPassage = hasPassage),
+        content = content,
+    )
 }
 
 /**
@@ -75,7 +80,20 @@ fun screenSplit(
 internal data class Spread(
     val split: Rect?,
     val shows: Boolean,
+    val passage: Boolean = false,
 )
+
+@Composable
+fun passageBeside(): Boolean = LocalSpread.current?.passage == true
+
+@Composable
+fun passageFitsBeside(): Boolean {
+    val window = LocalWindowInfo.current.containerSize
+    return with(LocalDensity.current) {
+        window.height.toDp() < 480.dp && window.width.toDp() >= maxOf(560.dp, MINIMUM_PANE * 2 * fontScale) &&
+            windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty()
+    }
+}
 
 internal val LocalSpread = compositionLocalOf<Spread?> { null }
 
@@ -83,19 +101,24 @@ internal val LocalSpread = compositionLocalOf<Spread?> { null }
 private fun spread(
     acrossWindow: Boolean,
     result: Boolean,
+    hasPassage: Boolean = false,
 ): Spread {
     val info = windowAdaptiveInfo()
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
     val hinge = info.windowPosture.allVerticalHingeBounds.firstOrNull()
+    val passage = hasPassage && acrossWindow && passageFitsBeside()
     val middle =
         Rect(window.width / 2f, 0f, window.width / 2f, window.height.toFloat())
-            .takeIf { acrossWindow && info.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) }
+            .takeIf {
+                passage ||
+                    (acrossWindow && info.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND))
+            }
     val pages = hinge ?: middle
     val textScale = if (result && hinge != null) 1f else density.fontScale.coerceAtLeast(1f)
     val shows = pages != null && with(density) { minOf(pages.left, window.width - pages.right).toDp() } >= MINIMUM_PANE * textScale
 
     // A fold stays where bars keep off even when the text is too large for two pages; a window's middle is only a split
     // while the pages show.
-    return Spread(split = hinge ?: middle?.takeIf { shows }, shows = shows)
+    return Spread(split = hinge ?: middle?.takeIf { shows }, shows = shows, passage = passage && shows)
 }

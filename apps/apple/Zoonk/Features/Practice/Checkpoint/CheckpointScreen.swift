@@ -164,6 +164,7 @@ struct CheckpointScreen: View {
     }
 
     return PracticeTaskLayout(
+      hasPassage: question?.hasPassage == true,
       segments: state.isDuel ? nil : state.segments, index: state.verdicts.count,
       band: feedback.map { band($0, state: state) }
     ) {

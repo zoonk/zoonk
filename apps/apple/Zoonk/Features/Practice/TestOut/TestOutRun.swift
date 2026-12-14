@@ -32,7 +32,7 @@ struct TestOutRun: View {
     let ended = given >= total
     let locked = isPending || failures > 0 || ended
 
-    PracticeTaskLayout {
+    PracticeTaskLayout(hasPassage: question?.hasPassage == true) {
       if let question {
         HStack(alignment: .firstTextBaseline) {
           if shown == 0, lessonsAhead > 0 {

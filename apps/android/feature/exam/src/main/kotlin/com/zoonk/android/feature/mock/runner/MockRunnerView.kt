@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -74,6 +75,7 @@ import com.zoonk.android.feature.mock.mockQuestionPlace
 import com.zoonk.android.feature.mock.mockSectionTitle
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
+import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -99,6 +101,7 @@ import com.zoonk.android.ui.scaffold.LocalBarNoteRoom
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.passageFitsBeside
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -176,29 +179,48 @@ internal fun MockRunnerView(
 
         // The whole pane scrolls, margins included, with the question held to a readable column.
         val noteRoom = LocalBarNoteRoom.current
-        Box(
-            Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .barNoteViewport(noteRoom)
-                .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(Modifier.taskColumn()) {
-                RunnerProgress(run, pace, titled = !beside, onQuestionTimeUp = viewModel::timeOutQuestion)
-                Column(Modifier.padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
-                    // The runner's number keys pick the options (`runnerKey`), so they show their keys.
-                    key(
-                        question.itemId,
-                    ) { CompositionLocalProvider(LocalOptionKeys provides true) { MockQuestionCard(viewModel, run, question) } }
-                    if (!beside) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            QuestionMap(run, onPick = viewModel::go)
-                            MovesNote(run.moves)
-                        }
+        val split = !question.essay && question.question.hasPassage && passageFitsBeside()
+        val answerScroll = key(question.itemId.takeIf { split }) { rememberScrollState() }
+        Row(Modifier.padding(padding).fillMaxSize()) {
+            if (split) {
+                key(question.itemId) {
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .taskColumn()
+                            .padding(vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        MockSupport(run, question)
                     }
-                    BarNoteInPage(noteRoom)
+                }
+            }
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+                    .barNoteViewport(noteRoom)
+                    .verticalScroll(answerScroll),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                Column(Modifier.taskColumn()) {
+                    RunnerProgress(run, pace, titled = !beside, onQuestionTimeUp = viewModel::timeOutQuestion)
+                    Column(Modifier.padding(vertical = if (split) 8.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                        key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
+                        // The runner's number keys pick the options (`runnerKey`), so they show their keys.
+                        key(
+                            question.itemId,
+                        ) { CompositionLocalProvider(LocalOptionKeys provides true) { MockQuestionCard(viewModel, run, question, split) } }
+                        if (!beside) {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                QuestionMap(run, onPick = viewModel::go)
+                                MovesNote(run.moves)
+                            }
+                        }
+                        BarNoteInPage(noteRoom)
+                    }
                 }
             }
         }

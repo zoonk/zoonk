@@ -529,7 +529,7 @@ extension View {
   func taskColumn(alignment: Alignment = .center) -> some View {
     frame(maxWidth: 680, alignment: alignment)
       .frame(maxWidth: .infinity)
-      .scenePadding()
+      .modifier(QuestionPageInsets())
   }
 }
 

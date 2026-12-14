@@ -7,6 +7,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../../_components/question-actions";
+import { ItemPages } from "../../_components/question-pages";
 import { QuestionTitle } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
@@ -20,7 +21,6 @@ import {
 import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
-import { ItemSupport } from "../../questions/item-text";
 import { useSpokenText } from "../../rich-text/use-spoken-text";
 import {
   type StudyAnswerFeedback,
@@ -149,34 +149,14 @@ function QuestionMaterial({
   continued: boolean;
   question: StudyQuestion;
 }) {
-  return (
-    <>
-      {question.set && hasTextStimulus(question) && (
-        <TaskAsideContent className="flex flex-col gap-4" key={question.itemId}>
-          <ItemSetStimulus continued={continued} set={question.set} />
-        </TaskAsideContent>
-      )}
+  if (!question.set || !hasTextStimulus(question)) {
+    return null;
+  }
 
-      <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-    </>
-  );
-}
-
-function QuestionText({
-  continued,
-  graded,
-  question,
-}: {
-  continued: boolean;
-  graded: boolean;
-  question: StudyQuestion;
-}) {
   return (
-    <>
-      <QuotedSource question={question} />
-      <QuestionMaterial continued={continued} question={question} />
-      {!drawsOwnTitle(question.format) && <QuestionTitle muted={graded} text={question.question} />}
-    </>
+    <TaskAsideContent className="flex flex-col gap-4" key={question.itemId}>
+      <ItemSetStimulus continued={continued} set={question.set} />
+    </TaskAsideContent>
   );
 }
 
@@ -228,19 +208,30 @@ export function BlockQuestion({
         className="flex flex-col gap-4"
         key={question.itemId}
       >
-        <QuestionText
-          continued={isSetContinued({ detail, index: run.state.index })}
-          graded={phase.kind === "feedback"}
+        <ItemPages
           question={question}
-        />
-        <QuestionView
-          detail={detail}
-          order={draft.answer && "order" in draft.answer ? draft.answer.order : undefined}
-          onChange={draft.set}
-          onSubmit={(answer) => void run.submit(answer)}
-          phase={phase}
-          question={question}
-        />
+          media={
+            <>
+              <QuotedSource question={question} />
+              <QuestionMaterial
+                continued={isSetContinued({ detail, index: run.state.index })}
+                question={question}
+              />
+            </>
+          }
+        >
+          {!drawsOwnTitle(question.format) && (
+            <QuestionTitle muted={phase.kind === "feedback"} text={question.question} />
+          )}
+          <QuestionView
+            detail={detail}
+            order={draft.answer && "order" in draft.answer ? draft.answer.order : undefined}
+            onChange={draft.set}
+            onSubmit={(answer) => void run.submit(answer)}
+            phase={phase}
+            question={question}
+          />
+        </ItemPages>
       </section>
     </>
   );

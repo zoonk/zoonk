@@ -12,6 +12,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../_components/question-actions";
+import { ItemPages } from "../_components/question-pages";
 import { QuestionTitle } from "../_components/question-title";
 import { AnswersSaveError } from "../_components/save-error";
 import { TaskHeaderTitle } from "../_components/task-header";
@@ -29,7 +30,6 @@ import {
 import { TaskFrame, type TaskFrameAside } from "../shell/task-frame";
 import { useAnswerSaves } from "./_utils/use-answer-saves";
 import { initialOrderAnswer } from "./initial-order-answer";
-import { ItemSupport } from "./item-text";
 
 const PERCENT = 100;
 
@@ -130,31 +130,29 @@ function QuestionBody({
       </div>
 
       <section className="flex flex-col gap-4" key={question.itemId}>
-        {media}
+        <ItemPages media={media} question={question}>
+          {!drawsOwnTitle(question.format) && (
+            <QuestionTitle tabIndex={-1} text={question.question} />
+          )}
 
-        <ItemSupport context={question.context} image={question.image} visual={question.visual} />
+          <QuestionInputs
+            allowBlank={false}
+            disabled={locked}
+            onChange={(value) => onSelect(value && toTestAnswer(value))}
+            onSubmit={(value) => {
+              const sent = toTestAnswer(value);
 
-        {!drawsOwnTitle(question.format) && (
-          <QuestionTitle tabIndex={-1} text={question.question} />
-        )}
-
-        <QuestionInputs
-          allowBlank={false}
-          disabled={locked}
-          onChange={(value) => onSelect(value && toTestAnswer(value))}
-          onSubmit={(value) => {
-            const sent = toTestAnswer(value);
-
-            if (sent && !locked) {
-              onAnswer(sent);
-            }
-          }}
-          order={selected && "order" in selected ? selected.order : undefined}
-          question={toTestInputs(question)}
-          result={null}
-          title={{ tabIndex: -1 }}
-          trueFalseLabels={trueFalseLabels}
-        />
+              if (sent && !locked) {
+                onAnswer(sent);
+              }
+            }}
+            order={selected && "order" in selected ? selected.order : undefined}
+            question={toTestInputs(question)}
+            result={null}
+            title={{ tabIndex: -1 }}
+            trueFalseLabels={trueFalseLabels}
+          />
+        </ItemPages>
       </section>
     </div>
   );

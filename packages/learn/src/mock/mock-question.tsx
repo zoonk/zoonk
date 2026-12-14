@@ -7,11 +7,11 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { countWords } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { ItemPages } from "../_components/question-pages";
 import { QuestionTitle } from "../_components/question-title";
 import { ESSAY_FIELD_CLASS } from "../essay/essay-labels";
 import { EssayWordCount } from "../essay/essay-word-count";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
-import { ItemSupport } from "../questions/item-text";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
 import { isMultiPick } from "../questions/pick-rule";
 import { WritingLineCount } from "../writing/writing-editor";
@@ -181,33 +181,32 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
   const { runner } = useMockScreen();
   const previous = runner.view.current?.questions[runner.position - 1];
 
+  const media = question.set && !question.set.listening && (
+    <ItemSetStimulus continued={previous?.set?.id === question.set.id} set={question.set} />
+  );
+
   return (
     <div className="flex flex-col gap-4" data-slot="mock-question">
-      {question.set && !question.set.listening && (
-        <ItemSetStimulus continued={previous?.set?.id === question.set.id} set={question.set} />
-      )}
-
-      {question.writing ? (
-        // A written question reads as on its practice screen, so its field stays in reach.
-        <>
-          <QuestionTitle>{question.writing.title}</QuestionTitle>
-          <WritingQuestionBody
-            className="pb-4"
-            question={{
-              context: question.context,
-              question: question.question,
-              writing: question.writing,
-            }}
-          />
-        </>
-      ) : (
-        <>
-          <ItemSupport context={question.context} image={question.image} visual={question.visual} />
+      <ItemPages question={question.writing ? null : question} media={media}>
+        {question.writing ? (
+          // A written question reads as on its practice screen, so its field stays in reach.
+          <>
+            <QuestionTitle>{question.writing.title}</QuestionTitle>
+            <WritingQuestionBody
+              className="pb-4"
+              question={{
+                context: question.context,
+                question: question.question,
+                writing: question.writing,
+              }}
+            />
+          </>
+        ) : (
           <QuestionTitle text={question.question} />
-        </>
-      )}
+        )}
 
-      <MockAnswerInput question={question} />
+        <MockAnswerInput question={question} />
+      </ItemPages>
     </div>
   );
 }

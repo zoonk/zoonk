@@ -121,7 +121,10 @@ struct MockRunnerView: View {
   }
 
   private func spread(_ question: MockQuestion) -> some View {
-    QuestionSpread(readableWidth: 720, spacing: 16, note: run.barNote) {
+    QuestionSpread(
+      readableWidth: 720, spacing: 16, hasPassage: question.practice?.hasPassage == true,
+      note: run.barNote
+    ) {
       progress
     } stimulus: {
       MockQuestionMeta(run: run, view: view, question: question)

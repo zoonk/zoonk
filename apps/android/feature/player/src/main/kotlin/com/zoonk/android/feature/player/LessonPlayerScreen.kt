@@ -140,6 +140,7 @@ import com.zoonk.android.feature.player.steps.StepView
 import com.zoonk.android.feature.player.steps.UpdateAppButton
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.player.steps.drawsTurn
+import com.zoonk.android.feature.player.steps.hasPassage
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.offersDontKnow
@@ -471,6 +472,7 @@ fun LessonPlayer(
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
         spreads = state?.run !is LessonRun.Refused && turnShows,
+        hasPassage = screen?.step?.hasPassage == true,
     ) {
         TaskScaffold(
             onClose = exits::close,

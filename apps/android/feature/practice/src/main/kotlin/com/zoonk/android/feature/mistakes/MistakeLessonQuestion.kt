@@ -51,6 +51,7 @@ import com.zoonk.android.feature.player.steps.SpokenRecordAction
 import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepKeys
 import com.zoonk.android.feature.player.steps.StepView
+import com.zoonk.android.feature.player.steps.hasPassage
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
@@ -210,6 +211,7 @@ internal fun MistakeLessonQuestion(
     RunFrame(
         title = stringResource(R.string.mistakes_practice_title),
         question = null,
+        hasPassage = !ideas && screen.step?.hasPassage == true,
         place = state.run.index,
         app = app,
         onClose = viewModel::leave,

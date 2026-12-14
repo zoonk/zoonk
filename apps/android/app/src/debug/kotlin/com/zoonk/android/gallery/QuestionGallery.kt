@@ -30,7 +30,6 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionExplain
 import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.QuestionVerdict
 import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.Select
@@ -133,7 +132,7 @@ internal fun QuestionChoices() {
     Samples {
         Sample(choice) { QuestionAnswer(choice, TrueFalseWords.TrueFalse, false, null, null, true, {}, {}) }
         Sample(severalPicks) { QuestionAnswer(severalPicks, TrueFalseWords.TrueFalse, false, null, null, true, {}, {}) }
-        Sample(choice.copy(itemId = "checked"), graded = true) {
+        Sample(choice.copy(itemId = "checked")) {
             QuestionAnswer(
                 choice,
                 TrueFalseWords.TrueFalse,
@@ -153,7 +152,6 @@ internal fun QuestionMath() {
     Samples {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ItemSupport(math)
-            QuestionTitle(math.question)
             QuestionAnswer(math, TrueFalseWords.TrueFalse, false, null, null, true, {}, {})
         }
         QuestionVerdictSample(
@@ -176,10 +174,9 @@ internal fun QuestionCode() {
     Samples {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ItemSupport(code)
-            QuestionTitle(code.question)
             QuestionAnswer(code, TrueFalseWords.TrueFalse, false, null, null, true, {}, {})
         }
-        Sample(code.copy(itemId = "code-checked"), graded = true) {
+        Sample(code.copy(itemId = "code-checked")) {
             val check = AnswerCheck(Answer.Choice(1), Answer.Choice(0), false)
             QuestionAnswer(code, TrueFalseWords.TrueFalse, false, check, null, false, {}, {})
         }
@@ -229,7 +226,7 @@ internal fun QuestionOrderAndPairs() {
             var draft by remember { mutableStateOf<Answer?>(null) }
             QuestionAnswer(order, TrueFalseWords.TrueFalse, false, null, draft, true, { draft = it }, {})
         }
-        Sample(order.copy(itemId = "order-checked"), graded = true) {
+        Sample(order.copy(itemId = "order-checked")) {
             QuestionAnswer(
                 order,
                 TrueFalseWords.TrueFalse,
@@ -254,11 +251,11 @@ internal fun QuestionOrderAndPairs() {
 internal fun QuestionFields() {
     Samples {
         Sample(numeric) { QuestionAnswer(numeric, TrueFalseWords.TrueFalse, false, null, null, true, {}, {}) }
-        Sample(numeric.copy(itemId = "numeric-checked"), graded = true) {
+        Sample(numeric.copy(itemId = "numeric-checked")) {
             QuestionAnswer(numeric, TrueFalseWords.TrueFalse, false, AnswerCheck(Answer.Numeric(68.0), null, true), null, false, {}, {})
         }
         Sample(typed) { QuestionAnswer(typed, TrueFalseWords.TrueFalse, false, null, null, true, {}, {}) }
-        Sample(typed.copy(itemId = "typed-checked"), graded = true) {
+        Sample(typed.copy(itemId = "typed-checked")) {
             QuestionAnswer(
                 typed,
                 TrueFalseWords.TrueFalse,
@@ -343,13 +340,11 @@ private fun Samples(content: @Composable () -> Unit) {
 @Composable
 private fun Sample(
     question: Question,
-    graded: Boolean = false,
     answer: @Composable () -> Unit,
 ) {
     key(question.itemId) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ItemSupport(question.copy(context = null))
-            QuestionTitle(question.question, graded = graded)
             answer()
         }
     }
