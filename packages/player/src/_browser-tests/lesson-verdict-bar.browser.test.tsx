@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { atViewport } from "../_test-utils/browser-viewport";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
@@ -60,6 +61,58 @@ async function missWritten() {
 }
 
 describe("a check's verdict in the bottom bar", () => {
+  it("gives the missed guess once when the explanation opens with the whole answer", async () => {
+    const lesson = buildLesson([teachingStep("hook"), teachingStep("explanation")]);
+
+    renderLessonPlayer({ lesson });
+
+    await page.getByRole("radio", { name: "Yes, exactly" }).click();
+    await mainAction(/^See answer/u).click();
+
+    await expect.element(verdict()).toMatchTextContent(/No\. The electron/u);
+    expect(verdict().element().querySelector("[data-slot=verdict-answer]")).toBeNull();
+  });
+
+  it("keeps the correction in reach while the right choice scrolls out of sight", async () => {
+    await atViewport({ height: 560, width: 390 }, async () => {
+      const step = teachingStep("check");
+
+      const lesson = buildLesson([
+        {
+          ...step,
+          content: {
+            ...step.content,
+            options: step.content.options.map((option) =>
+              option.id === "size"
+                ? { ...option, text: "The size of each small particle. ".repeat(16) }
+                : option,
+            ),
+          },
+        },
+        teachingStep("explanation"),
+      ]);
+
+      renderLessonPlayer({ firstAnswer: { kind: "check", optionId: "path" }, lesson });
+
+      await mainAction(/^Check/u).click();
+
+      const right = "Where the electron is most likely to be found";
+      const answer = () => verdict().element().querySelector("[data-slot=verdict-answer]");
+      const scroller = page.getByRole("main", { name: "Lesson content" }).element();
+
+      await expect.element(verdict()).toMatchTextContent(/Not quite/u);
+
+      scroller.scrollTo({ top: scroller.scrollHeight });
+
+      await expect.element(verdict().getByText(right, { exact: true })).toBeInViewport();
+      await expect.poll(() => answer()?.classList.contains("sr-only")).toBe(false);
+
+      scroller.scrollTo({ top: 0 });
+
+      await expect.poll(() => answer()?.classList.contains("sr-only")).toBe(true);
+    });
+  });
+
   it("holds a built sentence's first miss behind Try again, then shows where the second went wrong", async () => {
     const lesson = buildLesson([languageStep("fillBlank"), teachingStep("summary")], {
       language: "pt",

@@ -60,7 +60,13 @@ export function GridPalette({
 
       <div
         aria-labelledby={isLocked ? undefined : questionId}
-        className={cn("grid gap-2", isAllele ? "grid-cols-3" : "grid-cols-4")}
+        className={cn(
+          "grid gap-2",
+          activeCell === null && "hidden",
+          isAllele
+            ? "grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))]"
+            : "grid-cols-[repeat(auto-fit,minmax(min(100%,3.5rem),1fr))]",
+        )}
         inert={isLocked}
         role="group"
       >
@@ -71,7 +77,7 @@ export function GridPalette({
             className={cn(
               ACTIVITY_BOX_CLASS,
               ACTIVITY_HELD_CLASS,
-              "focus-visible:ring-ring/50 relative flex min-h-14 flex-col items-center justify-center gap-0.5 outline-none select-none focus-visible:ring-[3px]",
+              "focus-visible:ring-ring/50 flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 py-1 outline-none select-none focus-visible:ring-[3px]",
               isDisabled ? "opacity-60" : "hover:bg-accent",
             )}
             key={option}
@@ -84,9 +90,11 @@ export function GridPalette({
           >
             <CellValue className="text-base" isAllele={isAllele} value={option} />
             <Trait traits={traits} value={option} />
-            {!isDisabled && (
-              <ShortcutKbd className="absolute inset-e-1 top-1" index={index} shortcut="pick" />
-            )}
+            <ShortcutKbd
+              className={cn("shrink-0", isDisabled && "invisible")}
+              index={index}
+              shortcut="pick"
+            />
           </button>
         ))}
       </div>

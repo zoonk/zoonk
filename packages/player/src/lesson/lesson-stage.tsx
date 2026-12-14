@@ -1,6 +1,8 @@
 "use client";
 
 import { AnswerFeelContext } from "@zoonk/learn/_components/answer-feel";
+import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
+import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useMemo } from "react";
@@ -44,6 +46,12 @@ export function LessonScreenFrame({
   );
 }
 
+function showsSortedBoard(step: PlayableLibraryStep) {
+  return (
+    checksEachPair(step) || (step.kind === "activity" && step.content.template === "categorize")
+  );
+}
+
 function getUpcomingSteps(state: LessonPlayerState) {
   return state.queue
     .slice(state.position + 1, state.position + 1 + PICTURES_AHEAD)
@@ -73,6 +81,8 @@ export function LessonStage({
   const result = state.results[step.id] ?? missedTry ?? undefined;
   const isChecked = isShown && state.phase === "feedback" && step.id in state.results;
 
+  const checkedBoard = isChecked && !state.reviewing && showsSortedBoard(step);
+
   const feel = useMemo(
     () => ({
       arrives: isShown && !state.reviewing,
@@ -97,6 +107,7 @@ export function LessonStage({
       {isShown && <LessonNotice />}
 
       <LessonScreenFrame turn={turn}>
+        {checkedBoard && <RevealWhenShown fromTop />}
         <AnswerFeelContext value={feel}>
           <BoardMissesContext value={onBoardMisses}>{stepView}</BoardMissesContext>
         </AnswerFeelContext>

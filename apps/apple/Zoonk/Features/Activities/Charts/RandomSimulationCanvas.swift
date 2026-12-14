@@ -151,7 +151,7 @@ private struct ChanceSimulationView: View {
         .accessibilityHidden(!isDone)
       }
       .overlay {
-        if !isRunning {
+        if !isRunning && context.answer == nil {
           Text(
             "Pick your guess, then check it to run the simulation.", tableName: "ActivitiesCharts"
           )
@@ -214,7 +214,7 @@ private struct ChanceSimulationView: View {
         Text(
           "Run again", tableName: "ActivitiesCharts")
       } icon: {
-        Image(systemName: "arrow.counterclockwise")
+        Image(systemName: "play")
       }
     }
     .buttonStyle(.outline)
@@ -600,7 +600,7 @@ private struct SamplingSimulationView: View {
         Text(
           "Run again", tableName: "ActivitiesCharts")
       } icon: {
-        Image(systemName: "arrow.counterclockwise")
+        Image(systemName: "play")
       }
     }
     .buttonStyle(.outline)

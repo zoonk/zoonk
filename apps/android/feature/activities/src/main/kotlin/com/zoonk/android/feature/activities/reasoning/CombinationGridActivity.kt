@@ -25,9 +25,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -72,6 +74,8 @@ import com.zoonk.android.feature.activities.gridAnswer
 import com.zoonk.android.feature.activities.gridCells
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.android.ui.components.OptionKey
+import com.zoonk.android.ui.components.optionKeysShown
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.balanced
@@ -111,6 +115,22 @@ private fun CombinationGridActivity(props: ActivityProps) {
         fill = next
         activeCell = nextEmptyCell(next, cell)
         if (check !is ChoiceCheckValue) props.onAnswerChange(answerFor(check, output, next))
+    }
+
+    val pickByKey by rememberUpdatedState { index: Int ->
+        val option = grid.options.getOrNull(index)
+        if (editable && !props.isChecked && activeCell != null && option != null) {
+            pick(option)
+            true
+        } else {
+            false
+        }
+    }
+    if (!isReadOnly) {
+        DisposableEffect(props.takeNumberKeys) {
+            props.takeNumberKeys { pickByKey(it) }
+            onDispose { props.takeNumberKeys(null) }
+        }
     }
 
     ActivityCanvas(gap = 16.dp) {
@@ -237,7 +257,7 @@ private fun GridBoard(
         val base = if (compact) 48.dp else 72.dp
         val side = maxOf(base, minOf(word, maxWidth * MAX_SIDE_SHARE))
         val needed = side + (MIN_SQUARE + GAP) * grid.columns.values.size
-        val scrolls = onSelectCell != null && needed > maxWidth
+        val scrolls = needed > maxWidth
         Column(
             Modifier
                 .then(if (scrolls) Modifier.horizontalScroll(rememberScrollState()).width(needed) else Modifier.fillMaxWidth())
@@ -663,25 +683,36 @@ private fun GridPalette(
             else -> stringResource(R.string.activities_reasoning_grid_what_goes, activeCell + 1)
         }
 
-    // Checked, the values stay where they were, dimmed, with nothing to press, so the page under them holds still.
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             question,
             Modifier.then(if (isChecked) Modifier.reservesRoom() else Modifier),
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
         )
-        ActivitySelectGrid(grid.options, label = question, columns = if (grid.isAllele) 3 else 4) { option ->
-            ActivityTile(
-                picked = false,
-                result = null,
-                onClick = { onPick(option) },
-                modifier = Modifier.heightIn(min = 56.dp).alpha(if (activeCell == null || isChecked) DISABLED_ALPHA else 1f),
-                enabled = enabled && activeCell != null,
-                role = Role.Button,
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    CellValue(option, grid.isAllele, MaterialTheme.typography.bodyLarge)
-                    grid.traits?.let { Trait(option, it) }
+        if (activeCell == null) return@Column
+        val keys = optionKeysShown() && enabled
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val minTile = if (grid.isAllele) 88.dp else 56.dp
+            val columns =
+                ((maxWidth + GAP) / (minTile * LocalDensity.current.fontScale + GAP)).toInt().coerceIn(
+                    1,
+                    if (grid.isAllele) 3 else 4,
+                )
+            ActivitySelectGrid(grid.options, label = question, columns = columns) { option ->
+                ActivityTile(
+                    picked = false,
+                    result = null,
+                    onClick = { onPick(option) },
+                    modifier = Modifier.heightIn(min = 56.dp).alpha(if (isChecked) DISABLED_ALPHA else 1f),
+                    enabled = enabled,
+                    role = Role.Button,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        CellValue(option, grid.isAllele, MaterialTheme.typography.bodyLarge)
+                        grid.traits?.let { Trait(option, it) }
+                        val index = grid.options.indexOf(option)
+                        if (keys && index < 10) OptionKey((index + 1) % 10, picked = false)
+                    }
                 }
             }
         }

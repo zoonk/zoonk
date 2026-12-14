@@ -47,6 +47,9 @@ import com.zoonk.android.ui.components.placeCorrections
 import com.zoonk.android.ui.components.verdictReason
 import com.zoonk.api.models.ActivityExpectedAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMatchPairsValue as MatchPairsContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentStepSolverValue as StepSolverContent
 
 internal enum class Verdict(
     val label: Int,
@@ -208,7 +211,7 @@ private fun countArrangement(
  * key points, an arrangement's tiles, pairs or links). Null when it's all or nothing, or when every part was right.
  */
 fun ShownVerdict.verdictCount(): Pair<Int, Int>? {
-    if (fixing || result.disputed) return null
+    if (fixing || !result.checked || result.disputed || (step.content as? StepContent.Activity)?.content is CategorizeContent) return null
     val points = result.keyPoints
     val expected = result.expected.interaction
     val activity = (answer as? LessonAnswer.Activity)?.answer
@@ -238,10 +241,29 @@ internal fun ShownVerdict.canAskWhy(): Boolean =
 internal fun ShownVerdict.rightReason(): String? {
     val content = step.content as? StepContent.Activity ?: return null
     val check = content.frame.check as? com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue ?: return null
-    if (result.isCorrect) return null
+    if (result.isCorrect || !result.checked) return null
     val picked = (answer as? LessonAnswer.Activity)?.answer is LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerChoiceValue
     val right = check.value.options.firstOrNull { it.isCorrect }
-    return right?.reason?.takeIf { picked && it != result.feedback }
+    return right?.reason?.takeIf { picked && right.text == result.correctAnswer && it != result.feedback }
+}
+
+private fun ShownVerdict.barFeedback(): String? {
+    if (fixing || !result.checked) return null
+    val board = (step.content as? StepContent.Activity)?.content as? CategorizeContent
+    val placed = (answer as? LessonAnswer.Activity)?.answer.assignmentPairs
+    val expected = result.expected.assignmentPairs
+    if (!result.isCorrect && board != null && placed != null && expected != null) {
+        return board.value.fields.items
+            .firstOrNull { placed[it.id] != expected[it.id] }
+            ?.why ?: result.feedback
+    }
+    return rightReason() ?: result.feedback
+}
+
+private fun String.reveals(answer: String): Boolean {
+    if (!startsWith(answer)) return false
+    val rest = drop(answer.length)
+    return rest.isEmpty() || (rest.first() in ".!?。！？" && (rest.length == 1 || rest[1].isWhitespace()))
 }
 
 private val StepContent.wordHints get() =
@@ -309,6 +331,7 @@ fun LessonVerdict(
     onExplain: (() -> Unit)?,
     explainFocus: FocusRequester? = null,
     whole: Boolean = false,
+    visibleAnswer: String? = null,
     dispute: TakeDispute? = null,
     onDispute: () -> Unit = {},
     onSendRecording: () -> Unit = {},
@@ -326,9 +349,12 @@ fun LessonVerdict(
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
-    val reason = verdictReason(result.feedback.takeIf { !whole && !shown.fixing && result.checked }, language).reason
+    val reason = verdictReason(shown.barFeedback().takeUnless { whole }, language).reason
+    val revealed = shown.step.kind == StepKind.Hook && answer is BarAnswer.Text && reason?.reveals(answer.text) == true
     val comesBack = if (next?.willReturn == true && !shown.fixing) stringResource(R.string.player_comes_back_at_end) else null
     val count = shown.verdictCount()
+    val activity = (shown.step.content as? StepContent.Activity)?.content
+    val firstTry = activity is MatchPairsContent || activity is StepSolverContent || shown.answer is LessonAnswer.MatchColumns
     val save = next?.save.takeUnless { shown.fixing }
 
     VerdictBar(shown.tone) {
@@ -341,7 +367,9 @@ fun LessonVerdict(
         ) {
             when {
                 count != null || save != null -> {
-                    count?.let { (right, total) -> VerdictCount(right, total) }
+                    count?.let { (right, total) ->
+                        VerdictCount(right, total, label = if (firstTry) stringResource(R.string.player_first_try) else null)
+                    }
                     save?.let { VerdictSaveMark(it) }
                 }
 
@@ -361,14 +389,14 @@ fun LessonVerdict(
             }
 
             is BarAnswer.Text -> {
-                VerdictAnswer(answer.text)
+                if (!revealed && (!result.checked || answer.text != visibleAnswer)) VerdictAnswer(answer.text)
             }
 
             null -> {}
         }
 
         unchecked?.let { VerdictReason(it) }
-        reason?.takeIf { unchecked == null }?.let { VerdictReason(it, inExplain = onExplain != null) }
+        reason?.takeIf { unchecked == null }?.let { VerdictReason(it, inExplain = onExplain != null && !revealed) }
         onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
     }
 }

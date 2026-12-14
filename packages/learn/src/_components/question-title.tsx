@@ -3,7 +3,7 @@ import { QUESTION_FOCUS_CLASS } from "../questions/focus-question";
 import { ItemStem } from "../questions/item-text";
 
 const QUESTION_TITLE_CLASS =
-  "text-foreground in-data-[phase=feedback]:text-muted-foreground text-xl leading-[1.35] font-semibold tracking-[-0.02em]";
+  "text-foreground text-xl leading-[1.35] font-semibold tracking-[-0.02em]";
 
 export type QuestionTitleProps = Pick<
   React.ComponentProps<typeof QuestionTitle>,

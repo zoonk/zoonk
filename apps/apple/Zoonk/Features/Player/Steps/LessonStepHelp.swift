@@ -290,13 +290,13 @@ struct LessonDidntGetIt: View {
             comment:
               "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply."
           )
+          .underline()
         } icon: {
           BuddyFace(kind: buddy.kind, glasses: buddy.glasses)
         }
       }
       .buttonStyle(.borderless)
       .typeStyle(.smallButton)
-      .foregroundStyle(.mutedForeground)
       .accessibilityHint(
         Text(
           "Your buddy explains this screen more simply", tableName: "Player",

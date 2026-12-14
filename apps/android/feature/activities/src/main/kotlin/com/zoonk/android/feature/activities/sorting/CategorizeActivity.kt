@@ -8,6 +8,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -193,27 +194,60 @@ private fun CategorizeActivity(props: ActivityProps) {
         ActivityCanvas {
             val right = expected?.let { pairs -> items.count { placements[it.id] == pairs[it.id] } }
             val statusStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
-            // The count holds the room of the other one too, at its widest, so a check that takes more lines moves nothing.
-            Box {
-                Text(
-                    if (right != null) {
-                        pluralStringResource(R.plurals.activities_sorting_sorted_count, items.size, items.size, items.size)
-                    } else {
-                        pluralStringResource(R.plurals.activities_sorting_right_count, items.size, items.size, items.size)
-                    },
-                    Modifier.reservesRoom(),
-                    style = statusStyle,
-                )
-                Text(
-                    if (right != null) {
-                        pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size)
-                    } else {
-                        pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
-                    },
-                    Modifier.focusRequester(focus.statusLine).focusable(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = statusStyle,
-                )
+            if (card != null && !props.isChecked) {
+                var expanded by remember(card.id) { mutableStateOf(false) }
+                Row(
+                    Modifier.clickable(enabled = sorted > 0, role = Role.Button) { expanded = !expanded },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = statusStyle,
+                    )
+                    if (sorted > 0) {
+                        Icon(
+                            painterResource(if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+                if (expanded) {
+                    groups.forEach { group ->
+                        val placed = items.filter { placements[it.id] == group.id }
+                        if (placed.isNotEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                RichInlineText(group.label, style = MaterialTheme.typography.titleSmall)
+                                placed.forEach { RichInlineText(it.text, style = MaterialTheme.typography.bodyMedium) }
+                            }
+                        }
+                    }
+                }
+            } else {
+                // The count holds the room of the other one too, at its widest, so a check that takes more lines moves nothing.
+                Box {
+                    Text(
+                        if (right != null) {
+                            pluralStringResource(R.plurals.activities_sorting_sorted_count, items.size, items.size, items.size)
+                        } else {
+                            pluralStringResource(R.plurals.activities_sorting_right_count, items.size, items.size, items.size)
+                        },
+                        Modifier.reservesRoom(),
+                        style = statusStyle,
+                    )
+                    Text(
+                        if (right != null) {
+                            pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size)
+                        } else {
+                            pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
+                        },
+                        Modifier.focusRequester(focus.statusLine).focusable(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = statusStyle,
+                    )
+                }
             }
             if (card == null || props.isChecked) {
                 groups.forEach { group ->
@@ -440,9 +474,7 @@ private fun SortedGroup(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(tone.container)
-            .border(tone.border, shape)
-            .padding(horizontal = 14.dp, vertical = 16.dp),
+            .then(if (over) Modifier.background(tone.container).border(tone.border, shape) else Modifier),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         RichInlineText(
@@ -575,7 +607,12 @@ private fun CardRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             RichInlineText(item.text, style = nameStyle)
             if (others.isNotEmpty()) {
                 // The tallest possible correction holds the room before Check, including when a label wraps.

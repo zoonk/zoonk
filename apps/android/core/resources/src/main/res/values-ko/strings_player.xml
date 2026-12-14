@@ -73,6 +73,7 @@
   "player_explain_answer_title": "ddc809722a496e6200c40b71624c7e282834c840f18e3b954068d9462eae7c8b",
   "player_explain_first": "ab18d48bda79cec1ac244fec9ccc3771748ae88947c2be55f521e547a615dd2f",
   "player_finish": "96a20a3c7ab6c68256924fbd3a91d150149ede891e4edc1067024c877cec14d6",
+  "player_first_try": "a9283d0b268c97c65191e2d96f5890cc5cac36bec784be6fa5d71fadca49b075",
   "player_from_the_lesson": "f7ebfc3a79c53236843b8d7692359028aa89df52fd702c5d8f6e5aa6dd9f94bb",
   "player_generation_done": "6af3e1761446e9b4fd74fa96b51084709facedb5c70b43339825c2bca32a1613",
   "player_get_it_ready": "c290bf4d4eb633a4f04fbc45178bd411e07c9ccfd31caa330a1bd7182463966d",
@@ -181,6 +182,8 @@
 }
 -->
 <resources>
+    <!-- Beside the fraction of pairs or steps correct before any corrections. -->
+    <string name="player_first_try">첫 시도</string>
     <string name="player_screen_options">화면 옵션</string>
     <string name="player_ai_note">AI로 만들었어요. 틀린 내용이 있을 수 있어요.</string>
     <string name="player_know_this">이미 알고 있어요</string>

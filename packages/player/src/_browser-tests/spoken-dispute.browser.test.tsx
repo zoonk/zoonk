@@ -248,6 +248,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(iSaidItRight()).not.toBeInTheDocument();
     await expect.element(verdict("Almost there")).toBeVisible();
     await expect.element(page.getByText("What we heard")).toBeVisible();
+    await expect.element(page.getByText("The electron is a crowd", { exact: true })).toBeVisible();
     expect(segments()[0]).toBe("almost");
 
     // The note goes with its verdict.

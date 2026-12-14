@@ -1000,14 +1000,14 @@ msgid "Your reply"
 msgstr "Cevabın"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "acVN1T"
-msgid "Hear the best reply"
-msgstr "En iyi cevabı dinle"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "_S1quG"
 msgid "A conversation: {scene}. Choose the reply that fits."
 msgstr "Bir konuşma: {scene}. Uygun cevabı seç."
+
+#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
+msgctxt "acVN1T"
+msgid "Hear the best reply"
+msgstr "En iyi cevabı dinle"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
 msgctxt "HArSl0"
@@ -3322,6 +3322,12 @@ msgstr "Bu soru sen başladıktan sonra güncellendi, bu yüzden bu cevap sayıl
 msgctxt "anAJb5"
 msgid "This question was already checked a few times today, so this answer doesn't count."
 msgstr "Bu soru bugün birkaç kez kontrol edildiği için bu cevap sayılmıyor."
+
+#. Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "UYup71"
+msgid "First try"
+msgstr "İlk deneme"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "Tdwaid"

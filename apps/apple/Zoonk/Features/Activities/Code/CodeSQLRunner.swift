@@ -4,6 +4,7 @@ struct SQLResult: Codable, Equatable, Sendable {
   var kind = "rows"
   let columns: [String]
   let rows: [[JSONValue]]
+  var query: String?
 }
 
 enum SQLRun: Equatable, Sendable {
@@ -25,7 +26,7 @@ final class CodeSQLRunner {
   static let timeLimitSeconds = 3
   /// Core's `MAX_QUERY_ROWS` and `MAX_PROGRAM_OUTPUT_LENGTH`: the most an answer can carry.
   private static let maxRows = 200
-  private static let maxCellLength = 10_000
+  static let maxCellLength = 10_000
 
   private let page: CodeSandboxPage
 

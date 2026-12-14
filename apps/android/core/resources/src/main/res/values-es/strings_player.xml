@@ -73,6 +73,7 @@
   "player_explain_answer_title": "c0c056726e7e2609e6a2d0a4c5232de7f56719a610bfcc720a962d95685be87c",
   "player_explain_first": "5ed4dd8dbed4bc5ff4e2f87f4e0462a5ea18da7ca921bf91a6543becbec20d48",
   "player_finish": "2dcd842590fba095a2a6d99452f5ea9f53de796a5cc9a31318998a078c7d4af7",
+  "player_first_try": "48e0eb9cb4e3bcbdc92cf643b307e9a1c3593041139789d6de90114253c7c49c",
   "player_from_the_lesson": "3a565fff4028299241ec98cd4cc8f88e8adc36240969dd8144f2646531fd8198",
   "player_generation_done": "b8394de26835895a8b94ff4120219995aa438af9528655449892f9ffa131adc2",
   "player_get_it_ready": "ac2848363591cd90cc2c950dafb914ce7a5a1b9b5b14b18de4a4d0437b645d8f",
@@ -181,6 +182,8 @@
 }
 -->
 <resources>
+    <!-- Beside the fraction of pairs or steps correct before any corrections. -->
+    <string name="player_first_try">Primer intento</string>
     <string name="player_screen_options">Opciones de pantalla</string>
     <string name="player_ai_note">Hecho con IA. Puede contener errores.</string>
     <string name="player_know_this">Ya lo sé</string>

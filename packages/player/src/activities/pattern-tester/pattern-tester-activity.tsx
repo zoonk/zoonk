@@ -1,11 +1,14 @@
 "use client";
 
-import { isSpreadsheetFormula } from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
+import {
+  isSpreadsheetFormula,
+  readFormula,
+} from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
 import { CODE_EDITOR_TEXT } from "@zoonk/learn/code/code-listing";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
 import {
   ACTIVITY_FIELD_CLASS,
   ActivityCanvas,
@@ -83,7 +86,12 @@ function useFormulaSnippets(fields: Fields): NamedSnippet[] {
   ];
 }
 
-function useRegexResults(fields: Fields, pattern: string): RegexResults | null {
+function useRegexResults(
+  fields: Fields,
+  pattern: string,
+  onTested: (pattern: string) => void,
+): RegexResults | null {
+  const testedPattern = useEffectEvent(onTested);
   const [results, setResults] = useState<RegexResults | null>(null);
 
   useEffect(() => {
@@ -96,6 +104,10 @@ function useRegexResults(fields: Fields, pattern: string): RegexResults | null {
     void testRegex(pattern, fields).then((tested) => {
       if (subscription.isActive) {
         setResults(tested);
+
+        if (tested.status === "tested" || tested.status === "unavailable") {
+          testedPattern(pattern);
+        }
       }
     });
 
@@ -131,7 +143,13 @@ export function PatternTesterActivity({
 
   const regexSnippets = useRegexSnippets();
   const formulaSnippets = useFormulaSnippets(fields);
-  const regexResults = useRegexResults(fields, pattern);
+
+  const regexResults = useRegexResults(fields, pattern, (tested) => {
+    if (!isChecked && !isExploring && tested === pattern && tested.trim()) {
+      onAnswerChange({ kind: "pattern", pattern: tested });
+    }
+  });
+
   const summary = passingSummary(fields, pattern, regexResults);
   const status = patternState({ fields, pattern, summary });
   const names = inputNames(fields);
@@ -142,7 +160,8 @@ export function PatternTesterActivity({
 
   function change(next: string) {
     setPattern(next);
-    onAnswerChange(next.trim() ? { kind: "pattern", pattern: next } : null);
+    const readable = !isRegex && next.trim() && readFormula(next, names).kind === "readable";
+    onAnswerChange(readable ? { kind: "pattern", pattern: next } : null);
   }
 
   const { fieldRef, insert } = useInsertSnippet({ onChange: change, value: pattern });

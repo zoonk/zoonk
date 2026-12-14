@@ -216,6 +216,17 @@ class CodeFlowTest {
         scripted.gate = null
         tap(appString(R.string.activities_code_run))
         waitForCheckEnabled()
+        harness.tap(appString(R.string.player_action_check))
+        rule.waitUntil(WAIT_MS) { graded.isNotEmpty() }
+        assertEquals("SELECT name FROM countries ORDER BY name;", graded.single().query)
+        assertEquals(
+            3,
+            graded
+                .single()
+                .rows
+                ?.rows
+                ?.size,
+        )
     }
 
     @Test

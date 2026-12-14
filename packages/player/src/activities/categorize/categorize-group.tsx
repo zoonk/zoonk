@@ -107,10 +107,7 @@ export function CategorizeGroupList({
   return (
     <section
       aria-labelledby={headingId}
-      className={cn(
-        "flex flex-col gap-0.5 rounded-xl px-4 py-3.25",
-        isOver ? ANSWER_TONE.picked : ANSWER_TONE.idle,
-      )}
+      className={cn("flex flex-col gap-0.5 rounded-xl", isOver && ANSWER_TONE.picked)}
       data-slot="categorize-group"
       ref={dropRef}
     >

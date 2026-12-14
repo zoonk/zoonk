@@ -76,7 +76,7 @@ async function barRisen() {
  * and a verdict's rise has started, then for that rise to end, so it measures the screen the
  * learner gets.
  */
-export function RevealWhenShown() {
+export function RevealWhenShown({ fromTop = false }: { fromTop?: boolean }) {
   const marker = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -92,7 +92,13 @@ export function RevealWhenShown() {
       frame = requestAnimationFrame(async () => {
         await barRisen();
 
-        if (!isGone) {
+        if (isGone) {
+          return;
+        }
+
+        if (fromTop) {
+          scrollerOf(panel).scrollTo({ top: 0 });
+        } else {
           reveal(panel);
         }
       });
@@ -102,7 +108,7 @@ export function RevealWhenShown() {
       isGone = true;
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [fromTop]);
 
   return <span hidden ref={marker} />;
 }

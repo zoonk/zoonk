@@ -156,7 +156,8 @@ struct SayItStepView: View {
       content(.turn)
 
       if case .spokenAnswer(let content, _) = step.content, let heard = state.currentResult?.heard {
-        LessonSpokenWordsView(heard: heard, language: content.language)
+        LessonSpokenWordsView(
+          heard: heard, language: content.language, transcript: state.currentResult?.answerText)
       }
     } actions: {
       if state.currentResult == nil, state.phase == .playing, failures > 0 {

@@ -405,7 +405,7 @@ private fun LineCrossingChart(
 
                 clipRect(left, top, right, bottom) {
                     movedLines.forEach { drawSegment(segment(it), colors.muted, dashed = true) }
-                    answerLine?.let { drawSegment(segment(it), colors.right, dashed = true) }
+                    answerLine?.let { drawSegment(segment(it), colors.right, dashed = true, width = 4.dp) }
                     shown.forEachIndexed { index, line -> drawSegment(segment(line), colors.tones[index], dashed = false) }
                 }
                 names.forEachIndexed { index, name ->
@@ -567,13 +567,14 @@ private fun DrawScope.drawSegment(
     ends: LabelSegment,
     color: Color,
     dashed: Boolean,
+    width: androidx.compose.ui.unit.Dp = if (dashed) 2.dp else 3.dp,
 ) {
     val dash = LINE_DASH.toPx()
     drawLine(
         color,
         ends.from,
         ends.to,
-        (if (dashed) 2.dp else 3.dp).toPx(),
+        width.toPx(),
         StrokeCap.Round,
         pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(dash, dash)) else null,
     )

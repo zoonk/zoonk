@@ -1,0 +1,232 @@
+"use client";
+
+import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
+import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { Fragment, useEffect, useState } from "react";
+import { type AnswerDiffPart, diffAnswer, placeCorrections } from "../_utils/answer-diff";
+import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
+import { type PlayableLibraryStep } from "../lesson-player-types";
+import { type ShownVerdict } from "./lesson-verdict";
+
+export function getPickedText(shown: ShownVerdict) {
+  const { result, step } = shown;
+
+  const choice =
+    shown.answer?.kind === "activity" && shown.answer.answer.kind === "choice"
+      ? shown.answer.answer.optionId
+      : null;
+
+  return (
+    result.answerText ??
+    (step.kind === "activity" && step.content.check.kind === "choice"
+      ? step.content.check.options.find((option) => option.id === choice)?.text
+      : null)
+  );
+}
+
+export function getRightReason({ answer, result, step }: ShownVerdict): string | null {
+  if (
+    !result.checked ||
+    result.isCorrect ||
+    step.kind !== "activity" ||
+    step.content.check.kind !== "choice"
+  ) {
+    return null;
+  }
+
+  const picked = answer?.kind === "activity" && answer.answer.kind === "choice";
+  const right = step.content.check.options.find((option) => option.isCorrect);
+
+  return picked && right?.text === result.correctAnswer && right.reason !== result.feedback
+    ? right.reason
+    : null;
+}
+
+export function getBarFeedback(shown: ShownVerdict) {
+  const { answer, result, step } = shown;
+
+  if (!result.checked || shown.fixing) {
+    return null;
+  }
+
+  if (
+    !result.isCorrect &&
+    step.kind === "activity" &&
+    step.content.template === "categorize" &&
+    answer?.kind === "activity" &&
+    answer.answer.kind === "assignment" &&
+    result.expected?.kind === "interaction" &&
+    result.expected.answer.kind === "assignment"
+  ) {
+    const actual = answer.answer.pairs;
+    const expected = result.expected.answer.pairs;
+
+    return (
+      step.content.fields.items.find((item) => actual[item.id] !== expected[item.id])?.why ??
+      result.feedback
+    );
+  }
+
+  return getRightReason(shown) ?? result.feedback;
+}
+
+export function useVisibleCorrection({ result, step }: ShownVerdict) {
+  const [visible, setVisible] = useState<string | null>(null);
+
+  const eligible =
+    result.checked &&
+    !result.isCorrect &&
+    result.correctAnswer &&
+    (step.kind === "check" ||
+      step.kind === "hook" ||
+      (step.kind === "activity" && step.content.check.kind === "choice"));
+
+  useEffect(() => {
+    if (!eligible) {
+      return;
+    }
+
+    const option = document.querySelector(
+      `#${LESSON_CONTENT_ID} [data-slot=player-choice-scene-options] [data-result=right] [data-slot=player-choice-scene-option-text]`,
+    );
+
+    const row = option?.closest("[data-slot=answer-option]");
+
+    if (!row || option?.textContent?.replaceAll("\u00A0", " ") !== result.correctAnswer) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setVisible(entry?.intersectionRatio === 1 ? step.id : null);
+      },
+      { threshold: 1 },
+    );
+
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [eligible, result.correctAnswer, step.id]);
+
+  return eligible && visible === step.id;
+}
+
+export function revealsGuess(shown: ShownVerdict, answer: BarAnswer | null, reason: string | null) {
+  return (
+    shown.step.kind === "hook" &&
+    answer?.kind === "text" &&
+    reason?.startsWith(answer.text) &&
+    /^(?:$|[.!?。！？](?:\s|$))/u.test(reason.slice(answer.text.length))
+  );
+}
+/** Past this, a right answer is a passage to read in Explain, not the bar's one line. */
+export const ANSWER_LENGTH = 120;
+
+const SENTENCE_KINDS = new Set<PlayableLibraryStep["kind"]>([
+  "fillBlank",
+  "listening",
+  "reading",
+  "spokenAnswer",
+  "typedAnswer",
+]);
+
+/** The sentence as the learner left it: a filled blank's words alone say nothing of where they went. */
+function getWrittenAnswer({ answer, result, step }: ShownVerdict): string | null {
+  if (step.kind === "fillBlank" && answer?.kind === "fillBlank") {
+    const { template } = parseStepContent("fillBlank", step.exercise.content);
+
+    return template
+      .split("[BLANK]")
+      .map((segment, index) => `${segment}${answer.userAnswers[index] ?? ""}`)
+      .join("");
+  }
+
+  return result.answerText;
+}
+
+export type BarAnswer =
+  | { kind: "diff"; parts: AnswerDiffPart[] }
+  | { kind: "missing"; text: string }
+  | { kind: "text"; text: string };
+
+function getMissAnswer(shown: ShownVerdict): BarAnswer | null {
+  const { result, step } = shown;
+  const written = SENTENCE_KINDS.has(step.kind) ? getWrittenAnswer(shown) : null;
+
+  const placed =
+    written && result.corrections.length > 0
+      ? placeCorrections({ answer: written, corrections: result.corrections })
+      : null;
+
+  if (placed) {
+    return { kind: "diff", parts: placed };
+  }
+
+  if (result.correctAnswer && result.correctAnswer.length <= ANSWER_LENGTH) {
+    const parts = written ? diffAnswer({ answer: written, correct: result.correctAnswer }) : null;
+    return parts ? { kind: "diff", parts } : { kind: "text", text: result.correctAnswer };
+  }
+
+  const missed = result.keyPoints?.find((point) => !point.met);
+  return missed ? { kind: "missing", text: missed.text } : null;
+}
+
+/**
+ * What the bar's heaviest line says: on a miss the right answer, with the learner's slip struck in
+ * it where they wrote the sentence. A match board marks each pair itself, so it has none.
+ */
+export function getBarAnswer(shown: ShownVerdict): BarAnswer | null {
+  const { fixing, result, step } = shown;
+
+  if (fixing || step.kind === "matchColumns") {
+    return null;
+  }
+
+  if (!result.checked) {
+    return result.correctAnswer && result.correctAnswer.length <= ANSWER_LENGTH
+      ? { kind: "text", text: result.correctAnswer }
+      : null;
+  }
+
+  if (result.isCorrect) {
+    return result.spelling ? { kind: "text", text: result.spelling } : null;
+  }
+
+  return getMissAnswer(shown);
+}
+
+function AnswerParts({ parts }: { parts: AnswerDiffPart[] }) {
+  return parts.map((part, index) => {
+    const next = parts[index + 1];
+    const gap = next && next.kind !== "same" && part.kind !== "same" ? " " : null;
+    const key = `${index}-${part.kind}`;
+
+    if (part.kind === "wrong") {
+      return (
+        <Fragment key={key}>
+          <VerdictBarStruck>{part.text}</VerdictBarStruck>
+          {gap}
+        </Fragment>
+      );
+    }
+
+    if (part.kind === "right") {
+      return (
+        <Fragment key={key}>
+          <VerdictBarFix>{part.text}</VerdictBarFix>
+          {gap}
+        </Fragment>
+      );
+    }
+
+    return <Fragment key={key}>{part.text}</Fragment>;
+  });
+}
+
+export function BarAnswerText({ answer }: { answer: BarAnswer }) {
+  return answer.kind === "diff" ? (
+    <AnswerParts parts={answer.parts} />
+  ) : (
+    <LessonRichText text={answer.text} />
+  );
+}

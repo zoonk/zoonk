@@ -284,6 +284,7 @@ struct VerdictBarMark: View {
 struct VerdictBarCount: View {
   let right: Int
   let total: Int
+  var prefix: LocalizedStringResource?
   @Environment(\.colorScheme) private var colorScheme
 
   static func label(_ count: VerdictCount) -> LocalizedStringResource {
@@ -291,10 +292,19 @@ struct VerdictBarCount: View {
   }
 
   var body: some View {
-    Text(Self.label((right, total)))
-      .typeStyle(.data)
-      .foregroundStyle(colorScheme == .dark ? Color(.foreground) : .mutedForeground)
-      .fixedSize()
+    let count = Text(Self.label((right, total)))
+    Group {
+      if let prefix {
+        Text(
+          verbatim: "\(String(localized: prefix))  \(String(localized: Self.label((right, total))))"
+        )
+      } else {
+        count
+      }
+    }
+    .typeStyle(.data)
+    .foregroundStyle(colorScheme == .dark ? Color(.foreground) : .mutedForeground)
+    .fixedSize(horizontal: false, vertical: true)
   }
 }
 
@@ -373,7 +383,16 @@ struct VerdictBarAnswer: View {
   }
 
   var body: some View {
-    Text(text)
+    var sentence = text
+    let marks = InlineMarks(
+      underlining: text.runs.map { run in
+        (String(text[run.range].characters), run.backgroundColor != nil)
+      })
+    sentence.backgroundColor = nil
+    return Text(sentence)
+      .textRenderer(
+        ChangedChipsRenderer(changed: marks.underlines, tint: Color.success.opacity(0.15))
+      )
       .typeStyle(.verdictAnswer)
       .foregroundStyle(Color(.foreground))
       .lineLimit(isDiff ? nil : 3)
@@ -392,20 +411,19 @@ struct VerdictBarAnswer: View {
   }
 }
 
-/// With Explain under it, everything past four lines is Explain's; without it the reason is whole and
-/// the band scrolls.
 struct VerdictBarReason<Content: View>: View {
+  var keepsAnswer = false
   @ViewBuilder let content: Content
 
   @Environment(\.verdictBarIsShort) private var isShort
   @Environment(\.verdictBarHasExplain) private var hasExplain
 
   var body: some View {
-    if !(isShort && hasExplain) {
+    if keepsAnswer || !(isShort && hasExplain) {
       content
         .typeStyle(.reading)
         .foregroundStyle(Color(.foreground))
-        .lineLimit(hasExplain ? 4 : nil)
+        .lineLimit(nil)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 8)
     }

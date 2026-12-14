@@ -239,7 +239,12 @@ function LineCrossingPlot({
         ))}
 
         {answerLine && (
-          <LineMark className="stroke-success" domain={domain} isDashed line={answerLine} />
+          <LineMark
+            className="stroke-success stroke-4"
+            domain={domain}
+            isDashed
+            line={answerLine}
+          />
         )}
 
         {shown.map((line, index) => (

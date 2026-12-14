@@ -8,6 +8,7 @@ struct LessonStageView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.activityRenderers) private var activityRenderers
   @State private var isCheckSlow = false
+  @State private var visibleRightAnswer: String?
   /// A spoken answer's Record button is the bar's main action, where Check is on other steps, with
   /// what to do with it right over the bar.
   @State private var recordInBar = RecordInBar()
@@ -108,7 +109,8 @@ struct LessonStageView: View {
 
     return BarBand(tone: shown.verdict.tone, arrives: !state.reviewing, dispute: dispute) {
       LessonBarVerdict(
-        shown: shown, language: store.lesson?.language, save: save,
+        shown: shown, language: store.lesson?.language, visibleAnswer: visibleRightAnswer,
+        save: save,
         streak: state.hyperdriveStreak(for: step.id), dispute: dispute,
         explain: explains ? { openExplain(shown, step: step) } : nil)
     }
@@ -223,11 +225,14 @@ struct LessonStageView: View {
                 }
                 .id(Self.turnId)
               }
+              .id(Self.screenId)
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,
                 let heard = state.currentResult?.heard, state.currentResult?.isDisputed != true
               {
-                LessonSpokenWordsView(heard: heard, language: content.language)
+                LessonSpokenWordsView(
+                  heard: heard, language: content.language,
+                  transcript: state.currentResult?.answerText)
               }
 
               if spread == nil, offersDidntGetIt {
@@ -271,7 +276,11 @@ struct LessonStageView: View {
               Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(Self.verdictRise))
                 withAnimation(reduceMotion ? nil : .default) {
-                  scroll.scrollTo(ActivityStepView.answerId)
+                  if step.showsSortedBoard {
+                    scroll.scrollTo(Self.screenId, anchor: .top)
+                  } else {
+                    scroll.scrollTo(ActivityStepView.answerId)
+                  }
                 }
               }
             }
@@ -322,6 +331,7 @@ struct LessonStageView: View {
           }
         }
         .paneSplit(spread != nil)
+        .onPreferenceChange(VisibleRightAnswer.self) { visibleRightAnswer = $0 }
         .environment(\.isLessonStepChecked, isChecked)
         .environment(\.answerArrives, !state.reviewing)
         .environment(
@@ -700,6 +710,16 @@ struct LessonActionBar: View {
 }
 
 extension LessonStep {
+  @MainActor
+  var showsSortedBoard: Bool {
+    if case .activity(let content) = self.content,
+      content.template == ActivityRenderer.categorize.template
+    {
+      return true
+    }
+    return checksEachPair
+  }
+
   /// Main's `checksEachPair`: a board that checks each pair as it's made and sends itself with the
   /// last one.
   @MainActor

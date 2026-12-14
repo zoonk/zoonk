@@ -73,6 +73,7 @@
   "player_explain_answer_title": "3106af268babcee5862d215a0f303ccd986eee19c7a2315c26861f379eba792f",
   "player_explain_first": "fccc2a995158ab210dd96edb358f0f6d36a670fcac484c169dff921b6c46fcb5",
   "player_finish": "d5824258e72a7d853c32aa92a5fc617f6112d6df67613af917e22787cc0fa2d3",
+  "player_first_try": "659d56694245b252d06178bcd8f4c5279e8386992bb8d33daa041352dcf570ab",
   "player_from_the_lesson": "17d73ce0224daa289bc763099f2d2e6c1e671ed3564435a49d08dc3d3c5f6bb6",
   "player_generation_done": "de9256f6b9359e7039af0d6f462407038f8ed05ccb5518a06df625aa895448a9",
   "player_get_it_ready": "e9fa73a25dc502edf114ae7600362b0507fcc6590b06031c117085a2561cae9e",
@@ -181,6 +182,8 @@
 }
 -->
 <resources>
+    <!-- Beside the fraction of pairs or steps correct before any corrections. -->
+    <string name="player_first_try">İlk deneme</string>
     <string name="player_screen_options">Ekran seçenekleri</string>
     <string name="player_ai_note">Yapay zekâyla hazırlandı. Hatalar içerebilir.</string>
     <string name="player_know_this">Bunu zaten biliyorum</string>

@@ -106,6 +106,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
+import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
 import com.zoonk.android.feature.player.engine.isReadStep
 import com.zoonk.android.feature.player.engine.lessonMap
@@ -130,6 +131,7 @@ import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalScreenWork
 import com.zoonk.android.feature.player.steps.LocalStepChecked
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
+import com.zoonk.android.feature.player.steps.LocalVisibleAnswer
 import com.zoonk.android.feature.player.steps.SpokenRecordAction
 import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepKeys
@@ -196,6 +198,7 @@ import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 
 /** Where the player leads: other features' routes, over the lesson or in its place. */
 interface LessonPlayerExits {
@@ -382,6 +385,7 @@ fun LessonPlayer(
                 it.run !is LessonRun.Refused && screen?.primary != null
             }?.shownVerdict(viewModel.cantTalk, viewModel.cantListen)
     val screenKey = screen?.step?.let { "${it.id}:${state?.position}" }
+    val visibleAnswer = remember(screenKey, shown != null) { mutableStateOf<String?>(null) }
     val boardMisses = rememberBoardMisses(screenKey.orEmpty())
     val hasRecap = state != null && remember(state) { state.screenRecap() } != null
     val explains = shown?.explains(lesson.language, boardMisses.value != null, hasRecap) == true
@@ -532,6 +536,7 @@ fun LessonPlayer(
                     {
                         LessonVerdict(
                             shown = verdict,
+                            visibleAnswer = visibleAnswer.value,
                             next = resultNext(state, verdict.step.id, verdict.result),
                             hyperdriveStreak = screen?.hyperdriveStreak,
                             language = lesson.language,
@@ -558,6 +563,7 @@ fun LessonPlayer(
                         LocalAskSimpler provides
                             simpler?.takeIf { tutor.canAsk }?.let { AskSimpler(tutor.identity.look) { ask(TutorOffer(it, asked = true)) } },
                         LocalOptionKeys provides true,
+                        LocalVisibleAnswer provides visibleAnswer,
                     ) {
                         Content(
                             state,
@@ -814,11 +820,17 @@ private fun Content(
                     val turnPageScroll = if (fold == null || reading) scroll else turnScroll
                     // What reveals itself on the turn's page (a card's why) leaves no sliver of the question at its top, as main's.
                     val revealPage = remember(turnPageScroll) { RevealPage(turnPageScroll) }
+                    val checkedBoard =
+                        state.phase == LessonPhase.Feedback &&
+                            (step.isMatchBoard || (step.content as? StepContent.Activity)?.content is CategorizeContent)
+                    LaunchedEffect(checkedBoard) {
+                        if (checkedBoard && !state.reviewing) turnPageScroll.scrollTo(0)
+                    }
                     AnswerAboveBar(
                         turnPageScroll,
                         barHeight,
                         arriving =
-                            !state.reviewing && (state.phase == LessonPhase.Feedback || state.missedTry != null),
+                            !state.reviewing && !checkedBoard && (state.phase == LessonPhase.Feedback || state.missedTry != null),
                     )
 
                     StepColumn(

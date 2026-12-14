@@ -325,7 +325,8 @@ export function TagBesideOrUnder({
   return (
     <span
       className={cn(
-        "block w-full grow basis-1/2 [text-wrap-style:stable]",
+        "block w-full grow basis-1/2",
+        tag ? "[text-wrap-style:stable]" : "text-balance",
         ROW_FORMULA_CLASS,
         ROW_CODE_CLASS,
       )}

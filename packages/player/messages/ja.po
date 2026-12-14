@@ -1000,14 +1000,14 @@ msgid "Your reply"
 msgstr "返答"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "acVN1T"
-msgid "Hear the best reply"
-msgstr "最適な返答を聞く"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "_S1quG"
 msgid "A conversation: {scene}. Choose the reply that fits."
 msgstr "会話の場面：{scene}。適切な返答を選んでください。"
+
+#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
+msgctxt "acVN1T"
+msgid "Hear the best reply"
+msgstr "最適な返答を聞く"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
 msgctxt "HArSl0"
@@ -3322,6 +3322,12 @@ msgstr "始めた後にこの問題が更新されたため、今回の回答は
 msgctxt "anAJb5"
 msgid "This question was already checked a few times today, so this answer doesn't count."
 msgstr "今日はこの問題の答え合わせがすでに何度か行われているため、この答えはカウントされません。"
+
+#. Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "UYup71"
+msgid "First try"
+msgstr "初回"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "Tdwaid"

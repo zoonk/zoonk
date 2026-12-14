@@ -1000,14 +1000,14 @@ msgid "Your reply"
 msgstr "Twoja odpowiedź"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "acVN1T"
-msgid "Hear the best reply"
-msgstr "Posłuchaj najlepszej odpowiedzi"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "_S1quG"
 msgid "A conversation: {scene}. Choose the reply that fits."
 msgstr "Rozmowa: {scene}. Wybierz pasującą odpowiedź."
+
+#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
+msgctxt "acVN1T"
+msgid "Hear the best reply"
+msgstr "Posłuchaj najlepszej odpowiedzi"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
 msgctxt "HArSl0"
@@ -3322,6 +3322,12 @@ msgstr "To pytanie zmieniło się po rozpoczęciu lekcji, więc ta odpowiedź si
 msgctxt "anAJb5"
 msgid "This question was already checked a few times today, so this answer doesn't count."
 msgstr "To pytanie zostało już dziś sprawdzone kilka razy, więc ta odpowiedź się nie liczy."
+
+#. Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "UYup71"
+msgid "First try"
+msgstr "Pierwsza próba"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "Tdwaid"

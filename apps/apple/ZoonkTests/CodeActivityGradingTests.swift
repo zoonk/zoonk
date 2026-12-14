@@ -90,6 +90,16 @@ struct CodeActivityGradingTests {
     #expect(CodeTracerFields.text(.number(-0.0)) == "0")
   }
 
+  @Test func checkedRowsKeepOnlyTheQueryThatProducedThem() throws {
+    let result = SQLResult(columns: ["value"], rows: [[.number(7)]], query: "SELECT 7 AS value")
+    let saved = try #require(ActivityAnswer.rows(result))
+    #expect(try saved.decode(as: SQLResult.self) == result)
+    let legacy = try JSONDecoder().decode(
+      SQLResult.self, from: Data(#"{"kind":"rows","columns":["value"],"rows":[[7]]}"#.utf8))
+    #expect(legacy.query == nil)
+    #expect(legacy.rows == result.rows)
+  }
+
   @Test func rowsCompareColumnsWithoutCaseAndRowsAsAMultiset() throws {
     let content = try content(
       #"""

@@ -103,7 +103,7 @@ struct LineCrossingCanvas: View {
           line(shifted, [shifted.id: realOffset]), domain: domain, series: "answer"
         )
         .foregroundStyle(Color.success)
-        .lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
+        .lineStyle(StrokeStyle(lineWidth: 4, dash: [8, 4]))
       }
 
       ForEach(Array(fields.lines.enumerated()), id: \.element.id) { index, field in

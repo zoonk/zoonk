@@ -267,13 +267,13 @@ export function SourceComparisonActivity({
       >
         {showsFound && (
           <span className="flex items-center gap-1.5">
-            <span className="bg-success/25 h-3 w-4 rounded-sm" />
+            <span className="bg-success/15 h-3 w-4 rounded-sm" />
             {t("What to mark")}
           </span>
         )}
         {missed && (
           <span className="flex items-center gap-1.5">
-            <span className="border-success w-4 border-b-2 border-dashed" />
+            <span className="border-success-text w-4 border-b-2 border-dashed" />
             {t({
               description:
                 "[unmarked-passage] A passage the learner should have marked during source comparison.",
@@ -283,7 +283,7 @@ export function SourceComparisonActivity({
         )}
         {wrong && (
           <span className="flex items-center gap-1.5">
-            <span className="bg-destructive/25 h-3 w-4 rounded-sm" />
+            <span className="bg-destructive/15 h-3 w-4 rounded-sm" />
             {t({
               description: "Legend entry: a passage the learner marked by mistake.",
               message: "Wrong mark",

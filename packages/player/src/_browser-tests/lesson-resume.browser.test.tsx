@@ -243,6 +243,39 @@ describe("coming back to a lesson", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 
+  it.each(["SELECT 7 AS answer", undefined])(
+    "reopens checked SQL rows with only their submitted query (%s)",
+    async (query) => {
+      const sql = activityStep({ content: activityContentFixtures.sqlPlayground });
+      const lesson = buildLesson([sql, teachingStep("explanation"), teachingStep("check")]);
+
+      const resume = [
+        runAnswer({
+          answer: {
+            answer: { columns: ["answer"], kind: "rows", query, rows: [[7]] },
+            kind: "activity",
+          },
+          stepId: sql.id,
+        }),
+      ];
+
+      const adapters = buildAdapters(lesson, {
+        startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+      });
+
+      renderLessonPlayer({ adapters, lesson, resume });
+
+      await page.getByRole("button", { name: "Previous screen" }).click();
+
+      const editor = page.getByRole("textbox", { name: "Query" });
+
+      expect(editor.query()?.getAttribute("readonly")).toBe(query ? "" : undefined);
+      expect(editor.query()?.textContent).toBe(query);
+
+      await expect.element(page.getByText("Your result: 1 row")).toBeVisible();
+    },
+  );
+
   it("shows a reopened code runner's right output beside a program that prints it", async () => {
     const runner = activityStep({ content: activityContentFixtures.codeRunner });
     const lesson = buildLesson([runner, teachingStep("explanation"), teachingStep("check")]);

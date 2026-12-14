@@ -148,6 +148,7 @@ export function DistributionExplorerActivity({
       <ActivityPlot
         height={PLOT_HEIGHT}
         padding={PLOT_PADDING}
+        scaleLabels
         xDomain={domain}
         yDomain={[0, peak * HEADROOM]}
       >
@@ -186,6 +187,7 @@ export function DistributionExplorerActivity({
         <DistributionHandle
           disabled={isChecked}
           label={t("Upper handle")}
+          lower={{ label: format(handles.from), value: handles.from }}
           onChange={(to) => handleChange({ ...handles, to })}
           range={{ max: domain[1], min: handles.from + step, step }}
           value={handles.to}

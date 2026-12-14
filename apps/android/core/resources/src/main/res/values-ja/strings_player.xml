@@ -73,6 +73,7 @@
   "player_explain_answer_title": "0fa2266d246239b02d0a9bed0b62e2c9b7b93063f06ada8d4afe28db17dea646",
   "player_explain_first": "cc912bbf4a3d3f444fdf2477a743bdf45bc277d981dc0c9fd4f69f09f90c0d9f",
   "player_finish": "b743a02475c0fd0b8b9bed457ececc2d9e6528510d2441eba2d42aa627929eca",
+  "player_first_try": "4dfc7b4af6a7e2b9e627b90fdc7800a0914b118875940d7b696f868fc66c8ff4",
   "player_from_the_lesson": "0e11ee36bf56bbdeae293ebdfca7aa1392d21cc8e0df34ae94db9db98ade7ba0",
   "player_generation_done": "7abe52eeea8d198fe7dabe2f45cdf75b78e190c0575afb81f58356feecd9459f",
   "player_get_it_ready": "c965c37d51cdbdb583e7b4633cda05582640b26a3b72ae04a76858d46354a6cf",
@@ -181,6 +182,8 @@
 }
 -->
 <resources>
+    <!-- Beside the fraction of pairs or steps correct before any corrections. -->
+    <string name="player_first_try">初回</string>
     <string name="player_screen_options">画面のオプション</string>
     <string name="player_ai_note">AIで作成しました。間違いが含まれることがあります。</string>
     <string name="player_know_this">もう知っている</string>

@@ -266,10 +266,12 @@ describe("computing activities", () => {
     await formula.fill("5(p + 2");
 
     await expect.element(page.getByText("Close the bracket to see your results.")).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
     await formula.fill("5(x + 2)");
 
     await expect.element(page.getByText("There's no x in this task. Use p.")).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
     await formula.fill("5(p + 2)");
 
@@ -353,6 +355,7 @@ describe("computing activities with a keyboard or a runaway program", () => {
     await pattern.fill(BACKTRACKS_WITHOUT_END);
 
     await expect.element(cantRun, { timeout: REGEX_TIME_LIMIT_MS * 3 }).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
     const started = performance.now();
     await pattern.fill("^a+b$");

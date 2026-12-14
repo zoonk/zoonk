@@ -174,7 +174,7 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
             target = fields.target.takeIf { showsTarget },
             targetLabel = targetLabel,
             format = format,
-        ) { x, pillCenter ->
+        ) { x, pillCenter, upperCenter ->
             DistributionHandle(
                 label = stringResource(R.string.activities_math_distribution_lower),
                 value = low,
@@ -190,7 +190,7 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
                 value = high,
                 range = SnapRange(low + step, domain.endInclusive, step),
                 x = x,
-                y = pillCenter,
+                y = upperCenter,
                 valueLabel = format(high),
                 valueText = handleTexts[1],
                 disabled = props.isLocked,
@@ -207,7 +207,7 @@ private fun DistributionPlot(
     target: Interval?,
     targetLabel: String,
     format: (Double) -> String,
-    overlay: @Composable (x: LinearScale, pillCenter: Float) -> Unit,
+    overlay: @Composable (x: LinearScale, pillCenter: Float, upperCenter: Float) -> Unit,
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
@@ -238,11 +238,30 @@ private fun DistributionPlot(
     val right = MaterialTheme.colorScheme.tertiary
 
     BoxWithConstraints(Modifier.fillMaxWidth().height(with(density) { height.toDp() })) {
-        val side = with(density) { SIDE.toPx() }
+        val side =
+            with(density) {
+                val edge = maxOf(domain.start, domain.endInclusive, compareBy { format(it).length })
+                max(
+                    SIDE.toPx(),
+                    measurer.measure(format(edge), pillStyle).size.width / 2f + PILL_PADDING.toPx(),
+                ).coerceAtMost(constraints.maxWidth / 3f)
+            }
         val x = LinearScale(domain, side to constraints.maxWidth - side)
         val y = LinearScale(0.0..peak, axis to top)
         val at = { point: Pair<Double, Double> -> Offset(x.toPixel(point.first), y.toPixel(point.second)) }
         val (from, to) = handles
+        val pillHalves =
+            listOf(from, to).map {
+                it to
+                    measurer.measure(format(it), pillStyle).size.width / 2f + with(density) { PILL_PADDING.toPx() }
+            }
+        val clearance = with(density) { max(48.dp.toPx(), pillHalves.first().second + pillHalves.last().second + TICK_GAP.toPx()) }
+        val upperCenter =
+            if (x.toPixel(to) - x.toPixel(from) < clearance) {
+                pillCenter - with(density) { max(48.dp.toPx(), pillHeight + TICK_GAP.toPx()) }
+            } else {
+                pillCenter
+            }
 
         Canvas(Modifier.matchParentSize().clearAndSetSemantics {}) {
             // The shading starts and ends on the handles, not on the nearest drawn point inside them.
@@ -298,7 +317,10 @@ private fun DistributionPlot(
                 style = Stroke(CURVE_WIDTH.toPx()),
             )
             drawLine(axisColor, Offset(x.range.first, axis), Offset(x.range.second, axis), AXIS_WIDTH.toPx())
-            val pillHalves = listOf(from, to).map { it to measurer.measure(format(it), pillStyle).size.width / 2f + PILL_PADDING.toPx() }
+            listOf(from to pillCenter, to to upperCenter).forEach { (value, center) ->
+                val edge = x.toPixel(value)
+                drawLine(accent, Offset(edge, top), Offset(edge, center), HANDLE_WIDTH.toPx())
+            }
             val ticks = distributionTicks(distribution, domain).map { it to measurer.measure(format(it), labelStyle.copy(color = muted)) }
             val mean = (distribution as? NormalValue)?.value?.mean
             spacedTicks(
@@ -344,7 +366,7 @@ private fun DistributionPlot(
                 )
             }
         }
-        overlay(x, pillCenter)
+        overlay(x, pillCenter, upperCenter)
     }
 }
 

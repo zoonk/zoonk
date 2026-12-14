@@ -98,6 +98,13 @@ struct PatternTesterCanvas: View {
 
         if !Task.isCancelled {
           regexOutcome = outcome
+          guard !isChecked, context.phase != .explore, !isEmpty else { return }
+          switch outcome {
+          case .tested, .unavailable:
+            context.setAnswer(try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: pattern)))
+          default:
+            context.setAnswer(nil)
+          }
         }
       }
       .onDisappear {
@@ -622,9 +629,13 @@ struct PatternTesterCanvas: View {
       return
     }
 
-    let trimmed = next.trimmingCharacters(in: ActivityExpression.whitespace)
-    context.setAnswer(
-      trimmed.isEmpty ? nil : try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: next)))
+    guard let formula, !isEmpty,
+      PatternFormula.readFormula(next, names: formula.names) == .readable
+    else {
+      context.setAnswer(nil)
+      return
+    }
+    context.setAnswer(try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: next)))
   }
 }
 

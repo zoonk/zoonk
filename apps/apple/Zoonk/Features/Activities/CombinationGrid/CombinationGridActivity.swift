@@ -18,6 +18,7 @@ private struct CombinationGridCanvas: View {
   @ActivityState private var fill: [String?]
   @ActivityState private var activeCell: Int?
   @ScaledMetric(relativeTo: .body) private var cellSize = 56.0
+  @Environment(\.hasHardwareKeyboard) private var hasKeyboard
   @ScaledMetric(relativeTo: .body) private var optionWidth = 72.0
 
   init(fields: CombinationGridFields, context: ActivityCanvasContext) {
@@ -83,7 +84,6 @@ private struct CombinationGridCanvas: View {
         }
       }
 
-      // Checked, the picker stays, dimmed, so nothing under the grid rises.
       if !isReadOnly {
         palette
           .accessibilityHidden(isChecked)
@@ -335,6 +335,9 @@ private struct CombinationGridCanvas: View {
                   Text(CombinationGrid.isDominant(option) ? traits.dominant : traits.recessive)
                     .typeStyle(.small)
                     .foregroundStyle(.mutedForeground)
+                }
+                if hasKeyboard && index < 10 {
+                  KeyMarker(number: (index + 1) % 10).opacity(isChecked ? 0 : 1)
                 }
               }
               .frame(maxWidth: .infinity)

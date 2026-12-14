@@ -347,14 +347,13 @@ export function VerdictBarFix({ className, ...props }: React.ComponentProps<"ins
 }
 
 /**
- * One short reason in ink at reading size: a whole sentence, never a cut one. With Explain under
- * it, everything past four lines is Explain's; without it the reason is whole and the band scrolls.
+ * One short reason in ink at reading size. The band scrolls so a sentence stays whole.
  */
 export function VerdictBarReason({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       className={cn(
-        "text-foreground mt-2 text-base leading-6 wrap-break-word group-has-data-[slot=verdict-door]/verdict:line-clamp-4 [@media(height<36em)]:group-has-data-[slot=verdict-door]/verdict:hidden",
+        "text-foreground mt-2 text-base leading-6 wrap-break-word [@media(height<36em)]:group-has-data-[slot=verdict-door]/verdict:hidden",
         className,
       )}
       data-slot="verdict-reason"

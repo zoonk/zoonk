@@ -1000,14 +1000,14 @@ msgid "Your reply"
 msgstr "내 대답"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "acVN1T"
-msgid "Hear the best reply"
-msgstr "가장 알맞은 대답 듣기"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "_S1quG"
 msgid "A conversation: {scene}. Choose the reply that fits."
 msgstr "대화 상황: {scene}. 알맞은 대답을 고르세요."
+
+#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
+msgctxt "acVN1T"
+msgid "Hear the best reply"
+msgstr "가장 알맞은 대답 듣기"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
 msgctxt "HArSl0"
@@ -3322,6 +3322,12 @@ msgstr "시작한 뒤에 이 문제가 업데이트되어 이번 답은 반영�
 msgctxt "anAJb5"
 msgid "This question was already checked a few times today, so this answer doesn't count."
 msgstr "오늘 이미 이 문제를 몇 번 확인해서, 이번 답은 점수에 반영되지 않아요."
+
+#. Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "UYup71"
+msgid "First try"
+msgstr "첫 시도"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "Tdwaid"

@@ -186,7 +186,8 @@ struct MistakeLessonQuestionView: View {
         if case .spokenAnswer(let content, _) = replay.step.content,
           let heard = state.currentResult?.heard, dispute?.isDisputed != true
         {
-          LessonSpokenWordsView(heard: heard, language: content.language)
+          LessonSpokenWordsView(
+            heard: heard, language: content.language, transcript: state.currentResult?.answerText)
         }
       }
     } actions: {

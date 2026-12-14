@@ -77,6 +77,9 @@ export const activityAnswerSchema = z.discriminatedUnion("kind", [
     .object({
       columns: answerIdsSchema,
       kind: z.literal("rows"),
+      query: programTextSchema
+        .optional()
+        .meta({ description: "The SQL that returned these rows, when saved with the attempt." }),
       rows: z.array(z.array(cellSchema).max(MAX_ANSWER_ITEMS)).max(MAX_QUERY_ROWS),
     })
     .strict(),

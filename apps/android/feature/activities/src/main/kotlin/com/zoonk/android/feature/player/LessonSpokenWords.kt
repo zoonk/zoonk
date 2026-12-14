@@ -30,8 +30,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.audio.HeardStatus
-import com.zoonk.android.feature.audio.HeardWord
 import com.zoonk.android.feature.audio.ListenButton
 import com.zoonk.android.feature.audio.SoundsLike
 import com.zoonk.android.feature.audio.SpeechPlayer
@@ -47,7 +45,6 @@ import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.SpokenPracticeWord
-import com.zoonk.api.models.SpokenWordResult
 
 /** The app's one speech player, for the lesson's listen buttons; none in previews and tests. */
 val LocalLessonSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
@@ -87,28 +84,20 @@ fun SpokenWords(
     val slowAudio = speech?.let { rememberSpokenAudio(it, language) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.player_what_we_heard),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelLarge,
-        )
-        if (heard.words.isEmpty()) {
+        if (heard.transcript.isNotBlank()) {
+            Text(
+                stringResource(R.string.player_what_we_heard),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
+            )
             Text(heard.transcript, style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)))
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            heard.words.forEach { item ->
-                val index = practice.indexOfFirst { it.text == item.text }
-                if (index == -1) {
-                    HeardWord(
-                        item.text,
-                        item.status.heard(),
-                        item.heard,
-                        MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
-                    )
-                } else {
+        if (practice.size > 1) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                practice.forEachIndexed { index, item ->
                     PracticeWord(item, language, selected = index == selected) {
                         selected = index
-                        val sound = listOf(practice[index].spoken())
+                        val sound = listOf(item.spoken())
                         audio?.speak(sound, onDone = { slowAudio?.speak(sound, SpeechPlayer.SLOW_RATE) })
                     }
                 }
@@ -133,25 +122,15 @@ fun SpokenWords(
 
 private fun SpokenPracticeWord.spoken() = SpokenText(text, recording = audioUrl)
 
-private fun SpokenWordResult.Status.heard(): HeardStatus? =
-    when (this) {
-        SpokenWordResult.Status.CORRECT -> HeardStatus.Correct
-        SpokenWordResult.Status.DIFFERENT -> HeardStatus.Different
-        SpokenWordResult.Status.MISSED -> HeardStatus.Missed
-        SpokenWordResult.Status.UNKNOWN_DEFAULT_OPEN_API -> null
-    }
-
 @Composable
 private fun PracticeWord(
-    word: SpokenWordResult,
+    word: SpokenPracticeWord,
     language: String,
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.sm)
 
-    // The chip's layout box is the chip it draws, so a short word keeps the sentence's gap to its neighbors; a tap
-    // anywhere in the 48dp target around it still picks it.
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         Surface(
             selected = selected,
@@ -160,12 +139,10 @@ private fun PracticeWord(
             shape = shape,
             border = if (selected && LocalMoreContrast.current) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
         ) {
-            HeardWord(
+            Text(
                 word.text,
-                word.status.heard(),
-                word.heard,
-                MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
-                Modifier.padding(horizontal = 4.dp, vertical = ROOM_FOR_WAVE),
+                Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
             )
         }
     }
@@ -202,7 +179,5 @@ private fun PracticePanel(
         word.tip?.let { RichText(text = it, style = MaterialTheme.typography.bodyMedium) }
     }
 }
-
-private val ROOM_FOR_WAVE = 3.dp
 
 private const val PICKED_FILL = 0.2f

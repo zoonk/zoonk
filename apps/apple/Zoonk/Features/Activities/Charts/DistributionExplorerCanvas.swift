@@ -321,6 +321,8 @@ struct DistributionExplorerCanvas: View {
       ? domain.lowerBound...(handles.to - step) : (handles.from + step)...domain.upperBound
     let value = handles[keyPath: key]
     let x = (proxy.position(forX: value) ?? 0) + plot.minX
+    let lower = (proxy.position(forX: handles.from) ?? 0) + plot.minX
+    let crowded = key == \.to && x - lower < 44
 
     return ChartsHandle(tint: .vizAccent, isEnabled: !isChecked)
       .chartsAdjustable(
@@ -342,7 +344,7 @@ struct DistributionExplorerCanvas: View {
           },
         isEnabled: !isChecked
       )
-      .position(x: x, y: plot.maxY)
+      .position(x: x, y: plot.maxY - (crowded ? 44 : 0))
   }
 
   private func move(

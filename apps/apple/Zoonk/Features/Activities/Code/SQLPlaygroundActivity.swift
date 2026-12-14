@@ -105,6 +105,7 @@ private struct SQLPlaygroundCanvas: View {
   let fields: SQLPlaygroundFields
 
   @State private var runner = CodeSQLRunner()
+  @State private var opensToAnswer = true
   @ActivityState private var source: EditorSource
   @State private var selection: TextSelection?
   @FocusState private var isEditorFocused: Bool
@@ -119,10 +120,13 @@ private struct SQLPlaygroundCanvas: View {
   init(context: ActivityCanvasContext, fields: SQLPlaygroundFields) {
     self.context = context
     self.fields = fields
+    if case .checked = context.phase { _opensToAnswer = State(initialValue: false) }
+    let saved = try? context.answer?.decode(as: SQLResult.self)
     _source = ActivityState(
-      wrappedValue: EditorSource(context.phase == .explore ? fields.solution : ""), "query")
+      wrappedValue: EditorSource(context.phase == .explore ? fields.solution : saved?.query ?? ""),
+      "query")
     _queryRun = ActivityState(
-      wrappedValue: (try? context.answer?.decode(as: SQLResult.self)).map(SQLRun.done), "queryRun")
+      wrappedValue: saved.map(SQLRun.done), "queryRun")
   }
 
   private var isChecked: Bool {
@@ -152,7 +156,7 @@ private struct SQLPlaygroundCanvas: View {
         SQLTableViewer(table: table)
       }
 
-      editor
+      if opensToAnswer || !query.isEmpty { editor }
 
       // What a run did, under Run, where its result appears.
       if runtime == .failed {
@@ -349,7 +353,12 @@ private struct SQLPlaygroundCanvas: View {
       }
 
       activeRun = nil
-      queryRun = run
+      if case .done(var rows) = run {
+        rows.query = sql.utf16.count <= CodeSQLRunner.maxCellLength ? sql : nil
+        queryRun = .done(rows)
+      } else {
+        queryRun = run
+      }
       editorRun.show(ran: sql, current: query)
       // A worker a timeout ended reloads sql.js on the next run, which can fail offline.
       if run == .unavailable {

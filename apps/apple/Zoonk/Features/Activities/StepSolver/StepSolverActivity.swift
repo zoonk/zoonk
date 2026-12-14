@@ -134,12 +134,11 @@ private struct StepSolverCanvas: View {
     let isDone = index < current
     let isCurrent = index == current
     let isFirstPickWrong = stepPicks.first.map { $0 != step.correct?.id } ?? false
-    let wrongPicks = step.choices.filter { stepPicks.contains($0.id) && !$0.isCorrect }
+    let lastWrong = step.choices.first { $0.id == stepPicks.last && !$0.isCorrect }
 
     HStack(alignment: .firstTextBaseline, spacing: 12) {
       StepSolverMarker(
-        number: index + 1, isDone: isDone, isCurrent: isCurrent,
-        isWrong: isChecked && isFirstPickWrong)
+        number: index + 1, isDone: isDone, isCurrent: isCurrent)
 
       VStack(alignment: .leading, spacing: 10) {
         Group {
@@ -168,7 +167,7 @@ private struct StepSolverCanvas: View {
             }
           }
 
-          if let lastWrong = wrongPicks.last {
+          if let lastWrong {
             LessonRichText(lastWrong.reason)
               .typeStyle(.body)
               .foregroundStyle(.destructiveText)
@@ -188,11 +187,14 @@ private struct StepSolverCanvas: View {
         {
           let picked = LessonRichText.typeset(first.text)
 
-          firstPick(picked.quoted(spoken: false, legibility: legibilityWeight))
-            .typeStyle(.body.weight(.medium))
-            .foregroundStyle(.destructiveText)
-            .accessibilityLabel(
-              firstPick(picked.quoted(spoken: true, legibility: legibilityWeight)))
+          HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "xmark").accessibilityHidden(true)
+            firstPick(picked.quoted(spoken: false, legibility: legibilityWeight))
+          }
+          .typeStyle(.body.weight(.medium))
+          .foregroundStyle(.destructiveText)
+          .accessibilityLabel(
+            firstPick(picked.quoted(spoken: true, legibility: legibilityWeight)))
         }
       }
     }
@@ -231,18 +233,17 @@ private struct StepSolverMarker: View {
   let number: Int
   let isDone: Bool
   let isCurrent: Bool
-  let isWrong: Bool
 
   @ScaledMetric(relativeTo: .subheadline) private var size = 30.0
 
   var body: some View {
     Group {
       if isDone {
-        Image(systemName: isWrong ? "xmark" : "checkmark")
+        Image(systemName: "checkmark")
           .fontWeight(.bold)
           .foregroundStyle(Color(.background))
           .frame(width: size, height: size)
-          .background(isWrong ? Color.destructive : Color.success, in: .circle)
+          .background(Color.success, in: .circle)
       } else {
         Text(number, format: .number)
           .typeStyle(.note.weight(.semibold).monospaced())

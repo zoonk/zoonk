@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,12 +42,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -65,6 +65,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
@@ -391,7 +392,7 @@ private fun DidntGetItButton() {
     GhostAction(
         label = stringResource(R.string.player_didnt_get_it),
         onClick = simpler.ask,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        underline = true,
         leading = simpler.look?.let { look -> { Buddy(look, Modifier.size(BUDDY_FACE), crop = BuddyCrop.Face) } },
     )
 }
@@ -889,16 +890,15 @@ internal fun GhostAction(
 internal fun GhostAction(
     label: String,
     onClick: () -> Unit,
-    color: Color = Color.Unspecified,
+    underline: Boolean = false,
     leading: (@Composable () -> Unit)?,
 ) {
     TextButton(
         onClick = onClick,
         edge = ButtonEdge.Start,
-        colors = ButtonDefaults.textButtonColors(contentColor = color),
     ) {
         leading?.let { Box(Modifier.padding(end = 8.dp)) { it() } }
-        Text(label)
+        Text(label, textDecoration = if (underline) TextDecoration.Underline else null)
     }
 }
 
@@ -926,6 +926,8 @@ internal fun StepWayOut(
         Text(label)
     }
 }
+
+val LocalVisibleAnswer = compositionLocalOf<MutableState<String?>?> { null }
 
 data class ChoiceOption(
     val id: String,
@@ -967,6 +969,7 @@ fun ChoiceOptions(
             ShownOption(index + 1, option, picked, result)
         }
 
+    val visibleAnswer = LocalVisibleAnswer.current
     AnswerOptionGroup(Modifier.semantics { contentDescription = label }, stacked = stacked) {
         shown.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -975,7 +978,20 @@ fun ChoiceOptions(
                         marker = item.marker,
                         picked = item.picked,
                         result = item.result,
-                        modifier = Modifier.weight(1f),
+                        modifier =
+                            Modifier.weight(1f).then(
+                                if (visibleAnswer != null && item.result == AnswerResult.Right && !stacked) {
+                                    Modifier.onGloballyPositioned { row ->
+                                        val visible = row.boundsInWindow()
+                                        visibleAnswer.value =
+                                            item.option.text.takeIf {
+                                                visible.height >= row.size.height && visible.width >= row.size.width
+                                            }
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            ),
                         enabled = !locked && !isChecked,
                         stacked = stacked,
                         guessed = isGuess,

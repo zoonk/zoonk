@@ -102,7 +102,7 @@ function useWordTake({
       });
 
   const cue =
-    ready && mic.available ? (
+    ready && ready.notice !== "signUpRequired" && mic.available ? (
       <RecordCue checking={pending} prompt={prompt} recorder={mic.recorder} />
     ) : null;
 
@@ -173,14 +173,16 @@ export function PronunciationReviewScreen({
             {round.failures > 0 && !round.isPending && (
               <AnswersSaveError failures={round.failures} onRetry={round.retryFinish} />
             )}
-            <WordActions
-              available={mic.available}
-              graded={graded}
-              isLast={isLast}
-              leaveHref={leaveHref}
-              mic={mic.recorder}
-              round={round}
-            />
+            {(ready?.notice !== "signUpRequired" || !mic.available) && (
+              <WordActions
+                available={mic.available}
+                graded={graded}
+                isLast={isLast}
+                leaveHref={leaveHref}
+                mic={mic.recorder}
+                round={round}
+              />
+            )}
           </>
         }
         footerNote={ready ? take.note : disputeNote}

@@ -165,7 +165,7 @@ private struct PronunciationRoundView: View {
           PronunciationSentenceView(
             listen: listen, grade: marked(state.grade, dispute: round.dispute),
             canListen: !isTakeOn,
-            cue: canRecord
+            cue: canRecord && !needsAccount(state)
               ? RecordCue(recorder: recorder, isChecking: round.isPending, prompt: prompt(state))
               : nil
           )
@@ -216,6 +216,11 @@ private struct PronunciationRoundView: View {
   ) -> PronunciationRound.Grade? {
     guard let grade, !grade.isCorrect, dispute?.isDisputed == true else { return grade }
     return nil
+  }
+
+  private func needsAccount(_ state: PronunciationRound.SentenceState) -> Bool {
+    if case .ready(.limit(let limit)) = state { return limit.needsAccount }
+    return false
   }
 
   private func canRecord(_ state: PronunciationRound.SentenceState) -> Bool {
@@ -357,6 +362,8 @@ private struct PronunciationRoundView: View {
         .keyboardShortcut(.defaultAction)
         .practiceMainAction()
       }
+    case .ready where needsAccount(state):
+      EmptyView()
     case .ready:
       PracticeActionRow {
         if recorder.microphoneProblem != nil {

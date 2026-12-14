@@ -62069,6 +62069,11 @@
               "rows"
             ]
           },
+          "query": {
+            "description": "The SQL that returned these rows, when saved with the attempt.",
+            "type": "string",
+            "maxLength": 10000
+          },
           "rows": {
             "maxItems": 200,
             "type": "array",
@@ -90655,6 +90660,11 @@
             "enum": [
               "rows"
             ]
+          },
+          "query": {
+            "description": "The SQL that returned these rows, when saved with the attempt.",
+            "type": "string",
+            "maxLength": 10000
           },
           "rows": {
             "maxItems": 200,
