@@ -94,7 +94,7 @@ jobs:
           name: profile-tests-${{ matrix.shard }}
           path: apps/android/build/reports/profile/
       - name: Save this build
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: ./.github/actions/android-last-build
         with:
           build: tests-${{ matrix.shard }}
@@ -148,7 +148,7 @@ jobs:
           name: profile-${{ github.job }}-${{ matrix.job }}
           path: apps/android/build/reports/profile/
       - name: Save this build
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: ./.github/actions/android-last-build
         with:
           build: ${{ matrix.job }}
@@ -180,18 +180,19 @@ jobs:
           name: profile-style
           path: apps/android/build/reports/profile/
       - name: Save this build
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: ./.github/actions/android-last-build
         with:
           build: style
           save: true
 
-  # Each job on main saves its build as an artifact, and only the newest is ever restored. The one
-  # before it stays for a job that is still downloading it.
+  # Each job saves its build as an artifact after a push to main, and only the newest is ever
+  # restored. The one before it stays for a job that is still downloading it. An artifact a pull
+  # request uploaded under the same name is neither counted nor deleted.
   prune:
     name: prune
     needs: [tests, gradle, style]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -205,6 +206,7 @@ jobs:
             --jq '.artifacts[].name | select(startswith("android-build-"))' \
             | while read -r name; do
               gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" \
-                --jq '.artifacts | sort_by(.created_at) | reverse | .[2:][].id' \
+                --jq '[.artifacts[] | select(.workflow_run.head_branch == "main" and .workflow_run.head_repository_id == (env.GITHUB_REPOSITORY_ID | tonumber))]
+                  | sort_by(.created_at) | reverse | .[2:][].id' \
                 | xargs -r -I{} gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/{}"
             done

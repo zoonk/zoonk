@@ -24,8 +24,9 @@ runs:
   steps:
     # The build is a workflow artifact and not an Actions cache entry: the repository's cache storage
     # is full, so an entry nothing read for a few hours is evicted, and the first pull request after
-    # a quiet stretch would build from scratch. Only this repository's own runs on main are trusted:
-    # a pull request, a fork's included, can upload an artifact under any name.
+    # a quiet stretch would build from scratch. A pull request, a fork's included, can upload an
+    # artifact under any name, so the build is looked up through the runs that pushes to main
+    # started. The newest of them may still be running or may have failed this job.
     - name: Find the last build
       id: find
       if: inputs.save != 'true'
@@ -34,12 +35,14 @@ runs:
         GH_TOKEN: ${{ github.token }}
         ARTIFACT: android-build-${{ inputs.build }}
       run: |
-        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$ARTIFACT&per_page=30" --jq '
-          [.artifacts[] | select(
-            (.expired | not)
-            and .workflow_run.head_branch == "main"
-            and .workflow_run.head_repository_id == (env.GITHUB_REPOSITORY_ID | tonumber)
-          )] | max_by(.created_at) // empty | "run=\(.workflow_run.id)"' >> "$GITHUB_OUTPUT"
+        runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&event=push&per_page=10" --jq '.workflow_runs[].id')
+        for run in $runs; do
+          saved=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=$ARTIFACT" --jq '[.artifacts[] | select(.expired | not)] | length')
+          if [[ "$saved" != 0 ]]; then
+            echo "run=$run" >> "$GITHUB_OUTPUT"
+            break
+          fi
+        done
 
     - name: Download the last build
       if: steps.find.outputs.run
