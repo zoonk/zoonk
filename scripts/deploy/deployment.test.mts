@@ -98,6 +98,7 @@ describe(deploy, () => {
       expect(call.url.searchParams.get("withCache")).toBe(
         call.body.name === "zoonk-api" ? "1" : null,
       );
+
       expect(call.body).toHaveProperty("autoAssignCustomDomains", false);
       expect(call.body).not.toHaveProperty("buildMachine");
       expect(call.body).not.toHaveProperty("customEnvironmentSlugOrId");
@@ -195,6 +196,7 @@ describe(deploy, () => {
       expect(call.url.searchParams.get("withCache")).toBe(
         call.body.name === "zoonk-api" ? "1" : null,
       );
+
       expect(call.body).not.toHaveProperty("buildMachine");
     }
 
