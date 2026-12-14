@@ -87,25 +87,49 @@ export function useVisibleCorrection({ result, step }: ShownVerdict) {
       return;
     }
 
-    const option = document.querySelector(
-      `#${LESSON_CONTENT_ID} [data-slot=player-choice-scene-options] [data-result=right] [data-slot=player-choice-scene-option-text]`,
+    const content = document.querySelector(`#${LESSON_CONTENT_ID}`);
+    const bar = content?.querySelector("[data-slot=bottom-bar]");
+
+    const option = content?.querySelector(
+      "[data-slot=player-choice-scene-options] [data-result=right] [data-slot=player-choice-scene-option-text]",
     );
 
     const row = option?.closest("[data-slot=answer-option]");
 
-    if (!row || option?.textContent?.replaceAll("\u00A0", " ") !== result.correctAnswer) {
+    if (
+      !content ||
+      !bar ||
+      !row ||
+      option?.textContent?.replaceAll("\u00A0", " ") !== result.correctAnswer
+    ) {
       return;
     }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(entry?.intersectionRatio === 1 ? step.id : null);
-      },
-      { threshold: 1 },
-    );
+    const measure = () => {
+      const box = row.getBoundingClientRect();
+      const frame = content.getBoundingClientRect();
+      const bottom = Math.min(frame.bottom, bar.getBoundingClientRect().top);
 
+      const shown =
+        box.height > 0 &&
+        box.top >= frame.top &&
+        box.bottom <= bottom &&
+        box.left >= frame.left &&
+        box.right <= frame.right;
+
+      setVisible(shown ? step.id : null);
+    };
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    observer.observe(bar);
     observer.observe(row);
-    return () => observer.disconnect();
+    content.addEventListener("scroll", measure);
+
+    return () => {
+      observer.disconnect();
+      content.removeEventListener("scroll", measure);
+    };
   }, [eligible, result.correctAnswer, step.id]);
 
   return eligible && visible === step.id;

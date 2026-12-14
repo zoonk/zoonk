@@ -41,6 +41,35 @@ async function answerRight() {
   await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 }
 
+async function reopenSql(query?: string) {
+  const sql = activityStep({ content: activityContentFixtures.sqlPlayground });
+  const lesson = buildLesson([sql, teachingStep("explanation"), teachingStep("check")]);
+
+  const resume = [
+    runAnswer({
+      answer: {
+        answer: { columns: ["answer"], kind: "rows", query, rows: [[7]] },
+        kind: "activity",
+      },
+      stepId: sql.id,
+    }),
+  ];
+
+  const adapters = buildAdapters(lesson, {
+    startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+  });
+
+  renderLessonPlayer({ adapters, lesson, resume });
+
+  await page.getByRole("button", { name: "Previous screen" }).click();
+
+  await expect.element(page.getByText("Your result: 1 row")).toBeVisible();
+
+  expect(adapters.checkStep).not.toHaveBeenCalled();
+
+  return page.getByRole("textbox", { name: "Query" });
+}
+
 describe("coming back to a lesson", () => {
   it("only preselects an answer supplied when the player opens, checking it on a learner tap", async () => {
     const first = teachingStep("check");
@@ -243,38 +272,19 @@ describe("coming back to a lesson", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 
-  it.each(["SELECT 7 AS answer", undefined])(
-    "reopens checked SQL rows with only their submitted query (%s)",
-    async (query) => {
-      const sql = activityStep({ content: activityContentFixtures.sqlPlayground });
-      const lesson = buildLesson([sql, teachingStep("explanation"), teachingStep("check")]);
+  it("reopens the saved SQL query read-only with the rows it returned", async () => {
+    const query = "SELECT 7 AS answer";
+    const editor = await reopenSql(query);
 
-      const resume = [
-        runAnswer({
-          answer: {
-            answer: { columns: ["answer"], kind: "rows", query, rows: [[7]] },
-            kind: "activity",
-          },
-          stepId: sql.id,
-        }),
-      ];
+    await expect.element(editor).toHaveAttribute("readonly");
+    await expect.element(editor).toHaveValue(query);
+  });
 
-      const adapters = buildAdapters(lesson, {
-        startLesson: () => Promise.resolve(startedRun({ answers: resume })),
-      });
+  it("shows legacy rows without an empty query editor", async () => {
+    const editor = await reopenSql();
 
-      renderLessonPlayer({ adapters, lesson, resume });
-
-      await page.getByRole("button", { name: "Previous screen" }).click();
-
-      const editor = page.getByRole("textbox", { name: "Query" });
-
-      expect(editor.query()?.getAttribute("readonly")).toBe(query ? "" : undefined);
-      expect(editor.query()?.textContent).toBe(query);
-
-      await expect.element(page.getByText("Your result: 1 row")).toBeVisible();
-    },
-  );
+    await expect.element(editor).not.toBeInTheDocument();
+  });
 
   it("shows a reopened code runner's right output beside a program that prints it", async () => {
     const runner = activityStep({ content: activityContentFixtures.codeRunner });

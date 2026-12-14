@@ -690,9 +690,16 @@ private fun GridPalette(
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
         )
         if (activeCell == null) return@Column
+        val place = grid.places[activeCell]
+        val symbol = if (grid.rule == GridRule.Sum) "+" else "×"
+        Text(
+            "${place.row} $symbol ${place.column}",
+            Modifier.then(if (isChecked) Modifier.reservesRoom() else Modifier),
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+        )
         val keys = optionKeysShown() && enabled
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val minTile = if (grid.isAllele) 88.dp else 56.dp
+            val minTile = if (grid.isAllele) 68.dp else 56.dp
             val columns =
                 ((maxWidth + GAP) / (minTile * LocalDensity.current.fontScale + GAP)).toInt().coerceIn(
                     1,

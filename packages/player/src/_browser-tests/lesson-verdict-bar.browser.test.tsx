@@ -83,9 +83,7 @@ describe("a check's verdict in the bottom bar", () => {
           content: {
             ...step.content,
             options: step.content.options.map((option) =>
-              option.id === "size"
-                ? { ...option, text: "The size of each small particle. ".repeat(16) }
-                : option,
+              option.isCorrect ? option : { ...option, text: `${option.text}. `.repeat(22) },
             ),
           },
         },
@@ -107,9 +105,20 @@ describe("a check's verdict in the bottom bar", () => {
       await expect.element(verdict().getByText(right, { exact: true })).toBeInViewport();
       await expect.poll(() => answer()?.classList.contains("sr-only")).toBe(false);
 
-      scroller.scrollTo({ top: 0 });
+      const row = page.getByRole("radio", { name: right }).element();
+      const bar = verdict().element().closest("[data-slot=bottom-bar]")!;
+
+      scroller.scrollBy({
+        top: row.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 40,
+      });
 
       await expect.poll(() => answer()?.classList.contains("sr-only")).toBe(true);
+
+      scroller.scrollBy({
+        top: row.getBoundingClientRect().top - bar.getBoundingClientRect().top - 4,
+      });
+
+      await expect.poll(() => answer()?.classList.contains("sr-only")).toBe(false);
     });
   });
 

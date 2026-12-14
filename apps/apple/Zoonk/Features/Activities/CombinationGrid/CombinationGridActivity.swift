@@ -19,7 +19,7 @@ private struct CombinationGridCanvas: View {
   @ActivityState private var activeCell: Int?
   @ScaledMetric(relativeTo: .body) private var cellSize = 56.0
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard
-  @ScaledMetric(relativeTo: .body) private var optionWidth = 72.0
+  @ScaledMetric(relativeTo: .body) private var optionWidth = 68.0
 
   init(fields: CombinationGridFields, context: ActivityCanvasContext) {
     self.fields = fields
@@ -318,7 +318,15 @@ private struct CombinationGridCanvas: View {
       .typeStyle(.body.weight(.medium))
       .opacity(isChecked ? 0 : 1)
 
-      if activeCell != nil {
+      if let activeCell {
+        let columns = fields.columns.values
+        let row = fields.rows.values[activeCell / columns.count]
+        let column = columns[activeCell % columns.count]
+        let symbol = fields.rule == "sum" ? "+" : "×"
+        Text(verbatim: "\(row) \(symbol) \(column)")
+          .typeStyle(.body.weight(.semibold))
+          .opacity(isChecked ? 0 : 1)
+
         LazyVGrid(
           columns: [GridItem(.adaptive(minimum: optionWidth), spacing: 8)], alignment: .leading,
           spacing: 8

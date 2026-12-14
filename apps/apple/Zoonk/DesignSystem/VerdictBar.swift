@@ -285,19 +285,24 @@ struct VerdictBarCount: View {
   let right: Int
   let total: Int
   var prefix: LocalizedStringResource?
+  @Environment(\.legibilityWeight) private var legibility
   @Environment(\.colorScheme) private var colorScheme
 
   static func label(_ count: VerdictCount) -> LocalizedStringResource {
     LocalizedStringResource("\(count.right) of \(count.total)", table: "DesignSystem")
   }
 
+  private func prefixedCount(_ prefix: LocalizedStringResource) -> AttributedString {
+    var label = AttributedString(String(localized: prefix))
+    label.font = TypeStyle.meta.runFont(legibility: legibility)
+    return label + AttributedString("  " + String(localized: Self.label((right, total))))
+  }
+
   var body: some View {
     let count = Text(Self.label((right, total)))
     Group {
       if let prefix {
-        Text(
-          verbatim: "\(String(localized: prefix))  \(String(localized: Self.label((right, total))))"
-        )
+        Text(prefixedCount(prefix))
       } else {
         count
       }

@@ -219,7 +219,13 @@ fun VerdictCount(
     val colors = MaterialTheme.colorScheme
     val count = stringResource(R.string.verdict_count_of, formatNumber(right.toDouble(), locale), formatNumber(total.toDouble(), locale))
     Text(
-        if (label == null) count else "$label  $count",
+        buildAnnotatedString {
+            if (label != null) {
+                withStyle(SpanStyle(fontFamily = MaterialTheme.typography.labelMedium.fontFamily)) { append(label) }
+                append("  ")
+            }
+            append(count)
+        },
         color = if (colors.background.luminance() < HALF) colors.onSurface else colors.onSurfaceVariant,
         style = MaterialTheme.zoonkType.data.copy(fontWeight = FontWeight.Medium),
     )

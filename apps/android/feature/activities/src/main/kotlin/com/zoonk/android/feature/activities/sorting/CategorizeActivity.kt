@@ -71,6 +71,7 @@ import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
@@ -195,32 +196,18 @@ private fun CategorizeActivity(props: ActivityProps) {
             val right = expected?.let { pairs -> items.count { placements[it.id] == pairs[it.id] } }
             val statusStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
             if (card != null && !props.isChecked) {
-                var expanded by remember(card.id) { mutableStateOf(false) }
-                Row(
-                    Modifier.clickable(enabled = sorted > 0, role = Role.Button) { expanded = !expanded },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = statusStyle,
-                    )
-                    if (sorted > 0) {
-                        Icon(
-                            painterResource(if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-                if (expanded) {
-                    groups.forEach { group ->
-                        val placed = items.filter { placements[it.id] == group.id }
-                        if (placed.isNotEmpty()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                RichInlineText(group.label, style = MaterialTheme.typography.titleSmall)
-                                placed.forEach { RichInlineText(it.text, style = MaterialTheme.typography.bodyMedium) }
+                val label = pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
+                if (sorted == 0) {
+                    Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = statusStyle)
+                } else {
+                    QuietDisclosure(label) {
+                        groups.forEach { group ->
+                            val placed = items.filter { placements[it.id] == group.id }
+                            if (placed.isNotEmpty()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    RichInlineText(group.label, style = MaterialTheme.typography.titleSmall)
+                                    placed.forEach { RichInlineText(it.text, style = MaterialTheme.typography.bodyMedium) }
+                                }
                             }
                         }
                     }
