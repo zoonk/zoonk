@@ -99,7 +99,6 @@
   "onboarding_language_test_play": "86f599e1efa1e7e5287740fe426ca9652f1a16af6c185c8ca04348b57e302e8a",
   "onboarding_language_test_play_again": "c80ceda520feeb9e582bda02496f72cd1043450aa0b802ca007d30f5e215ff78",
   "onboarding_language_test_reading": "db1071b1596bf52dddaf9fad28ef2bd643fb9e46a69396a5cbd071ef35cd23e6",
-  "onboarding_language_test_skip_question": "0afb1cd286ff78fb94976faa65fd6771ea9b2ca0d6bd69d1b6afdd3e5d14fe33",
   "onboarding_language_test_speaking": "c22f997eb9cd1d4a560d9b4e35f94e2ed4dd30ed75e0544b36e14a79a5c37c26",
   "onboarding_language_test_use_app_in": "65dd4268359e0344c537da2ce1d739465d87d08003bafe518a7c1d9ce3169521",
   "onboarding_language_test_writing": "dea74232637120d287c91724333a89b8fef1b89fd7e0b6a704c1a4879bf1daa1",
@@ -550,7 +549,6 @@
     <string name="onboarding_language_test_use_app_in">Utiliser l’app en %1$s</string>
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">Je n’ai pas compris</string>
-    <string name="onboarding_language_test_skip_question">Sauter cette question</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
     <string name="onboarding_language_test_cant_listen">Je ne peux pas écouter maintenant</string>
     <string name="onboarding_language_test_audio_on_its_way">Le message vocal arrive…</string>

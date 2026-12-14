@@ -67479,7 +67479,7 @@
             "properties": {
               "audio": {
                 "nullable": true,
-                "description": "For listening, the message's recording; null while it's being made (audioPending) or when it couldn't be: then ask for it with POST /speech-clips when the learner plays it",
+                "description": "The bank's listening recording. Null while pending or unavailable. A missing recording can be skipped without affecting the score and is never generated through /speech-clips",
                 "type": "object",
                 "properties": {
                   "checking": {
@@ -67517,7 +67517,7 @@
               },
               "audioPending": {
                 "type": "boolean",
-                "description": "The listening message's recording is still being made: read the test again in a few seconds"
+                "description": "The bank still owes this recording. A later read of the test can return the clip"
               },
               "id": {
                 "type": "string"
@@ -67542,7 +67542,7 @@
               },
               "passage": {
                 "type": "string",
-                "description": "For listening, the message the app reads aloud"
+                "description": "For listening, the transcript of the bank recording"
               },
               "question": {
                 "type": "string"
@@ -67587,7 +67587,7 @@
             "properties": {
               "audio": {
                 "nullable": true,
-                "description": "For listening, the message's recording; null while it's being made (audioPending) or when it couldn't be: then ask for it with POST /speech-clips when the learner plays it",
+                "description": "The bank's listening recording. Null while pending or unavailable. A missing recording can be skipped without affecting the score and is never generated through /speech-clips",
                 "type": "object",
                 "properties": {
                   "checking": {
@@ -67625,7 +67625,7 @@
               },
               "audioPending": {
                 "type": "boolean",
-                "description": "The listening message's recording is still being made: read the test again in a few seconds"
+                "description": "The bank still owes this recording. A later read of the test can return the clip"
               },
               "id": {
                 "type": "string"
@@ -67650,7 +67650,7 @@
               },
               "passage": {
                 "type": "string",
-                "description": "For listening, the message the app reads aloud"
+                "description": "For listening, the transcript of the bank recording"
               },
               "question": {
                 "type": "string"
