@@ -17,10 +17,10 @@ function correctionsMatch({
   corrections,
   expected,
 }: {
-  corrections: TypedAnswerGrade["corrections"];
+  corrections: string[];
   expected: string[];
 }): boolean {
-  const named = corrections.map((correction) => correction.right.toLowerCase());
+  const named = corrections.map((right) => right.toLowerCase());
 
   return (
     named.length === expected.length &&
@@ -58,22 +58,30 @@ export const scoreTypedAnswerGrade: TaskScorer<GradeTypedAnswerExpected> = ({
 
   const grade = JSON.parse(output) as Pick<
     TypedAnswerGrade,
-    "corrections" | "feedback" | "isCorrect" | "keyPoints"
-  >;
+    "feedback" | "isCorrect" | "keyPoints" | "method"
+  > &
+    Partial<Pick<TypedAnswerGrade, "corrections">>;
 
   const predictedKeyPoints = grade.keyPoints?.map((keyPoint) => keyPoint.met) ?? null;
   const verdictMatches = grade.isCorrect === testCase.expected.isCorrect;
 
   const expectedCorrections = testCase.expected.corrections ?? [];
-  const predictedCorrections = grade.corrections.map((correction) => correction.right);
+  const predictedCorrections = grade.corrections?.map((correction) => correction.right) ?? [];
 
   const keyPointsMatch =
     JSON.stringify(predictedKeyPoints) === JSON.stringify(testCase.expected.keyPoints) &&
-    correctionsMatch({ corrections: grade.corrections, expected: expectedCorrections });
+    correctionsMatch({ corrections: predictedCorrections, expected: expectedCorrections });
+
+  const needsFeedback = grade.method === "model" || testCase.expected.keyPoints !== null;
 
   const feedbackIssue =
-    findPraiseMismatch({ feedback: grade.feedback, isCorrect: grade.isCorrect }) ??
-    findFeedbackWritingIssue({ feedback: grade.feedback, language: testCase.userInput.language });
+    needsFeedback && (typeof grade.feedback !== "string" || !grade.feedback.trim())
+      ? "missing model feedback"
+      : (findPraiseMismatch({ feedback: grade.feedback, isCorrect: grade.isCorrect }) ??
+        findFeedbackWritingIssue({
+          feedback: grade.feedback,
+          language: testCase.userInput.language,
+        }));
 
   const verdict = `Expected ${toLabel(testCase.expected.isCorrect)} with key points ${JSON.stringify(testCase.expected.keyPoints)} and corrections ${JSON.stringify(expectedCorrections)}; got ${toLabel(grade.isCorrect)} with ${JSON.stringify(predictedKeyPoints)} and ${JSON.stringify(predictedCorrections)}.`;
   const conclusion = feedbackIssue ? `${verdict} Feedback: ${feedbackIssue}.` : verdict;

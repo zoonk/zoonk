@@ -408,14 +408,14 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
     "Model",
     "Kind",
     "Avg score (scored outputs)",
-    "Accuracy",
-    "Code checks",
+    task.evaluationLabel ? `${task.evaluationLabel} accuracy` : "Accuracy",
+    task.id === "goal-specificity" ? "Goal split checks" : "Code checks",
     "Judge-flagged key flaws",
     "Estimated cost / 1k runs",
     "p50",
     "p95",
     ...(task.latencyBudget ? ["Budget"] : []),
-    "Scored / sampled",
+    task.evaluationLabel ? "Full outputs scored / sampled" : "Scored / sampled",
     "Attempted (recorded)",
     "Generated",
     "Generation failures",
@@ -656,6 +656,11 @@ async function savedModelIds(taskId: string): Promise<string[]> {
 }
 
 function caseNote(result: EvalResult): string {
+  if (result.classification?.labelOnly) {
+    const { expected, predicted } = result.classification;
+    return `- ${result.testCase.id} · classification only · expected ${expected}, got ${predicted ?? "no label"}`;
+  }
+
   const score = hasValidScore(result) ? calculateScore(result).toFixed(2) : "needs a look";
   const { codeCheck } = result;
 

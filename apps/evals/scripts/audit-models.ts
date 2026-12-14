@@ -7,7 +7,7 @@ import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
 import { formatDollars, formatSeconds } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
-import { DEFAULT_REASONING, getModelById } from "@/lib/models";
+import { DEFAULT_REASONING, getModelById, onlyClassifies } from "@/lib/models";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { type TaskStats, getStatsFromResults } from "@/lib/stats";
@@ -203,7 +203,8 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
 
   const models = [...outputs.keys()].flatMap((modelId) => {
     const model = getModelById(modelId);
-    return model ? [{ model, modelId }] : [];
+
+    return model && !onlyClassifies({ model, task }) ? [{ model, modelId }] : [];
   });
 
   const inputHashes = new Map(
