@@ -186,11 +186,13 @@ async function buildPracticeStory({
   missionMoment,
   scope,
   settled,
+  timeZone,
   userId,
 }: {
   missionMoment: Awaited<ReturnType<typeof loadMissionMoment>>;
   scope: Extract<Awaited<ReturnType<typeof loadCompletionScope>>, { status: "ready" }>;
   settled: Awaited<ReturnType<typeof settlePracticeRun>>;
+  timeZone: string;
   userId: string;
 }): Promise<CompletionStory> {
   const { answers } = scope;
@@ -211,6 +213,7 @@ async function buildPracticeStory({
   return withLiveAwards({
     completedAt: completedAt ?? answers.at(-1)?.answeredAt ?? null,
     story: earnedStory,
+    timeZone,
     userId,
   });
 }
@@ -314,7 +317,8 @@ export async function settleMistakePractice(
   ]);
 
   const story =
-    completion?.story ?? (await buildPracticeStory({ missionMoment, scope, settled, userId }));
+    completion?.story ??
+    (await buildPracticeStory({ missionMoment, scope, settled, timeZone, userId }));
 
   return {
     result: { ...result, ...celebration, ...upNext, hasMorePractice, missionMoment, story },

@@ -115,7 +115,10 @@ export async function completeBlockMoment({
       opening: doneBeat({ ...result, completionId: blockId, taskKind: block.kind }),
     });
 
-  const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
+  const story = facts
+    ? await withLiveAwards({ completedAt, story: facts, timeZone, userId })
+    : undefined;
+
   const goalNext = goal.next;
   const held = goalNext ? getNextHold(goalNext) : null;
 

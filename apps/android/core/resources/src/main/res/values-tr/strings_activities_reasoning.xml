@@ -2,10 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_reasoning_argument_ready": "93942736f88e006e4b81d477a6e170702c1f2799ee9d8999d51527a041dca07b",
-  "activities_reasoning_badge_build_argument": "03753ed0f83fcd5a1364ab1fe167d1b909230163d876d989e0f1a1809c7113e4",
-  "activities_reasoning_badge_compare_sources": "0cb5e60d7c83e37a5eb6a56d98d9f1a987e7d43ae203f2172454e22525dc30bf",
-  "activities_reasoning_badge_explore_map": "01ba3282f2b559964c6ebe537b448f9939681578349cc723f09add3d9cf38439",
-  "activities_reasoning_badge_fill_square": "7a4b056235a3e1fdcee292850898fcc812495bac1ea6719a21d1e28b2197e74d",
   "activities_reasoning_claim": "afcea6760d715fb23471090f0e64fd90f40c01dbda77cf8db0c0bc9be73ee3b8",
   "activities_reasoning_evidence": "9e17090b759990306b137a202f8a1405276fa473bd846b30f68827bb6dce8f79",
   "activities_reasoning_evidence_chosen": "152cc65da82d045310728d4a3cab3269c0a2808b261bd1ff20ffc4ca836cfb89",
@@ -89,7 +85,6 @@
 -->
 <resources>
     <!-- A grid like a Punnett square, where the learner fills each square. -->
-    <string name="activities_reasoning_badge_fill_square">Kareyi doldur</string>
     <string name="activities_reasoning_grid_punnett">%1$s için Punnett karesi: yan tarafta %2$s (%3$s), üstte %4$s (%5$s).</string>
     <string name="activities_reasoning_grid_sums">%1$s: yan tarafta %2$s (%3$s), üstte %4$s (%5$s); her karede ilgili iki değerin toplamı var.</string>
     <string name="activities_reasoning_grid_products">%1$s: yan tarafta %2$s (%3$s), üstte %4$s (%5$s); her karede ilgili iki değerin çarpımı var.</string>
@@ -118,7 +113,6 @@
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
     <string name="activities_reasoning_grid_what_goes">%1$d. kareye ne gelmeli?</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
-    <string name="activities_reasoning_badge_compare_sources">Kaynakları karşılaştır</string>
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">İşaretle: %1$s</string>
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
@@ -136,7 +130,6 @@
     <!-- Legend entry: a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">Yanlış işaretlenen</string>
     <!-- A map the learner explores by tapping its numbered places. -->
-    <string name="activities_reasoning_badge_explore_map">Haritayı keşfet</string>
     <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
     <plurals name="activities_reasoning_map_explored">
         <item quantity="one">%1$d/%2$d yer keşfedildi</item>
@@ -206,7 +199,6 @@
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_united_kingdom">Birleşik Krallık</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
-    <string name="activities_reasoning_badge_build_argument">Bir argüman oluştur</string>
     <string name="activities_reasoning_claim">İddia</string>
     <string name="activities_reasoning_evidence">Kanıt</string>
     <string name="activities_reasoning_reasoning">Gerekçe</string>

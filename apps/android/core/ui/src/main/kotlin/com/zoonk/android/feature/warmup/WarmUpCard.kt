@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -74,6 +73,7 @@ import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.format.currentLocale
@@ -377,10 +377,13 @@ fun WaitQuizAction(
             quiz.hasNext -> R.string.warm_up_next
             else -> return
         }
+    val next = label == R.string.warm_up_next
+    val press = { if (next) quiz.next() else quiz.showQuiz(hold) }
+    if (next) hold.MainAction(press)
     OutlinedButton(
-        onClick = { if (quiz.showingProgress && !progressBeside) quiz.showQuiz(hold) else quiz.next() },
-        modifier = modifier.fillMaxWidth(),
-        trailingIcon = ForwardIcon.takeIf { label == R.string.warm_up_next },
+        onClick = press,
+        modifier = (if (next) modifier.focusOnShow() else modifier).fillMaxWidth(),
+        trailingIcon = ForwardIcon.takeIf { next },
     ) { Text(stringResource(label)) }
 }
 
@@ -404,11 +407,10 @@ private fun QuizCard(
         }
         onPauseOrDispose {}
     }
-    val firstAnswer = remember { FocusRequester() }
     NumberKeys {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Title(wait)
-            Guess(card, quiz.picked, firstAnswer) { option ->
+            Guess(card, quiz.picked) { option ->
                 quiz.pick(option, hold)
                 tracker.track(AnalyticsEvent.WarmUpAnswered(surface, card.id, quiz.index + 1, option.correct))
             }
@@ -445,7 +447,6 @@ private fun Title(wait: WaitPresentation) {
 private fun Guess(
     card: WarmUpDeckCardsInner,
     picked: String?,
-    firstAnswer: FocusRequester,
     onPick: (WarmUpDeckCardsInnerOptionsInner) -> Unit,
 ) {
     val arrives = remember(card.id) { picked == null }
@@ -465,7 +466,7 @@ private fun Guess(
                             else -> null
                         },
                     onClick = { onPick(option) },
-                    modifier = if (index == 0) Modifier.focusRequester(firstAnswer) else Modifier,
+                    modifier = if (index == 0) Modifier.focusOnShow(card.id) else Modifier,
                     enabled = picked == null,
                     keepsEnter = true,
                     guessed = true,

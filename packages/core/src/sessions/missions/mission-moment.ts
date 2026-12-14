@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
+import { studyGoalAt } from "../../learner/_utils/goal-time-zone";
 import { STUDY_SESSION_INCLUDE } from "../_utils/study-session-access";
 import { type MissionMomentView } from "../completion-contract";
 import { readMissionDocument } from "./catalog";
@@ -32,9 +33,16 @@ export async function loadMissionMoment({
     where: { missions: { array_contains: [{ completedBy: source }], path: ["picks"] }, userId },
   });
 
-  const today = now && getActivityDay({ finishedAt: now, goal: session?.goal ?? null, timeZone });
+  if (!session) {
+    return null;
+  }
 
-  if (!session || (today && today.getTime() !== session.localDate.getTime())) {
+  const goal =
+    session.goal && (await studyGoalAt({ goal: session.goal, now: now ?? new Date(), timeZone }));
+
+  const today = now && getActivityDay({ finishedAt: now, goal, timeZone });
+
+  if (today && today.getTime() !== session.localDate.getTime()) {
     return null;
   }
 
@@ -44,6 +52,6 @@ export async function loadMissionMoment({
     completed: (document?.picks ?? [])
       .filter((pick) => isSource(pick.completedBy, source))
       .map((pick) => pick.kind),
-    missions: await getDayMissions({ session }),
+    missions: await getDayMissions({ session: { ...session, goal } }),
   };
 }

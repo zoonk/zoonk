@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Rgba, over } from "./color.mts";
-import { type Mode, modePalette, resolveColor } from "./palette.mts";
+import { type Mode, modePalette, resolveColor, seeThroughColor } from "./palette.mts";
 import { readPalette } from "./read-palette.mts";
 import { subjectPalette } from "./subject-palette.mts";
 
@@ -104,6 +104,47 @@ const pairs = modes.flatMap((mode) =>
 describe("neutral text accessibility", () => {
   it.each(pairs)("$mode: $text on $surface meets $minimum:1", ({ minimum, ratio }) => {
     expect(ratio).toBeGreaterThanOrEqual(minimum);
+  });
+});
+
+// The page and sheet use background. A native plain list outside a sheet uses system white or black.
+const MINIMUM_QUIET_FILL = 1.1;
+const MINIMUM_STRONG_LINE = 3;
+
+describe.each(modes)("%s list and sheet surfaces", (mode) => {
+  const lookup = { palette, tokens: tokens[mode] };
+  const channel = mode.startsWith("dark") ? 0 : 1;
+
+  const grounds = {
+    list: { alpha: 1, blue: channel, green: channel, red: channel },
+    sheet: seeThroughColor({ ...lookup, name: "background" }),
+  };
+
+  it("keeps the sheet opaque over any page", () => {
+    expect(grounds.sheet.alpha).toBe(1);
+  });
+
+  it.each(["muted", "secondary", "selected-tint", "surface-3", "border", "input"])(
+    "keeps %s visible",
+    (name) => {
+      const fill = seeThroughColor({ ...lookup, name });
+      const strong = (name === "border" || name === "input") && mode.endsWith("MoreContrast");
+
+      for (const background of Object.values(grounds)) {
+        const ratio = contrastRatio({ background, foreground: over(fill, background) });
+
+        expect(ratio).toBeGreaterThanOrEqual(strong ? MINIMUM_STRONG_LINE : MINIMUM_QUIET_FILL);
+      }
+    },
+  );
+
+  it("keeps the disabled main action readable", () => {
+    const ratio = contrastRatio({
+      background: resolveColor({ ...lookup, name: "secondary" }),
+      foreground: resolveColor({ ...lookup, name: "muted-foreground" }),
+    });
+
+    expect(ratio).toBeGreaterThanOrEqual(MINIMUM_TEXT_CONTRAST);
   });
 });
 

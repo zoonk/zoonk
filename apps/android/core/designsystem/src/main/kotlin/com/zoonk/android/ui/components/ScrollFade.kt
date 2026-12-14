@@ -2,7 +2,9 @@ package com.zoonk.android.ui.components
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.drawWithCache
@@ -12,8 +14,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.designsystem.BuildConfig
 import kotlin.math.min
 
 /**
@@ -33,20 +40,65 @@ fun Modifier.fadingHorizontalScroll(
     }.layoutScrollSign()
         .horizontalScroll(state)
 
+val EditorScrollKey = SemanticsPropertyKey<() -> Int>("ZoonkEditorScroll")
+val FoldedPassageKey = SemanticsPropertyKey<Boolean>("ZoonkFoldedPassage")
+
+internal fun Modifier.editorScrollSign(scroll: ScrollState): Modifier =
+    if (BuildConfig.DEBUG) semantics { this[EditorScrollKey] = { scroll.maxValue } } else this
+
+/** Fade only the editable words. The outline, placeholder, count and controls stay solid. */
+@Composable
+internal fun EditorViewport(
+    scroll: ScrollState,
+    lineHeight: TextUnit,
+    words: @Composable () -> Unit,
+) {
+    Box(Modifier.wholeLines(lineHeight).verticalFade(scroll, bothEdges = true), propagateMinConstraints = true) { words() }
+}
+
+private fun Modifier.wholeLines(lineHeight: TextUnit): Modifier =
+    layout { measurable, constraints ->
+        val line = if (lineHeight.isSp) lineHeight.roundToPx() else 0
+        val limit = constraints.maxHeight
+        val height = if (constraints.hasBoundedHeight && line in 1..limit) limit - limit % line else limit
+        val field = measurable.measure(constraints.copy(minHeight = min(constraints.minHeight, height), maxHeight = height))
+        layout(field.width, maxOf(field.height, constraints.minHeight)) { field.place(0, 0) }
+    }
+
+fun Modifier.foldedPassage(): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            drawRect(Brush.verticalGradient(0.4f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+        }.then(if (BuildConfig.DEBUG) Modifier.semantics { this[FoldedPassageKey] = true } else Modifier)
+
 /** Main's `scroll-fade-b`: scrolls down and fades the bottom only while there's more below, growing over the last stretch of scroll. */
 fun Modifier.fadingVerticalScroll(state: ScrollState): Modifier =
+    verticalFade(state, bothEdges = false).layoutScrollSign().verticalScroll(state)
+
+private fun Modifier.verticalFade(
+    state: ScrollState,
+    bothEdges: Boolean,
+): Modifier =
     graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
         .drawWithContent {
             drawContent()
             val height = size.height
-            val fade = min(height * FADE_SHARE, FADE_WIDTH.toPx()) * min(1f, (state.maxValue - state.value) / REVEAL.toPx())
-            if (height <= 0f || fade <= 0f) return@drawWithContent
+            if (height <= 0f || state.maxValue == 0 || state.maxValue == Int.MAX_VALUE) return@drawWithContent
+            val fade = min(if (bothEdges) height / 3 else height * FADE_SHARE, FADE_WIDTH.toPx())
+            val top = if (bothEdges) fade * min(1f, state.value / REVEAL.toPx()) else 0f
+            val bottom = fade * min(1f, (state.maxValue - state.value) / REVEAL.toPx())
+            if (top <= 0f && bottom <= 0f) return@drawWithContent
             drawRect(
-                Brush.verticalGradient(0f to Color.Black, (height - fade) / height to Color.Black, 1f to Color.Transparent),
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    top / height to Color.Black,
+                    (height - bottom) / height to Color.Black,
+                    1f to Color.Transparent,
+                ),
                 blendMode = BlendMode.DstIn,
             )
-        }.layoutScrollSign()
-        .verticalScroll(state)
+        }
 
 private const val FADE_SHARE = 0.12f
 private val FADE_WIDTH = 40.dp

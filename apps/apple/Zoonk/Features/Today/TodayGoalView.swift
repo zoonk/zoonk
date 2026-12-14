@@ -97,7 +97,7 @@ struct TodayGoalView: View {
     .task(id: view.next.isWriting && !isCovered) {
       await rereadWhilePreparing()
     }
-    .task(id: view.week.today) {
+    .task(id: view.dayEndsAt) {
       await rereadTomorrow()
     }
     .task(id: lessonsReturnAt) {
@@ -159,7 +159,8 @@ struct TodayGoalView: View {
   /// as main's `TodayStatusRows` does.
   private func status(leadsNotice: Bool) -> some View {
     TodayStatusSection(
-      view: view, disclosures: $disclosures, busy: busy, failed: failed, openMission: openMission
+      view: view, disclosures: $disclosures, busy: busy, failed: failed,
+      uploadDismissed: uploadDismissal.outcome == true, openMission: openMission
     ) {
       if leadsNotice, noticeIsRow, let rebuild = view.rebuild {
         TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
@@ -455,9 +456,10 @@ struct TodayGoalView: View {
     let calendar = Calendar.current
 
     guard
-      let midnight = calendar.nextDate(
-        after: .now, matching: DateComponents(hour: 0, minute: 0), matchingPolicy: .nextTime),
-      (try? await Task.sleep(for: .seconds(midnight.timeIntervalSinceNow + 1))) != nil
+      let midnight = view.dayEndsAt.map(dateFromEpochMilliseconds)
+        ?? calendar.nextDate(
+          after: .now, matching: DateComponents(hour: 0, minute: 0), matchingPolicy: .nextTime),
+      (try? await Task.sleep(for: .seconds(max(0, midnight.timeIntervalSinceNow + 1)))) != nil
     else { return }
 
     await store.today.refresh()
