@@ -105,20 +105,15 @@ function useMockChoices({
   const detail = useMockOptionDetail();
   const subjects = useOptionSubjects();
 
-  return options.map((option) => {
-    // An exam taken as one test reads its options as it always did; its sections say nothing new.
-    const shown = tests > 1 ? option : { ...option, sections: undefined };
-
-    return {
-      description:
-        [detail(shown, severalDays), subjects(option)].filter(Boolean).join(" · ") || undefined,
-      figure: <DurationBar className="mt-2.5 mb-1" longest={longest} minutes={option.minutes} />,
-      label: name({ option: shown, severalDays, tests }),
-      note: rowLimit(option) ?? undefined,
-      trailing: <OptionSize option={option} />,
-      value: getMockOptionKey(option),
-    };
-  });
+  return options.map((option) => ({
+    description:
+      [detail(option, severalDays), subjects(option)].filter(Boolean).join(" · ") || undefined,
+    figure: <DurationBar className="mt-2.5 mb-1" longest={longest} minutes={option.minutes} />,
+    label: name({ option, severalDays, tests }),
+    note: rowLimit(option) ?? undefined,
+    trailing: <OptionSize option={option} />,
+    value: getMockOptionKey(option),
+  }));
 }
 
 function OptionGroup({
@@ -206,12 +201,6 @@ function MockOptionLists({
   );
 }
 
-/** The exam's real paper, whole. */
-function getFirstPick(options: readonly MockOptionView[]): string | null {
-  const first = options.find((option) => option.kind === "full") ?? options[0];
-  return first ? getMockOptionKey(first) : null;
-}
-
 type MockChooserProps = {
   bar: ReactNode;
   busy: boolean;
@@ -238,8 +227,7 @@ export function MockChooserScreen({
 }: MockChooserProps) {
   const t = useExtracted();
   const { options } = view;
-  // One is picked as the page opens, so Start is never a dead end.
-  const [picked, setPicked] = useState<string | null>(() => getFirstPick(options));
+  const [picked, setPicked] = useState<string | null>(null);
   const option = options.find((candidate) => getMockOptionKey(candidate) === picked) ?? null;
   const severalDays = options.filter((candidate) => candidate.kind === "full").length > 1;
   // A free learner sees the chooser as a subscriber does; Start is where the gate shows.
@@ -255,7 +243,7 @@ export function MockChooserScreen({
   useReadAgainWhile({ readAgain, waiting: preparing !== null });
 
   const start = () => {
-    if (!option) {
+    if (!option || blocked || busy) {
       return;
     }
 
@@ -288,7 +276,11 @@ export function MockChooserScreen({
 
       <DetailContent>
         <MockOptionLists
-          onPick={setPicked}
+          onPick={(key) => {
+            if (!busy) {
+              setPicked(key);
+            }
+          }}
           options={options}
           picked={picked}
           rowLimit={rowLimit}

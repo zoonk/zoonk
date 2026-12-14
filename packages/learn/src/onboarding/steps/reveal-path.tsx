@@ -12,6 +12,7 @@ import { DetailsDrawer } from "../../_components/details-drawer";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
+  ListRow,
   ListRowBody,
   ListRowContent,
   ListRowDescription,
@@ -21,6 +22,7 @@ import {
   ROW_FOLD_CLASS,
 } from "../../_components/list-group";
 import { FoldedNames } from "../../journey/journey-chapters";
+import { listWalkedPhases } from "../../journey/path-phases";
 import { usePhaseName } from "../../plan/use-phase-name";
 import { type RevealedPlan } from "../onboarding-actions";
 
@@ -36,19 +38,22 @@ export function useRevealPath({ plan, subjects }: RevealedPlan): Path | null {
   const chapterCount = (count: number) =>
     t("{count, plural, one {# chapter} other {# chapters}}", { count });
 
-  if (subjects) {
+  if (subjects?.length) {
     return {
       count: t("{count, plural, one {# subject} other {# subjects}}", { count: subjects.length }),
-      parts: subjects.map(({ key, name, topics }) => ({
+      parts: subjects.map(({ key, kind, name, names }) => ({
         id: key,
-        line: t("{total, plural, one {# topic} other {# topics}}", { total: topics.length }),
+        line:
+          kind === "chapters"
+            ? chapterCount(names.length)
+            : t("{total, plural, one {# topic} other {# topics}}", { total: names.length }),
         name,
-        names: topics,
+        names,
       })),
     };
   }
 
-  const parts = plan.phases
+  const parts = listWalkedPhases(plan.phases)
     .map((phase) => ({
       id: String(phase.index),
       name: phase.milestone ?? phaseName(phase),
@@ -67,6 +72,16 @@ export function useRevealPath({ plan, subjects }: RevealedPlan): Path | null {
 }
 
 function PathPartRow({ open, part }: { open: boolean; part: PathPart }) {
+  if (part.names.length === 0) {
+    return (
+      <ListRow>
+        <ListRowContent>
+          <ListRowTitle className="wrap-anywhere">{part.name}</ListRowTitle>
+        </ListRowContent>
+      </ListRow>
+    );
+  }
+
   return (
     <Collapsible defaultOpen={open}>
       <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>

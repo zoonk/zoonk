@@ -1,12 +1,19 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type QuestionFormat } from "@zoonk/ai/tasks/research/extract-question-formats";
+import {
+  type FormatCount,
+  type QuestionFormat,
+} from "@zoonk/ai/tasks/research/extract-question-formats";
 import { type FormatsEvalInput, type FormatsEvalOutput, generateQuestionFormats } from "./generate";
 import { TEST_CASES } from "./test-cases";
 
-/** `section` matches one of the format's `sections`; null for a format asked in every part. */
+/**
+ * `section` matches one of the format's `sections`; null for a format asked in every part. `count`
+ * matches the number the format's count states, in its unit.
+ */
 type FormatFact = {
+  count?: Pick<FormatCount, "unit" | "value">;
   description?: RegExp;
   kind: QuestionFormat["kind"];
   options?: number;
@@ -42,6 +49,8 @@ function matches({
 }): boolean {
   return (
     format.kind === fact.kind &&
+    (fact.count === undefined ||
+      (format.count?.unit === fact.count.unit && format.count.value === fact.count.value)) &&
     (fact.options === undefined || format.options === fact.options) &&
     (fact.partialCredit === undefined || format.partialCredit === fact.partialCredit) &&
     (fact.select === undefined || format.select === fact.select) &&

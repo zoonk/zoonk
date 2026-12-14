@@ -1,4 +1,3 @@
-import { captureMessage } from "@sentry/nextjs";
 import { getActiveSubscriptionFilter } from "@zoonk/auth/active-subscription";
 import { DbNull, type Goal, prisma } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
@@ -121,6 +120,7 @@ export async function checkMockSupply(goalId: string, { priority }: { priority?:
   }
 
   if (result.urgentShort) {
+    const { captureMessage } = await import("@sentry/nextjs");
     captureMessage("Mock exam questions are still short after preparation", { level: "warning" });
   }
 

@@ -346,6 +346,7 @@ msgid "We couldn't prepare the download. Try again."
 msgstr "İndirilecek dosyayı hazırlayamadık. Tekrar dene."
 
 #: src/_components/edit-text-dialog.tsx
+#: src/_components/test-out-start-link.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
 #: src/mind-maps/own-map-controls.tsx
@@ -363,7 +364,7 @@ msgstr "İptal et"
 #: src/certificates/certificate-name.tsx
 #: src/conversation/tutor-country-offer.tsx
 #: src/mind-maps/mind-map-save-button.tsx
-#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/plan/exam-choice-picks.tsx
 #: src/plan/plan-bases-sheet.tsx
@@ -875,7 +876,7 @@ msgstr "{done, plural, =0 {# / {total, number} tamamlandı} other {# / {total, n
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -1145,10 +1146,14 @@ msgid "The test didn't open. Try again."
 msgstr "Test açılmadı. Tekrar dene."
 
 #: src/_components/test-out-start-link.tsx
-#: src/questions/test-out-preparing.tsx
-msgctxt "27gMHa"
-msgid "Already know this?"
-msgstr "Bunu zaten biliyor musun?"
+msgctxt "_6rWZf"
+msgid "Skip this unit with a test"
+msgstr "Testle bu üniteyi atla"
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "j2twmH"
+msgid "Skip this chapter with a test"
+msgstr "Testle bu üniteyi atla"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "osZ9ZA"
@@ -1156,11 +1161,21 @@ msgid "Opening the test…"
 msgstr "Testi açıyoruz…"
 
 #: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "Testi çöz"
+msgctxt "yg7Niz"
+msgid "Pass the test to skip the rest of this unit."
+msgstr "Testi geçerek bu ünitenin geri kalanını atla."
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "fxkViN"
+msgid "Pass the test to skip the rest of this chapter."
+msgstr "Testi geçerek bu ünitenin geri kalanını atla."
+
+#: src/_components/test-out-start-link.tsx
+#: src/questions/test-out-preparing.tsx
+#: src/today/today-focus-test.tsx
+msgctxt "SKxNcp"
+msgid "Start the test"
+msgstr "Teste başla"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
@@ -3284,6 +3299,12 @@ msgid "Test: {chapter}"
 msgstr "Test: {chapter}"
 
 #: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "Testi çöz"
+
+#: src/conversation/tutor-tool-offer.tsx
 msgctxt "1Qd90j"
 msgid "Find which subjects should get more of your study time."
 msgstr "Hangi branşlara daha fazla çalışma süresi ayırman gerektiğini öğren."
@@ -3578,13 +3599,6 @@ msgstr "~{date}"
 msgctxt "lIEwYT"
 msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, other {# kez}}"
-
-#: src/exam/exam-map-section.tsx
-#: src/syllabus/subject-screen.tsx
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tLzh0I"
-msgid "{share} of the exam"
-msgstr "Sınavdaki payı: {share}"
 
 #: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
@@ -3890,6 +3904,37 @@ msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "Soru sayısı"
 
+#: src/exam/use-subject-score.ts
+msgctxt "QRfeh-"
+msgid "Minimum to pass: {share} of the points"
+msgstr "Geçmek için gereken minimum puan oranı: {share}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "B96Fmq"
+msgid "Minimum to pass: {minimum}"
+msgstr "Geçmek için gereken minimum: {minimum}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "76yuN2"
+msgid "Minimum to pass: {minimum} of {max}"
+msgstr "Geçmek için gereken minimum: {minimum} / {max}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "uvK70I"
+msgid "Pass required"
+msgstr "Geçmek şart"
+
+#: src/exam/use-subject-score.ts
+#: src/mock/mock-result-points.tsx
+msgctxt "8Qf9bm"
+msgid "Doesn't count toward the total"
+msgstr "Toplam puana eklenmez"
+
+#: src/exam/use-subject-score.ts
+msgctxt "FX6NJh"
+msgid "{share} of your final score"
+msgstr "Final puana katkı: {share}"
+
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
@@ -3985,14 +4030,14 @@ msgid "Send feedback"
 msgstr "Geri bildirim gönder"
 
 #: src/feedback/feedback-form-dialog.tsx
-msgctxt "feedback.e60J1V"
-msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Bir soru sor, sorun bildir veya fikrini paylaş. E-postayla cevap veriyoruz."
-
-#: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
 msgstr "Teşekkürler! Mesajını aldık."
+
+#: src/feedback/feedback-form-dialog.tsx
+msgctxt "feedback.e60J1V"
+msgid "Ask a question, report a problem or share an idea. We answer by email."
+msgstr "Bir soru sor, sorun bildir veya fikrini paylaş. E-postayla cevap veriyoruz."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"
@@ -8424,15 +8469,17 @@ msgid "{count, plural, one {# question was a repeat.} other {# questions were re
 msgstr "{count, plural, other {# soru daha önce de sorulmuştu.}}"
 
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-question.tsx
+#: src/mock/mock-runner-view.tsx
+#: src/mock/use-question-cell-label.ts
+msgctxt "kyHVVK"
+msgid "Written part"
+msgstr "Yazılı bölüm"
+
+#: src/mock/mock-option-labels.ts
 msgctxt "EZ8FbD"
 msgid "{count, plural, =2 {Both tests} other {All # tests}}"
 msgstr "{count, plural, =2 {İki test de} other {Tüm # test}}"
-
-#. A mock exam option that is only the exam's written part, an essay.
-#: src/mock/mock-option-labels.ts
-msgctxt "uwjllL"
-msgid "Essay"
-msgstr "Kompozisyon"
 
 #: src/mock/mock-option-labels.ts
 msgctxt "7vfinR"
@@ -8448,18 +8495,6 @@ msgstr "Sınavın tamamı, {names} hariç"
 msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "{day}. gün"
-
-#. A mock exam option's size when it is only the exam's written part, such as “1 essay”.
-#: src/mock/mock-option-labels.ts
-msgctxt "by03BQ"
-msgid "{count, plural, one {# essay} other {# essays}}"
-msgstr "{count, plural, one {# kompozisyon} other {# kompozisyon}}"
-
-#. After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.
-#: src/mock/mock-option-labels.ts
-msgctxt "XC_KQJ"
-msgid "an essay"
-msgstr "kompozisyon"
 
 #: src/mock/mock-options.tsx
 #: src/session/question-block/true-false-question.tsx
@@ -8482,13 +8517,6 @@ msgstr "Yaklaşık {time} kaldı"
 msgctxt "VqcJmC"
 msgid "Written part · {area}"
 msgstr "Yazılı bölüm · {area}"
-
-#: src/mock/mock-question.tsx
-#: src/mock/mock-runner-view.tsx
-#: src/mock/use-question-cell-label.ts
-msgctxt "kyHVVK"
-msgid "Written part"
-msgstr "Yazılı bölüm"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/mock/mock-result-actions.tsx
@@ -8679,11 +8707,6 @@ msgstr "Minimum: {minimum}"
 msgctxt "_5ctpj"
 msgid "About {correct} of {total}"
 msgstr "Yaklaşık {correct} / {total}"
-
-#: src/mock/mock-result-points.tsx
-msgctxt "8Qf9bm"
-msgid "Doesn't count toward the total"
-msgstr "Toplam puana eklenmez"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
@@ -9129,6 +9152,7 @@ msgid "We couldn't read “{title}”. Try a sharper photo or paste the text."
 msgstr "“{title}” dosyasını okuyamadık. Daha net bir fotoğraf çekmeyi veya metni yapıştırmayı dene."
 
 #: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
@@ -11644,15 +11668,14 @@ msgid "What a pass skips"
 msgstr "Testi geçince atlanacaklar"
 
 #: src/questions/test-out-preparing.tsx
+msgctxt "27gMHa"
+msgid "Already know this?"
+msgstr "Bunu zaten biliyor musun?"
+
+#: src/questions/test-out-preparing.tsx
 msgctxt "njfY_F"
 msgid "Questions on {topic}. Your plan skips what you already know."
 msgstr "{topic} konusundaki sorular. Planında zaten bildiğin konular atlanır."
-
-#: src/questions/test-out-preparing.tsx
-#: src/today/today-focus-test.tsx
-msgctxt "SKxNcp"
-msgid "Start the test"
-msgstr "Teste başla"
 
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"
@@ -12860,21 +12883,6 @@ msgid "Your answers"
 msgstr "Cevapların"
 
 #: src/syllabus/subject-written-standing.tsx
-msgctxt "QRfeh-"
-msgid "Minimum to pass: {share} of the points"
-msgstr "Geçmek için gereken minimum puan oranı: {share}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "B96Fmq"
-msgid "Minimum to pass: {minimum}"
-msgstr "Geçmek için gereken minimum: {minimum}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "76yuN2"
-msgid "Minimum to pass: {minimum} of {max}"
-msgstr "Geçmek için gereken minimum: {minimum} / {max}"
-
-#: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
 msgid "Your answers are graded by level. A points estimate isn't available for this test yet."
 msgstr "Cevapların düzeylerine göre değerlendiriliyor. Bu test için henüz puan tahmini yapılamıyor."
@@ -12923,6 +12931,7 @@ msgid "Skipped · you already know the basics"
 msgstr "Atlandı · temel bilgileri zaten biliyorsun"
 
 #: src/syllabus/topic-note.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "QGcMHn"
 msgid "Skipped · your choice"
 msgstr "Atlandı · senin seçimin"

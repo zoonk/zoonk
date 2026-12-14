@@ -180,7 +180,7 @@ private struct RailNode: ViewModifier {
           .modifier(RailReach())
         }
       }
-      .listRowSeparator(hidesRowSeparators && state != nil ? .hidden : .automatic)
+      .modifier(RowSeparators(hidden: hidesRowSeparators && state != nil ? .all : []))
   }
 
   private func half(_ color: Color?) -> some View {

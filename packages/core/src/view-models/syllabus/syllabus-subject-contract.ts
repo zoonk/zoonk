@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { displayWeightSchema } from "../../exams/display-weight-contract";
+import { qualifyingPartsSchema, scoreShareSchema } from "../../exams/subject-score-contract";
 import { TOPIC_FREQUENCY_LEVELS } from "../../library/exams/blueprint-past-contract";
 import { sharedWithSchema } from "../../plans/shared-exams-contract";
 
@@ -175,12 +176,11 @@ export const syllabusSubjectSchema = z
         description:
           "An exam goal's preparation in this subject, on the same scale as the goal's (`GET /v1/goals/{goalId}/progress`): the goal's rule on the subject's skills and answers, with the goal's mock exams, which test every subject. The goal's preparation is its subjects' together, each counting by how much it weighs, so it never sits outside them. `mastery` says how much of it practice backs. A subject out of the plan (`notPlannedReason`) that the goal still counts (its basics passed or its bases skipped, the exam testing it, with a section that weighs in the goal) has it too. Null for other goals, whose subjects' progress is their lessons (`lessonsDone` and `lessonsKnown` of `lessonsTotal`), and for a subject out of the plan the goal doesn't count (`skipped` by the learner, `missing`, or weighing nothing in the goal)",
       }),
+    qualifyingParts: qualifyingPartsSchema,
     questions: countSchema
       .nullable()
       .meta({ description: "Questions on it in the exam, when the notice says" }),
-    share: shareSchema
-      .nullable()
-      .meta({ description: "Its share of the exam; for a qualifying test, what passing it takes" }),
+    share: scoreShareSchema,
     sharedWith: sharedWithSchema,
     shortName: z
       .string()

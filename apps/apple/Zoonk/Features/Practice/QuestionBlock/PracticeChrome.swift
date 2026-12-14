@@ -533,7 +533,6 @@ extension SaveFailureNotice where Line == FailureLine {
   }
 }
 
-/// Answers are saved as they go, so it just leaves.
 struct PracticeCloseButton: View {
   var label: LocalizedStringResource = LocalizedStringResource("Leave", table: "Practice")
   let action: () -> Void

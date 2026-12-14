@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -96,6 +97,58 @@ describe("plan links", () => {
 
     expect(text).not.toContain("Acme");
     expect(text).not.toContain(secret.id);
+  });
+
+  it("shows the published course length even when the plan counts more lessons across skills", async () => {
+    const [{ goal, plan }, { course, lessons }] = await Promise.all([
+      setup(),
+      catalogCourseFixture({ lessonCounts: [2] }),
+    ]);
+
+    await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: goal.id } });
+    mockSession(null);
+
+    await expect(getPathLink(plan.id)).resolves.toMatchObject({
+      outline: { estimatedMinutes: 8, lessons: 2 },
+    });
+
+    await prisma.lesson.update({
+      data: { estimatedMinutes: 9 },
+      where: { id: lessons[0]![0]!.id },
+    });
+
+    await expect(getPathLink(plan.id)).resolves.toMatchObject({
+      outline: { estimatedMinutes: 13, lessons: 2 },
+    });
+  });
+
+  it("keeps an unwritten course at zero instead of counting the plan's skills", async () => {
+    const { course, plan } = await setup();
+    await prisma.course.update({ data: { isPublished: true }, where: { id: course.id } });
+    mockSession(null);
+
+    await expect(getPathLink(plan.id)).resolves.toMatchObject({
+      outline: { estimatedMinutes: 0, lessons: 0 },
+    });
+  });
+
+  it("does not present the length of a single subject as the whole exam", async () => {
+    const [{ goal, plan }, { course }, exam] = await Promise.all([
+      setup(),
+      catalogCourseFixture(),
+      examBlueprintFixture({ visibility: "public" }),
+    ]);
+
+    await prisma.goal.update({
+      data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: course.id },
+      where: { id: goal.id },
+    });
+
+    mockSession(null);
+
+    await expect(getPathLink(plan.id)).resolves.toMatchObject({
+      outline: { estimatedMinutes: null, lessons: 3, subject: { title: exam.name } },
+    });
   });
 
   it("tells the owner the link is theirs", async () => {
@@ -281,7 +334,9 @@ describe("plan links", () => {
     const link = await getPathLink(plan.id);
 
     // The link shows the curriculum's phases, never the owner's calendar stretches before the exam.
-    expect(link).toMatchObject({ outline: { goalKind: "exam", subject: null } });
+    expect(link).toMatchObject({
+      outline: { estimatedMinutes: null, goalKind: "exam", lessons: 3, subject: null },
+    });
 
     expect(link.status === "ready" && link.outline.phases).toStrictEqual([
       { lessons: 2, milestone: "Can do Basics", name: "Basics" },

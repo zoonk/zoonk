@@ -2,6 +2,7 @@
 // it imports may come from node_modules.
 import { realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { syncCachedApiClient } from "../../apps/apple/scripts/api-client.mts";
 import { startLoadRecorder } from "../dev/load-record.mts";
 import { generatePrismaClient } from "../dev/prisma-generate.mts";
 import { getPnpmCommand } from "../dev/process.mts";
@@ -164,6 +165,13 @@ async function main(): Promise<void> {
 
   if (sdkLocation) {
     log(`Wrote the Android SDK location to ${sdkLocation}.`);
+  }
+
+  if (
+    process.platform === "darwin" &&
+    syncCachedApiClient({ appleRoot: join(worktree, "apps", "apple") })
+  ) {
+    log("Synced the cached Apple API client.");
   }
 
   const source = process.env.CI ? null : localSource(primary);

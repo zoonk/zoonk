@@ -56,6 +56,7 @@ internal fun TodayStatusRows(
                     aside.buddy,
                     aside.buddyName,
                     onOpen = aside.onMission,
+                    startsEnabled = aside.canStart(),
                     opening = { it.tap != null && it.tap == aside.pending() },
                     openFailed = { it.tap != null && it.tap == aside.failed() },
                 )
