@@ -13,10 +13,17 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 /** What every Android module shares: SDKs, Kotlin, Compose, lint and the JVM unit tests. */
 internal fun Project.configureAndroid(android: CommonExtension) {
     pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
-    // Each module's tests boot Robolectric in a JVM of their own, and one per core starves the machine.
+    // Each module's tests boot Robolectric in a JVM of their own, and one per core starves a machine
+    // that is also compiling. CI passes `-Pzoonk.testJvms` once it has restored main's last build,
+    // where compiling takes seconds and the cores are free for tests.
     val testJvms =
         gradle.sharedServices.registerIfAbsent("unitTestJvms", TestJvms::class.java) {
-            maxParallelUsages.set((Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 2))
+            maxParallelUsages.set(
+                providers
+                    .gradleProperty("zoonk.testJvms")
+                    .map(String::toInt)
+                    .orElse((Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 2)),
+            )
         }
 
     android.apply {
@@ -36,6 +43,9 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                     .file("lint.xml")
                     .asFile
             warningsAsErrors = true
+            // Lint skips test sources, and test fixtures are test code too. Each analysis loads the
+            // whole classpath before it reads a file, so a fixture's costs as much as a small module's.
+            ignoreTestFixturesSources = true
             // With warnings as errors, these newer-version checks would fail an unchanged tree whenever a release ships.
             disable +=
                 setOf(
