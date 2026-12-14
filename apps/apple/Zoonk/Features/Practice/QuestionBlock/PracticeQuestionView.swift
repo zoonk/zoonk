@@ -13,6 +13,7 @@ struct PracticeQuestionView: View {
   let translation: String
   let labels: PracticeTrueFalseLabels
   let allowsBlank: Bool
+  let blankDetail: String?
   let result: PracticeItemResult?
   let isLocked: Bool
   /// The question before it shared its text, so a long one folds.
@@ -29,7 +30,8 @@ struct PracticeQuestionView: View {
 
   init(
     question: PracticeQuestion, translation: String = "", labels: PracticeTrueFalseLabels,
-    allowsBlank: Bool = false, result: PracticeItemResult? = nil, isLocked: Bool = false,
+    allowsBlank: Bool = false, blankDetail: String? = nil, result: PracticeItemResult? = nil,
+    isLocked: Bool = false,
     continuesSet: Bool = false, askedIn: String? = nil,
     recordingQuestions: (prompts: [String], current: Int)? = nil,
     transcript: [PracticeTranscriptLine]? = nil, served: ServedPlays? = nil,
@@ -39,6 +41,7 @@ struct PracticeQuestionView: View {
     self.translation = translation
     self.labels = labels
     self.allowsBlank = allowsBlank
+    self.blankDetail = blankDetail
     self.result = result
     self.isLocked = isLocked
     self.continuesSet = continuesSet
@@ -137,7 +140,8 @@ struct PracticeQuestionView: View {
 
   private var responseContent: some View {
     PracticeItemView(
-      question: question, labels: labels, allowsBlank: allowsBlank, result: result,
+      question: question, labels: labels, allowsBlank: allowsBlank, blankDetail: blankDetail,
+      result: result,
       isLocked: isLocked, showsStatement: !statementLeads, draft: $draft, onSubmit: onSubmit
     )
     .id(question.id)

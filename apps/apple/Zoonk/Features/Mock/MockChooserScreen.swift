@@ -282,7 +282,9 @@ private struct MockChooser: View {
     if isWaitingForChoice { return nil }
 
     if let pickedOption, let reason = rowLimit(pickedOption) {
-      return BarNote(reason, tone: .status)
+      let other = view.options.contains { rowLimit($0) == nil }
+      let hint = String(localized: "Try another mock", table: "Voice")
+      return BarNote(other ? "\(reason) · \(hint)" : reason, tone: .status)
     }
 
     if isPreparing {
@@ -367,7 +369,10 @@ private struct MockChooser: View {
           .padding(.top, 8)
           .padding(.bottom, 2)
 
-        ForEach([detail, rowLimit(option)].compactMap { $0 }, id: \.self) { line in
+        ForEach(
+          [detail, isPicked && !isWaitingForChoice ? nil : rowLimit(option)].compactMap { $0 },
+          id: \.self
+        ) { line in
           Text(line)
             .layoutPart(.note, text: Text(line))
             .typeStyle(.meta)

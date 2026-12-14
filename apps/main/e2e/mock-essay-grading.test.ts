@@ -303,6 +303,20 @@ test.describe("Mock essays need a learner's grading request", () => {
       await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
       await expect.poll(() => gradingRequests.length).toBe(2);
 
+      const skip = page
+        .getByRole("button", { exact: true, name: "Skip" })
+        .or(page.getByRole("link", { exact: true, name: "Skip" }));
+
+      await skip.click();
+
+      await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
+
+      await expect(
+        prisma.mockExamAnswer.findFirstOrThrow({ where: { mockExamId: mock.id } }),
+      ).resolves.toMatchObject({ answer: { text: ESSAY_TEXT } });
+
+      expect(gradingRequests).toHaveLength(2);
+
       await page.context().close();
     });
   }

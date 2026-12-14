@@ -145,7 +145,7 @@ internal fun ReviewSection(
 ) {
     if (view.review.isEmpty()) return
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionHeader(stringResource(R.string.mock_result_review), detail = formatNumber(view.review.size.toDouble(), currentLocale()))
+        SectionHeader(stringResource(R.string.goalcontent_to_review), detail = formatNumber(view.review.size.toDouble(), currentLocale()))
         ReviewList(view, app, place, opened, onToggle)
     }
 }
@@ -203,7 +203,7 @@ private class Restore(
 
 /** The row says which question it is, how it went and, in amber with its bookmark, whether the learner wasn't sure. */
 @Composable
-private fun entryFacts(
+private fun entryPlace(
     entry: MockExamReviewInner,
     sectionTitle: String?,
 ): String =
@@ -211,14 +211,17 @@ private fun entryFacts(
         entry.total?.let { mockQuestionPlace(entry.number.toInt(), it.toInt()) }
             ?: stringResource(R.string.mock_result_question, entry.number.toInt()),
         sectionTitle ?: entry.area,
-        when (entry.outcome) {
-            MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> null
-            MockExamReviewInner.Outcome.BLANK -> stringResource(R.string.mock_result_blank)
-            MockExamReviewInner.Outcome.PARTIAL -> stringResource(R.string.mock_result_partly_right)
-            MockExamReviewInner.Outcome.RIGHT -> stringResource(R.string.mock_result_right)
-            MockExamReviewInner.Outcome.WRONG -> stringResource(R.string.mock_result_wrong)
-        },
     )
+
+@Composable
+private fun outcomeLabel(entry: MockExamReviewInner): String? =
+    when (entry.outcome) {
+        MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> null
+        MockExamReviewInner.Outcome.BLANK -> stringResource(R.string.mock_result_blank)
+        MockExamReviewInner.Outcome.PARTIAL -> stringResource(R.string.mock_result_partly_right)
+        MockExamReviewInner.Outcome.RIGHT -> stringResource(R.string.mock_result_right)
+        MockExamReviewInner.Outcome.WRONG -> stringResource(R.string.mock_result_wrong)
+    }
 
 /** [facts] followed, when the learner marked it, by Not sure in amber with its bookmark, which a wrapped line keeps together. */
 @Composable
@@ -264,12 +267,17 @@ private fun ReviewEntry(
 ) {
     val muted = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-    val facts = entryFacts(entry, sectionTitle)
+    val facts = entryPlace(entry, sectionTitle)
     Column(modifier) {
         ListRow(
             headline = { ItemLine(entry.question, maxLines = if (open) Int.MAX_VALUE else 2) },
             supporting = { UnsureFacts(facts, entry.unsure, Modifier.clearAndSetSemantics {}) },
-            stateDescription = listOfNotNull(facts, stringResource(R.string.mock_not_sure).takeIf { entry.unsure }).factsLine(),
+            stateDescription =
+                listOfNotNull(
+                    facts,
+                    outcomeLabel(entry),
+                    stringResource(R.string.mock_not_sure).takeIf { entry.unsure },
+                ).factsLine(),
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = onToggle,
             expanded = open,

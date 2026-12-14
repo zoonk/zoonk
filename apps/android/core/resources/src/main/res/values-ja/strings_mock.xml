@@ -66,11 +66,11 @@
   "mock_sheet": "699cb04256f723c9e4a6170b7c5a9988518f343b16b3d127e84c35a58ddba298",
   "mock_speaking": "d9805eb4cbdcfd89bb3a578757f25d0c49bd6622ed70cb0d9808ac8930d8f453",
   "mock_speaking_all_done": "866e5ef015f6a5d5504159ceaad4eda04d67882eda5ce241eb910d79880a4d6f",
+  "mock_speaking_calls": "dac336e70a8e35ec9ade02d9437c34aa4903591dda6b13332168549919869f14",
   "mock_speaking_done": "7d2cc9b967db370206452a3621caf88924868782e5ca24a7ac7d215b2f081d57",
   "mock_speaking_hand_in_done": "699cf4f50ff5014f6a0bfa0426c4af224978cbae4fc90332d670538bc455e2d2",
   "mock_speaking_hand_in_left": "e5255a3fd1135bb727baf5f8fddd29f645a6271137534251e83f6e60936a1a4f",
   "mock_speaking_intro": "4fe0253d13627aac3339162b61c8284103402f4e5cb8fc91f0a9b0cfc30acbe0",
-  "mock_speaking_left": "f19766f3b70fcd881414bdd0891be0fbd7da9ac5ef8734a4bdab7f19baf37e50",
   "mock_speaking_paper_opens": "c9a8521c1af1497a23e0fbbb0ce55728fb2375007a2e5fd55e3cdfb1b25f925b",
   "mock_speaking_start": "74af07b479b9d2503e217904c95534b84ba089f6074fa4be9fd0161a00cf2dc0",
   "mock_speaking_start_task": "ba9b56b7c9b640c57c7d9c2130daa69d5c104fc8b16b115a9fb9d69ad19c58f8",
@@ -252,7 +252,7 @@
     <string name="mock_speaking_writing_paper_line_3">試験官が話す内容を準備しています…</string>
     <string name="mock_speaking_writing_paper_line_4">役立つフレーズを追加しています…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">タスクに順番に取り組んでください。各タスクでは、試験官と声に出して話します。</string>
+    <string name="mock_speaking_calls">タスクを順番に進めてください。タスクごとに会話練習をします。</string>
     <string name="mock_speaking_all_done">すべてのタスクが終わりました。このセクションを提出して次に進んでください。</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">タスク%1$d・%2$s</string>

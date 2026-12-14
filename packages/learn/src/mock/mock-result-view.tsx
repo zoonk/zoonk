@@ -285,6 +285,7 @@ function MockResultSteps({ result }: { result: MockResult }) {
           finalSecondAction={page.next ? null : <MockResultContinue />}
           headerEnd={<MockResultDetails result={result} />}
           items={items}
+          skipFinalAction={page.skip ?? <MockResultActions skip />}
           startAtEnd={page.startAtEnd}
           title={title(runner.view)}
         />

@@ -168,8 +168,15 @@ struct MockResultView: View {
     }
 
     for (index, essay) in view.essays.enumerated() {
+      let pending = essay.status == .pending && run.essayGrading != .grading
       steps.append(
-        ResultStep(id: "essay-\(essay.itemId)") {
+        ResultStep(
+          id: "essay-\(essay.itemId)",
+          skipLabel: pending
+            ? LocalizedStringResource("Skip", table: "Essay", comment: "Goes on without rewriting")
+            : nil,
+          finalAction: pending ? AnyView(skipActions) : nil
+        ) {
           MockEssaySections(run: run, essay: essay, number: index + 1, total: view.essays.count)
           ask
         })
@@ -359,6 +366,25 @@ struct MockResultView: View {
         opened: $choices.opened)
     }
 
+  }
+
+  @ViewBuilder
+  private var skipActions: some View {
+    Button {
+      dismiss()
+    } label: {
+      Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
+    }.buttonStyle(.outline)
+    if let mockId = view.mistakesToPractice {
+      Button {
+        router.open(.mistakePractice(.mock(mockId)))
+      } label: {
+        Text(
+          LocalizedStringResource(
+            "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
+            comment: "Opens practice on the mistakes that are ready to fix."))
+      }.buttonStyle(.outline)
+    }
   }
 
   @ViewBuilder
@@ -583,21 +609,21 @@ struct MockScoreSections: View {
             low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page
           )
           .padding(.vertical, 10)
+          if let previous = result.previous, result.points == nil, irt.score > previous {
+            let last = String(localized: "Your last mock exam", table: "Mock")
+            let score = String(localized: "Score", table: "Exam")
+            Text(
+              verbatim:
+                "\(last) \(MockLabels.number(previous)) → \(score) \(MockLabels.number(irt.score))"
+            ).typeStyle(.note)
+          }
           DisclosureGroup {
-            VStack(alignment: .leading, spacing: 6) {
-              Text(
-                "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.",
-                tableName: "Mock",
-                comment: "Why all correct answers may still score below the top of the scale")
-              if let previous = result.previous, result.points == nil, irt.score > previous {
-                let last = String(localized: "Your last mock exam", table: "Mock")
-                let score = String(localized: "Score", table: "Exam")
-                Text(
-                  verbatim:
-                    "\(last) \(MockLabels.number(previous)) · \(score) \(MockLabels.number(irt.score))"
-                )
-              }
-            }.typeStyle(.note)
+            Text(
+              "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.",
+              tableName: "Mock",
+              comment: "Why all correct answers may still score below the top of the scale"
+            )
+            .typeStyle(.note)
           } label: {
             let how = String(localized: "How the score works", table: "Exam")
             Text(verbatim: [view.examName, how].compactMap { $0 }.joined(separator: " · "))
@@ -1389,13 +1415,13 @@ private struct MockPreparationRow: View {
 
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline, spacing: 12) {
-          figure
           gain
+          figure
         }
 
         VStack(alignment: .leading, spacing: 4) {
-          figure
           gain
+          figure
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -1410,20 +1436,23 @@ private struct MockPreparationRow: View {
   }
 
   private var gain: some View {
-    Group {
-      if preparation.after < preparation.before {
-        Text(
-          "Down from \(percent(preparation.before))", tableName: "Mock",
-          comment: "Preparation went down from this percent")
-      } else {
-        Text(
-          "Up from \(percent(preparation.before))", tableName: "Mock",
-          comment: "Preparation went up from this percent")
-      }
+    Text(verbatim: "\(percent(preparation.before)) →")
+      .accessibilityLabel(gainDescription)
+      .typeStyle(.note)
+      .monospacedDigit()
+      .foregroundStyle(.mutedForeground)
+  }
+
+  private var gainDescription: Text {
+    if preparation.after < preparation.before {
+      Text(
+        "Down from \(percent(preparation.before))", tableName: "Mock",
+        comment: "Preparation went down from this percent")
+    } else {
+      Text(
+        "Up from \(percent(preparation.before))", tableName: "Mock",
+        comment: "Preparation went up from this percent")
     }
-    .typeStyle(.note)
-    .monospacedDigit()
-    .foregroundStyle(.mutedForeground)
   }
 
   private func percent(_ share: Double) -> String {
@@ -1614,7 +1643,7 @@ private struct MockReviewSection: View {
                 .lineLimit(expanded.wrappedValue ? nil : (isStacked ? 3 : 2))
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-              FactSegments(facts: facts(item))
+              FactSegments(facts: facts(item, spoken: false))
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
                 .accessibilityHidden(true)
@@ -1624,7 +1653,9 @@ private struct MockReviewSection: View {
           .layoutRow(.listGroup)
           .accessibilityElement(children: .combine)
           .accessibilityValue(
-            Text(verbatim: facts(item).map { $0.spoken ?? $0.text }.joined(separator: ", ")))
+            Text(
+              verbatim: facts(item, spoken: true).map { $0.spoken ?? $0.text }.joined(
+                separator: ", ")))
         }
         .id(item.id)
         .onScrollVisibilityChange(threshold: 0.5) { rows?.update(item.id, isShown: $0) }
@@ -1639,7 +1670,7 @@ private struct MockReviewSection: View {
     }
   }
 
-  private func facts(_ item: MockReviewItem) -> [FactSegments.Fact] {
+  private func facts(_ item: MockReviewItem, spoken: Bool) -> [FactSegments.Fact] {
     let outcome =
       switch item.outcome {
       case .blank:
@@ -1676,7 +1707,7 @@ private struct MockReviewSection: View {
     let section = item.section.flatMap { index in
       sections.count { $0.questions > 0 } > 1 ? sections.first { $0.index == index } : nil
     }
-    return [place, section.map(MockLabels.sectionTitle) ?? item.area, outcome]
+    return [place, section.map(MockLabels.sectionTitle) ?? item.area, spoken ? outcome : nil]
       .compactMap { $0.map { FactSegments.Fact(text: $0) } }
       + (item.unsure ? [.unsure] : [])
   }

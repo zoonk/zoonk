@@ -69,7 +69,6 @@
   "mock_result_raw_points": "948c1525e67d00ffbde052be2e6d4c4fc48ca56b7b97adc618f46820f29f23df",
   "mock_result_relative": "77556c42f0f9d1468706790f7d93c83871c13d32a5667e65d5b43cb0d00e06f4",
   "mock_result_repeats": "6f321deb168c96eaec2a57aba9395672bac9ba023d3883eca4f75c7dfd5367f3",
-  "mock_result_review": "24132691628e63b2778d35731925c0588d6b3d6b08ecf386a95ffe416b8db495",
   "mock_result_right": "7c3a0bec4130fa46ac6a92f1946f3a17a98a048ff6579ae06520767a716003b8",
   "mock_result_right_answers": "6b0532671333664a0a3195c9076f4a995a62620124fcd10f648424adc0ba3e04",
   "mock_result_right_of": "ddfa82b1c5871e6d9f0a4f93648e7820b96ca0574897c432bfc1b2aeefc08acc",
@@ -278,7 +277,6 @@
         <item quantity="other">Deixar em branco as respostas sobre as quais você estava em dúvida teria acrescentado %1$s pontos.</item>
     </plurals>
     <string name="mock_result_keep_answering">As respostas sobre as quais você estava em dúvida ainda valeram pontos, então continue respondendo.</string>
-    <string name="mock_result_review">Questões para revisar</string>
     <string name="mock_result_question">Questão %1$d</string>
     <string name="mock_result_left_blank">Você deixou em branco.</string>
     <string name="mock_result_grading">Corrigindo com os critérios da prova. Isso pode levar até 30 s.</string>

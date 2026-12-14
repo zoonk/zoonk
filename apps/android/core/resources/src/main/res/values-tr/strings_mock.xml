@@ -66,11 +66,11 @@
   "mock_sheet": "6ee52f54fe0ca96c1c8272b9d7743ce06127324d2adf919c2344ac0430b64bb9",
   "mock_speaking": "38e52dfa62c0f36fd950679fcc8119e8f823b5877088483d00ad950be55806e5",
   "mock_speaking_all_done": "6a6b14c348b5eea9dd7460863b9246e5eb7b82bb9e04cd17753c12f272cbc3b4",
+  "mock_speaking_calls": "5d4a3929f9ad1b4af501c62aee1960224f4a812900fb5c42f5439f6b86c71444",
   "mock_speaking_done": "3330f8b9de791e5b3eaf285b6d14a7e297a6b1a7cc3204b518de7fa36aa56bd7",
   "mock_speaking_hand_in_done": "be08f49a532f499260ea2070bc561acf14218ee251ab896e7e818e832ce43d48",
   "mock_speaking_hand_in_left": "d48efb9566039a71be3eeedf1e7f8521c3238e661f92d358f469c308a27a654a",
   "mock_speaking_intro": "716984746be5a82af0314c2adb7c51a2acaa0350f7773b3bc01fcaff1733bec2",
-  "mock_speaking_left": "3e797fc8fee22928665960c9d66d6aaab0e6f3dcb895951a094420db4945722f",
   "mock_speaking_paper_opens": "5f774d76fb216a7a2617c78ce8be7a090e4c7b138f85c7c35e95650a9a0402f0",
   "mock_speaking_start": "2a8b85631d8a773abad72fcd7e6179f6dd90c60030af2caf1d390f3177362125",
   "mock_speaking_start_task": "bd49a60e2540c0627481de667ee285d983e4fb3173b7cd443ad7bc5505b94174",
@@ -263,7 +263,7 @@
     <string name="mock_speaking_writing_paper_line_3">Değerlendiricinin söyleyeceklerini hazırlıyoruz…</string>
     <string name="mock_speaking_writing_paper_line_4">Yardımcı olacak ifadeler ekliyoruz…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Bölümleri sırayla yap. Her bölümde değerlendiriciyle sesli olarak konuşursun.</string>
+    <string name="mock_speaking_calls">Bölümleri sırayla tamamla. Her biri bir sohbet.</string>
     <string name="mock_speaking_all_done">Tüm bölümler tamamlandı. Devam etmek için bu oturumu teslim et.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">%1$d. bölüm · %2$s</string>

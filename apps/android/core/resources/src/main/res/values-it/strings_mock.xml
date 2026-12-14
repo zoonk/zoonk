@@ -66,11 +66,11 @@
   "mock_sheet": "0b65f8423fa48f3b7e33e8bcecd20c3a6f890eedda3568b0e3fa7a07235be8e4",
   "mock_speaking": "a1387e9b645646a3b281ea368adb807ba634384d05af72bf7d63f21bdffafafe",
   "mock_speaking_all_done": "2e00ff0e1a907ee429273c9ac79b114cc44e401229da3eb35caa1843c3d23493",
+  "mock_speaking_calls": "21b0c5b77a6ffab692fa4ea3b74d072c602aca3395926184da1d28b5b1642335",
   "mock_speaking_done": "0392b8c2c54ca1a8160d26fecdfc699d2d6bd507c429942bbb4aec62d8de7426",
   "mock_speaking_hand_in_done": "51494622c4aaa2957431ad2dbf76e9ce673531c2bab1f251a2ae7713b1195d06",
   "mock_speaking_hand_in_left": "d872254dccfcdafb9f4c63a29ac38d50e0450f88e1f104b44f29238ee3d67dbb",
   "mock_speaking_intro": "f9974822e17be27684f412f16d79772611fad2794eccdcf25d19a87154cec93f",
-  "mock_speaking_left": "da101f7f712b10126b630637c777992938f9d721239cd7946648b3fd2e031518",
   "mock_speaking_paper_opens": "f907f3ce566a8578cd8dfe5f328a56aeafdee14180ca88bcd05ccbd7eff6d68c",
   "mock_speaking_start": "59bb3b8d9517df36b63824895c66ca16638e2ca6a93f46549ca8820cab238d62",
   "mock_speaking_start_task": "cd7a95eecd980ae3dcb1bbb1574a53556d93ef82fef1980817bd7a73b95ca697",
@@ -274,7 +274,7 @@
     <string name="mock_speaking_writing_paper_line_3">Stiamo preparando le battute dell’esaminatore…</string>
     <string name="mock_speaking_writing_paper_line_4">Stiamo aggiungendo frasi per aiutarti…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Svolgi i compiti in ordine. Per ciascuno parlerai ad alta voce con l’esaminatore.</string>
+    <string name="mock_speaking_calls">Svolgi i compiti in ordine. Ognuno è una conversazione.</string>
     <string name="mock_speaking_all_done">Hai completato tutti i compiti. Consegna questa sezione per continuare.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Compito %1$d · %2$s</string>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -23,6 +24,7 @@ export type StepsItem = {
   id: string;
   /** What the way on is called when it isn't the last step: the next step's name, if it has one. */
   nextLabel?: string;
+  skippable?: boolean;
   option?: React.ReactNode;
 };
 
@@ -45,12 +47,18 @@ function getFinalActions({
   finalSecondAction,
   isLastHere,
   item,
+  skipFinalAction,
 }: {
   finalAction: React.ReactNode;
   finalSecondAction: React.ReactNode;
   isLastHere: boolean;
   item: StepsItem;
+  skipFinalAction: React.ReactNode;
 }) {
+  if (item.skippable && skipFinalAction) {
+    return { main: skipFinalAction, second: null };
+  }
+
   return isLastHere && item.finalAction !== undefined
     ? { main: item.finalAction, second: item.finalSecondAction }
     : { main: finalAction, second: finalSecondAction };
@@ -112,6 +120,7 @@ export function Steps({
   finalSecondAction,
   headerEnd,
   hideBack = false,
+  skipFinalAction,
   items,
   startAtEnd = false,
   title,
@@ -126,6 +135,7 @@ export function Steps({
   finalSecondAction?: React.ReactNode;
   headerEnd?: React.ReactNode;
   hideBack?: boolean;
+  skipFinalAction?: React.ReactNode;
   items: StepsItem[];
   /** Opens on the last step with nothing left to play, for a flow that came back to it. */
   startAtEnd?: boolean;
@@ -193,7 +203,15 @@ export function Steps({
     return null;
   }
 
-  const final = getFinalActions({ finalAction, finalSecondAction, isLastHere, item });
+  const nextClassName = cn(isLastWide && "with-aside:hidden");
+
+  const final = getFinalActions({
+    finalAction,
+    finalSecondAction,
+    isLastHere,
+    item,
+    skipFinalAction,
+  });
 
   return (
     <TaskFrame
@@ -212,14 +230,21 @@ export function Steps({
           >
             {isLastWide && !isLastHere && <WideOnly when>{final.second}</WideOnly>}
             {item.action}
-            {!isLastHere && (
-              <TaskMainButton
-                className={cn(isLastWide && "with-aside:hidden")}
-                onClick={() => move("next")}
-              >
-                {item.nextLabel ?? t("Continue")}
-              </TaskMainButton>
-            )}
+            {!isLastHere &&
+              (item.skippable ? (
+                <Button
+                  className={nextClassName}
+                  size="xl"
+                  variant="outline"
+                  onClick={() => move("next")}
+                >
+                  {t("Skip")}
+                </Button>
+              ) : (
+                <TaskMainButton className={nextClassName} onClick={() => move("next")}>
+                  {item.nextLabel ?? t("Continue")}
+                </TaskMainButton>
+              ))}
             {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
           </TaskActions>
           {item.option}

@@ -79,7 +79,13 @@ export function useEssayItems(): StepsItem[] {
     const { grade } = essay;
 
     if (!grade) {
-      return [{ content: <UngradedEssayStep essay={essay} eyebrow={eyebrow} />, id }];
+      return [
+        {
+          content: <UngradedEssayStep essay={essay} eyebrow={eyebrow} />,
+          id,
+          skippable: essay.status === "pending" && runner.essayGrading !== "grading",
+        },
+      ];
     }
 
     return [

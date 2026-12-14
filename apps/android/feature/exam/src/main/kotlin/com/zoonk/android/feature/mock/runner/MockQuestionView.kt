@@ -167,7 +167,7 @@ private fun Options(
                     null -> {
                         Column {
                             Text(stringResource(R.string.questions_leave_blank), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            question.wrongPenalty?.let {
+                            question.wrongPenalty?.takeIf { it > 0 }?.let {
                                 Text(
                                     wrongAnswerCost(it),
                                     style = MaterialTheme.typography.bodySmall,

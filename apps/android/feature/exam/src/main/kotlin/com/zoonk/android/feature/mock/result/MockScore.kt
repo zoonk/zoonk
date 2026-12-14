@@ -282,8 +282,16 @@ private fun ScoreHeader(
         }
         result.irt?.let { irt ->
             BandScale(irt.low, irt.high, irt.scale.min, irt.scale.max, Modifier.fillMaxWidth().padding(vertical = 8.dp), page = true)
-        }
-        result.irt?.let { irt ->
+            val previous = result.previous
+            if (previous != null && result.points == null && irt.score > previous) {
+                val last = stringResource(R.string.mock_chooser_last_mock)
+                val scoreLabel = stringResource(R.string.exam_mocks_score)
+                val locale = currentLocale()
+                Text(
+                    "$last ${formatNumber(previous, locale)} → $scoreLabel ${formatNumber(irt.score, locale)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             var expanded by rememberSaveable { mutableStateOf(false) }
             DisclosureRow(
                 title = listOfNotNull(view.examName, stringResource(R.string.exam_scoring_title)).factsLine(),
@@ -292,16 +300,6 @@ private fun ScoreHeader(
                 leading = null,
             ) {
                 Text(stringResource(R.string.mock_result_range_help), style = MaterialTheme.typography.bodyMedium)
-                val previous = result.previous
-                if (previous != null && result.points == null && irt.score > previous) {
-                    val last = stringResource(R.string.mock_chooser_last_mock)
-                    val scoreLabel = stringResource(R.string.exam_mocks_score)
-                    val locale = currentLocale()
-                    Text(
-                        "$last ${formatNumber(previous, locale)} · $scoreLabel ${formatNumber(irt.score, locale)}",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
             }
         }
         val objective =

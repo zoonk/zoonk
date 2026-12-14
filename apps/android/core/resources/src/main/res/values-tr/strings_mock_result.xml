@@ -69,7 +69,6 @@
   "mock_result_raw_points": "c780f856f1029c1802d0368ced7709e4b5dd4fbe095ba772660a1fbc04ad2870",
   "mock_result_relative": "a9b7e459da82ae989889dbd0f8d1c749df5ee232ee90cf4fca47d4f80babc804",
   "mock_result_repeats": "ed548b0c0701a31352d5021d445c24a2a818fce11c1b8a2b884c830b36c49e5d",
-  "mock_result_review": "742165ee48fe505b8f49539fe2ed3f11afd2db7d7b475cd76e0928fd8cac78de",
   "mock_result_right": "1a340437215b5dc41304857daadf6df08f98ffdba0eab98333a7e9133b688a67",
   "mock_result_right_answers": "b8f37869d7c79efaa5d5b526721e616d38b1a7abeccf172c43a65673f68e26c5",
   "mock_result_right_of": "5167a42ce71475be90fc6131a86f1c729c4c4ae2bb56139c802ef41e0098f895",
@@ -266,7 +265,6 @@
         <item quantity="other">Emin olmadığın cevapları boş bıraksaydın %1$s puan daha kazanırdın.</item>
     </plurals>
     <string name="mock_result_keep_answering">Emin olmadığın cevaplar da puan kazandırdı, cevaplamaya devam et.</string>
-    <string name="mock_result_review">Gözden geçirilecek sorular</string>
     <string name="mock_result_question">Soru %1$d</string>
     <string name="mock_result_left_blank">Boş bıraktın.</string>
     <string name="mock_result_grading">Sınavın puanlama ölçütlerine göre değerlendiriyoruz. Bu işlem 30 saniyeye kadar sürebilir.</string>

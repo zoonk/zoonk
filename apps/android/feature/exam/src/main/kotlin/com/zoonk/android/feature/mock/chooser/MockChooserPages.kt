@@ -190,7 +190,12 @@ internal fun PracticeChooser(
 
                 blocked && pickedChoice == null -> (
                     {
-                        Text(gradingReturnsLine(refusal.returnsOn), style = MaterialTheme.typography.bodyMedium)
+                        val alternatives = (examChoices + subjectChoices).any { it.note == null }
+                        val reason = gradingReturnsLine(refusal.returnsOn)
+                        Text(
+                            if (alternatives) factsLine(reason, stringResource(R.string.conversation_try_another_mock)) else reason,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
                 )
 
@@ -323,6 +328,7 @@ internal data class RowChoice(
     val minutes: Long,
     /** Why the choice can't be taken now, under its description. */
     val note: String? = null,
+    val gradingLimit: Boolean = false,
 )
 
 @Composable
@@ -365,6 +371,7 @@ private fun practiceChoices(
             questions = mockOptionQuestions(option),
             minutes = option.minutes,
             note = rowLimit(option, refusal),
+            gradingLimit = refusal is MockStartOutcome.GradesUsed,
         )
     }
 
@@ -425,7 +432,7 @@ private fun ChoiceRow(
                 DurationBar(choice.minutes, longest, Modifier.padding(top = 8.dp, bottom = 2.dp))
                 if (stacked) size()
                 choice.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                choice.note?.let {
+                choice.note?.takeUnless { selected && choice.gradingLimit }?.let {
                     Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
                 }
             }

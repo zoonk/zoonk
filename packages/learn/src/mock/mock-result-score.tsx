@@ -146,6 +146,13 @@ function RangeHeading({
         min={irt.scale.min}
         size="page"
       />
+      {result.previous !== null && !result.points && irt.score > result.previous && (
+        <p className="text-sm tabular-nums">
+          {t("Your last mock exam")} {number(result.previous)}
+          {" → "}
+          {t("Score")} {number(irt.score)}
+        </p>
+      )}
       {objective && <StepDetail>{objective}</StepDetail>}
       <Collapsible className="w-full">
         <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
@@ -160,13 +167,6 @@ function RangeHeading({
               "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.",
             )}
           </p>
-          {result.previous !== null && !result.points && irt.score > result.previous && (
-            <p className="text-sm tabular-nums">
-              {t("Your last mock exam")} {number(result.previous)}
-              {" · "}
-              {t("Score")} {number(irt.score)}
-            </p>
-          )}
         </CollapsibleContent>
       </Collapsible>
     </StepHeader>

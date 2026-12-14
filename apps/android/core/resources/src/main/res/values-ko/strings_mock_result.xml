@@ -69,7 +69,6 @@
   "mock_result_raw_points": "11d3814383ce63ee8d6a2f63c8a92f567efa38ba10fd2df906ab73764a8b4a0c",
   "mock_result_relative": "91e60ff80814a94adac27581fb04862da1af86e6936e2c62efee50384782e1e7",
   "mock_result_repeats": "fc148dda46ddce5e48de31d918db9a4b1c0a1733e19f838939881fc586df9c10",
-  "mock_result_review": "7fb301d6c559a69ba2c9e2051a5ce76547317d0fd8667e902a7939df388d79e6",
   "mock_result_right": "aab7bf01049d725653590411a5fc107a85a6d812568b2ebb71a6111abd022f50",
   "mock_result_right_answers": "db9d964dddc66dbd4627774a11aa70cb9dc8ae90c1ec00a184234feaf5d5a987",
   "mock_result_right_of": "37d1a921de2d55a77d46da73835d502d1b1c46f91634b5ed07bfc226062baaf5",
@@ -254,7 +253,6 @@
         <item quantity="other">헷갈린 답을 빈칸으로 뒀다면 %1$s점을 더 얻었을 거예요.</item>
     </plurals>
     <string name="mock_result_keep_answering">헷갈렸던 답으로도 점수를 얻었으니 계속 답을 골라 보세요.</string>
-    <string name="mock_result_review">다시 볼 문제</string>
     <string name="mock_result_question">%1$d번 문제</string>
     <string name="mock_result_left_blank">답을 비워 뒀어요.</string>
     <string name="mock_result_grading">시험의 평가 기준에 따라 채점하고 있어요. 최대 30초가 걸릴 수 있어요.</string>

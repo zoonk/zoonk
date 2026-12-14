@@ -100,7 +100,7 @@ internal fun MockSpeaking(
                 StepDetail(
                     when {
                         speaking == null -> stringResource(R.string.mock_speaking_intro)
-                        left > 0 -> stringResource(R.string.mock_speaking_left)
+                        left > 0 -> stringResource(R.string.mock_speaking_calls)
                         else -> stringResource(R.string.mock_speaking_all_done)
                     },
                 )

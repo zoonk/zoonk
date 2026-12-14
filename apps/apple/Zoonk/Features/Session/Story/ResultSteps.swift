@@ -20,19 +20,22 @@ struct ResultStep: Identifiable {
   var beside = false
   /// The step's own action in the bar, before its way on (main's `action`).
   var action: AnyView?
+  let skipLabel: LocalizedStringResource?
   /// The last step's own actions in place of the steps' final one while it asks something.
   var finalAction: AnyView?
   let content: AnyView
 
   init(
     id: String, title: LocalizedStringResource? = nil, beside: Bool = false,
-    layout: Layout = .list, action: AnyView? = nil, finalAction: AnyView? = nil,
+    layout: Layout = .list, action: AnyView? = nil, skipLabel: LocalizedStringResource? = nil,
+    finalAction: AnyView? = nil,
     @ViewBuilder content: () -> some View
   ) {
     self.id = id
     self.title = title
     self.beside = beside
     self.action = action
+    self.skipLabel = skipLabel
     self.finalAction = finalAction
 
     switch layout {
@@ -199,7 +202,18 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
         action
       }
 
-      if let next = moves.next {
+      if let skip = step.skipLabel, moves.next != nil || page.into != nil {
+        Button {
+          if let next = moves.next {
+            move(to: next, from: step)
+          } else {
+            left.insert(step.id)
+            page.into?(moves.total)
+          }
+        } label: {
+          Text(skip)
+        }.buttonStyle(.outline)
+      } else if let next = moves.next {
         PracticeMainButton(
           title: steps[next].title
             ?? LocalizedStringResource(

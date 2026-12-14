@@ -153,7 +153,7 @@
     <string name="mock_speaking_writing_paper_line_3">Preparing what the examiner says…</string>
     <string name="mock_speaking_writing_paper_line_4">Adding phrases you can lean on…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Do the tasks in order. You speak each one out loud with the examiner.</string>
+    <string name="mock_speaking_calls">Do the tasks in order. Each one is a call.</string>
     <string name="mock_speaking_all_done">Every task is done. Hand in this section to go on.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Task %1$d · %2$s</string>

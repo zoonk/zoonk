@@ -66,15 +66,11 @@ function ReviewAnswers({ entry, labels }: { entry: MockReviewEntry; labels: True
 }
 
 /** The row says which question it is and how it went, in a word for every outcome: the list holds right answers marked "Not sure" too. */
-function useEntryFacts(section: MockSectionView | undefined) {
+function useOutcomeLabel() {
   const t = useExtracted();
-  const title = useMockSectionTitle();
-  const label = useMockQuestionLabel();
 
-  return (entry: MockReviewEntry): (string | null)[] => [
-    label({ number: entry.number, total: entry.total }),
-    section ? title(section) : entry.area,
-    {
+  return (entry: MockReviewEntry) =>
+    ({
       blank: t({
         description:
           "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
@@ -99,8 +95,7 @@ function useEntryFacts(section: MockSectionView | undefined) {
         id: "mockReviewWrong",
         message: "Wrong",
       }),
-    }[entry.outcome],
-  ];
+    })[entry.outcome];
 }
 
 const OUTCOME_MARKS = {
@@ -162,7 +157,15 @@ function ReviewEntry({
   labels: TrueFalseLabels;
   section: MockSectionView | undefined;
 }) {
-  const facts = useEntryFacts(section);
+  const label = useMockQuestionLabel();
+  const title = useMockSectionTitle();
+  const outcome = useOutcomeLabel();
+
+  const facts = [
+    label({ number: entry.number, total: entry.total }),
+    section ? title(section) : entry.area,
+  ];
+
   const unsure = entry.unsure ? <UnsureFact /> : null;
 
   return (
@@ -175,7 +178,14 @@ function ReviewEntry({
               <ItemLine text={entry.question} />
             </ListRowTitle>
             <ListRowDescription>
-              <FactSegments extra={unsure} facts={facts(entry)} />
+              <FactSegments facts={facts} />
+              <span className="sr-only"> {outcome(entry)} </span>
+              {unsure && (
+                <>
+                  {" · "}
+                  {unsure}
+                </>
+              )}
             </ListRowDescription>
           </ListRowContent>
           <FoldChevron />

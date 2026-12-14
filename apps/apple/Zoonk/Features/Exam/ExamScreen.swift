@@ -688,12 +688,14 @@ private struct ExamSubjectsSection: View {
   var body: some View {
     if !exam.isLastDays, let subjects = exam.progress?.subjects, !subjects.isEmpty {
       Section {
-        mockRightAnswers.typeStyle(.note).foregroundStyle(.mutedForeground)
         ForEach(subjects) { subject in
           ExamAreaRow(name: subject.name, share: Double(subject.percents.last ?? 0) / 100)
         }
       } header: {
         SectionTitle(Text("By subject", tableName: "Exam", comment: "Each subject's latest result"))
+        if exam.mocks.allSatisfy({ $0.scoring == .net }) {
+          mockRightAnswers.typeStyle(.note).foregroundStyle(.mutedForeground)
+        }
       }
     }
   }

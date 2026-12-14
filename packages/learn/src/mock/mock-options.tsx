@@ -86,9 +86,11 @@ export function MockOptions({ question }: { question: MockQuestion }) {
           picked={option.answer !== null && hasDraft && isSame(option.answer, current)}
         >
           <ItemLine text={option.label} />
-          {option.answer === null && question.wrongPenalty !== undefined && (
-            <span className="block text-sm">{cost(question.wrongPenalty)}</span>
-          )}
+          {option.answer === null &&
+            question.wrongPenalty !== undefined &&
+            question.wrongPenalty > 0 && (
+              <span className="block text-sm">{cost(question.wrongPenalty)}</span>
+            )}
         </AnswerOption>
       ))}
     </AnswerOptionGroup>

@@ -17,6 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -180,13 +181,13 @@ internal fun PreparationReadout(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Readout(shown, Modifier.alignByBaseline(), style = style)
         Text(
-            from,
-            Modifier.alignByBaseline(),
+            "$before →",
+            Modifier.alignByBaseline().clearAndSetSemantics { contentDescription = from },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
         )
+        Readout(shown, Modifier.alignByBaseline(), style = style)
     }
 }
 

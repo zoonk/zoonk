@@ -236,8 +236,9 @@ export function MockChooserScreen({
   const reason = option && rowLimit(option);
   const blocked = reason !== null;
   const pickedChoice = option && getPendingChoice(option, status);
+  const refusal = pickedChoice ? null : reason;
+  const alternative = refusal && options.some((candidate) => rowLimit(candidate) === null);
 
-  // A pick that can't start today, or waits on an exam choice, says so on its row and is never being prepared.
   const preparing =
     picked !== null && !blocked && picked === getPreparingKey({ status, view }) ? picked : null;
 
@@ -263,7 +264,7 @@ export function MockChooserScreen({
         <ChooserBar
           busy={busy}
           choose={Boolean(pickedChoice)}
-          refusal={pickedChoice ? null : reason}
+          refusal={alternative ? `${refusal} · ${t("Try another mock")}` : refusal}
           disabled={!option || blocked}
           gated={gated}
           onStart={start}
@@ -285,7 +286,7 @@ export function MockChooserScreen({
           }}
           options={options}
           picked={picked}
-          rowLimit={rowLimit}
+          rowLimit={(candidate) => (candidate === option && refusal ? null : rowLimit(candidate))}
           severalDays={severalDays}
         />
       </DetailContent>

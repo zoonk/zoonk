@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope, useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
@@ -30,9 +31,17 @@ function DoneSound() {
   return null;
 }
 
-function EarnedContinue({ next }: { next: (shown: number) => void }) {
+function EarnedContinue({ next, skip }: { next: (shown: number) => void; skip?: boolean }) {
   const t = useExtracted();
   const shown = useStepsShown();
+
+  if (skip) {
+    return (
+      <Button size="xl" variant="outline" onClick={() => next(shown)}>
+        {t("Skip")}
+      </Button>
+    );
+  }
 
   return <TaskMainButton onClick={() => next(shown)}>{t("Continue")}</TaskMainButton>;
 }
@@ -43,6 +52,7 @@ export type ResultPage = {
   startAtEnd: boolean;
   /** Continue into what was earned, in place of the result's own way on; null when nothing follows. */
   next: ReactNode;
+  skip?: ReactNode;
 };
 
 /**
@@ -96,6 +106,7 @@ export function ResultStory({
       {children({
         after,
         next: next ? <EarnedContinue next={next} /> : null,
+        skip: next ? <EarnedContinue next={next} skip /> : null,
         startAtEnd: returned,
       })}
     </CelebrationScope>

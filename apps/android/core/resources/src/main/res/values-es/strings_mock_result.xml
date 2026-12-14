@@ -69,7 +69,6 @@
   "mock_result_raw_points": "388ea7583755fbde9b7d3be4edb5c7a93fc93d2e907cceb42cfd86f0e13b043b",
   "mock_result_relative": "69b33d53fd29b44af1ba87f445ece66de734b8f70d233c2b0ea537eef7c22dc2",
   "mock_result_repeats": "a8bbc254fd00985d7c1448b65913240c9f5ea23e79f710803209e7b248d83132",
-  "mock_result_review": "ac539d70be2ff04b39ee10ae1af60524411f1ef05c646ca306efad3b32d4761a",
   "mock_result_right": "c913c019256ddc8cd12554eec269da36f97d368c61ef46eaa55645098750198e",
   "mock_result_right_answers": "fd16bdf358c70475e32982026df53e3a813b4dc0b7790eebd7e9bfbc25d90cf7",
   "mock_result_right_of": "eb81a7b6e9a7be66c35e069eb1d7eb3bbabc5f018ec43e0399648e35a0ad83c4",
@@ -278,7 +277,6 @@
         <item quantity="other">Dejar en blanco las respuestas que te generaban dudas habría sumado %1$s puntos.</item>
     </plurals>
     <string name="mock_result_keep_answering">Las respuestas marcadas con «Tengo dudas» también sumaron puntos, así que sigue respondiéndolas.</string>
-    <string name="mock_result_review">Preguntas para revisar</string>
     <string name="mock_result_question">Pregunta %1$d</string>
     <string name="mock_result_left_blank">La dejaste en blanco.</string>
     <string name="mock_result_grading">La estamos calificando con los criterios del examen. Puede tardar hasta 30 segundos.</string>

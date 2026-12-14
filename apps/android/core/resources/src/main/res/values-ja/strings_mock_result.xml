@@ -69,7 +69,6 @@
   "mock_result_raw_points": "6cf8cd6877f7e4f2ee961b617213ea8dc19bb691adcdc37e8cc02b6b6c55e98e",
   "mock_result_relative": "f619db7a1bc35869d56e233c196d1d70c0416e0bf5826c5cfd4acbc9e83f02df",
   "mock_result_repeats": "7a278baedd2f97d6058503a52c912010d5cc431d605a989e6be69eca3c371db2",
-  "mock_result_review": "d5e25a7c09333715ae8a9d2460016c6cecc1c00ae43fd36ccdfc4eceaf93f092",
   "mock_result_right": "51cd0ee3c5c75858c97e226a5ac2dd6edd1fe50fcaf4a18049f68a1e531a78df",
   "mock_result_right_answers": "4075c81303e6533763f11075f9fe12fc7aea3a0fa2da32aa966952fef489b867",
   "mock_result_right_of": "656091b72b37cf4fef90effbdb87774ff9ca8a64bde2e26d006c0c802fbcd4c7",
@@ -254,7 +253,6 @@
         <item quantity="other">自信がなかった答えを空欄にしていれば、%1$s点加算されていました。</item>
     </plurals>
     <string name="mock_result_keep_answering">自信がなかった問題でも点が取れているので、これからも答えましょう。</string>
-    <string name="mock_result_review">見直す問題</string>
     <string name="mock_result_question">第%1$d問</string>
     <string name="mock_result_left_blank">空欄のままでした。</string>
     <string name="mock_result_grading">試験の評価基準に沿って採点しています。最大30秒かかることがあります。</string>

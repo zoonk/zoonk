@@ -28,6 +28,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.mock.mockTitle
+import com.zoonk.android.feature.mock.runner.EssayGrading
 import com.zoonk.android.feature.mock.runner.MockRun
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockRunnerViewModel
@@ -55,6 +56,7 @@ import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
+import com.zoonk.api.models.MockEssay
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockResultPreparation
@@ -63,6 +65,7 @@ import com.zoonk.api.models.MockScoreNotes
 private class ResultStep(
     val id: String,
     val beside: Boolean,
+    val skippable: Boolean = false,
     val content: @Composable () -> Unit,
 )
 
@@ -202,6 +205,7 @@ internal fun MockResult(
                                     ResultStep(
                                         step.id,
                                         part.beside,
+                                        skippable = step.essay.status == MockEssay.Status.PENDING && grading != EssayGrading.Grading,
                                     ) { EssayStepContent(step, grading, viewModel::gradeEssays) }
                                 }
                             }
@@ -256,7 +260,9 @@ internal fun MockResult(
 
                 val actions: @Composable () -> Unit = {
                     TaskActionBar {
+                        val skip = if (current?.skippable == true) stringResource(R.string.essay_skip_rewrite) else null
                         StepPagerActions(
+                            skipLabel = skip,
                             count = shown.size,
                             index = position,
                             onIndexChange = { to ->
@@ -264,7 +270,17 @@ internal fun MockResult(
                                 reachedId = shown[to].id
                             },
                         ) { main ->
-                            if (!asking && page.next != null) {
+                            if (skip != null) {
+                                OutlinedButton(
+                                    onClick = { page.next?.invoke(shown.size) ?: onContinue() },
+                                    modifier = main,
+                                ) { Text(skip) }
+                                if (page.next == null && practice != null) {
+                                    OutlinedButton(onClick = { navigator.open(practice) }) {
+                                        Text(stringResource(R.string.mistakes_practice))
+                                    }
+                                }
+                            } else if (!asking && page.next != null) {
                                 Button(onClick = { page.next?.invoke(shown.size) }, modifier = main) {
                                     Text(stringResource(R.string.steps_continue))
                                 }

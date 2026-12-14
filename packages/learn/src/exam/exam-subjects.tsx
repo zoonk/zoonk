@@ -49,7 +49,9 @@ export function ExamSubjects() {
 
   return (
     <DetailAsideSection title={t("By subject")} titleId="exam-subjects-title">
-      <p className="text-muted-foreground text-sm">{rightAnswers}</p>
+      {!exam.mocks.some((mock) => mock.scoring !== "net") && (
+        <p className="text-muted-foreground text-sm">{rightAnswers}</p>
+      )}
       <ListGroup data-slot="exam-subjects" role="list">
         {trends.map((trend) => (
           <SubjectTrendRow key={trend.name} name={trend.name} percents={trend.percents} />
