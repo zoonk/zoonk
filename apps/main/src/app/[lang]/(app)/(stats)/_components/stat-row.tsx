@@ -2,6 +2,7 @@ import {
   ListRow,
   ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -19,6 +20,7 @@ const DRAWING_CLASS = "w-20 shrink-0 @max-2xs:w-14 stacked:hidden";
  */
 export function StatRow({
   children,
+  description,
   href,
   mark,
   title,
@@ -26,6 +28,7 @@ export function StatRow({
 }: {
   /** The fact drawn small: a `StatRowMeter`, `StatRowBars` or `StatRowDays`. */
   children?: React.ReactNode;
+  description?: React.ReactNode;
   href?: string;
   mark: React.ReactNode;
   title: React.ReactNode;
@@ -38,10 +41,13 @@ export function StatRow({
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle className="[&:lang(ja)]:[word-break:auto-phrase]">{title}</ListRowTitle>
+          {description && <ListRowDescription>{description}</ListRowDescription>}
         </ListRowContent>
-        <ListRowTrailing className="stacked:justify-start grow justify-end gap-3">
+        <ListRowTrailing className="gap-3">
           {children}
-          <span className="text-foreground stacked:w-auto w-12 text-end font-medium">{value}</span>
+          <span className="text-foreground stacked:text-start min-w-12 text-end font-medium">
+            {value}
+          </span>
         </ListRowTrailing>
       </ListRowBody>
     </>
@@ -80,10 +86,10 @@ function barClass({ best, empty }: { best: boolean; empty: boolean }) {
 }
 
 /**
- * Seven bars, one a weekday, scaled from the lowest share to the highest, with the best one solid.
+ * Seven bars, one a weekday, scaled from the lowest share to the highest, with the best ones solid.
  * With no shares, grey bars stand in for the week to come.
  */
-export function StatRowBars({ best, shares }: { best: number | null; shares: (number | null)[] }) {
+export function StatRowBars({ best, shares }: { best: number[]; shares: (number | null)[] }) {
   const known = shares.filter((share) => share !== null);
   const low = Math.min(...known);
   const range = Math.max(...known) - low;
@@ -97,7 +103,10 @@ export function StatRowBars({ best, shares }: { best: number | null; shares: (nu
 
         return (
           <span
-            className={cn("w-1.5 rounded-xs", barClass({ best: index === best, empty }))}
+            className={cn(
+              "w-1.5 rounded-xs",
+              barClass({ best: best.includes(index), empty: empty || share === null }),
+            )}
             // oxlint-disable-next-line react/no-array-index-key -- one bar per weekday, in order
             key={index}
             style={{ height }}

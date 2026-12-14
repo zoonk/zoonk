@@ -187,14 +187,15 @@ test.describe("Learner Progress API", () => {
     const [summary, activity, energy, level, score, patterns] =
       await getProgressResponses(apiContext);
 
-    const [summaryBody, activityBody, energyBody, levelBody, scoreBody] = await Promise.all([
-      getSuccessfulBody({ response: summary, schema: currentUserProgressResponseSchema }),
-      getSuccessfulBody({ response: activity, schema: currentUserActivityResponseSchema }),
-      getSuccessfulBody({ response: energy, schema: currentUserEnergyResponseSchema }),
-      getSuccessfulBody({ response: level, schema: currentUserLevelResponseSchema }),
-      getSuccessfulBody({ response: score, schema: currentUserScoreResponseSchema }),
-      getSuccessfulBody({ response: patterns, schema: currentUserScorePatternsResponseSchema }),
-    ]);
+    const [summaryBody, activityBody, energyBody, levelBody, scoreBody, patternsBody] =
+      await Promise.all([
+        getSuccessfulBody({ response: summary, schema: currentUserProgressResponseSchema }),
+        getSuccessfulBody({ response: activity, schema: currentUserActivityResponseSchema }),
+        getSuccessfulBody({ response: energy, schema: currentUserEnergyResponseSchema }),
+        getSuccessfulBody({ response: level, schema: currentUserLevelResponseSchema }),
+        getSuccessfulBody({ response: score, schema: currentUserScoreResponseSchema }),
+        getSuccessfulBody({ response: patterns, schema: currentUserScorePatternsResponseSchema }),
+      ]);
 
     expect(summaryBody).toMatchObject({
       activity: { learningDays: 1, totalLearningSeconds: 120, totalLessonCompletions: 2 },
@@ -230,6 +231,17 @@ test.describe("Learner Progress API", () => {
 
     expect(energyBody.energy?.days.at(-1)?.date).toMatch(LOGICAL_DATE_PATTERN);
     expect(levelBody.level).toMatchObject({ belt: "orange", level: 8, totalBrainPower: 15_000 });
+
+    expect(patternsBody.patterns?.weekdays).toContainEqual(
+      expect.objectContaining({
+        best: false,
+        dayOfWeek: WEEKDAYS[today.getUTCDay()],
+        percent: 75,
+        totalAnswers: 12,
+      }),
+    );
+
+    expect(patternsBody.patterns?.dayVerdict.kind).toBe("notEnough");
     expect(scoreBody.score).toMatchObject({ score: 75, totalAnswers: 12 });
     expect(scoreBody.score?.periodStart).toMatch(LOGICAL_DATE_PATTERN);
     expect(scoreBody.score?.periodEnd).toMatch(LOGICAL_DATE_PATTERN);

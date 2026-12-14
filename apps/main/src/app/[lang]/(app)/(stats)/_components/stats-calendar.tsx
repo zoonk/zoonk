@@ -49,7 +49,7 @@ function StatsLegend({ legend }: { legend: StatsCalendarLegend }) {
   return (
     <ContributionCalendarLegend
       aria-label={legend.label}
-      className="ms-auto flex-wrap gap-x-2 gap-y-1"
+      className="flex-wrap justify-start gap-x-2 gap-y-1"
     >
       <ContributionCalendarLegendLabel>{legend.title}</ContributionCalendarLegendLabel>
       <span className="flex items-center gap-1">

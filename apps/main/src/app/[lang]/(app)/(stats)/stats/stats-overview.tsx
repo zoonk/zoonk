@@ -1,6 +1,5 @@
 import { AuthGate } from "@/components/auth-gate";
 import { loadOptionalData } from "@/data/_utils/load-optional-data";
-import { getAppLocale } from "@/i18n/locale";
 import { getBeltLabel } from "@/lib/belt-colors";
 import { getMenu } from "@/lib/menu";
 import { type EnergyData } from "@zoonk/core/progress/energy";
@@ -15,7 +14,11 @@ import {
   type ScorePatternsData,
   getCurrentUserScorePatterns,
 } from "@zoonk/core/progress/get-score-patterns";
-import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
+import {
+  MIN_PATTERN_ANSWERS,
+  type ScorePerformance,
+  patternPercent,
+} from "@zoonk/core/progress/score-performance";
 import { getSession } from "@zoonk/core/users/get-session";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
@@ -31,7 +34,7 @@ import { getExtracted, getFormatter } from "next-intl/server";
 import { ProgressContent } from "../_components/progress-content";
 import { StatRow, StatRowBars, StatRowDays, StatRowMeter } from "../_components/stat-row";
 import { getActivityDayClasses } from "../activity/activity-chart";
-import { getScoreWeekdayShortLabel } from "../patterns/_utils/weekday";
+import { getDayFinding } from "../patterns/pattern-summary";
 
 const PERCENT = 100;
 const DASH = "–";
@@ -45,11 +48,12 @@ async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
       href={getMenu("level").url}
       mark={
         level && belt ? (
-          <Belt className="w-6" color={level.color} label={belt} />
+          <Belt className="w-6" color={level.color} />
         ) : (
           <CircleIcon aria-hidden="true" className="text-faint" />
         )
       }
+      description={belt}
       title={t("Level")}
       value={level ? format.number(level.level) : DASH}
     >
@@ -73,6 +77,7 @@ async function EnergyRow({ energy }: { energy: Pick<EnergyData, "currentEnergy">
     <StatRow
       href={getMenu("energy").url}
       mark={<EnergyBattery className="w-6" share={energy ? energy.currentEnergy / PERCENT : 0} />}
+      description={t("Right answers charge your buddy’s battery.")}
       title={t("Energy")}
       value={value}
     />
@@ -118,48 +123,23 @@ async function RightAnswersRow({ score }: { score: ScorePerformance | null }) {
   );
 }
 
-async function getBestDayValue(verdict: ScorePatternsData["dayVerdict"] | undefined) {
-  if (verdict?.kind === "best") {
-    return getScoreWeekdayShortLabel({
-      dayOfWeek: verdict.best.dayOfWeek,
-      locale: await getAppLocale(),
-    });
-  }
-
-  if (verdict?.kind === "even") {
-    const t = await getExtracted();
-
-    return t({
-      description:
-        "The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.",
-      message: "Same",
-    });
-  }
-
-  return DASH;
-}
-
 async function BestDayRow({ patterns }: { patterns: ScorePatternsData | null }) {
-  const t = await getExtracted();
-  const verdict = patterns?.dayVerdict;
-  const best = verdict?.kind === "best" ? verdict.best.dayOfWeek : null;
+  const { days, title, value } = await getDayFinding(patterns?.dayVerdict);
 
   const shares = WEEKDAYS_FROM_MONDAY.map((weekday) => {
     const day = patterns?.weekdays.find((pattern) => pattern.dayOfWeek === weekday);
-    return day && day.totalAnswers > 0 ? day.score / PERCENT : null;
+    return day && day.totalAnswers >= MIN_PATTERN_ANSWERS ? patternPercent(day) / PERCENT : null;
   });
-
-  const value = await getBestDayValue(verdict);
 
   return (
     <StatRow
       href={getMenu("patterns").url}
       mark={<CrownIcon aria-hidden="true" className="text-muted-foreground" />}
-      title={t("Best day")}
-      value={value}
+      title={title}
+      value={value ?? DASH}
     >
       <StatRowBars
-        best={best === null ? null : WEEKDAYS_FROM_MONDAY.indexOf(best)}
+        best={days.map((day) => WEEKDAYS_FROM_MONDAY.indexOf(day))}
         shares={patterns ? shares : []}
       />
     </StatRow>

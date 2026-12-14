@@ -511,7 +511,6 @@ msgid "{belt}, level {level}"
 msgstr "{belt}, {level}. seviye"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Seviye {level}"
@@ -1506,11 +1505,11 @@ msgctxt "OIM20v"
 msgid "Past 30 days"
 msgstr "Son 30 gün"
 
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
+#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "ayzwJ0"
-msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, =0 {Hiç tam dolmadı} other {# gün tam doldu}}"
+msgctxt "Ac01M1"
+msgid "{count, plural, one {Full on # day} other {Full on # days}}"
+msgstr "{count, plural, one {# gün tam doldu} other {# gün tam doldu}}"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "0i1UHO"
@@ -1523,10 +1522,15 @@ msgctxt "FTi3b8"
 msgid "{percentage} today"
 msgstr "Bugün {percentage}"
 
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
+msgctxt "pVUcJk"
+msgid "Right answers charge your buddy’s battery. Mistakes and days off drain it."
+msgstr "Doğru cevaplar ders arkadaşının pilini doldurur. Hatalar ve ara verdiğin günler pilini tüketir."
+
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "wSjCCg"
-msgid "Your Energy now and over the past 12 months."
-msgstr "Şu anki ve son 12 aydaki Enerjin."
+msgctxt "hxaZeg"
+msgid "Your Energy now and over the past 30 days."
+msgstr "Şu anki Enerjin ve son 30 gündeki durumu."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "CIQa5T"
@@ -1548,6 +1552,11 @@ msgstr "Sırada"
 msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "Tüm kuşaklar kazanıldı"
+
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "OSxrJu"
+msgid "Next level {level}"
+msgstr "Sıradaki seviye {level}"
 
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -1605,8 +1614,7 @@ msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number
 msgstr "{count, plural, other {# cevap}}, dikkate alınması için en az {minimum, number} gerekli"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
 msgctxt "HHFpcy"
 msgid "Best day"
 msgstr "En iyi gün"
@@ -1642,11 +1650,15 @@ msgctxt "mPEpnN"
 msgid "Evening"
 msgstr "Akşam"
 
-#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "7TFSMr"
-msgid "<big>Same</big><small> every day</small>"
-msgstr "<small>Her gün</small> <big>aynı</big>"
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "a8DVCO"
+msgid "Best days"
+msgstr "En iyi günler"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "wObmWR"
+msgid "Similar scores"
+msgstr "Benzer puanlar"
 
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "IrWIWh"
@@ -1704,15 +1716,14 @@ msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "Kuşağın, Beyin Gücü’n, çalıştığın günler, doğru cevapların ve en iyi çalıştığın zamanlar."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "frhPcD"
+msgid "Right answers charge your buddy’s battery."
+msgstr "Doğru cevaplar ders arkadaşının pilini doldurur."
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "Çalışılan gün"
-
-#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "7glvtK"
-msgid "Same"
-msgstr "Aynı"
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "mv7893"

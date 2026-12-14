@@ -10,11 +10,11 @@ struct ShellToolbar: ViewModifier {
   @State private var barWidth: CGFloat?
   @State private var hasScreenOptions = false
   /// What the bar keeps beside the goal's name: its margins (20 each), the menu's padding and
-  /// chevron (34), the gap the bar leaves before its next item (12), the level, the spacer (20) and
+  /// chevron (34), the gap the bar leaves before its next item (12), the belt and level, the spacer (20) and
   /// the account (52). Less, and the bar sends the level and the account to its overflow menu. The
-  /// level is "Level 12" (95) in words and "12" (58) as a number, each beside its 22-point belt.
+  /// compact label reserves room for the belt's color above the number.
   @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 256
-  @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 219
+  @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 248
   private let tabsInBar: CGFloat = 470
   private let besideNameByTabs: CGFloat = 60
   @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 196
@@ -198,13 +198,18 @@ private struct LevelLabel: View {
       Belt(belt: belt)
         .frame(width: 22)
 
-      if inWords {
-        Text(
-          "Level \(level)", tableName: "Navigation",
-          comment: "Beside the belt's dot in a wide top bar: the learner's level")
-      } else {
-        Text(verbatim: level.formatted(.number.locale(.appLanguage)))
+      VStack(alignment: .leading, spacing: 0) {
+        Text(belt.shortTitle).font(.caption2)
+        if inWords {
+          Text(
+            "Level \(level)", tableName: "Navigation",
+            comment: "Beside the belt's dot in a wide top bar: the learner's level")
+        } else {
+          Text(verbatim: level.formatted(.number.locale(.appLanguage)))
+        }
       }
+      .font(.caption.weight(.medium))
+      .lineLimit(1)
     }
   }
 }

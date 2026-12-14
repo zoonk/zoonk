@@ -18,17 +18,13 @@ export function BeltLevel({ color, level }: { color: BeltColor; level: string })
 
 const LEVEL_BOX_CLASS = "text-compact -ms-2 h-9 shrink-0 items-center px-2 whitespace-nowrap";
 
-/**
- * The level's room: as wide as the highest level, so the bar's end sits in one place for every
- * level and while the learner loads. The bar shows only under `lg`, where there's no room for the
- * word "Level"; its spoken name says it. The mark and its number (`children`) end where the room
- * does.
- */
+/** Reserve room for the belt name and the highest level while the learner loads. */
 function LevelRoom({ children }: { children?: ReactNode }) {
   return (
     <span className="grid tabular-nums *:col-start-1 *:row-start-1 *:flex *:items-center *:gap-1.5">
       <span aria-hidden="true" className="invisible">
         <span className={cn(BELT_MARK_CLASS, "shrink-0")} />
+        <span className="w-12" />
         {LEVELS_PER_COLOR}
       </span>
 
@@ -69,7 +65,11 @@ export function LearnLevelLink({
       title={t("Statistics")}
     >
       <LevelRoom>
-        <BeltLevel color={level.color} level={levelNumber} />
+        <Belt className={BELT_MARK_CLASS} color={level.color} />
+        <span aria-hidden="true" className="flex flex-col items-start text-xs leading-tight">
+          <span>{belt}</span>
+          <span className="text-foreground font-medium">{levelNumber}</span>
+        </span>
       </LevelRoom>
       <span className="sr-only">
         {t({

@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,11 +32,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ChartInspector
@@ -163,24 +163,16 @@ private fun PatternColumnView(
             .selectable(selected = active, onClick = onInspect)
             .clearAndSetSemantics { contentDescription = spoken }
     val name: @Composable () -> Unit = {
+        val style = MaterialTheme.typography.bodySmall.wrappedAs(MaterialTheme.typography.labelSmall)
         Text(
             column.label,
             modifier = Modifier.padding(horizontal = 2.dp),
             color = if (best) scheme.onSurface else scheme.onSurfaceVariant,
-            style =
-                MaterialTheme.typography.bodySmall.wrappedAs(MaterialTheme.typography.labelSmall).copy(
-                    hyphens =
-                        if (drawing ==
-                            PatternDrawing.Rings
-                        ) {
-                            Hyphens.None
-                        } else {
-                            Hyphens.Auto
-                        },
-                ),
+            style = style,
+            autoSize = if (drawing is PatternDrawing.Bars) fitLabel(style.fontSize) else null,
             fontWeight = if (best) FontWeight.Medium else null,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = if (drawing is PatternDrawing.Bars) 1 else 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -259,7 +251,7 @@ private fun PatternPlot(
 
         Text(
             if (empty) PATTERN_DASH else column.value,
-            modifier = Modifier.wrapContentWidth(unbounded = true),
+            autoSize = fitLabel(valueStyle.fontSize),
             color = if (empty) scheme.onSurfaceVariant else scheme.onSurface,
             style = valueStyle,
             fontWeight = if (best) FontWeight.SemiBold else null,
@@ -318,3 +310,9 @@ private val MIN_BAR = 2.dp
 private val RING = 56.dp
 private val RING_ICON = 20.dp
 private val RING_DASHED_LINE = 1.5.dp
+
+@Composable
+private fun fitLabel(size: TextUnit): TextAutoSize? {
+    val minimum = with(LocalDensity.current) { size.value.dp.toSp() }
+    return if (minimum < size) TextAutoSize.StepBased(minFontSize = minimum, maxFontSize = size) else null
+}

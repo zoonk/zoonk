@@ -106,27 +106,9 @@ let progressUITestSnapshotJSON =
       ],
       "dayVerdict": { "notEnough": {} },
       "minimumAnswers": 10,
-      "strongestDaypart": {
-        "daypart": "morning",
-        "performance": {
-          "correctAnswers": 20,
-          "incorrectAnswers": 2,
-          "score": 90.9,
-          "totalAnswers": 22
-        }
-      },
-      "strongestWeekday": {
-        "performance": {
-          "correctAnswers": 14,
-          "incorrectAnswers": 1,
-          "score": 93.3,
-          "totalAnswers": 15
-        },
-        "weekday": "tuesday"
-      },
       "timeVerdict": {
         "best": {
-          "_0": {
+          "_0": [{
             "daypart": "morning",
             "performance": {
               "correctAnswers": 20,
@@ -134,7 +116,7 @@ let progressUITestSnapshotJSON =
               "score": 90.9,
               "totalAnswers": 22
             }
-          }
+          }]
         }
       },
       "weekSpread": null,

@@ -110,10 +110,7 @@ fun ChartTooltip(
 /**
  * [tooltip] beside the chart point whose bounds [anchor] gives from this layout's start edge, hidden
  * while it gives `null` or the point is outside the part of the page [inspector]'s [holdsChartTooltips]
- * area shows: above the point, below it when that doesn't fit, beside it when neither does. It may rise past
- * the chart's top over what's above it on the page, as main's tooltip does, but never below the chart's bottom,
- * past the layout's sides or out of that part of the page.
- * It takes no touches and TalkBack skips it, since the points say their own detail.
+ * area shows, keeping the heading and legend outside the plot clear.
  */
 @Composable
 fun ChartTooltipArea(
@@ -154,14 +151,10 @@ private fun ChartInspector.shownRows(layout: LayoutCoordinates): IntRange? {
     return ceil(shown.top).toInt()..floor(shown.bottom).toInt()
 }
 
-/**
- * The rows a tooltip may use, in this layout's coordinates: up into the part of the page [shown] above the chart, as
- * main's tooltip opens over what's above it, and down to the chart's own bottom, past which the page's next part draws over it.
- */
 internal fun tooltipRoom(
     shown: IntRange?,
     height: Int,
-): IntRange = shown?.let { it.first..minOf(height, it.last) } ?: 0..height
+): IntRange = shown?.let { maxOf(0, it.first)..minOf(height, it.last) } ?: 0..height
 
 /**
  * Where a [card] goes beside [point] in a layout [width] wide, kept within the rows of [room], or

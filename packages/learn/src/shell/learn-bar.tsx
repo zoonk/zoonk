@@ -134,8 +134,8 @@ function LearnBackLink({
 
 /**
  * The way back names the page it leads to, never the page the learner happened to come from. A
- * `root` page is one the tab bar or the sidebar opens, whose way back is Today, the Plan or the
- * buddy: a learner already has those, so it draws no link for them (`NO_WAY_BACK.tabs`).
+ * `root` page keeps that link until the learner has a sidebar. A phone's tabs only
+ * represent part of the sidebar.
  */
 export function LearnPageBar({
   back,
@@ -152,12 +152,12 @@ export function LearnPageBar({
    */
   children?: React.ReactNode;
   listed?: ListedBy;
-  root?: boolean;
+  root?: boolean | "tab";
   title?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleAway = useTitleScrolledAway(ref);
-  const hidden = noWayBack([listed, root && "tabs"]);
+  const hidden = noWayBack([listed, root === "tab" ? "tabs" : root && "learner"]);
 
   return (
     <PageTopBar
@@ -256,7 +256,7 @@ export function LearnSectionBar({
   root?: boolean;
   sectionTabs?: boolean;
 }) {
-  const cases = [listed, root && "tabs", sectionTabs && "sectionTabs"] as const;
+  const cases = [listed, root && "learner", sectionTabs && "sectionTabs"] as const;
   const hidden = noWayBack([...cases]);
   // A phone's end keeps the bar's row under `lg`, so it gives the row up only where that end hides.
   const bare = phoneEnd ? noWayBack(cases.map((key) => key && ON_COMPUTER[key])).bare : hidden.bare;

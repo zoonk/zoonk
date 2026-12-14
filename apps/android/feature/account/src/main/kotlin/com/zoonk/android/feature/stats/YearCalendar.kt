@@ -117,12 +117,13 @@ internal fun YearCalendar(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FlowRow(
                 Modifier.fillMaxWidth(),
+                maxItemsInEachRow = if (size.recent) 1 else 2,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 SectionHeader(if (size.recent) recentTitle else yearTitle)
-                CalendarLegend(stringResource(R.string.stats_study_time), low, high, (0..shades.size).map(::fill))
+                CalendarLegend(stringResource(R.string.stats_study_time), low, high, (1..shades.size).map(::fill))
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(WEEKDAYS_GAP)) {

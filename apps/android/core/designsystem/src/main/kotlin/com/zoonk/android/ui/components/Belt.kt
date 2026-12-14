@@ -3,6 +3,7 @@ package com.zoonk.android.ui.components
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
@@ -150,11 +151,14 @@ fun BeltLevel(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BeltMark(belt, Modifier.width(22.dp))
-        Text(
-            text = if (inWords) stringResource(R.string.belt_level_words, number) else number,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelLarge.withTabularFigures(),
-        )
+        Column {
+            Text(name, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            Text(
+                text = if (inWords) stringResource(R.string.belt_level_words, number) else number,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+            )
+        }
     }
 }
 

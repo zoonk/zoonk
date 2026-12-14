@@ -169,38 +169,30 @@ public struct ScorePatterns: Codable, Equatable, Sendable {
   public let dayparts: [DaypartScorePattern]
   public let dayVerdict: PatternVerdict<WeekdayScorePattern>
   public let minimumAnswers: Int
-  public let strongestDaypart: DaypartScorePattern?
-  public let strongestWeekday: WeekdayScorePattern?
   public let timeVerdict: PatternVerdict<DaypartScorePattern>
   public let weekdays: [WeekdayScorePattern]
 
   public init(
     dayparts: [DaypartScorePattern], dayVerdict: PatternVerdict<WeekdayScorePattern>,
-    minimumAnswers: Int, strongestDaypart: DaypartScorePattern?,
-    strongestWeekday: WeekdayScorePattern?, timeVerdict: PatternVerdict<DaypartScorePattern>,
+    minimumAnswers: Int, timeVerdict: PatternVerdict<DaypartScorePattern>,
     weekdays: [WeekdayScorePattern]
   ) {
     self.dayparts = dayparts
     self.dayVerdict = dayVerdict
     self.minimumAnswers = minimumAnswers
-    self.strongestDaypart = strongestDaypart
-    self.strongestWeekday = strongestWeekday
     self.timeVerdict = timeVerdict
     self.weekdays = weekdays
   }
 }
 
 public enum PatternVerdict<Pattern: Codable & Equatable & Sendable>: Codable, Equatable, Sendable {
-  case best(Pattern)
+  case best([Pattern])
   case even(points: Int)
   case notEnough
 
-  public var best: Pattern? {
-    if case .best(let group) = self {
-      return group
-    }
-
-    return nil
+  public var best: [Pattern] {
+    if case .best(let groups) = self { return groups }
+    return []
   }
 }
 

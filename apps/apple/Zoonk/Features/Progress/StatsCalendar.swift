@@ -143,10 +143,12 @@ struct StatsCalendar: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       ViewThatFits(in: .horizontal) {
-        HStack(alignment: .firstTextBaseline) {
-          title.typeStyle(.body.weight(.semibold))
-          Spacer(minLength: 16)
-          legend
+        if window.months == 12 {
+          HStack(alignment: .firstTextBaseline) {
+            title.typeStyle(.body.weight(.semibold))
+            Spacer(minLength: 16)
+            legend
+          }
         }
 
         VStack(alignment: .leading, spacing: 4) {
@@ -197,13 +199,11 @@ struct StatsCalendar: View {
     HStack(spacing: 4) {
       low.fixedSize()
 
-      ForEach(shades.indices, id: \.self) { index in
+      ForEach(shades.indices.dropFirst(), id: \.self) { index in
         RoundedRectangle(cornerRadius: 2, style: .continuous)
           .fill(shades[0])
           .overlay {
-            if index > 0 {
-              RoundedRectangle(cornerRadius: 2, style: .continuous).fill(shades[index])
-            }
+            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(shades[index])
           }
           .aspectRatio(1, contentMode: .fit)
           .frame(maxWidth: swatchSize)

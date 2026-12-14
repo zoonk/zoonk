@@ -88,9 +88,7 @@ extension View {
     modifier(ChartInspectionScope())
   }
 
-  /// Shows `detail` beside `point`, a frame in this chart, over the page `inspectsCharts()` marks, so
-  /// it can leave the chart to stay in sight however far the page is scrolled. It never crosses the
-  /// chart's sides, and hides once the point leaves sight.
+  /// Shows the point’s detail in the part of the plot still on screen.
   func chartTooltip(_ detail: ChartPointDetail?, at point: CGRect) -> some View {
     anchorPreference(key: PageChartTooltip.self, value: .bounds) { chart in
       detail.map { PageChartTooltip.Tooltip(detail: $0, point: point, chart: chart) }
@@ -121,7 +119,7 @@ private struct ChartInspectionScope: ViewModifier {
               ChartTooltip(detail: tooltip.detail)
                 .placed(at: placed.point)
                 .frame(width: placed.sight.width, height: placed.sight.height)
-                .offset(x: placed.sight.minX)
+                .offset(x: placed.sight.minX, y: placed.sight.minY)
             }
           }
         }
@@ -237,20 +235,15 @@ struct ChartTooltipPlacement: Layout {
     return CGPoint(x: centeredX, y: clamp(above.y, bounds.minY, lowest))
   }
 
-  /// Where a page shows the tooltip for `point`, a frame in `chart`, which is the chart's frame on
-  /// the page: `sight` spans the chart's width and the page's height, and `point` is in its
-  /// coordinates. Nil once the point leaves sight.
+  /// Only the visible part of the plot can hold the card. Its heading and axes stay readable.
   static func onPage(
     _ point: CGRect, chart: CGRect, pageHeight: Double
   ) -> (point: CGRect, sight: CGRect)? {
-    let point = point.offsetBy(dx: 0, dy: chart.minY)
-    let sight = CGRect(x: chart.minX, y: 0, width: chart.width, height: pageHeight)
-
-    guard point.maxX > 0, point.minX < sight.width, point.maxY > sight.minY,
-      point.minY < sight.maxY
-    else {
-      return nil
-    }
+    let sight = chart.intersection(
+      CGRect(x: chart.minX, y: 0, width: chart.width, height: pageHeight))
+    guard !sight.isEmpty else { return nil }
+    let point = point.offsetBy(dx: 0, dy: chart.minY - sight.minY)
+    guard point.intersects(CGRect(origin: .zero, size: sight.size)) else { return nil }
 
     return (point, sight)
   }

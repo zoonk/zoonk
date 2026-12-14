@@ -65,7 +65,23 @@ describe(getPatternVerdict, () => {
     const best = group({ score: 90 });
     const patterns = [group({ score: 70 }), best, group({ score: 60 })];
 
-    expect(getPatternVerdict({ patterns, strongest: best })).toStrictEqual({ best, kind: "best" });
+    expect(getPatternVerdict({ patterns, strongest: best })).toStrictEqual({
+      best: [best],
+      kind: "best",
+    });
+  });
+
+  it("shares the lead at the displayed percent, regardless of volume, but excludes too few answers", () => {
+    const tuesday = group({ score: (17 / 23) * 100, totalAnswers: 23 });
+    const saturday = { ...tuesday };
+    const sunday = group({ score: 74, totalAnswers: 50 });
+    const lucky = group({ score: 100, totalAnswers: 7 });
+    const patterns = [tuesday, saturday, sunday, group({ score: 68, totalAnswers: 25 }), lucky];
+
+    expect(getPatternVerdict({ patterns, strongest: sunday })).toStrictEqual({
+      best: [tuesday, saturday, sunday],
+      kind: "best",
+    });
   });
 
   it("calls groups a few points apart even, with how close they are", () => {

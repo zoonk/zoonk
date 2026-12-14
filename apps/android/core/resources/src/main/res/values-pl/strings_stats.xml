@@ -6,6 +6,8 @@
   "stats_answer_count": "13ba6a88d27919904696c8779157f6a1703a9a1f5380c22b45496f7b0e7f29a7",
   "stats_answer_more": "579ecc20b0bbfe9adbc5f9fbb398b39c1b4924212989f3fff9af2f4630be989c",
   "stats_answers_to_count": "d5385d01d4d79b4df2f966b28174c27e24928db12881720bcef4191ceb2b4b1b",
+  "stats_battery": "34d412e03b3bf65db3e3da9e3f962c19ea59b17fe4b12e64969fe3f2f1f388d5",
+  "stats_battery_detail": "7754bf7a24669a7e4dd1cbfe892fef02384c8619a6cb6609b60311ef95e7cbb6",
   "stats_belt_at": "5d20f06f0daca714ef6c22924720acb2d41d5aab2fdd1d47bd23a1bd7ac31aa0",
   "stats_belt_black": "317d8d1246c57960109687f5618482775adab20a1293b0e4bb79afde84507cbd",
   "stats_belt_blue": "385d941379988dc3ad2c7dcdffd690f2cd20e53245e9c0f986d74ec5a98fa3c7",
@@ -22,7 +24,7 @@
   "stats_belt_yellow": "416eacbdc6849df2fd9fced6b2ee3413fc3e3e1827851e0ef45babc7ca41fa8d",
   "stats_belts": "1b02291f0438fd164ca6c66dc81311506306fad93aa666b9e567e9fff183649d",
   "stats_best_day": "c2342a40d00cd96ad8c1e1e12dec9cc4f876c5036270c146ac3992329ce26eff",
-  "stats_best_day_same": "d7450cd2407f250f9d009d01cfda4bdec9ad9a1b099b36365382206d89a90bc0",
+  "stats_best_days": "9c5d4e90e4bae73594462a20af80abb8e507f4270aca251c8c487da70402f0a7",
   "stats_best_time": "049a4bf80702948b4a2cee038c7265e65228c901894d35ba70c1155d8c50c4a3",
   "stats_bp": "f4ee1374f19e3ad4fd07770bb3271f553d9be2ecb058154f12854969ba71eed1",
   "stats_bp_to_go": "236acf52049bf9083c9989981a697de31784613df7ad7a8b1c32b746f80e48e5",
@@ -37,8 +39,6 @@
   "stats_energy_amount": "e9edc68553645b5b4210814f6650614469c311819ddf4c2dc307a5edf1e09f89",
   "stats_energy_by_day": "a4b8a31826556205c600272a725a201cd82238c0ce6550d43699aa43efca8153",
   "stats_energy_today": "5dc2e45c52fafe237346ce7a8916b57338e8416346fcb8f7e0fe352250a88eec",
-  "stats_even_week_readout": "758b5e6d1740c0e9e1a81f44c6ab422ebec600d18fe076a9c19b3300c9fb8d65",
-  "stats_even_week_same": "257c06b99d77018a9077b56a00cf924ec3de506253c26a970137e3a2c485dc38",
   "stats_evening": "ecd669b7efc50db88f620f8eb20fbdadfbc69211906b751d58f7ad07c2d42595",
   "stats_every_belt": "bf9405fdafcfb7f2702ea6c3840297f995a581f0263d7ddddd33df4ca2917a02",
   "stats_full_on_days": "6334833678f14034c78ab566065933b77122ad808f93c59b124a025d325a7d35",
@@ -49,7 +49,7 @@
   "stats_level_readout": "f4da6d8ead148988caced1d5aee225fd2add2d81136c74b3e20b9a898a885bb2",
   "stats_more": "b03d454c188185d0b3e806834044278c1e9ac3f4766944c35c231e8ecc3e85ea",
   "stats_morning": "f52a4fbc16b8d416c5699d9d991fbf51ef959b5f41ec1c2665fabd99ccb97f47",
-  "stats_never_full": "1e289d4c4e3932e5e3c56b64491edcf81c1749f49fa147a74a1408b53604090a",
+  "stats_next_level": "d1acad27b36b7e511bf60617581801e163bac44c8f0c5d5e424529c1c3b7f7ac",
   "stats_night": "b88c18a6e333d594ca2a9054481e56baf227ac270c4bc32641865b81afdf71e3",
   "stats_no_answers": "564c05914a452028e635bf0a0bec4061b8ef7b4bdae7cd95c2794d1c3c90d0b2",
   "stats_no_energy": "3721c826a8d315b3d67b1848af61c00f292c073d1f1c9fc829792fb5388d466c",
@@ -68,6 +68,7 @@
   "stats_score_across": "3732b8db7aec83090a3dc8952375f10e647dfd56777fb6c534a1f4c7a5b99ddd",
   "stats_score_trend": "78ce0b8b2833eca9ccd9047df428d946ebdfc8696c1eb2e7d9de42030b5c354e",
   "stats_score_week": "d64e54a18241387a415ba68d79900fe3c5345bcb2feb1424b5246af9381e34bb",
+  "stats_similar": "712bcd16d24550bd96be6d0c40d5ab90ea80943b9511f0afa09e2af540de9480",
   "stats_start_lesson": "0eb41deb9439151d515f44b95f6e5fbcfa7307550c8da6c3fa545d183d319f2f",
   "stats_study_time": "3138845695c2810b69630eb78067330622e05e2970b33a0293f7c549a56c8c42",
   "stats_today": "de3c43cad21c3340931985cbad9b7d5ec5be550e5dccfd6197a83946d84ba531",
@@ -90,12 +91,11 @@
     <string name="stats_part_failed">Nie udało się wczytać tej części.</string>
     <string name="stats_days_studied">Dni nauki</string>
     <string name="stats_best_day">Najlepszy dzień</string>
-    <!-- The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word. -->
-    <string name="stats_best_day_same">Równo</string>
-    <!-- The Patterns page's readout when the learner scores about the same on every weekday: %1$s is "Same", big, then a small label. -->
-    <string name="stats_even_week_readout">%1$s każdego dnia</string>
-    <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
-    <string name="stats_even_week_same">Równo</string>
+    <string name="stats_best_days">Najlepsze dni</string>
+    <string name="stats_similar">Podobne wyniki</string>
+    <string name="stats_battery">Poprawne odpowiedzi ładują baterię twojego kumpla.</string>
+    <string name="stats_battery_detail">Poprawne odpowiedzi ładują baterię twojego kumpla. Błędy i dni przerwy ją rozładowują.</string>
+    <string name="stats_next_level">Następny poziom %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">W podziale na dni</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
@@ -222,8 +222,6 @@
     <string name="stats_energy_today">%1$s dzisiaj</string>
     <!-- Title of the Energy page's chart of the last 30 days. -->
     <string name="stats_past_30_days">Ostatnie 30 dni</string>
-    <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery, when the buddy's Energy never reached 100% in those 30 days. -->
-    <string name="stats_never_full">Nigdy nie była pełna</string>
     <!-- Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”. -->
     <plurals name="stats_full_on_days">
         <item quantity="one">Pełna przez %1$s dzień</item>

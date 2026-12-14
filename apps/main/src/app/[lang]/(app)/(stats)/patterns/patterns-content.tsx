@@ -6,7 +6,6 @@ import {
 } from "@zoonk/core/progress/get-score-patterns";
 import { MIN_PATTERN_ANSWERS, type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { getSession } from "@zoonk/core/users/get-session";
-import { QUANTITY_UNIT_CLASS } from "@zoonk/ui/components/big-quantity";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { CrownIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -14,50 +13,37 @@ import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
 import { PatternChartSkeleton, PatternLegend } from "./pattern-chart";
 import { WeekPatterns } from "./pattern-charts";
-import { getBestDayName } from "./pattern-summary";
+import { getDayFinding } from "./pattern-summary";
 import { TimeRings } from "./time-rings";
 
-function renderDay(chunks: React.ReactNode) {
-  return <span className="inline-block first-letter:uppercase">{chunks}</span>;
-}
-
-function renderUnit(chunks: React.ReactNode) {
-  return <span className={QUANTITY_UNIT_CLASS}>{chunks}</span>;
-}
-
-/** The best day as the page's one number; with no day ahead, what the answers say instead. */
 async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
-  const [t, dayName] = await Promise.all([getExtracted(), getBestDayName(patterns.dayVerdict)]);
+  const [t, finding] = await Promise.all([getExtracted(), getDayFinding(patterns.dayVerdict)]);
 
-  if (patterns.dayVerdict.kind === "even") {
-    return (
-      <p className="text-readout text-5xl" data-slot="patterns-finding">
-        {t.rich({
-          description:
-            "The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.",
-          message: "<big>Same</big><small> every day</small>",
-          values: { big: renderDay, small: renderUnit },
-        })}
-      </p>
-    );
-  }
-
-  if (!dayName) {
+  if (!finding.names) {
     return (
       <p className="text-lg font-medium" data-slot="patterns-finding">
-        {t("Answer more questions to see when you do best.")}
+        {finding.value ?? t("Answer more questions to see when you do best.")}
       </p>
     );
   }
 
   return (
-    <div
-      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1"
-      data-slot="patterns-finding"
-    >
-      <CrownIcon aria-hidden="true" className="text-success size-8" />
-      <p className="text-readout text-5xl first-letter:uppercase">{dayName}</p>
-      <p className="text-muted-foreground col-start-2 text-sm font-medium">{t("Best day")}</p>
+    <div className="@container flex flex-col gap-1" data-slot="patterns-finding">
+      {finding.names.map((day) => (
+        <div key={day} className="flex items-center gap-3">
+          <CrownIcon aria-hidden="true" className="text-success size-8 shrink-0" />
+          <p
+            className={
+              finding.names.length === 1
+                ? "text-readout text-[min(3rem,12cqi)] wrap-anywhere first-letter:uppercase"
+                : "text-readout text-[min(1.875rem,10cqi)] wrap-anywhere first-letter:uppercase"
+            }
+          >
+            {day}
+          </p>
+        </div>
+      ))}
+      <p className="text-muted-foreground ps-11 text-sm font-medium">{finding.title}</p>
     </div>
   );
 }
@@ -66,10 +52,6 @@ function hasTooFewAnswers(pattern: ScorePerformance) {
   return pattern.totalAnswers < MIN_PATTERN_ANSWERS;
 }
 
-/**
- * One line says what a dash means: under both charts when a weekday has one, and under the times
- * when only they do, so it never sits beside a chart without a dash.
- */
 export async function PatternsContent() {
   const [resource, session] = await Promise.all([
     loadOptionalData(getCurrentUserScorePatterns),
@@ -89,17 +71,16 @@ export async function PatternsContent() {
     <ProgressContent>
       <PatternsFinding patterns={patterns} />
 
-      <div className="flex flex-col gap-3">
-        <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+        <div className="flex min-w-0 flex-col gap-3">
           <WeekPatterns patterns={patterns.weekdays} verdict={patterns.dayVerdict} />
-          <TimeRings
-            legend={timesHaveDash && !weekHasDash}
-            patterns={patterns.times}
-            verdict={patterns.timeVerdict}
-          />
+          {weekHasDash && <PatternLegend />}
         </div>
-
-        {weekHasDash && <PatternLegend />}
+        <TimeRings
+          legend={timesHaveDash}
+          patterns={patterns.times}
+          verdict={patterns.timeVerdict}
+        />
       </div>
     </ProgressContent>
   );

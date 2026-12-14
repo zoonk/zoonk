@@ -41,7 +41,7 @@ async function NextStep({
         <PageSectionTitle id="level-next">
           {nextBelt && level.level === LEVELS_PER_COLOR
             ? nextBelt.label
-            : t("Level {level}", { level: String(level.level + 1) })}
+            : t("Next level {level}", { level: String(level.level + 1) })}
         </PageSectionTitle>
         <PageSectionDetail>
           {t({

@@ -148,11 +148,14 @@ private struct ShotsProgress: ProgressAPIClient {
 
   func getScorePatterns(token: String) async throws -> ScorePatterns? {
     guard !empty else { return nil }
-    let weekdays = ProgressWeekday.allCases.enumerated().map { index, weekday in
-      WeekdayScorePattern(
+    let weekdays = ProgressWeekday.allCases.map { weekday in
+      let tied = weekday == .tuesday || weekday == .saturday
+      let correct = tied ? 17 : weekday == .friday ? 7 : 17
+      let total = tied ? 23 : weekday == .friday ? 7 : 25
+      return WeekdayScorePattern(
         performance: ScorePerformance(
-          correctAnswers: 10 + index, incorrectAnswers: 6, score: 55 + Double((index * 13) % 30),
-          totalAnswers: weekday == .friday ? 0 : weekday == .saturday ? 3 : 16 + index),
+          correctAnswers: correct, incorrectAnswers: total - correct,
+          score: (100 * Double(correct) / Double(total)).rounded(), totalAnswers: total),
         weekday: weekday)
     }
     let dayparts = ProgressDaypart.allCases.enumerated().map { index, daypart in
@@ -162,10 +165,9 @@ private struct ShotsProgress: ProgressAPIClient {
           correctAnswers: 10, incorrectAnswers: 5, score: 50 + Double(index) * 9,
           totalAnswers: index == 0 ? 6 : 15))
     }
-    let best = weekdays.max { $0.performance.score < $1.performance.score }!
+    let best = weekdays.filter { $0.weekday == .tuesday || $0.weekday == .saturday }
     return ScorePatterns(
       dayparts: dayparts, dayVerdict: .best(best), minimumAnswers: 10,
-      strongestDaypart: dayparts.last, strongestWeekday: best,
-      timeVerdict: .best(dayparts.last!), weekdays: weekdays)
+      timeVerdict: .best([dayparts.last!]), weekdays: weekdays)
   }
 }

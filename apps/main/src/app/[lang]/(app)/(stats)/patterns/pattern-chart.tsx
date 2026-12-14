@@ -1,4 +1,8 @@
-import { MIN_PATTERN_ANSWERS, type ScorePerformance } from "@zoonk/core/progress/score-performance";
+import {
+  MIN_PATTERN_ANSWERS,
+  type ScorePerformance,
+  patternPercent,
+} from "@zoonk/core/progress/score-performance";
 import {
   PageSection,
   PageSectionDetail,
@@ -16,7 +20,6 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CrownIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
-import { PROGRESS_CONTENT_SELECTOR } from "../_components/progress-content";
 
 const PERCENT = 100;
 
@@ -29,9 +32,9 @@ const COLUMN_CLASS = "flex min-w-0 flex-col items-center gap-2 pt-1 pb-2";
 const PLOT_CLASS =
   "border-border flex h-[calc(var(--pattern-bar)+3rem)] w-full flex-col items-center justify-end gap-1 border-b";
 
-const BAR_CLASS = "w-full max-w-8 shrink-0 rounded-t-meter";
+const BAR_CLASS = "w-4/5 max-w-8 shrink-0 rounded-t-meter";
 
-const NAME_CLASS = "max-w-full truncate px-0.5 text-xs leading-4";
+const LABEL_CLASS = "text-[clamp(12px,3.5cqi,0.75rem)] leading-4 whitespace-nowrap";
 
 export const PATTERN_DASH = "–";
 
@@ -97,7 +100,7 @@ export async function getPatternTexts(pattern: ScorePerformance) {
     return { note: undefined, value: answers };
   }
 
-  const value = format.number(pattern.score / PERCENT, {
+  const value = format.number(patternPercent(pattern) / PERCENT, {
     maximumFractionDigits: 0,
     style: "percent",
   });
@@ -148,24 +151,24 @@ function PatternColumn({
 
       <span aria-hidden="true" className={PLOT_CLASS}>
         {state === "best" && (
-          <span className="bg-success text-background flex size-6 shrink-0 items-center justify-center rounded-full">
+          <span className="bg-success text-background flex size-6 max-w-full shrink-0 items-center justify-center rounded-full">
             <CrownIcon className="size-3.5" />
           </span>
         )}
 
-        <span className={cn("font-mono text-xs leading-4 tabular-nums", tone.value)}>
+        <span className={cn("font-mono tabular-nums", LABEL_CLASS, tone.value)}>
           {state === "empty" ? PATTERN_DASH : value}
         </span>
 
         {state !== "empty" && (
           <span
             className={cn("min-h-0.5", BAR_CLASS, tone.bar)}
-            style={{ height: getBarHeight(column.pattern.score) }}
+            style={{ height: getBarHeight(patternPercent(column.pattern)) }}
           />
         )}
       </span>
 
-      <span aria-hidden="true" className={cn("first-letter:uppercase", NAME_CLASS, tone.name)}>
+      <span aria-hidden="true" className={cn("first-letter:uppercase", LABEL_CLASS, tone.name)}>
         {column.shortName ?? column.name}
       </span>
     </ChartInspectorPoint>
@@ -205,7 +208,7 @@ export async function PatternChart({
       </PageSectionHeader>
 
       <ChartInspector defaultIndex={Math.max(0, bestIndex)} details={details}>
-        <ChartInspectorPoints aria-labelledby={id}>
+        <ChartInspectorPoints aria-labelledby={id} className="@container">
           <ul className={CHART_CLASS} style={getColumnsStyle(columns.length)}>
             {points.map(({ column, note, value }, index) => (
               <PatternColumn
@@ -220,7 +223,7 @@ export async function PatternChart({
           </ul>
         </ChartInspectorPoints>
 
-        <ChartInspectorTooltip within={PROGRESS_CONTENT_SELECTOR} />
+        <ChartInspectorTooltip plot />
       </ChartInspector>
     </PageSection>
   );

@@ -7,6 +7,12 @@ struct EnergyStatsView: View {
     StatsContent(state: progress.energy.state, retry: { await progress.energy.refresh() }) {
       energy in
       EnergyToday(currentEnergy: energy.currentEnergy)
+      Text(
+        "Right answers charge your buddy’s battery. Mistakes and days off drain it.",
+        tableName: "Progress", comment: "How the learner changes the battery on Energy."
+      )
+      .typeStyle(.meta)
+      .foregroundStyle(.mutedForeground)
       EnergyChart(days: Array(energy.days.suffix(30)))
     }
     .loads(progress.energy)
@@ -93,15 +99,11 @@ private struct EnergyChart: View {
   }
 
   private var fullText: String {
-    fullDays == 0
-      ? String(
-        localized: "Never full", table: "Progress",
-        comment: "Beside the Energy chart: the buddy's Energy never reached 100% in those 30 days")
-      : String(
-        localized: "Full on \(fullDays) days", table: "Progress", locale: .appLanguage,
-        comment:
-          "Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”."
-      )
+    String(
+      localized: "Full on \(fullDays) days", table: "Progress", locale: .appLanguage,
+      comment:
+        "Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”."
+    )
   }
 
   private func plot(width: Double) -> some View {

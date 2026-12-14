@@ -68,7 +68,7 @@ async function getActivityDays(days: LearningActivityDay[]) {
   }));
 
   const legendText: StatsCalendarLegend = {
-    classes: INTENSITY_CLASSES,
+    classes: INTENSITY_CLASSES.slice(1),
     high: legend({
       description: "[activity-legend] The dark end of a heatmap's legend: more activity.",
       message: "More",

@@ -511,7 +511,6 @@ msgid "{belt}, level {level}"
 msgstr "{belt}, 레벨 {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "레벨 {level}"
@@ -1506,11 +1505,11 @@ msgctxt "OIM20v"
 msgid "Past 30 days"
 msgstr "지난 30일"
 
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
+#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "ayzwJ0"
-msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, =0 {한 번도 가득 차지 않음} other {#일 동안 가득 참}}"
+msgctxt "Ac01M1"
+msgid "{count, plural, one {Full on # day} other {Full on # days}}"
+msgstr "{count, plural, other {#일 동안 가득 참}}"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "0i1UHO"
@@ -1523,10 +1522,15 @@ msgctxt "FTi3b8"
 msgid "{percentage} today"
 msgstr "오늘 {percentage}"
 
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
+msgctxt "pVUcJk"
+msgid "Right answers charge your buddy’s battery. Mistakes and days off drain it."
+msgstr "정답을 맞히면 짝꿍의 배터리가 충전돼요. 틀리면 배터리가 줄어요."
+
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "wSjCCg"
-msgid "Your Energy now and over the past 12 months."
-msgstr "지금의 에너지와 지난 12개월간의 에너지 기록이에요."
+msgctxt "hxaZeg"
+msgid "Your Energy now and over the past 30 days."
+msgstr "현재 에너지와 지난 30일간의 에너지예요."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "CIQa5T"
@@ -1548,6 +1552,11 @@ msgstr "획득 예정"
 msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "모든 띠 획득"
+
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "OSxrJu"
+msgid "Next level {level}"
+msgstr "다음 레벨 {level}"
 
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -1605,8 +1614,7 @@ msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number
 msgstr "{count, plural, other {응답 #개}}, 패턴 파악에 {minimum, number}개 필요"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
 msgctxt "HHFpcy"
 msgid "Best day"
 msgstr "가장 잘 맞히는 요일"
@@ -1642,11 +1650,15 @@ msgctxt "mPEpnN"
 msgid "Evening"
 msgstr "저녁"
 
-#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "7TFSMr"
-msgid "<big>Same</big><small> every day</small>"
-msgstr "<big>매일</big><small> 비슷</small>"
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "a8DVCO"
+msgid "Best days"
+msgstr "점수가 가장 좋은 날"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "wObmWR"
+msgid "Similar scores"
+msgstr "비슷한 점수"
 
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "IrWIWh"
@@ -1704,15 +1716,14 @@ msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "띠, 두뇌력, 공부한 날, 정답 수와 가장 잘 공부하는 시간을 확인해 보세요."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "frhPcD"
+msgid "Right answers charge your buddy’s battery."
+msgstr "정답을 맞히면 짝꿍의 배터리가 충전돼요."
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "학습한 날"
-
-#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "7glvtK"
-msgid "Same"
-msgstr "비슷"
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "mv7893"

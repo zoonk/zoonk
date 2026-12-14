@@ -563,65 +563,6 @@
         }
       }
     },
-    "%@ every day" : {
-      "comment" : "The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ jeden Tag"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ todos los días"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ chaque jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ogni giorno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "毎日%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "매일 %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ każdego dnia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ todo dia"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her gün %@"
-          }
-        }
-      }
-    },
     "%@ of %@ right in the last %lld days" : {
       "localizations" : {
         "de" : {
@@ -2183,6 +2124,65 @@
         }
       }
     },
+    "Best days" : {
+      "comment" : "Two or more weekdays share the highest score.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beste Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejores días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meilleurs jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni migliori"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好成績の日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "점수가 가장 좋은 날"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najlepsze dni"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melhores dias"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iyi günler"
+          }
+        }
+      }
+    },
     "Best time" : {
       "comment" : "The time of day the learner answers best in",
       "localizations" : {
@@ -3721,65 +3721,6 @@
         }
       }
     },
-    "Level %lld" : {
-      "comment" : "The next level to reach, on the Level page",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Level %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nivel %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niveau %lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Livello %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レベル%lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "레벨 %lld"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poziom %lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nível %lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seviye %lld"
-          }
-        }
-      }
-    },
     "Loading statistics" : {
       "comment" : "Spoken while a Statistics page loads",
       "localizations" : {
@@ -3957,61 +3898,61 @@
         }
       }
     },
-    "Never full" : {
-      "comment" : "Beside the Energy chart: the buddy's Energy never reached 100% in those 30 days",
+    "Next level %lld" : {
+      "comment" : "The next level to reach, on the Level page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie voll"
+            "value" : "Nächstes Level %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca llegó al 100%"
+            "value" : "Siguiente nivel %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jamais à 100 %"
+            "value" : "Niveau suivant %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mai al massimo"
+            "value" : "Prossimo livello %lld"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "満タンの日なし"
+            "value" : "次のレベル%lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 번도 가득 차지 않음"
+            "value" : "다음 레벨 %lld"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nigdy nie była pełna"
+            "value" : "Następny poziom %lld"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca ficou cheia"
+            "value" : "Próximo nível %lld"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiç tam dolmadı"
+            "value" : "Sıradaki seviye %lld"
           }
         }
       }
@@ -5251,61 +5192,179 @@
         }
       }
     },
-    "Same" : {
-      "comment" : "When the learner scores about the same on every weekday: the Statistics overview's Best day value, and the big word of the Patterns page's “Same every day”. Keep it to one short word.",
+    "Right answers charge your buddy’s battery." : {
+      "comment" : "What the Energy battery on Statistics measures.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gleich"
+            "value" : "Richtige Antworten laden den Akku deines Buddys auf."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Igual"
+            "value" : "Las respuestas correctas cargan la batería de tu compa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pareil"
+            "value" : "Les bonnes réponses rechargent la batterie de ton binôme."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uguale"
+            "value" : "Le risposte corrette ricaricano la batteria del tuo socio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同じ"
+            "value" : "正解すると相棒のバッテリーが充電されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비슷"
+            "value" : "정답을 맞히면 짝꿍의 배터리가 충전돼요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Równo"
+            "value" : "Poprawne odpowiedzi ładują baterię twojego kumpla."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Igual"
+            "value" : "As respostas certas carregam a bateria do seu colega."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aynı"
+            "value" : "Doğru cevaplar ders arkadaşının pilini doldurur."
+          }
+        }
+      }
+    },
+    "Right answers charge your buddy’s battery. Mistakes and days off drain it." : {
+      "comment" : "How the learner changes the battery on Energy.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtige Antworten laden den Akku deines Buddys auf. Fehler und lernfreie Tage entladen ihn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las respuestas correctas cargan la batería de tu compa. Los errores y los días de descanso la descargan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les bonnes réponses rechargent la batterie de ton binôme. Les erreurs et les jours sans séance la déchargent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le risposte corrette ricaricano la batteria del tuo socio. Gli errori e i giorni senza studio la scaricano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解すると相棒のバッテリーが充電されます。間違えたり学習を休んだりすると減ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답을 맞히면 짝꿍의 배터리가 충전돼요. 틀리면 배터리가 줄어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprawne odpowiedzi ładują baterię twojego kumpla. Błędy i dni przerwy ją rozładowują."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As respostas certas carregam a bateria do seu colega. Erros e dias de descanso a descarregam."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğru cevaplar ders arkadaşının pilini doldurur. Hatalar ve ara verdiğin günler pilini tüketir."
+          }
+        }
+      }
+    },
+    "Similar scores" : {
+      "comment" : "The weekdays with enough answers have similar scores.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ähnliche Punktzahlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntajes similares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scores similaires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punteggi simili"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スコアは同程度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비슷한 점수"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podobne wyniki"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pontuações parecidas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benzer puanlar"
           }
         }
       }

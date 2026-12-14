@@ -511,7 +511,6 @@ msgid "{belt}, level {level}"
 msgstr "{belt}, Level {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Level {level}"
@@ -1506,11 +1505,11 @@ msgctxt "OIM20v"
 msgid "Past 30 days"
 msgstr "Letzte 30 Tage"
 
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
+#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "ayzwJ0"
-msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, =0 {Nie voll} one {An # Tag voll} other {An # Tagen voll}}"
+msgctxt "Ac01M1"
+msgid "{count, plural, one {Full on # day} other {Full on # days}}"
+msgstr "{count, plural, one {An # Tag voll} other {An # Tagen voll}}"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "0i1UHO"
@@ -1523,10 +1522,15 @@ msgctxt "FTi3b8"
 msgid "{percentage} today"
 msgstr "{percentage} heute"
 
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
+msgctxt "pVUcJk"
+msgid "Right answers charge your buddy’s battery. Mistakes and days off drain it."
+msgstr "Richtige Antworten laden den Akku deines Buddys auf. Fehler und lernfreie Tage entladen ihn."
+
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "wSjCCg"
-msgid "Your Energy now and over the past 12 months."
-msgstr "Deine Energie jetzt und in den letzten 12 Monaten."
+msgctxt "hxaZeg"
+msgid "Your Energy now and over the past 30 days."
+msgstr "Deine Energie jetzt und in den letzten 30 Tagen."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "CIQa5T"
@@ -1548,6 +1552,11 @@ msgstr "Noch nicht erreicht"
 msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "Alle Gürtel erreicht"
+
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "OSxrJu"
+msgid "Next level {level}"
+msgstr "Nächstes Level {level}"
 
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -1605,8 +1614,7 @@ msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number
 msgstr "{count, plural, one {# Antwort} other {# Antworten}}, mindestens {minimum, number} nötig"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
 msgctxt "HHFpcy"
 msgid "Best day"
 msgstr "Bester Tag"
@@ -1642,11 +1650,15 @@ msgctxt "mPEpnN"
 msgid "Evening"
 msgstr "Abend"
 
-#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "7TFSMr"
-msgid "<big>Same</big><small> every day</small>"
-msgstr "<big>Gleich</big><small> jeden Tag</small>"
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "a8DVCO"
+msgid "Best days"
+msgstr "Beste Tage"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "wObmWR"
+msgid "Similar scores"
+msgstr "Ähnliche Punktzahlen"
 
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "IrWIWh"
@@ -1704,15 +1716,14 @@ msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "Dein Gürtel, deine Energy, die Tage, an denen du gelernt hast, richtige Antworten und wann du am besten lernst."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "frhPcD"
+msgid "Right answers charge your buddy’s battery."
+msgstr "Richtige Antworten laden den Akku deines Buddys auf."
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "Lerntage"
-
-#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "7glvtK"
-msgid "Same"
-msgstr "Gleich"
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "mv7893"
