@@ -88,6 +88,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.VerdictAnswer
@@ -225,7 +226,7 @@ private fun TyposPattern(
         },
     ) {
         RunIntro(title = stringResource(R.string.pattern_just_typos), detail = stringResource(R.string.pattern_typos_detail))
-        if (pattern.rule.isNotBlank()) Text(pattern.rule, style = MaterialTheme.typography.bodyLarge)
+        if (pattern.rule.isNotBlank()) ReadingText(pattern.rule, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -249,7 +250,7 @@ private fun PatternIntroPage(
     ) {
         PatternHeader(pattern)
         PatternCases(pattern.examples)
-        Text(pattern.rule, style = MaterialTheme.zoonkType.lessonText)
+        ReadingText(pattern.rule, style = MaterialTheme.zoonkType.lessonText)
         ContrastRows(pattern.contrast)
     }
 }
@@ -421,7 +422,7 @@ private fun RuleSheet(
 @Composable
 private fun RuleDetails(pattern: MistakePattern) {
     ContrastRows(pattern.contrast)
-    Text(pattern.rule, style = MaterialTheme.typography.bodyMedium)
+    ReadingText(pattern.rule, style = MaterialTheme.typography.bodyMedium)
     PatternCases(pattern.examples)
 }
 
@@ -437,13 +438,16 @@ private fun ContrastRows(contrast: List<MistakePatternContrastInner>) {
                 Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(contrastLabel(row.label, quiet), Modifier.weight(1f).alignByBaseline(), style = MaterialTheme.typography.bodyMedium)
-                Text(
+                ReadingText(
+                    contrastLabel(row.label, quiet),
+                    Modifier.weight(1f).alignByBaseline(),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                ReadingText(
                     row.example,
                     Modifier.weight(1f).alignByBaseline(),
                     color = quiet,
-                    textAlign = layoutEnd(),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(textAlign = layoutEnd()),
                 )
             }
         }

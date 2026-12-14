@@ -69,6 +69,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -310,7 +311,7 @@ fun TutorGreeting(
     action: (@Composable () -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(text, style = MaterialTheme.zoonkType.message)
+        ReadingText(text, style = MaterialTheme.zoonkType.message)
         action?.invoke()
     }
 }
@@ -415,7 +416,7 @@ private fun TurnLayout(
                 )
             }
             LearnerBubble {
-                Text(question, style = MaterialTheme.zoonkType.message)
+                ReadingText(question, style = MaterialTheme.zoonkType.message)
             }
         }
 

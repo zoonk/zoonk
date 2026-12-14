@@ -154,6 +154,8 @@ class LayoutCaptureTest {
         val parts =
             capture {
                 ListRow(headline = { Text("Monday —\nFriday") })
+                Text("Go differential equations", Modifier.width(116.dp), style = MaterialTheme.typography.titleSmall)
+                Text("Echoes and resonance", Modifier.width(116.dp), style = MaterialTheme.typography.titleSmall)
                 OutlinedButton(onClick = {}) { Text("Continue") }
             }
         val text = parts.elements().first { it.optString("part") == "text" && it.optString("text").startsWith("Monday") }
@@ -164,6 +166,10 @@ class LayoutCaptureTest {
             },
         )
         assertEquals("label", text.getString("textRole"))
+
+        fun room(words: String) = parts.elements().first { it.optString("text") == words && it.has("lineTexts") }.getBoolean("loneWordRoom")
+        assertFalse(room("Go differential equations"))
+        assertTrue(room("Echoes and resonance"))
         assertTrue(parts.has("control"))
     }
 

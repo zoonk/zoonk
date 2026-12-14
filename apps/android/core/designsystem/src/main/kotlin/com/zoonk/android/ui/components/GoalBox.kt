@@ -68,11 +68,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -85,6 +85,7 @@ import com.zoonk.android.feature.onboarding.pastedMaterial
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.forEditing
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.flow.collectLatest
@@ -196,7 +197,7 @@ fun GoalBox(
                                     contentDescription = label
                                 }.charactersLeftSemantics(left),
                         readOnly = isSubmitting,
-                        textStyle = words,
+                        textStyle = words.forEditing(),
                         cursorBrush = SolidColor(colors.primary),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Go),
                         onKeyboardAction = { submit() },
@@ -205,12 +206,12 @@ fun GoalBox(
                         decorator = { field ->
                             Box(Modifier.heightIn(min = 44.dp).padding(vertical = WORDS_PADDING)) {
                                 if (value.isEmpty()) {
-                                    Text(
-                                        placeholder ?: stringResource(R.string.goal_box_placeholder, spokenLanguage(currentLocale())),
+                                    val hint = placeholder ?: stringResource(R.string.goal_box_placeholder, spokenLanguage(currentLocale()))
+                                    ReadingText(
+                                        AnnotatedString(hint),
                                         color = colors.onSurfaceVariant,
                                         style = words,
                                         maxLines = if (buttonBeside) 1 else Int.MAX_VALUE,
-                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                                 // Build my plan, at the end of the words, ends with the field: the number centers on it.
@@ -406,7 +407,7 @@ fun QuestionPanel(
                     .submitOnEnter(state, onAsk)
                     .semantics { contentDescription = label }
                     .charactersLeftSemantics(left),
-            textStyle = words,
+            textStyle = words.forEditing(),
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
             onKeyboardAction = { onAsk() },
@@ -419,7 +420,7 @@ fun QuestionPanel(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Box(Modifier.weight(1f).heightIn(min = sendSize), contentAlignment = Alignment.CenterStart) {
-                        if (state.text.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = words)
+                        if (state.text.isEmpty()) ReadingText(placeholder, color = colors.onSurfaceVariant, style = words)
                         CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = sendSize, words = field)
                     }
                     FilledIconButton(

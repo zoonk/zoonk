@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonkType
 
 /**
@@ -85,7 +86,7 @@ fun StatusMessage(
                     modifier = Modifier.widthIn(max = READABLE_WIDTH),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.zoonkType.lead,
+                    style = MaterialTheme.zoonkType.lead.balanced(),
                 )
                 Column(
                     modifier = Modifier.spaceAboveWhenShown(32.dp),
