@@ -111,7 +111,8 @@ describe("a scanned timetable", () => {
       sourceIds: [sourceId],
     });
 
-    expect(draft?.documents[0]?.text).toContain(line);
+    assert(draft && !draft.filtered);
+    expect(draft.documents[0]?.text).toContain(line);
 
     expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0].documents[0]?.file?.mediaType).toBe(
       "application/pdf",
