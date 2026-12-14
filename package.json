@@ -57,6 +57,7 @@
     "perf:styles": "node scripts/perf/check-styles.mts",
     "perf:traces": "node scripts/perf/check-traced-files.mts",
     "pr:capture": "node scripts/pr/capture.mts",
+    "pr:compare": "node scripts/pr/compare-pair.mts",
     "pr:read-sheet": "node scripts/pr/read-sheet.mts",
     "pr:prove": "node scripts/pr/prove.mts",
     "pr:status": "node scripts/pr/status.mts",
