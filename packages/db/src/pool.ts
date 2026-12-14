@@ -6,6 +6,14 @@ const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
 
 /**
+ * `attachDatabasePool` keeps a Vercel function running until its idle connections close, and every
+ * millisecond of that is billed: pg's 10-second default kept each request's function alive about
+ * ten times longer than its answer. Five seconds is Vercel's suggested starting point; a request
+ * after that opens a new connection to Neon's pooler.
+ */
+const IDLE_TIMEOUT_MS = 5000;
+
+/**
  * `next build` prerenders on many workers, each with its own pool: at 10 connections each, their
  * first queries can overflow Postgres's accept queue and fail the build.
  */
@@ -84,6 +92,7 @@ export function createDatabasePool(connectionString: string | undefined) {
   const pool = new Pool({
     connectionString,
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+    idleTimeoutMillis: IDLE_TIMEOUT_MS,
     max: building ? BUILD_MAX_CONNECTIONS : MAX_CONNECTIONS,
   });
 
