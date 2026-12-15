@@ -125,12 +125,14 @@ function PausedRow() {
 export function PlanSummary({
   className,
   examHref,
+  levelTest,
   onAdjust,
   standing,
   suggestion,
 }: {
   className?: string;
   examHref: string | null;
+  levelTest: React.ReactNode;
   onAdjust: (section: PlanEditorSection) => void;
   standing: JourneyStanding | null;
   /** What the plan suggests now, as the first thing to answer. */
@@ -163,6 +165,9 @@ export function PlanSummary({
 
       {standing && title && (
         <NumberSheet onOpenChange={setOpen} open={open} title={title}>
+          {standing.kind === "language" && !standing.language.level && levelTest && (
+            <ListGroup>{levelTest}</ListGroup>
+          )}
           <StandingBody examHref={examHref} standing={standing} />
         </NumberSheet>
       )}

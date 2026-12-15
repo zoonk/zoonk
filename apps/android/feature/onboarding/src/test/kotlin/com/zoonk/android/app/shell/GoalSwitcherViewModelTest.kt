@@ -1,9 +1,7 @@
 package com.zoonk.android.app.shell
 
 import androidx.lifecycle.ViewModelStore
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -59,8 +57,7 @@ class GoalSwitcherViewModelTest {
                 }
             val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
             val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
-            val app = AppContainer.preview(ApplicationProvider.getApplicationContext())
-            body(GoalSwitcherViewModel(app, store).also { models.put("switcher", it) })
+            body(GoalSwitcherViewModel(store).also { models.put("switcher", it) })
         } finally {
             models.clear()
             Dispatchers.resetMain()
@@ -134,7 +131,7 @@ class GoalSwitcherViewModelTest {
         check(fails = true) { vm ->
             recreateWhile { vm.start(WAITING) }
 
-            assertEquals(SwitcherFailure.Start, vm.failed.value)
+            assertEquals(Unit, vm.failed.value)
             vm.failed.value?.let(vm.failed::acted)
             assertNull(vm.failed.value)
         }

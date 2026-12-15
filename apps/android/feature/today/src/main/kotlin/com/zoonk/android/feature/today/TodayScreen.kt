@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.LoadState
@@ -61,8 +62,10 @@ import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
+import com.zoonk.android.feature.plan.ActiveGoalsMenu
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
+import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
@@ -195,7 +198,9 @@ private fun TodayRead(
     val scope = rememberCoroutineScope()
     val shown = state.value
 
-    LaunchedEffect(shown) { if (shown !is TodayRead.GoalNotActive) viewModel.resumed() }
+    LaunchedEffect(shown) {
+        if (shown != null && shown !is TodayRead.GoalNotActive) viewModel.keepResumeFor(null)
+    }
     LaunchedEffect(shown, switchingTo) { switchingTo?.takeIf { app.today.shows(it) }?.let(app.goalSwitch::settle) }
 
     when (val shown = state) {
@@ -251,6 +256,10 @@ private fun TodayRead(
                             )
                         },
                         snackbars = app.snackbars,
+                        loadLesson = { id ->
+                            val lesson = app.lessonPlayer.lesson(id)
+                            if (lesson.state.value.value is LessonLoad.NotGenerated) lesson.refresh() else lesson.load()
+                        },
                         refreshIfChanged = app.today::refreshIfChanged,
                         refreshIfLessonsMoved = app.today::refreshIfLessonsMoved,
                         examOver = examOver(app.plans, read),
@@ -455,8 +464,16 @@ private fun GoalAtRest(
     summary: LearnerSummary?,
     padding: PaddingValues,
 ) {
+    val selectGoal = rememberGoalSelection(app)
+    val goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId }
+    if (summary != null) {
+        LaunchedEffect(goal?.id, goal?.status) {
+            viewModel.keepResumeFor(goal?.takeIf { it.status == LearnerSummaryGoal.Status.PAUSED }?.id)
+        }
+    }
     GoalAtRestPage(
-        goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
+        goal = goal,
+        activeGoals = { modifier -> ActiveGoalsMenu(summary?.goals.orEmpty(), selectGoal, modifier) },
         lessons = summary?.places?.lessons == true,
         readyMistakes = summary?.places?.readyMistakes ?: 0,
         viewModel = viewModel,
@@ -473,6 +490,7 @@ private fun GoalAtRest(
 @Composable
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
+    activeGoals: @Composable (Modifier) -> Unit,
     lessons: Boolean,
     readyMistakes: Long,
     viewModel: TodayViewModel,
@@ -494,16 +512,16 @@ internal fun GoalAtRestPage(
         return
     }
 
+    val refusal = viewModel.resumeFailure(goal?.id)
     val failure =
-        when (viewModel.resumeFailure) {
+        when (refusal) {
             ResumeFailure.GoalLimit -> stringResource(R.string.plan_goal_limit_reached)
             ResumeFailure.Failed -> stringResource(R.string.today_save_failed)
             null -> null
         }
+    val limited = refusal == ResumeFailure.GoalLimit
     val other: (@Composable () -> Unit)? =
-        if (goal !=
-            null
-        ) {
+        if (goal != null && !limited) {
             ({ OutlinedButton(onClick = newGoal) { Text(stringResource(R.string.gate_start_goal)) } })
         } else {
             null
@@ -524,7 +542,9 @@ internal fun GoalAtRestPage(
             )
         }
     }) { main ->
-        if (goal != null) {
+        if (limited) {
+            activeGoals(main)
+        } else if (goal != null) {
             Button(busy = viewModel.resuming != null, onClick = { viewModel.resume(goal.id) }, modifier = main) {
                 Text(stringResource(R.string.today_resume))
             }

@@ -83,6 +83,7 @@ internal fun StudyNextSuggestion(
         val courses: @Composable () -> Unit = {
             if (offer != null) NextCourseRows(offer) { links.course(it.courseId.toString()) }
         }
+        if (start == NextLevelStart.Failed) SuggestionSaveError()
         if (level == null) courses()
         if (level != null || certificates != null) {
             SuggestionActions {
@@ -95,7 +96,7 @@ internal fun StudyNextSuggestion(
             }
         }
         if (level != null) courses()
-        if (start == NextLevelStart.Failed || host.claimFailed) SuggestionSaveError()
+        if (host.claimFailed) SuggestionSaveError()
     }
 }
 

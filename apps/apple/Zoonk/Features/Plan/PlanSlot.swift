@@ -656,9 +656,10 @@ private struct PlanFinishedSlot: View {
 
     Group {
       if isInSheet {
-        SuggestionSheetBody(note: failed ? BarNote(SuggestionSaveError.message) : nil) {
+        SuggestionSheetBody(note: claimFailed ? BarNote(SuggestionSaveError.message) : nil) {
           words
           related
+          if start.failed { SuggestionSaveError() }
         } actions: {
           actions(end.value)
             .buttonStyle(.outline)
@@ -666,6 +667,7 @@ private struct PlanFinishedSlot: View {
       } else {
         VStack(alignment: .leading, spacing: 8) {
           words
+          if start.failed { SuggestionSaveError() }
 
           if level == nil {
             related
@@ -680,7 +682,7 @@ private struct PlanFinishedSlot: View {
             related
           }
 
-          if failed {
+          if claimFailed {
             SuggestionSaveError()
           }
         }
@@ -756,9 +758,8 @@ private struct PlanFinishedSlot: View {
     }
   }
 
-  /// A claim or the next level's start that didn't save, said under the buttons, as main's is.
-  private var failed: Bool {
-    start.failed || context.slotCheck(.finished, request: .claim).failed
+  private var claimFailed: Bool {
+    context.slotCheck(.finished, request: .claim).failed
   }
 
   private var start: PlanSlotCheck {

@@ -161,13 +161,14 @@ export function StudyNextSuggestion({
 
         {!level && <RelatedCourses courseHref={courseHref} offer={offer} />}
 
+        {startFailed && <SuggestionSaveError />}
         <StudyNextActions
           certificates={certificates}
           level={level}
           startNextLevel={startNextLevel}
         />
         {level && <RelatedCourses courseHref={courseHref} offer={offer} />}
-        {(claimFailed || startFailed) && <SuggestionSaveError />}
+        {claimFailed && <SuggestionSaveError />}
       </SlotContent>
     </Suggestion>
   );

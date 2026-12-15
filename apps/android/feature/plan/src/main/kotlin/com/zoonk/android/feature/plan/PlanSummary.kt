@@ -97,8 +97,20 @@ internal fun PlanSummary(
     if (open && standing != null) {
         DetailsSheet(standingTitle(standing), onDismiss = { open = false }) {
             when (standing) {
-                is Standing.Language -> LanguageDetails(standing, links)
-                else -> PreparationDetails(standing, links)
+                is Standing.Language -> {
+                    val test = page.plan.placementTest
+                    if (standing.progress.level == null && test is PlanPlacementTest.PlanPlacementTestLanguageValue &&
+                        test.value.result == null &&
+                        test.isShown()
+                    ) {
+                        PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(true) }
+                    }
+                    LanguageDetails(standing, links)
+                }
+
+                else -> {
+                    PreparationDetails(standing, links)
+                }
             }
         }
     }
@@ -181,6 +193,7 @@ private fun PlanMeter(
         PreparationBar(standing.progress.preparation?.value ?: 0.0, Modifier.padding(top = 12.dp).fillMaxWidth())
         return
     }
+    if (page.isExam) return
     val phases = page.plan.walkedPhases
     if (phases.isNotEmpty()) PhasesMeter(phases, Modifier.padding(top = 12.dp).fillMaxWidth())
 }

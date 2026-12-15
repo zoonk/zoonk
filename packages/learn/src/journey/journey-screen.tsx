@@ -113,6 +113,13 @@ function JourneyBody({
   const course = getPlanLibraryCourse(plan);
   const courseHref = course && links.course(course);
 
+  const placementTest = usePlacementTestRow();
+  const hasTestRow = placementTest !== null || plan.focusTest !== null;
+
+  const testRow = (
+    <PlanPlacementTest levelTestHref={links.levelTest} placementTestHref={links.placementTest} />
+  );
+
   const release = plan.productCourses?.find(
     (product) => product.courseId === plan.course?.courseId,
   )?.release;
@@ -121,12 +128,10 @@ function JourneyBody({
     (item) => item.courseId === plan.course?.courseId,
   );
 
-  const hasTestRow = usePlacementTestRow() !== null || plan.focusTest !== null;
-
   const tests = (
     <>
       <PlanFocusTest />
-      <PlanPlacementTest levelTestHref={links.levelTest} placementTestHref={links.placementTest} />
+      {testRow}
     </>
   );
 
@@ -134,6 +139,7 @@ function JourneyBody({
     <PlanSummary
       className={className}
       examHref={links.exam}
+      levelTest={placementTest?.kind === "language" && !placementTest.result && testRow}
       onAdjust={editor.open}
       standing={standing}
       suggestion={suggestion}
@@ -280,7 +286,13 @@ function JourneyBottomBar({
   goalStatus: GoalStatusControl;
 }) {
   if (goalStatus.status === "paused") {
-    return <ResumeGoalBar onResume={() => goalStatus.onSetStatus("active")} />;
+    return (
+      <ResumeGoalBar
+        activeGoals={goalStatus.activeGoals}
+        limited={goalStatus.limited}
+        onResume={() => goalStatus.onSetStatus("active")}
+      />
+    );
   }
 
   return examOver ? <PlanExamOverBar goalStatus={goalStatus} /> : null;

@@ -1,10 +1,8 @@
 package com.zoonk.android.feature.plan
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,9 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -43,6 +39,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.today.FoldChevron
 import com.zoonk.android.ui.characters.Trickster
+import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
@@ -54,7 +51,6 @@ import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.rowMarkSize
@@ -219,58 +215,20 @@ internal fun PhaseRow(
     )
 }
 
-/**
- * Main's `ChapterCells`: the chapter the learner is in, a cell per lesson: done, the next one outlined, the rest on the
- * track.
- */
+/** Main's `ChapterCells`: the chapter the learner is in, as a ring and its lessons done, like 1/4. */
 @Composable
 internal fun ChapterCells(cells: List<PathChapter.Cells>) {
     val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
     val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
-    val fill = MaterialTheme.colorScheme.tertiary
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val size = CELL * glyphScale()
-
-    FlowRow(
+    Row(
         Modifier.clearAndSetSemantics { contentDescription = spoken },
-        horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
-        verticalArrangement = Arrangement.spacedBy(CELL_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        cells.forEach { cell ->
-            Canvas(Modifier.size(size)) {
-                val radius = CornerRadius(CELL_RADIUS.toPx())
-                when (cell) {
-                    PathChapter.Cells.DONE, PathChapter.Cells.KNOWN -> {
-                        drawRoundRect(fill, cornerRadius = radius)
-                    }
-
-                    PathChapter.Cells.NEXT -> {
-                        val stroke = 1.dp.toPx()
-                        drawRoundRect(
-                            fill,
-                            topLeft =
-                                androidx.compose.ui.geometry
-                                    .Offset(stroke / 2, stroke / 2),
-                            size =
-                                androidx.compose.ui.geometry
-                                    .Size(this.size.width - stroke, this.size.height - stroke),
-                            cornerRadius = radius,
-                            style = Stroke(stroke),
-                        )
-                    }
-
-                    else -> {
-                        drawRoundRect(track, cornerRadius = radius)
-                    }
-                }
-            }
-        }
+        GoalRing(share = if (cells.isEmpty()) 0f else done.toFloat() / cells.size, size = 16.dp)
+        Text("$done/${cells.size}", style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"))
     }
 }
-
-private val CELL = 8.dp
-private val CELL_GAP = 3.dp
-private val CELL_RADIUS = 2.dp
 
 @Composable
 internal fun ChapterMark(
@@ -311,7 +269,8 @@ internal fun MoreChaptersRow(
         onClick = onClick,
         indent = indent,
         chevron = false,
-        leading = { FoldChevron(open) },
+        leading = { if (rail == null) FoldChevron(open) else Box(Modifier.size(rowMarkSize())) },
+        meta = if (rail != null) ({ FoldChevron(open) }) else null,
     )
 }
 
@@ -527,7 +486,8 @@ internal fun CheckpointRow(
     phaseRail: RailState?,
 ) {
     val done = checkpoint.state == PathPhaseCheckpoint.State.DONE
-    val isPlace = phaseRail == RailState.Place && checkpoint.startable == true
+    val locked = checkpoint.locked && !done
+    val isPlace = phaseRail == RailState.Place && checkpoint.startable == true && !locked
     val rail =
         when {
             phaseRail == null -> null
@@ -553,6 +513,20 @@ internal fun CheckpointRow(
         onClick = planItemId?.let { { links.challenge(it) } },
         leading = { PhaseCheckpointMark(page, Modifier.size(rowMarkSize())) },
         meta = if (done) ({ TrailingText(stringResource(R.string.plan_challenge_won)) }) else null,
+        trailing =
+            if (locked) {
+                (
+                    {
+                        Icon(
+                            painterResource(R.drawable.ic_lock),
+                            contentDescription = stringResource(R.string.conversation_challenge_gate_title),
+                            Modifier.size(16.dp),
+                        )
+                    }
+                )
+            } else {
+                null
+            },
     )
 }
 

@@ -60,7 +60,7 @@ fun PlanSyllabusSection(
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val stackNote = LocalDensity.current.fontScale > 1.3f && maxWidth < 512.dp
-        val questions = maxWidth >= QUESTIONS_FROM && !stackNote
+        val questions = maxWidth >= QUESTIONS_FROM && !stackNote && syllabus.subjects.all { (it.questions ?: 0) > 0 }
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
 
         Column {
@@ -136,7 +136,8 @@ private fun SubjectRow(
 ) {
     val notPlanned = subject.notPlannedReason != null
     // Optional study's count says its progress where a bar goes; a share or a bar would sit under Preparation, which the exam doesn't measure for it.
-    val bar = if (notPlanned || subject.isExtra) null else subject.bar
+    val unmeasured = !module && subject.preparation == null && !subject.isExtra
+    val bar = if (notPlanned || subject.isExtra || unmeasured) null else subject.bar
     val share = bar?.share ?: subject.preparation
     val locale = currentLocale()
     val progressText = share?.takeUnless { subject.isExtra }?.let { formatProgressShare(it, locale) }
@@ -158,6 +159,7 @@ private fun SubjectRow(
             subject.notPlannedReason == PathSyllabusSubject.NotPlannedReason.SKIPPED -> stringResource(R.string.plan_outside_skipped_base)
             notPlanned -> planOutsideReason(subject.notPlannedReason?.value, module)
             subject.isExtra -> lessonsDoneText(subject)
+            unmeasured -> stringResource(R.string.essay_not_measured)
             else -> null
         }
 
