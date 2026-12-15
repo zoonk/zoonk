@@ -1,7 +1,7 @@
 "use client";
 
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { BigQuantity, QUANTITY_UNIT_CLASS } from "@zoonk/ui/components/big-quantity";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
@@ -64,6 +64,17 @@ export function PreparationMeter({ change }: { change: Preparation }) {
       gained={Math.max(0, change.after - change.before)}
       size="line"
     />
+  );
+}
+
+/** Set as the readout's own unit, so the number arrives beside it and nothing moves. */
+export function PreparationReadoutPending() {
+  const t = useExtracted();
+
+  return (
+    <span className="text-readout block font-sans text-6xl">
+      <span className={QUANTITY_UNIT_CLASS}>{t("Your preparation")}</span>
+    </span>
   );
 }
 

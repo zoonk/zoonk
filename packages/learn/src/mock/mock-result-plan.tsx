@@ -23,6 +23,7 @@ import { type MockPlanOfferOutcome, useMockScreen } from "./mock-context";
 import {
   PreparationMeter,
   PreparationMeterPending,
+  PreparationReadoutPending,
   PreparationReadout,
 } from "./mock-result-preparation";
 
@@ -309,12 +310,7 @@ export function MockPlanStep({
           <p className="text-muted-foreground text-sm">{t("Your plan")}</p>
         )}
         <StepTitle className="w-full">
-          {pending && (
-            // As tall as the readout it becomes, so the step never moves when it arrives.
-            <span className="text-muted-foreground flex h-15 w-full items-end text-2xl">
-              {t("Your preparation")}
-            </span>
-          )}
+          {pending && <PreparationReadoutPending />}
           {preparation && !pending && <PreparationReadout change={preparation} />}
           {movedIsTitle && movedTitle()}
           {!measured && !movedTopics && change.adapt && <OfferTitle adapt={change.adapt} />}
