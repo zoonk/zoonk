@@ -23,6 +23,7 @@ async function signInStaff(scopes: string[]) {
 
 async function repairAll(apply: boolean) {
   const stretched: string[] = [];
+  const unverified: string[] = [];
   let after: string | undefined;
 
   do {
@@ -34,10 +35,11 @@ async function repairAll(apply: boolean) {
     }
 
     stretched.push(...page.stretched.map((plan) => plan.planId));
+    unverified.push(...page.unverified);
     after = page.next ?? undefined;
   } while (after);
 
-  return stretched;
+  return { stretched, unverified };
 }
 
 async function savedGraph(planId: string) {
@@ -69,7 +71,7 @@ async function stretchedPlan() {
 
   const runId = crypto.randomUUID();
 
-  await prisma.languageSkillGraph.create({
+  const kept = await prisma.languageSkillGraph.create({
     data: {
       generatedAt: new Date(),
       graph: library.graph,
@@ -97,7 +99,7 @@ async function stretchedPlan() {
 
   await refreshGoalPath({ goalId: goal.id });
 
-  return plan;
+  return { graphId: kept.id, plan };
 }
 
 async function plannedLessons(planId: string) {
@@ -107,13 +109,15 @@ async function plannedLessons(planId: string) {
 
 describe(repairLanguagePlanSizes, () => {
   it("puts a stretched plan's situations back at their graph's sizes, lessons written past them included", async () => {
-    const plan = await stretchedPlan();
+    const { plan } = await stretchedPlan();
 
     await expect(plannedLessons(plan.id)).resolves.toBe(1425);
 
     await signInStaff([STAFF_READ_SCOPE]);
 
-    await expect(repairAll(false)).resolves.toContain(plan.id);
+    const preview = await repairAll(false);
+
+    expect(preview.stretched).toContain(plan.id);
     await expect(plannedLessons(plan.id)).resolves.toBe(1425);
 
     await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
@@ -123,6 +127,31 @@ describe(repairLanguagePlanSizes, () => {
 
     expect(repaired.skills.map((skill) => skill.lessons)).toStrictEqual([10, 12]);
     await expect(plannedLessons(plan.id)).resolves.toBe(22);
-    await expect(repairAll(false)).resolves.not.toContain(plan.id);
+
+    const after = await repairAll(false);
+
+    expect(after.stretched).not.toContain(plan.id);
+  });
+
+  it("sizes a plan whose skill graph another goal's run replaced from the graph staff name", async () => {
+    const { graphId, plan } = await stretchedPlan();
+
+    await prisma.languageSkillGraph.update({
+      data: { runId: crypto.randomUUID() },
+      where: { id: graphId },
+    });
+
+    await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
+
+    const preview = await repairAll(false);
+
+    expect(preview.unverified).toContain(plan.id);
+
+    await repairLanguagePlanSizes({ apply: true, plan: { graphId, id: plan.id } });
+
+    const repaired = await savedGraph(plan.id);
+
+    expect(repaired.skills.map((skill) => skill.lessons)).toStrictEqual([10, 12]);
+    await expect(plannedLessons(plan.id)).resolves.toBe(22);
   });
 });

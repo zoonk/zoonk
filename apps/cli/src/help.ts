@@ -42,6 +42,11 @@ Release repairs
                                            stretched past the skill graph's lessons; with --apply,
                                            put them back and lay out each path again. Running it
                                            again finds nothing left.
+  staff repair-language-plan-sizes <planId> --graph <languageSkillGraphId> [--apply]
+                                           The same for one plan it lists as unverified, whose own
+                                           skill graph a goal with the same answers replaced:
+                                           size it from the graph you name, the one that replaced
+                                           it.
 
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>

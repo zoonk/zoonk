@@ -25,18 +25,33 @@ export type LanguagePlanSizeRepair =
       next: string | null;
     };
 
-type GraphSizes = ReadonlyMap<string, ReadonlyMap<string, number>>;
+type Sizes = ReadonlyMap<string, number>;
+
+function toSizes(graph: unknown): Sizes {
+  return new Map(parsePlanGraph(graph).skills.map((skill) => [skill.skillId, skill.lessons]));
+}
 
 /** Each language skill graph's lessons per situation, by the run that wrote it and its plans keep. */
-async function loadGraphSizes(): Promise<GraphSizes> {
+async function loadGraphSizes(): Promise<ReadonlyMap<string, Sizes>> {
   const rows = await prisma.languageSkillGraph.findMany({ select: { graph: true, runId: true } });
+  return new Map(rows.map((row) => [row.runId, toSizes(row.graph)]));
+}
 
-  return new Map(
-    rows.map((row) => [
-      row.runId,
-      new Map(parsePlanGraph(row.graph).skills.map((skill) => [skill.skillId, skill.lessons])),
-    ]),
-  );
+/**
+ * A goal with the same answers can replace a skill graph that lacks a band, and the graph a plan
+ * was made from is then gone. Staff name the one that replaced it, so that plan sizes from it.
+ */
+async function loadNamedSizes(graphId: string | undefined): Promise<Sizes | undefined> {
+  if (!graphId) {
+    return undefined;
+  }
+
+  const row = await prisma.languageSkillGraph.findUnique({
+    select: { graph: true },
+    where: { id: graphId },
+  });
+
+  return row ? toSizes(row.graph) : undefined;
 }
 
 async function loadBands(graph: PlanGraph): Promise<Map<string, CourseLevel | null>> {
@@ -55,7 +70,7 @@ async function repairPlan({
 }: {
   apply: boolean;
   plan: { goalId: string; graph: unknown; id: string };
-  sizes: ReadonlyMap<string, number> | undefined;
+  sizes: Sizes | undefined;
 }) {
   if (!sizes) {
     return { planId: plan.id, unverified: true } as const;
@@ -91,17 +106,21 @@ async function repairPlan({
 
 /**
  * Puts the situations of language plans with an aim back at their skill graph's sizes, for a
- * release repair by a staff login: a page of plans at a time, after the `after` id. Their sizing
- * used to stretch every situation to its band's hours; the path is then laid out again under the
- * current sizing, which drops the stand-ins the stretch added. A preview only lists the plans it
- * would change; applying needs the repair scope. Running it twice finds nothing left.
+ * release repair by a staff login: a page of plans at a time, after the `after` id, or the one
+ * `plan` names. Their sizing used to stretch every situation to its band's hours; the path is then
+ * laid out again under the current sizing, which drops the stand-ins the stretch added. A preview
+ * only lists the plans it would change; applying needs the repair scope. Running it twice finds
+ * nothing left.
  */
 export async function repairLanguagePlanSizes({
   after,
   apply,
+  plan: named,
 }: {
   after?: string;
   apply: boolean;
+  /** One plan, sized from the graph `graphId` names when the one it was made from is gone. */
+  plan?: { graphId: string; id: string };
 }): Promise<LanguagePlanSizeRepair> {
   const actor = await getStaffActor(apply ? STAFF_REPAIR_SCOPE : undefined);
   const identified = "userId" in actor ? actor : null;
@@ -122,7 +141,7 @@ export async function repairLanguagePlanSizes({
     return { status: actor.status };
   }
 
-  const [plans, graphSizes] = await Promise.all([
+  const [plans, graphSizes, namedSizes] = await Promise.all([
     prisma.plan.findMany({
       orderBy: { id: "asc" },
       select: {
@@ -135,10 +154,11 @@ export async function repairLanguagePlanSizes({
       take: PAGE_SIZE,
       where: {
         goal: { kind: "language", status: "active" },
-        id: after ? { gt: after } : undefined,
+        id: named?.id ?? (after ? { gt: after } : undefined),
       },
     }),
     loadGraphSizes(),
+    loadNamedSizes(named?.graphId),
   ]);
 
   const aimed = plans.filter((plan) =>
@@ -149,7 +169,11 @@ export async function repairLanguagePlanSizes({
 
   for (const plan of aimed) {
     // oxlint-disable-next-line no-await-in-loop -- Each plan's path is laid out under its own lock, one at a time.
-    const result = await repairPlan({ apply, plan, sizes: graphSizes.get(plan.runId ?? "") });
+    const result = await repairPlan({
+      apply,
+      plan,
+      sizes: graphSizes.get(plan.runId ?? "") ?? namedSizes,
+    });
 
     if (result) {
       results.push(result);
@@ -164,6 +188,7 @@ export async function repairLanguagePlanSizes({
 
   audit({
     checked: plans.length,
+    ...(named && { graphId: named.graphId, planId: named.id }),
     repaired,
     status: "ready",
     stretched: stretched.length,
