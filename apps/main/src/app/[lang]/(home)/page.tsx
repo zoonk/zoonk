@@ -108,6 +108,7 @@ export default async function HomePage() {
           </h1>
 
           <GoalForm
+            promptOnly
             action={getPathname({ href: "/start", locale })}
             example={example}
             id={FORM_ID}
@@ -120,7 +121,6 @@ export default async function HomePage() {
             label={t("Examples")}
             note={t("Start free, no account needed.")}
             noteId={NOTE_ID}
-            placeholder={example}
           />
         </section>
 

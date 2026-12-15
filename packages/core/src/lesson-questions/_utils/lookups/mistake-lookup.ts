@@ -4,10 +4,10 @@ import { type Goal, prisma } from "@zoonk/db";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
-import { getSkillArea } from "../../../plans/path/graph-areas";
 import { toIsoDate } from "../../../plans/path/plan-date";
-import { parsePlanGraph } from "../../../plans/path/plan-state";
+import { loadSyllabusMembership } from "../../../view-models/syllabus/_utils/load-syllabus";
 import { matchesArea, matchesQuery } from "./lookup-text";
+import { matchingSkills } from "./matching-skills";
 
 const MAX_MISTAKES = 8;
 
@@ -21,17 +21,15 @@ function shorten(text: string | null | undefined): string | null {
 }
 
 async function loadAreaSkillIds({ area, goal }: { area: string; goal: Goal }) {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true },
-    where: { goalId: goal.id },
-  });
-
-  const graph = parsePlanGraph(plan?.graph ?? {});
+  const input = await loadSyllabusMembership(goal);
 
   return new Set(
-    graph.skills
-      .filter((skill) => matchesArea({ area, names: [getSkillArea({ graph, skill })] }))
-      .map((skill) => skill.skillId),
+    input
+      ? matchingSkills(
+          input,
+          (name) => !input.skippedAreas.includes(name) && matchesArea({ area, names: [name] }),
+        )
+      : [],
   );
 }
 

@@ -83,11 +83,13 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.LocalControlsBesideWords
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.largeButtonHeight
+import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
@@ -518,7 +520,7 @@ fun ComposerNotes(
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
 ) {
-    val failure = composer.failure
+    val failure = composer.failure?.takeUnless { limitLifted(it.uploadLimit?.reached) }
     val refused = failure.uploadLimit != null
     val capped = uploads?.limit?.takeIf { canAttach && !refused }
     val signUp = !canAttach && (signUpAsked || composer.chips.isNotEmpty())
@@ -568,7 +570,7 @@ private fun OverBoundNote(
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
     val link = stringResource(R.string.onboarding_create_account)
-    Text(
+    LinkText(
         buildAnnotatedString {
             withStyle(SpanStyle(color = ink)) { append(statusLink(link, onCreateAccount)) }
             append(" ")
@@ -615,7 +617,14 @@ fun AttachFailure(
 @Composable
 fun MaterialComposer.shownUploads(read: AllowanceResponse?): ShownAllowance? {
     val counted = remember(read) { landedUploads }
-    return read.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
+    val uploads = read.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
+    return uploads?.takeUnless { limitLifted(it.limit) }
+}
+
+@Composable
+fun MaterialComposer.canUpload(uploads: ShownAllowance?): Boolean {
+    val limit = failure.uploadLimit?.reached
+    return uploads?.limit == null && (limit == null || limitLifted(limit))
 }
 
 @Composable
@@ -645,7 +654,7 @@ fun SignUpPrompt(
         stringResource(if (holding) R.string.onboarding_material_sign_up_holding else R.string.onboarding_material_sign_up, link)
     val at = sentence.indexOf(link)
     val ink = MaterialTheme.colorScheme.onSurface
-    Text(
+    LinkText(
         buildAnnotatedString {
             if (at < 0) {
                 append(sentence)

@@ -1,5 +1,5 @@
 /**
- * The values live in `packages/ui/src/styles/globals.css`, scripts read them through
+ * The values live in `packages/ui/src/styles/theme.css`, scripts read them through
  * `@zoonk/ui/lib/motion`, and `/design/motion` plays every pattern. How to apply them: the
  * `zoonk-motion` skill.
  */

@@ -1,10 +1,6 @@
+import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -12,86 +8,25 @@ import {
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
-import { mockSession } from "../../_test-utils/mock-session";
-import { toBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
+import {
+  choiceItems,
+  modelVerdict,
+  pick,
+  sittingFixture,
+  type,
+  typedItem,
+} from "./_test-utils/practice-sitting";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { settleHandedInMocks } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { loadAnytimeMockSetup, resolveAnytimeOption } from "./_utils/anytime-mock-setup";
-import { completeMock } from "./_utils/complete-mock";
 import { createAnytimeMock } from "./_utils/create-anytime-mock";
-import { findOwnedMock } from "./_utils/owned-mock";
-import { settleAnytimeMock } from "./_utils/settle-anytime-mock";
 import { endMockBreak } from "./end-mock-break";
 import { finishMock } from "./finish-mock";
-import { type MockConditions, mockConditionsSchema } from "./mock-contract";
-import { saveMockAnswer } from "./save-mock-answer";
+import { mockConditionsSchema } from "./mock-contract";
+import { settleMock } from "./settle-mock";
 import { submitMockSection } from "./submit-mock-section";
-
-const EMPTY_SECTION = {
-  breakAfterMinutes: 10,
-  essays: [],
-  itemIds: [],
-  minutes: 20,
-  name: null,
-  questions: 0,
-  routing: null,
-};
-
-type SittingSection = Partial<MockConditions["sections"][number]>;
-
-async function sittingFixture(sections: SittingSection[] = [{}, {}]) {
-  const user = await userFixture();
-
-  const conditions = mockConditionsSchema.parse({
-    day: null,
-    examQuestions: null,
-    fullLength: true,
-    partialCredit: "allOrNothing",
-    purpose: "practice",
-    reused: 0,
-    scoring: "raw",
-    sections: sections.map((section) => ({ ...EMPTY_SECTION, ...section })),
-    shape: null,
-    startTime: null,
-    timeZone: null,
-    timedOutSections: [],
-    wrongPenalty: 1,
-  });
-
-  const mock = await prisma.mockExam.create({
-    data: { conditions, sectionStartedAt: new Date(), startedAt: new Date(), userId: user.id },
-  });
-
-  mockSession(user.id);
-  return { mock, user };
-}
-
-async function choiceItems(count: number): Promise<string[]> {
-  const skill = await skillFixture();
-  const content = choiceItemContent();
-
-  const items = await Promise.all(
-    Array.from({ length: count }, () =>
-      itemFixture({
-        content: {
-          ...content,
-          options: [...content.options, { ...content.options[1], text: "Another wrong answer" }],
-        },
-        skillId: skill.id,
-      }),
-    ),
-  );
-
-  return items.map((item) => item.id);
-}
-
-function pick({ itemId, mockId, index }: { index: number; itemId: string; mockId: string }) {
-  return saveMockAnswer({
-    blockId: mockId,
-    input: { answer: { selectedIndex: index }, durationMs: 5000, flagged: false, itemId },
-  });
-}
 
 async function inLockOrder<T>(userId: string, requests: (() => Promise<T>)[]): Promise<T[]> {
   const held = holdLearnerLock({ userId });
@@ -110,16 +45,6 @@ async function inLockOrder<T>(userId: string, requests: (() => Promise<T>)[]): P
   }
 
   return Promise.all(started);
-}
-
-async function ownedSitting(id: string) {
-  const found = await findOwnedMock(id);
-
-  if (found.status !== "ready" || !found.owned.mock) {
-    throw new Error("Expected a sitting");
-  }
-
-  return { mock: found.owned.mock, owned: found.owned };
 }
 
 describe("mock writes under the learner's lock", () => {
@@ -191,50 +116,6 @@ describe("mock writes under the learner's lock", () => {
     await expect(createAnytimeMock(input)).resolves.toMatchObject({ status: "running" });
   });
 
-  it("marks a block payload before locking it and leaves a repeated completion unchanged", async () => {
-    const { mock, user } = await sittingFixture();
-    const session = await studySessionFixture({ userId: user.id });
-
-    const block = await studySessionBlockFixture({
-      kind: "checkpoint",
-      payload: toBlockPayload({ itemIds: [crypto.randomUUID()] }),
-      sessionId: session.id,
-      status: "skipped",
-    });
-
-    const sitting = await ownedSitting(mock.id);
-    const owned = { ...sitting.owned, block };
-    const held = holdLearnerLock({ userId: user.id });
-    const pid = await held.pid;
-    const request = completeMock({ mock: sitting.mock, owned, timeZone: "UTC" });
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK);
-      const stored = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
-
-      expect(stored.payload).toStrictEqual(block.payload);
-    } finally {
-      held.release();
-      await held.done;
-    }
-
-    const result = await request;
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toMatchObject({ payload: { itemIds: [] } });
-
-    const finished = await prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } });
-
-    expect(finished).toMatchObject({ finishedAt: expect.any(Date), result, status: "finished" });
-
-    await completeMock({ mock: sitting.mock, owned, timeZone: "UTC" });
-
-    await expect(
-      prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } }),
-    ).resolves.toStrictEqual(finished);
-  });
-
   it("marks one section advance, then leaves duplicate submissions unchanged", async () => {
     const { mock, user } = await sittingFixture();
     const held = holdLearnerLock({ userId: user.id });
@@ -258,7 +139,7 @@ describe("mock writes under the learner's lock", () => {
 
     await expect(
       submitMockSection({ blockId: mock.id, input: {}, section: 0 }),
-    ).resolves.toStrictEqual({ status: "notRunning" });
+    ).resolves.toMatchObject({ status: "notRunning" });
   });
 
   it("serializes competing break ends at the learner marker and commits only one", async () => {
@@ -292,30 +173,69 @@ describe("mock writes under the learner's lock", () => {
     ]);
   });
 
-  it("marks anytime progress before its progress locks and rolls back a retried settlement", async () => {
-    const { mock, user } = await sittingFixture();
-    const sitting = await ownedSitting(mock.id);
-    const held = holdLearnerLock({ userId: user.id });
-    const pid = await held.pid;
+  it("grades a closed section's typed answer while the next one runs, so the hand-in needs no wait", async () => {
+    const skill = await skillFixture();
 
-    const requests = Promise.all([
-      settleAnytimeMock({ graded: [], mock: sitting.mock, timeZone: "UTC" }),
-      settleAnytimeMock({ graded: [], mock: sitting.mock, timeZone: "UTC" }),
+    const [typed, choice] = await Promise.all([
+      typedItem(skill.id),
+      itemFixture({ content: choiceItemContent(), skillId: skill.id }),
     ]);
 
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
-    } finally {
-      held.release();
-      await held.done;
-    }
+    const { mock, user } = await sittingFixture([
+      { itemIds: [typed], questions: 1 },
+      { itemIds: [choice.id], questions: 1 },
+    ]);
 
-    await requests;
-    await settleAnytimeMock({ graded: [], mock: sitting.mock, timeZone: "UTC" });
+    vi.mocked(gradeTypedAnswer).mockResolvedValue(modelVerdict(false));
+
+    await type({ itemId: typed, mockId: mock.id, text: "goed" });
+
+    await submitMockSection({ blockId: mock.id, input: {}, section: 0 });
+    await settleHandedInMocks(user.id);
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+
+    await pick({ index: 1, itemId: choice.id, mockId: mock.id });
+
+    await expect(finishMock({ blockId: mock.id, input: {} })).resolves.toMatchObject({
+      mock: { result: { total: 2 }, settling: true, status: "finished" },
+      status: "finished",
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+  });
+
+  it("credits a handed-in mock once when its settlements race, and a repeat changes nothing", async () => {
+    const [itemId = ""] = await choiceItems(1);
+    const { mock, user } = await sittingFixture([{ itemIds: [itemId], questions: 1 }]);
+
+    await pick({ index: 0, itemId, mockId: mock.id });
+
+    await expect(finishMock({ blockId: mock.id, input: {} })).resolves.toMatchObject({
+      status: "finished",
+    });
+
+    const settle = () => settleMock({ mockId: mock.id, timeZone: "UTC", userId: user.id });
+    await inLockOrder(user.id, [settle, settle]);
+
+    const settled = await prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } });
+
+    expect(settled).toMatchObject({
+      result: { correct: 1, reached: expect.any(Object) },
+      status: "finished",
+    });
+
+    await settle();
+
+    await expect(
+      prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } }),
+    ).resolves.toStrictEqual(settled);
 
     await expect(
       prisma.learningEvent.findMany({ where: { kind: "mock", userId: user.id } }),
     ).resolves.toMatchObject([{ contentIds: { mockExamId: mock.id }, lessonKind: "anytimeMock" }]);
+
+    await expect(prisma.attempt.count({ where: { mockExamId: mock.id } })).resolves.toBe(1);
   });
 
   it("refuses a save that reaches the lock after its section was handed in", async () => {
@@ -331,7 +251,7 @@ describe("mock writes under the learner's lock", () => {
       () => pick({ index: 0, itemId: first, mockId: mock.id }),
     ]);
 
-    expect(handIn).toStrictEqual({ status: "next" });
+    expect(handIn).toMatchObject({ status: "next" });
     expect(save).toStrictEqual({ status: "notRunning" });
     await expect(prisma.mockExamAnswer.count({ where: { mockExamId: mock.id } })).resolves.toBe(0);
   });
@@ -398,7 +318,7 @@ describe("mock writes under the learner's lock", () => {
 
     await expect(
       prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } }),
-    ).resolves.toMatchObject({ result: { correct: 1 }, status: "finished" });
+    ).resolves.toMatchObject({ result: { correct: 1 }, status: "handedIn" });
   });
 
   it("uses an answer change to fill a skipped question in the review", async () => {
@@ -463,7 +383,7 @@ describe("mock writes under the learner's lock", () => {
           before: expiresAfter - 1,
           request: () => submitMockSection({ blockId: mock.id, input: {}, section: 0 }),
         }),
-      ).resolves.toStrictEqual({ status: "expired" });
+      ).resolves.toMatchObject({ status: "expired" });
     });
 
     it("counts the last section as timed out when its clock runs out while it's handed in", async () => {

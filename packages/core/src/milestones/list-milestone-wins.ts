@@ -23,6 +23,8 @@ export type MilestoneWinsResult =
 export async function listCurrentUserMilestoneWins({
   cursor,
 }: MilestoneWinsInput = {}): Promise<MilestoneWinsResult> {
+  "use cache: private";
+
   const session = await getSession();
 
   if (!session) {

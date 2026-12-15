@@ -3,7 +3,7 @@
 import { getPageRetry } from "@/components/errors/page-retry";
 import { reportError } from "@zoonk/core/analytics/sentry-browser";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
-import "./globals.css";
+import "./base.css";
 import { Suspense, lazy, useEffect } from "react";
 
 const PAGE_TITLE = "Zoonk";

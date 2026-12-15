@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -65,8 +64,10 @@ class SessionStoreTest {
             assertEquals(StoredSession(AuthenticatedSession(ANA, "token-a", "local-a")), credentials.stored)
 
             api.failure = null
+            assertEquals(SignInResult.Obsolete, offline.signIn(asGuest = true) { "token-b" })
             offline.retryRestore()
-            assertTrue(offline.state.value is SessionState.SignedIn)
+            assertEquals(ANA, (offline.state.value as SessionState.SignedIn).session.accountId)
+            assertEquals("token-a", credentials.stored?.session?.bearerToken)
         }
 
     @Test

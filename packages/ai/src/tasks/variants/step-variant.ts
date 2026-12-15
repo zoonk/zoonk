@@ -4,7 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
@@ -126,7 +126,13 @@ export async function generateStepVariant(params: GenerateStepVariantParams) {
     template: isNoInstall(params) ? noInstallSystemPrompt : toolSystemPrompt,
   });
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("step-variant"),
+    useFallback,
+  });
+
   const schema: z.ZodType<WrittenVariant> = VARIANT_SCHEMAS[params.screen.kind];
 
   const { provenance, result } = await runTaskGeneration({

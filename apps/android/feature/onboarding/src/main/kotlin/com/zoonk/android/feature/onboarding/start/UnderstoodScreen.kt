@@ -44,7 +44,6 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -68,6 +67,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.IconNote
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
@@ -169,8 +169,12 @@ internal fun ColumnScope.UnderstoodScreen(
                 val key = "$index:${row.editable?.key ?: row.id}"
                 val reviseTo: (String) -> Unit = { value ->
                     row.editable?.let { field ->
-                        if (field == EditableField.TargetRegion && value.isEmpty()) clearedCountry = clearedCountry + index
-                        edits.onRevise(key, draftEdit(field, index, value))
+                        if (value == editValue(understood, row)) {
+                            edits.onEdit(null)
+                        } else {
+                            if (field == EditableField.TargetRegion && value.isEmpty()) clearedCountry = clearedCountry + index
+                            edits.onRevise(key, draftEdit(field, index, value))
+                        }
                     }
                 }
                 val aimPicker = row.id == "targetScore" && understood.languageAim != null
@@ -310,7 +314,7 @@ private fun RewriteWords(
             .trim()
             .toString()
             .takeIf { it.isNotEmpty() && !disabled }
-            ?.let(onRewrite)
+            ?.let { if (it == words.trim()) onCancel() else onRewrite(it) }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -521,7 +525,7 @@ private fun RowNote(row: UnderstoodRow) {
                 withLink(
                     LinkAnnotation.Clickable(
                         tag = source.url,
-                        styles = TextLinkStyles(SpanStyle(color = muted, textDecoration = TextDecoration.Underline)),
+                        styles = TextLinkStyles(SpanStyle(color = muted)),
                         linkInteractionListener = { openWebPage(context, source.url) },
                     ),
                 ) { append("$sourceText ↗") }
@@ -530,7 +534,7 @@ private fun RowNote(row: UnderstoodRow) {
     if (row.materialWarning) {
         IconNote(R.drawable.ic_warning, text, color = MaterialTheme.colorScheme.error)
     } else {
-        Text(text, color = muted, style = MaterialTheme.typography.bodySmall)
+        LinkText(text, color = muted, style = MaterialTheme.typography.bodySmall)
     }
 }
 

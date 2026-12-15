@@ -38,7 +38,7 @@ describe("reading the type scale", () => {
         "packages/ui/node_modules/tailwindcss/theme.css":
           "--text-sm: .875rem; --text-xl: 1.25rem; --text-4xl: 2.25rem; --text-6xl: 3.75rem;",
         "packages/ui/src/button.tsx": 'export const button = "text-sm";',
-        "packages/ui/src/styles/globals.css": "",
+        "packages/ui/src/styles/theme.css": "",
       })) {
         const absolute = join(root, path);
         mkdirSync(dirname(absolute), { recursive: true });

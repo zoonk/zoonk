@@ -15,6 +15,7 @@ import {
 import { useFormatShare } from "../_utils/percent";
 import { useExamScreen } from "./exam-context";
 import { TargetCutoffRow } from "./target-cutoff";
+import { useWrongAnswerCost } from "./use-wrong-answer-cost";
 
 function Calibration() {
   const format = useFormatter();
@@ -57,6 +58,7 @@ function useScoringRule(): { rule: string; title: string } | null {
   const t = useExtracted();
   const formatShare = useFormatShare();
   const { exam } = useExamScreen();
+  const cost = useWrongAnswerCost();
   const { rule, wrongPenalty } = exam.scoring;
 
   if (!rule) {
@@ -71,14 +73,7 @@ function useScoringRule(): { rule: string; title: string } | null {
           message: "Answer only when you're more than {share} sure.",
           values: { share: formatShare(getBreakEven(wrongPenalty)) },
         }),
-        title:
-          wrongPenalty === 1
-            ? t("A wrong answer cancels a right one")
-            : t({
-                description: '{share} is a percentage, like "25%".',
-                message: "A wrong answer costs {share} of a right one",
-                values: { share: formatShare(wrongPenalty) },
-              }),
+        title: cost(wrongPenalty),
       };
     case "irt":
       return {
@@ -187,7 +182,7 @@ export function useExamScoringRow(): { title: string } | null {
     return null;
   }
 
-  return { title: rule?.title ?? t("How the score works") };
+  return { title: t("How the score works") };
 }
 
 export function ExamScoringList() {

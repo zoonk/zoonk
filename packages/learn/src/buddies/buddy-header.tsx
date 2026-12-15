@@ -7,6 +7,7 @@ import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { cn } from "@zoonk/ui/lib/utils";
 import { GlassesIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
+import { useId } from "react";
 import { useFormatShare } from "../_utils/percent";
 import { LearnLink } from "../learn-link";
 import { BuddyArt } from "./buddy-art";
@@ -38,8 +39,9 @@ function BuddyCollectionDoor({
   const format = useFormatter();
   const trophy = getTrophy(collection.wins);
 
+  const description = useId();
+
   const said = [
-    t("Collection"),
     t({
       description: "How many pairs of glasses the buddy owns, read out on the collection's button.",
       message: "{count, plural, one {# pair of glasses} other {# pairs of glasses}}",
@@ -55,23 +57,29 @@ function BuddyCollectionDoor({
   ];
 
   return (
-    <LearnLink
-      aria-label={said.filter(Boolean).join(", ")}
-      className={cn(HEADER_LINK_CLASS, "gap-4")}
-      data-slot="buddy-collection"
-      href={href}
-    >
-      <span className="flex items-center gap-1.5">
-        <GlassesIcon aria-hidden="true" className="size-4" />
-        {format.number(collection.pairs)}
-      </span>
-      {trophy && (
+    <>
+      <LearnLink
+        aria-describedby={description}
+        className={cn(HEADER_LINK_CLASS, "gap-4")}
+        data-slot="buddy-collection"
+        href={href}
+      >
+        <span className="sr-only">{t("Collection")}</span>
         <span className="flex items-center gap-1.5">
-          <ChallengeMedal className="size-4" tier={trophy.tier} />
-          {format.number(trophy.count)}
+          <GlassesIcon aria-hidden="true" className="size-4" />
+          {format.number(collection.pairs)}
         </span>
-      )}
-    </LearnLink>
+        {trophy && (
+          <span className="flex items-center gap-1.5">
+            <ChallengeMedal className="size-4" tier={trophy.tier} />
+            {format.number(trophy.count)}
+          </span>
+        )}
+      </LearnLink>
+      <span hidden id={description}>
+        {said.filter(Boolean).join(", ")}
+      </span>
+    </>
   );
 }
 

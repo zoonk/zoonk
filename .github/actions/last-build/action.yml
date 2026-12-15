@@ -1,0 +1,100 @@
+name: Reuse a build from main
+description: Save or restore a build outside the shared Actions cache.
+
+inputs:
+  name:
+    description: The artifact name, shared by compatible builds.
+    required: true
+  path:
+    description: Directory to restore or save.
+    required: true
+  workflow:
+    description: Workflow file that publishes this build on pushes to main.
+    default: ci.yml
+  fingerprint:
+    description: Identifies identical inputs within a set of compatible builds.
+    default: ""
+  retention-days:
+    description: How long to keep the artifact after this upload.
+    default: "90"
+  save:
+    description: Save the directory instead of restoring it.
+    default: "false"
+
+outputs:
+  name:
+    description: Artifact name to save after the build.
+    value: ${{ inputs.name }}
+  fingerprint:
+    description: Inputs as measured before the build.
+    value: ${{ inputs.fingerprint }}
+  restored:
+    description: Whether a build with identical inputs was restored.
+    value: ${{ steps.restore.outputs.hit }}
+  publish:
+    description: Whether this push to main needs to save a new build.
+    value: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.restore.outputs.hit != 'true' }}
+
+runs:
+  using: composite
+  steps:
+    - name: Restore the latest compatible build
+      id: restore
+      continue-on-error: true
+      if: inputs.save != 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NAME: ${{ inputs.name }}
+        WORKFLOW: ${{ inputs.workflow }}
+        DIRECTORY: ${{ inputs.path }}
+        FINGERPRINT: ${{ inputs.fingerprint }}
+      run: |
+        # Look up artifacts by name since many pushes in a row may skip the build. Only a
+        # push to this repository's main can supply one, even if a PR uses the same name.
+        actions="repos/$GITHUB_REPOSITORY/actions"
+        runs=$(gh api "$actions/artifacts?name=$NAME&per_page=100" --jq '
+          .artifacts[] | select(.expired == false) | .workflow_run |
+          select(.head_branch == "main" and .head_repository_id == .repository_id) | .id')
+        for run in $runs; do
+          source=$(gh api "$actions/runs/$run" --jq 'select(.event == "push") | .path')
+          [[ "$source" == ".github/workflows/$WORKFLOW" ]] || continue
+
+          echo "Restoring $NAME from run $run"
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          gh run download "$run" --name "$NAME" --dir "$temp"
+          mkdir "$temp/build"
+          zstd -dc "$temp/build.tar.zst" | tar -xf - -C "$temp/build"
+          directory=${DIRECTORY/#\~/$HOME}
+          mkdir -p "$(dirname "$directory")"
+          mv "$temp/build" "$directory"
+          if [[ "$(cat "$temp/fingerprint")" == "$FINGERPRINT" ]]; then
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          fi
+          break
+        done
+
+    - name: Pack the build
+      id: pack
+      continue-on-error: true
+      if: inputs.save == 'true'
+      shell: bash
+      env:
+        DIRECTORY: ${{ inputs.path }}
+        FINGERPRINT: ${{ inputs.fingerprint }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/last-build"
+        echo "$FINGERPRINT" > "$RUNNER_TEMP/last-build/fingerprint"
+        tar -C "${DIRECTORY/#\~/$HOME}" -cf - . | zstd -T0 -q -f -o "$RUNNER_TEMP/last-build/build.tar.zst"
+
+    - name: Save the build
+      if: steps.pack.outcome == 'success'
+      continue-on-error: true
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ runner.temp }}/last-build
+        compression-level: 0
+        retention-days: ${{ inputs.retention-days }}
+        overwrite: true

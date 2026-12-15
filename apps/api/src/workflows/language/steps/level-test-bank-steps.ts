@@ -10,7 +10,7 @@ import {
 import { type LevelTestQuestion } from "@zoonk/core/language/level-test/level-test-contract";
 import {
   type OwedLevelTestAudio,
-  findOwedLevelTestAudio,
+  beginLevelTestAudio,
   listLevelTestPassagesToVoice,
   settleLevelTestAudio,
 } from "@zoonk/core/language/level-test/prepare-level-test-audio";
@@ -123,12 +123,12 @@ export async function keepCheckedLevelTestQuestionsStep(input: {
   return keepCheckedLevelTestQuestions(input);
 }
 
-export async function findOwedLevelTestAudioStep(
+export async function beginLevelTestAudioStep(
   pair: LanguagePair,
 ): Promise<OwedLevelTestAudio | null> {
   "use step";
 
-  return findOwedLevelTestAudio(pair);
+  return beginLevelTestAudio(pair);
 }
 
 export async function settleLevelTestAudioStep(

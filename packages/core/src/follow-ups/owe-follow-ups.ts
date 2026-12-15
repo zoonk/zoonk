@@ -71,6 +71,8 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.assetId;
     case "updateLessonsShowing":
       return followUp.input.id;
+    case "gradeMockEssays":
+    case "settleMock":
     case "writeSpeakingPaper":
       return followUp.input.mockId;
     case "reviewAlphabetLesson":

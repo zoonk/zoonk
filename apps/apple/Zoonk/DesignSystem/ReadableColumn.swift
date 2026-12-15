@@ -46,6 +46,10 @@ extension EnvironmentValues {
   @Entry fileprivate var readableColumnMargin: CGFloat = 0
   /// The margin a list's rows keep inside an outer column, where the system's isn't kept for them.
   @Entry var listRowMargin: CGFloat?
+
+  var listRowGutter: CGFloat {
+    listRowMargin ?? (horizontalSizeClass == .regular ? regularListMargin : 16)
+  }
 }
 
 extension View {
@@ -86,10 +90,9 @@ extension View {
 }
 
 private struct ListRowEdges: ViewModifier {
-  @Environment(\.listRowMargin) private var margin
-  @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.listRowGutter) private var margin
 
   func body(content: Content) -> some View {
-    content.padding(.horizontal, margin ?? (sizeClass == .regular ? regularListMargin : 16))
+    content.padding(.horizontal, margin)
   }
 }

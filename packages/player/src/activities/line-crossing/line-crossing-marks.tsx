@@ -66,6 +66,10 @@ export function LineLabel({
     const measure = () => {
       const size = measureDrawingLabel({ element: node });
 
+      if (size.height === 0) {
+        return;
+      }
+
       const next = {
         height: size.height,
         left: size.offsetX - size.width / 2,

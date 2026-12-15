@@ -18,7 +18,7 @@ import { getWeeklyRecap } from "../milestones/get-weekly-recap";
 import { getCurrentUserLevel } from "../progress/get-belt-level";
 import { getCurrentUserProgress } from "../progress/get-current-user-progress";
 import { getCurrentUserEnergy } from "../progress/get-energy-data";
-import { getCurrentUserActivity } from "../progress/get-learning-activity";
+import { getLearningActivity } from "../progress/get-learning-activity";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { getCurrentUserScore } from "../progress/get-score-history";
 import { getCurrentUserScorePatterns } from "../progress/get-score-patterns";
@@ -26,7 +26,7 @@ import { getStudiedToday } from "../progress/get-studied-today";
 
 function readProgress(timeZone: string) {
   return Promise.all([
-    getCurrentUserActivity(),
+    getLearningActivity(),
     getCurrentUserProgress(),
     getCurrentUserScore(),
     getCurrentUserScorePatterns(),
@@ -97,7 +97,7 @@ describe("progress after content is deleted", () => {
 
     const before = await readProgress(TIME_ZONE);
 
-    expect(before[0]?.activity).toMatchObject({ learningDays: 1, totalLessonCompletions: 1 });
+    expect(before[0]).toMatchObject({ learningDays: 1, totalLessonCompletions: 1 });
 
     await prisma.course.delete({ where: { id: library.course.id } });
     await prisma.chapter.delete({ where: { id: library.chapter.id } });

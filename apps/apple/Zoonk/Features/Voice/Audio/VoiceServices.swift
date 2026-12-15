@@ -25,6 +25,7 @@ final class VoiceServices {
   /// What was heard changes `domains` only once it's graded.
   func grade<Value: Sendable>(
     invalidating domains: Set<DataDomain> = [],
+    onNotFound: (@MainActor () -> Void)? = nil,
     _ request: (String) async throws -> Refusable<Value>
   ) async -> GradeOutcome<Value> {
     switch await cache.mutate({ try await request($0.bearerToken) }) {
@@ -41,6 +42,10 @@ final class VoiceServices {
       }
 
       return refusal.limit.map(GradeOutcome.limit) ?? .failed
+    case .failed(.notFound):
+      guard let onNotFound else { return .failed }
+      onNotFound()
+      return .obsolete
     case .failed:
       return .failed
     case .obsolete:
