@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -54,7 +53,7 @@ private typealias NumberLineFields = PlayableLibraryStepActivityContentNumberLin
 
 val numberLineRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_math_badge_place_it, R.drawable.ic_arrow_range) },
+        badge = { null },
         canvas = { NumberLineActivity(it) },
     )
 
@@ -181,6 +180,7 @@ private fun NumberLinePlot(
             start = MaterialTheme.zoonk.vizSecondary,
         )
     val highlight = MaterialTheme.zoonk.vizHighlight
+    val halo = MaterialTheme.zoonk.vizHighlightSoft
     val right = MaterialTheme.colorScheme.tertiary
 
     BoxWithConstraints(Modifier.fillMaxWidth().height(with(density) { height.toDp() })) {
@@ -200,7 +200,7 @@ private fun NumberLinePlot(
             val start = Offset(x.toPixel(fields.start), baseline)
             drawCircle(colors.ring, (START_RADIUS + START_RING).toPx(), start)
             drawCircle(colors.start, (START_RADIUS - START_RING).toPx(), start)
-            if (isExploring) drawDot(Offset(x.toPixel(position), baseline), highlight, colors.ring)
+            if (isExploring) drawDot(Offset(x.toPixel(position), baseline), highlight, halo, colors.ring)
         }
         if (!isExploring) {
             ActivityPlaceTrack(
@@ -220,7 +220,7 @@ private fun NumberLinePlot(
                 onChange = onPlace,
                 disabled = locked,
             ) {
-                Canvas(Modifier.size(HALO * 2)) { drawDot(center, highlight, colors.ring) }
+                Canvas(Modifier.size(HALO * 2)) { drawDot(center, highlight, halo, colors.ring) }
             }
         }
         if (landing != null) {
@@ -234,9 +234,10 @@ private fun NumberLinePlot(
 private fun DrawScope.drawDot(
     center: Offset,
     highlight: Color,
+    halo: Color,
     ring: Color,
 ) {
-    drawCircle(highlight.copy(alpha = SOFT).compositeOver(ring), HALO.toPx(), center)
+    drawCircle(halo, HALO.toPx(), center)
     drawCircle(ring, (DOT + DOT_RING).toPx(), center)
     drawCircle(highlight, (DOT - DOT_RING).toPx(), center)
 }
@@ -326,4 +327,3 @@ private val DOT_RING = 1.25.dp
 private val HALO = 15.dp
 private val LANDING = 14.dp
 private val LANDING_STROKE = 3.dp
-private const val SOFT = 0.18f

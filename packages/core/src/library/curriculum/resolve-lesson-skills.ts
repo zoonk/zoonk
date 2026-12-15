@@ -4,12 +4,11 @@ import { type CourseLevel } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
-import { toLessonIdentitySubject } from "../identity/kinds/lesson-identity";
 import {
   type LibraryIdentityResolution,
   resolveLibraryIdentities,
 } from "../identity/resolve-library-identity";
-import { writeSearchTerms } from "../identity/write-search-terms";
+import { withResolutions } from "../identity/resolve-prepared-identities";
 import { type NewLessonDetails, createHomeChapterLessons } from "../lessons/create-library-lesson";
 import { createSkill } from "../skills/create-skill";
 import {
@@ -43,16 +42,6 @@ type LessonContext = ScopeContext & {
   homeChapterId: string | null;
   level: CourseLevel;
 };
-
-function withResolutions<T>(
-  items: readonly T[],
-  resolutions: readonly LibraryIdentityResolution[],
-): { item: T; resolution: LibraryIdentityResolution }[] {
-  return items.flatMap((item, index) => {
-    const resolution = resolutions[index];
-    return resolution ? [{ item, resolution }] : [];
-  });
-}
 
 function uniqueByName<T extends { name: string }>(skills: readonly T[]): T[] {
   const names = skills.map((skill) => normalizeString(skill.name));
@@ -95,16 +84,16 @@ type ScopeSkillsInput = ScopeContext & {
   skills: readonly (LessonSkillName & { course?: string | null; level: CourseLevel })[];
 };
 
-async function resolveScopeSkillRows({
+export function planScopeSkills({
   analytics,
   provenance,
   scope,
   serviceTier,
   skills,
-}: ScopeSkillsInput): Promise<ResolvedSkillRow[]> {
+}: ScopeSkillsInput) {
   const unique = uniqueByName(skills);
 
-  const resolutions = await resolveLibraryIdentities({
+  const batch = {
     analytics,
     requests: unique.map((skill) => ({
       audience: scope.audience,
@@ -112,15 +101,25 @@ async function resolveScopeSkillRows({
       course: skill.course ?? null,
       description: skill.description,
       goal: scope.generalGoal,
-      kind: "skill",
+      kind: "skill" as const,
       language: scope.language,
       name: skill.name,
       ownerId: scope.ownerId,
       targetLanguage: scope.targetLanguage,
     })),
     serviceTier,
-  });
+  };
 
+  return { batch, provenance, scope, skills, unique };
+}
+
+export async function storeScopeSkills({
+  plan: { provenance, scope, skills, unique },
+  resolutions,
+}: {
+  plan: ReturnType<typeof planScopeSkills>;
+  resolutions: LibraryIdentityResolution[];
+}) {
   const rows = await Promise.all(
     withResolutions(unique, resolutions).map(async ({ item, resolution }) => {
       const row = await toSkillRow({ provenance, resolution, scope, skill: item });
@@ -137,30 +136,48 @@ async function resolveScopeSkillRows({
 
 /** Returns one skill id per requested name, preserving input order. */
 export async function resolveScopeSkills(input: ScopeSkillsInput): Promise<string[]> {
-  const rows = await resolveScopeSkillRows(input);
+  const plan = planScopeSkills(input);
+
+  const rows = await storeScopeSkills({
+    plan,
+    resolutions: await resolveLibraryIdentities(plan.batch),
+  });
+
   return rows.map((row) => row.id);
 }
 
 type ResolvedLessonSkills = { newSkills: boolean; skills: ResolvedLessonSkill[] };
 
-async function resolveLessonSkills({
+export function planLessonSkills({
   goalSkills,
   lessons,
   level,
   ...context
-}: LessonContext & { lessons: readonly ScopeLesson[] }): Promise<ResolvedLessonSkills[]> {
-  const goalSkillRows = goalSkills.map(
-    (skill) => [normalizeString(skill.name), { created: false, id: skill.id }] as const,
-  );
-
-  const goalSkillNames = new Set(goalSkillRows.map(([name]) => name));
+}: LessonContext & { lessons: readonly ScopeLesson[] }) {
+  const goalSkillNames = new Set(goalSkills.map(({ name }) => normalizeString(name)));
 
   const others = lessons
     .flatMap((lesson) => lesson.skills)
     .filter((skill) => !goalSkillNames.has(normalizeString(skill.name)))
     .map((skill) => ({ ...skill, course: context.course?.title ?? null, level }));
 
-  const otherRows = await resolveScopeSkillRows({ ...context, skills: others });
+  return planScopeSkills({ ...context, skills: others });
+}
+
+function resolveLessonSkills({
+  goalSkills,
+  lessons,
+  others,
+  otherRows,
+}: {
+  goalSkills: readonly GoalSkillRef[];
+  lessons: readonly ScopeLesson[];
+  others: readonly LessonSkillName[];
+  otherRows: readonly ResolvedSkillRow[];
+}): ResolvedLessonSkills[] {
+  const goalSkillRows = goalSkills.map(
+    (skill) => [normalizeString(skill.name), { created: false, id: skill.id }] as const,
+  );
 
   const rows = new Map([
     ...goalSkillRows,
@@ -201,26 +218,6 @@ function toLessonBase({ context, lesson }: { context: LessonContext; lesson: Sco
     targetLanguage: scope.targetLanguage,
     title: lesson.title,
   };
-}
-
-async function writeLessonSearchTerms({
-  context,
-  lessons,
-}: {
-  context: LessonContext;
-  lessons: readonly ScopeLesson[];
-}): Promise<string[][] | undefined> {
-  if (context.scope.ownerId) {
-    return undefined;
-  }
-
-  return writeSearchTerms({
-    analytics: context.analytics,
-    serviceTier: context.serviceTier,
-    subjects: lessons.map((lesson) =>
-      toLessonIdentitySubject({ ...toLessonBase({ context, lesson }), skills: lesson.skills }),
-    ),
-  });
 }
 
 function toNewLesson({
@@ -265,15 +262,25 @@ function findSharedSkillSets(lessonSkills: readonly (readonly ResolvedLessonSkil
   return new Set(sets.filter((set, index) => sets.indexOf(set) !== index));
 }
 
-/** Preserves input order; returns null for a lesson whose skills cannot be resolved. */
-export async function resolveScopeLessons({
-  lessons,
-  ...context
-}: LessonContext & { lessons: readonly ScopeLesson[] }): Promise<(string | null)[]> {
-  const [lessonSkills, searchTerms] = await Promise.all([
-    resolveLessonSkills({ ...context, lessons }),
-    writeLessonSearchTerms({ context, lessons }),
-  ]);
+type LessonInput = LessonContext & { lessons: readonly ScopeLesson[] };
+
+export async function planScopeLessons({
+  input: { lessons, ...context },
+  plan,
+  resolutions,
+}: {
+  input: LessonInput;
+  plan: ReturnType<typeof planScopeSkills>;
+  resolutions: LibraryIdentityResolution[];
+}) {
+  const otherRows = await storeScopeSkills({ plan, resolutions });
+
+  const lessonSkills = resolveLessonSkills({
+    goalSkills: context.goalSkills,
+    lessons,
+    otherRows,
+    others: plan.skills,
+  });
 
   const requested = lessons.flatMap((lesson, index) => {
     const { newSkills = false, skills = [] } = lessonSkills[index] ?? {};
@@ -282,20 +289,29 @@ export async function resolveScopeLessons({
 
   const sharedSkillSets = findSharedSkillSets(requested.map((entry) => entry.skills));
 
-  const resolutions = await resolveLibraryIdentities({
+  const batch = {
     analytics: context.analytics,
     requests: requested.map(({ lesson, newSkills, skills }) => ({
       ...toLessonBase({ context, lesson }),
-      kind: "lesson",
+      kind: "lesson" as const,
       newSkills,
       ownerId: context.scope.ownerId,
       sharesSkills: sharedSkillSets.has(toSkillSet(skills)),
       skills,
     })),
-    searchTerms: searchTerms && requested.map((entry) => searchTerms[entry.index] ?? []),
     serviceTier: context.serviceTier,
-  });
+  };
 
+  return { batch, context, count: lessons.length, requested };
+}
+
+export async function storeScopeLessons({
+  plan: { context, requested, count },
+  resolutions,
+}: {
+  plan: Awaited<ReturnType<typeof planScopeLessons>>;
+  resolutions: LibraryIdentityResolution[];
+}) {
   const resolved = withResolutions(requested, resolutions);
 
   const newLessons = resolved.flatMap(({ item, resolution }) =>
@@ -317,5 +333,17 @@ export async function resolveScopeLessons({
     ...newLessons.map(({ item }, position) => [item.index, created[position]?.lesson.id] as const),
   ]);
 
-  return lessons.map((_, index) => ids.get(index) ?? null);
+  return Array.from({ length: count }, (_, index) => ids.get(index) ?? null);
+}
+
+export async function resolveScopeLessons(input: LessonInput) {
+  const skills = planLessonSkills(input);
+
+  const plan = await planScopeLessons({
+    input,
+    plan: skills,
+    resolutions: await resolveLibraryIdentities(skills.batch),
+  });
+
+  return storeScopeLessons({ plan, resolutions: await resolveLibraryIdentities(plan.batch) });
 }

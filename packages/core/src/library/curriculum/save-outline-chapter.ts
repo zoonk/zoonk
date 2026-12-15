@@ -1,9 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { type CourseLevel, prisma } from "@zoonk/db";
-import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { createChapterChallenge } from "../challenges/chapter-challenge";
@@ -12,10 +10,12 @@ import { parseChapterTools } from "../chapters/chapter-tools";
 import { createLibraryChapter } from "../chapters/create-library-chapter";
 import { claimLibraryGeneration, finishLibraryGeneration } from "../claims/generation-claim";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
-import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
-import { createHomeChapterLessons } from "../lessons/create-library-lesson";
+import {
+  type LibraryIdentityResolution,
+  resolveLibraryIdentity,
+} from "../identity/resolve-library-identity";
 import { placeChapterLessons } from "../lessons/place-chapter-lessons";
-import { createSkill } from "../skills/create-skill";
+import { createKeyedLessons } from "./create-keyed-lessons";
 import {
   type CurriculumAnalytics,
   type CurriculumScope,
@@ -52,34 +52,46 @@ export type SavedOutlineChapter = { chapterId: string; kept: boolean; lessonIds:
 
 type OutlineContext = ChapterContext & { course: IdentityCourse };
 
-async function resolveChapter({
+function chapterIdentity({
   chapter,
   context,
 }: {
   chapter: OutlineChapter;
   context: OutlineContext;
-}): Promise<string> {
-  const { analytics, course, keys, level, provenance, scope, serviceTier } = context;
+}) {
+  const { analytics, course, level, scope, serviceTier } = context;
 
-  const resolution = keys
-    ? { identityKey: keys.chapter, kind: "generate" as const }
-    : await resolveLibraryIdentity({
-        analytics,
-        request: {
-          audience: scope.audience,
-          course,
-          description: chapter.description,
-          goal: scope.generalGoal,
-          kind: "chapter",
-          language: scope.language,
-          level,
-          objectives: chapter.objectives,
-          ownerId: scope.ownerId,
-          targetLanguage: scope.targetLanguage,
-          title: chapter.title,
-        },
-        serviceTier,
-      });
+  return {
+    analytics,
+    request: {
+      audience: scope.audience,
+      course,
+      description: chapter.description,
+      goal: scope.generalGoal,
+      kind: "chapter" as const,
+      language: scope.language,
+      level,
+      objectives: chapter.objectives,
+      ownerId: scope.ownerId,
+      targetLanguage: scope.targetLanguage,
+      title: chapter.title,
+    },
+    serviceTier,
+  };
+}
+
+async function resolveChapter({
+  chapter,
+  context,
+  resolution,
+}: {
+  chapter: OutlineChapter;
+  context: OutlineContext;
+  resolution:
+    | Pick<Extract<LibraryIdentityResolution, { kind: "generate" }>, "identityKey" | "kind">
+    | Extract<LibraryIdentityResolution, { kind: "existing" }>;
+}) {
+  const { course, level, scope, provenance } = context;
 
   if (resolution.kind === "existing") {
     return resolution.id;
@@ -101,92 +113,7 @@ async function resolveChapter({
   return created.chapter.id;
 }
 
-const TITLE_HASH_LENGTH = 12;
-
-/** The identity builder drops punctuation, so "Use C++" and "Use C#" keep apart by a hash of their own. */
-function toLiteralTitle(title: string): string {
-  return `${title} ${createHash("sha256").update(title).digest("hex").slice(0, TITLE_HASH_LENGTH)}`;
-}
-
-async function createKeyedLessons({
-  chapter,
-  chapterId,
-  context,
-  keys,
-}: {
-  chapter: OutlineChapter;
-  chapterId: string;
-  context: OutlineContext;
-  keys: OutlineKeys;
-}): Promise<(string | null)[]> {
-  const { level, provenance, scope } = context;
-
-  const named = new Map(
-    chapter.lessons.flatMap((lesson) =>
-      lesson.skills.map((name) => [name, lesson.canDo || lesson.description] as const),
-    ),
-  );
-
-  const skills = await Promise.all(
-    [...named].map(async ([name, description]) => {
-      const { skill } = await createSkill({
-        audience: scope.audience,
-        description,
-        example: null,
-        identityKey: keys.skill(name),
-        language: scope.language,
-        level,
-        name,
-        ownerId: scope.ownerId,
-        provenance,
-        targetLanguage: scope.targetLanguage,
-      });
-
-      return [name, skill.id] as const;
-    }),
-  );
-
-  const skillIds = new Map(skills);
-
-  const keyed = chapter.lessons.flatMap((lesson, index) => {
-    const ids = lesson.skills.flatMap((name) => skillIds.get(name) ?? []);
-    return ids.length > 0 ? [{ ids, index, lesson }] : [];
-  });
-
-  const created = await createHomeChapterLessons({
-    homeChapterId: chapterId,
-    lessons: keyed.map(({ ids, lesson }) => ({
-      canDo: lesson.canDo,
-      description: lesson.description,
-      estimatedMinutes: lesson.estimatedMinutes,
-      identityKey: scopeIdentityKey({
-        key: buildLessonIdentityKey({
-          courseId: context.course.id,
-          level,
-          skillIds: ids,
-          targetLanguage: scope.targetLanguage,
-          title: toLiteralTitle(lesson.title),
-        }),
-        ownerId: scope.ownerId,
-      }),
-      language: scope.language,
-      level,
-      provenance,
-      skillIds: ids,
-      targetLanguage: scope.targetLanguage,
-      title: lesson.title,
-    })),
-    ownerId: scope.ownerId,
-  });
-
-  const byIndex = new Map(
-    keyed.map(({ index }, position) => [index, created[position]?.lesson.id]),
-  );
-
-  return chapter.lessons.map((_, index) => byIndex.get(index) ?? null);
-}
-
-async function resolveChapterLessons({
+function chapterLessons({
   chapter,
   chapterId,
   context,
@@ -194,12 +121,8 @@ async function resolveChapterLessons({
   chapter: OutlineChapter;
   chapterId: string;
   context: OutlineContext;
-}): Promise<(string | null)[]> {
-  if (context.keys) {
-    return createKeyedLessons({ chapter, chapterId, context, keys: context.keys });
-  }
-
-  return resolveScopeLessons({
+}) {
+  return {
     ...context,
     homeChapterId: chapterId,
     lessons: chapter.lessons.map((lesson) => ({
@@ -212,10 +135,11 @@ async function resolveChapterLessons({
       })),
       title: lesson.title,
     })),
-  });
+  };
 }
 
 async function writeChapterLessons({
+  lessonIds,
   chapter,
   chapterId,
   context,
@@ -223,9 +147,8 @@ async function writeChapterLessons({
   chapter: OutlineChapter;
   chapterId: string;
   context: OutlineContext;
+  lessonIds: (string | null)[];
 }): Promise<void> {
-  const lessonIds = await resolveChapterLessons({ chapter, chapterId, context });
-
   const challengeId = await createChapterChallenge({
     chapterId,
     chapterTitle: chapter.title,
@@ -249,31 +172,6 @@ async function writeChapterLessons({
       where: { id: chapterId },
     });
   });
-}
-
-async function writeClaimedChapter({
-  chapter,
-  chapterId,
-  context,
-}: {
-  chapter: OutlineChapter;
-  chapterId: string;
-  context: OutlineContext;
-}): Promise<void> {
-  const claim = {
-    id: chapterId,
-    target: "chapterOutline" as const,
-    workflowRunId: context.workflowRunId,
-  };
-
-  try {
-    await writeChapterLessons({ chapter, chapterId, context });
-  } catch (error) {
-    await finishLibraryGeneration({ ...claim, status: "failed" });
-    throw error;
-  }
-
-  await finishLibraryGeneration({ ...claim, status: "completed" });
 }
 
 async function linkChapterGoalSkills({
@@ -306,19 +204,26 @@ function getChapterArea({
   return areas.size === 1 ? [...areas][0] || null : null;
 }
 
-/** Internal workflow bridge: the owner must come from the goal the public boundary authorized. */
-export async function saveOutlineChapter({
-  chapter,
-  position,
-  ...chapterContext
-}: ChapterContext & { chapter: OutlineChapter; position: number }): Promise<SavedOutlineChapter> {
+type ChapterInput = ChapterContext & { chapter: OutlineChapter; position: number };
+
+export async function planOutlineChapter({ chapter, position, ...chapterContext }: ChapterInput) {
   const course = await prisma.course.findUniqueOrThrow({
     select: { id: true, title: true },
     where: { id: chapterContext.courseId },
   });
 
   const context = { ...chapterContext, course };
-  const chapterId = await resolveChapter({ chapter, context });
+  return { chapter, context, identity: chapterIdentity({ chapter, context }), position };
+}
+
+export async function attachOutlineChapter({
+  plan: { chapter, context, position },
+  resolution,
+}: {
+  plan: Awaited<ReturnType<typeof planOutlineChapter>>;
+  resolution: Parameters<typeof resolveChapter>[0]["resolution"];
+}) {
+  const chapterId = await resolveChapter({ chapter, context, resolution });
 
   const [{ kept }] = await Promise.all([
     attachChapterToCourse({
@@ -337,8 +242,33 @@ export async function saveOutlineChapter({
     workflowRunId: context.workflowRunId,
   });
 
-  if (claim === "claimed") {
-    await writeClaimedChapter({ chapter, chapterId, context });
+  return {
+    chapterId,
+    kept,
+    lessons: claim === "claimed" ? chapterLessons({ chapter, chapterId, context }) : null,
+  };
+}
+
+export async function finishOutlineChapter({
+  plan: { chapter, context },
+  chapterId,
+  kept,
+  lessonIds,
+}: {
+  plan: Awaited<ReturnType<typeof planOutlineChapter>>;
+  chapterId: string;
+  kept: boolean;
+  lessonIds: (string | null)[] | null;
+}): Promise<SavedOutlineChapter> {
+  if (lessonIds) {
+    await writeChapterLessons({ chapter, chapterId, context, lessonIds });
+
+    await finishLibraryGeneration({
+      id: chapterId,
+      status: "completed",
+      target: "chapterOutline",
+      workflowRunId: context.workflowRunId,
+    });
   }
 
   const lessons = await prisma.chapterLesson.findMany({
@@ -348,4 +278,36 @@ export async function saveOutlineChapter({
   });
 
   return { chapterId, kept, lessonIds: lessons.map((lesson) => lesson.lessonId) };
+}
+
+export async function saveOutlineChapter(input: ChapterInput): Promise<SavedOutlineChapter> {
+  const plan = await planOutlineChapter(input);
+  const { keys, workflowRunId } = input;
+
+  const resolution = keys
+    ? { identityKey: keys.chapter, kind: "generate" as const }
+    : await resolveLibraryIdentity(plan.identity);
+
+  const { chapterId, kept, lessons } = await attachOutlineChapter({ plan, resolution });
+
+  if (!lessons) {
+    return finishOutlineChapter({ chapterId, kept, lessonIds: null, plan });
+  }
+
+  try {
+    const lessonIds = keys
+      ? await createKeyedLessons({ chapter: input.chapter, chapterId, context: plan.context, keys })
+      : await resolveScopeLessons(lessons);
+
+    return await finishOutlineChapter({ chapterId, kept, lessonIds, plan });
+  } catch (error) {
+    await finishLibraryGeneration({
+      id: chapterId,
+      status: "failed",
+      target: "chapterOutline",
+      workflowRunId,
+    });
+
+    throw error;
+  }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockAnswer, type MockChoice } from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { type MockChoice } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
@@ -10,13 +10,10 @@ import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { ItemLine } from "../questions/item-text";
 import { type OptionSelect, PickRule, togglePick } from "../questions/pick-rule";
 import { useTrueFalseLabels } from "../questions/use-true-false-labels";
+import { sameMockAnswer } from "./mock-answer-progress";
 import { useMockScreen } from "./mock-context";
 
 type Option = { answer: MockChoice | null; key: string; label: string };
-
-function isSame(first: MockAnswer | null, second: MockAnswer | null): boolean {
-  return JSON.stringify(first) === JSON.stringify(second);
-}
 
 /**
  * A statement can be left blank only where a wrong answer cancels a right one (Cebraspe), and never
@@ -59,7 +56,8 @@ export function MockOptions({ question }: { question: MockQuestion }) {
       return false;
     }
 
-    const alreadyPicked = option.answer !== null && hasDraft && isSame(option.answer, current);
+    const alreadyPicked =
+      option.answer !== null && hasDraft && sameMockAnswer(option.answer, current);
 
     if (alreadyPicked && runner.moves.mustAnswer) {
       return undefined;
@@ -81,7 +79,7 @@ export function MockOptions({ question }: { question: MockQuestion }) {
           key={option.key}
           marker={index + 1}
           onClick={() => pick(index)}
-          picked={option.answer !== null && hasDraft && isSame(option.answer, current)}
+          picked={option.answer !== null && hasDraft && sameMockAnswer(option.answer, current)}
         >
           <ItemLine text={option.label} />
         </AnswerOption>

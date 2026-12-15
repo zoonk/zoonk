@@ -1,16 +1,13 @@
 package com.zoonk.android.feature.tutor
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -31,6 +28,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.TooltipBox
 
 /**
  * Main's "Ask {buddy}" after a bar's main action, on a lesson, a result, a chapter's or a subject's page: the buddy's face
@@ -46,27 +44,30 @@ fun TutorAskButton(
     quote: String? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    TutorAskButton(scope, app, navigator, open, onOpenChange = { open = it }, lessonSuggestions, quote = quote?.let { TutorQuote(it) })
+    val summary by app.learnerSummary.summary.collectShown()
+    val identity = tutorIdentity(summary.value)
+    TutorAskButton(scope, identity) { open = true }
+    if (open) {
+        TutorConversation(
+            scope,
+            app,
+            navigator,
+            identity,
+            lessonSuggestions,
+            quote = quote?.let { TutorQuote(it) },
+            onDismiss = { open = false },
+        )
+    }
 }
 
-/** The ask button whose conversation the screen also opens from elsewhere, as a lesson's offers do. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TutorAskButton(
     scope: TutorScope,
-    app: AppContainer,
-    navigator: AppNavigator,
-    open: Boolean,
-    onOpenChange: (Boolean) -> Unit,
-    lessonSuggestions: List<TutorSuggestion> = emptyList(),
-    offer: TutorOffer? = null,
-    onOfferTaken: () -> Unit = {},
-    quote: TutorQuote? = null,
+    identity: TutorIdentity,
     nudged: Boolean = false,
-    asksWhy: Boolean = false,
+    onClick: () -> Unit,
 ) {
-    val summary by app.learnerSummary.summary.collectShown()
-    val identity = tutorIdentity(summary.value)
     val name = identity.askText()
     val label = askLabel(scope, identity)
     val badge = if (nudged) stringResource(R.string.tutor_offer_simpler, identity.name) else null
@@ -78,7 +79,7 @@ fun TutorAskButton(
     ) {
         BadgedBox(badge = { if (nudged) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
             OutlinedIconButton(
-                onClick = { onOpenChange(true) },
+                onClick = onClick,
                 modifier =
                     Modifier.semantics {
                         contentDescription = label
@@ -88,21 +89,6 @@ fun TutorAskButton(
                 TutorAskIcon(identity)
             }
         }
-    }
-
-    if (open) {
-        TutorSheet(
-            scope,
-            app,
-            navigator,
-            identity,
-            onDismiss = { onOpenChange(false) },
-            lessonSuggestions,
-            offer,
-            onOfferTaken,
-            quote,
-            asksWhy,
-        )
     }
 }
 

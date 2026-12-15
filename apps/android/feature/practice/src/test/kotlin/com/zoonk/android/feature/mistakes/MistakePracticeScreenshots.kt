@@ -8,7 +8,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,6 +26,8 @@ import com.zoonk.android.feature.practice.asksZu
 import com.zoonk.android.feature.practice.signedInApp
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
+import com.zoonk.android.feature.tutor.FakeTutorApi
+import com.zoonk.android.feature.tutor.TutorAnswerEvent
 import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
@@ -36,9 +37,11 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MistakePracticeFeedback
+import com.zoonk.api.models.MistakePracticeProgress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -54,6 +57,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
 import java.io.File
 
 /**
@@ -128,10 +132,11 @@ class MistakePracticeScreenshots {
         },
         signedIn: Boolean = false,
         sheet: Boolean = false,
+        progress: List<MistakePracticeProgress> = emptyList(),
     ) {
         val app =
             if (signedIn) {
-                signedInApp(
+                rule.signedInApp(
                     rule.activity,
                     TutorThreadKey.Lesson(IDEAS_LESSON),
                     TutorThreadKey.Item(PLANET, FIRST_MISTAKE),
@@ -140,9 +145,20 @@ class MistakePracticeScreenshots {
             } else {
                 AppContainer.preview(rule.activity)
             }
+        if (signedIn) {
+            val buddy =
+                FakeTutorApi().apply {
+                    answers = {
+                        flowOf(TutorAnswerEvent.Text("Earth goes around the Sun. Our Moon goes around Earth."), TutorAnswerEvent.Finish)
+                    }
+                }
+            ReflectionHelpers.setField(app.tutor, "api", buddy)
+        }
         val api =
             FakeMistakesApi(
-                practice(entry ?: practiceEntry(FIRST_MISTAKE, *questions, drill = drill)),
+                practice(
+                    entry ?: practiceEntry(FIRST_MISTAKE, *questions, drill = drill, ideasFirst = drill["lesson"] != JsonNull),
+                ).copy(progress = progress),
                 answer = { feedback() },
                 finish = finish,
             )
@@ -202,7 +218,7 @@ class MistakePracticeScreenshots {
                 key = PracticeKey(goalId = null, blockId = java.util.UUID.randomUUID()),
                 leadsOn = true,
             )
-        viewModel.beginEmpty()
+        viewModel.started()
         if (retried) {
             api.finish = { completion() }
             viewModel.retryFinish()
@@ -219,6 +235,59 @@ class MistakePracticeScreenshots {
         rule.waitForIdle()
         write(name)
     }
+
+    private val answered =
+        listOf(
+            MistakePracticeProgress(
+                java.util.UUID.fromString(SECOND_MISTAKE),
+                disputed = false,
+                fixed = 1,
+                verdict = MistakePracticeProgress.Verdict.RIGHT,
+            ),
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneResumed() =
+        show(
+            "practice-resumed",
+            entry =
+                practiceEntry(
+                    FIRST_MISTAKE,
+                    planet(),
+                    practiceQuestion("3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c"),
+                    practiceQuestion("3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5d"),
+                    practiceQuestion("3b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5e"),
+                    drill = drill("reteach", lesson),
+                ),
+            progress = answered,
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneResumedExplain() =
+        show(
+            "practice-resumed-explain",
+            sheet = true,
+            entry = practiceEntry(FIRST_MISTAKE, planet(), drill = drill("reteach", lesson)),
+            progress = answered,
+            play = {
+                check()
+                rule.onNodeWithText(appString(R.string.verdict_explain)).tapForRender()
+                rule.waitForIdle()
+                rule.onNodeWithText("What makes a planet").assertIsDisplayed()
+            },
+        )
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun bookResumedLesson() =
+        show(
+            "practice-resumed-lesson",
+            entry = fixture("mistake-practice-lesson-entry"),
+            fold = true,
+            progress = answered,
+        )
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -241,7 +310,7 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun phoneDoneDark() {
-        show("phone-done-dark", dark = true, play = ::finish)
+        show("phone-done-dark", dark = true, play = ::playToEnd)
     }
 
     private fun check() {
@@ -296,7 +365,7 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h900dp-xhdpi")
     fun expandedIdeasHelpAsked() =
-        show("sheet-ideas-help", drill = drill("reteach", lesson = lesson), signedIn = true, sheet = true, play = {
+        show("ideas-help-asked", drill = drill("reteach", lesson = lesson), signedIn = true, play = {
             rule.onNodeWithText(appString(R.string.tutor_suggest_simpler)).tapForRender()
             rule.waitForIdle()
         })
@@ -314,7 +383,7 @@ class MistakePracticeScreenshots {
     fun phoneIdeasBeforeLessonStep() =
         show(
             "phone-ideas-lesson-step",
-            entry = JsonObject(fixture("mistake-practice-lesson-entry") + ("drill" to drill("reteach", lesson = lesson))),
+            entry = fixture("mistake-practice-lesson-entry", "drill" to drill("reteach", lesson = lesson), "ideasFirst" to true),
             signedIn = true,
         )
 
@@ -414,26 +483,26 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneDone() {
-        show("phone-done", play = ::finish)
+        show("phone-done", play = ::playToEnd)
     }
 
     @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun bookDone() {
-        show("mistakes-book-done", fold = true, play = ::finish)
+        show("mistakes-book-done", fold = true, play = ::playToEnd)
     }
 
     @Test
     @Config(qualifiers = "w707dp-h823dp-xhdpi")
     fun smallBookDone() {
-        show("mistakes-small-book-done", fold = true, play = ::finish)
+        show("mistakes-small-book-done", fold = true, play = ::playToEnd)
     }
 
     @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun bookDoneAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
-        show("mistakes-book-done-font200", fold = true, play = ::finish)
+        show("mistakes-book-done-font200", fold = true, play = ::playToEnd)
     }
 
     @Test
@@ -499,13 +568,13 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun longSampleAnswerInExplain() {
+    fun longSampleAnswerInPlace() {
         val sample =
             "A cloud forms when moist air rises and cools. Water vapor then condenses on tiny particles in the air, " +
                 "creating droplets that scatter light and become visible."
         val feedback = readingFeedback(isCorrect = false)
         show(
-            "long-mistake-sample-explain",
+            "long-mistake-sample-bar",
             entry =
                 replay(
                     "typedAnswer",
@@ -516,14 +585,16 @@ class MistakePracticeScreenshots {
                         put("sampleAnswer", JsonPrimitive(sample))
                     },
                 ),
-            feedback = { feedback.copy(lessonResult = feedback.lessonResult?.copy(correctAnswer = sample, feedback = null)) },
-            sheet = true,
+            feedback = {
+                feedback.copy(
+                    lessonResult = feedback.lessonResult?.copy(checked = false, correctAnswer = sample, feedback = null),
+                )
+            },
             play = {
                 rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()
                 rule.onNodeWithText(appString(R.string.player_verdict_sample_answer)).assertIsDisplayed()
-                write("long-mistake-sample-bar")
-                rule.onNodeWithText(appString(R.string.verdict_explain)).tapForRender()
                 rule.onNodeWithText(sample).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.verdict_explain)).assertDoesNotExist()
             },
         )
     }
@@ -754,11 +825,6 @@ class MistakePracticeScreenshots {
     private fun playToEnd() {
         check()
         rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
-    }
-
-    private fun finish() {
-        check()
-        rule.onNodeWithContentDescription(appString(R.string.mistakes_practice_end)).tapForRender()
     }
 
     @Test

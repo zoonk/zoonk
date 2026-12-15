@@ -109,6 +109,39 @@ extension ButtonStyle where Self == ZoonkButtonStyle {
   static var ghost: ZoonkButtonStyle { ZoonkButtonStyle(variant: .ghost) }
 }
 
+extension View {
+  func wholeButtonLabel(enabled: Bool = true) -> some View {
+    modifier(WholeButtonLabel(enabled: enabled))
+  }
+}
+
+/// Japanese has no spaces for SwiftUI to wrap at. Use the largest size that holds the whole
+/// action, as a title does with its widest word. If even the default size won't fit, let it wrap.
+private struct WholeButtonLabel: ViewModifier {
+  let enabled: Bool
+  @Environment(\.locale) private var locale
+  @Environment(\.dynamicTypeSize) private var size
+
+  func body(content: Content) -> some View {
+    if enabled && locale.language.languageCode == .japanese && size > .large {
+      ViewThatFits(in: .horizontal) {
+        content
+        content.dynamicTypeSize(...DynamicTypeSize.accessibility4)
+        content.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        content.dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        content.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        content.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        content.dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        content.dynamicTypeSize(...DynamicTypeSize.xLarge)
+        content.dynamicTypeSize(...DynamicTypeSize.large)
+        content
+      }
+    } else {
+      content
+    }
+  }
+}
+
 private struct ZoonkButton: View {
   @Environment(\.isEnabled) private var isEnabledHere
   @Environment(\.isBusy) private var isBusy
@@ -141,6 +174,7 @@ private struct ZoonkButton: View {
       .labelIconToTitleSpacing(ZoonkButtonStyle.iconGap(controlSize))
       .environment(\.buttonIconBox, isIcon ? nil : iconBox)
       .typeStyle(typeStyle)
+      .wholeButtonLabel(enabled: !isIcon)
       .multilineTextAlignment(.center)
       .foregroundStyle(label)
       .padding(.horizontal, isIcon ? 0 : horizontalPadding)

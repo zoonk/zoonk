@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { EnterButton } from "../_components/enter-button";
@@ -42,7 +43,7 @@ export function RecordButton({
     <EnterButton
       aria-pressed={recording}
       busy={busy}
-      className={className}
+      className={cn("*:data-[slot=busy-content]:flex-wrap", className)}
       data-slot="record-button"
       disabled={disabled}
       onClick={recording ? onStop : start}

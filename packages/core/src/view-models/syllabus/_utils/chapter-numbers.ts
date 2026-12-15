@@ -21,15 +21,21 @@ export type ChapterNumbering = (chapter: {
   planPosition: number;
 }) => ChapterNumber;
 
-async function loadCourseNumbers(goal: Goal): Promise<Map<string, number>> {
-  if (!goal.primaryCourseId) {
+export async function loadCourseNumbers({
+  courseId,
+  userId,
+}: {
+  courseId: string | null;
+  userId: string;
+}): Promise<Map<string, number>> {
+  if (!courseId) {
     return new Map();
   }
 
   const placements = await prisma.courseChapter.findMany({
     orderBy: [{ level: "asc" }, { position: "asc" }],
     select: { chapterId: true },
-    where: { chapter: libraryRowsVisibleTo(goal.userId), courseId: goal.primaryCourseId },
+    where: { chapter: libraryRowsVisibleTo(userId), courseId },
   });
 
   return new Map(placements.map((placement, index) => [placement.chapterId, index + 1]));
@@ -39,7 +45,7 @@ async function loadCourseNumbers(goal: Goal): Promise<Map<string, number>> {
 export async function loadChapterNumbering(goal: Goal): Promise<ChapterNumbering> {
   const [input, courseNumbers] = await Promise.all([
     readSyllabusInput(goal.userId, goal.id),
-    loadCourseNumbers(goal),
+    loadCourseNumbers({ courseId: goal.primaryCourseId, userId: goal.userId }),
   ]);
 
   const syllabus = input ? buildSyllabus(input) : null;

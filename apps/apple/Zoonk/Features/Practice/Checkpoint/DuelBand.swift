@@ -44,6 +44,24 @@ enum DuelCopy {
   }
 }
 
+struct DuelTrickster: View {
+  let state: CheckpointDuelState
+
+  var body: some View {
+    let cracks = TricksterCharacter.cracks(right: state.broken, passMark: state.plates)
+
+    if let decision = state.decision {
+      TricksterCharacter(beaten: decision == .won, won: decision == .lost, cracks: cracks)
+    } else if let feedback = state.feedback {
+      CharacterActor(
+        art: TricksterArt(cracks: cracks),
+        expression: .sly,
+        reaction: ActReaction(act: feedback.isCorrect ? .flinch : .smug)
+      )
+    }
+  }
+}
+
 /// A fight's answer is a beat of the fight: no "Correct" or "Not quite", and never the right
 /// answer, which waits for the end. He reacts to it; the header above already draws the shield and
 /// the misses.
@@ -58,13 +76,8 @@ struct DuelBand: View {
 
     VerdictBar(tone: isCorrect ? .right : .wrong) {
       HStack(spacing: 16) {
-        CharacterActor(
-          art: TricksterArt(
-            cracks: TricksterCharacter.cracks(right: state.broken, passMark: state.plates)),
-          expression: .sly,
-          reaction: ActReaction(act: isCorrect ? .flinch : .smug)
-        )
-        .frame(width: size, height: size)
+        DuelTrickster(state: state)
+          .frame(width: size, height: size)
 
         VStack(alignment: .leading, spacing: isShort ? 6 : 12) {
           HStack(spacing: 8) {

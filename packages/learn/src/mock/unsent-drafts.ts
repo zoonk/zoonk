@@ -6,6 +6,7 @@ import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { z } from "zod";
 import { deviceStorage } from "../_utils/device-storage";
+import { sameMockAnswer } from "./mock-answer-progress";
 
 const unsentMockDraftSchema = z.object({
   answer: mockAnswerSchema.nullable(),
@@ -41,7 +42,7 @@ function isSameDraft(first: PendingMockDraft, second: PendingMockDraft): boolean
     first.flagged === second.flagged &&
     first.edit?.writer === second.edit?.writer &&
     first.edit?.order === second.edit?.order &&
-    JSON.stringify(first.answer) === JSON.stringify(second.answer)
+    sameMockAnswer(first.answer, second.answer)
   );
 }
 

@@ -69,6 +69,13 @@ export const activityBrainPowerSchema = z
   .min(0)
   .meta({ description: "Brain Power earned by the activity." });
 
+export const formattedAnswerSchema = z
+  .string()
+  .optional()
+  .meta({
+    description: "The correct numeric answer with its unit, in the notation of the question.",
+  });
+
 export const questionAnswerSchema = z
   .union([
     z.object({ selectedIndex: countSchema }),
@@ -121,6 +128,7 @@ export const checkpointReviewAnswerSchema = z
   .object({
     correctAnswer: questionAnswerSchema,
     explanation: z.string().nullable(),
+    formattedAnswer: formattedAnswerSchema,
     givenAnswer: questionAnswerSchema
       .optional()
       .meta({

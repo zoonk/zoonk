@@ -49,7 +49,7 @@ internal fun LazyListScope.todayNext(
     if (offer != null) {
         item(key = "offer", contentType = "offer") {
             PageStage(Modifier.pageItem()) {
-                NextLevelOffer(offer) { actions.navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
+                NextLevelOffer(offer, underTitle = true) { actions.navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
             }
         }
         return
@@ -110,6 +110,7 @@ private fun TodayStops(
                     next.canStart(stop) -> ({ actions.start(stop, tap) })
                     else -> null
                 },
+            waiting = replay == null && !actions.canStart() && viewModel.pending != tap,
             busy = viewModel.pending == tap,
             openFailed = viewModel.failed == tap,
             locked = model.isLocked(stop),

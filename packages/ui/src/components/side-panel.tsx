@@ -1,9 +1,9 @@
 "use client";
 
 import { Dialog as SidePanelPrimitive } from "@base-ui/react/dialog";
-import { OVERLAY_DIM_CLASS } from "@zoonk/ui/lib/overlay-dim";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { PopupShortcutLayer } from "../hooks/_utils/popup-shortcut-layer";
+import { OVERLAY_DIM_CLASS } from "../lib/overlay-dim";
 import { MenuOpenerNotice, useFocusAfterMenuItem } from "./_utils/menu-handoff";
 import { useOpeningFocus } from "./_utils/opening-focus";
 import { PanelCloseButton } from "./_utils/panel-close";

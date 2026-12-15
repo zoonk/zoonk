@@ -50,6 +50,11 @@ internal data class AnswerQueue(
     val failed: Boolean = false,
     /** Saves in a row that didn't go through, so the second says it's still failing. */
     val failures: Int = 0,
+    /**
+     * The latest answer to each question this visit, saved or not: a screen Back reopens shows it. Answers about the
+     * learner stay out: their screens keep their own drafts, which leave out what's sensitive.
+     */
+    val given: List<QueuedAnswer> = emptyList(),
     val nextId: Int = 1,
     val refused: RefusedAnswer? = null,
     /** The answer out now; one at a time, the oldest first. */
@@ -132,7 +137,10 @@ internal fun SetupFlow.answering(
     val waiting = queue.waitingOn
     // A waiting answer whose save failed can be corrected on its screen; anything else waits for its reply.
     if (current != step || (waiting != null && !(queue.failed && queue.answers.any { it.id == waiting && it.step == step }))) return this
-    val answer = QueuedAnswer(queue.nextId, input, step, skipsProfile = input.question == SKIP_PROFILE)
+    val question = input.question
+    val skipsProfile = question == SKIP_PROFILE && step.profileQuestion != null
+    if (question != step.value && !skipsProfile) return this
+    val answer = QueuedAnswer(queue.nextId, input, step, skipsProfile = skipsProfile)
     val kept = queue.answers.filter { it.step != step || it.id == queue.sending }
     // A refused answer's new one goes first and lets the answers held behind it go.
     val answersRefused = queue.refused?.answer?.step == step
@@ -140,6 +148,7 @@ internal fun SetupFlow.answering(
         queue.copy(
             answers = if (answersRefused) listOf(answer) + kept else kept + answer,
             failed = false,
+            given = if (step.profileQuestion != null) queue.given else queue.given.filter { it.step != step } + answer,
             nextId = answer.id + 1,
             refused = queue.refused.takeUnless { answersRefused },
         )
@@ -147,6 +156,9 @@ internal fun SetupFlow.answering(
     val next = nextStep(queued.answers, steps)
     return copy(current = next, history = (history + step).arriving(next), queue = queued)
 }
+
+/** The learner's latest answer to [step] this visit, whether it saved, is on its way or was refused. */
+internal fun SetupFlow.given(step: PathOnboardingStep): PathOnboardingAnswerInput? = queue.given.find { it.step == step }?.input
 
 internal fun SetupFlow.sending(id: Int): SetupFlow = copy(queue = queue.copy(sending = id))
 

@@ -224,7 +224,7 @@ function TopicGroupRow({
       </CollapsibleTrigger>
 
       <CollapsibleContent className={ROW_FOLD_CLASS}>
-        <div className="nested-rows flex flex-col pb-2">
+        <div className="nested-rows flex flex-col pb-2 @max-2xs/topics:[--row-indent:0rem]">
           {group.children.length > 0 && (
             <ul className="flex flex-col">
               {group.children.map((child) => (
@@ -270,7 +270,7 @@ export function SubjectTopics({
   const showFrequency = setsApart(topics);
 
   return splitByHeading(topics).map((run, index) => (
-    <div className="flex flex-col gap-2" key={run.heading ?? `topics-${index}`}>
+    <div className="@container/topics flex flex-col gap-2" key={run.heading ?? `topics-${index}`}>
       {run.heading && <PageSectionLabel id={getHeadingId(index)}>{run.heading}</PageSectionLabel>}
 
       <ListGroup as="ul" aria-labelledby={run.heading ? getHeadingId(index) : labelledBy}>

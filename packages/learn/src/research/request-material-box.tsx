@@ -6,8 +6,13 @@ import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
-import { AttachFailureNotice, UploadAllowance } from "../onboarding/entry/attach-notices";
+import { useId, useRef, useState } from "react";
+import { useFocusOnRemovedControl } from "../_components/suggestion-focus";
+import {
+  AddedAnnouncement,
+  AttachFailureNotice,
+  UploadAllowance,
+} from "../onboarding/entry/attach-notices";
 import { AttachedChips } from "../onboarding/entry/attached-chips";
 import { GoalField } from "../onboarding/entry/goal-field";
 import { type StartAttachment } from "../onboarding/entry/material-goal";
@@ -27,6 +32,18 @@ type RequestMaterialBoxProps = {
   variant?: "default" | "outline";
 };
 
+function useMaterialFocus() {
+  const field = useRef<HTMLFormElement>(null);
+  const submitButton = useRef<HTMLButtonElement>(null);
+
+  useFocusOnRemovedControl(
+    field,
+    () => field.current?.querySelector("textarea") ?? submitButton.current,
+  );
+
+  return { field, submitButton };
+}
+
 /** One answer for a document request, or the goal's material when replacing unreadable sources. */
 export function RequestMaterialBox({
   action,
@@ -39,9 +56,11 @@ export function RequestMaterialBox({
   variant = "default",
 }: RequestMaterialBoxProps) {
   const t = useExtracted();
+  const { field, submitButton } = useMaterialFocus();
   const inputId = useId();
   const formId = useId();
   const [items, setItems] = useState<StartAttachment[]>(retained ?? []);
+  const [added, setAdded] = useState<AttachedSource | null>(null);
   const [words, setWords] = useState("");
   const kept = useKeptTyping({ value: words });
   const [sending, setSending] = useState(false);
@@ -53,7 +72,7 @@ export function RequestMaterialBox({
     items,
     language,
     maxSources: retained ? MAX_GOAL_SOURCES : 1,
-    onAdded: () => null,
+    onAdded: setAdded,
     setItems,
   });
 
@@ -82,6 +101,7 @@ export function RequestMaterialBox({
       variant={variant}
       size={retained ? "lg" : "default"}
       form={formId}
+      ref={submitButton}
       busy={busy || sending}
       disabled={!canSend}
       focusableWhenDisabled
@@ -95,6 +115,7 @@ export function RequestMaterialBox({
     <div className="flex flex-col gap-3">
       <GoalField
         id={formId}
+        ref={field}
         className="flex-col items-stretch"
         onDragOver={(event) => {
           if (event.dataTransfer.types.includes("Files")) {
@@ -171,6 +192,7 @@ export function RequestMaterialBox({
         </div>
       </GoalField>
 
+      <AddedAnnouncement added={added} attached={items} />
       <AttachFailureNotice failure={material.failure} />
       <UploadAllowance capped={material.capped} failure={material.failure} />
     </div>

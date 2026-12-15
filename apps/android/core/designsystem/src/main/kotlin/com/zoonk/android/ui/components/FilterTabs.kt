@@ -1,11 +1,13 @@
 package com.zoonk.android.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -18,23 +20,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonkType
-import kotlin.math.min
 
 /** One of the groups a list narrows to: null [key] is every group. */
 @Immutable
@@ -62,9 +58,11 @@ fun FilterChips(
 ) {
     val locale = currentLocale()
 
-    val group = modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = label }
-    val chip: @Composable (FilterTab) -> Unit = { tab ->
+    val group = Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = label }
+    val chip: @Composable (FilterTab, Modifier) -> Unit = { tab, size ->
         FilterChip(
+            modifier = size,
+            shape = MaterialTheme.shapes.small,
             selected = tab.selected,
             onClick = { onSelect(tab.key) },
             label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
@@ -102,57 +100,54 @@ fun FilterChips(
     }
     if (wrap) {
         FlowRow(
-            group.padding(horizontal = LIST_ITEM_INSET),
+            modifier.then(group).padding(horizontal = LIST_ITEM_INSET),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) { tabs.forEach { chip(it) } }
+        ) { tabs.forEach { chip(it, Modifier) } }
     } else {
-        // A pick made elsewhere, such as a category the page opened on, is in sight, not past the screen's edge.
-        val selected = tabs.indexOfFirst { it.selected }
-        val row = rememberLazyListState(initialFirstVisibleItemIndex = selected.coerceAtLeast(0))
-        LaunchedEffect(selected) {
-            val info = row.layoutInfo
-            val inSight =
-                info.visibleItemsInfo.any {
-                    it.index == selected && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
+        BoxWithConstraints(modifier) {
+            val edge = minOf(CHIP_FADE, maxWidth / 4)
+            val size = Modifier.widthIn(max = maxWidth - edge * 2)
+            // A pick made elsewhere, such as a category the page opened on, is in sight, not past the screen's edge.
+            val selected = tabs.indexOfFirst { it.selected }
+            val row = rememberLazyListState(initialFirstVisibleItemIndex = selected.coerceAtLeast(0))
+            val fade = with(LocalDensity.current) { edge.roundToPx() }
+            LaunchedEffect(selected, fade, maxWidth) {
+                val info = row.layoutInfo
+                val start = info.viewportStartOffset + if (row.canScrollBackward) fade else 0
+                val end = info.viewportEndOffset - if (row.canScrollForward) fade else 0
+                val inSight =
+                    info.visibleItemsInfo.any {
+                        it.index == selected && it.offset >= start && it.offset + it.size <= end
+                    }
+                if (selected >= 0 && !inSight) {
+                    row.animateScrollToItem(selected, scrollOffset = info.beforeContentPadding - fade)
                 }
-            if (selected >= 0 && !inSight) {
-                row.animateScrollToItem(selected)
             }
-        }
-        LazyRow(
-            modifier = group.fadeCutEdges(row),
-            state = row,
-            contentPadding = PaddingValues(horizontal = LIST_ITEM_INSET),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(tabs.size, key = { tabs[it].key ?: "all" }) { index -> chip(tabs[index]) }
+            LazyRow(
+                modifier = group.fadeCutEdges(row, fade.toFloat()).layoutScrollSign(),
+                state = row,
+                verticalAlignment = Alignment.CenterVertically,
+                contentPadding = PaddingValues(horizontal = LIST_ITEM_INSET),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(tabs.size, key = { tabs[it].key ?: "all" }) { index -> chip(tabs[index], size) }
+            }
         }
     }
 }
 
-/** Main's `HorizontalScroll`: a chip cut by the row's edge fades out, so the row reads as one that scrolls. */
-private fun Modifier.fadeCutEdges(row: LazyListState): Modifier =
-    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-        .drawWithContent {
-            drawContent()
-            val width = size.width
-            val fade = min(CHIP_FADE.toPx(), width / 4)
-            val start = if (row.canScrollBackward) fade else 0f
-            val end = if (row.canScrollForward) fade else 0f
-            if (width <= 0f || (start == 0f && end == 0f)) return@drawWithContent
-            val (left, right) = if (layoutDirection == LayoutDirection.Rtl) end to start else start to end
-            val stops =
-                buildList {
-                    if (left > 0f) add(0f to Color.Transparent)
-                    add(left / width to Color.Black)
-                    add((width - right) / width to Color.Black)
-                    if (right > 0f) add(1f to Color.Transparent)
-                }
-            drawRect(Brush.horizontalGradient(*stops.toTypedArray()), blendMode = BlendMode.DstIn)
-        }
-
 private val CHIP_FADE = 64.dp
+
+private fun Modifier.fadeCutEdges(
+    row: LazyListState,
+    fade: Float,
+): Modifier =
+    horizontalFade {
+        val start = if (row.canScrollBackward) fade else 0f
+        val end = if (row.canScrollForward) fade else 0f
+        start to end
+    }
 
 /** Main's column of the same tabs, where there's room beside the list: the group shown on `muted`, each with its count. */
 @Composable

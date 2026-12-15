@@ -42,13 +42,14 @@ fun MissionRows(
     buddyName: String,
     onOpen: (MissionOpens) -> Unit,
     modifier: Modifier = Modifier,
+    startsEnabled: Boolean = true,
     opening: (DayMission) -> Boolean = { false },
     openFailed: (DayMission) -> Boolean = { false },
 ) {
     Column(modifier) {
         missions.forEachIndexed { index, mission ->
             if (index > 0) HorizontalDivider()
-            MissionRow(mission, buddy, buddyName, opening(mission), openFailed(mission), onOpen)
+            MissionRow(mission, buddy, buddyName, opening(mission), startsEnabled, openFailed(mission), onOpen)
         }
     }
 }
@@ -59,6 +60,7 @@ private fun MissionRow(
     buddy: BuddyLook,
     buddyName: String,
     busy: Boolean,
+    startsEnabled: Boolean,
     openFailed: Boolean,
     onOpen: (MissionOpens) -> Unit,
 ) {
@@ -71,6 +73,7 @@ private fun MissionRow(
         openLabel = missionOpenLabel(mission, buddyName),
         onOpen = opens?.let { { onOpen(it) } },
         busy = busy,
+        waiting = !busy && opens is MissionOpens.Stop && !startsEnabled,
         openFailed = openFailed,
     )
 }
@@ -98,6 +101,7 @@ private fun MissionListRow(
     openLabel: String?,
     onOpen: (() -> Unit)?,
     busy: Boolean,
+    waiting: Boolean,
     openFailed: Boolean,
 ) {
     val doneLabel = stringResource(R.string.today_step_done)
@@ -106,8 +110,19 @@ private fun MissionListRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .then(if (onOpen != null) Modifier.busyClickable(busy, onClickLabel = openLabel, onClick = onOpen) else Modifier)
-                .semantics { if (done) stateDescription = doneLabel }
+                .then(
+                    if (onOpen != null) {
+                        Modifier.busyClickable(
+                            busy,
+                            enabled = !waiting,
+                            focusableWhenDisabled = waiting,
+                            onClickLabel = openLabel,
+                            onClick = onOpen,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ).semantics { if (done) stateDescription = doneLabel }
                 .heightIn(min = 48.dp)
                 .padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

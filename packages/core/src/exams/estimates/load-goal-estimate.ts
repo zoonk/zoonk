@@ -10,6 +10,7 @@ import {
   estimateScoreRange,
 } from "../../preparation/estimated-score";
 import { type MockResult as LedgerMock, RECENT_MOCKS } from "../../preparation/preparation-math";
+import { HANDED_IN } from "../mocks/_utils/handed-in-mock";
 import {
   mockConditionsSchema,
   mockShapeSchema,
@@ -116,7 +117,7 @@ function loadRecentMocks(goalId: string, completeObjective: boolean) {
     where: {
       goalId,
       result: { gt: 0, path: ["total"] },
-      status: "finished",
+      status: HANDED_IN,
       ...(completeObjective && { conditions: { equals: true, path: ["fullLength"] } }),
     },
   });
@@ -176,7 +177,7 @@ function getRecentMockEvidence({
 }
 
 /** `examPart`: the goal prepares only some of the exam's subjects, so no mock speaks for the whole exam's score. */
-export async function loadGoalScoreEstimate({
+export async function loadGoalScoreEvidence({
   blueprint,
   completeObjective = false,
   examPart,
@@ -188,7 +189,7 @@ export async function loadGoalScoreEstimate({
   examPart: boolean;
   goal: Pick<Goal, "examBlueprintId" | "id" | "title">;
   ledgerMocks: readonly LedgerMock[];
-}): Promise<EstimatedScore | null> {
+}) {
   const recent = await loadRecentMocks(goal.id, completeObjective);
 
   const mocks = completeObjective
@@ -198,7 +199,6 @@ export async function loadGoalScoreEstimate({
 
         return (
           conditions &&
-          conditions.purpose !== "placement" &&
           conditions.examQuestions === null &&
           !conditions.unpicked?.length &&
           (!points?.max || points.asked === points.max)
@@ -211,9 +211,40 @@ export async function loadGoalScoreEstimate({
   }
 
   const examScale = await loadExamScale(goal, blueprint);
+
+  const estimate = await estimateFromMocks({
+    examBlueprintId: goal.examBlueprintId,
+    examScale,
+    ledgerMocks,
+    mocks,
+  });
+
+  const short =
+    mocks.length > 0 &&
+    mocks.every(
+      ({ conditions }) =>
+        isJsonObject(conditions) &&
+        conditions.fullLength === false &&
+        readMockShape(conditions)?.kind !== "area",
+    );
+
+  return estimate && { estimate, short };
+}
+
+async function estimateFromMocks({
+  examBlueprintId,
+  examScale,
+  ledgerMocks,
+  mocks,
+}: {
+  examBlueprintId: string | null;
+  examScale: ExamScale | null;
+  ledgerMocks: readonly LedgerMock[];
+  mocks: readonly RecentMock[];
+}): Promise<EstimatedScore | null> {
   const abilities = examScale ? [] : getIrtAbilities(mocks);
   const scale: EstimatedScore["scale"] = examScale ?? (abilities.length > 0 ? "irt" : "percent");
-  const reports = await loadReports({ examBlueprintId: goal.examBlueprintId, scale });
+  const reports = await loadReports({ examBlueprintId, scale });
   const calibration = getEstimateCalibration(reports);
 
   if (scale === "irt") {
@@ -224,7 +255,11 @@ export async function loadGoalScoreEstimate({
       : null;
   }
 
-  const percent = estimateScoreRange(weighByPoints(toScoredMocks(mocks)) ?? ledgerMocks);
+  const scored = toScoredMocks(mocks);
+
+  const percent = estimateScoreRange(
+    weighByPoints(scored) ?? (ledgerMocks.length > 0 ? ledgerMocks : scored),
+  );
 
   if (!percent) {
     return null;

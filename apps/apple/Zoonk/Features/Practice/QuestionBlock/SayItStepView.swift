@@ -51,6 +51,7 @@ struct SayItStepView: View {
   @State private var recordInBar = RecordInBar()
   @State private var showsSaveReport = false
   @State private var failures = 0
+  @State private var openedAt = Date.now
   @State private var shownAt = Date.now
 
   init(
@@ -118,7 +119,7 @@ struct SayItStepView: View {
 
   private var canCheck: Bool {
     !speechChecking && state.phase == .playing && mode == .listen
-      && step.canCheck(state.currentAnswer, openedAt: shownAt)
+      && step.canCheck(state.currentAnswer, openedAt: openedAt)
   }
 
   private var announcement: String? {
@@ -159,7 +160,7 @@ struct SayItStepView: View {
         LessonSpokenWordsView(heard: heard, language: content.language)
       }
     } actions: {
-      if state.currentResult == nil, failures > 0 {
+      if state.currentResult == nil, state.phase == .playing, failures > 0 {
         PracticeSaveError(
           failures: failures, onReport: { showsSaveReport = true },
           retry: { Task { await send(retry: true) } })
@@ -167,6 +168,7 @@ struct SayItStepView: View {
 
       actionRow(promptURL: promptURL)
     }
+    .practiceFlow(destination)
     .environment(work)
     .environment(recordInBar)
     .environment(prompt)
@@ -181,6 +183,7 @@ struct SayItStepView: View {
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "question-block", reportType: .saveFailure), isReport: true
     )
+    .trackQuestionTime($shownAt)
     .onChange(of: cantTalk) { _, value in
       LessonTodayChoices.standard.setChosenToday(.cantTalk, value)
     }
@@ -196,6 +199,12 @@ struct SayItStepView: View {
     .onDisappear { sounds.stop() }
   }
 
+  private var destination: PracticeFocus? {
+    if state.currentResult != nil { return .next }
+    if state.phase == .checking { return .check }
+    return failures > 0 ? .retry : nil
+  }
+
   private func actionRow(promptURL: URL?) -> some View {
     PracticeActionRow {
       if let promptURL {
@@ -209,6 +218,7 @@ struct SayItStepView: View {
         ) {
           onDone(result.isCorrect)
         }
+        .practiceFocus(.next)
       } else if mode == .speak, let record = recordInBar.button, !speechChecking {
         record
           .practiceMainAction()
@@ -221,6 +231,7 @@ struct SayItStepView: View {
         ) {
           check()
         }
+        .practiceFocus(.check)
       }
     }
   }

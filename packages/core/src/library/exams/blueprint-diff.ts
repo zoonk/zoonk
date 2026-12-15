@@ -1,6 +1,7 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { type BlueprintContent, type ExamEdition, type ExamStructure } from "./blueprint-contract";
 import { mergeChoiceCounts } from "./choice-counts";
+import { isNewerBasis } from "./exam-days-check";
 import { countsEverySubject } from "./subject-questions";
 import { toTopicKey } from "./topic-key";
 import { withWrittenTaskKeys } from "./written-tasks";
@@ -61,7 +62,9 @@ function getSections({
     after,
     before,
     field,
-    isEmpty: isEmptyValue(after),
+    isEmpty:
+      isEmptyValue(after) &&
+      !(field === "edition.dates" && next.edition.expectedFrom?.dates.length),
   }));
 }
 
@@ -73,16 +76,32 @@ function pick<T>({ changed, current, next }: { changed: boolean; current: T; nex
   return changed ? next : current;
 }
 
-/** A reading of the same edition that states no exam days keeps the ones looked up for it. */
-export function mergeDates({
-  changedFields,
-  current,
-  next,
-}: {
+export function keepOmittedDays({ current, next }: { current: ExamEdition; next: ExamEdition }) {
+  const confirmed = new Set(next.dates.filter((day) => day.kind === "exam").map((day) => day.date));
+
+  const omitted = current.dates.filter(
+    (day) =>
+      day.kind === "exam" &&
+      !confirmed.has(day.date) &&
+      !next.expectedFrom?.dates.some(
+        (estimate) =>
+          estimate.date === day.date && estimate.citation.sourceId === day.citation.sourceId,
+      ),
+  );
+
+  return [...next.dates, ...omitted].toSorted((first, second) =>
+    first.date.localeCompare(second.date),
+  );
+}
+
+type EditionMergeInput = {
   changedFields: ReadonlySet<string>;
   current: ExamEdition;
   next: ExamEdition;
-}): ExamEdition["dates"] {
+};
+
+/** A reading of the same edition that states no exam days keeps the ones looked up for it. */
+function mergeDates({ changedFields, current, next }: EditionMergeInput): ExamEdition["dates"] {
   if (!changedFields.has("edition.dates")) {
     return current.dates;
   }
@@ -90,38 +109,55 @@ export function mergeDates({
   const keepsExamDays =
     !changedFields.has("edition.year") && !next.dates.some((date) => date.kind === "exam");
 
-  return keepsExamDays
-    ? [...next.dates, ...current.dates.filter((date) => date.kind === "exam")].toSorted(
-        (first, second) => first.date.localeCompare(second.date),
-      )
-    : next.dates;
+  return keepsExamDays ? keepOmittedDays({ current, next }) : next.dates;
 }
 
-function mergeEdition({
-  changedFields,
-  current,
-  next,
-}: {
-  changedFields: Set<string>;
-  current: ExamEdition;
-  next: ExamEdition;
-}): ExamEdition {
+function mergeBasis({ current, next }: { current: ExamEdition; next: ExamEdition }) {
+  const basis = current.expectedFrom;
+  const incoming = next.expectedFrom;
+
+  if (!basis || !incoming?.dates.length) {
+    return basis ?? incoming;
+  }
+
+  if (!isNewerBasis({ next: incoming.dates, stored: basis.dates })) {
+    return basis;
+  }
+
+  return { ...basis, dates: incoming.dates, earlier: [...(basis.earlier ?? []), ...basis.dates] };
+}
+
+export function mergeSchedule(input: EditionMergeInput) {
+  const { current, next } = input;
+  const dates = mergeDates(input);
+  const expectedFrom = mergeBasis(input);
+
+  const usesReading = dates.some((day) => day.kind === "exam")
+    ? next.dates.some((day) => day.kind === "exam")
+    : expectedFrom?.dates.length && expectedFrom.dates === next.expectedFrom?.dates;
+
+  return {
+    dates,
+    expectedFrom,
+    oneDatePerCandidate: usesReading ? next.oneDatePerCandidate : current.oneDatePerCandidate,
+  };
+}
+
+function mergeEdition(input: EditionMergeInput): ExamEdition {
+  const { changedFields, current, next } = input;
+
   const hasNewCount =
     changedFields.has("edition.year") || changedFields.has("edition.questionCount");
 
   return {
     check: next.check,
     citations: hasNewCount ? next.citations : current.citations,
-    dates: mergeDates({ changedFields, current, next }),
-    expectedFrom: current.expectedFrom ?? next.expectedFrom,
+    ...mergeSchedule(input),
     noticeUrl: pick({
       changed: changedFields.has("edition.noticeUrl"),
       current: current.noticeUrl,
       next: next.noticeUrl,
     }),
-    oneDatePerCandidate: next.dates.some((date) => date.kind === "exam")
-      ? next.oneDatePerCandidate
-      : current.oneDatePerCandidate,
     questionCount: pick({
       changed: changedFields.has("edition.questionCount"),
       current: current.questionCount,

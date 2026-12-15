@@ -90,6 +90,7 @@ class FakeMockApi(
     override suspend fun writing(
         session: AuthenticatedSession,
         goalId: UUID,
+        planned: Boolean,
     ) = writing
 
     override fun generations(

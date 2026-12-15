@@ -1,7 +1,8 @@
 import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
+import { mockWritingQuerySchema } from "@/lib/openapi/schemas/mocks";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
-import { readPathParams } from "@/lib/request-input";
+import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { isRunActive } from "@/workflows/_shared/run-activity";
 import { getMockPaperToken } from "@/workflows/goals/mock-paper-progress";
 import { getMockPaperWriting } from "@zoonk/core/exams/mocks/mock-paper-writing";
@@ -34,12 +35,13 @@ async function findPaperWriter(token: string): Promise<string | null | undefined
 }
 
 async function readMockWriting(
-  _request: NextRequest,
+  request: NextRequest,
   context: RouteContext<"/v1/goals/[goalId]/mock-writing">,
 ) {
   const path = await readPathParams(context, goalPathParamsSchema);
 
-  const result = await getMockPaperWriting({ goalId: path.goalId });
+  const { source } = readQueryParams(request, mockWritingQuerySchema);
+  const result = await getMockPaperWriting({ goalId: path.goalId, source });
 
   if (result.status !== "ready") {
     return accessError(result.status);

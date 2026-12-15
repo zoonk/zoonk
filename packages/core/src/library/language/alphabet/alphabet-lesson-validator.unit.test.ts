@@ -93,6 +93,32 @@ function checkFix(fixed: PublishedAlphabetLesson, screen: number | null, lesson 
 }
 
 describe(checkAlphabetFix, () => {
+  it("rejects a fix that only swaps two flagged letters", () => {
+    const fixed = { ...CYRILLIC, letters: CYRILLIC.letters.toReversed() };
+    const problems = [{ screen: 1 }, { screen: 3 }];
+
+    expect(
+      failures(checkAlphabetFix({ fixed, lesson: CYRILLIC, problems, targetLanguage: "ru" })),
+    ).toStrictEqual(["Screen 2 wasn't changed.", "Screen 4 wasn't changed."]);
+  });
+
+  it("rejects changes that disappear when the screens are saved", () => {
+    const intro = [{ text: "— Read left to right.", title: "Direction" }];
+
+    expect(checkFix({ ...CYRILLIC, intro }, 0)).toStrictEqual(["Screen 1 wasn't changed."]);
+
+    expect(checkFix(withLetter(CYRILLIC, 0, { readingAid: " v " }), 1)).toStrictEqual([
+      "Screen 2 wasn't changed.",
+    ]);
+  });
+
+  it("accepts a rewrite of a repeated intro when the other copy stays put", () => {
+    const lesson = { ...CYRILLIC, intro: [...CYRILLIC.intro, ...CYRILLIC.intro] };
+    const intro = [...CYRILLIC.intro, { text: "Sound out each letter.", title: "Sounds" }];
+
+    expect(checkFix({ ...lesson, intro }, 1, lesson)).toStrictEqual([]);
+  });
+
   it("accepts a fix to an intro screen, to a romanization alone or to the whole lesson's words", () => {
     const intro = [{ text: "Read from left to right.", title: "Direction" }];
 

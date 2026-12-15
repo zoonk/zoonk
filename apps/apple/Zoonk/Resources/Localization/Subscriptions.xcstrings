@@ -48,7 +48,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**%1$lld** z %2$lld pozostało"
+            "value" : "**%1$lld** z %2$lld pozostało"
           }
         },
         "pt" : {
@@ -107,7 +107,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, a przyjrzymy się sprawie. Przy zakupach w App Store lub Google Play obowiązują zasady zwrotów Apple lub Google."
+            "value" : "%@, a przyjrzymy się sprawie. Przy zakupach w App Store lub Google Play obowiązują zasady zwrotów Apple lub Google."
           }
         },
         "pt" : {
@@ -1034,19 +1034,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lekcje miesięcznie na wszystkie cele łącznie, w tym egzaminy"
+                  "value" : "%lld lekcje miesięcznie na wszystkie cele łącznie, w tym egzaminy"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lekcja miesięcznie na wszystkie cele łącznie, w tym egzaminy"
+                  "value" : "%lld lekcja miesięcznie na wszystkie cele łącznie, w tym egzaminy"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lekcji miesięcznie na wszystkie cele łącznie, w tym egzaminy"
+                  "value" : "%lld lekcji miesięcznie na wszystkie cele łącznie, w tym egzaminy"
                 }
               }
             }
@@ -1138,7 +1138,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozostało %1$lld z %2$lld"
+            "value" : "Pozostało %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1196,7 +1196,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certyfikat za każdy ukończony kurs i poziom"
+            "value" : "Certyfikat za każdy ukończony kurs i poziom"
           }
         },
         "pt" : {
@@ -1430,7 +1430,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kumpel do nauki z AI zawsze, gdy potrzebujesz pomocy"
+            "value" : "Kumpel do nauki z AI zawsze, gdy potrzebujesz pomocy"
           }
         },
         "pt" : {
@@ -1637,7 +1637,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kumpel do nauki z AI: %1$#@count@ dziennie"
+            "value" : "Kumpel do nauki z AI: %1$#@count@ dziennie"
           },
           "substitutions" : {
             "count" : {
@@ -1903,7 +1903,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kumpel do nauki z AI: %1$#@count@ dziennie, do %2$lld miesięcznie"
+            "value" : "Kumpel do nauki z AI: %1$#@count@ dziennie, do %2$lld miesięcznie"
           },
           "substitutions" : {
             "count" : {
@@ -2434,7 +2434,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie i spróbuj ponownie przywrócić zakupy."
+            "value" : "Sprawdź połączenie i spróbuj ponownie przywrócić zakupy."
           }
         },
         "pt" : {
@@ -2788,7 +2788,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lekcje z wyprzedzeniem"
+            "value" : "Lekcje z wyprzedzeniem"
           }
         },
         "pt" : {
@@ -3024,7 +3024,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do zwykłej nauki — tak. Lekcje, cele i kumpel do nauki z AI mają limity, które powstrzymują boty i automatyczne narzędzia. Rozmowy ćwiczące mówienie mają dzienne i miesięczne limity, wyższe niż w pakiecie Free."
+            "value" : "Do zwykłej nauki — tak. Lekcje, cele i kumpel do nauki z AI mają limity, które powstrzymują boty i automatyczne narzędzia. Rozmowy ćwiczące mówienie mają dzienne i miesięczne limity, wyższe niż w pakiecie Free."
           }
         },
         "pt" : {
@@ -3553,7 +3553,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaloguj się na konto w Zoonku użyte do zakupu lub napisz do nas na hello@zoonk.com."
+            "value" : "Zaloguj się na konto w Zoonku użyte do zakupu lub napisz do nas na hello@zoonk.com."
           }
         },
         "pt" : {
@@ -3612,7 +3612,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upewnij się, że korzystasz z konta Apple użytego do zakupu, a potem spróbuj ponownie."
+            "value" : "Upewnij się, że korzystasz z konta Apple użytego do zakupu, a potem spróbuj ponownie."
           }
         },
         "pt" : {
@@ -3846,7 +3846,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzaminy próbne z limitem czasu jak na prawdziwym egzaminie"
+            "value" : "Egzaminy próbne z limitem czasu jak na prawdziwym egzaminie"
           }
         },
         "pt" : {
@@ -5490,7 +5490,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Żaden z twoich zakupów w App Store nie daje teraz dostępu do pakietu Plus."
+            "value" : "Żaden z twoich zakupów w App Store nie daje teraz dostępu do pakietu Plus."
           }
         },
         "pt" : {
@@ -5679,6 +5679,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ödeme başarısız oldu"
+          }
+        }
+      }
+    },
+    "per month" : {
+      "comment" : "After a plan's price, such as “$9.90 per month”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pro Monat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "al mes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par mois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "al mese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "／月"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "miesięcznie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "por mês"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aylık"
+          }
+        }
+      }
+    },
+    "per year" : {
+      "comment" : "After a plan's price, such as “$99.00 per year”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pro Jahr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "al año"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par an"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "all’anno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "／年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rocznie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "por ano"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yıllık"
           }
         }
       }
@@ -6549,7 +6667,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozmowy do ćwiczenia mówienia, ale mniej niż w pakiecie Plus"
+            "value" : "Rozmowy do ćwiczenia mówienia, ale mniej niż w pakiecie Plus"
           }
         },
         "pt" : {
@@ -7201,7 +7319,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się sfinalizować zakupu w App Store. Sprawdź połączenie i spróbuj ponownie."
+            "value" : "Nie udało się sfinalizować zakupu w App Store. Sprawdź połączenie i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -7985,7 +8103,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się wczytać informacji o pakiecie Free."
+            "value" : "Nie udało się wczytać informacji o pakiecie Free."
           }
         },
         "pt" : {
@@ -8102,7 +8220,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z tego teraz korzystasz"
+            "value" : "Z tego teraz korzystasz"
           }
         },
         "pt" : {
@@ -8161,7 +8279,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z czego mogę korzystać za darmo?"
+            "value" : "Z czego mogę korzystać za darmo?"
           }
         },
         "pt" : {
@@ -8395,7 +8513,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Napisz do nas na hello@zoonk.com, a sprawdzimy, co się stało."
+            "value" : "Napisz do nas na hello@zoonk.com, a sprawdzimy, co się stało."
           }
         },
         "pt" : {
@@ -8453,7 +8571,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masz już Plus wykupiony w Google Play."
+            "value" : "Masz już Plus wykupiony w Google Play."
           }
         },
         "pt" : {
@@ -8511,7 +8629,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masz już Plus wykupiony w App Store."
+            "value" : "Masz już Plus wykupiony w App Store."
           }
         },
         "pt" : {
@@ -8825,19 +8943,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bez konta możesz wypróbować %lld lekcje. Z bezpłatnym kontem zyskujesz:"
+                  "value" : "Bez konta możesz wypróbować %lld lekcje. Z bezpłatnym kontem zyskujesz:"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bez konta możesz wypróbować %lld lekcję. Z bezpłatnym kontem zyskujesz:"
+                  "value" : "Bez konta możesz wypróbować %lld lekcję. Z bezpłatnym kontem zyskujesz:"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bez konta możesz wypróbować %lld lekcji. Z bezpłatnym kontem zyskujesz:"
+                  "value" : "Bez konta możesz wypróbować %lld lekcji. Z bezpłatnym kontem zyskujesz:"
                 }
               }
             }
@@ -9035,7 +9153,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zachowasz Plus do końca opłaconego okresu. Potem znów będziesz korzystać z Zoonka bezpłatnie, a twoje cele i postępy zostaną z tobą."
+            "value" : "Zachowasz Plus do końca opłaconego okresu. Potem znów będziesz korzystać z Zoonka bezpłatnie, a twoje cele i postępy zostaną z tobą."
           }
         },
         "pt" : {
@@ -10381,7 +10499,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój zakup nie przepadł. Zaloguj się, a potem przywróć zakupy."
+            "value" : "Twój zakup nie przepadł. Zaloguj się, a potem przywróć zakupy."
           }
         },
         "pt" : {
@@ -10440,7 +10558,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój zakup nie przepadł. Przywróć zakupy, gdy znów połączysz się z internetem."
+            "value" : "Twój zakup nie przepadł. Przywróć zakupy, gdy znów połączysz się z internetem."
           }
         },
         "pt" : {

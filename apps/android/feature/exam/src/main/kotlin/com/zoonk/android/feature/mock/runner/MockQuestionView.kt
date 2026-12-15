@@ -73,11 +73,10 @@ import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -105,7 +104,7 @@ internal fun MockQuestionCard(
     val set = question.question.set
 
     val writing = question.writing.takeIf { question.essay }
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.focusOnShow(question.itemId), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (set != null && set.listening == null) ItemSetText(set, continued = previous?.question?.set?.id == set.id)
         if (writing != null) {
             // A written test's question reads as a practice question does: its topic, then the support text and what to write.
@@ -211,17 +210,6 @@ private fun NumberAnswer(
     draft: MockDraft?,
     locked: Boolean,
 ) {
-    val saved =
-        (draft?.answer as? Answer.Numeric)
-            ?.value
-            ?.let {
-                formatNumber(
-                    it,
-                    currentLocale(),
-                    NUMBER_DIGITS,
-                    grouping = false,
-                )
-            }.orEmpty()
     NumericAnswerField(
         entry = question.question.entry,
         unit = question.question.unit,
@@ -229,7 +217,7 @@ private fun NumberAnswer(
         enabled = !locked,
         onAnswer = viewModel::write,
         onSubmit = viewModel::answer,
-        initialText = saved,
+        initialValue = (draft?.answer as? Answer.Numeric)?.value,
     )
 }
 
@@ -448,8 +436,6 @@ internal fun ItemCountdown(
         Text(formatClock(remaining), style = MaterialTheme.typography.labelMedium.withTabularFigures())
     }
 }
-
-private const val NUMBER_DIGITS = 4
 
 /** The API's longest written answer. */
 private const val ESSAY_LINES = 10

@@ -174,6 +174,8 @@ export async function buildItemContextSnapshot({
           : {
               OR: [
                 { attempts: { some: { userId } } },
+                // A handed-in paper's answers become attempts a moment later, once it settles.
+                { mockUses: { some: { mockExam: { status: "handedIn" }, userId } } },
                 { skill: { mistakes: { some: { ...visibleMistakeWhere, userId } } } },
               ],
             }),

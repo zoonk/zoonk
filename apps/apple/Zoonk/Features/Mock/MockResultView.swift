@@ -107,21 +107,20 @@ struct MockResultView: View {
   let run: MockRun
   let view: MockView
 
-  private var ask: TutorScope? {
-    view.purpose == .placement ? nil : .mock(blockId: view.blockId)
-  }
-
   /// A task's own result opens over the mock's, as main's link does, so its buddy can open over it.
   private func openTask(_ task: MockSpeaking.Task) {
     router.open(.conversation(conversationId: task.conversationId))
   }
 
   /// Main's steps, then what the mock earned, one screen each; the way on is the last screen's.
+  /// The score is final at once, while what it earned arrives a moment later: its dots count only
+  /// the report's steps, and Continue waits for what follows it.
   var body: some View {
-    ResultStory(
-      earned: StoryBeat.earned(from: view.day, id: "mock:\(view.blockId)"), goalID: view.goalId
-    ) { page in
-      ResultSteps(page: page, steps: steps, ask: ask, aside: aside) {
+    ResultStory(earned: view.earned, goalID: view.goalId) { page in
+      ResultSteps(
+        page: page, steps: steps, ask: .mock(blockId: view.blockId), aside: aside,
+        countsEarned: false, waits: view.settling, leave: { dismiss() }
+      ) {
         actions
       }
       .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
@@ -175,12 +174,15 @@ struct MockResultView: View {
         })
     }
 
-    if hasPlan {
+    if hasPlanStep {
       steps.append(
         ResultStep(
           id: "plan", beside: true,
           finalAction: choices.plan.isAsking(view.adapt)
-            ? AnyView(MockPlanAnswerButtons(run: run, inBar: true, answers: $choices.plan)) : nil
+            ? AnyView(
+              MockPlanAnswerButtons(
+                run: run, inBar: true, settling: view.settling, answers: $choices.plan))
+            : nil
         ) {
           planSections(answersInBar: true)
         })
@@ -189,21 +191,29 @@ struct MockResultView: View {
     return steps
   }
 
-  /// Main's aside beside the steps: the plan, then the questions to review.
+  /// Main's aside beside the steps: the questions to review, then the preparation and the plan.
+  /// It's there from the start for a mock of a goal, so the report never moves aside as it settles,
+  /// and the preparation's place holds still until its readout comes in.
   private var aside: AnyView? {
     let review = showsScore && !view.review.isEmpty
-    guard review || hasPlan else { return nil }
+    guard review || hasPlanStep else { return nil }
 
     return AnyView(
       ReviewList(review: view.review, place: $choices.reviewPlace) {
-        planSections(answersInBar: false)
         if review {
           reviewSections
         }
+
+        planSections(answersInBar: false)
       })
   }
 
-  private var hasPlan: Bool {
+  /// A mock of a goal has a plan step from the start, so the steps never grow while it settles.
+  private var hasPlanStep: Bool {
+    view.goalId != nil || hasPlanChange
+  }
+
+  private var hasPlanChange: Bool {
     view.result?.preparation.map { $0.after != $0.before } == true
       || view.adapt != nil || !(view.result?.movedTopics?.isEmpty ?? true)
   }
@@ -290,28 +300,35 @@ struct MockResultView: View {
   /// Main's `MockPlanStep` on a phone: one step, titled by the preparation it measured, else the
   /// topics the plan moved, else the skip question under "Your plan". Beside the result, main's
   /// aside: the preparation on its own, then "Your plan" with the moved topics and the question.
+  /// While the mock settles, the readout's place holds still with "Your preparation" in it, and the
+  /// question is already there, its answers waiting until they can be pressed.
   private func planSections(answersInBar: Bool) -> some View {
-    let preparation = view.result?.preparation.flatMap { $0.after != $0.before ? $0 : nil }
     let moved = view.result?.movedTopics.flatMap { $0.isEmpty ? nil : $0 }
     let skip = view.adapt.map {
-      MockSkipRows(run: run, adapt: $0, answersInBar: answersInBar, answers: $choices.plan)
+      MockSkipRows(
+        run: run, adapt: $0, answersInBar: answersInBar, settling: view.settling,
+        answers: $choices.plan)
     }
+    let settling = view.settling
+    // The plan's place is there for every mock of a goal, so it shows the preparation even unmoved.
+    let preparation = view.result?.preparation
 
     if answersInBar {
-      if preparation != nil || moved != nil || skip != nil {
+      if settling || preparation != nil || moved != nil || skip != nil {
         Section {
-          if let preparation {
+          if settling {
+            MockReadoutPending(title: MockPlanWords.preparationTitle)
+          } else if let preparation {
             MockPreparationRow(preparation: preparation)
           }
 
           if let moved {
-            MockMovedTopics(topics: moved, showsTitle: preparation != nil)
+            MockMovedTopics(topics: moved, showsTitle: settling || preparation != nil)
           }
 
           skip
         } header: {
-          // "48% prepared" already says what it measures.
-          if preparation != nil {
+          if settling || preparation != nil {
             EmptyView()
           } else if moved != nil {
             SectionTitle(MockPlanWords.moved)
@@ -321,11 +338,17 @@ struct MockResultView: View {
         }
       }
     } else {
-      if let preparation {
+      if settling || preparation != nil {
         Section {
-          MockPreparationRow(preparation: preparation, style: .readout)
+          if settling {
+            MockReadoutPending(
+              title: MockPlanWords.preparationTitle, isTitled: true, style: .readout)
+          } else if let preparation {
+            MockPreparationRow(preparation: preparation, style: .readout)
+          }
         } header: {
           SectionTitle(MockPlanWords.preparation)
+            .accessibilityHidden(settling)
         }
       }
 
@@ -548,6 +571,16 @@ struct MockScoreSections: View {
     }
   }
 
+  private var combined: String? {
+    guard result.irt == nil, objective != nil, let total = view.scoreNotes.total else { return nil }
+    if let scale = view.scoreNotes.scale, let score = scale.score {
+      let value =
+        scale.range.map { MockLabels.range(low: $0.low, high: $0.high) } ?? MockLabels.number(score)
+      return MockLabels.points(value, of: scale.max)
+    }
+    return MockLabels.points(MockLabels.range(low: total.low, high: total.high), of: total.max)
+  }
+
   private var scoreSection: some View {
     Section {
       VStack(alignment: .leading, spacing: 6) {
@@ -565,14 +598,31 @@ struct MockScoreSections: View {
             low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page
           )
           .padding(.vertical, 10)
+          if let objective {
+            Text(objective).typeStyle(.note).foregroundStyle(.mutedForeground)
+          }
+        } else if let combined {
+          Text(combined).typeStyle(.momentReadout)
+          FactSegments(
+            [
+              String(localized: "The full exam", table: "Mock"),
+              String(localized: "Estimated score", table: "Plan"),
+              view.scoreNotes.scale?.score == nil && view.scoreNotes.counts == .rawPoints
+                ? score.label : nil,
+            ].compactMap(\.self)
+          )
+          .typeStyle(.note).foregroundStyle(.mutedForeground)
         } else {
           Text(score.value)
             .typeStyle(.momentReadout)
-          FactSegments([score.label, objective, score.minimum].compactMap(\.self))
+          if objective != nil, score.minimum != nil, let points = result.points {
+            MockObjectiveMeter(earned: points.earned, max: points.asked, minimum: points.minimum)
+          }
+          FactSegments([objective, score.label, score.minimum].compactMap(\.self))
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
         }
-        if let scale = view.scoreNotes.scale, let converted = scale.score {
+        if combined == nil, let scale = view.scoreNotes.scale, let converted = scale.score {
           let shown =
             scale.range.map { MockLabels.range(low: $0.low, high: $0.high) }
             ?? MockLabels.number(converted)
@@ -606,6 +656,16 @@ struct MockScoreSections: View {
       .padding(.vertical, 4)
       .layoutBlock(.readout)
       .accessibilityElement(children: .combine)
+      if let points = result.points, let written = points.written, !written.isEmpty {
+        if combined != nil, view.scoreNotes.counts == .rawPoints {
+          SectionTitle(Text("Raw points", tableName: "Mock"))
+        }
+        MockTestRows(
+          points: points,
+          tests: combined == nil
+            ? points.tests.filter { $0.name != nil && $0.met == false } : points.tests,
+          written: written, summary: true)
+      }
     }
   }
 
@@ -622,7 +682,8 @@ struct MockScoreSections: View {
   @ViewBuilder
   private var detailSections: some View {
     if let points = result.points, points.hasTests {
-      MockPointsSection(points: points, total: view.scoreNotes.total)
+      MockPointsSection(
+        points: points, total: view.scoreNotes.total, raw: view.scoreNotes.counts == .rawPoints)
     }
 
     if view.passMarks != nil || view.scoreNotes.scale?.passScore != nil {
@@ -659,6 +720,15 @@ struct MockScoreSections: View {
   /// A missed minimum's headline stands alone.
   private var verdict: String? {
     if let points = result.points {
+      if let missed = points.tests.first(where: { $0.met == false }) {
+        let name =
+          missed.name
+          ?? (points.parts.isEmpty
+            ? String(localized: "Objective test", table: "Plan")
+            : String(localized: "Objective tests together", table: "Mock"))
+        return String(localized: "You need more points in \(name).", table: "Mock")
+      }
+      if points.written?.contains(where: { $0.standing == .below }) == true { return nil }
       if points.reachedEveryMinimum {
         return String(localized: "You reached every minimum in this mock exam.", table: "Mock")
       }
@@ -1153,7 +1223,7 @@ private struct MockSpeakingSection: View {
           Text(estimateDetail)
           if paper.estimate.typed, paper.estimate.points != nil {
             Text(
-              "You typed in at least one task, so the estimate leaves out how you sounded there.",
+              "We didn't score pronunciation for tasks you answered only by typing.",
               tableName: "Mock", comment: "A speaking estimate with a typed task")
           }
           if let passRule {
@@ -1218,7 +1288,7 @@ private struct MockSpeakingSection: View {
     if paper.estimate.typed {
       return String(
         localized:
-          "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one.",
+          "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate.",
         table: "Mock", comment: "A speaking paper with a typed task")
     }
 
@@ -1250,9 +1320,12 @@ private struct MockSpeakingSection: View {
 }
 
 private enum MockPlanWords {
-  static var preparation: Text {
-    Text("Your preparation", tableName: "Mock", comment: "How preparation moved")
+  static var preparationTitle: LocalizedStringResource {
+    LocalizedStringResource(
+      "Your preparation", table: "Mock", comment: "How preparation moved")
   }
+
+  static var preparation: Text { Text(preparationTitle) }
 
   static var plan: Text {
     Text("Your plan", tableName: "Mock", comment: "What a mock changed in the plan")
@@ -1288,7 +1361,70 @@ private struct MockMovedTopics: View {
   }
 }
 
-/// Main's `PreparationReadout` over its `PreparationMeter`: how prepared the learner is now, large,
+/// A readout's place while its number is still being worked out: a line as tall as the readout, then
+/// the meter's place, so nothing moves when they come in. The line says `title`, the step's
+/// heading; under a section that already says it (`isTitled`), it's a muted bar. The shapes pulse
+/// unless motion is reduced.
+struct MockReadoutPending: View {
+  let title: LocalizedStringResource
+  var isTitled = false
+  var style = TypeStyle.momentReadout
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if isTitled {
+        HStack(spacing: 0) {
+          Text(verbatim: "0")
+            .typeStyle(style)
+            .hidden()
+            .frame(maxWidth: .infinity)
+            .background { MediaPendingFill() }
+            .clipShape(.rect(cornerRadius: Radius.md))
+
+          Color.clear
+            .frame(maxWidth: .infinity, maxHeight: 0)
+        }
+      } else {
+        HStack(alignment: .lastTextBaseline, spacing: 0) {
+          Text(verbatim: "0")
+            .typeStyle(style)
+            .fixedSize()
+            .hidden()
+            .frame(width: 0, alignment: .leading)
+
+          // The readout's own words, so the number arrives beside where they stand.
+          BigQuantity(String(localized: title), style: style)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+
+      MediaPendingFill()
+        .frame(height: 8)
+        .clipShape(.capsule)
+    }
+    .padding(.vertical, 4)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(title))
+    .accessibilityBusy(true)
+    .accessibilityAddTraits(.updatesFrequently)
+    .modifier(PendingHeading(isHeading: !isTitled))
+  }
+}
+
+/// On a phone the pending readout is the plan step's title, where VoiceOver starts the step.
+private struct PendingHeading: ViewModifier {
+  let isHeading: Bool
+
+  func body(content: Content) -> some View {
+    if isHeading {
+      content.resultStepTitle()
+    } else {
+      content
+    }
+  }
+}
+
+/// Main's `PreparationReadout` over its `PreparationMeter`: study progress, large,
 /// with the points it moved beside it as a day's end writes its gain, an arrow and the points; the
 /// meter's lighter part is what this mock added.
 private struct MockPreparationRow: View {
@@ -1301,8 +1437,8 @@ private struct MockPreparationRow: View {
     VStack(alignment: .leading, spacing: 12) {
       let figure = BigQuantity(
         String(
-          localized: "\(percent(preparation.after)) prepared", table: "Mock",
-          comment: "How prepared the learner is for the exam, like “18% prepared”."),
+          localized: "\(percent(preparation.after)) study progress", table: "Mock",
+          comment: "Study progress after a mock exam, like “18% study progress”."),
         style: style)
 
       ViewThatFits(in: .horizontal) {
@@ -1326,13 +1462,14 @@ private struct MockPreparationRow: View {
     .layoutBlock(.readout)
     .accessibilityElement(children: .combine)
     .accessibilityValue(
-      preparation.after < preparation.before
+      points < 0
         ? Text(
           "Down from \(percent(preparation.before))", tableName: "Mock",
           comment: "Preparation went down from this percent")
-        : Text(
-          "Up from \(percent(preparation.before))", tableName: "Mock",
-          comment: "Preparation went up from this percent"))
+        : points > 0
+          ? Text(
+            "Up from \(percent(preparation.before))", tableName: "Mock",
+            comment: "Preparation went up from this percent") : Text(verbatim: ""))
   }
 
   @ViewBuilder private func gain(_ points: Int) -> some View {
@@ -1373,27 +1510,43 @@ private struct MockPlanAnswers {
 
 /// The question's two answers: in the step on a wide screen, the bottom bar's on a phone (the no
 /// outlined, the yes the main action), so the bar never offers a way on while a question is open.
+/// While the mock settles, the plan can't change yet, so both show but can't be pressed.
 private struct MockPlanAnswerButtons: View {
   @Environment(ExamStore.self) private var exam
   let run: MockRun
   let inBar: Bool
+  let settling: Bool
   @Binding var answers: MockPlanAnswers
 
   var body: some View {
+    // Beside the report the yes leads and the no is quieter; the bar keeps its main action last.
+    if inBar {
+      keep
+      skip
+    } else {
+      skip
+      keep
+    }
+  }
+
+  private var keep: some View {
     Button {
       answers.answer = .declined
     } label: {
       Text("Keep them", tableName: "Mock", comment: "Keeps the known lessons")
     }
-    .buttonStyle(.outline)
-    .disabled(answers.applying)
+    .buttonStyle(inBar ? .outline : .ghost)
+    .disabled(settling || answers.applying)
+  }
 
+  private var skip: some View {
     BusyButton(isBusy: answers.applying) {
       run.start { await apply() }
     } label: {
       Text("Skip them", tableName: "Mock", comment: "Takes the known lessons off the plan")
     }
     .modifier(MockPlanYesStyle(inBar: inBar))
+    .disabled(settling)
   }
 
   private func apply() async {
@@ -1430,6 +1583,7 @@ private struct MockSkipRows: View {
   let run: MockRun
   let adapt: MockAdapt
   let answersInBar: Bool
+  let settling: Bool
   @Binding var answers: MockPlanAnswers
 
   var body: some View {
@@ -1444,6 +1598,7 @@ private struct MockSkipRows: View {
           .typeStyle(.rowTitle.weight(.semibold))
           .accessibilityAddTraits(.isHeader)
           .layoutBlock(.heading, text: title)
+          .listRowSeparator(.hidden)
 
         ForEach(adapt.skip.topics, id: \.self) { topic in
           ListRow(Text(topic)) {
@@ -1461,9 +1616,11 @@ private struct MockSkipRows: View {
 
         if !answersInBar {
           ButtonRow {
-            MockPlanAnswerButtons(run: run, inBar: false, answers: $answers)
+            MockPlanAnswerButtons(
+              run: run, inBar: false, settling: settling, answers: $answers)
           }
           .layoutCellControl("button")
+          .listRowSeparator(.hidden)
         }
       }
 

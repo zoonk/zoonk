@@ -9,6 +9,7 @@ import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
@@ -18,7 +19,7 @@ import { SURFACE_CLASS } from "../_components/surface";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { useAppliedLine, useChangeWords, useOfficialDateLine } from "../plan/use-change-sentence";
 import { TutorDeepenRows } from "./tutor-deepen-rows";
-import { TUTOR_CARD_WIDTH_CLASS } from "./tutor-offer-card";
+import { TUTOR_CARD_WIDTH_CLASS, useTutorActionVariant } from "./tutor-offer-card";
 
 type Decision = Extract<PlanChangeDecision["status"], "applied" | "declined" | "undone">;
 
@@ -67,8 +68,12 @@ function useAnswer({
 
     startTransition(async () => {
       const { data: answered } = await safeAsync(() =>
-        decide({ changeId: change.id, quote: change.quote, status }),
+        untilNavigation(decide({ changeId: change.id, quote: change.quote, status })),
       );
+
+      if (answered === LEFT) {
+        return;
+      }
 
       if (!answered) {
         setFailed(true);
@@ -112,6 +117,8 @@ function ChangeActions({
 }) {
   const t = useExtracted();
 
+  const variant = useTutorActionVariant("default");
+
   if (status === "proposed") {
     return (
       <div className="flex gap-2">
@@ -121,6 +128,7 @@ function ChangeActions({
             disabled={isPending}
             focusableWhenDisabled
             onClick={() => answer("applied")}
+            variant={variant}
             size="sm"
           >
             <span className="truncate">

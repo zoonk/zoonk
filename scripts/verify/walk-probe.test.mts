@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { focusReturned } from "./keys-probe.mts";
 import { type Target } from "./measure.mts";
 import { installPageHelpers } from "./page-helpers.mts";
@@ -52,7 +52,7 @@ function elements(selector: string) {
 
 function fixture(html: string) {
   const origin = "https://fixture.test/";
-  const state = { closed: false, fills: [] as string[], url: origin };
+  const state = { clicks: [] as string[], closed: false, fills: [] as string[], url: origin };
   const requests: { method: string; aborted: boolean; continued: boolean }[] = [];
 
   function locator(selector: string) {
@@ -60,7 +60,12 @@ function fixture(html: string) {
 
     return {
       boundingBox: async () => null,
-      click: async () => element()?.click(),
+      click: async () => {
+        const node = element();
+        assert.ok(node);
+        state.clicks.push(node.id);
+        node.click();
+      },
       count: async () => elements(selector).length,
       evaluate: async (run: (node: HTMLElement) => unknown) => {
         const node = element();
@@ -128,6 +133,7 @@ function fixture(html: string) {
         newPage: async () => page,
       }),
     },
+    out: ".",
     shortcuts: null,
   };
 
@@ -184,6 +190,65 @@ test("counts actions whose controls disappeared as skipped", async () => {
   const report = await walkStates(target, { path: "/", viewport: "phone" });
   assert.equal(report.actionsTried, 1);
   assert.equal(report.actionsSkipped, 1);
+});
+
+test("undoes a tab switch in its own list without pressing an active tab twice", async () => {
+  const { state, target } = fixture(`
+    <div role="tablist">
+      <button role="tab" id="language" aria-selected="false"></button>
+      <button role="tab" id="exam" aria-selected="true"></button>
+    </div>
+    <div role="tablist">
+      <button role="tab" id="week" aria-selected="true"></button>
+      <button role="tab" id="month" aria-selected="false"></button>
+    </div>`);
+
+  const report = await walkStates(target, {
+    capture: async (_, step) => {
+      if (step !== "page") {
+        return;
+      }
+
+      for (const tab of elements("[role=tab]")) {
+        tab.addEventListener("click", () => {
+          tab.parentElement
+            ?.querySelector("[aria-selected=true]")
+            ?.setAttribute("aria-selected", "false");
+
+          tab.setAttribute("aria-selected", "true");
+        });
+      }
+    },
+    path: "/",
+    pressIn: target.browser,
+    viewport: "phone",
+  });
+
+  assert.deepEqual(report.findings, []);
+
+  expect(state.clicks).toStrictEqual(["language", "exam", "exam", "week", "month", "week"]);
+});
+
+test("never clicks a link or submit tab when restoring tabs or radio choices", async () => {
+  const { state, target } = fixture(`
+    <input id="radio" type="radio">
+    <div role="tablist">
+      <a role="tab" href="/other" aria-selected="true"></a>
+      <button role="tab" id="preview"></button>
+    </div>
+    <form role="tablist">
+      <button role="tab" aria-selected="true"></button>
+      <button role="tab" id="sample" type="button"></button>
+    </form>`);
+
+  const report = await walkStates(target, {
+    path: "/",
+    pressIn: target.browser,
+    viewport: "phone",
+  });
+
+  assert.deepEqual(report.findings, []);
+  assert.deepEqual(state.clicks, ["radio", "preview", "sample"]);
 });
 
 test("counts a marked panel opener and measures its Escape close", async () => {

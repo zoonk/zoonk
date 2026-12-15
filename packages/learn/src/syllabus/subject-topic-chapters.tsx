@@ -3,7 +3,7 @@
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
-import { ListRowChevronSpace } from "../_components/list-group";
+import { ListRowChevronSpace, ListRowContent, ListRowDescription } from "../_components/list-group";
 import { LearnLink } from "../learn-link";
 import { FarTopicSheet } from "../topic-outline/far-topic-sheet";
 import { useTopicOutlineActions } from "../topic-outline/topic-outline-actions";
@@ -28,20 +28,21 @@ function TopicChapterLink({
   const writingLine = useWritingLine();
   const outlineActions = useTopicOutlineActions();
 
+  const line = chapter.chapterId
+    ? null
+    : writingLine({ far: chapter.far, lessons: chapter.plannedLessons });
+
   const content = (
     <>
       <BookOpenIcon aria-hidden="true" className="size-4 shrink-0" />
-      <span className="line-clamp-2 min-w-0 flex-1 py-1">{chapter.title}</span>
+      <ListRowContent className="py-1 wrap-anywhere">
+        <span>{chapter.title}</span>
+        {line && <ListRowDescription>{line}</ListRowDescription>}
+      </ListRowContent>
     </>
   );
 
   if (!chapterHref || !chapter.chapterId) {
-    const words = chapter.chapterId
-      ? null
-      : writingLine({ far: chapter.far, lessons: chapter.plannedLessons });
-
-    const line = words && <span className="shrink-0 text-xs">{words}</span>;
-
     if (chapterHref && chapter.writing && chapter.skillId && outlineActions) {
       return (
         <FarTopicSheet
@@ -53,8 +54,7 @@ function TopicChapterLink({
           trigger={<button className={cn(TOPIC_CHAPTER_CLASS, "text-left")} type="button" />}
         >
           {content}
-          {line}
-          <ListRowChevronSpace />
+          <RowChevron />
         </FarTopicSheet>
       );
     }
@@ -62,7 +62,6 @@ function TopicChapterLink({
     return (
       <span className={TOPIC_CHAPTER_ROW_CLASS}>
         {content}
-        {line}
         <ListRowChevronSpace />
       </span>
     );

@@ -26,10 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -81,7 +78,9 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberGoalExamples
+import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -129,7 +128,7 @@ fun StartGoalScreen(
     LaunchedEffect(sessionKey, canAttach) { vm.followSession(sessionKey, hasAccount = canAttach) }
     if ((canAttach || vm.flow.owner != null) && vm.flow.owner != sessionKey) return
     val caps by allowance.collectShown()
-    val upFront = caps.value?.goalStartLimit()
+    val upFront = caps.value?.goalStartLimit().takeIf { vm.confirmed == null }
     val language = currentLocale().language
     val screen = vm.flow.screen
     val materialRead =
@@ -166,8 +165,13 @@ fun StartGoalScreen(
     VisitOf(vm.visit)
     ActOn(vm.created) {
         when (it.opens) {
-            GoalOpens.Setup -> actions.toSetup(it.id)
-            GoalOpens.Explanation -> actions.toExplanation(it.id)
+            GoalOpens.Setup -> {
+                if (vm.confirmed == null) actions.toSetup(it.id) else navigator.open(AppRoute.GoalSetup(it.id))
+            }
+
+            GoalOpens.Explanation -> {
+                actions.toExplanation(it.id)
+            }
         }
     }
     val backInFlow: (() -> Unit)? =
@@ -196,7 +200,7 @@ fun StartGoalScreen(
 
     // While a goal is being made from the card, Back waits with the card's other controls (system, bar and
     // predictive back alike), so the goal is made once and its setup opens from the card the learner confirmed.
-    val creating = vm.isCreating
+    val creating = vm.isCreating || vm.savingEdit != null
     BackHandler(enabled = backInFlow != null || creating) { if (!creating) backInFlow?.invoke() }
 
     PageScaffold(
@@ -342,10 +346,22 @@ private fun ColumnScope.Entry(
     val resolver = LocalContext.current.contentResolver
     val words = remember { FocusRequester() }
     val paperclip = remember { FocusRequester() }
-    val keyboardInput = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    val moveFocus = rememberMoveFocus()
+    var returnToBox by remember { mutableStateOf(false) }
+    val remove = { key: String ->
+        vm.removeAttached(key)
+        returnToBox = true
+    }
     // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
-    val canUpload = uploads?.limit == null && composer.uploadsOpen
+    val canUpload = composer.canUpload(uploads)
     val showsPaperclip = !canAttach || canUpload
+    if (returnToBox) {
+        LaunchedEffect(Unit) {
+            // Wait for a full box to re-enable the paperclip. Enter on another chip's ✕ would remove it too.
+            moveFocus(if (showsPaperclip && !composer.isFull) paperclip else words)
+            returnToBox = false
+        }
+    }
     var openText by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { vm.takeHandedOver(canAttach, canUpload, language) }
 
@@ -370,8 +386,11 @@ private fun ColumnScope.Entry(
             if (showsPaperclip) {
                 {
                     AttachButton(
-                        onFile = { file, preview -> vm.addFile(file, language, preview) },
-                        modifier = Modifier.focusRequester(paperclip),
+                        onFile = { file, preview ->
+                            vm.addFile(file, language, preview)
+                            returnToBox = true
+                        },
+                        modifier = Modifier.focusMoveTarget(paperclip),
                         enabled = !composer.isFull,
                         onSignUp = vm::askSignUp.takeUnless { canAttach },
                         openAtStart = vm.opensAttach,
@@ -386,15 +405,7 @@ private fun ColumnScope.Entry(
                     Box {
                         MaterialChips(
                             shown,
-                            onRemove = { key ->
-                                vm.removeAttached(key)
-                                // Not the next chip's ✕: a learner still pressing Enter would remove that too.
-                                if (showsPaperclip && !composer.isFull) {
-                                    paperclip.requestFocus()
-                                } else if (keyboardInput) {
-                                    words.requestFocus()
-                                }
-                            },
+                            onRemove = remove,
                             onOpen = { openText = it },
                         )
                         ComposerAnnouncements(composer)
@@ -416,7 +427,7 @@ private fun ColumnScope.Entry(
     UnreadableNote(shown)
     MaterialSyncNotice(vm)
 
-    GoalErrorAlert(vm.entryError, actions.createAccount, actions.openPlan, actions.subscribe)
+    GoalErrorAlert(vm.replacementError ?: vm.entryError, actions.createAccount, actions.openPlan, actions.subscribe)
 
     if (freeNote) StartFreeNote()
 
@@ -442,7 +453,7 @@ private fun ColumnScope.Entry(
             },
             onRemove = {
                 openText = null
-                vm.removeAttached(chip.key)
+                remove(chip.key)
             },
             onDismiss = { openText = null },
         )
@@ -554,7 +565,7 @@ private fun ColumnScope.Draft(
 
     when (val shown = state) {
         is LoadState.Loaded -> {
-            if (fresh is LoadState.Failed) {
+            if (fresh is LoadState.Failed && vm.confirmed == null) {
                 LoadFailedMessage(onRetry = vm::readDraftAgain)
             } else {
                 DraftContent(vm, shown.value, rereading = fresh !is LoadState.Loaded, hasAccount, upFront, language, actions)
@@ -599,7 +610,8 @@ private fun ColumnScope.DraftContent(
     actions: StartActions,
 ) {
     val goalId = draft.goalId
-    if (goalId != null) {
+    val confirmed = vm.confirmed
+    if (goalId != null && confirmed == null && !rereading && !vm.isCreating) {
         LaunchedEffect(goalId) { actions.toSetup(goalId.toString()) }
         return
     }
@@ -686,10 +698,12 @@ private fun ColumnScope.DraftContent(
         }
 
         is PathGoalUnderstanding.PathGoalUnderstandingGoalsValue -> {
+            val room = if (confirmed == null) draft.activeGoalsLeft else confirmed.activeGoalsLeft
+            GoalErrorAlert(vm.replacementError, actions.createAccount, actions.openPlan, actions.subscribe)
             UnderstoodScreen(
                 goal = draft.prompt,
                 understanding = understanding.value,
-                activeGoalsLeft = draft.activeGoalsLeft,
+                activeGoalsLeft = room,
                 timeZone = draft.timeZone,
                 material = draft.sources,
                 materialMissing = draft.materialMissing,
@@ -697,11 +711,11 @@ private fun ColumnScope.DraftContent(
                     if (hasAccount) vm.editMaterial(draft) else actions.createAccount()
                 },
                 hasAccount = hasAccount,
-                isCreating = vm.isCreating || rereading,
+                isCreating = vm.isCreating || (rereading && confirmed == null),
                 error = vm.creationError,
                 goalLimit = upFront,
                 onConfirm = {
-                    vm.confirm(understoodGoalsInput(understanding.value, draft.activeGoalsLeft, draft.timeZone))
+                    vm.confirm(understoodGoalsInput(understanding.value, room, draft.timeZone))
                 },
                 edits = FactEdits(vm.editing, vm.savingEdit, vm.failedEdit, vm::edit, vm::revise),
                 onRewrite = { vm.rewrite(draft, it, language) },
@@ -747,7 +761,7 @@ private fun ColumnScope.DraftContent(
             if (understanding.value.status == com.zoonk.api.models.PathGoalUnderstandingStatus.Status.UNSAFE) {
                 DeclinedGoal(draft.prompt, back)
             } else {
-                UnclearGoal(draft.prompt, back)
+                UnclearGoal(draft.prompt, understanding.value.unclearReason) { vm.rewrite(draft, it, language) }
             }
         }
     }
@@ -768,7 +782,7 @@ private fun MaterialEditor(
     val shown = followedChips(store.sources, composer.chips, vm.gone)
     val retained = draft.sources.filterNot { it.readStatus == SourceReadStatus.UNREADABLE }.map { it.id.toString() }
     val replacement = shown.any { it.chip.key !in retained && it.status != ChipStatus.Unreadable }
-    val canUpload = uploads?.limit == null && composer.uploadsOpen
+    val canUpload = composer.canUpload(uploads)
     val typed = vm.materialWords.text.isNotBlank()
     val ready = !composer.isAdding && vm.gone.isEmpty() && if (typed) !composer.isFull else replacement
     val save = { if (ready) vm.saveMaterial(draft, language) }

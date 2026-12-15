@@ -21,7 +21,7 @@ struct CourseCatalogGrid: View {
         // the text grows.
         ForEach(lines(of: hinge.count), id: \.lowerBound) { line in
           grid(page.courses[line], columns: hinge)
-            .listRowInsets(.vertical, 0)
+            .rowInsets(.all, 0)
             .padding(.top, line.lowerBound == 0 ? 8 : Self.spacing / 2)
             .padding(.bottom, line.upperBound == page.courses.count ? 8 : Self.spacing / 2)
         }

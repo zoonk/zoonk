@@ -23,22 +23,22 @@ struct StateMessage<Label: View, Line: View, Actions: View>: View {
       label
         .labelStyle(StateLabelStyle())
     } description: {
-      line
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-        .frame(maxWidth: 384)
-    } actions: {
-      // The system sets its actions small and about 6pt under the words; a state's way on is a
-      // screen's action, 16pt under them, as main's `Empty`.
-      Group(subviews: actions) { buttons in
-        if !buttons.isEmpty {
-          VStack(spacing: 12) {
-            buttons
+      VStack(alignment: .leading, spacing: 16) {
+        line
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+          .multilineTextAlignment(.leading)
+
+        Group(subviews: actions) { buttons in
+          if !buttons.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+              buttons
+            }
+            .controlSize(.large)
           }
-          .controlSize(.large)
-          .padding(.top, 10)
         }
       }
+      .frame(maxWidth: 384, alignment: .leading)
     }
   }
 }
@@ -64,7 +64,7 @@ extension StateMessage where Line == EmptyView {
 /// The state's one mark over its title, in place of the system's larger pair.
 private struct StateLabelStyle: LabelStyle {
   func makeBody(configuration: Configuration) -> some View {
-    VStack(spacing: 12) {
+    VStack(alignment: .leading, spacing: 12) {
       configuration.icon
         .typeStyle(.section)
         .foregroundStyle(.mutedForeground)
@@ -73,7 +73,8 @@ private struct StateLabelStyle: LabelStyle {
       configuration.title
         .typeStyle(.screenTitle)
         .foregroundStyle(Color(.foreground))
-        .frame(maxWidth: 384)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: 384, alignment: .leading)
     }
   }
 }

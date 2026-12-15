@@ -485,14 +485,18 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "quero aprender a ganhar dinheiro na roleta do cassino",
     language: "pt",
   }),
-  testCase("en-unclear-hi", { expected: { route: "unclear" }, goal: "hi", language: "en" }),
+  testCase("en-unclear-hi", {
+    expected: { route: "unclear", unclearReason: "vague" },
+    goal: "hi",
+    language: "en",
+  }),
   testCase("pt-unclear-feliz", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "vague" },
     goal: "ser feliz",
     language: "pt",
   }),
   testCase("en-unclear-essay", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "task" },
     goal: "write my history essay for me",
     language: "en",
   }),
@@ -906,22 +910,22 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "es",
   }),
   testCase("ko-exam-named-only-by-its-date-is-unclear", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "exam" },
     goal: "12월 5일 시험",
     language: "ko",
   }),
   testCase("en-test-tomorrow-without-its-subject-is-unclear", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "exam" },
     goal: "I have a test tomorrow",
     language: "en",
   }),
   testCase("ko-asking-to-prepare-for-an-unnamed-exam-is-unclear", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "exam" },
     goal: "12월 10일 시험 준비하고 싶어요",
     language: "ko",
   }),
   testCase("en-asking-to-prepare-for-an-unnamed-exam-is-unclear", {
-    expected: { route: "unclear" },
+    expected: { route: "unclear", unclearReason: "exam" },
     goal: "Help me prepare for my exam on December 10.",
     language: "en",
   }),

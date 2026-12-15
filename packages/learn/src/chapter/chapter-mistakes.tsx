@@ -24,7 +24,7 @@ export function ChapterMistakes() {
 
   return (
     <>
-      <ListRowButton disabled={isPending} onClick={practice}>
+      <ListRowButton aria-busy={isPending || undefined} disabled={isPending} onClick={practice}>
         <ListRowLeading>
           <KindDot kind="practice" />
         </ListRowLeading>

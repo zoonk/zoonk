@@ -77,6 +77,7 @@ export function getCheckpointReview({
       {
         correctAnswer: graded.correctAnswer,
         explanation: graded.explanation,
+        ...(graded.formattedAnswer && { formattedAnswer: graded.formattedAnswer }),
         ...(answer && hasAnswer(item, answer) && { givenAnswer: answer }),
         isCorrect: attempt.isCorrect,
         itemId,

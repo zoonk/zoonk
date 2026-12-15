@@ -15,6 +15,7 @@ import {
 } from "@zoonk/ui/components/alert-dialog";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { type CancelPlusResult, cancelPlusAction } from "./cancel-plus-action";
@@ -41,7 +42,13 @@ export function CancelPlusButton({
 
   const cancel = () => {
     startTransition(async () => {
-      const outcome = await cancelPlusAction().catch((): CancelPlusResult => "failed");
+      const outcome = await untilNavigation(cancelPlusAction()).catch(
+        (): CancelPlusResult => "failed",
+      );
+
+      if (outcome === LEFT) {
+        return;
+      }
 
       if (outcome === "failed") {
         showErrorToast(

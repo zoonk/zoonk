@@ -11,6 +11,7 @@ import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.perform
+import com.zoonk.api.apis.ExamsApi
 import com.zoonk.api.models.MockOptions
 import com.zoonk.api.models.MockOptionsRequested
 import com.zoonk.api.models.MockShape
@@ -25,10 +26,11 @@ interface MockApi {
         goalId: UUID,
     ): MockOptions?
 
-    /** The run writing the paper of the mock last asked for. */
+    /** The planned mock or the latest paper the learner requested. */
     suspend fun writing(
         session: AuthenticatedSession,
         goalId: UUID,
+        planned: Boolean,
     ): MockWriting
 
     fun generations(
@@ -48,7 +50,11 @@ class LiveMockApi(
     override suspend fun writing(
         session: AuthenticatedSession,
         goalId: UUID,
-    ) = perform { api.clients(session).exams.getMockWriting(goalId) }
+        planned: Boolean,
+    ) = perform {
+        val source = if (planned) ExamsApi.SourceGetMockWriting.PLAN else null
+        api.clients(session).exams.getMockWriting(goalId, source)
+    }
 
     override fun generations(
         session: AuthenticatedSession?,
@@ -78,12 +84,13 @@ class MockStore(
     fun paperWait(
         scope: CoroutineScope,
         goalId: UUID,
+        planned: Boolean = false,
     ): MockPaperWait {
         val owner = cache.session.current
         return MockPaperWait(
             scope,
             { namespace -> api.generations(owner, namespace) },
-        ) { owner?.let { api.writing(it, goalId) } }
+        ) { owner?.let { api.writing(it, goalId, planned) } }
     }
 
     fun requested(
