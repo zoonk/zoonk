@@ -23,8 +23,8 @@ import { type MockPlanOfferOutcome, useMockScreen } from "./mock-context";
 import {
   PreparationMeter,
   PreparationMeterPending,
-  PreparationReadoutPending,
   PreparationReadout,
+  PreparationReadoutPending,
 } from "./mock-result-preparation";
 
 type Answer = { outcome: MockPlanOfferOutcome } | { declined: true } | { failed: true };
