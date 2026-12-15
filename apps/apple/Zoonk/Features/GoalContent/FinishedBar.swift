@@ -18,7 +18,7 @@ struct LessonListHeader: View {
         }
       }
       .listRowSeparator(.hidden)
-      .listRowInsets(.bottom, 0)
+      .rowInsets(.bottom, 0)
     }
     .sectionSpacing(0)
   }
