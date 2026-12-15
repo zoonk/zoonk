@@ -58,13 +58,13 @@ internal fun Breakdown(
     onToggle: (String) -> Unit,
 ) {
     if (result.areas.size <= 1) {
-        ResultSection(stringResource(R.string.mock_result_by_topic)) {
+        ResultSection(stringResource(R.string.mock_result_by_topic), rows = true) {
             TopicRows(result.topics, inPoints, more = MORE_TOPICS in opened) { onToggle(MORE_TOPICS) }
         }
         return
     }
 
-    ResultSection(stringResource(R.string.mock_result_by_area)) {
+    ResultSection(stringResource(R.string.mock_result_by_area), rows = true) {
         Column {
             result.areas.sortedWith(widestFirst).forEachIndexed { index, area ->
                 if (index > 0) HorizontalDivider()
@@ -77,9 +77,10 @@ internal fun Breakdown(
 @Composable
 internal fun ResultSection(
     title: String,
+    rows: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (rows) 0.dp else 8.dp)) {
         SectionHeader(title)
         content()
     }
@@ -217,7 +218,7 @@ internal fun hasInsights(result: MockResult): Boolean =
 
 @Composable
 internal fun Insights(result: MockResult) {
-    ResultSection(stringResource(R.string.mock_result_insights)) {
+    ResultSection(stringResource(R.string.mock_result_insights), rows = true) {
         Column {
             val insights =
                 listOfNotNull(

@@ -349,12 +349,36 @@ struct MatchPairsItemView: View {
         partner: partner(of: card, pairs: pairs),
         action: isLocked ? nil : { tap(card, pairs: pairs) }
       ) {
-        LessonRichText(text(of: card))
+        if let miss = firstMiss(for: card, pairs: pairs),
+          let said = PracticeAnswerText.misses(
+            for: .matches([], misses: [miss]), question: question)?.said
+        {
+          VStack(alignment: .leading, spacing: 4) {
+            LessonRichText(text(of: card))
+            Text(verbatim: right[miss.right])
+              .strikethrough()
+              .typeStyle(.body)
+              .foregroundStyle(.destructiveText)
+              .accessibilityLabel(Text(verbatim: said))
+          }
+        } else {
+          LessonRichText(text(of: card))
+        }
       }
     }
     .matchBoardFeedback(
       $picking, locked: question.checksEachPair ? pairs.count { $0 != nil } : 0,
       isPlaying: !isLocked)
+  }
+
+  private func firstMiss(for card: MatchCardRef, pairs: [Int?]) -> MatchTry? {
+    guard !question.isBankQuestion, card.side == .right, isSolved(pairs),
+      let key = question.key, case .matches(_, let attempts?) = result?.answer ?? draft
+    else { return nil }
+    return attempts.first {
+      key.indices.contains($0.left) && key[$0.left] == card.index
+        && right.indices.contains($0.right)
+    }
   }
 
   private func text(of card: MatchCardRef) -> String {

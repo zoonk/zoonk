@@ -45,6 +45,7 @@ struct AboutYouView: View {
               .controlSize(.small)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .noticeCard()
           }
         }
 

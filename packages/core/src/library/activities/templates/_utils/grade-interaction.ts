@@ -5,6 +5,7 @@ import { notesPitchClasses, rhythmTapOffsets } from "./music";
 import { formulaPassesExamples, regexPassesExamples } from "./pattern-checks";
 import { characters } from "./template-helpers";
 import { normalizeProgramOutput } from "./text-normalizers";
+import { timelineHits } from "./timeline";
 
 type ExpectedOf<TKind extends ActivityExpectedAnswer["kind"]> = Extract<
   ActivityExpectedAnswer,
@@ -132,6 +133,13 @@ export function matchesExpectedAnswer(
   answer: ActivityAnswer,
 ): boolean {
   switch (expected.kind) {
+    case "timeline":
+      return (
+        answer.kind === "timeline" &&
+        answer.placements.length === expected.targets.length &&
+        timelineHits({ placements: answer.placements, targets: expected.targets }).size ===
+          expected.targets.length
+      );
     case "assignment":
       return gradeAssignment(expected, answer);
     case "curveShift":

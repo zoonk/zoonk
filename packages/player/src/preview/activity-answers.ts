@@ -19,6 +19,11 @@ function interactionAnswer({
   expected: ActivityExpectedAnswer;
 }): ActivityAnswer | null {
   switch (expected.kind) {
+    case "timeline":
+      return {
+        kind: "timeline",
+        placements: expected.targets.map(({ id, year }) => ({ id, year })),
+      };
     case "assignment":
     case "curveShift":
     case "grid":
@@ -60,6 +65,14 @@ export function activityAnswer(content: ActivityStepContent): ActivityAnswer | n
 
 function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
   switch (answer.kind) {
+    case "timeline":
+      return {
+        kind: "timeline",
+        placements: answer.placements.map(({ id }, index) => ({
+          id,
+          year: answer.placements[(index + 1) % answer.placements.length]?.year ?? 1,
+        })),
+      };
     case "assignment": {
       const keys = Object.keys(answer.pairs);
       const values = Object.values(answer.pairs);

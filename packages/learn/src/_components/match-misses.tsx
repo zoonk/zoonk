@@ -6,6 +6,16 @@ import { type MatchSide, type MatchTry, firstMisses } from "./match-board-state"
 
 const SHOWN_MISSES = 3;
 
+export function useFirstMatchLabel() {
+  const t = useExtracted();
+
+  return t({
+    description:
+      "Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”.",
+    message: "You first matched:",
+  });
+}
+
 /** Read between the two cards; Geist's own arrow is drawn long, so the line shows a short icon. */
 const ARROW = "→";
 
@@ -22,7 +32,7 @@ export function MatchMisses({
   misses: readonly MatchTry[];
   renderCard: (side: MatchSide, index: number) => React.ReactNode;
 }) {
-  const t = useExtracted();
+  const lead = useFirstMatchLabel();
   const shown = firstMisses(misses).slice(0, SHOWN_MISSES);
 
   if (shown.length === 0) {
@@ -34,13 +44,7 @@ export function MatchMisses({
       className="text-foreground flex flex-col gap-1 text-sm leading-relaxed"
       data-slot="match-misses"
     >
-      <p>
-        {t({
-          description:
-            "Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”.",
-          message: "You first matched:",
-        })}
-      </p>
+      <p>{lead}</p>
 
       <ul className="flex flex-col gap-1">
         {shown.map((miss) => (

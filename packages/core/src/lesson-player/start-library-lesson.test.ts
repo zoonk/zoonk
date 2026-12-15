@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { CHALLENGE_STRONG_PATH } from "@zoonk/testing/fixtures/challenge-contents";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -24,6 +25,7 @@ import {
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
+import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { readBlockPayload } from "../sessions/block-payload";
 import { startStudyBlock } from "../sessions/start-study-block";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
@@ -38,6 +40,19 @@ const TIME_ZONE = "America/Sao_Paulo";
 
 function start(lessonId: string, studySessionId?: string) {
   return startLibraryLesson({ input: { studySessionId, timeZone: TIME_ZONE }, lessonId });
+}
+
+function timelineAnswer(moon: number, cleo: number): LessonStepAnswer {
+  return {
+    answer: {
+      kind: "timeline",
+      placements: [
+        { id: "moon", year: moon },
+        { id: "cleo", year: cleo },
+      ],
+    },
+    kind: "activity",
+  };
 }
 
 describe(startLibraryLesson, () => {
@@ -144,6 +159,109 @@ describe(startLibraryLesson, () => {
       hyperdrive: { knownStepIds: [], streak: 0 },
       runId: first.status === "started" ? first.run.runId : "",
     });
+  });
+
+  it("keeps timeline guesses through a miss and retry, and keeps an earlier order-only result", async () => {
+    const { lesson, steps, user } = await setupPlayableLesson({
+      steps: [{ content: activityContentFixtures.timeline, kind: "activity" }, "summary"],
+    });
+
+    const stepId = stepOfKind(steps, "activity").id;
+    const first = await start(lesson.id);
+    const runId = first.status === "started" ? first.run.runId : "";
+
+    const legacy = {
+      answer: { ids: ["cleo", "moon"], kind: "order" as const },
+      kind: "activity" as const,
+    };
+
+    const wrong = timelineAnswer(-2000, -3000);
+    const right = timelineAnswer(2000, -50);
+
+    const input = {
+      answer: wrong,
+      attemptId: randomUUID(),
+      durationMs: 8000,
+      runId,
+      timeZone: TIME_ZONE,
+    };
+
+    await expect(
+      checkLessonStep({ input: { ...input, answer: legacy }, stepId }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    const missed = await checkLessonStep({ input, stepId });
+
+    expect(missed).toMatchObject({
+      result: { isCorrect: false, savedMistake: true },
+      status: "checked",
+    });
+
+    await expect(
+      checkLessonStep({ input: { ...input, answer: right }, stepId }),
+    ).resolves.toMatchObject(missed);
+
+    const mistake = await prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } });
+
+    const practice = {
+      input: {
+        answer: wrong,
+        attemptId: randomUUID(),
+        durationMs: 2000,
+        stepId,
+        timeZone: TIME_ZONE,
+      },
+      mistakeId: mistake.id,
+    };
+
+    await expect(
+      answerMistakePractice({ ...practice, input: { ...practice.input, answer: legacy } }),
+    ).resolves.toMatchObject({ status: "invalidItem" });
+
+    const tried = await answerMistakePractice(practice);
+
+    expect(tried).toMatchObject({
+      feedback: { isCorrect: false, lessonResult: { expected: { answer: { kind: "timeline" } } } },
+      status: "ready",
+    });
+
+    await expect(
+      answerMistakePractice({ ...practice, input: { ...practice.input, answer: right } }),
+    ).resolves.toMatchObject(tried);
+
+    await expect(
+      answerMistakePractice({
+        ...practice,
+        input: { ...practice.input, answer: right, attemptId: randomUUID() },
+      }),
+    ).resolves.toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
+
+    await expect(
+      checkLessonStep({ input: { ...input, answer: right, attemptId: randomUUID() }, stepId }),
+    ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
+
+    await attemptFixture({
+      answer: legacy,
+      answeredAt: new Date(Date.now() + 1000),
+      isCorrect: true,
+      stepId,
+      userId: user.id,
+    });
+
+    const resumed = await start(lesson.id);
+
+    expect(resumed.status === "started" && resumed.run.answers).toMatchObject([
+      { answer: wrong, result: { isCorrect: false } },
+      { answer: right, result: { isCorrect: true } },
+      {
+        answer: legacy,
+        result: {
+          expected: { answer: legacy.answer },
+          feedback: expect.any(String),
+          isCorrect: true,
+        },
+      },
+    ]);
   });
 
   it("brings back each answer with what the learner answered and the result it was saved with", async () => {

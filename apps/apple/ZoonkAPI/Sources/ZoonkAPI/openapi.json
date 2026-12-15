@@ -25042,7 +25042,7 @@
     },
     "/warm-ups/{warmUpId}": {
       "get": {
-        "description": "A shared deck of quick guessing cards for a signed-in learner or guest. Includes the answers and reveals so every card works without another request. Only ready decks are served; a missing deck or one still being written or failed returns 404.",
+        "description": "A deck of quick guessing cards for a signed-in learner or guest. A private deck is available only to the learner whose goal currently links it. Includes the answers and reveals so every card works without another request. Only ready decks are served; a missing, inaccessible, unfinished or failed deck returns 404.",
         "operationId": "getWarmUp",
         "security": [
           {
@@ -32579,6 +32579,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
+                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -32666,7 +32667,8 @@
                 "itemId": {
                   "type": "string",
                   "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,
@@ -37684,6 +37686,9 @@
             "$ref": "#/components/schemas/ActivityExpectedSelection"
           },
           {
+            "$ref": "#/components/schemas/ActivityExpectedTimeline"
+          },
+          {
             "$ref": "#/components/schemas/ActivityExpectedAnswerUnknown"
           }
         ],
@@ -38065,6 +38070,57 @@
         "required": [
           "ids",
           "kind"
+        ]
+      },
+      "ActivityExpectedTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineTarget"
+            },
+            "description": "Each event's real year and inclusive range of accepted guesses. Negative years are BCE. There is no year zero."
+          }
+        },
+        "required": [
+          "kind",
+          "targets"
+        ]
+      },
+      "TimelineTarget": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "min": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "year": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "max",
+          "min",
+          "year"
         ]
       },
       "ActivityExpectedNumeric": {
@@ -42604,7 +42660,7 @@
           "review",
           "__unknown_api_value__"
         ],
-        "description": "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
+        "description": "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
       },
       "LearnerSummaryWaitingGoal": {
         "type": "object",
@@ -54893,7 +54949,8 @@
                       "itemId": {
                         "type": "string",
                         "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
                       },
                       "key": {
                         "nullable": true,
@@ -59621,6 +59678,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
+                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -59708,7 +59766,8 @@
                 "itemId": {
                   "type": "string",
                   "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,
@@ -61962,6 +62021,9 @@
               },
               {
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerSelection"
+              },
+              {
+                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerTimeline"
               }
             ],
             "type": "object"
@@ -62394,6 +62456,45 @@
         "required": [
           "ids",
           "kind"
+        ],
+        "additionalProperties": false
+      },
+      "LessonStepAnswerActivityAnswerTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "placements": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "placements"
         ],
         "additionalProperties": false
       },
@@ -67058,6 +67159,7 @@
               "rhythm",
               "rows",
               "selection",
+              "timeline",
               "__unknown_api_union_tag__"
             ],
             "type": "string"
@@ -90585,6 +90687,9 @@
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerSelection"
               },
               {
+                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerTimeline"
+              },
+              {
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerUnknown"
               }
             ],
@@ -91006,6 +91111,43 @@
           "kind"
         ]
       },
+      "LessonStepAnswerOutputActivityAnswerTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "placements": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "year"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "placements"
+        ]
+      },
       "LessonStepAnswerOutputActivityAnswerUnknown": {
         "properties": {
           "kind": {
@@ -91024,6 +91166,7 @@
               "rhythm",
               "rows",
               "selection",
+              "timeline",
               "__unknown_api_union_tag__"
             ],
             "type": "string"
