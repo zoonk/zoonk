@@ -16,7 +16,7 @@ const SETTLING_SLOW = { afterMs: 10_000, intervalMs: 3000 } as const;
 /** A settlement still pending this long after this device's hand-in may have lost its start. */
 const SETTLING_WAKE_MS = 5000;
 
-export function isSettling(view: MockView): boolean {
+function isSettling(view: MockView): boolean {
   return view.status === "handedIn" || view.settling;
 }
 
@@ -77,17 +77,16 @@ export function useEssayGrading({
 }
 
 /**
- * Reads the mock again until what it earned is recorded, and once asks again for a hand-in made on
- * this device that stays pending, which starts its settlement if its first start was lost.
+ * Reads the mock again until what it earned is recorded, and once asks again for a hand-in still
+ * pending a few seconds after the screen saw it pending, which starts its settlement if its first
+ * start was lost.
  */
 export function useSettlement({
   actions,
-  handedInAt,
   setView,
   view,
 }: {
   actions: MockActions;
-  handedInAt: number | null;
   setView: (view: MockView) => void;
   view: MockView;
 }) {
@@ -119,15 +118,11 @@ export function useSettlement({
   });
 
   useEffect(() => {
-    if (!settling || woken || handedInAt === null) {
+    if (!settling || woken) {
       return;
     }
 
-    const timer = setTimeout(
-      () => void wake(),
-      Math.max(0, handedInAt + SETTLING_WAKE_MS - Date.now()),
-    );
-
+    const timer = setTimeout(() => void wake(), SETTLING_WAKE_MS);
     return () => clearTimeout(timer);
-  }, [handedInAt, settling, woken]);
+  }, [settling, woken]);
 }

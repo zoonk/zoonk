@@ -27,12 +27,13 @@ final class MockSettlingTests: XCTestCase {
     XCTAssertEqual(gets, 1, "Only the opening read")
   }
 
-  /// Fails when a result opened while settling never shows what it earned, or hands the mock in on
-  /// a cold open.
-  func testAMockOpenedWhileSettlingIsReadUntilSettledWithoutHandingItInAgain() async throws {
+  /// Fails when a result opened while its settlement's start was lost waits forever, or when the
+  /// app keeps handing the mock in.
+  func testAMockOpenedWhileSettlingIsStartedAgainOnce() async throws {
     let settling = SettlingTransport.view(.finished, settling: true)
     let transport = SettlingTransport(
-      reads: [settling, settling, settling, SettlingTransport.view(.finished, settling: false)],
+      reads: Array(repeating: settling, count: 20)
+        + [SettlingTransport.view(.finished, settling: false)],
       handIn: settling)
     let run = try await open(transport)
 
@@ -40,9 +41,8 @@ final class MockSettlingTests: XCTestCase {
 
     XCTAssertEqual(run.view?.settling, false)
     XCTAssertFalse(run.isFollowingSettlement)
-    let (gets, finishes) = await (transport.gets, transport.finishes)
-    XCTAssertEqual(gets, 4)
-    XCTAssertEqual(finishes, 0, "Only a hand-in from this device is started again")
+    let finishes = await transport.finishes
+    XCTAssertEqual(finishes, 1, "One nudge, with no hand-in from this device")
   }
 
   /// Fails when a settlement whose start was lost leaves the learner waiting forever, or when the

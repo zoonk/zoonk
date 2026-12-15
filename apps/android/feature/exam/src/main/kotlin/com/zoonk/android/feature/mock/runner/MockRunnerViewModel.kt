@@ -347,8 +347,8 @@ class MockRunnerViewModel(
 
     /**
      * As main's runner: while essays grade, the mock is read again every 3 s; while what it earned is still being
-     * recorded, every second at first, then every 3 s. A settlement this device started that's still pending a moment
-     * later gets one more finish, which starts it again if its start was lost.
+     * recorded, every second at first, then every 3 s. A settlement still pending a moment after this device handed it
+     * in, or after the screen opened on it, gets one more finish, which starts it again if its start was lost.
      */
     private fun follow() {
         if (away) return
@@ -368,9 +368,10 @@ class MockRunnerViewModel(
             }
     }
 
+    /** Pending a few seconds after this device handed it in, or after the screen opened on it. */
     private fun wakeUpDue(): Boolean {
-        val handedIn = handedInHere ?: return false
-        return !wokenUp && run.value.view.unsettled && handedIn.elapsedNow() >= WAKE_UP_AFTER
+        val since = handedInHere ?: unsettledSince ?: return false
+        return !wokenUp && run.value.view.unsettled && since.elapsedNow() >= WAKE_UP_AFTER
     }
 
     private suspend fun wakeUp() {

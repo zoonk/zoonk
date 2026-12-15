@@ -182,9 +182,9 @@ class MockSettlingTest {
             assertEquals(1, api.finishes)
         }
 
-    // Fails: opening a mock that's still settling sends writes the learner never asked for.
+    // Fails: a result opened while its settlement's start was lost waits forever, or the phone keeps finishing it.
     @Test
-    fun aMockOpenedWhileSettlingIsReadButNeverFinishedAgain() =
+    fun aMockOpenedWhileSettlingIsStartedAgainOnce() =
         settlingTest {
             api.mock = settling
             val viewModel = runner()
@@ -192,7 +192,7 @@ class MockSettlingTest {
             advanceTimeBy(60.seconds)
             runCurrent()
 
-            assertEquals(0, api.finishes)
+            assertEquals(1, api.finishes)
             assertTrue(rereads > 0)
             assertFalse(viewModel.openedFinished)
         }

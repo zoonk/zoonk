@@ -454,7 +454,8 @@ final class MockRun {
 
   /// Reads the mock again while its essays grade, every 3 s, and while its score or what it earned
   /// is still on the way: every second at first, then every 3 s. Still pending a few seconds after
-  /// this device handed it in, it hands it in again once, which starts a settlement that never did.
+  /// this device handed it in, or after the screen opened on it, it hands it in again once, which
+  /// starts a settlement that never did.
   func follow() async {
     let started = ContinuousClock.now
     defer { isFollowingSettlement = false }
@@ -470,7 +471,7 @@ final class MockRun {
         return
       }
 
-      if settling, !woke, let handedInAt, ContinuousClock.now - handedInAt >= pace.wakeAfter {
+      if settling, !woke, ContinuousClock.now - (handedInAt ?? started) >= pace.wakeAfter {
         woke = true
         await wake()
       } else {

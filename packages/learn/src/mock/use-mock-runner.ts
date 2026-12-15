@@ -22,7 +22,7 @@ import {
   replayKeptAnswers,
 } from "./section-moves";
 import { useMockDrafts } from "./use-mock-drafts";
-import { isSettling, useEssayGrading, useSettlement } from "./use-mock-result-reads";
+import { useEssayGrading, useSettlement } from "./use-mock-result-reads";
 import { useSpeakingStart } from "./use-speaking-start";
 
 /** A retry after the timeout is safe: a handed-in section stays handed in. */
@@ -146,9 +146,8 @@ export function useMockRunner({
   const timeUp = sectionTimeUp || questionTimeUp;
   const [busy, setBusy] = useState<MockStep | null>(null);
   const [error, setError] = useState(false);
-  const [handedInAt, setHandedInAt] = useState<number | null>(null);
   const { essayGrading, gradeEssays } = useEssayGrading({ actions, setView, view });
-  useSettlement({ actions, handedInAt, setView, view });
+  useSettlement({ actions, setView, view });
   const speaking = useSpeakingStart({ start: actions.startSpeaking, step });
   const slow = useTakingLong({ active: busy !== null, afterMs: STEP_BOUNDS.slowMs });
 
@@ -202,10 +201,6 @@ export function useMockRunner({
     drafts.reset(next);
     setQuestionTimeUp(false);
     setView(next);
-
-    if (isSettling(next) && !isSettling(view)) {
-      setHandedInAt(Date.now());
-    }
   }
 
   function move(target: number, timedOut: boolean) {
