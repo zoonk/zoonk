@@ -8,7 +8,7 @@
   "mistakes_cause_trap": "a6cb7bdb65f34de90475b28e5ad586b3c4a368d8e855e46c3ad9fbe22eeb4251",
   "mistakes_continue_practice": "de12a8412ed7fe1dab6fc2a5751947b4865ec5237099252d60e45f674fb63eab",
   "mistakes_empty_fixed": "a39375a44abf9da4d0b649d1f59347f6a4a31991e70259689e2799a0f8fb9885",
-  "mistakes_empty_open": "6359f7a39b70cfefff26d05aad0b1566724d2b1dbfd9b88759231d39ef4769bf",
+  "mistakes_empty_open": "33871703e21a08933e9f1ef7f168d40ceb53d9b216c5107960652d06420383c4",
   "mistakes_empty_unavailable": "e9d98b26d180987a957fb26fd8c2d3c377d6a5dd1e781c8283fa7967d27ad090",
   "mistakes_more_failed": "f14cbfa9e84bb4ff9a1e53669a8b36787fa33876af27d279d68e76988b6509b4",
   "mistakes_notebook_title": "6a19e87d36aa8f8e2622bef4cac0349f0dc48209b69b3f50342098a9adaae185",
@@ -60,7 +60,7 @@
     <string name="mistakes_unavailable_reason">Queste domande sono cambiate o sono state rimosse, quindi non devi più esercitarti.</string>
     <string name="mistakes_continue_practice">Continua a esercitarti</string>
     <string name="mistakes_other_questions">Altre domande</string>
-    <string name="mistakes_empty_open">Per ora non c’è nulla da correggere. Qui compaiono gli errori delle tue lezioni e dei tuoi ripassi.</string>
+    <string name="mistakes_empty_open">Qui compaiono gli errori delle tue lezioni e dei tuoi ripassi.</string>
     <string name="mistakes_empty_fixed">Qui compaiono gli errori che correggi durante le esercitazioni.</string>
     <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Mostra altro</string>

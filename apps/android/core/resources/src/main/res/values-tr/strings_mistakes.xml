@@ -8,7 +8,7 @@
   "mistakes_cause_trap": "9e006037776a5485f9364a6fa5890a560f026b512ae4ee7554f7c1a71ae38036",
   "mistakes_continue_practice": "14bc201d400fae02a1b040f513e7af90a191058911958d6e609889dc0182aa65",
   "mistakes_empty_fixed": "089f7835a8aee2076e39b281f0a78c404279ae9ac3e37e1c5c7c3c3134caea54",
-  "mistakes_empty_open": "dd89bd9c81715cd3f9d13beadc0f2d44b4876298bdb3435e4bd8bdff7c358806",
+  "mistakes_empty_open": "0a51894c64600a2cedc12e926e5a867ef1f39225bd7dd9982724849d95b268b9",
   "mistakes_empty_unavailable": "410af0ba6648ab3db1b56ef27a982127009111b42b78e420a0eaa27da5fb43c0",
   "mistakes_more_failed": "a9e4bd3bf2b9af6648c522be5b9f856b21be11c43ff54e92c1a19ef31da09a0a",
   "mistakes_notebook_title": "0b7cd0639fb2f102aa808eca7685e863ad69c4b2ef7e9786b3bf8e572c9bff62",
@@ -59,7 +59,7 @@
     <string name="mistakes_unavailable_reason">Bu sorular değişti ya da kaldırıldı; artık bunları çalışmana gerek yok.</string>
     <string name="mistakes_continue_practice">Çalışmaya devam et</string>
     <string name="mistakes_other_questions">Diğer sorular</string>
-    <string name="mistakes_empty_open">Şu an düzeltecek bir yanlışın yok. Derslerde ve tekrarlarda yaptığın yanlışlar burada görünür.</string>
+    <string name="mistakes_empty_open">Derslerde ve tekrarlarda yaptığın yanlışlar burada görünür.</string>
     <string name="mistakes_empty_fixed">Alıştırmalarda düzelttiğin yanlışlar burada görünür.</string>
     <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Daha fazla göster</string>

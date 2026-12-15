@@ -3,7 +3,6 @@
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { EllipsisIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import {
@@ -15,7 +14,7 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
-import { SavedBookmarkIcon } from "../saves/save-button";
+import { BookmarkHint } from "../saves/bookmark-hint";
 import { useKeptRows } from "../saves/use-kept-rows";
 import { LessonSaveButton } from "./lesson-save-button";
 import { type LessonSaves } from "./use-lesson-saves";
@@ -109,32 +108,6 @@ function Unavailable({ lessons, saves }: { lessons: readonly SavedLesson[]; save
   );
 }
 
-/** A lesson's top bar, drawn small with its bookmark ringed, shows where saving happens. */
-function BookmarkHint({ title }: { title: string | null }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="border-border flex w-full max-w-md flex-col overflow-hidden rounded-2xl border"
-      data-slot="bookmark-hint"
-    >
-      <div className="flex h-14 items-center gap-3 border-b px-4">
-        <XIcon className="text-muted-foreground size-5 shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-center text-sm font-medium">{title}</span>
-        <span className="bg-energy/15 ring-energy/40 flex size-9 shrink-0 items-center justify-center rounded-full ring-2">
-          <SavedBookmarkIcon className="text-energy size-4.5" saved={false} />
-        </span>
-        <EllipsisIcon className="text-muted-foreground size-5 shrink-0" />
-      </div>
-      <div className="flex flex-col gap-3 px-5 py-5">
-        <span className="bg-surface-3 h-2 w-2/3 rounded-full" />
-        <span className="bg-surface-3 h-2 w-11/12 rounded-full" />
-        <span className="bg-surface-3 h-2 w-4/5 rounded-full" />
-        <span className="bg-surface-3 h-2 w-1/2 rounded-full" />
-      </div>
-    </div>
-  );
-}
-
 /** The one thing to do, over where saving happens, drawn. */
 function NothingSaved({ hintTitle }: { hintTitle: string | null }) {
   const t = useExtracted();
@@ -148,7 +121,7 @@ function NothingSaved({ hintTitle }: { hintTitle: string | null }) {
           message: "Tap the bookmark in any lesson.",
         })}
       </p>
-      <BookmarkHint title={hintTitle} />
+      <BookmarkHint kind="lesson" title={hintTitle} />
     </div>
   );
 }

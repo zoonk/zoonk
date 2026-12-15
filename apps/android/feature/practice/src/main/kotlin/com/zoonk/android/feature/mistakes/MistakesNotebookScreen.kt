@@ -79,6 +79,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.CollectionPreview
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.DisclosureRow
@@ -91,6 +92,7 @@ import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.PreviewKind
 import com.zoonk.android.ui.components.SuccessEyebrow
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
@@ -633,17 +635,23 @@ private fun NotebookTabs(
 
 @Composable
 private fun EmptyNotebook(tab: NotebookTab) {
-    val message =
-        when (tab) {
-            NotebookTab.Open -> R.string.mistakes_empty_open
-            NotebookTab.Fixed -> R.string.mistakes_empty_fixed
-            NotebookTab.Unavailable -> R.string.mistakes_empty_unavailable
+    when (tab) {
+        NotebookTab.Open -> {
+            CollectionPreview(PreviewKind.ToFix, stringResource(R.string.mistakes_empty_open))
         }
-    Text(
-        stringResource(message),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+
+        NotebookTab.Fixed -> {
+            CollectionPreview(PreviewKind.Fixed, stringResource(R.string.mistakes_empty_fixed))
+        }
+
+        NotebookTab.Unavailable -> {
+            Text(
+                stringResource(R.string.mistakes_empty_unavailable),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
 }
 
 @Composable

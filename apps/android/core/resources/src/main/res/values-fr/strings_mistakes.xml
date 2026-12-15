@@ -8,7 +8,7 @@
   "mistakes_cause_trap": "c77550171a548d3c5d429b6fbe423fb2b1f477c0f0cc17b27f594bf9a27ba388",
   "mistakes_continue_practice": "7424fac848a90719d3273c72873e44fe3e2efca33c9e7ca8b72e4fba1ba4c1bd",
   "mistakes_empty_fixed": "74343964ffc040ef2ee5b1c959ecd450e601469d7717b38f928c06e22c788bb1",
-  "mistakes_empty_open": "e625c6979d6ed80a872413a2e9ac57ae0a868dacc473036d0107531d7c3c3757",
+  "mistakes_empty_open": "f7f4d2487f79c1287fae6bfb9aba4beb68a1b04a5458c52c840f8c98cb73a5ff",
   "mistakes_empty_unavailable": "aafb42bac916e20dffae942c2d5835fd9328b8af4513da0f183273e20651cca5",
   "mistakes_more_failed": "a58db17df65abdf5bed312a0a24c0402fce355750c5d9e9a2f886f3f50ab17fc",
   "mistakes_notebook_title": "dd28a2802df57f96800bc47ef85cc0e466240497c84c059eb590382f1b24dcb2",
@@ -60,7 +60,7 @@
     <string name="mistakes_unavailable_reason">Ces questions ont changé ou ont été supprimées, tu n’as donc plus besoin de t’entraîner à y répondre.</string>
     <string name="mistakes_continue_practice">Continuer à corriger tes erreurs</string>
     <string name="mistakes_other_questions">Autres questions</string>
-    <string name="mistakes_empty_open">Rien à corriger pour le moment. Les erreurs de tes leçons et de tes révisions apparaîtront ici.</string>
+    <string name="mistakes_empty_open">Les erreurs de tes leçons et de tes révisions apparaîtront ici.</string>
     <string name="mistakes_empty_fixed">Les erreurs que tu corriges en t’entraînant apparaissent ici.</string>
     <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Afficher plus</string>
