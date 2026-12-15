@@ -14,6 +14,7 @@ import {
   type Comparison,
   compareLayout,
   markActions,
+  otherSelectedTabId,
   pickedIds,
   snapshotLayout,
 } from "./states-probe.mts";
@@ -48,6 +49,10 @@ const FIELD_SETTLE_MS = 700;
 const STEP_SETTLE_MS = 300;
 const ACT_TIMEOUT_MS = 2000;
 
+async function click(element: Locator) {
+  await element.click({ timeout: ACT_TIMEOUT_MS });
+}
+
 async function walk(
   page: Page,
   {
@@ -67,6 +72,8 @@ async function walk(
   const steps: Step[] = [];
   const findings: Finding[] = [];
   const coverage: WalkCoverage = { actionsSkipped: 0, actionsTried: 0, panelsOpened: 0 };
+
+  const marked = (id: string) => page.locator(`[data-zoonk-act="${id}"]`).first();
 
   async function reload() {
     await loadPage(page, url, guard);
@@ -148,30 +155,20 @@ async function walk(
 
     const picked = await page.evaluate(pickedIds);
 
-    await step(
-      action,
-      "picking",
-      async () => element.click({ timeout: ACT_TIMEOUT_MS }),
-      STEP_SETTLE_MS,
-      "press",
-    );
+    await step(action, "picking", async () => click(element), STEP_SETTLE_MS, "press");
 
     await step(
       action,
       "unpicking",
       async () => {
         if (!radio) {
-          await element.click({ timeout: ACT_TIMEOUT_MS });
+          await click(element);
           return;
         }
 
         for (const id of picked.filter((other) => other !== action.id)) {
           // oxlint-disable-next-line no-await-in-loop -- Each unpick is a click on the walk's one page, and the next reads what it left.
-          await page
-            .locator(`[data-zoonk-act="${id}"]`)
-            .first()
-            .click({ timeout: ACT_TIMEOUT_MS })
-            .catch(() => null);
+          await click(marked(id)).catch(() => null);
         }
       },
       STEP_SETTLE_MS,
@@ -180,10 +177,14 @@ async function walk(
   }
 
   async function open(action: Action, element: Locator) {
+    const tab = action.kind === "fold" && action.role === "tab";
+    const selected = tab ? await element.evaluate(otherSelectedTabId) : null;
+    const undo = tab ? actions.find((other) => other.id === selected) : action;
+
     await step(
       action,
       action.kind === "panel" ? "pressing" : "opening",
-      async () => element.click({ timeout: ACT_TIMEOUT_MS }),
+      async () => click(element),
       STEP_SETTLE_MS,
       "press",
     );
@@ -212,8 +213,8 @@ async function walk(
       async () => {
         const closed = await closeOverlay(page);
 
-        if (!closed && !panel && (action.kind === "fold" || action.kind === "panel")) {
-          await element.click({ timeout: ACT_TIMEOUT_MS });
+        if (!closed && !panel && (undo?.kind === "fold" || undo?.kind === "panel")) {
+          await click(marked(undo.id));
         }
 
         return closed;
@@ -275,7 +276,7 @@ async function walk(
   }
 
   async function act(action: Action) {
-    const element = page.locator(`[data-zoonk-act="${action.id}"]`).first();
+    const element = marked(action.id);
     // The pointer leaves the last control first, so its hover ending isn't this step's change.
     await page.mouse.move(0, 0);
     await settle(page, STEP_SETTLE_MS);
@@ -310,7 +311,9 @@ async function walk(
 
   await presses?.overlaps("at rest", "");
 
-  for (const action of await page.evaluate(markActions, "body")) {
+  const actions = await page.evaluate(markActions, "body");
+
+  for (const action of actions) {
     // oxlint-disable-next-line no-await-in-loop -- The walk acts on its one page, one action at a time, and measures what each moved.
     await act(action);
   }
