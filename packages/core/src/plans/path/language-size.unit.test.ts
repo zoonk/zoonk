@@ -142,10 +142,13 @@ describe(keepSituationLessons, () => {
     expect(kept.map((each) => each.lessonId)).toStrictEqual(written.map((each) => each.lessonId));
   });
 
-  it("counts the lessons a learner finished in a shared chapter for the situation they finished them under", () => {
+  it.each([
+    ["a chapter two situations share", ["s1", "s2"]],
+    ["a lesson linked to another situation since", ["s2"]],
+  ])("counts a lesson finished under a situation for it, in %s", (_case, skillIds) => {
     const shared = Array.from({ length: 4 }, (_, index) => ({
       ...lesson(`l${index + 1}`, index + 1),
-      skillIds: ["s1", "s2"],
+      skillIds,
     }));
 
     const kept = keepSituationLessons({

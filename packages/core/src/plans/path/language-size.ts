@@ -307,8 +307,8 @@ function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
  * lessons in course order up to its size, plus every lesson they asked to go deeper with. A lesson
  * two situations share counts for the one the path assigns it to and is narrowed to it, so the
  * path's own assignment of what's left can't move it; a settled one counts for the situation the
- * learner settled it under, or another situation's credit would leave its own a lesson short. A
- * situation whose course outline is its size keeps it whole.
+ * learner settled it under, even once it's linked elsewhere, or another situation's credit would
+ * leave its own a lesson short. A situation whose course outline is its size keeps it whole.
  */
 export function keepSituationLessons<Lesson extends PlannerLesson>({
   graph,
@@ -328,13 +328,11 @@ export function keepSituationLessons<Lesson extends PlannerLesson>({
   );
 
   const settled = new Set(settledUnder.keys());
+  const planned = new Set(graph.skills.map((skill) => skill.skillId));
 
   const pinned = lessons.map((lesson) => {
     const skillId = settledUnder.get(lesson.lessonId);
-
-    return skillId && lesson.skillIds.length > 1 && lesson.skillIds.includes(skillId)
-      ? { ...lesson, skillIds: [skillId] }
-      : lesson;
+    return skillId && planned.has(skillId) ? { ...lesson, skillIds: [skillId] } : lesson;
   });
 
   const deeper = new Set((settings.deepenings ?? []).flatMap((deepening) => deepening.lessonIds));

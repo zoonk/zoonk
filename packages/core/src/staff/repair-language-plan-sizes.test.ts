@@ -147,6 +147,24 @@ describe(repairLanguagePlanSizes, () => {
 
     expect(preview.unverified).toContain(plan.id);
 
+    const unrelated = await prisma.languageSkillGraph.create({
+      data: {
+        generatedAt: new Date(),
+        graph: { phases: [], skills: [] },
+        model: "test",
+        promptKey: crypto.randomUUID(),
+        promptVersion: "test",
+        runId: crypto.randomUUID(),
+      },
+    });
+
+    const mismatched = await repairLanguagePlanSizes({
+      apply: true,
+      plan: { graphId: unrelated.id, id: plan.id },
+    });
+
+    expect(mismatched).toMatchObject({ stretched: [], unverified: [plan.id] });
+
     await repairLanguagePlanSizes({ apply: true, plan: { graphId, id: plan.id } });
 
     const repaired = await savedGraph(plan.id);

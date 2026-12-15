@@ -21,6 +21,8 @@ export type LanguagePlanSizeRepair =
       /** Plans with an aim whose skill graph is gone, so their sizes can't be checked. */
       unverified: string[];
       repaired: number;
+      /** With `apply`, plans already at their graph's sizes whose path was laid out again. */
+      relaid: number;
       /** The id to pass as `after` for the next page, or null after the last one. */
       next: string | null;
     };
@@ -72,16 +74,20 @@ async function repairPlan({
   plan: { goalId: string; graph: unknown; id: string };
   sizes: Sizes | undefined;
 }) {
-  if (!sizes) {
+  const graph = parsePlanGraph(plan.graph);
+
+  if (!sizes || !graph.skills.some((skill) => sizes.has(skill.skillId))) {
     return { planId: plan.id, unverified: true } as const;
   }
 
-  const graph = parsePlanGraph(plan.graph);
   const bands = await loadBands(graph);
   const restored = restoreGraphSizes({ bands, graph, sizes });
 
+  // A plan already at its graph's sizes may still hold a path laid out before a fix to what fills
+  // a situation, so applying lays it out again; nothing changes when its path is current.
   if (!restored) {
-    return null;
+    const refreshed = apply ? await refreshGoalPath({ goalId: plan.goalId }) : null;
+    return refreshed?.status === "refreshed" ? ({ planId: plan.id, relaid: true } as const) : null;
   }
 
   const report = { after: countLessons(restored), before: countLessons(graph), planId: plan.id };
@@ -181,7 +187,8 @@ export async function repairLanguagePlanSizes({
   }
 
   const unverified = results.flatMap((result) => ("unverified" in result ? result.planId : []));
-  const sized = results.flatMap((result) => ("unverified" in result ? [] : [result]));
+  const relaid = results.filter((result) => "relaid" in result).length;
+  const sized = results.flatMap((result) => ("repaired" in result ? [result] : []));
   const repaired = sized.filter((result) => result.repaired).length;
   const next = plans.length === PAGE_SIZE ? (plans.at(-1)?.id ?? null) : null;
   const stretched = sized.map(({ repaired: _repaired, ...result }) => result);
@@ -189,11 +196,12 @@ export async function repairLanguagePlanSizes({
   audit({
     checked: plans.length,
     ...(named && { graphId: named.graphId, planId: named.id }),
+    relaid,
     repaired,
     status: "ready",
     stretched: stretched.length,
     unverified: unverified.length,
   });
 
-  return { checked: plans.length, next, repaired, status: "ready", stretched, unverified };
+  return { checked: plans.length, next, relaid, repaired, status: "ready", stretched, unverified };
 }
