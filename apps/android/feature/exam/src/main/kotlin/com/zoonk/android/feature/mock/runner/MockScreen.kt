@@ -400,14 +400,17 @@ private fun MockTimeUp(
     }
 }
 
-/** Handed in but not graded yet, as when grading didn't go through. */
+/**
+ * Handed in but not graded yet: a typed answer still being graded, which the mock is read again for, or a hand-in that
+ * didn't go through. It turns into the result once the score is in.
+ */
 @Composable
 private fun MockHandedIn(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     onClose: () -> Unit,
 ) {
-    val finishing = run.busy == MockStep.Finish
+    val finishing = run.busy == MockStep.Finish || run.view.status == MockExam.Status.HANDED_IN
     MockStepFrame(
         viewModel,
         run,
