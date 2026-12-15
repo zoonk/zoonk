@@ -29,6 +29,7 @@ import androidx.core.graphics.get
 import com.zoonk.android.ui.components.DrawnDescriptionsKey
 import com.zoonk.android.ui.components.EditorScrollKey
 import com.zoonk.android.ui.components.FoldedPassageKey
+import com.zoonk.android.ui.components.LayoutAppFrameKey
 import com.zoonk.android.ui.components.LayoutNoWordsKey
 import com.zoonk.android.ui.components.LayoutPageMarginKey
 import com.zoonk.android.ui.components.LayoutPart
@@ -102,6 +103,8 @@ internal object LayoutCapture {
             "version" to 2,
             "measuredRules" to PAGE_RULES,
             "platform" to "android",
+            // A screen drawn inside AppShell is the app's; its content alone, or a dialog's window, isn't.
+            "frame" to if (top.drawsAppFrame()) "app" else "content",
             "scenario" to (scenario ?: NOT_DECLARED),
             "screen" to testName(),
             "configuration" to configuration(config, bitmap, density),
@@ -126,6 +129,8 @@ internal object LayoutCapture {
         // Only the configuration's night mode: a test that passes its theme a scheme of its own isn't seen.
         "scheme" to if (config.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) "dark" else "light",
     )
+
+    private fun SemanticsNode.drawsAppFrame(): Boolean = config.contains(LayoutAppFrameKey) || children.any { it.drawsAppFrame() }
 
     /** A dialog's or a sheet's window is its own surface for the one-filled-action check. */
     private fun surface(view: View): String {
