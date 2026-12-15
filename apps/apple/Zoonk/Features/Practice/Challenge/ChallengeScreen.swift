@@ -117,19 +117,10 @@ struct ChallengeScreen: View {
       }
 
       if isWriting {
-        HStack(spacing: 12) {
-          ProgressView()
-          VStack(alignment: .leading) {
-            Text(
-              "Getting your challenge ready", tableName: "Practice"
-            )
-            .typeStyle(.body.weight(.semibold))
-            Text(
-              "It starts here when it's ready.", tableName: "Practice",
-              comment: "A challenge waits for its questions."
-            )
-            .typeStyle(.note).foregroundStyle(.mutedForeground)
-          }
+        let title = Text("Getting your challenge ready", tableName: "Practice")
+        VStack(alignment: .leading, spacing: 12) {
+          title.typeStyle(.sectionTitle).accessibilityAddTraits(.isHeader)
+          QuestionWritingMeter(title: title, seconds: 32)
         }
       }
 

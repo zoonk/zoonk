@@ -148,8 +148,6 @@
   "onboarding_placement_ready": "d40f60d6674bb7da6afd002a133fd0feab63e9ae255465d7a236637045e5e9aa",
   "onboarding_placement_stop": "a5f46072efab4947c73353fb431669550ab00b40642c221c3429e236f77725dc",
   "onboarding_placement_unavailable_title": "c62062557c6fb8436cf4d79424ba86c550fe4e9bbea2ab82018ad516301c372d",
-  "onboarding_placement_waiting_material": "521b474f039387ed4517acdb64262f75e5dcd5ec999acf9e06ea8c05cb19aedf",
-  "onboarding_placement_waiting_time": "dc04c08763dc0bdb1e86296251ee6c25fb4a14b190b41b6f5d0f1a92778b7ae3",
   "onboarding_plan_answers_saved": "80d2470c670ea42423e2b1c705631026008f07043041a610c65150463fb5dd6b",
   "onboarding_plan_not_started": "e58e677724da223ea0cb468f5e4ce158c05f548b97bde6aa8a72fbda199d6eac",
   "onboarding_plan_so_far": "ce2ef0eb9fffc06dd88c40adb1ad804f9eba1001694cb18fd0d212f63ec55f5b",
@@ -194,20 +192,15 @@
   "onboarding_reason_your_words": "a1a59090ba63b8059a2ab00ba6476f61a778b8bb665a63f81dbf4f67e9dc88fe",
   "onboarding_remove_material": "c7e594d6178ada49a1b2d78eba5036499bde8305a9fa892504d337c7da3ca250",
   "onboarding_remove_text": "d61122b160c998cb1833d58bdb4f44f4ecf9aea7edafb55c36535afc9f69aa62",
-  "onboarding_reveal_building_description": "c166f4529d3306fbc71c9a5948dc5fcdf52d0c1cebc93d5704497fcadb3446c2",
   "onboarding_reveal_building_title": "d3c86e343b8e90c8b39f01fb5d537cab4b9905b19a584cf5526bce8b186c0655",
   "onboarding_reveal_choosing": "8c1e8fa6f7b568523fd7fa5294354ea20645aaac9c70d8e536abc78b0c0d6677",
   "onboarding_reveal_getting_ready": "9a2803796beff7f5b6ac5333bda7078c9f01d04359719a0983f81499e9d31b45",
   "onboarding_reveal_no_sitting": "28f0d1a969762ea58c337fde783df573ab86a366307969e79e1398848ed5e71e",
   "onboarding_reveal_phases": "9884e451d3f1ebacb974f1bbf151c5bd005acc265bf6dad89758a93f35da41e1",
   "onboarding_reveal_reading_done_step": "fc21b28cc4ef9ecce86802ce61dd09f3e157bd6c9712bd76b9637143cf2004e4",
-  "onboarding_reveal_reading_guide": "5537d689d5611e8a35e06e13401d5bea3ad589322ecb228d0ed33ab958bbe9ef",
-  "onboarding_reveal_reading_last": "9aec7d86da807d490581c8c29464806fe21df0fc0cb50763cb51be8b8759009a",
+  "onboarding_reveal_reading_guide": "d0813e2c282711404e0427e0f2ded897055f9c786789943acdebb5d09493277a",
+  "onboarding_reveal_reading_last": "3515c8d8cedabca1f9a1b6897d476d9a3f300270097165b82d8b6a971d9cc7bf",
   "onboarding_reveal_reading_last_title": "999a14d7d5b7fc20f8a59c31055ad113bb7ce35c7d3d0bafd033024b3ccaf26c",
-  "onboarding_reveal_reading_line_dates": "67d10de7a8cb1155a48fdfa9afa2bd63ab246f9b6a253d3799bf46661d82d18c",
-  "onboarding_reveal_reading_line_fit": "37c1755c9984251064f9b7043015a6f13f8f7771e50d7fe2a9ba3ad73fb20e16",
-  "onboarding_reveal_reading_line_guide": "9b793a16782488b5e4e1040f71ff1e22cc3da9659ff82a2f47a906dd20ebf297",
-  "onboarding_reveal_reading_line_notice": "6bb939a6567bc0040a5c6fd5d9c378ceb076205f705996e7012b87d4d0c14002",
   "onboarding_reveal_reading_notice": "86d529164d291accc9aa8f7d9a8c572902e8f4083165bfa853600be9e7cdf45f",
   "onboarding_reveal_reading_step": "028a3dadc82a9da2ce9aff8375cee357607f8648e6ceb3294f25928ca3c73bf4",
   "onboarding_reveal_reading_title": "489255eddd4e7dabc9a6868ec29bccaba37c3888715f55ba306e91558e8c6411",
@@ -289,7 +282,6 @@
   "onboarding_unclear_task_description": "5db4bc31e7d6db181ff59d926625d5157ae4210c81d6a256ca85028979f111b0",
   "onboarding_unclear_task_title": "b5bd1789cece64cdb74fd57eec7cee7d71b6454a5f6af2a499010e1f3614237b",
   "onboarding_unclear_title": "ab97898f51482d5b5c49e8c41bca95a5300dd0d95c61789a1c78da2596ff9901",
-  "onboarding_understanding_description": "6ca6c982e8362d48f78805949c6dc3cb1aea355c2be521fd75a6e4f32c9d25b6",
   "onboarding_understanding_title": "ac327d7e0f7b39ce9e9a063b49068d6e1808f4af92af6753522fca7b535f8981",
   "onboarding_understood_free_account_title": "1c70b5eafc57cddc388bfaa7d58ad1ae008102ebe3f5b7fdd70143c6a11f703d",
   "onboarding_understood_locked_line_more": "672c0cd032667ab1906ecde2af0b4a7ae782b3b5d50d4d2ecc2d596860726fdc",
@@ -354,7 +346,6 @@
     <string name="onboarding_back_to_today">Dziś</string>
     <!-- The wait while a typed goal is read. -->
     <string name="onboarding_understanding_title">Analizujemy twój cel</string>
-    <string name="onboarding_understanding_description">Następnie pokażemy ci, jak rozumiemy twój cel.</string>
     <string name="onboarding_understood_title">Tak rozumiemy twój cel</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">Więcej celów naraz z bezpłatnym kontem</string>
@@ -536,9 +527,6 @@
     <string name="onboarding_question_failed">Nie udało nam się odpowiedzieć. Spróbuj ponownie za chwilę.</string>
     <string name="onboarding_question_sign_in">Utwórz konto, aby zadawać pytania o swoje materiały.</string>
     <string name="onboarding_question_slow_down">Zadajesz pytania jedno po drugim. Spróbuj ponownie za kilka minut.</string>
-    <string name="onboarding_placement_waiting_material">Przeczytanie twoich materiałów zajmuje kilka minut.</string>
-    <!-- Shown while the learner waits for their first questions to be prepared. “This” is the wait. -->
-    <string name="onboarding_placement_waiting_time">Zajmuje to minutę lub dwie.</string>
     <string name="onboarding_placement_ready">Twój test jest gotowy</string>
     <string name="onboarding_placement_dont_know">Jeszcze nie wiem</string>
     <string name="onboarding_placement_confirm">Potwierdź</string>
@@ -559,14 +547,13 @@
     <string name="onboarding_language_test_writing">Pisanie</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Układamy twój plan</string>
-    <string name="onboarding_reveal_building_description">Wybieramy, czego nauczysz się najpierw. Przygotowanie nowego przedmiotu może zająć minutę lub dwie.</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">Kurs z Biblioteki pasuje do twojego celu. Zacznij go teraz</string>
     <string name="onboarding_reveal_reading_title">Czytamy oficjalne dokumenty egzaminu</string>
     <string name="onboarding_reveal_reading_last_title">Czytamy oficjalne dokumenty z poprzedniej edycji egzaminu</string>
     <string name="onboarding_reveal_reading_notice">Twój plan uwzględni przedmioty, tematy i terminy egzaminu.</string>
-    <string name="onboarding_reveal_reading_guide">W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora. Zwykle zajmuje to kilka minut.</string>
-    <string name="onboarding_reveal_reading_last">Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty. Zwykle potrzebujemy kilku minut na przeczytanie dokumentów.</string>
+    <string name="onboarding_reveal_reading_guide">W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora.</string>
+    <string name="onboarding_reveal_reading_last">Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty.</string>
     <string name="onboarding_reveal_reading_done_step">Twój plan na podstawie podanych informacji</string>
     <string name="onboarding_reveal_reading_step">Czytamy oficjalne dokumenty</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->
@@ -683,11 +670,6 @@
     <!-- On a setup question when the plan's run failed. -->
     <string name="onboarding_plan_stopped">Przerwano przygotowywanie twojego planu</string>
     <string name="onboarding_plan_answers_saved">Twoje odpowiedzi są zapisane. Spróbuj ponownie, żeby plan był gotowy, gdy skończysz odpowiadać na pytania.</string>
-    <!-- Detail lines while an exam's official documents are read. -->
-    <string name="onboarding_reveal_reading_line_notice">Ustalamy, jakie przedmioty i tematy obejmuje egzamin…</string>
-    <string name="onboarding_reveal_reading_line_guide">Szukamy części i tematów wymienionych w informatorze…</string>
-    <string name="onboarding_reveal_reading_line_dates">Sprawdzamy terminy i formę egzaminu…</string>
-    <string name="onboarding_reveal_reading_line_fit">Dopasowujemy je do twojego planu…</string>
     <string name="onboarding_see_plan">Zobacz plan</string>
     <string name="onboarding_whats_next">Co dalej</string>
     <string name="onboarding_your_plan_ready">Twój plan jest gotowy</string>

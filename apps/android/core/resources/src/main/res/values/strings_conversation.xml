@@ -138,10 +138,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_opens_here">This takes about half a minute.</string>
     <string name="conversation_writing_call">Writing your call</string>
     <string name="conversation_writing_call_phase">Writing the call for your level</string>
-    <string name="conversation_writing_call_line_1">Choosing who you\'ll talk to…</string>
-    <string name="conversation_writing_call_line_2">Writing what they say first…</string>
-    <string name="conversation_writing_call_line_3">Picking what to get across…</string>
-    <string name="conversation_writing_call_line_4">Adding phrases you can lean on…</string>
     <!-- Exam speaking tasks: an official exam's speaking task practiced on a call, with an AI in the examiner's place. -->
     <!-- The exam and the task's place in its paper, such as "DELE B2 · Task 2 of 4". -->
     <string name="conversation_exam_task_title">%1$s · Task %2$s of %3$s</string>
@@ -204,10 +200,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_mock_repetition">Repeating sentences</string>
     <string name="conversation_writing_task">Writing your task</string>
     <string name="conversation_writing_task_phase">Writing a card like the exam\'s</string>
-    <string name="conversation_writing_task_line_1">Picking a new topic…</string>
-    <string name="conversation_writing_task_line_2">Writing the card\'s instructions…</string>
-    <string name="conversation_writing_task_line_3">Preparing what the examiner says…</string>
-    <string name="conversation_writing_task_line_4">Adding phrases you can lean on…</string>
     <string name="conversation_time_used">%1$s</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_argue_view">Argue a point of view</string>

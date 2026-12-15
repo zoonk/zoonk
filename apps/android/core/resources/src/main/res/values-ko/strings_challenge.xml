@@ -30,8 +30,6 @@
   "challenge_win_line_recordings": "97373b1331ce12315193ceea704270bb67dd8c709b9e3d90cf4f9800465bfeec",
   "challenge_win_line_right": "f8bcc45521386c26e1d054558e1b15bbf4e6a492c2107eac7502c8434fdc2602",
   "challenge_writing": "8fdd9c2f8d24a32033323abd62800091e79c6fa3de9fe80080bc283b5d21d997",
-  "challenge_writing_detail": "92b56e57c0d3580f4669fc5c2eb41fb58aa89440ca848ad34367449ddeb08aea",
-  "challenge_writing_line": "ed861d42ca1a723b92fe14896cc74fe67f193e8c969c2f760b14c7a9e87691c0",
   "challenge_writing_questions": "ffc156d100acde83edab17910b4a667ebed5bc79a0942d9ab8c1d6fd9eb4ae2a",
   "challenge_writing_title": "9ea91efe4abfd2efd4e806f930b1e771716048e09d974e9c777cdfc820756541"
 }
@@ -39,9 +37,7 @@
 <resources>
     <string name="challenge_writing">챌린지를 만들고 있어요</string>
     <string name="challenge_writing_questions">공부한 내용으로 문제를 만들고 있어요</string>
-    <string name="challenge_writing_line">문제로 확인할 스킬을 고르고 있어요…</string>
     <string name="challenge_writing_title">챌린지를 준비하고 있어요</string>
-    <string name="challenge_writing_detail">준비되면 여기서 시작돼요.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">트릭스터 이기기</string>
     <string name="challenge_weekly_detail">학습한 내용에 관한 문제.</string>
