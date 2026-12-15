@@ -182,12 +182,8 @@ test.describe("Exams API", () => {
 
     expect(step.status).toBe("finished");
 
-    const finished = await readBody({
-      response: await api.get(path),
-      schema: mockViewResponseSchema,
-    });
-
-    expect(finished).toMatchObject({
+    // The hand-in answers with the graded mock, so the app needs no second read to show it.
+    expect(step.mock).toMatchObject({
       result: {
         net: { blank: 1, net: questions.length - 1, right: questions.length - 1, wrong: 0 },
         scoring: "net",
@@ -294,9 +290,12 @@ test.describe("Exams API", () => {
       schema: mockStepResponseSchema,
     });
 
-    expect(finished).toStrictEqual({ status: "finished" });
+    expect(finished.status).toBe("finished");
 
     const view = await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
+
+    expect(view.result).toStrictEqual(finished.mock.result);
+
     const blank = (running.current?.questions.length ?? 0) - 2;
 
     expect(view).toMatchObject({
