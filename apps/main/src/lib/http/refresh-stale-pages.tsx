@@ -1,7 +1,7 @@
 "use client";
 
 import { type RouterTransitionType } from "next";
-import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
+import { usePathname, useRouter, useSelectedLayoutSegments } from "next/navigation";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 import { onOtherTabWrite, takeSettledAppWrites } from "./app-write-ledger";
 
@@ -24,7 +24,7 @@ export function noteRouterTransition(navigationType: RouterTransitionType): void
 export function RefreshStalePages() {
   const router = useRouter();
   const pathname = usePathname();
-  const inFrame = useSelectedLayoutSegment() === FRAME_SEGMENT;
+  const inFrame = useSelectedLayoutSegments().includes(FRAME_SEGMENT);
   const shown = useRef<{ inFrame: boolean; pathname: string } | null>(null);
   const readAt = useRef(0);
   const otherTabWrote = useRef(false);
