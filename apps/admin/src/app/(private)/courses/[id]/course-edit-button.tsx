@@ -53,13 +53,10 @@ function CourseEditForm({ course, onSaved }: { course: EditedCourse; onSaved: ()
     action: async (previous, formData) => {
       const { error } = await submitWithPasskey(updateCourseAction, formData);
 
-      if (!error) {
-        onSaved();
-      }
-
       return { error, submissionId: previous.submissionId + 1 };
     },
     initialState: { error: null, submissionId: 0 },
+    onSuccess: onSaved,
     report: "inline",
   });
 

@@ -32,16 +32,22 @@ extension ShapeStyle where Self == Color {
   static var card: Color { Color(.card) }
   static var popover: Color { Color(.popover) }
   static var muted: Color { Color(.muted) }
+  static func studyTrack(_ contrast: ColorSchemeContrast) -> Color {
+    Color(.foreground).opacity(contrast == .increased ? 0.5 : 0.2)
+  }
   static var surface3: Color { Color(.surface3) }
   static var border: Color { Color(.border) }
   static var input: Color { Color(.input) }
   static var selectedTint: Color { Color(.selectedTint) }
 
   static var vizAccent: Color { Color(.vizAccent) }
+  static var vizAccentSoft: Color { Color(.vizAccentSoft) }
   static var vizAccentText: Color { Color(.vizAccentText) }
   static var vizHighlight: Color { Color(.vizHighlight) }
+  static var vizHighlightSoft: Color { Color(.vizHighlightSoft) }
   static var vizHighlightText: Color { Color(.vizHighlightText) }
   static var vizSecondary: Color { Color(.vizSecondary) }
+  static var vizSecondarySoft: Color { Color(.vizSecondarySoft) }
   static var vizSecondaryText: Color { Color(.vizSecondaryText) }
   static var vizSeries4: Color { Color(.vizSeries4) }
   static var vizSeries5: Color { Color(.vizSeries5) }

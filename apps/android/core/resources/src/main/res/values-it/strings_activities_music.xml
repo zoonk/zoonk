@@ -3,8 +3,6 @@
 {
   "activities_music_answer_on_guitar": "85416b20f63059305f61c76938c9fd48c200236eae7ed2982b374f2d217b6375",
   "activities_music_badge_ear_training": "e77f71d698e1676faf46e3f68e2a02b29df3edd1f308e27473c56be23923eaa2",
-  "activities_music_badge_play_it": "c7d2a5150d45efa948420a6601a1360e73089a2756b5aeeac551b1c06585d3b6",
-  "activities_music_badge_read_listen": "d035489ba96080c6a95aa1a15918f91c51216fc80208fbbf56d73830e29f6651",
   "activities_music_badge_tap_along": "3232e981e434525b4002551190227bf8bac62e623ecc9a0416a7956399ab9373",
   "activities_music_bar_notes": "d3a2fe8a86729ccf3bc53448c3ac697758b1c8ec51853b83ff989df29d7cf675",
   "activities_music_bar_of": "99a7cf9ec1908d1ca85ac3c8811e9b6e5de3aea1133bd1809d12beac3ebb4cd2",
@@ -86,10 +84,8 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="activities_music_badge_play_it">Suona</string>
     <string name="activities_music_badge_ear_training">Allenamento dell’orecchio</string>
     <!-- Reading music while it plays. -->
-    <string name="activities_music_badge_read_listen">Leggi e ascolta</string>
     <string name="activities_music_badge_tap_along">Tocca a ritmo</string>
     <string name="activities_music_note_sharp">%1$s diesis</string>
     <string name="activities_music_note_flat">%1$s bemolle</string>

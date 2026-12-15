@@ -3,8 +3,6 @@
 {
   "activities_music_answer_on_guitar": "7dd609c63b0dfd0144497d0c02081beb745d41a61a83ae098ebcf896cbb6df58",
   "activities_music_badge_ear_training": "52792036758dfd567573ef7e219f25cea4e9fc489407044d7f4bc7a7965966bf",
-  "activities_music_badge_play_it": "f74bd9ab24f5987f1828c245c0920dfb5e85b677529c77b40dface531bd907f5",
-  "activities_music_badge_read_listen": "d0e3534135fcf58d44d911d142a2922e576f685e1f82cf377435025b1681e6ef",
   "activities_music_badge_tap_along": "9c15f0b02b700c67d7ae27f4961f1b03a88239721e540ee4361bf562e84079c7",
   "activities_music_bar_notes": "7fab6c6364c79044fd1a87da3a0a79d5399ff699c9a8421809ed5dd4b93dceca",
   "activities_music_bar_of": "4987ef1136bdb067d483d6cc3027b617a1373cdd44987ca20c31b43548c5d950",
@@ -86,10 +84,8 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="activities_music_badge_play_it">Joue</string>
     <string name="activities_music_badge_ear_training">Exerce ton oreille</string>
     <!-- Reading music while it plays. -->
-    <string name="activities_music_badge_read_listen">Lire et écouter</string>
     <string name="activities_music_badge_tap_along">Appuie en rythme</string>
     <string name="activities_music_note_sharp">%1$s dièse</string>
     <string name="activities_music_note_flat">%1$s bémol</string>

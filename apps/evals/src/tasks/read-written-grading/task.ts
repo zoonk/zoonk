@@ -95,7 +95,7 @@ export const readWrittenGradingTask: Task<
     reads: "The grader marks every learner's written answers on this sheet",
     reason:
       "A wrong criterion, scale or rule misgrades every answer to the task; a dropped passage leaves the task without a total",
-    waits: "Prepared from the exam's documents before learners practice",
+    waits: "A learner setting up a new exam waits for the marking rules",
   },
   score: scoreWrittenGrading,
   testCases: TEST_CASES,

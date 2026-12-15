@@ -1,21 +1,34 @@
 import { saveEvalAudio } from "@/lib/audio-files";
 import { type Task } from "@/lib/types";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
-import { isSpeechModelName } from "@zoonk/ai/tasks/audio/speech-models";
+import { type SpeechModelName, isSpeechModelName } from "@zoonk/ai/tasks/audio/speech-models";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { type LanguageAudioOutput, scoreLanguageAudio } from "./scorer";
 import { type LanguageAudioInput, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "language-audio";
 
-/** Named by run, so a case's second run doesn't overwrite the first run's clip before scoring. */
-async function voiceText({
+async function candidate({
   language,
   model,
-  runId,
+  reading,
   text,
-}: LanguageAudioInput & { model: string; runId: string }) {
-  if (!isSpeechModelName(model)) {
-    throw new Error(`${model} is not a speech model.`);
+}: Pick<LanguageAudioInput, "language" | "reading" | "text"> & { model: SpeechModelName }) {
+  if (reading) {
+    const result = await voiceClipWithModel({
+      language,
+      lookAlike: null,
+      model,
+      reading,
+      requestedModel: model,
+      text,
+    });
+
+    if (result.status !== "voiced") {
+      throw new Error(result.reason);
+    }
+
+    return result.clip;
   }
 
   const { data, error } = await generateLanguageAudio({ language, model, text });
@@ -23,6 +36,23 @@ async function voiceText({
   if (error) {
     throw error;
   }
+
+  return data;
+}
+
+/** Named by run, so a case's second run doesn't overwrite the first run's clip before scoring. */
+async function voiceText({
+  language,
+  model,
+  reading,
+  runId,
+  text,
+}: LanguageAudioInput & { model: string; runId: string }) {
+  if (!isSpeechModelName(model)) {
+    throw new Error(`${model} is not a speech model.`);
+  }
+
+  const data = await candidate({ language, model, reading, text });
 
   const audioPath = await saveEvalAudio({
     audio: data.audio,

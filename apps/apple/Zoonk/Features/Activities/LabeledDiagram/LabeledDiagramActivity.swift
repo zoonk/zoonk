@@ -192,7 +192,7 @@ private struct LabeledDiagramCanvas: View {
             if mark == .wrong {
               let correction = Text(slot.label)
                 .typeWeight(.semibold)
-                .foregroundStyle(Color.primary)
+                .foregroundStyle(Color(.foreground))
 
               // The right name beside the struck one, or on its own line under it where the two
               // don't fit on the spot's line: only then does the row grow.

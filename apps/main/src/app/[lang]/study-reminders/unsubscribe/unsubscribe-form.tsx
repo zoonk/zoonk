@@ -7,6 +7,7 @@ import { TaskStopMessage } from "@zoonk/learn/_components/task-layout";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { BellOffIcon, MailCheckIcon, MailXIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -62,7 +63,14 @@ export function UnsubscribeForm({ token }: { token: string | null }) {
 
   const turnOff = () =>
     startTransition(async () => {
-      const { data } = await safeAsync(() => turnOffStudyReminderEmailAction(token));
+      const { data } = await safeAsync(() =>
+        untilNavigation(turnOffStudyReminderEmailAction(token)),
+      );
+
+      if (data === LEFT) {
+        return;
+      }
+
       setResult(data);
 
       if (!data) {

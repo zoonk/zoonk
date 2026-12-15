@@ -4,10 +4,12 @@ import { prisma } from "@zoonk/db";
 import { limitFunction } from "p-limit";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";
+import { type PageReading, withPageReadings } from "./_utils/page-readings";
+import { type ReadScan } from "./read-public-pdf";
 import { renderPdfPage } from "./render-pdf-page";
 import { renderPhotoPage } from "./render-photo-page";
 import { PAGE_BREAK, PDF_CONTENT_TYPE, sourceStructureSchema } from "./source-contract";
-import { readUploadedBlob } from "./upload-blob";
+import { readUploadedBlob, stagePdf } from "./upload-blob";
 
 export async function findOwedUpload(sourceId: string) {
   const source = await prisma.source.findFirst({
@@ -32,7 +34,16 @@ export async function findOwedUpload(sourceId: string) {
 
 export type UploadReading = NonNullable<Awaited<ReturnType<typeof findOwedUpload>>>;
 
-type PageInput = { index: number; upload: UploadReading };
+export type PublicReading = { blobUrl: string; indices: number[]; mimeType: string; public: true };
+
+export async function preparePublicReading({
+  bytes,
+  indices,
+}: Parameters<ReadScan>[0]): Promise<PublicReading> {
+  return { blobUrl: await stagePdf({ bytes }), indices, mimeType: PDF_CONTENT_TYPE, public: true };
+}
+
+type PageInput = { index: number; upload: UploadReading | PublicReading };
 
 async function renderUploadPage({ index, upload }: PageInput) {
   const blob = upload.blobUrl ? await readUploadedBlob(upload.blobUrl) : null;
@@ -51,9 +62,9 @@ async function renderUploadPage({ index, upload }: PageInput) {
 const renderPage = limitFunction(renderUploadPage, { concurrency: 4 });
 
 export async function readUploadPage(input: PageInput): Promise<string | null> {
-  const { ownerId } = input.upload;
+  const { upload } = input;
 
-  if (!ownerId) {
+  if (!("public" in upload) && !upload.ownerId) {
     throw new Error("The uploaded material could not be opened");
   }
 
@@ -64,14 +75,17 @@ export async function readUploadPage(input: PageInput): Promise<string | null> {
   }
 
   const { data } = await transcribeMaterial({
-    analytics: { contentScope: "personal", distinctId: ownerId },
+    analytics:
+      "public" in upload
+        ? { contentScope: "shared" }
+        : { contentScope: "personal", distinctId: upload.ownerId ?? undefined },
     image,
   });
 
   return data.text.replaceAll("\u0000", "").replaceAll(PAGE_BREAK, "\n");
 }
 
-export type UploadPage = { index: number; text: string };
+export type UploadPage = PageReading;
 
 /** False when nothing was saved: the source was read, removed or uploaded again meanwhile. */
 export async function saveUploadReading({
@@ -96,12 +110,9 @@ export async function saveUploadReading({
     return false;
   }
 
-  const byIndex = new Map(pages.map(({ index, text }) => [index, text]));
-  const text = (source.extractedText ?? "").split(PAGE_BREAK);
-
   const { count } = await prisma.source.updateMany({
     data: {
-      extractedText: text.map((page, index) => byIndex.get(index) ?? page).join(PAGE_BREAK),
+      extractedText: withPageReadings({ pages, text: source.extractedText }),
       readState: failed ? "failed" : "read",
     },
     where,

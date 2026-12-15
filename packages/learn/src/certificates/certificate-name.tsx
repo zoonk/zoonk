@@ -12,6 +12,7 @@ import {
 import { Input } from "@zoonk/ui/components/input";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { EnterButton } from "../_components/enter-button";
@@ -52,7 +53,11 @@ function useNameSave({
     }
 
     startTransition(async () => {
-      const { data: saved } = await safeAsync(() => save(check.trimmed));
+      const { data: saved } = await safeAsync(() => untilNavigation(save(check.trimmed)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (saved) {
         onSaved?.(check.trimmed);

@@ -1,9 +1,9 @@
 import { type MockResult } from "../../preparation/preparation-math";
 import {
   type AbilityEstimate,
-  SCORE_STEP,
   Z_90,
   poolAbilities,
+  roundScore,
   toScaleRange,
 } from "../scoring/irt";
 
@@ -70,10 +70,6 @@ export function calibrateRange({
   };
 }
 
-function toTens(value: number): number {
-  return Math.round(value / SCORE_STEP) * SCORE_STEP;
-}
-
 export function estimateIrtRange({
   abilities,
   calibration,
@@ -88,5 +84,5 @@ export function estimateIrtRange({
   }
 
   const { high, low } = toScaleRange(pooled);
-  return calibrateRange({ calibration, range: { high, low }, round: toTens });
+  return calibrateRange({ calibration, range: { high, low }, round: roundScore });
 }

@@ -2,12 +2,12 @@ package com.zoonk.android.feature.mock.runner
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,19 +43,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -82,12 +73,14 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
+import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -124,7 +117,6 @@ internal fun MockRunnerView(
     var confirming by rememberSaveable { mutableStateOf(false) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     val handIn = { confirming = true }
-    val focus = remember { FocusRequester() }
     val tip = rememberTooltipState(isPersistent = true)
     val tipSeen = rememberUnsureTipSeen()
     val scope = rememberCoroutineScope()
@@ -134,16 +126,11 @@ internal fun MockRunnerView(
         if (turningOn && tipSeen.markFirstTime()) scope.launch { tip.show() }
     }
 
-    // Keys reach the focused field first, so the runner's shortcuts never take its typing; a new question takes them back.
-    // The tip is about the question it was shown on.
-    LaunchedEffect(question.itemId) {
-        focus.requestFocus()
-        tip.dismiss()
-    }
+    LaunchedEffect(question.itemId) { tip.dismiss() }
 
     TaskScaffold(
         onClose = onClose,
-        modifier = Modifier.focusRequester(focus).focusable().onKeyEvent { runnerKey(it, viewModel, run, toggleUnsure) },
+        modifier = Modifier.screenKeys { runnerKey(it, viewModel, run, toggleUnsure) },
         title = {
             if (taskAsideBeside()) {
                 Text(mockTitle(run.view.number), Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -154,7 +141,11 @@ internal fun MockRunnerView(
         actions = {
             if (!taskAsideBeside()) {
                 val label = stringResource(R.string.mock_answer_sheet)
-                TextButton(onClick = { sheetOpen = true }, Modifier.semantics { contentDescription = label }) {
+                TextButton(
+                    onClick = { sheetOpen = true },
+                    modifier = Modifier.semantics { contentDescription = label },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                ) {
                     Text(stringResource(R.string.mock_sheet))
                 }
             }
@@ -164,7 +155,12 @@ internal fun MockRunnerView(
         aside =
             TaskAside(
                 title = stringResource(R.string.mock_answer_sheet),
-                footer = { SheetHandIn(run, onClick = handIn) },
+                footer =
+                    if (run.position < run.questions.lastIndex) {
+                        { SheetHandIn(run, onClick = handIn) }
+                    } else {
+                        null
+                    },
             ) {
                 SheetCounts(run)
                 SectionClock(current.deadline, pace, large = true)
@@ -243,7 +239,8 @@ private fun SheetHandIn(
     run: MockRun,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(onClick = onClick, enabled = !run.pending, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+    val enabled = !run.pending && (run.position < run.questions.lastIndex || run.moves.canAdvance)
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Text(stringResource(R.string.mock_hand_in))
     }
 }
@@ -272,8 +269,6 @@ private fun runnerKey(
     run: MockRun,
     onUnsure: () -> Unit,
 ): Boolean {
-    if (event.type != KeyEventType.KeyDown || event.nativeKeyEvent.repeatCount > 0) return false
-    if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return false
     event.key.pickIndex()?.let { return viewModel.pickOption(it) }
     val last = run.position >= run.questions.lastIndex
     return when (event.key) {
@@ -288,7 +283,7 @@ private fun runnerKey(
         }
 
         Key.Enter, Key.NumPadEnter -> {
-            if (event.isShiftPressed || last || run.pending || !run.moves.canAdvance) return false
+            if (last || run.pending || !run.moves.canAdvance) return false
             viewModel.go(run.position + 1)
             true
         }
@@ -636,7 +631,7 @@ internal fun SheetSections(
     val counts = run.counts
     val locale = currentLocale()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (titled) Text(stringResource(R.string.mock_sections), style = MaterialTheme.typography.titleSmall)
+        if (titled) SectionHeader(stringResource(R.string.mock_sections))
         run.view.sections.forEachIndexed { index, section ->
             val mark =
                 when (section.status) {
@@ -670,7 +665,7 @@ internal fun SheetSections(
                         stringResource(R.string.mock_handed_in)
                     } else {
                         stringResource(
-                            R.string.mock_section_answered_of,
+                            R.string.testout_answered,
                             formatNumber((if (current) counts.answered else 0).toDouble(), locale),
                             formatNumber(total.toDouble(), locale),
                         )

@@ -410,6 +410,9 @@ importers:
       portless:
         specifier: 0.19.0
         version: 0.19.0
+      postcss:
+        specifier: 8.5.35
+        version: 8.5.35
       sharp:
         specifier: 'catalog:'
         version: 0.35.6(@types/node@26.6.12)
@@ -1077,6 +1080,9 @@ importers:
       ai:
         specifier: 'catalog:'
         version: 7.1.5(zod@4.6.7)
+      mediabunny:
+        specifier: 1.66.7
+        version: 1.66.7
       server-only:
         specifier: 'catalog:'
         version: 0.0.1
@@ -1716,6 +1722,12 @@ importers:
       lucide-react:
         specifier: 'catalog:'
         version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
+      oxc-parser:
+        specifier: 0.162.0
+        version: 0.162.0
+      oxc-resolver:
+        specifier: 11.25.0
+        version: 11.25.0
       react:
         specifier: 'catalog:'
         version: 19.3.1

@@ -2,6 +2,7 @@
 
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { TriangleAlertIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import {
@@ -45,7 +46,11 @@ function RetryButton() {
 
   const retry = () => {
     startRetry(async () => {
-      const { data: started } = await safeAsync(actions.retryRebuild);
+      const { data: started } = await safeAsync(() => untilNavigation(actions.retryRebuild()));
+
+      if (started === LEFT) {
+        return;
+      }
 
       startRetry(() => {
         if (started) {

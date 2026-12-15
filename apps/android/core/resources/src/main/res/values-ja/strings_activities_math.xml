@@ -6,13 +6,7 @@
   "activities_math_area_split_height": "8a5aa0dd57af2febd4c29354100a4a35d9a16f7cd0c4d36bcc19d6b02a1cc490",
   "activities_math_area_split_width": "366ba549e444fce55c052f65d8f3df13ab01615595dcfb3b174b413c3ab98428",
   "activities_math_area_total": "0e0cf4448964e1d617d6706d21e466b6bf71810fd4cf0fa0ec3aa1d500d0a71f",
-  "activities_math_badge_explore": "21c3d6f5d982901b50b019d94107a60994748c3fb355f4c44c17523690cf44a1",
-  "activities_math_badge_hands_on": "2f45682d63b54dcf121aabdb51e1ea506664292e13d124153728b52820c36463",
-  "activities_math_badge_place_it": "e9ff9fb668c041fd30df6785b22aafbb99c36fd301ef7a21a4175c433944ce35",
   "activities_math_badge_predict_first": "fdc6fff6f49d26cd2eae2a7d91ac13a4bee4e1cb066571e461f09094616f8d9f",
-  "activities_math_badge_simulate": "ebfbeefc4734eecb75ac22f29c6cee7aee90f40de184316b9f9a75287c6a2687",
-  "activities_math_badge_split_it": "b152a91de53d02757b1548034e114c25d7957b61820f87be93f765e63806836a",
-  "activities_math_badge_try_it": "2f485e95f18ccf101d0dedd2d51211e843bc8129cff5c2550e2c5c01611159e3",
   "activities_math_balance_description": "63fcc4ca57f6c76a5900f239492a79c9063a568c24ed7f6c4c4ca24d9e901c23",
   "activities_math_balance_done": "2ab1de080b11536a2aa6c071f89a35cb79ae6f912cd749c37648e5ffae693dfe",
   "activities_math_balance_heavier": "22db47c05221cbd3bbf5c8129a098c5a729276e7368efe15fc8bcde8ec1319a5",
@@ -83,18 +77,12 @@
 -->
 <resources>
     <!-- A badge on an activity where the learner places a dot along a number line. -->
-    <string name="activities_math_badge_place_it">点を置く</string>
     <!-- A badge on an activity whose sliders change a model's results. -->
-    <string name="activities_math_badge_try_it">試してみる</string>
     <!-- A short badge on an activity where the learner takes blocks off a balance scale by hand. -->
-    <string name="activities_math_badge_hands_on">手を動かす</string>
     <!-- A short badge on an activity where the learner drags handles along a distribution's curve; one word where the language allows. -->
-    <string name="activities_math_badge_explore">調べる</string>
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
-    <string name="activities_math_badge_split_it">分ける</string>
     <string name="activities_math_badge_predict_first">まず予想する</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <string name="activities_math_badge_simulate">シミュレーションする</string>
     <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
     <string name="activities_math_number_line_label">%1$s（%2$s）</string>
     <string name="activities_math_number_line_answer">数直線上の答え</string>

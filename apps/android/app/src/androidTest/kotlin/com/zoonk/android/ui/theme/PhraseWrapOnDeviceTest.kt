@@ -43,6 +43,20 @@ class PhraseWrapOnDeviceTest {
         assertTrue("breaks only after まだ: $ends", ends.all { it == 2 || it == LABEL.length })
     }
 
+    @Test
+    fun aJapaneseVerdictKeepsItsWordsAtTheNarrowestWidth() {
+        val label = "学習した日数"
+        val ends = narrowestLineEnds(label, Locale.JAPANESE) { MaterialTheme.zoonkType.verdictLabel }
+        assertTrue("keeps 学習した and 日数 together: $ends", ends.all { it == 4 || it == label.length })
+    }
+
+    @Test
+    fun aKoreanMessageWrapsAtSpaces() {
+        val message = "오늘은 무엇을 공부할까요"
+        val ends = narrowestLineEnds(message, Locale.KOREAN) { MaterialTheme.zoonkType.message }
+        assertTrue("whole words: $ends", ends.size > 1 && ends.all { it == message.length || message[it - 1] == ' ' })
+    }
+
     /** A question as the lesson, practice, mock exam and catalog set it. */
     @Test
     fun aJapaneseQuestionBreaksBetweenCharacters() {

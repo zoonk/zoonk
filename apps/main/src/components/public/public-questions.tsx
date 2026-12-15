@@ -1,6 +1,7 @@
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { renderHelpLink } from "./public-disclosure";
+import "./public-questions.css";
 
 /**
  * Every public page's questions: the heading and where to ask the rest on five columns, the

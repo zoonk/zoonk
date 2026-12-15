@@ -34,6 +34,7 @@ import { useRef } from "react";
 import type * as React from "react";
 
 const Command = Autocomplete.Root;
+const CommandOption = Autocomplete.Item;
 
 /**
  * `suggestionsFirst` is for a list whose rows are the likely answer: on touch screens the popup
@@ -152,7 +153,7 @@ function CommandInput({
         </DialogClose>
       </CommandSearchField>
 
-      <DialogClose className="hit-area focus-visible:ring-ring/50 relative shrink-0 rounded-md text-sm font-medium outline-none focus-visible:ring-[3px] sm:hidden">
+      <DialogClose className="hit-area focus-visible:ring-ring/50 relative min-h-11 shrink-0 rounded-md text-sm font-medium outline-none focus-visible:ring-[3px] sm:hidden">
         {cancelLabel}
       </DialogClose>
     </div>
@@ -223,7 +224,7 @@ function CommandCollection({ ...props }: AutocompleteCollectionProps) {
 
 function CommandItem({ className, ...props }: AutocompleteItemProps) {
   return (
-    <Autocomplete.Item
+    <CommandOption
       className={cn(
         "group/command-item relative flex min-h-11 w-full max-w-full min-w-0 cursor-default items-center gap-3 overflow-hidden py-2 text-sm outline-hidden select-none sm:rounded-lg sm:px-2.5",
         "sm:data-highlighted:bg-muted data-highlighted:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
@@ -279,5 +280,6 @@ export {
   CommandItem,
   CommandKeyHints,
   CommandList,
+  CommandOption,
   CommandSearchField,
 };

@@ -1,4 +1,4 @@
-import { ANSWER_DEADLINE_MS } from "@zoonk/ai/tasks/_utils/answer-stream";
+import { ANSWER_DEADLINE_MS } from "@zoonk/ai/tasks/_utils/answer-deadline";
 import { type LessonQuestion } from "@zoonk/db";
 
 /** After its deadline, a running answer still gets this long to save or fail. */

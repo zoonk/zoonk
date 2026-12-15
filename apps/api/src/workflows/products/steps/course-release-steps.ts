@@ -63,10 +63,10 @@ export async function advanceCourseReleaseStep(input: {
   comparison: ReleaseComparisonResult | null;
   courseId: string;
   state: Behind;
-}): Promise<string[] | null> {
+}): Promise<CourseContentWrite<string[] | null>> {
   "use step";
 
-  return advanceCourseRelease({ ...input, ...input.state });
+  return collectCourseContentTags(() => advanceCourseRelease({ ...input, ...input.state }));
 }
 
 export async function saveWhatsNewSkillsStep(

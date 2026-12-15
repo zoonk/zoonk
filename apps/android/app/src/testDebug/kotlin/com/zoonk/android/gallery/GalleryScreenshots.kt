@@ -53,18 +53,18 @@ class GalleryScreenshots {
     fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
 
     @Test
-    @Config(qualifiers = "w1560dp-h2400dp-xhdpi")
+    @Config(qualifiers = "w1560dp-h4400dp-xhdpi")
     fun everySectionInEveryScheme() = captureSections("scheme", SCHEMES)
 
     @Test
-    @Config(qualifiers = "w800dp-h4000dp-xhdpi")
+    @Config(qualifiers = "w800dp-h8000dp-xhdpi")
     fun everySectionAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         captureSections("font200", listOf(SCHEMES.first(), SCHEMES.last()))
     }
 
     @Test
-    @Config(qualifiers = "w800dp-h2400dp-xhdpi")
+    @Config(qualifiers = "w800dp-h4400dp-xhdpi")
     fun everySectionRightToLeft() = captureSections("rtl", SCHEMES.take(2), LayoutDirection.Rtl)
 
     @Test

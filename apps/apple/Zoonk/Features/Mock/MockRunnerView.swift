@@ -295,9 +295,12 @@ private struct MockQuestionCard: View {
     let isLocked = run.timeUp || run.pending || !run.moves.canChange(run.position)
 
     if let practice = question.practice {
+      let allowsBlank =
+        view.scoring == .net && question.format == .trueFalse && !run.moves.mustAnswer
       let asked = PracticeQuestionView(
         question: practice, labels: view.trueFalseLabels,
-        allowsBlank: view.scoring == .net && question.format == .trueFalse, result: nil,
+        allowsBlank: allowsBlank,
+        blankDetail: question.wrongPenalty.flatMap { $0 > 0 ? wrongAnswerCost($0) : nil },
         isLocked: isLocked, continuesSet: previous?.set?.id == question.set?.id,
         askedIn: view.blockId, recordingQuestions: recordingQuestions, served: served,
         draft: run.answerBinding(for: question))
@@ -382,7 +385,7 @@ private struct MockEssayBox: View {
   let view: MockView
   let question: MockQuestion
   let isLocked: Bool
-  @FocusState private var isFocused: Bool
+  @State private var isFocused = false
 
   private var label: Text {
     Text("Your answer", tableName: "Essay", comment: "The box for a written answer")
@@ -401,11 +404,8 @@ private struct MockEssayBox: View {
       FittedTextInput(
         text: text, limit: EssayWriter.maxLength, axis: .vertical, growsWithText: true
       ) { text, selection in
-        TextEditor(text: text, selection: selection)
-          .typeStyle(.writing)
+        ScrollingTextField(text: text, selection: selection, isFocused: $isFocused, style: .writing)
           .frame(minHeight: 280)
-          .scrollContentBackground(.hidden)
-          .focused($isFocused)
           .disabled(isLocked)
           .accessibilityLabel(label)
           .accessibilityHint(Text(count?.words ?? ""))
@@ -722,7 +722,14 @@ private struct MockAnswerSheet: View {
               case .done:
                 Text("Handed in", tableName: "Mock", comment: "A section handed in")
               case .current, .upcoming:
-                Text(MockLabels.duration(minutes: section.minutes)).monospacedDigit()
+                let counts = section.status == .current ? MockSectionCounts(run: run) : nil
+                let answered = counts?.answered ?? 0
+                let total = counts?.total ?? (section.questions + section.essays)
+                Text(
+                  String(
+                    localized: "\(answered) of \(total) answered", table: "Practice",
+                    locale: .appLanguage)
+                ).monospacedDigit()
               }
             } label: {
               Text(MockLabels.sectionTitle(section))
@@ -735,18 +742,20 @@ private struct MockAnswerSheet: View {
       }
     }
     .safeAreaBar(edge: .bottom) {
-      BusyButton(isBusy: run.busy == .submit, icon: .send, action: onHandIn) {
-        Text("Hand in", tableName: "Mock", comment: "Hands in from the answer sheet")
+      if !isBeside || run.position < run.questions.count - 1 {
+        BusyButton(isBusy: run.busy == .submit, icon: .send, action: onHandIn) {
+          Text("Hand in", tableName: "Mock", comment: "Hands in from the answer sheet")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.large)
+        .buttonSizing(.flexible)
+        .disabled(
+          run.busy != .submit
+            && (run.pending || !run.moves.canAdvance && run.position == run.questions.count - 1)
+        )
+        .scenePadding(.horizontal)
+        .padding(.vertical, 10)
       }
-      .buttonStyle(.outline)
-      .controlSize(.large)
-      .buttonSizing(.flexible)
-      .disabled(
-        run.busy != .submit
-          && (run.pending || !run.moves.canAdvance && run.position == run.questions.count - 1)
-      )
-      .scenePadding(.horizontal)
-      .padding(.vertical, 10)
     }
   }
 

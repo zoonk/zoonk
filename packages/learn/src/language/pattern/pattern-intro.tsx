@@ -13,7 +13,7 @@ function ContrastLabel({ label }: { label: string }) {
   const [head, ...rest] = label.split(" + ");
 
   return (
-    <span className="min-w-0 flex-1" data-slot="list-row-title">
+    <span className="min-w-0 text-balance" data-slot="list-row-title">
       <span className="font-semibold">{head}</span>
       {rest.length > 0 && <span className="text-muted-foreground">{` + ${rest.join(" + ")}`}</span>}
     </span>
@@ -40,32 +40,29 @@ function CaseLine({ parts, result }: { parts: readonly ChangedPart[]; result: "r
   return <ChangedLine lead={lead} parts={parts} result={result} />;
 }
 
-/** Where the learner slipped, with the changed words marked: the first case with its fix, the others as said. */
+function PatternCase({ example }: { example: PatternExample }) {
+  const parts = getChangedWords({ answer: example.answer, correct: example.correctAnswer });
+
+  return (
+    <ul className="flex flex-col gap-2 border-t py-4 first:border-0 first:pt-0 last:pb-0">
+      <CaseLine parts={parts.answer} result="wrong" />
+      <CaseLine parts={parts.correct} result="right" />
+    </ul>
+  );
+}
+
 function PatternCases({ examples }: { examples: readonly PatternExample[] }) {
   const t = useExtracted();
-  const [first, ...others] = examples;
 
-  if (!first) {
+  if (examples.length === 0) {
     return null;
   }
 
-  const firstParts = getChangedWords({ answer: first.answer, correct: first.correctAnswer });
-
   return (
     <section aria-label={t("Where you slipped")} className="flex flex-col text-lg">
-      <ul className="flex flex-col gap-2 pb-4">
-        <CaseLine parts={firstParts.answer} result="wrong" />
-        <CaseLine parts={firstParts.correct} result="right" />
-      </ul>
-      {others.map((example) => (
-        <ul className="border-t py-4 last:pb-0" key={example.answer}>
-          <CaseLine
-            parts={
-              getChangedWords({ answer: example.answer, correct: example.correctAnswer }).answer
-            }
-            result="wrong"
-          />
-        </ul>
+      {examples.map((example, index) => (
+        // oxlint-disable-next-line react/no-array-index-key -- A pattern's slips are fixed and can repeat verbatim.
+        <PatternCase example={example} key={index} />
       ))}
     </section>
   );
@@ -79,9 +76,12 @@ function ContrastRows({ contrast }: { contrast: MistakePatternView["contrast"] }
   return (
     <ListGroup as="ul">
       {contrast.map((row) => (
-        <li className="flex items-baseline gap-3 py-2.5 text-sm" key={row.label}>
+        <li
+          className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5 text-sm wrap-anywhere"
+          key={row.label}
+        >
           <ContrastLabel label={row.label} />
-          <span className="text-muted-foreground shrink-0 text-end" data-slot="list-row-trailing">
+          <span className="text-muted-foreground min-w-0" data-slot="list-row-trailing">
             {row.example}
           </span>
         </li>
@@ -108,8 +108,8 @@ export function PatternIntro({ pattern }: { pattern: MistakePatternView }) {
 
   return (
     <>
-      <header className="flex items-start justify-between gap-4">
-        <PageTitle className="text-balance">{pattern.title}</PageTitle>
+      <header className="flex flex-wrap items-start gap-x-4">
+        <PageTitle className="max-w-full flex-1 wrap-break-word">{pattern.title}</PageTitle>
         {pattern.occurrences > 1 && (
           <span className="bg-destructive/12 text-destructive-text mt-2 shrink-0 rounded-md px-2 py-1 font-mono text-sm font-medium tabular-nums">
             <span aria-hidden="true">

@@ -447,7 +447,7 @@ describe(getGoalNext, () => {
   it("holds a new lesson once the free lesson starts are used up, never one already started", async () => {
     setClock();
     const { lessons, goal, user } = await setGoalFixture();
-    const started = pick(lessons, 0);
+    const started = pick(lessons, 1);
 
     await prisma.usageRecord.createMany({
       data: Array.from({ length: FREE_LESSON_LIMIT }, (_, index) => ({
@@ -462,16 +462,18 @@ describe(getGoalNext, () => {
     const next = await readNext(goal.id);
 
     expect(next.set.stops.slice(0, 2)).toMatchObject([
-      { hold: null, lessonId: started.id, status: "todo" },
       {
         hold: {
           limit: { limit: FREE_LESSON_LIMIT, resource: "lessonStart", tier: "free" },
           status: "limitReached",
         },
-        lessonId: pick(lessons, 1).id,
+        lessonId: pick(lessons, 0).id,
         status: "todo",
       },
+      { hold: null, lessonId: started.id, status: "todo" },
     ]);
+
+    expect(next.nextKey).toBe(pick(next.set.stops, 1).key);
   });
 
   it("answers only the goal's own learner, and only for an active goal with a plan", async () => {

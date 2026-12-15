@@ -6,13 +6,7 @@
   "activities_math_area_split_height": "cbe7d67ead56c7cb9183542a14ddc4ddbc5f8da481e9b10f81fc999e90028a75",
   "activities_math_area_split_width": "ac9aaa8a7a6a65bbf1fa89bfafe47e090d1370b9dd8d8c94ac427ec5341f9c47",
   "activities_math_area_total": "a8940deb300234397d332448e85f8927620b65c4e3b3913811ac5c286d88da4e",
-  "activities_math_badge_explore": "0d8c609fe2c76dbc72d21a428be6f1a0f5a43c2ceb619cf6011da6ddd014fde4",
-  "activities_math_badge_hands_on": "14a13b30d7df82856cb7d37d88aa32ca8ad7b970e3df13bd905aebba298c3e29",
-  "activities_math_badge_place_it": "210b6c184b674865cacae3bcb3697bdc673c169a4d491cb21cec87cd7fa99ac6",
   "activities_math_badge_predict_first": "1e270eac171f41e4a0a42b606c58609778a787121c540eb0dafc6692ec5e8fda",
-  "activities_math_badge_simulate": "d000e37f55fa4afd035b1d84cab3f405bec7d5172b1c26cb58e9df3d1665287e",
-  "activities_math_badge_split_it": "7bf37abdb317e06449b250575bcc70082dc3a7e7e1a55d0055ff0029ac38d912",
-  "activities_math_badge_try_it": "6d28c9d1c4c81987e2bb4346886e0b5044c9449918e9caec052c3e0692357ab0",
   "activities_math_balance_description": "9ea7f81377fe2812bb859630c6a2b5a4b1a9d7e9b0d58e8ecdd3be67bae1541a",
   "activities_math_balance_done": "b17453433ba1dfd0bdba6d5b96179b1e85518e7d0f95051e040bbe36ce96a0bb",
   "activities_math_balance_heavier": "784122e56e3f43567019429741d03d2f99b39434d10cfc1ccf03b32e9d15d651",
@@ -27,21 +21,21 @@
   "activities_math_balance_split": "9425072c1ef4499fe5a4be8c219fe2ffe6039b2c4cb91abe9fd57b4e31bea170",
   "activities_math_balance_step": "378364c90758a902adfd5066878d423be5cdbdffcc55ec460e580b413471fb09",
   "activities_math_balance_steps": "869aa5431aabd11b057010c568418a8abb9342dce89c3d9a6694152c90d9f148",
-  "activities_math_balance_take_left": "b61564a1b2528b390ea3f570ff951e74cb6292caf77cae4826b8fd2f9ff31e49",
-  "activities_math_balance_take_right": "6ad27ccff236a1fad597a472385e3754182a10a9837a4c023884479db11c108b",
+  "activities_math_balance_take_left": "911b11e45243c79d1171079cb70546ad45fa79c5597edb316cc801596348dddc",
+  "activities_math_balance_take_right": "ada8d26301e999c44c25d33fe353449a8b59829b603273aeac84a365a9d24a20",
   "activities_math_balance_undo": "4b65bafad6522ff872ebae480fce50b39f4e335acc21c4425ce972ed5686f705",
-  "activities_math_chance_description": "49aae3af4616d11d839be93a25db75a4484ebff878b576e304cc29889517ed63",
+  "activities_math_chance_description": "256b9a789be0e18412b5f4b109d12c08d3f0fcaf2bc7c0bcd87a3c3985333fe7",
   "activities_math_chance_exact": "25abadd8ae6a7690d333ebe0fed0f569980e753683e634e5418fff6803946d1b",
   "activities_math_chance_no": "48d6d6cce1aa64a7e6d89de83b7a0bad4dccfde52fbd3e2791131857a52445a8",
-  "activities_math_chance_pick_first": "4aab860a53b0a3043de9866766103451cdbf1232c868ab87b2336570756a292d",
+  "activities_math_chance_pick_first": "a7b3f6e2ef26a17af97d661123340789b47dbb86924132517d2ee807956a2a7c",
   "activities_math_chance_runs": "a725477b001317870f6f727def671031e8f77930dbfc7a719947dd77c973605b",
   "activities_math_chance_yes": "8b0d6bdc5f8a97d1e85a3f824861aaa107d4dde4d11d74f979ded73c8360ae47",
   "activities_math_chance_your_guess": "1215adc8e7755aea59e1009cfd78365b39660626109ee009085b250d37402517",
   "activities_math_distribution_handle_value": "441c1d5c08a1fe72058a931f7767d0bc4af3aa62d688143849d969813c679f6e",
   "activities_math_distribution_lower": "3da30d17577d5c154c9a54fd6a3e046c8d0a6832a023419c8f0cdbc832ee6615",
-  "activities_math_distribution_normal": "758a39fc2d25bf210469e90710581cca33d715f2ae44a8b2e7297e6f73b35b9a",
+  "activities_math_distribution_normal": "a5217142ef75fec3d85d367aed92d3e192983ea1725d862c5465e6b268fdb26d",
   "activities_math_distribution_range": "15bfe406669c37afda4222a178d1ff0e1a21b7ce9dd49d293aeccbd3a761bc29",
-  "activities_math_distribution_shares": "26550b9fb74c3c2dd78d4a59c6779c91279b0d5d57fe7c6dd1530d01dc74e780",
+  "activities_math_distribution_shares": "37d73f7753d30952539f6f5defd2a1426cfdcf1445007403c4a1b8ca7f9e9293",
   "activities_math_distribution_target": "9e52b67a7accbb0221e212a44f15f3c8566980957f970bc22fcf248fa7159e6c",
   "activities_math_distribution_uniform": "6a554c952209e9e213cccf416f7110a3db8e764f217ab28294bdc23bc9211642",
   "activities_math_distribution_upper": "f415d115d17d56fbbd8306957630f8fd3a2b098b45b283552d9be2d2f855032b",
@@ -50,7 +44,7 @@
   "activities_math_formula_before_curve": "b8b898230bd5293f5e23b39bdf56beb13b3fdb747800221e389872650ad6bfaf",
   "activities_math_formula_compared": "2d488474273e72ee70c45ba40d82e9d7e1b933f6b0df0383f9433ada2468537c",
   "activities_math_formula_comparison": "81131d65fa5e10056b35314b661cda7a1b48e60d712539934701535af3e065ba",
-  "activities_math_formula_description": "fb88bd4400f36c647af7fd43d5431eb3d9beb70f7e3e69bd5fcb7879b166d21f",
+  "activities_math_formula_description": "a4254371708af0422afa2843a4ef24df6c58daf5c88130a3839578a3a1cfe736",
   "activities_math_formula_from_start": "42fa96fd08c1941cbd538a9b33571691981c60b9e0e4fb32b12290ac12ebadfc",
   "activities_math_formula_no_what_ifs": "476931632398fe2b164818c4211b094ff27125567063eec28dcf5e88d927f258",
   "activities_math_formula_now": "41c55bbca7e9353de050601d2eb52bd8f9e193cf04f52a36087c0acc23a0cde9",
@@ -59,44 +53,38 @@
   "activities_math_formula_slider_value": "cbe41050336ee26ba44a00d0cb4a779a65ea9d3dd91ed4c764aa36db26c3fae0",
   "activities_math_formula_what_if_events": "0bdbbfd562db415f2d57b29e60f534037348689dd9028821e087a0496c81f56a",
   "activities_math_formula_what_ifs_on": "42bd3f2d55a633be0169f9dfb021387ec535fd83ee670e96c3aa939f5cd0df0d",
-  "activities_math_formula_with_what_ifs": "38f2acec37a76302a2ce8501e67e83d98e57b0361ffc84c5cecfba462b17d955",
+  "activities_math_formula_with_what_ifs": "7ad392a0f0368d5b5f31d5196d04f566f790d9e95937c3319b3befabbaf38d7a",
   "activities_math_number_line_answer": "0898c60adc1305c8483a00c56f51c0487dd05b3d45cfd453b7cb82ee3e0121f9",
   "activities_math_number_line_description": "3c6a3568d33d9bad9fe1b4837d5ab91330da0399cc18d8a96ade1f905169798e",
   "activities_math_number_line_explore_description": "e6104e1bfee9c9f576c3219fb934ed8ac406fe66db30e2814055a5d58bc41be6",
   "activities_math_number_line_jumps": "2fe0b42c7faf568118306abd97c5a1b8d864fa4d69116b8168ef42b30fcac02b",
-  "activities_math_number_line_label": "7ad21ebe1dd0cf66eaf896ea34820b2ae6b427bc204dc02dca3361c8bac648c1",
+  "activities_math_number_line_label": "bf17305b60f2cffcab8625645bd03c60004046e20306b4a3e24668f32e7816b5",
   "activities_math_run_again": "657db57bf04c7bef2ae285cb25614cd31bfcc13fe0581752df496f200e0d5aee",
   "activities_math_sampling_done": "bec3161118a3a1cef73ce519b17778a9aad683358abe1ad6b41afa830132d7ea",
   "activities_math_sampling_margin": "7ce752ee7a31f74f086f9ed8e15f39833447649fb4760afe5783c82ba79f2ffc",
   "activities_math_sampling_margin_points": "c5efed497aac699a54d893880ece37ccfcfcd0df97e8a646763966d45bcc969c",
   "activities_math_sampling_margin_points_decimal": "d214c584c75623693ffbea16d40390445567c7f3700d216ef841dad64976e43e",
-  "activities_math_sampling_math": "f18d524ad85a3cfa2c85f6e37983bf65ae883958dae089c728bcf299d432b9cf",
+  "activities_math_sampling_math": "4c405470f2d1bb55bc58578387c1d462d882852a0611904b434c0714cbf0c043",
   "activities_math_sampling_range": "3911eae565990bb0671251365fe19171fe06b314a1ab905cb31bdb1af321d7df",
-  "activities_math_sampling_running": "248ab5b9117f04a00194de8f4ffeb28f3c94c90e437e6edb8af4976e37a2428a",
-  "activities_math_sampling_shrinks": "4ec82e3830f986f8ec3ba458be71c1075d2907b61725de8d72bf31732014a754",
+  "activities_math_sampling_running": "37ca2f710a96b567fc84d77708b5780230f6394edac001d66dbd8db59ac7dc22",
+  "activities_math_sampling_shrinks": "2e193ac358c7bf659bc80ea01549d829db2493a38475d883fb353148944a3fd4",
   "activities_math_sampling_size": "a4feeaa65e1544cf715c61ae179295f0d3f170a1bff625f76fed6a4753d7f077",
-  "activities_math_sampling_slider_value": "3e9d06c280090d4c503a7dfecb56e1bb8798e5bde529920c61b445365e8ce175",
-  "activities_math_sampling_summary": "f1d4d58374d3579762f95d2688c0a5ad11e4b53f8cde6c076282ff3b817daa9e",
+  "activities_math_sampling_slider_value": "ea7a2b8d43234b078e6954bac48c19f1b3983c7a886977b6cbf6d79584297fc3",
+  "activities_math_sampling_summary": "7f8fe65c9e7d50a7790f59c0fd3895928dabc628d5ad58709acccef102c3ee03",
   "activities_math_sampling_truth": "91537cd43fffb20d52450c5ecab1a56ccc69e96e02cac7e9b6dc09dc7ae2eb01",
-  "activities_math_sampling_within": "53f68570efae8763b533a059c4f5b15c1ed6a10a0f10c2733d3a65acdb3d9f64"
+  "activities_math_sampling_within": "39f5566e307634c82e8efff599ffaa0459ed211e104e71539a1e1d9783121de1"
 }
 -->
 <resources>
     <!-- A badge on an activity where the learner places a dot along a number line. -->
-    <string name="activities_math_badge_place_it">Umieść punkt</string>
     <!-- A badge on an activity whose sliders change a model's results. -->
-    <string name="activities_math_badge_try_it">Wypróbuj</string>
     <!-- A short badge on an activity where the learner takes blocks off a balance scale by hand. -->
-    <string name="activities_math_badge_hands_on">W praktyce</string>
     <!-- A short badge on an activity where the learner drags handles along a distribution's curve; one word where the language allows. -->
-    <string name="activities_math_badge_explore">Odkrywaj</string>
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
-    <string name="activities_math_badge_split_it">Podziel</string>
     <string name="activities_math_badge_predict_first">Najpierw przewidź</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <string name="activities_math_badge_simulate">Symuluj</string>
     <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
-    <string name="activities_math_number_line_label">%1$s w %2$s</string>
+    <string name="activities_math_number_line_label">%1$s w %2$s</string>
     <string name="activities_math_number_line_answer">Twoja odpowiedź na osi liczbowej</string>
     <string name="activities_math_number_line_description">Oś liczbowa: %1$s, od %2$s do %3$s. Wartość początkowa: %4$s, twój punkt jest przy %5$s.</string>
     <string name="activities_math_number_line_explore_description">Oś liczbowa: %1$s, od %2$s do %3$s. Wartość początkowa: %4$s.</string>
@@ -106,7 +94,7 @@
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">%1$s przed zmianą</string>
     <string name="activities_math_formula_from_start">%1$s od początku</string>
-    <string name="activities_math_formula_description">Suwaki i wykres. Wynik: %1$s. Oś pozioma: %2$s.</string>
+    <string name="activities_math_formula_description">Suwaki i wykres. Wynik: %1$s. Oś pozioma: %2$s.</string>
     <string name="activities_math_formula_no_what_ifs">Nie włączono żadnego scenariusza „co by było, gdyby”.</string>
     <string name="activities_math_formula_what_ifs_on">Włączone scenariusze: %1$s.</string>
     <!-- One result and its value, for TalkBack, like "Monthly profit: $1,000." -->
@@ -116,7 +104,7 @@
     <string name="activities_math_formula_comparison">Dla porównania: przy wartości %1$s wynik to %2$s.</string>
     <string name="activities_math_formula_what_if_events">Scenariusze „co by było, gdyby”</string>
     <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">Z uwzględnieniem scenariuszy</string>
+    <string name="activities_math_formula_with_what_ifs">Z uwzględnieniem scenariuszy</string>
     <string name="activities_math_formula_now">Teraz</string>
     <string name="activities_math_formula_before_curve">Wcześniej</string>
     <string name="activities_math_formula_at_start">Na początku</string>
@@ -125,9 +113,9 @@
     <string name="activities_math_distribution_target">Od %1$s do %2$s: %3$s</string>
     <string name="activities_math_distribution_lower">Uchwyt dolnej granicy</string>
     <string name="activities_math_distribution_upper">Uchwyt górnej granicy</string>
-    <string name="activities_math_distribution_normal">Krzywa dzwonowa: %1$s. Średnia wynosi %2$s, a odchylenie standardowe %3$s.</string>
+    <string name="activities_math_distribution_normal">Krzywa dzwonowa: %1$s. Średnia wynosi %2$s, a odchylenie standardowe %3$s.</string>
     <string name="activities_math_distribution_uniform">Rozkład jednostajny: %1$s. Zakres od %2$s do %3$s.</string>
-    <string name="activities_math_distribution_shares">%1$s wartości mieści się między %2$s a %3$s, %4$s poniżej, a %5$s powyżej.</string>
+    <string name="activities_math_distribution_shares">%1$s wartości mieści się między %2$s a %3$s, %4$s poniżej, a %5$s powyżej.</string>
     <!-- The parts a rectangle or bar is split into, for TalkBack, like "Split into 4 parts: 200, 30, 80, 12." -->
     <plurals name="activities_math_area_parts">
         <item quantity="one">Podzielono na %1$d część: %2$s.</item>
@@ -149,8 +137,8 @@
     <string name="activities_math_balance_not_quite">Niezupełnie:</string>
     <string name="activities_math_balance_left_side">Lewa strona</string>
     <string name="activities_math_balance_right_side">Prawa strona</string>
-    <string name="activities_math_balance_take_left">Zdejmij z lewej strony: %1$s</string>
-    <string name="activities_math_balance_take_right">Zdejmij z prawej strony: %1$s</string>
+    <string name="activities_math_balance_take_left">Zdejmij z lewej strony: %1$s</string>
+    <string name="activities_math_balance_take_right">Zdejmij z prawej strony: %1$s</string>
     <string name="activities_math_balance_split">Podziel obie strony na równe grupy, po %1$s na stronę</string>
     <string name="activities_math_balance_undo">Cofnij</string>
     <string name="activities_math_balance_steps">Kroki rozwiązania</string>
@@ -161,28 +149,28 @@
     <string name="activities_math_balance_pick_move">Wybierz kolejny krok</string>
     <string name="activities_math_chance_runs">Liczba powtórzeń: %1$s, próba: %2$s</string>
     <string name="activities_math_chance_your_guess">Twój strzał: %1$s</string>
-    <string name="activities_math_chance_pick_first">Wybierz swój strzał, a potem go sprawdź, by uruchomić symulację.</string>
+    <string name="activities_math_chance_pick_first">Wybierz swój strzał, a potem go sprawdź, by uruchomić symulację.</string>
     <string name="activities_math_chance_exact">Dokładne prawdopodobieństwo wynosi %1$s.</string>
-    <string name="activities_math_chance_description">%1$s. Wynik „%2$s” wystąpił w %3$s prób.</string>
+    <string name="activities_math_chance_description">%1$s. Wynik „%2$s” wystąpił w %3$s prób.</string>
     <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
     <string name="activities_math_chance_yes">Tak</string>
     <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
     <string name="activities_math_chance_no">Nie</string>
     <string name="activities_math_run_again">Uruchom ponownie</string>
     <!-- Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%". -->
-    <string name="activities_math_sampling_within">Wyniki %1$s prób mieszczą się w granicach</string>
+    <string name="activities_math_sampling_within">Wyniki %1$s prób mieszczą się w granicach</string>
     <string name="activities_math_sampling_size">Wielkość próby</string>
     <!-- What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%." -->
-    <string name="activities_math_sampling_summary">%1$s prób po %2$s (populacja: %3$s). Rzeczywista wartość wynosi %4$s; wyniki 95%% prób mieściły się między %5$s a %6$s.</string>
+    <string name="activities_math_sampling_summary">%1$s prób po %2$s (populacja: %3$s). Rzeczywista wartość wynosi %4$s; wyniki 95%% prób mieściły się między %5$s a %6$s.</string>
     <string name="activities_math_sampling_range">%1$s do %2$s</string>
     <string name="activities_math_sampling_truth">Wartość rzeczywista: %1$s</string>
     <!-- What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points." -->
-    <string name="activities_math_sampling_slider_value">%1$s. Wyniki 95%% prób mieszczą się w granicach %2$s.</string>
+    <string name="activities_math_sampling_slider_value">%1$s. Wyniki 95%% prób mieszczą się w granicach %2$s.</string>
     <!-- {size} is how many items each sample has. -->
     <string name="activities_math_sampling_done">Liczba prób: %1$s, wielkość każdej: %2$s</string>
-    <string name="activities_math_sampling_running">Przeprowadzamy próbę %1$s z %2$s…</string>
-    <string name="activities_math_sampling_math">Co wynika z obliczeń</string>
-    <string name="activities_math_sampling_shrinks">Gdy wielkość próby rośnie z %1$s do %2$s, margines błędu maleje do %3$s początkowej wartości.</string>
+    <string name="activities_math_sampling_running">Przeprowadzamy próbę %1$s z %2$s…</string>
+    <string name="activities_math_sampling_math">Co wynika z obliczeń</string>
+    <string name="activities_math_sampling_shrinks">Gdy wielkość próby rośnie z %1$s do %2$s, margines błędu maleje do %3$s początkowej wartości.</string>
     <!-- A margin of error around a mean, plus or minus an amount with its unit, like "±3 cm". -->
     <string name="activities_math_sampling_margin">±%1$s</string>
     <!-- A margin of error in percentage points, like "±9.8 points"; the number can have decimals. -->

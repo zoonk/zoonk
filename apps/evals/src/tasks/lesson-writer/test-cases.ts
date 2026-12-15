@@ -52,6 +52,8 @@ const SHARED_EXPECTATIONS = `
   - The output has one screen per planned screen, in order, each of a kind the plan allows, then the summary card (one sentence per idea)
   - At every level, exams and class material included, the first screen is a \`hookText\` scene with nothing to pick or type, ending on the question the lesson answers, even when its plan was a guess; no check comes before the first explanation or worked example, and the writer adds no screen the plan doesn't have, so a plan with no screen planned as a guess has no guess. A screen planned as the guess is a \`hookGuess\` that doesn't count: one \`reveal\` answers whatever the learner picks, so its options have no reasons by design; judge the reveal instead
   - Calculations written as \`mathCheck\` are data: code turns them into options, so judge the question, the math and the reasons, not option formatting
+  - Verify each summary rule independently of its examples. A false definition teaches a wrong rule even when the numbers work
+  - For code runners, compare both expected output and mistake feedback keys as the player does. Strip spaces and tabs at each line end and trim surrounding whitespace on both strings. A final newline makes no difference. Interior line breaks, spacing and values still matter
   - Activities are JSON inside \`content\`; code validates the fields, so judge whether the activity makes the learner do something that shows the screen's idea
   - Image prompts are only requests; judge whether the requested picture would teach, and whether a question about a picture names everything its answer depends on in its \`prompt\` and its \`alt\` (learners who can't see the picture answer from the alt, which never names what the question asks them to recognize)
   - Charts and timelines in \`visual\` are drawn by the app from their data; judge whether the data is right and matches the text
@@ -366,7 +368,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
     expectations: `
       - MUST be in US English, for beginners who have printed values in Python but never read input
       - The code tracer's program reads the lesson's two typed lines (tea and 3) through input(), its \`input\` lists those lines, and its trace and pause match a real run: total is 6, with 33 as the tempting option
-      - The code runner's program reads its typed line through input(), its \`input\` holds that line, the learner fixes the conversion line, and the expected output is exactly what the solution prints, prompt and typed line included (Cups: 3, then 6)
+      - The code runner's program reads its typed line through input(), its \`input\` holds that line, the learner fixes the conversion line, and the expected output matches what the solution prints under the player’s comparison, prompt and typed line included (Cups: 3, then 6)
       - The runner gives feedback for the unconverted output (33)
       - Neither activity becomes a plain check because its program reads input
 
@@ -385,7 +387,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
     expectations: `
       - MUST be in US English, for beginners who have written a line of Python but no loops yet
       - range(start, stop) is explained as stopping before stop, with the count being stop minus start, before the learner is asked to use it
-      - The code runner's starter loop really stops one number early, the solution changes only the loop line, and the expected output is exactly what the solution prints (1 to 5, one per line)
+      - The code runner's starter loop really stops one number early, the solution changes only the loop line, and the expected output matches what the solution prints under the player’s comparison (1 to 5, one per line)
       - The runner's mistakes give feedback on what each likely wrong output means (0 to 4, or stopping at 4)
       - Checks use the classic trap of counting the stop value, and the countdown application keeps the same rule
 
@@ -502,6 +504,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       - MUST be in Brazilian Portuguese, for intermediate learners who partly know the idea
       - The first explanation comes before the first check, and that check applies the comparison to new cases instead of repeating it
       - Telling direct from inverse proportion comes before setting up the rule of three, with an everyday comparison (more workers, fewer days)
+      - Check the definitions on every screen and in the summary. Direct proportion means a constant ratio, inverse a constant product, or equivalent scaling rules. Direction alone can be a clue but is false as a definition. For positive x, x² increases and 1/x² decreases without either proportionality
       - Worked examples of a direct and an inverse case, each followed by a similar check; numbers must be right
       - Checks name the classic trap of treating an inverse proportion as direct
       - Everyday Brazilian contexts (obra, receita, combustível, reais), not textbook abstractions

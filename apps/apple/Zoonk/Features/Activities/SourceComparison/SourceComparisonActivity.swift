@@ -258,7 +258,7 @@ private struct SourceComparisonCanvas: View {
       if let url = source.citation.url.flatMap(URL.init(string:)) {
         Link(citation, destination: url)
           .typeStyle(.meta)
-          .underline()
+          .softLink()
       } else {
         Text(citation)
           .typeStyle(.meta)
@@ -284,7 +284,7 @@ private struct SourceComparisonCanvas: View {
           part.link = link.url
         }
 
-        part.swiftUI.foregroundColor = Color.primary
+        part.swiftUI.foregroundColor = Color(.foreground)
 
         switch state(of: passage) {
         case .unmarked:

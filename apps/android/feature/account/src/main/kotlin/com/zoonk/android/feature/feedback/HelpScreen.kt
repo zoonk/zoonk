@@ -27,6 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.openWebPage
+import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -127,7 +128,7 @@ private data class Social(
 /** Where Zoonk posts: the blog, then `getSocialProfiles` in its order, with the Brazilian profiles in Portuguese. */
 private val SOCIALS =
     listOf(
-        Social("Blog", R.drawable.ic_newspaper, "https://blog.zoonk.com", label = R.string.search_blog),
+        Social("Blog", R.drawable.ic_newspaper, AppLink.BLOG_URL, label = R.string.search_blog),
         Social("X", R.drawable.ic_brand_x, "https://x.com/zoonkcom", "https://x.com/zoonkbr"),
         Social("LinkedIn", R.drawable.ic_brand_linkedin, "https://www.linkedin.com/company/zoonk"),
         Social("GitHub", R.drawable.ic_brand_github, "https://github.com/zoonk"),

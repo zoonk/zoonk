@@ -6,6 +6,7 @@ import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { RevealWhenShown } from "../_components/reveal-when-shown";
 import { ANSWER_GROUP_CLASS, focusOnPointer, putAwayOnScreenKeyboard } from "./answer-field";
 
 export function TypedAnswerField({
@@ -74,6 +75,7 @@ export function TypedAnswerField({
       </InputGroup>
 
       {children}
+      {result && <RevealWhenShown />}
     </form>
   );
 }

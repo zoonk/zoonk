@@ -4,6 +4,7 @@ import {
   type GoalUnderstandingView,
   type OnboardingDraftView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState, useTransition } from "react";
 import { useAppLocale } from "../../_utils/locale";
 import { type GoalError } from "../goal-errors";
@@ -18,7 +19,8 @@ import { EditMaterial } from "../understood/edit-material";
 import { toGoalCreateInput, toUnderstandingDraft } from "../understood/understanding-draft";
 import { UnderstoodScreen } from "../understood/understood-screen";
 import { useDraftGoals } from "./draft-goals";
-import { DeclinedGoal, ExplainGoal, InstrumentGoal, UnclearGoal } from "./goal-outcomes";
+import { DeclinedGoal, ExplainGoal, InstrumentGoal } from "./goal-outcomes";
+import { UnclearGoal } from "./unclear-goal";
 import { getSentGoal } from "./understanding-start";
 import { UnderstandingWait } from "./understanding-wait";
 import { type useDraftActions } from "./use-draft-actions";
@@ -72,11 +74,13 @@ function InstrumentDraft({
       isStarting={creation.isCreating}
       onJoinWaitlist={() =>
         startJoining(async () => {
-          setWaitlist(
-            await actions
-              .joinWaitlist({ instrument, language: locale })
-              .catch((): WaitlistOutcome => "failed"),
-          );
+          const result = await untilNavigation(
+            actions.joinWaitlist({ instrument, language: locale }),
+          ).catch((): WaitlistOutcome => "failed");
+
+          if (result !== LEFT) {
+            setWaitlist(result);
+          }
         })
       }
       onStartMusicianship={() => creation.run(() => createMusicianship({ draft, instrument }))}
@@ -110,6 +114,7 @@ function ReadDraft({
       return (
         <UnderstoodScreen
           draft={card}
+          editError={draftActions.limit}
           error={creation.error}
           goal={draft.prompt}
           goalLimit={goalLimit}
@@ -157,9 +162,15 @@ function ReadDraft({
     case "unsafe":
       return <DeclinedGoal goal={draft.prompt} onRetry={onBack} />;
     case "unclear":
-      return <UnclearGoal goal={draft.prompt} onRetry={onBack} />;
+      return (
+        <UnclearGoal
+          goal={draft.prompt}
+          onAnswer={onRewrite}
+          reason={understanding.unclearReason}
+        />
+      );
     default:
-      return <UnclearGoal goal={draft.prompt} onRetry={onBack} />;
+      return <UnclearGoal goal={draft.prompt} onAnswer={onRewrite} />;
   }
 }
 

@@ -5,6 +5,8 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
+import { getMinimumPoints, getMinimumShare } from "../writing/minimum-points";
+import { MinimumLegend, PointsMeter } from "../writing/points-readout";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
 import { useMockScreen } from "./mock-context";
@@ -25,6 +27,16 @@ const POINT_DECIMALS = 100;
 
 function round(value: number): number {
   return Math.round(value * POINT_DECIMALS) / POINT_DECIMALS;
+}
+
+export function useRawPoints() {
+  const t = useExtracted();
+
+  return t({
+    description:
+      "Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).",
+    message: "Raw points",
+  });
 }
 
 function useFormatMinimum() {
@@ -89,18 +101,49 @@ function TestRowLines({ row }: { row: TestRow }) {
   );
 }
 
-function TestRowItem({ row, single }: { row: TestRow; single: boolean }) {
+export function ObjectiveMeter({
+  earned,
+  max,
+  minimum,
+}: {
+  earned: number;
+  max: number;
+  minimum: Minimum | null;
+}) {
+  if (earned < 0 || max <= 0) {
+    return null;
+  }
+
+  return (
+    <PointsMeter
+      max={max}
+      minimumShare={minimum && getMinimumShare({ max, minimum })}
+      range={{ high: earned, low: earned }}
+    />
+  );
+}
+
+function TestRowItem({ row, single, meter }: { row: TestRow; single: boolean; meter: boolean }) {
   const t = useExtracted();
 
   return (
-    <StepRow className="justify-between">
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium">
-          {row.name ?? (single ? t("Objective test") : t("Objective tests together"))}
+    <StepRow className="flex-col items-stretch gap-2">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-medium">
+            {row.name ?? (single ? t("Objective test") : t("Objective tests together"))}
+          </span>
+          <TestRowLines row={row} />
         </span>
-        <TestRowLines row={row} />
-      </span>
-      <TestRowScore row={row} />
+        <TestRowScore row={row} />
+      </div>
+      {meter && (
+        <ObjectiveMeter
+          earned={row.projected ?? row.earned}
+          max={row.max ?? row.asked}
+          minimum={row.minimum}
+        />
+      )}
     </StepRow>
   );
 }
@@ -156,30 +199,80 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
   const formatRange = useFormatPointsRange();
   const formatScore = useFormatScore();
   const { max, range } = part;
+  const minimum = part.minimum && getMinimumPoints({ max, minimum: part.minimum });
 
   return (
-    <StepRow className="justify-between">
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium">{part.name}</span>
+    <StepRow className="flex-col items-stretch gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 font-medium">{part.name}</span>
         {range && max !== null ? (
-          <WrittenStandingLine part={part} />
+          <span className="shrink-0 tabular-nums">
+            {t("{range} of {max}", {
+              max: formatScore(max),
+              range: formatRange(range, { decimals: part.decimals }),
+            })}
+          </span>
         ) : (
-          <span className="text-muted-foreground text-xs">
-            {[part.minimum && minimumLine(part.minimum), t("No points estimate yet")]
+          <span className="text-muted-foreground text-right text-xs">
+            {[
+              part.pending ? t("Awaiting grade") : t("No points estimate yet"),
+              part.minimum && minimumLine(part.minimum),
+            ]
               .filter(Boolean)
               .join(FACT_SEPARATOR)}
           </span>
         )}
-      </span>
-      <span aria-hidden={!range || max === null} className="shrink-0 text-sm tabular-nums">
-        {range && max !== null
-          ? t("{range} of {max}", {
-              max: formatScore(max),
-              range: formatRange(range, { decimals: part.decimals }),
-            })
-          : "—"}
-      </span>
+      </div>
+      {range && max !== null && (
+        <>
+          <PointsMeter
+            max={max}
+            minimumShare={part.minimum && getMinimumShare({ max, minimum: part.minimum })}
+            range={range}
+          />
+          {part.standing === "below" && minimum !== null ? (
+            <MinimumLegend>
+              {t("Likely below the {minimum} points needed", { minimum: formatScore(minimum) })}
+            </MinimumLegend>
+          ) : (
+            <WrittenStandingLine part={part} />
+          )}
+        </>
+      )}
     </StepRow>
+  );
+}
+
+export function TestRows({
+  rows,
+  single,
+  summary = false,
+  written,
+}: {
+  rows: TestRow[];
+  single: boolean;
+  summary?: boolean;
+  written: WrittenPart[];
+}) {
+  const first = summary ? written.find((part) => part.standing === "below") : null;
+
+  return (
+    <>
+      {first && <WrittenRowItem part={first} />}
+      {rows.map((row) => (
+        <TestRowItem
+          key={row.name ?? "total"}
+          row={row}
+          single={single}
+          meter={written.length > 0}
+        />
+      ))}
+      {written
+        .filter((part) => part !== first)
+        .map((part) => (
+          <WrittenRowItem key={part.name} part={part} />
+        ))}
+    </>
   );
 }
 
@@ -188,7 +281,8 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
   const number = useMockNumber();
   const range = useMockRange();
   const { runner } = useMockScreen();
-  const { total } = runner.view.scoreNotes;
+  const raw = useRawPoints();
+  const { counts, total } = runner.view.scoreNotes;
   const rows = toTestRows(points);
   const written = getWrittenRows(points);
 
@@ -197,15 +291,12 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
       <div className="flex flex-col gap-3">
         {(rows.length > 0 || written.length > 0) && (
           <StepRows>
-            {rows.map((row) => (
-              <TestRowItem key={row.name ?? "total"} row={row} single={points.parts.length === 0} />
-            ))}
-            {written.map((part) => (
-              <WrittenRowItem key={part.name} part={part} />
-            ))}
+            <TestRows rows={rows} single={points.parts.length === 0} written={written} />
             {total && (
               <StepRow className="justify-between">
-                <span className="font-semibold">{t("The full exam")}</span>
+                <span className="font-semibold">
+                  {counts === "rawPoints" ? raw : t("The full exam")}
+                </span>
                 <span className="shrink-0 text-sm font-semibold tabular-nums">
                   {t("{correct} of {total}", { correct: range(total), total: number(total.max) })}
                 </span>

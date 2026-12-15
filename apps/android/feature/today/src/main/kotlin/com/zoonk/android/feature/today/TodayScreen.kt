@@ -66,6 +66,7 @@ import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
+import com.zoonk.android.navigation.AccountUnavailable
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.LearnerAccess
@@ -93,6 +94,7 @@ import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarError
@@ -102,6 +104,7 @@ import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -160,7 +163,7 @@ fun TodayScreen(
             }
 
             LearnerAccess.Unavailable -> {
-                LoadFailedMessage(onRetry = app::retrySessionRestore, modifier = Modifier.padding(padding))
+                AccountUnavailable(app, Modifier.padding(padding))
             }
 
             LearnerAccess.Restoring -> {
@@ -242,6 +245,7 @@ private fun TodayRead(
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
                                 isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
                                 lessons = summary.value?.places?.lessons == true,
+                                readyMistakes = summary.value?.places?.readyMistakes ?: 0,
                                 mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
@@ -355,7 +359,7 @@ internal fun FirstGoalPage(
             GoalExamples(
                 examples = rememberGoalExamples(),
                 onPick = onSend,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
             )
         },
         modifier = Modifier.padding(padding),
@@ -411,7 +415,7 @@ private fun ExplanationContinue(
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             highlighted = true,
             leading = { androidx.compose.material3.Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null) },
-            supporting = { Text(stringResource(R.string.today_continue_draft)) },
+            supporting = listRowDescription(stringResource(R.string.today_continue_draft)),
             onClick = { navigate(AppRoute.Explain(explanation.id.toString())) },
         )
     }
@@ -454,6 +458,7 @@ private fun GoalAtRest(
     GoalAtRestPage(
         goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
         lessons = summary?.places?.lessons == true,
+        readyMistakes = summary?.places?.readyMistakes ?: 0,
         viewModel = viewModel,
         today = app.today,
         mocks = app.mocks,
@@ -469,6 +474,7 @@ private fun GoalAtRest(
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
     lessons: Boolean,
+    readyMistakes: Long,
     viewModel: TodayViewModel,
     today: TodayStore,
     mocks: MockStore,
@@ -513,6 +519,7 @@ internal fun GoalAtRestPage(
                 isExam = false,
                 isLanguage = false,
                 lessons = lessons,
+                readyMistakes = readyMistakes,
                 navigate = navigate,
             )
         }
@@ -643,17 +650,33 @@ internal fun SetupLeft(
         bottomBar = {
             TaskActions { main ->
                 Button(onClick = onContinue, modifier = main) {
-                    Text(stringResource(if (reveal) R.string.onboarding_see_plan else R.string.today_continue_draft))
+                    Text(
+                        stringResource(
+                            when (left) {
+                                OnboardingLeft.Result -> R.string.focustest_see_your_result
+                                OnboardingLeft.Reveal -> R.string.onboarding_see_plan
+                                else -> R.string.today_continue_draft
+                            },
+                        ),
+                    )
                 }
             }
         },
     ) {
         TodayPageHeader(
-            stringResource(if (reveal) R.string.today_plan_ready_title else R.string.today_almost_there),
+            stringResource(
+                when (left) {
+                    OnboardingLeft.Test -> R.string.placementtest_resume
+                    OnboardingLeft.Result -> R.string.placementtest_result_ready
+                    OnboardingLeft.Questions -> R.string.today_almost_there
+                    OnboardingLeft.Reveal -> R.string.today_plan_ready_title
+                },
+            ),
             buddy = buddy,
             expression = if (reveal) BuddyExpression.Cheer else null,
         )
-        if (!reveal) {
+        if (left == OnboardingLeft.Test) Text(stringResource(R.string.onboarding_answers_saved))
+        if (left == OnboardingLeft.Questions) {
             Text(
                 pluralStringResource(R.plurals.today_questions_left, questions, questions),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

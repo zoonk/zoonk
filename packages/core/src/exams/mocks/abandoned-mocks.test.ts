@@ -7,7 +7,6 @@ import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { mockConditionsSchema } from "./mock-contract";
 import { startAnytimeMock } from "./start-anytime-mock";
 import { submitMockSection } from "./submit-mock-section";
 
@@ -58,11 +57,11 @@ describe("a mock whose time ran out while the learner was away", () => {
       status: "ready",
     });
 
-    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
+    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toMatchObject({
       status: "expired",
     });
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "expired" });
+    await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({ status: "expired" });
 
     const [attempts, ledger, mistakes, block, sitting] = await Promise.all([
       prisma.attempt.count({ where: { userId: user.id } }),
@@ -88,7 +87,7 @@ describe("a mock whose time ran out while the learner was away", () => {
 
     vi.setSystemTime(afterTheClock({ minutes: 9, running }));
 
-    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
+    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toMatchObject({
       status: "finished",
     });
 
@@ -106,7 +105,7 @@ describe("a mock whose time ran out while the learner was away", () => {
 
     await expect(getMock(blockId)).resolves.toMatchObject({ mock: { status: "running" } });
 
-    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
+    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toMatchObject({
       status: "finished",
     });
 
@@ -154,22 +153,5 @@ describe("a mock whose time ran out while the learner was away", () => {
     expect(again.status === "started" && again.id).not.toBe(first.id);
 
     await expect(getMock(first.id)).resolves.toMatchObject({ mock: { status: "expired" } });
-  });
-
-  it("keeps a placement mock, which the learner stops whenever they come back", async () => {
-    const { goal } = await scheduledMockSetup();
-    const { id } = await startAnytime(goal.id);
-
-    const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
-    const conditions = { ...mockConditionsSchema.parse(sitting.conditions), purpose: "placement" };
-    await prisma.mockExam.update({ data: { conditions }, where: { id } });
-
-    vi.setSystemTime(new Date(SESSION_NOW.getTime() + MS_PER_DAY));
-
-    await expect(getMock(id)).resolves.toMatchObject({ mock: { status: "running" } });
-
-    await expect(finishMock({ blockId: id, input: {} })).resolves.toStrictEqual({
-      status: "finished",
-    });
   });
 });

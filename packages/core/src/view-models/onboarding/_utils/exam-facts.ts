@@ -1,14 +1,9 @@
 import "server-only";
-import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
-import {
-  type ExamDescription,
-  decideExamIdentity,
-} from "@zoonk/ai/tasks/research/exam-identity-decision";
+import { type ExamDescription } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { prisma } from "@zoonk/db";
 import { assignSittings, hasSeveralSittings } from "../../../exams/_utils/exam-sittings";
 import { getKeptMonthStart } from "../../../exams/kept-month";
-import { searchSameExam } from "../../../library/exams/find-same-exam";
 import { type OnboardingExamDate } from "../onboarding-contract";
 import { readStoredExam } from "./worded-exam";
 
@@ -142,6 +137,8 @@ export async function searchStoredExam({
 }): Promise<StoredExamSearch> {
   const { exam } = lookup;
 
+  const { searchSameExam } = await import("../../../library/exams/find-same-exam");
+
   const search = await searchSameExam({
     acrossLanguages: !lookup.testedLanguage,
     contentCountry: exam.country ?? null,
@@ -177,13 +174,14 @@ export async function searchStoredExam({
 }
 
 /** One identity decision on one candidate; throws when it fails. */
-export function decideStoredExam({
+export async function decideStoredExam({
   candidate,
   request,
 }: {
   candidate: ExamCandidate;
   request: ExamDescription;
 }): Promise<ExamMatch | null> {
+  const { decideExamIdentity } = await import("@zoonk/ai/tasks/research/exam-identity-decision");
   return decideExamIdentity({ candidates: [candidate], request });
 }
 
@@ -224,6 +222,7 @@ export async function searchExamDates({
     return [];
   }
 
+  const { findExamDate } = await import("@zoonk/ai/tasks/goals/find-exam-date");
   const deadline = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
 
   const search = await findExamDate({

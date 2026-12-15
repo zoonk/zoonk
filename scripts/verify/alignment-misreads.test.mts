@@ -57,6 +57,25 @@ test("a wrapped zero-height flex suffix is omitted, while an ordinary clipped la
   assert.equal(faults("cut").length, 1);
 });
 
+test("a link styled as a button can center its label, while a plain link still reads as text", () => {
+  document.body.innerHTML =
+    '<a href="/practice" class="group/button" data-box="16,0,288,40">Practice this topic</a>';
+
+  assert.equal(read().elements.find((element) => element.part === "text")?.textRole, "button");
+
+  document.querySelector("a")?.removeAttribute("class");
+  assert.equal(read().elements.find((element) => element.part === "text")?.textRole, undefined);
+});
+
+test("the save word may wrap entirely out of sight beside its icon, never halfway", () => {
+  document.body.innerHTML = `<p data-slot="verdict-save" style="display:flex; flex-wrap:wrap; overflow-x:hidden; overflow-y:hidden" data-box="16,0,24,20">
+    <span id="word" aria-hidden="true" data-box="16,24,65,20">Saved</span></p>`;
+
+  assert.deepEqual(faults("cut"), []);
+  resize("#word", "16,10,65,20");
+  assert.equal(faults("cut").length, 1);
+});
+
 test("a current topic fill belongs to its grid track, and still fails an unequal bleed", () => {
   document.body.innerHTML = `<main data-slot="page" data-box="280,0,1025,600">
     <div style="display:grid; grid-template-columns:320px 673px; column-gap:32px" data-box="280,0,1025,600">

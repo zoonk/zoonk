@@ -5,7 +5,6 @@ import {
   type LanguageActivityType,
 } from "@zoonk/core/language/activities/language-activities";
 import { Toggle } from "@zoonk/ui/components/toggle";
-import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { PageSectionTitle } from "../_components/page";
@@ -63,10 +62,6 @@ export function PlanActivities() {
               pressed={tapped.shown?.activity === activity ? tapped.shown.isOn : isOn}
               variant="outline"
             >
-              <CheckIcon
-                aria-hidden="true"
-                className="invisible group-aria-pressed/toggle:visible"
-              />
               {activityName(activity)}
             </Toggle>
           );

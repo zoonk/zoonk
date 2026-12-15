@@ -24,7 +24,7 @@ function ShownAnswer({
     <div
       className={cn(
         ANSWER_OPTION_CLASS,
-        "flex-wrap",
+        "wrap-anywhere",
         result === "right" ? ANSWER_TONE.right : ANSWER_TONE.wrong,
       )}
       data-result={result}
@@ -50,12 +50,13 @@ export function AnswerPair({
   yours: React.ReactNode | null;
 }) {
   const t = useExtracted();
+  const paired = yours !== null && right !== null;
 
   return (
     <div
-      aria-label={t("Your answer and the right one")}
+      aria-label={paired ? t("Your answer and the right one") : undefined}
       className="flex flex-col gap-2"
-      role="group"
+      role={paired ? "group" : undefined}
     >
       {yours !== null && (
         <ShownAnswer label={t("Your answer")} marker={<XIcon />} result="wrong">
