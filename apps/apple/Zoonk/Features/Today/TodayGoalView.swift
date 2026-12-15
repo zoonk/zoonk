@@ -91,7 +91,7 @@ struct TodayGoalView: View {
     .modifier(LanguageTodayLoading(goal: view.goal))
     .environment(
       \.barHoldsMainAction,
-      asksAfterExam || TodayActions.hasMainAction(next: view.next, isWriting: isPreparing)
+      asksAfterExam || TodayActions.hasMainAction(next: view.next, isWriting: view.next.isWriting)
     )
     .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
     .task(id: isCovered ? [] : view.writtenLessonIDs) {
