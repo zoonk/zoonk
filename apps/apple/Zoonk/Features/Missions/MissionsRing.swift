@@ -31,7 +31,9 @@ struct MissionsRing<Content: View>: View {
               endAngle: .degrees(start + span - Self.gap.degrees), clockwise: false)
 
             let color: Color =
-              index >= done ? .primary.opacity(0.15) : complete ? .brain : .primary.opacity(0.5)
+              index >= done
+              ? Color(.foreground).opacity(0.15)
+              : complete ? .brain : Color(.foreground).opacity(0.5)
             context.stroke(
               arc, with: .color(color), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
           }

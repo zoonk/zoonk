@@ -24,7 +24,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.CurrentUserScoreResponseScore
 import kotlinx.datetime.toJavaLocalDate
@@ -66,10 +65,7 @@ internal fun ScoreChart(
         )
 
     val measurer = rememberTextMeasurer()
-    val labelStyle =
-        MaterialTheme.typography.labelSmall
-            .withTabularFigures()
-            .copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val labelStyle = statsAxisStyle().copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val grid = MaterialTheme.zoonk.vizGrid
     val line = MaterialTheme.colorScheme.tertiary
     val ticks =
@@ -94,16 +90,20 @@ internal fun ScoreChart(
             drawText(ticks[index], topLeft = Offset(left - gap - ticks[index].size.width, at - ticks[index].size.height / 2f))
         }
 
-        axis.forEachIndexed { index, day ->
-            val label = axisLabels[index]
-            val start =
-                when (index) {
-                    0 -> left
-                    axis.lastIndex -> size.width - label.size.width
-                    else -> (x.toPixel(window.position(day)) - label.size.width / 2f).coerceIn(left, size.width - label.size.width)
-                }
-            drawText(label, topLeft = Offset(start, bottom + gap))
+        val start = axisLabels.first()
+        val middle = axisLabels[1]
+        val end = axisLabels.last()
+        val endX = size.width - end.size.width
+        val middleX = x.toPixel(window.position(axis[1])) - middle.size.width / 2f
+        val labelY = bottom + gap
+
+        if (left + start.size.width + gap <= endX) {
+            drawText(start, topLeft = Offset(left, labelY))
+            if (middleX >= left + start.size.width + gap && middleX + middle.size.width + gap <= endX) {
+                drawText(middle, topLeft = Offset(middleX, labelY))
+            }
         }
+        drawText(end, topLeft = Offset(endX, labelY))
 
         val path = Path()
         score.dataPoints.forEachIndexed { index, point ->

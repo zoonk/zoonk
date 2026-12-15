@@ -4,7 +4,12 @@ import { type FixContext } from "../handlers/fix-handler";
 import { type VocabularyModel } from "../handlers/vocabulary-row";
 import { type ContentFixMediaNeed, clipMediaKey } from "../media-schema";
 
-type VocabularyClip = { language: string; model: VocabularyModel; text: string };
+type VocabularyClip = {
+  reading?: Extract<ContentFixMediaNeed, { kind: "clip" }>["reading"];
+  language: string;
+  model: VocabularyModel;
+  text: string;
+};
 
 export function vocabularyClipNeed(
   clip: VocabularyClip & { orgSlug: string },

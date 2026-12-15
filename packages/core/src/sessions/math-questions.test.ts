@@ -143,6 +143,7 @@ describe("math problems in sessions", () => {
       feedback: {
         correctAnswer: { number: paid },
         explanation: null,
+        formattedAnswer: formatMathAnswer({ language: "en", unit: "R$", value: paid }),
         isCorrect: true,
         savedToNotebook: false,
         workedSteps: [
@@ -298,6 +299,8 @@ describe("math problems in sessions", () => {
       feedback: { correctAnswer: null, isCorrect: true, workedSteps: [] },
     });
 
+    expect(answers[0]).not.toHaveProperty("feedback.formattedAnswer");
+
     const finished = await finishStudyBlock({ blockId, input: {}, sessionId });
     const results = finished.status === "ready" ? finished.completion.checkpoint?.answers : [];
 
@@ -306,6 +309,7 @@ describe("math problems in sessions", () => {
 
     expect(results?.find((result) => result.itemId === questions[0]?.itemId)).toMatchObject({
       correctAnswer: { number: readNumbers(questions[0]?.question ?? "").paid },
+      formattedAnswer: expect.stringMatching(/^R\$/u),
       isCorrect: true,
       workedSteps: [expect.any(String), expect.any(String)],
     });

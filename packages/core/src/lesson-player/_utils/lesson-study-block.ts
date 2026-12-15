@@ -7,7 +7,6 @@ import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { readFinishedChapter } from "../../mind-maps/finished-chapters";
 import { settleLessonRedo } from "../../plans/_utils/settle-lesson-redo";
 import { assembleStory, withLiveAwards } from "../../sessions/_utils/completion-story";
-import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
 import { isOutsidePlanLesson } from "../../sessions/block-identity";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { serializeStudyBlockCompletion } from "../../sessions/completion-contract";
@@ -52,16 +51,25 @@ export async function lockRunBlock({
   const askedRedoBlockId = getString(run.contentIds, "askedRedoBlockId");
 
   const studySessionId = getRunStudySessionId(run);
-  const lesson = { kind: "learn", lessonId, session: { userId }, status: "active" } as const;
-  const include = { session: { include: STUDY_SESSION_INCLUDE } };
+  // A run opened outside the session can predate its block.
+  const bound = studySessionId && getString(run.contentIds, "clockBlockId");
 
-  const ofStop = askedRedoBlockId
-    ? null
-    : await tx.studySessionBlock.findFirst({
-        include,
-        orderBy: { startedAt: "desc" },
-        where: { ...lesson, stop: { set: { finishedAt: null }, status: "todo" } },
-      });
+  const owner =
+    bound && studySessionId
+      ? { id: bound, sessionId: studySessionId }
+      : { startedAt: { lte: run.startedAt } };
+
+  const lesson = { kind: "learn", lessonId, session: { userId }, status: "active" } as const;
+  const include = { session: true } as const;
+
+  const ofStop =
+    askedRedoBlockId || bound
+      ? null
+      : await tx.studySessionBlock.findFirst({
+          include,
+          orderBy: { startedAt: "desc" },
+          where: { ...lesson, stop: { set: { finishedAt: null }, status: "todo" } },
+        });
 
   const found =
     ofStop ??
@@ -74,8 +82,8 @@ export async function lockRunBlock({
           ? { id: askedRedoBlockId, payload: { equals: "asked", path: ["returning"] } }
           : {
               ...(studySessionId && { sessionId: studySessionId }),
-              startedAt: { lte: run.startedAt },
-              stop: null,
+              ...owner,
+              ...(!bound && { stop: null }),
             }),
       },
     }));
@@ -89,7 +97,7 @@ export async function lockRunBlock({
       where: {
         ...lesson,
         completedAt: { gte: run.startedAt },
-        startedAt: { lte: run.startedAt },
+        ...owner,
         status: "completed",
         ...(askedRedoBlockId && { id: askedRedoBlockId }),
       },
@@ -217,24 +225,30 @@ async function keepStandaloneStory({
 export async function withStudyBlock({
   completion,
   progress,
-  runId,
+  run,
   timeZone,
   userId,
 }: {
   completion: RunCompletion;
   /** Supply only when this request closed the run. */
   progress?: LessonProgress;
-  runId: string;
+  run: LearningEvent;
   timeZone: string;
   userId: string;
 }): Promise<Omit<LibraryLessonCompletion, "planReveal">> {
-  const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+  const runId = run.id;
   const blockId = getString(run.contentIds, "studySessionBlockId");
+  const finishedChapter = await readFinishedChapter(run.contentIds);
 
-  const [studyBlock, finishedChapter] = await Promise.all([
-    blockId ? settleFinishedLesson({ blockId, energy: progress?.energy, timeZone, userId }) : null,
-    readFinishedChapter(run.contentIds),
-  ]);
+  const studyBlock = blockId
+    ? await settleFinishedLesson({
+        blockId,
+        energy: progress?.energy,
+        saved: { finish: run, finishedChapter, totalBrainPower: completion.totalBrainPower },
+        timeZone,
+        userId,
+      })
+    : null;
 
   if (studyBlock) {
     return {

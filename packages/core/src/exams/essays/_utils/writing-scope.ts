@@ -4,6 +4,7 @@ import { type listWrittenTasks } from "../../../library/exams/written-tasks";
 import { namesMatch } from "../../_utils/name-match";
 import { findChosenOptions, isTakenWith, listChoiceGroups } from "../../choices/choice-groups";
 import { type ExamPicks } from "../../choices/exam-choices";
+import { scopeExamStructure } from "../../choices/exam-scope";
 import { type WritingNeedsChoice } from "../writing-contract";
 
 type Subject = ExamStructure["subjects"][number];
@@ -70,14 +71,26 @@ export function getWritingScope({
   task: Task;
 }): WritingScope {
   const { subjects: linked } = task;
-  const groups = listChoiceGroups(structure);
+  const prepared = scopeExamStructure({ examSubjects: picks.examSubjects, structure });
+  const groups = listChoiceGroups(structure, picks.examChoices);
 
   const named = linked
     ? structure.subjects.filter((subject) => linked.includes(subject.name))
     : findNamedTaskGroups({ structure, task });
 
   const scoped = linked || named.length > 0;
-  const candidates = scoped ? named : findNamedSubjects({ structure, task });
+  const possible = scoped ? named : findNamedSubjects({ structure, task });
+
+  const candidates = possible.filter((subject) =>
+    prepared.subjects.some((item) => item.name === subject.name),
+  );
+
+  if (
+    picks.examSubjects.length > 0 &&
+    (prepared.subjects.length === 0 || (possible.length > 0 && candidates.length === 0))
+  ) {
+    return { available: false, choices: [], missingChoices: [], subjects: [] };
+  }
 
   // An unlinked task that names no subject group can still depend on any choice in the exam.
   const relevant = scoped

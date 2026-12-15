@@ -1,16 +1,22 @@
 import "server-only";
 import { type LearningEvent, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
-import { getCappedLessonDurationSeconds } from "../../player/contracts/completion-duration";
-import { getBlockElapsedMs, pausedBlockTiming } from "../../sessions/_utils/block-timing";
+import {
+  getCappedLessonDurationSeconds,
+  pauseTiming,
+} from "../../player/contracts/completion-duration";
+import { pausedBlockTiming } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { readRunTiming } from "./lesson-clock";
 
 /** Pass the run's block locked in the same transaction; session lessons share the block's focused clock. */
 export async function getLessonCompletionSeconds({
+  answers,
   block,
   now,
   run,
   tx,
 }: {
+  answers: readonly { answeredAt: Date }[];
   block: StudySessionBlock | null;
   now: Date;
   run: LearningEvent;
@@ -25,36 +31,25 @@ export async function getLessonCompletionSeconds({
     return 0;
   }
 
-  const timing = block?.status === "active" ? readBlockPayload(block).timing : null;
+  const payload = block?.status === "active" ? readBlockPayload(block) : null;
 
-  if (!block || !timing) {
-    return getCappedLessonDurationSeconds({
-      now: now.getTime(),
-      startedAt: run.startedAt.getTime(),
-    });
+  const standalone = readRunTiming(run);
+
+  const timing =
+    block && payload?.timing && !standalone.clock
+      ? pausedBlockTiming({ block, now })
+      : pauseTiming({ lesson: true, now, timing: standalone });
+
+  const seconds = getCappedLessonDurationSeconds({ answers, timing });
+
+  if (!block || !payload) {
+    return seconds;
   }
 
-  const elapsedMs = getBlockElapsedMs({ block, now });
-
   await tx.studySessionBlock.update({
-    data: {
-      payload: {
-        ...readBlockPayload(block),
-        timing: { ...pausedBlockTiming({ block, now }), recordedMs: elapsedMs },
-      },
-    },
+    data: { payload: { ...payload, timing: { ...timing, recordedMs: timing.elapsedMs } } },
     where: { id: block.id },
   });
 
-  const elapsedSeconds = getCappedLessonDurationSeconds({
-    now: now.getTime(),
-    startedAt: now.getTime() - elapsedMs,
-  });
-
-  const recordedSeconds = getCappedLessonDurationSeconds({
-    now: now.getTime(),
-    startedAt: now.getTime() - (timing.recordedMs ?? 0),
-  });
-
-  return Math.max(0, elapsedSeconds - recordedSeconds);
+  return seconds;
 }

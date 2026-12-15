@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { cacheLife } from "next/cache";
 import { getSitemapCourseWhere } from "./course-where";
 import { isSitemapPage } from "./sitemap-page-ids";
 import { getSitemapPageRowIds, warnIfSitemapPageIsFull } from "./sitemap-pages";
@@ -19,6 +20,7 @@ type SitemapChapter = {
 
 async function listSitemapLibraryChapterPage(page: number): Promise<SitemapChapter[]> {
   "use cache";
+  cacheLife("days");
 
   const [where, ids] = await Promise.all([
     getSitemapLibraryChapterWhere(),

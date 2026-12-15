@@ -195,7 +195,7 @@ extension ShownVerdict {
   }
 
   func reason(language: String?) -> (reason: String?, more: Bool) {
-    guard let result, !fixing, result.checked else { return (nil, false) }
+    guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
     return VerdictReason.of(result.feedback, language: language)
   }
 }
@@ -304,8 +304,9 @@ extension ShownVerdict {
     guard let result, !fixing else { return false }
 
     let answer = barAnswer(answersOnCanvas: answersOnCanvas)
+    let inlineSample = step.kind == .typedAnswer && result.isSampleAnswer
     let isLong =
-      result.correctAnswer != nil && !result.isCorrect
+      result.correctAnswer != nil && !result.isCorrect && !inlineSample
       && (answer == nil || answer?.isMissing == true)
 
     return [
@@ -381,7 +382,8 @@ struct LessonExplainView: View {
         LessonKeyPointsView(keyPoints: keyPoints)
       }
 
-      if let result = shown.result, result.checked, let feedback = result.feedback,
+      if let result = shown.result, result.checked || result.isSampleAnswer,
+        let feedback = result.feedback,
         !feedback.isEmpty
       {
         LessonTextBlocks(feedback)

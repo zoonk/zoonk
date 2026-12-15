@@ -66,16 +66,18 @@ function PracticePanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SoundsLike language={language} respelling={word.respelling} word={word.text} />
-        <span className="flex gap-1.5">
-          <Button onClick={() => onPlay(false)} size="sm" variant="outline">
-            <Volume2Icon aria-hidden="true" />
-            {t("Listen")}
-          </Button>
-          <Button onClick={() => onPlay(true)} size="sm" variant="outline">
-            <SnailIcon aria-hidden="true" />
-            {t("Slowly")}
-          </Button>
-        </span>
+        {(word.audioUrl || !word.respelling) && (
+          <span className="flex gap-1.5">
+            <Button onClick={() => onPlay(false)} size="sm" variant="outline">
+              <Volume2Icon aria-hidden="true" />
+              {t("Listen")}
+            </Button>
+            <Button onClick={() => onPlay(true)} size="sm" variant="outline">
+              <SnailIcon aria-hidden="true" />
+              {t("Slowly")}
+            </Button>
+          </span>
+        )}
       </div>
       {word.tip && (
         <p className="text-sm leading-relaxed">

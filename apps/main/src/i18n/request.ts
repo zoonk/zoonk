@@ -2,6 +2,7 @@ import { getFormattingLocale } from "@zoonk/utils/locale";
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import { headers } from "next/headers";
+// oxlint-disable-next-line eslint/no-restricted-imports -- An unknown language fails in the root layout, above any page that could draw NotFoundPage.
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
 import { getAllMessages } from "./messages";

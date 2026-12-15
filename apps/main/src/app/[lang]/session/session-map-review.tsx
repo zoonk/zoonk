@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { readOpeningLessons } from "@/lib/mind-maps/read-opening-lessons";
@@ -22,11 +21,7 @@ export async function MapReviewView({
   const [result, buddy] = await Promise.all([listGoalMindMaps({ goalId }), getLearnerBuddy()]);
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <TaskNotFound />
-      </NotFoundPage>
-    );
+    return <TaskNotFound />;
   }
 
   const deck = buildMapReviewDeck({ mindMaps: result.mindMaps, refs: block.maps ?? [] });

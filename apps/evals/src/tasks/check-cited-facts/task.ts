@@ -1,5 +1,5 @@
 import { createFixedScore } from "@/lib/score";
-import { type Task, type TaskScorer } from "@/lib/types";
+import { type Task, type TaskScorer, type TestCase } from "@/lib/types";
 import {
   type CheckCitedFactsParams,
   checkCitedFacts,
@@ -14,30 +14,53 @@ const SCORE_RANGE = 4;
 function parseSupported(output: string): Set<string> | null {
   try {
     const parsed = JSON.parse(output) as { supportedIds: string[] };
-    return new Set(parsed.supportedIds);
+    return Array.isArray(parsed.supportedIds) ? new Set(parsed.supportedIds) : null;
   } catch {
     return null;
   }
 }
 
-const scoreCheck: TaskScorer<CheckCitedFactsExpected> = ({ output, testCase }) => {
+export function checkVerdicts({ output, testCase }: { output: string; testCase: TestCase }) {
   const supported = parseSupported(output);
   const facts = (testCase.userInput as unknown as CheckCitedFactsParams).facts;
-  const expected = new Set(testCase.expected?.supportedIds);
+  const wanted = testCase.expected as CheckCitedFactsExpected | undefined;
 
-  if (!supported) {
+  if (!supported || !wanted) {
+    return null;
+  }
+
+  const expected = new Set(wanted.supportedIds);
+
+  const accepted = facts
+    .filter(({ id }) => supported.has(id) && !expected.has(id))
+    .map(({ id }) => id);
+
+  const missed = facts
+    .filter(({ id }) => !supported.has(id) && expected.has(id))
+    .map(({ id }) => id);
+
+  return { accepted, missed, positives: expected.size, total: facts.length };
+}
+
+const scoreCheck: TaskScorer<CheckCitedFactsExpected> = (params) => {
+  const verdicts = checkVerdicts(params);
+
+  if (!verdicts) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 
-  const wrong = facts.filter((fact) => supported.has(fact.id) !== expected.has(fact.id));
-  const accepted = wrong.filter((fact) => supported.has(fact.id)).map((fact) => fact.id);
+  const { accepted, missed, positives, total } = verdicts;
 
   return createFixedScore({
-    conclusion:
-      wrong.length === 0
-        ? "None"
-        : `Wrong verdicts: ${wrong.map((fact) => fact.id).join(", ")}${accepted.length > 0 ? `. Accepted unsupported: ${accepted.join(", ")}` : ""}`,
-    score: MIN_SCORE + (SCORE_RANGE * (facts.length - wrong.length)) / facts.length,
+    conclusion: [
+      accepted.length > 0 && `Accepted unsupported: ${accepted.join(", ")}`,
+      missed.length > 0 && `Rejected supported: ${missed.join(", ")}`,
+      `Kept ${positives - missed.length}/${positives} supported facts`,
+    ]
+      .filter(Boolean)
+      .join(". "),
+    score:
+      accepted.length > 0 ? MIN_SCORE : MIN_SCORE + (SCORE_RANGE * (total - missed.length)) / total,
   });
 };
 

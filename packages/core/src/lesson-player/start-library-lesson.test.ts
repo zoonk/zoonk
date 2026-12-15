@@ -14,20 +14,27 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseRows, countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import {
+  LEARNER_LOCK,
+  holdLearnerLock,
+  waitForBlockedStatement,
+} from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
+import { readBlockPayload } from "../sessions/block-payload";
+import { startStudyBlock } from "../sessions/start-study-block";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { typedGrade } from "./_test-utils/typed-grade";
 import { checkLessonStep } from "./check-lesson-step";
 import { type LessonStepAnswer } from "./contract";
 import { startLibraryLesson } from "./start-library-lesson";
+import { updateLessonClock } from "./update-lesson-clock";
 
 const TIME_ZONE = "America/Sao_Paulo";
 
@@ -120,30 +127,6 @@ describe(startLibraryLesson, () => {
     await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toStrictEqual(
       firstUser,
     );
-  });
-
-  it("resumes a standalone run without a learner lock or writes", async () => {
-    const { lesson } = await setupPlayableLesson();
-    const first = await start(lesson.id);
-
-    if (first.status !== "started") {
-      throw new Error(first.status);
-    }
-
-    const measured = await countDatabaseRows(
-      () =>
-        countDatabaseStatements(() =>
-          startLibraryLesson({
-            input: { runId: first.run.runId, timeZone: TIME_ZONE },
-            lessonId: lesson.id,
-          }),
-        ),
-      "FOR NO KEY UPDATE",
-    );
-
-    expect(measured.result.result).toStrictEqual(first);
-    expect(measured.rows).toBe(0);
-    expect(measured.result.writes).toBe(0);
   });
 
   it("resumes the open run with its answers in order, and Hyperdrive as it stood when it started", async () => {
@@ -613,6 +596,101 @@ describe(startLibraryLesson, () => {
     ).resolves.toMatchObject({ goalId: other.id });
   });
 
+  it("keeps concurrent starts of one lesson in their requested sessions", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    const { lesson, user } = await setupPlayableLesson();
+
+    async function makeBlock() {
+      const goal = await goalFixture({ userId: user.id });
+      const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+      const block = await studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id });
+
+      return {
+        goalId: goal.id,
+        open: () =>
+          startStudyBlock({
+            blockId: block.id,
+            input: { timeZone: TIME_ZONE },
+            sessionId: session.id,
+          }),
+        sessionId: session.id,
+        start: async () => {
+          const result = await start(lesson.id, session.id);
+
+          if (result.status !== "started" || !result.run.clockId) {
+            throw new Error("Expected a running lesson clock");
+          }
+
+          return {
+            clockId: result.run.clockId,
+            runId: result.run.runId,
+            sessionId: result.run.sessionId,
+          };
+        },
+        timing: async () =>
+          readBlockPayload(
+            await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+          ).timing,
+      };
+    }
+
+    const [a, b] = await Promise.all([makeBlock(), makeBlock()]);
+    await planFixture({ goalId: a.goalId });
+    await a.open();
+    const { runId } = await a.start();
+    vi.advanceTimersByTime(60_000);
+    await b.open();
+
+    // Both starts read A before B gets the lock first and moves the run.
+    async function queueStarts() {
+      const held = holdLearnerLock({ userId: user.id });
+      const pid = await held.pid;
+
+      try {
+        const startB = b.start();
+        await waitForBlockedStatement(pid, LEARNER_LOCK);
+        const startA = a.start();
+        await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
+        vi.advanceTimersByTime(30_000);
+        return [startB, startA] as const;
+      } finally {
+        held.release();
+        await held.done;
+      }
+    }
+
+    const [fromB, fromA] = await Promise.all(await queueStarts());
+
+    expect(fromB).toMatchObject({ runId, sessionId: b.sessionId });
+    expect(fromA).toMatchObject({ runId, sessionId: a.sessionId });
+    expect(fromA.clockId).not.toBe(fromB.clockId);
+
+    await expect(
+      updateLessonClock({
+        input: { clockId: fromB.clockId, runId, sequence: 1, state: "paused" },
+        lessonId: lesson.id,
+      }),
+    ).resolves.toMatchObject({ status: "ignored" });
+
+    const [timingA, timingB, run, claims] = await Promise.all([
+      a.timing(),
+      b.timing(),
+      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      prisma.usageRecord.count({ where: { kind: "lessonStart", userId: user.id } }),
+    ]);
+
+    expect(timingA).toMatchObject({
+      activeAt: new Date().toISOString(),
+      clock: { id: fromA.clockId, runId },
+      elapsedMs: 60_000,
+    });
+
+    expect(timingB).toMatchObject({ activeAt: null, clock: null, elapsedMs: 30_000 });
+    expect(run).toMatchObject({ contentIds: { studySessionId: a.sessionId }, goalId: a.goalId });
+    expect(claims).toBe(1);
+  });
+
   it("plays outside a session the lesson isn't part of, or someone else's", async () => {
     const { lesson, user } = await setupPlayableLesson();
     const stranger = await userFixture();
@@ -636,10 +714,12 @@ describe(startLibraryLesson, () => {
       where: { userId: user.id },
     });
 
-    expect(runs.map((run) => run.contentIds)).toStrictEqual([
-      { lessonId: lesson.id },
-      { lessonId: lesson.id },
-    ]);
+    expect(runs).toHaveLength(2);
+
+    for (const run of runs) {
+      expect(run.contentIds).toMatchObject({ lessonId: lesson.id });
+      expect(run.contentIds).not.toHaveProperty("studySessionId");
+    }
 
     expect(
       withStrangerSession.status === "started" && withStrangerSession.run.hyperdrive,

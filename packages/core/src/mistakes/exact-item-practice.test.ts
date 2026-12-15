@@ -18,6 +18,7 @@ import {
 import { type QuestionAnswer } from "../sessions/contract";
 import { answerMistakePractice } from "./answer-mistake-practice";
 import { getMistakePractice } from "./get-mistake-practice";
+import { readMistakeReplay } from "./mistake-replay";
 import { readMistakeSnapshot } from "./mistake-snapshot";
 
 const YESTERDAY = new Date(Date.now() - 86_400_000);
@@ -87,6 +88,24 @@ async function recordNumeric({
 }
 
 describe("exact bank question practice", () => {
+  it("refills a stale worked step from the saved draw without changing the snapshot", async () => {
+    const { item } = await numericSetup();
+    const values = { discount: 20, price: 100.001 };
+
+    const math = {
+      ...withRecordedNumbers({ ...item.content, values }),
+      steps: ["Subtract it: you pay 80."],
+    };
+
+    const replay = readMistakeReplay({ replay: { item, kind: "item", math } });
+
+    expect(replay).toMatchObject({
+      math: { steps: [expect.any(String), "Subtract it: you pay 80.0008."], values },
+    });
+
+    expect(math.steps).toStrictEqual(["Subtract it: you pay 80."]);
+  });
+
   it("keeps two numeric originals separate and replays their original numbers after source deletion", async () => {
     const setup = await numericSetup();
     const first = await recordNumeric({ ...setup, discount: 20, price: 100 });
@@ -128,6 +147,7 @@ describe("exact bank question practice", () => {
         correctAnswer: { number: 80 },
         fixed: true,
         fixedMistakeIds: [first.mistake.id],
+        formattedAnswer: "R$80",
         workedSteps: [expect.any(String), expect.any(String)],
       },
       status: "ready",
@@ -353,7 +373,7 @@ describe("other original bank formats", () => {
     vi.mocked(gradeTypedAnswer).mockImplementationOnce(async () => {
       entered.resolve(null);
       await released.promise;
-      return typedGrade({ feedback: "The saved original feedback", isCorrect: true, score: 1 });
+      return typedGrade({ feedback: "The saved original feedback", isCorrect: false, score: 0 });
     });
 
     const input = {
@@ -361,6 +381,7 @@ describe("other original bank formats", () => {
       attemptId: crypto.randomUUID(),
       durationMs: 2000,
       itemId: item.id,
+      run: { answerIds: [], roundId: crypto.randomUUID() },
       showing: await mistakeShowing(recorded.mistake.id),
     };
 
@@ -384,6 +405,25 @@ describe("other original bank formats", () => {
         mistakeId: recorded.mistake.id,
       }),
     ).resolves.toStrictEqual(result);
+
+    await expect(
+      answerMistakePractice({
+        input: {
+          ...input,
+          answer: { text: "An edit after losing the reply" },
+          attemptId: crypto.randomUUID(),
+        },
+        mistakeId: recorded.mistake.id,
+      }),
+    ).resolves.toStrictEqual({ status: "invalidItem" });
+
+    const reopened = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
+
+    expect(reopened).toMatchObject({
+      practice: [],
+      progress: [{ verdict: "wrong" }],
+      roundId: input.run.roundId,
+    });
 
     expect(gradeTypedAnswer).toHaveBeenCalledOnce();
 

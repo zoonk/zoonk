@@ -76,7 +76,7 @@ export const libraryLessonPaths = {
   "/library/lessons/{lessonId}/clock": {
     post: {
       description:
-        "Pauses focused lesson time on hide, background or exit, and resumes it on return. Initial activation is part of Start. Use the runId and clockId returned by this player's latest lesson start, with a strictly increasing sequence starting at 1 for each visibility change. Retries reuse the same sequence. Replayed or out-of-order transitions, completed runs and clocks replaced by a later start or another block are ignored. No client timestamps or durations are accepted. A lesson outside an active study block has no clockId. Completion while paused counts only time already accrued.",
+        "Pauses focused lesson time on hide, background or exit, and resumes it on return. Initial activation is part of Start. Use the runId and clockId returned by this player's latest lesson start, with a strictly increasing sequence starting at 1 for each visibility change. Retries reuse the same sequence. Replayed or out-of-order transitions, completed runs and clocks replaced by a later start or another block are ignored. No client timestamps or durations are accepted. Standalone lessons use the same clock transitions as session lessons. Completion while paused counts only time already accrued.",
       operationId: "updateLibraryLessonClock",
       requestBody: {
         content: { "application/json": { schema: lessonClockInputSchema } },

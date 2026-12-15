@@ -49,24 +49,17 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.api.models.LessonTutorSuggestion
 import kotlinx.coroutines.delay
 
-/**
- * The buddy beside a lesson: who it is, the lesson's suggestions, whether the learner can ask it (a
- * guest can't yet, so nothing offers it beside a screen), and its ask button, whose conversation shows
- * while `open`, taking [offer] once: in its composer, or asked at once. `nudged` marks the button while it has another way to
- * explain an idea the learner keeps missing.
- */
 @Immutable
 class LessonTutor(
     val identity: TutorIdentity,
     val suggestions: List<TutorSuggestion> = emptyList(),
     val canAsk: Boolean = true,
-    val askButton: @Composable (
+    val conversation: @Composable (
         context: LessonTutorContext,
-        open: Boolean,
+        suggestions: List<TutorSuggestion>,
         offer: TutorOffer?,
-        nudged: Boolean,
         onOfferTaken: () -> Unit,
-        onOpenChange: (Boolean) -> Unit,
+        onDismiss: (() -> Unit)?,
     ) -> Unit,
 )
 

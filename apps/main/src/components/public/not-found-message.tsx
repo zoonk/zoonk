@@ -51,7 +51,7 @@ export async function NotFoundMessage({
 }
 
 /** Inside the app, with its bars: the learner's buddy puzzled, and a search for what they were after. */
-export async function PageNotFound() {
+export async function PageNotFound({ search }: { search?: React.ReactNode }) {
   const words = await getNotFoundWords();
 
   return (
@@ -59,7 +59,7 @@ export async function PageNotFound() {
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6 pb-16 text-center">
         <NotFoundBuddy />
         <h1 className="text-title">{words.title}</h1>
-        <NotFoundSearch />
+        {search ?? <NotFoundSearch />}
       </div>
     </Page>
   );

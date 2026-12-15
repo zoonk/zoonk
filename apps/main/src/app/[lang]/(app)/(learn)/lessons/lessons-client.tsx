@@ -2,10 +2,6 @@
 
 import { getLessonAgainHref } from "@/lib/public/public-hrefs";
 import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
-import {
-  type CompletedLesson,
-  type CompletedLessonFilter,
-} from "@zoonk/core/completed-lessons/contract";
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
 import {
   type LessonsHrefs,
@@ -14,6 +10,7 @@ import {
 } from "@zoonk/learn/lessons/lessons-screen";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
+import { type LessonPage, useCompletedLessons } from "./use-completed-lessons";
 
 const PAGE = "/lessons";
 const SAVED = "/lessons?tab=saved";
@@ -29,24 +26,21 @@ const HREFS: LessonsHrefs = {
 };
 
 export function LessonsClient({
-  completed,
-  filter,
+  first,
   goalId,
   saved,
 }: {
-  completed: CompletedLesson[];
-  filter: CompletedLessonFilter | null;
+  first: LessonPage;
   goalId: string;
   saved: SavedLesson[];
 }) {
   const query = useSearchParams();
+  const completed = useCompletedLessons({ first, goalId, group: query.get("group") });
   const save = useMemo(() => saveLessonIn(goalId), [goalId]);
 
   return (
     <LessonsScreen
-      completed={completed}
-      filter={filter}
-      group={query.get("group")}
+      {...completed}
       hrefs={HREFS}
       save={save}
       saved={saved}

@@ -38,20 +38,31 @@ function toOrderKey(kept: string): string {
     .join(" ");
 }
 
-/** The order as the pipeline keeps it, or null when the sentence's own tiles can't build it. */
+type Languages = Pick<SentenceOrdersInput, "learnerLanguage" | "targetLanguage">;
+
+/** The answer as the pipeline keeps it, or null when the sentence's bank can't build it. */
 function keepOne({
+  languages,
   order,
-  sameLanguage,
   sentence,
   side,
 }: {
+  languages: Languages;
   order: string;
-  sameLanguage: boolean;
   sentence: Sentence;
   side: Side;
 }): string | null {
   const orders = { otherOrders: [], otherTranslationOrders: [], [side]: [order] };
-  const kept = keepSentenceOrders({ sameLanguage, sentence: { ...sentence, ...orders } });
+
+  const kept = keepSentenceOrders({
+    languages,
+    sentence: {
+      ...sentence,
+      distractors: [...(sentence.distractors ?? [])],
+      translationDistractors: [...(sentence.translationDistractors ?? [])],
+      ...orders,
+    },
+  });
 
   return kept[side][0] ?? null;
 }
@@ -60,18 +71,17 @@ function keepOne({
 function checkSide({
   expected,
   kept,
-  sameLanguage,
+  languages,
   sentence,
   side,
 }: {
   expected: SentenceOrdersExpected["sentences"][number]["orders"];
   kept: string[];
-  sameLanguage: boolean;
+  languages: Languages;
   sentence: Sentence;
   side: Side;
 }): Omit<CodeCheckResult, "judgedOutput"> & { criteria: string[] } {
-  const toKey = (order: string) =>
-    toOrderKey(keepOne({ order, sameLanguage, sentence, side }) ?? "");
+  const toKey = (order: string) => toOrderKey(keepOne({ languages, order, sentence, side }) ?? "");
 
   const keptKeys = new Set(kept.map((order) => toOrderKey(order)));
   const invalidKeys = new Set(expected.invalid.map((order) => toKey(order)));
@@ -122,7 +132,7 @@ function checkOrders({
       checkSide({
         expected: expected.sentences[index]?.[expectedSide] ?? { invalid: [], valid: [] },
         kept: parsed.sentences[index]?.[side] ?? [],
-        sameLanguage,
+        languages: input,
         sentence,
         side,
       }),

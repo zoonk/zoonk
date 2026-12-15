@@ -224,7 +224,7 @@ function sectionFacts({
   });
 }
 
-function tableFacts({ documents, exam, extraction }: FactSource): FactEntry[] {
+function tableFacts({ documents, exam, extraction, found }: FactSource): FactEntry[] {
   const table = extraction.mock?.scoring.scale?.table;
 
   if (
@@ -232,6 +232,7 @@ function tableFacts({ documents, exam, extraction }: FactSource): FactEntry[] {
     !exam ||
     table.year !== extraction.edition.year ||
     table.rawMax !== table.scores.length - 1 ||
+    keepFound({ found, passages: table.passages }).length !== table.passages.length ||
     !table.passages.every(({ document }) => {
       const source = documents[document - 1];
       return source?.official && source.text;

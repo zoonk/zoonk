@@ -6,6 +6,8 @@ import { getReveal } from "../_utils/reveal-feedback";
 
 /** What the scroll may not leave as a sliver under the header: the question's title and its answers. */
 const PROTECTED_PARTS = 'h1, h2, [data-slot="answer-option"], [data-slot="match-entry"]';
+const HEADER_FADE = 12;
+const ANSWER_GAP = 8;
 
 function scrollerOf(element: HTMLElement): HTMLElement {
   for (let node = element.parentElement; node; node = node.parentElement) {
@@ -37,22 +39,33 @@ function visibleArea(scroller: HTMLElement) {
   };
 }
 
-function reveal(panel: HTMLElement) {
+function reveal(panel: HTMLElement, keepWhole?: string) {
   const scroller = scrollerOf(panel);
   const content = panel.closest("main") ?? document.body;
   const box = panel.getBoundingClientRect();
 
-  const { delta } = getReveal({
+  const end =
+    box.bottom - Number(getComputedStyle(panel).paddingBottom.replace("px", "")) + ANSWER_GAP;
+
+  const parts = keepWhole
+    ? [...panel.querySelectorAll(keepWhole)]
+    : [...content.querySelectorAll(PROTECTED_PARTS)].filter((part) => !panel.contains(part));
+
+  const { delta, extraRoom } = getReveal({
     chip: null,
-    feedback: { bottom: box.bottom, top: box.top },
-    parts: [...content.querySelectorAll(PROTECTED_PARTS)]
-      .filter((part) => !panel.contains(part))
+    feedback: keepWhole ? { bottom: end, top: end } : box,
+    parts: parts
       .map((part) => part.getBoundingClientRect())
-      .filter((part) => part.height > 0),
+      .filter((part) => part.height > 0)
+      .map(({ top, bottom }) => ({ bottom, top: keepWhole ? top - HEADER_FADE : top })),
     room: scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop,
     title: null,
     visible: visibleArea(scroller),
   });
+
+  if (keepWhole && extraRoom > 0) {
+    panel.style.marginBottom = `${extraRoom}px`;
+  }
 
   if (delta !== 0) {
     scroller.scrollBy({ behavior: getScrollBehavior(), top: delta });
@@ -76,7 +89,12 @@ async function barRisen() {
  * and a verdict's rise has started, then for that rise to end, so it measures the screen the
  * learner gets.
  */
-export function RevealWhenShown() {
+export function RevealWhenShown({
+  keepWhole,
+}: {
+  /** For a long board, reveal its end and keep these parts together where they pass the header. */
+  keepWhole?: string;
+}) {
   const marker = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -93,7 +111,7 @@ export function RevealWhenShown() {
         await barRisen();
 
         if (!isGone) {
-          reveal(panel);
+          reveal(panel, keepWhole);
         }
       });
     });
@@ -101,8 +119,12 @@ export function RevealWhenShown() {
     return () => {
       isGone = true;
       cancelAnimationFrame(frame);
+
+      if (keepWhole) {
+        panel.style.removeProperty("margin-bottom");
+      }
     };
-  }, []);
+  }, [keepWhole]);
 
   return <span hidden ref={marker} />;
 }

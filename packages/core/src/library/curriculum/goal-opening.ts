@@ -3,7 +3,7 @@ import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { generateGoalOpening } from "@zoonk/ai/tasks/curriculum/goal-opening";
 import { prisma } from "@zoonk/db";
-import { findBandStart } from "../../goals/goal-opening";
+import { findBandStart, withLibraryBand } from "../../goals/goal-opening";
 import { findCourseByTitle } from "../identity/kinds/course-identity";
 import {
   type CurriculumAnalytics,
@@ -12,7 +12,7 @@ import {
   getScopeModel,
 } from "./curriculum-scope";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
-import { goalOpeningSkillSchema } from "./opening-graph";
+import { type GoalOpeningSkill, goalOpeningSkillSchema } from "./opening-graph";
 import { toScopedGraphPrompt } from "./shared-graph-prompt";
 
 /** A bounded ask, a product or the learner's own material opens on its own first step, not the subject's. */
@@ -62,15 +62,33 @@ export async function findReusableGoalOpening({
     title: source.title,
   });
 
-  return matching?.format === source.format
-    ? findBandStart({
-        opening: {
-          course: { ...course, id: matching.id },
-          skill: { ...opening.data.skill, level: prompt.courseLevel ?? opening.data.skill.level },
-        },
-        userId: inputs.goal.userId,
-      })
-    : null;
+  if (matching?.format !== source.format) {
+    return null;
+  }
+
+  const { skill } = await withLibraryBand({
+    courseLevel: prompt.courseLevel,
+    opening: opening.data,
+  });
+
+  return findBandStart({
+    opening: { course: { ...course, id: matching.id }, skill },
+    userId: inputs.goal.userId,
+  });
+}
+
+/** Internal workflow bridge: a fresh opening starts in the band a reused one would. */
+export function withGoalOpeningBand({
+  inputs,
+  opening,
+  scope,
+}: {
+  inputs: GoalCurriculumInputs;
+  opening: GoalOpeningSkill;
+  scope: CurriculumScope;
+}): Promise<GoalOpeningSkill> {
+  const { courseLevel } = toScopedGraphPrompt({ inputs, scope });
+  return withLibraryBand({ courseLevel, opening });
 }
 
 /**

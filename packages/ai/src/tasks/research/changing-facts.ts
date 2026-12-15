@@ -6,7 +6,7 @@ import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import systemPrompt from "./changing-facts.prompt.md";
 
 /**
@@ -65,7 +65,13 @@ export async function classifyChangingFacts({
   useFallback = true,
 }: ChangingFactsParams) {
   const userPrompt = formatUntrustedInput(toInput({ goal }));
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("changing-facts"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

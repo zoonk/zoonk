@@ -7,6 +7,7 @@ import { ENEM_SCIENCE_BLUEPRINT } from "./enem-science-blueprint";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 import { NARROW_GOAL_CASES } from "./narrow-goal-cases";
 import { PIRACEMA_BLUEPRINT } from "./piracema-blueprint";
+import { PLAN_COURSE_CASES } from "./plan-course-cases";
 import {
   ALCE_TECNICO_PORTUGUESE,
   CAMARA_ADMINISTRATIVE,
@@ -365,6 +366,7 @@ const COMMUNITY_GARDEN_DOMAINS = [
 export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   ...DISCIPLINE_ALIAS_CASES,
   ...NARROW_GOAL_CASES,
+  ...PLAN_COURSE_CASES,
   {
     expectations: `
       - MUST be in US English
@@ -537,7 +539,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
         description:
           "Describe a black hole as a region where gravity is so strong that nothing, not even light, can escape once inside its event horizon.",
         key: "explain-black-holes",
-        level: "overview",
         name: "Explain black holes and event horizons",
       },
       goal: "Understand black holes",
@@ -561,7 +562,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
         description:
           "Identificar como cada transação altera ativos, passivos e patrimônio líquido, mantendo a equação patrimonial equilibrada.",
         key: "analisar-transacoes-equacao-patrimonial",
-        level: "beginner",
         name: "Analisar transações pela equação patrimonial",
       },
       goal: "Contabilidade",
@@ -586,7 +586,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
         description:
           "Build an Android screen that displays information and responds to user input with Jetpack Compose.",
         key: "compose-interactive-screens",
-        level: "beginner",
         name: "Build interactive screens with Jetpack Compose",
       },
       goal: "Build my first Android app",
@@ -611,7 +610,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
         description:
           "Represent vectors as arrows and components, combine them, and use their lengths and dot products to compare them.",
         key: "represent-combine-vectors",
-        level: "beginner",
         name: "Represent and combine vectors",
       },
       goal: "Master multivariable calculus and differential geometry",
@@ -816,7 +814,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
     expectations: `
       - MUST be in Brazilian Portuguese
-      - Every one of the notice's 14 subjects is an area, named exactly as the notice names it, and every topic id is taught by some skill
+      - Every one of the notice's 14 subjects is an area, named exactly as the notice names it, and each topic appears by its exact text in a skill that teaches it
       - No area for a subject this notice doesn't list, even one earlier CGU editions tested (Língua Portuguesa, Língua Inglesa, Tecnologia da Informação, Direito Administrativo): those lessons take the learner's time from what this exam asks
       - Beyond the subjects, only what this exam scores: the discursive test (two questions, graded on content and on written Portuguese), whose skills practice that writing and are its outcome skills, while exam strategy for certo/errado items where a wrong item cancels a right one belongs only in extraSkills
       - A base a topic needs goes in the subject that needs it, never in an area of its own
@@ -838,7 +836,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - MUST be in Brazilian Portuguese
       - The notice lists its discursive test as the subject "Prova discursiva", whose two topics and two written tasks are the notice's sentences describing each question (lines and points). Every skill that practices those questions, or the written Portuguese the test grades, is an outcome skill in the area "Prova discursiva", word for word
       - No area and no skill name copies a task's sentence ("uma questão envolvendo situação-problema, …, no valor de 70,00 pontos"): a learner reads area names as the plan's subjects
-      - Every topic id of every subject is taught by some skill
+      - Each subject's topics appear by their exact text in skills that teach them
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -870,7 +868,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - MUST be in Brazilian Portuguese
       - Língua Portuguesa and História do Brasil are subjects with a syllabus, and each also lists written tasks (an essay and a summary; discursive questions). Their syllabus topics are skills in the subject's own area
       - The practice for each written task is outcome skills, and no area or skill name copies a task's line with its lines and points. The essay and the summary each get an area of their own with a short name a learner knows, in the notice's words (such as "Redação" or "Resumo"); history's discursive questions may be practiced in that area or in "História do Brasil"
-      - Every topic id of every subject is taught by some skill
+      - Each subject's topics appear by their exact text in skills that teach them
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1121,6 +1119,64 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   },
   {
     expectations: `
+      - MUST be in US English
+      - Career change into a junior data analyst job for a learner who rates themselves advanced: SQL, spreadsheets, Python, cleaning data, business metrics, charts and dashboards, the statistics an analyst uses (descriptive statistics, the probability A/B tests rest on, confidence intervals, hypothesis tests), a portfolio and the job search
+      - The production path: the learner's first lesson already teaches FIRST_SKILL, so the graph starts with it exactly as given
+      - Every skill sits in the band that teaches what its name and description say, whoever studies it: the learner's advanced self-rating never raises a skill's band, and neither does a FIRST_SKILL the opening wrongly placed in advanced, so the graph never sees its band. Introductory probability (sample spaces, complements, the addition and multiplication rules, conditional probability) is a beginner or intermediate skill, never advanced, since an advanced band would teach it as university probability theory (inclusion-exclusion bounds, multivariate distributions) that a junior analyst never uses
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      levels: [
+        { atMost: "intermediate", terms: [["probabilit"]] },
+        { atMost: "intermediate", terms: [["a/b test"]] },
+        { atMost: "intermediate", terms: [["sql"], ["window"]] },
+      ],
+    },
+    id: "en-career-change-data-analyst-advanced-from-first-skill",
+    userInput: {
+      context: '{"field":"data-analysis"}',
+      firstSkill: {
+        course: { key: "data-analysis", title: "Data analysis" },
+        description:
+          "Spot missing values, duplicates, inconsistent categories, and implausible records before drawing conclusions.",
+        key: "assess-data-quality",
+        name: "Assess data quality",
+      },
+      goal: "Become a data analyst",
+      goalKind: "learn",
+      language: "en",
+      ownLevel: "advanced",
+      purpose: "careerChange",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Career change into a junior data analyst job for a learner who rates themselves advanced: SQL, spreadsheets, Python, cleaning data, business metrics, charts and dashboards, the statistics an analyst uses (descriptive statistics, the probability A/B tests rest on, confidence intervals, hypothesis tests), a portfolio and the job search
+      - Every skill sits in the band that teaches what its name and description say, whoever studies it: the learner's advanced self-rating never raises a skill's band. Introductory probability is a beginner or intermediate skill, never advanced
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      levels: [
+        { atMost: "intermediate", terms: [["probabilit"]] },
+        { atMost: "intermediate", terms: [["a/b test"]] },
+        { atMost: "intermediate", terms: [["sql"], ["window"]] },
+      ],
+    },
+    id: "en-career-change-data-analyst-advanced",
+    userInput: {
+      context: '{"field":"data-analysis"}',
+      goal: "Become a data analyst",
+      goalKind: "learn",
+      language: "en",
+      ownLevel: "advanced",
+      purpose: "careerChange",
+    },
+  },
+  {
+    expectations: `
       - MUST be in Brazilian Portuguese
       - Career change into UX design from zero: user research and interviews, synthesizing findings, information architecture, user flows, wireframes, prototyping in a design tool such as Figma, usability testing, visual design and typography basics, interaction design, accessibility, design systems, working with product managers and developers, measuring outcomes
       - Must include using AI tools well in design work (research synthesis, generating and critiquing ideas and prototypes, checking AI output)
@@ -1305,7 +1361,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
     expectations: `
       - MUST be in Brazilian Portuguese
-      - A class test on Friday from the learner's own notes, read into a blueprint with one subject (Biologia) and six topics (S1.1 to S1.6): one skill for each topic at least, never one skill for several topics, each skill's \`topics\` listing its topic id; every topic id appears in a skill
+      - A class test on Friday from the learner's own notes, read into a blueprint with one subject (Biologia) and six topics. Each skill's \`topics\` lists the exact text of one blueprint topic. Every topic has at least one skill that teaches it, and no skill combines several topics.
       - Sized by the notes, not by the budget (LESSON_BUDGET 15, the most two days hold): roughly one to three lessons a topic, more for membrane transport (osmosis, active transport, endocytosis) and organelles (the notes say they come up a lot), never above 15 in all
       - Only what the notes teach (cell theory, prokaryotes and eukaryotes, plasma membrane and transport, organelles, nucleus, viruses) and the prerequisites a first-year high-school student lacks, a lesson each; nothing beyond the notes (no cell division, DNA replication or genetics), with no area for a discursive test and no extraSkills beyond the notes' own announcement
       - Exam weights follow the notes' emphasis (organelles "cai muito")

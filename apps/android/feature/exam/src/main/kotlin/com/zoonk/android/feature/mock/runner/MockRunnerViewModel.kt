@@ -17,7 +17,6 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.isMulti
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.MockAnswer
-import com.zoonk.api.models.MockEssay
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockExamCurrent
 import com.zoonk.api.models.MockExamCurrentPlaysInner
@@ -162,6 +161,7 @@ class MockRunnerViewModel(
     private var timedOutDuringStep = false
     private var away = false
     private val grading = MutableStateFlow(EssayGrading.Idle)
+    private var gradeRead: Job? = null
 
     val state: StateFlow<MockRun> = run.asStateFlow()
 
@@ -338,7 +338,18 @@ class MockRunnerViewModel(
 
     fun finish() = step(MockStep.Finish) { store.finish(blockId) }
 
-    /** Grades the essays a finished mock left pending, from the hand-in that finished it or the learner's Grade it. */
+    private fun followGrades() {
+        if (away || !run.value.view.gradingEssays || gradeRead?.isActive == true) return
+        grading.value = EssayGrading.Grading
+        gradeRead =
+            viewModelScope.launch {
+                while (run.value.view.gradingEssays && sessions.current == owner) {
+                    delay(3.seconds)
+                    reread()
+                }
+            }
+    }
+
     fun gradeEssays() {
         if (grading.value == EssayGrading.Grading) return
         grading.value = EssayGrading.Grading
@@ -363,6 +374,7 @@ class MockRunnerViewModel(
     fun onStart() {
         if (!away) return
         away = false
+        followGrades()
         watchDeadline(run.value.view)
         val current = run.value.view.current ?: return
         val abandoned = clock.now() > current.deadline + ABANDONMENT_DELAY
@@ -372,6 +384,7 @@ class MockRunnerViewModel(
     /** Off screen, what's typed reaches the disk now rather than after the pause. */
     fun onStop() {
         away = true
+        gradeRead?.cancel()
         viewModelScope.launch { unsent?.flush() }
     }
 
@@ -403,7 +416,6 @@ class MockRunnerViewModel(
         request: suspend () -> MutationResult<MockExam?>?,
     ) {
         if (run.value.pending) return
-        val wasFinished = run.value.view.status == MockExam.Status.FINISHED
         val refusals = queue.refusals
         run.value.question?.let { leaveQuestion(it.itemId) }
         run.update { it.copy(busy = kind, error = false) }
@@ -429,7 +441,6 @@ class MockRunnerViewModel(
             }
             if (next == null) return@launch afterFailedStep()
             reset(next)
-            if (kind in HANDING_IN && !wasFinished && next.hasPendingEssays) gradeEssays()
         }
     }
 
@@ -453,6 +464,11 @@ class MockRunnerViewModel(
         textSave?.cancel()
         unsavedText = null
         queue.forgetRefusals()
+        if (run.value.view.gradingEssays && !next.gradingEssays) {
+            gradeRead?.cancel()
+            grading.value = EssayGrading.Idle
+            store.gradesReceived()
+        }
         run.value = start(next)
         enter(next, kept = emptyList())
     }
@@ -463,6 +479,7 @@ class MockRunnerViewModel(
         kept: List<MockDraft>,
     ) {
         if (view.status == MockExam.Status.FINISHED || view.status == MockExam.Status.EXPIRED) {
+            followGrades()
             viewModelScope.launch { unsent?.remove() }
             return
         }
@@ -494,6 +511,7 @@ class MockRunnerViewModel(
                 position = resume,
                 reached = resume,
                 drafts = storedDrafts,
+                failedDrafts = kept.associateBy(MockDraft::itemId),
                 changed = view.chargedPositions(questions),
                 timeUp = (deadline != null && clock.now() >= deadline) || questionTimeUp,
             )
@@ -666,8 +684,6 @@ class MockRunnerViewModel(
 
         /** Essays grade at once, about 9 to 17 s each and up to 24 s on the fallback model. */
         val ESSAY_GRADING_TIMEOUT = 120.seconds
-
-        val HANDING_IN = setOf(MockStep.Submit, MockStep.Finish)
     }
 }
 
@@ -704,8 +720,8 @@ private fun MockRun.replaying(draft: MockDraft): MockRun {
     )
 }
 
-private val MockExam.hasPendingEssays: Boolean
-    get() = status == MockExam.Status.FINISHED && essays.any { it.status == MockEssay.Status.PENDING }
+private val MockExam.gradingEssays: Boolean
+    get() = essays.any { it.grading == true }
 
 private fun MockExam.withPlayed(
     setId: String,

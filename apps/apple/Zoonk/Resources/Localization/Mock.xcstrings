@@ -160,7 +160,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: ta część jest tylko w pełnych egzaminach próbnych."
+            "value" : "%@: ta część jest tylko w pełnych egzaminach próbnych."
           }
         },
         "pt" : {
@@ -218,7 +218,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ nie pojawia się jeszcze w egzaminach próbnych."
+            "value" : "%@ nie pojawia się jeszcze w egzaminach próbnych."
           }
         },
         "pt" : {
@@ -342,7 +342,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: wymagane minimum to %2$@. Tego testu nie ma w tym egzaminie próbnym."
+            "value" : "%1$@: wymagane minimum to %2$@. Tego testu nie ma w tym egzaminie próbnym."
           }
         },
         "pt" : {
@@ -407,7 +407,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: wymagane minimum to %2$@ punktów. Tego testu nie ma w tym egzaminie próbnym."
+            "value" : "%1$@: wymagane minimum to %2$@ punktów. Tego testu nie ma w tym egzaminie próbnym."
           }
         },
         "pt" : {
@@ -472,7 +472,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@"
+            "value" : "%1$@ z %2$@"
           }
         },
         "pt" : {
@@ -537,7 +537,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$lld"
+            "value" : "%1$@ z %2$lld"
           }
         },
         "pt" : {
@@ -602,7 +602,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$lld poprawnie"
+            "value" : "%1$@ z %2$lld poprawnie"
           }
         },
         "pt" : {
@@ -678,61 +678,61 @@
         }
       }
     },
-    "%@ prepared" : {
-      "comment" : "How prepared the learner is for the exam, like “18% prepared”.",
+    "%@ study progress" : {
+      "comment" : "Study progress after a mock exam, like “18% study progress”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ vorbereitet"
+            "value" : "Lernfortschritt: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ de preparación"
+            "value" : "%@ de progreso de estudio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ de préparation"
+            "value" : "%@ de progression dans tes révisions"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ di preparazione"
+            "value" : "%@ di avanzamento nello studio"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "準備状況：%@"
+            "value" : "%@の学習進捗"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 준비도"
+            "value" : "%@ 학습 진도"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ przygotowania"
+            "value" : "Postęp w nauce: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ de preparo"
+            "value" : "%@ de progresso nos estudos"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hazır"
+            "value" : "%@ çalışma ilerlemesi"
           }
         }
       }
@@ -1612,7 +1612,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1830,25 +1830,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -2552,7 +2552,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@blank@ i %#@unsure@."
+            "value" : "%#@blank@ i %#@unsure@."
           },
           "substitutions" : {
             "blank" : {
@@ -3266,25 +3266,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sek. na pytanie z przedmiotu: %2$@. Celuj w %3$lld lub mniej."
+                      "value" : "%arg sek. na pytanie z przedmiotu: %2$@. Celuj w %3$lld lub mniej."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sek. na pytanie z przedmiotu: %2$@. Celuj w %3$lld lub mniej."
+                      "value" : "%arg sek. na pytanie z przedmiotu: %2$@. Celuj w %3$lld lub mniej."
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sek. na pytanie z przedmiotu: %2$@. Celuj w %3$lld lub mniej."
+                      "value" : "%arg sek. na pytanie z przedmiotu: %2$@. Celuj w %3$lld lub mniej."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg sek. na pytanie z przedmiotu: %2$@. Celuj w %3$lld lub mniej."
+                      "value" : "%arg sek. na pytanie z przedmiotu: %2$@. Celuj w %3$lld lub mniej."
                     }
                   }
                 }
@@ -3479,25 +3479,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zadania nie są ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym."
+                  "value" : "%lld zadania nie są ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zadań nie jest ukończonych, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym."
+                  "value" : "%lld zadań nie jest ukończonych, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zadanie nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się go już wykonać w tym egzaminie próbnym."
+                  "value" : "%lld zadanie nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się go już wykonać w tym egzaminie próbnym."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zadania nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym."
+                  "value" : "%lld zadania nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym."
                 }
               }
             }
@@ -3774,7 +3774,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+%lld w porównaniu z poprzednim wynikiem"
+            "value" : "+%lld w porównaniu z poprzednim wynikiem"
           }
         },
         "pt" : {
@@ -4014,7 +4014,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Około %1$@ z %2$@ punktów na całym egzaminie."
+            "value" : "Około %1$@ z %2$@ punktów na całym egzaminie."
           }
         },
         "pt" : {
@@ -4144,7 +4144,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Około %1$@ w skali egzaminu, od %2$@ do %3$@."
+            "value" : "Około %1$@ w skali egzaminu, od %2$@ do %3$@."
           }
         },
         "pt" : {
@@ -4203,7 +4203,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tym egzaminie próbnym"
+            "value" : "O tym egzaminie próbnym"
           }
         },
         "pt" : {
@@ -4402,25 +4402,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Komplet złożony z %lld testów"
+                  "value" : "Komplet złożony z %lld testów"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Komplet złożony z %lld testów"
+                  "value" : "Komplet złożony z %lld testów"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Komplet złożony z %lld testu"
+                  "value" : "Komplet złożony z %lld testu"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Komplet złożony z %lld testu"
+                  "value" : "Komplet złożony z %lld testu"
                 }
               }
             }
@@ -4798,7 +4798,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z odpowiedzią"
+            "value" : "Z odpowiedzią"
           }
         },
         "pt" : {
@@ -4931,6 +4931,64 @@
         }
       }
     },
+    "Awaiting grade" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertung steht noch aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calificación pendiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente du Score"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa del punteggio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "採点待ち"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채점 대기 중"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekiwanie na wynik"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando correção"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puanlama bekleniyor"
+          }
+        }
+      }
+    },
     "Below %@ on this paper, the whole exam isn't passed." : {
       "comment" : "A speaking paper's floor for the whole exam",
       "localizations" : {
@@ -4973,7 +5031,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wynik poniżej %@ w tej części oznacza niezdanie całego egzaminu."
+            "value" : "Wynik poniżej %@ w tej części oznacza niezdanie całego egzaminu."
           }
         },
         "pt" : {
@@ -5980,7 +6038,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykonaj zadania po kolei. Każde z nich to rozmowa."
+            "value" : "Wykonaj zadania po kolei. Każde z nich to rozmowa."
           }
         },
         "pt" : {
@@ -6157,7 +6215,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spadek z %@"
+            "value" : "Spadek z %@"
           }
         },
         "pt" : {
@@ -6275,7 +6333,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szacunkowy wynik w skali od 0 do %@"
+            "value" : "Szacunkowy wynik w skali od 0 do %@"
           }
         },
         "pt" : {
@@ -6393,7 +6451,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wszystkie zadania są ukończone. Po oddaniu nie możesz ich powtórzyć w tym egzaminie próbnym."
+            "value" : "Wszystkie zadania są ukończone. Po oddaniu nie możesz ich powtórzyć w tym egzaminie próbnym."
           }
         },
         "pt" : {
@@ -7592,25 +7650,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Gdyby pytania oznaczone jako „Niepewne” zostały bez odpowiedzi, wynik byłby o %lld punkty wyższy."
+                  "value" : "Gdyby pytania oznaczone jako „Niepewne” zostały bez odpowiedzi, wynik byłby o %lld punkty wyższy."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Gdyby pytania oznaczone jako „Niepewne” zostały bez odpowiedzi, wynik byłby o %lld punktów wyższy."
+                  "value" : "Gdyby pytania oznaczone jako „Niepewne” zostały bez odpowiedzi, wynik byłby o %lld punktów wyższy."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Gdyby pytania oznaczone jako „Niepewne” zostały bez odpowiedzi, wynik byłby o %lld punkt wyższy."
+                  "value" : "Gdyby pytania oznaczone jako „Niepewne” zostały bez odpowiedzi, wynik byłby o %lld punkt wyższy."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Gdyby pytania oznaczone jako „Niepewne” zostały bez odpowiedzi, wynik byłby o %lld punktu wyższy."
+                  "value" : "Gdyby pytania oznaczone jako „Niepewne” zostały bez odpowiedzi, wynik byłby o %lld punktu wyższy."
                 }
               }
             }
@@ -7650,6 +7708,64 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Likely below the %@ points needed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wahrscheinlich unter den erforderlichen %@ Punkten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probablemente por debajo de los %@ puntos necesarios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probablement sous les %@ points nécessaires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probabilmente sotto i %@ punti necessari"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "必要な%@点を下回る可能性があります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필요 점수인 %@점보다 낮을 가능성이 높아요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawdopodobnie poniżej wymaganych %@ pkt"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provavelmente abaixo dos %@ pontos necessários"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gereken %@ puanın altında kalabilir"
           }
         }
       }
@@ -7996,7 +8112,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzamin próbny z limitem czasu jak na prawdziwym egzaminie"
+            "value" : "Egzamin próbny z limitem czasu jak na prawdziwym egzaminie"
           }
         },
         "pt" : {
@@ -8566,7 +8682,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wynik netto: %1$@ z %2$lld"
+            "value" : "Wynik netto: %1$@ z %2$lld"
           }
         },
         "pt" : {
@@ -9455,7 +9571,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$@ z %2$@"
+            "value" : "Pytanie %1$@ z %2$@"
           }
         },
         "pt" : {
@@ -9579,7 +9695,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld"
+            "value" : "Pytanie %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -9644,7 +9760,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld · %3$@"
+            "value" : "Pytanie %1$lld z %2$lld · %3$@"
           }
         },
         "pt" : {
@@ -9762,7 +9878,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania z odpowiedzią w tej części"
+            "value" : "Pytania z odpowiedzią w tej części"
           }
         },
         "pt" : {
@@ -9827,7 +9943,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liczba pytań z każdego przedmiotu. Edycja: %1$@. Zestawienie: %2$@."
+            "value" : "Liczba pytań z każdego przedmiotu. Edycja: %1$@. Zestawienie: %2$@."
           }
         },
         "pt" : {
@@ -9886,7 +10002,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liczba pytań z każdego przedmiotu w ostatniej edycji egzaminu. Zestawienie: %@."
+            "value" : "Liczba pytań z każdego przedmiotu w ostatniej edycji egzaminu. Zestawienie: %@."
           }
         },
         "pt" : {
@@ -10680,25 +10796,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pominąć %lld lekcje z materiałem, który już znasz?"
+                  "value" : "Pominąć %lld lekcje z materiałem, który już znasz?"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pominąć %lld lekcji z materiałem, który już znasz?"
+                  "value" : "Pominąć %lld lekcji z materiałem, który już znasz?"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pominąć %lld lekcję z materiałem, który już znasz?"
+                  "value" : "Pominąć %lld lekcję z materiałem, który już znasz?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pominąć %lld lekcji z materiałem, który już znasz?"
+                  "value" : "Pominąć %lld lekcji z materiałem, który już znasz?"
                 }
               }
             }
@@ -11260,7 +11376,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pewne: %1$lld z %2$lld poprawnych odpowiedzi. Niepewne: %3$lld z %4$lld poprawnych odpowiedzi."
+            "value" : "Pewne: %1$lld z %2$lld poprawnych odpowiedzi. Niepewne: %3$lld z %4$lld poprawnych odpowiedzi."
           }
         },
         "pt" : {
@@ -11684,7 +11800,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na egzaminie trzeba uzyskać co najmniej %1$@ z %2$@ łącznie za tę część i słuchanie."
+            "value" : "Na egzaminie trzeba uzyskać co najmniej %1$@ z %2$@ łącznie za tę część i słuchanie."
           }
         },
         "pt" : {
@@ -11743,7 +11859,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tej części egzaminu trzeba uzyskać co najmniej %@."
+            "value" : "W tej części egzaminu trzeba uzyskać co najmniej %@."
           }
         },
         "pt" : {
@@ -11802,7 +11918,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzaminator podaje ci zadania po kolei, tak jak w dniu egzaminu."
+            "value" : "Egzaminator podaje ci zadania po kolei, tak jak w dniu egzaminu."
           }
         },
         "pt" : {
@@ -12097,7 +12213,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Łączne minimum w częściach testowych to %@ punktów, a ten egzamin próbny nie obejmuje wszystkich tych części."
+            "value" : "Łączne minimum w częściach testowych to %@ punktów, a ten egzamin próbny nie obejmuje wszystkich tych części."
           }
         },
         "pt" : {
@@ -12156,7 +12272,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Łączne minimum z testów z zadaniami zamkniętymi to %@, a ten egzamin próbny nie obejmuje ich wszystkich."
+            "value" : "Łączne minimum z testów z zadaniami zamkniętymi to %@, a ten egzamin próbny nie obejmuje ich wszystkich."
           }
         },
         "pt" : {
@@ -12308,19 +12424,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Oficjalny informator nie podaje liczby pytań na egzaminie, więc ten egzamin próbny miał %lld pytania i %@ na odpowiedzi."
+                  "value" : "Oficjalny informator nie podaje liczby pytań na egzaminie, więc ten egzamin próbny miał %lld pytania i %@ na odpowiedzi."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Oficjalny informator nie podaje liczby pytań na egzaminie, więc ten egzamin próbny miał %lld pytanie i %@ na odpowiedzi."
+                  "value" : "Oficjalny informator nie podaje liczby pytań na egzaminie, więc ten egzamin próbny miał %lld pytanie i %@ na odpowiedzi."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Oficjalny informator nie podaje liczby pytań na egzaminie, więc ten egzamin próbny miał %lld pytań i %@ na odpowiedzi."
+                  "value" : "Oficjalny informator nie podaje liczby pytań na egzaminie, więc ten egzamin próbny miał %lld pytań i %@ na odpowiedzi."
                 }
               }
             }
@@ -12464,7 +12580,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prawdziwy egzamin ustala twoje miejsce w rankingu zdających."
+            "value" : "Prawdziwy egzamin ustala twoje miejsce w rankingu zdających."
           }
         },
         "pt" : {
@@ -12922,25 +13038,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ten egzamin próbny obejmował %arg z %2$lld pytań prawdziwego egzaminu."
+                      "value" : "Ten egzamin próbny obejmował %arg z %2$lld pytań prawdziwego egzaminu."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ten egzamin próbny obejmował %arg z %2$lld pytań prawdziwego egzaminu."
+                      "value" : "Ten egzamin próbny obejmował %arg z %2$lld pytań prawdziwego egzaminu."
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ten egzamin próbny obejmował %arg z %2$lld pytań prawdziwego egzaminu."
+                      "value" : "Ten egzamin próbny obejmował %arg z %2$lld pytań prawdziwego egzaminu."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ten egzamin próbny obejmował %arg z %2$lld pytań prawdziwego egzaminu."
+                      "value" : "Ten egzamin próbny obejmował %arg z %2$lld pytań prawdziwego egzaminu."
                     }
                   }
                 }
@@ -13915,7 +14031,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wzrost z %@"
+            "value" : "Wzrost z %@"
           }
         },
         "pt" : {
@@ -13928,6 +14044,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ değerinden yükseldi"
+          }
+        }
+      }
+    },
+    "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate." : {
+      "comment" : "A speaking paper with a typed task",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhand getippter Antworten konnten wir weder deine Aussprache noch deinen Redefluss bewerten. Sprich bei jeder Aufgabe, um eine Einschätzung zu bekommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos evaluar tu pronunciación ni tu fluidez con respuestas escritas. Responde en voz alta en cada tarea para obtener un puntaje estimado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On n’a pas pu évaluer ta prononciation ni ton aisance à partir de tes réponses écrites. Fais chaque tâche à l’oral pour obtenir une estimation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con le risposte scritte non abbiamo potuto valutare né la pronuncia né la fluidità. Rispondi a voce in ogni compito per ottenere una stima."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字で入力した回答では、発音や流暢さを採点できませんでした。推定スコアを出すには、すべてのタスクで声に出して答えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글로 입력한 답변으로는 발음이나 유창성을 평가할 수 없었어요. 예상 점수를 받으려면 모든 과제에서 말로 답해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na podstawie pisemnych odpowiedzi nie mogliśmy ocenić wymowy ani płynności wypowiedzi. Odpowiadaj na głos w każdym zadaniu, żeby poznać swój przybliżony wynik."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não deu para calcular a pontuação de pronúncia nem a de fluência com as respostas digitadas. Fale em todas as tarefas para receber uma estimativa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazılı cevaplarına bakarak telaffuzunu ve akıcılığını puanlayamadık. Tahmini puan almak için her bölümde konuş."
           }
         }
       }
@@ -13987,6 +14162,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deneme sınavını başlatamadık. Tekrar dene."
+          }
+        }
+      }
+    },
+    "We didn't score pronunciation for tasks you answered only by typing." : {
+      "comment" : "A speaking estimate with a typed task",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Aufgaben, bei denen du nur getippt hast, haben wir deine Aussprache nicht bewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No evaluamos tu pronunciación en las tareas en las que solo respondiste por escrito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On n’a pas évalué ta prononciation pour les tâches où tu as répondu uniquement au clavier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non abbiamo valutato la pronuncia nei compiti in cui hai risposto solo per iscritto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字入力だけで答えたタスクでは、発音は採点していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글로만 답한 과제에서는 발음을 평가하지 않았어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ocenialiśmy wymowy w zadaniach, w których odpowiedzi były wyłącznie pisemne."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente não avaliou sua pronúncia nas tarefas em que você só digitou as respostas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sadece yazarak cevap verdiğin bölümlerde telaffuzunu puanlamadık."
           }
         }
       }
@@ -14510,7 +14744,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Część pisemna · %1$lld z %2$lld"
+            "value" : "Część pisemna · %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -14883,6 +15117,64 @@
         }
       }
     },
+    "You need more points in %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du brauchst mehr Punkte bei %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesitas obtener más puntos en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as besoin de plus de points à %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti servono più punti in %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@でもっと点数を取る必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 더 많은 점수가 필요해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W teście %@ potrzebujesz więcej punktów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você precisa de mais pontos em %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için daha fazla puan alman gerekiyor."
+          }
+        }
+      }
+    },
     "You reached every minimum in this mock exam." : {
       "localizations" : {
         "de" : {
@@ -14924,7 +15216,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udało ci się osiągnąć wszystkie minima w tym egzaminie próbnym."
+            "value" : "Udało ci się osiągnąć wszystkie minima w tym egzaminie próbnym."
           }
         },
         "pt" : {
@@ -14937,124 +15229,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu deneme sınavında tüm baraj puanlarına ulaştın."
-          }
-        }
-      }
-    },
-    "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one." : {
-      "comment" : "A speaking paper with a typed task",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast bei mindestens einer Aufgabe getippt. Dabei lässt sich nicht beurteilen, wie du sprichst. Deshalb gibt es für den Prüfungsteil Sprechen keine Schätzung. Sprich beim nächsten Mal bei jeder Aufgabe, um eine Schätzung zu erhalten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respondiste por escrito en al menos una tarea y el texto no permite saber cómo hablas, así que no hay una estimación para la parte de expresión oral. La próxima vez, da tus respuestas en voz alta en todas las tareas para obtenerla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as répondu par écrit à au moins une tâche. Comme cela ne permet pas d’évaluer ta façon de parler, il n’y a pas d’estimation pour la partie orale. La prochaine fois, réponds à chaque tâche à l’oral pour en obtenir une."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai risposto per iscritto ad almeno un compito e il testo non permette di valutare come parli, quindi non c’è una stima per la parte orale. La prossima volta rispondi a voce a tutti i compiti per ottenerla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文字入力で答えたタスクがあり、その回答では話し方を評価できないため、スピーキングの推定スコアは出ません。次回はすべてのタスクに声で答えると、推定スコアが出ます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "글로 답한 과제가 있어요. 글만으로는 발음이나 말하는 방식을 알 수 없어 말하기 파트의 예상 점수를 낼 수 없어요. 예상 점수를 받으려면 다음에는 모든 과제에 말로 답해 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co najmniej jedna odpowiedź została wpisana, a tekst nie pokazuje, jak brzmisz, więc nie ma szacunkowego wyniku części ustnej. Następnym razem odpowiedz na głos w każdym zadaniu, by go otrzymać."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você digitou a resposta em pelo menos uma tarefa, e o texto não mostra como você fala. Por isso, a parte de conversação ficou sem estimativa. Na próxima vez, responda falando em todas as tarefas para receber uma estimativa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En az bir bölümde yazarak cevap verdin. Yazılı cevaplar nasıl konuştuğunu göstermediği için konuşma oturumunun puan tahmini yok. Puan tahmini almak için bir dahaki sefere her bölümü sesli cevapla."
-          }
-        }
-      }
-    },
-    "You typed in at least one task, so the estimate leaves out how you sounded there." : {
-      "comment" : "A speaking estimate with a typed task",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast bei mindestens einer Aufgabe getippt. Die Schätzung berücksichtigt deshalb nicht, wie du bei dieser Aufgabe gesprochen hast."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respondiste por escrito en al menos una tarea, así que la estimación no tiene en cuenta cómo hablaste en ella."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as répondu par écrit à au moins une tâche, donc l’estimation ne tient pas compte de ta façon de parler pour les réponses concernées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai risposto per iscritto ad almeno un compito, quindi per quei compiti la stima non valuta come parli."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文字入力で答えたタスクがあるため、そのタスクでの話し方は推定スコアに反映されていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "글로 답한 과제가 있어 그 과제의 발음이나 말하는 방식은 예상 점수에 반영하지 않았어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co najmniej jedna odpowiedź została wpisana, więc szacunkowy wynik nie uwzględnia tego, jak brzmisz w tym zadaniu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você digitou a resposta em pelo menos uma tarefa, então a estimativa não considera sua fala nas tarefas respondidas por texto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En az bir bölümde yazarak cevap verdin, bu yüzden puan tahmini o bölümde nasıl konuştuğunu hesaba katmıyor."
           }
         }
       }
@@ -15754,25 +15928,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał %arg pytania i %2$@ na rozwiązanie."
+                      "value" : "Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał %arg pytania i %2$@ na rozwiązanie."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał %arg pytań i %2$@ na rozwiązanie."
+                      "value" : "Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał %arg pytań i %2$@ na rozwiązanie."
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał %arg pytanie i %2$@ na rozwiązanie."
+                      "value" : "Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał %arg pytanie i %2$@ na rozwiązanie."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał %arg pytań i %2$@ na rozwiązanie."
+                      "value" : "Twoje materiały nie podają liczby pytań w teście, więc ten egzamin próbny miał %arg pytań i %2$@ na rozwiązanie."
                     }
                   }
                 }
@@ -16108,7 +16282,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój wynik pokazuje, jak poszło ci z tymi odpowiedziami."
+            "value" : "Twój wynik pokazuje, jak poszło ci z tymi odpowiedziami."
           }
         },
         "pt" : {

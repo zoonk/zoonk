@@ -87,6 +87,7 @@ const NOT_FIXED: Record<string, string> = {
   "MindMap: a private map": "Private content is one learner's.",
   Mistake: ONE_LEARNERS,
   MistakePattern: ONE_LEARNERS,
+  MistakePracticeRound: ONE_LEARNERS,
   MockExam: ONE_LEARNERS,
   MockExamAnswer: ONE_LEARNERS,
   MockItemUse: ONE_LEARNERS,

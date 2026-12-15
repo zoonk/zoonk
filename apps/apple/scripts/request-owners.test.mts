@@ -83,7 +83,7 @@ const OWNERS: Record<string, string> = {
     "The lesson's end, which holds its PaneSplit.",
   "Features/Player/Views/LessonEndViews.swift: starting":
     "The guest gate, shown in the lesson's place, not in a split.",
-  "Features/Player/Views/LessonPlayerScreen.swift: store":
+  "Features/Player/Views/LessonPlayerScreen.swift: soundSave, store":
     "The lesson's screen, above its stage's split.",
   "Features/Player/Views/LessonSpokenWordsView.swift: playing":
     "Playback of the spoken words, not a request.",

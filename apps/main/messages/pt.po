@@ -552,11 +552,6 @@ msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "Seu colega responde às suas perguntas e ajusta seu plano."
 
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "xQ7ze5"
-msgid "A certificate for every course level, language level and plan you finish."
-msgstr "Um certificado para cada nível de curso, nível de idioma e plano que você concluir."
-
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"
 msgid "Glasses for your buddy and a medal for every challenge you win."
@@ -636,11 +631,9 @@ msgid "What you'll study until your goal, and what it covers."
 msgstr "O que você vai estudar até alcançar seu objetivo e o que ele abrange."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/auth-gate.tsx
-#: src/components/catalog-site/course-bar.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-start-bar.tsx
@@ -673,6 +666,7 @@ msgstr "Explicação rápida"
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continuar"
@@ -820,8 +814,6 @@ msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
 msgstr "Este curso está em {courseLanguage}. Suas aulas serão em {language}."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/app/[lang]/(home)/page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/public/start-free-note.tsx
@@ -2180,11 +2172,6 @@ msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "Ele pode aplicar as correções que uma versão adiciona aos planos e ao progresso de quem está aprendendo. Cada correção fica registrada como feita por você."
 
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.z06lTS"
-msgid "It can't change course content by itself."
-msgstr "A ferramenta não pode alterar o conteúdo do curso por conta própria."
-
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.hTEHLL"
@@ -2577,7 +2564,7 @@ msgid "We couldn't sign you in."
 msgstr "Não deu para entrar na sua conta."
 
 #: src/app/global-not-found.tsx
-#: src/components/catalog/catalog-not-found.tsx
+#: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Página não encontrada"
@@ -2733,6 +2720,11 @@ msgstr "{count, plural, one {# aula} other {# aulas}}"
 msgctxt "marketing.j_7RA-"
 msgid "All lessons"
 msgstr "Todas as aulas"
+
+#: src/components/catalog-site/course-bar.tsx
+msgctxt "qOX_mN"
+msgid "Start course"
+msgstr "Começar curso"
 
 #: src/components/catalog-site/course-bar.tsx
 msgctxt "vZu-i7"

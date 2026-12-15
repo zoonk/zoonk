@@ -548,7 +548,7 @@ describe(lessonPlayerReducer, () => {
     );
 
     expect(getCurrentStep(halfway)?.id).toBe("case");
-    expect(getLessonScreen(halfway).primary).toMatchObject({ disabled: false, label: "check" });
+    expect(getLessonScreen(halfway).primary).toMatchObject({ disabled: false, label: "confirm" });
   });
 
   it("skips the rest of a skipped activity's screens and goes on from where the learner is", () => {

@@ -4,7 +4,8 @@ import { z } from "zod";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { claimModelGrade } from "../../learner/_utils/model-grading";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
-import { toCheckResult } from "../../lesson-player/_utils/check-results";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { NOT_CHECKED, toCheckResult } from "../../lesson-player/_utils/check-results";
 import {
   type LessonAnswerVerdict,
   gradeLessonAnswer,
@@ -15,6 +16,7 @@ import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answ
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { lessonStepAnswerSchema, lessonStepCheckResultSchema } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
+import { getActivityExpected } from "../../library/activities/activity-expected";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { type MistakePracticeAnswerResult } from "../answer-mistake-practice";
 import { type MistakePracticeAnswerInput } from "../contract";
@@ -25,8 +27,9 @@ import { type MistakeReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
 import { cachedGradeDuration } from "./cached-grade-duration";
 import { mistakeLearnerText } from "./mistake-script";
-import { markUncheckedBlockMistakes } from "./practice-block";
+import { addUncheckedBlockMistakes } from "./practice-block";
 import { recordPracticeAnswerFeedback } from "./practice-feedback";
+import { recordRoundStep } from "./practice-round";
 import { readSavedPracticeAnswer } from "./saved-practice-answer";
 
 const lessonAnswerVerdictSchema = lessonStepCheckResultSchema
@@ -34,17 +37,21 @@ const lessonAnswerVerdictSchema = lessonStepCheckResultSchema
   .extend({ answerText: z.string().nullable() });
 
 function skippedAnswer(step: PlayableLibraryStep, snapshot: unknown): LessonAnswerVerdict {
+  const check = step.kind === "activity" ? step.content.check : null;
+  const choice = check?.kind === "choice" ? check : null;
+  const options = step.kind === "check" ? step.content.options : choice?.options;
+  const right = options?.find((option) => option.isCorrect);
+  const explanation = check && check.kind !== "choice" ? check.explanation : right?.reason;
+
   return {
-    answerText: null,
-    checked: true,
-    correctAnswer: getStepSampleAnswer(step) ?? readMistakeSnapshot(snapshot).correctAnswer ?? null,
-    corrections: [],
-    expected: null,
-    feedback: null,
-    isCorrect: false,
-    keyPoints: null,
-    score: null,
-    spelling: null,
+    ...NOT_CHECKED,
+    correctAnswer:
+      right?.text ??
+      getStepSampleAnswer(step) ??
+      readMistakeSnapshot(snapshot).correctAnswer ??
+      null,
+    expected: step.kind === "activity" ? getActivityExpected(step.content) : null,
+    feedback: explanation ?? null,
   };
 }
 
@@ -84,12 +91,33 @@ async function answerUnchecked({
   userId: string;
   verdict: LessonAnswerVerdict;
 }): Promise<MistakePracticeAnswerResult> {
-  if (input.run?.blockId) {
-    await markUncheckedBlockMistakes({
-      blockId: input.run.blockId,
-      mistakeIds: [mistake.id],
-      userId,
+  if (input.run?.roundId || input.run?.blockId) {
+    const recorded = await writeLearnerChange({ userId }, async (tx) => {
+      if (
+        !(await recordRoundStep(tx, {
+          answerId: null,
+          mistakeId: mistake.id,
+          run: input.run,
+          userId,
+        }))
+      ) {
+        return unchanged(false);
+      }
+
+      if (input.run?.blockId) {
+        await addUncheckedBlockMistakes(tx, {
+          blockId: input.run.blockId,
+          mistakeIds: [mistake.id],
+          userId,
+        });
+      }
+
+      return true;
     });
+
+    if (!recorded) {
+      return { status: "invalidItem" };
+    }
   }
 
   return {
@@ -231,7 +259,7 @@ async function answerStoredLessonMistake({
     return { status: "invalidItem" };
   }
 
-  if (!verdict.checked && !saved) {
+  if (!verdict.checked && !unknown && !saved) {
     return answerUnchecked({ input, mistake, userId, verdict });
   }
 
@@ -248,10 +276,10 @@ async function answerStoredLessonMistake({
   const isCorrect = saved?.isCorrect ?? drilled.isCorrect;
 
   const lessonResult = toCheckResult({
-    savedMistake: !isCorrect,
+    savedMistake: !unknown && !isCorrect,
     verdict: {
       ...verdict,
-      checked: saved ? true : verdict.checked,
+      checked: !unknown,
       correctAnswer: isCorrect ? null : verdict.correctAnswer,
       isCorrect,
     },

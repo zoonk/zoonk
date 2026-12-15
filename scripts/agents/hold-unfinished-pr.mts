@@ -12,7 +12,13 @@ const threadSchema = z.object({
       .array(z.object({ childThreadId: z.string().optional(), kind: z.string() }))
       .default([]),
     pullRequests: z.array(
-      z.object({ number: z.number(), state: z.string(), url: z.string(), watching: z.boolean() }),
+      z.object({
+        number: z.number(),
+        source: z.string().optional(),
+        state: z.string(),
+        url: z.string(),
+        watching: z.boolean(),
+      }),
     ),
   }),
 });
@@ -68,8 +74,10 @@ function readThread(threadId: string): ThreadFacts {
     children: thread.pendingBackgroundTasks.flatMap((task) =>
       task.kind === "subagent" && task.childThreadId ? [task.childThreadId] : [],
     ),
+    // T3 Code also links every other layer of a stack this thread's PR sits in (`source: "stack"`).
+    // Those are other tasks' PRs to finish, so only the thread's own count.
     prs: thread.pullRequests
-      .filter((pr) => pr.state === "open")
+      .filter((pr) => pr.state === "open" && pr.source !== "stack")
       .map((pr) => ({ url: pr.url, watching: pr.watching })),
   };
 }

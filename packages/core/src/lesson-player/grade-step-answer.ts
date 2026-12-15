@@ -24,7 +24,7 @@ import {
 export type GradedStepAnswer = {
   score?: number;
   answerText: string | null;
-  /** The lesson's answer on a miss or a correct word-bank answer in another order; null for its own order. */
+  /** The lesson's answer on a miss or another correct word-bank answer; null for its own order. */
   correctAnswer: string | null;
   /** An activity's correct end state, drawn next to the learner's answer; null for other screens. */
   expected: ActivityExpected | null;

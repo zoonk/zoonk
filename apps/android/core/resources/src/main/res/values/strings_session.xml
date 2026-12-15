@@ -34,6 +34,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Start</string>
     <string name="session_next_continue">Continue</string>
+    <string name="session_next_lesson_failed">This lesson didn\'t finish writing.</string>
     <string name="session_review_intro_title">How reviews work</string>
     <string name="session_review_intro_forget_title">Just before you forget</string>
     <string name="session_review_intro_forget">Each idea you study comes back right before you\'d start to forget it.</string>

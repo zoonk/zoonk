@@ -43,6 +43,8 @@
   "account_sign_in_title": "6f2908b7cb5bd0c5f564045a79f9f281a06ff1d66c33749748e5dfae518d5fa5",
   "account_sign_out_failed": "d3007fb65fe1185878cf5524850e72ee6ccac306cdb86e0e0d60aad1073deb24",
   "account_terms": "1cbeb1899abb38e8bf31b5f5601f4e481e9e0050c9226e51f360e79264861771",
+  "account_unavailable": "b7dfc1f53a8e60f1d33c466fda066e8eedb4d6bbe67e2c54e4baa8c3bbfda6dc",
+  "account_unavailable_description": "798a8afa673028307a25f427043f7a7bfc69b223366c7feaf42150eeebe0a4f2",
   "account_username": "8106e68bfb2966b3a286d1bcd70462d662611909d2a7f6c851c989eca9c0918c",
   "account_username_available": "9e84063bebc8e071d534cd2b72d00afb233d2f0bef5798ee424ee4f5c387c4d4",
   "account_username_checking": "26bbbb89ef82936413468c7aaa5eb99233492dfd0e37e52699c5e6b59b68fdf9",
@@ -103,6 +105,8 @@
     <string name="account_username_taken">%1$s은(는) 이미 사용 중이에요</string>
     <string name="account_username_rules">3~30자. 영문 소문자(a–z), 숫자, 밑줄만 사용할 수 있어요.</string>
     <string name="account_save_failed">프로필을 저장하지 못했어요. 다시 시도해 보세요.</string>
+    <string name="account_unavailable">계정을 불러올 수 없어요</string>
+    <string name="account_unavailable_description">로그인 상태는 그대로예요. 인터넷 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="account_menu_settings">설정</string>
     <string name="account_menu_subscription">구독</string>
     <string name="account_menu_pricing">요금제</string>

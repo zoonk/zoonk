@@ -1,12 +1,12 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { type InferToolInput, type StepResult, generateText, isStepCount, tool } from "ai";
+import { type InferToolInput, type StepResult, generateText, tool } from "ai";
 import { z } from "zod";
 import { zoonkGateway } from "../../gateway";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions } from "../../provider-options";
+import { buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { type GoalTutorSearchSources, buildSearchQueries } from "./goal-tutor-search-query";
 import systemPrompt from "./goal-tutor-web-search.prompt.md";
 
@@ -37,22 +37,16 @@ const parallelTools = {
   [PARALLEL_TOOL]: zoonkGateway.tools.parallelSearch({
     excerpts: { maxCharsPerResult: SEARCH_CHARACTERS_PER_RESULT },
     maxResults: SEARCH_RESULTS,
-    mode: "agentic",
+    mode: "advanced",
   }),
 };
 
 type SearchSource = { excerpt: string; publishDate: string | null; title: string; url: string };
 
-/**
- * The gateway sends `search_id`, `excerpts` and `publish_date` (14 Oct 2026), not the shape
- * `@ai-sdk/gateway` 4.0.110 declares: both are read, so a fix on either side changes nothing.
- */
 const parallelOutputSchema = z.object({
   results: z.array(
     z.object({
-      excerpt: z.string().optional(),
-      excerpts: z.array(z.string()).optional(),
-      publishDate: z.string().nullish(),
+      excerpts: z.array(z.string()),
       publish_date: z.string().nullish(),
       title: z.string().nullish(),
       url: z.string(),
@@ -63,11 +57,9 @@ const parallelOutputSchema = z.object({
 type ParallelSource = z.infer<typeof parallelOutputSchema>["results"][number];
 
 function toSearchSource(source: ParallelSource): SearchSource {
-  const excerpt = source.excerpts?.join("\n\n") ?? source.excerpt ?? "";
-
   return {
-    excerpt: excerpt.slice(0, SEARCH_CHARACTERS_PER_RESULT),
-    publishDate: source.publish_date ?? source.publishDate ?? null,
+    excerpt: source.excerpts.join("\n\n").slice(0, SEARCH_CHARACTERS_PER_RESULT),
+    publishDate: source.publish_date ?? null,
     title: source.title ?? "",
     url: source.url,
   };
@@ -132,10 +124,10 @@ async function searchWeb({
           providerOptions: buildProviderOptions({
             fallbackModels,
             model: SEARCH_MODEL,
+            serviceTier: taskServiceTier("goal-tutor"),
             useFallback: true,
           }),
           reasoning: "none",
-          stopWhen: isStepCount(1),
           toolChoice: { toolName: PARALLEL_TOOL, type: "tool" },
           tools: parallelTools,
         }),

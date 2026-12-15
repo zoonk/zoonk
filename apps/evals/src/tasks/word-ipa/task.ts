@@ -14,7 +14,7 @@ export const wordIpaTask: Task<Parameters<typeof writeWordIpa>[0], WordIpa, Word
     first: "quality",
     reads: "A voice model reads by it, and a check compares against it",
     reason: "A wrong IPA makes the voice and its check agree on a wrong word",
-    waits: "Code doesn't say: inside voice generation",
+    waits: "The voice workflow needs the pronunciation before it can record and check the clip",
   },
   score: scoreWordIpa,
   skippedLanguages: {

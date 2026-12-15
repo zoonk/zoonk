@@ -70,6 +70,7 @@ export async function resolvePlanInputDependents(
     where: {
       OR: [
         { sourceSkillIds: { hasSome: sources.skillIds } },
+        { items: { some: { skillId: { in: sources.skillIds } } } },
         { goal: { examBlueprintId: { in: [...blueprintIds] } } },
         { goal: { primaryCourseId: { in: [...courseIds] } } },
         { items: { some: { lessonId: { in: sources.lessonIds } } } },
