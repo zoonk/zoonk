@@ -17,10 +17,10 @@ import {
   type LearnerSummaryPlaces,
 } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { BeltLevel } from "@zoonk/learn/shell/level-link";
+import { Belt } from "@zoonk/ui/components/belt";
 import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
 import { SIDEBAR_ACCOUNT_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
-import { Belt } from "@zoonk/ui/components/belt";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

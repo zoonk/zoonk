@@ -78,7 +78,12 @@ function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-type SidebarLinkProps = { count?: number; icon?: React.ReactNode; label: string; menu: SidebarMenu };
+type SidebarLinkProps = {
+  count?: number;
+  icon?: React.ReactNode;
+  label: string;
+  menu: SidebarMenu;
+};
 
 function SidebarLinkView({
   count,
