@@ -80,6 +80,7 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
   let conversation: Conversation?
   let goalId: String?
   let grammarTips: [Tip]
+  var lessonChange: ChapterLessonChange?
   let lessons: [GoalChapter.Lesson]
   let mistakes: [Mistake]
   let pattern: Pattern?
@@ -174,6 +175,7 @@ struct LanguageUnitContent: View {
   /// Above the split: folding iPhone Duo recreates its panes, and the call's picker is in one.
   @State private var callMinutes: Int?
   @State private var callSetup = PracticeCallSetup()
+  @State private var changingLessons = VisitRequest<Bool>()
   @State private var practicing = VisitRequest<PracticeEnd>()
   /// Above the split too, so folding keeps the lessons the plan leaves out open.
   @State private var showsLeftOut: Bool?
@@ -251,6 +253,7 @@ struct LanguageUnitContent: View {
     }
     .onDisappear {
       callSetup.start.leave()
+      changingLessons.leave()
       practicing.leave()
     }
   }
@@ -275,7 +278,10 @@ struct LanguageUnitContent: View {
     }
 
     if !lessons.isEmpty {
-      LessonListSection(lessons: lessons, upNext: isCurrentUnit, showsLeftOut: $showsLeftOut)
+      LessonListSection(
+        lessons: lessons, upNext: isCurrentUnit, showsLeftOut: $showsLeftOut,
+        change: unit.lessonChange, goalId: unit.goalId, chapterId: unit.unit.chapterId,
+        changing: changingLessons, unit: true)
     }
 
     if !unit.unit.objectives.isEmpty {
@@ -355,13 +361,16 @@ struct LanguageUnitContent: View {
       "Practice a conversation", tableName: "Plan", comment: "Section of the unit's practice call")
 
     if conversation.paused {
-      ListRow(
-        title,
-        description: Text(
-          "Calls are paused", tableName: "Plan", comment: "Practice calls are paused for everyone")
-      ) {
+      ListRow(title) {
         KindDot(kind: .conversation)
+      } trailing: {
+        HStack(spacing: 4) {
+          Image(systemName: "pause.fill").accessibilityHidden(true)
+          Text("Paused", tableName: "Plan", comment: "[status] Practice calls are paused.")
+        }
+        .typeStyle(.meta)
       }
+      .keepsChevronColumn()
     } else {
       Button {
         callSetup.isOpen = true

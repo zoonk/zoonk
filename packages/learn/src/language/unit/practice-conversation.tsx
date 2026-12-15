@@ -20,6 +20,7 @@ import { KindDot } from "../../_components/kind-tile";
 import {
   ListRow,
   ListRowButton,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
@@ -291,6 +292,7 @@ export function PracticeConversation({
             message: "Paused",
           })}
         </ListRowTrailing>
+        <ListRowChevronSpace />
       </ListRow>
     );
   }

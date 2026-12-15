@@ -66,6 +66,7 @@ import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.ChapterViewModel
 import com.zoonk.android.feature.goalcontent.DetailHero
 import com.zoonk.android.feature.goalcontent.FinishedActions
+import com.zoonk.android.feature.goalcontent.LessonPlanAction
 import com.zoonk.android.feature.goalcontent.PracticeOutcome
 import com.zoonk.android.feature.goalcontent.PracticeState
 import com.zoonk.android.feature.plan.planGoal
@@ -206,6 +207,7 @@ private fun UnitEntry(
                         ask = { TutorAskButton(TutorScope.Chapter(chapterId.toString()), app, navigator) },
                         practice = practice?.state,
                         onPractice = practice?.let { it::practice },
+                        onChangeLessons = practice?.let { it::changeLessons },
                     )
                 }
 
@@ -253,6 +255,7 @@ internal fun UnitPage(
     ask: (@Composable () -> Unit)? = null,
     practice: PracticeState? = null,
     onPractice: (() -> Unit)? = null,
+    onChangeLessons: ((String) -> Unit)? = null,
 ) {
     val lessons = remember(unit) { unit.lessons.map { it.listed() } }
     val padding = PaddingValues(horizontal = pageListMargin(), vertical = 24.dp)
@@ -289,7 +292,16 @@ internal fun UnitPage(
                 verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
             ) {
                 item(key = "hero") { UnitHero(unit, lessons) }
-                if (lessons.isNotEmpty()) item(key = "lessons") { LessonList(lessons, upNext, onOpen = openLesson) }
+                if (lessons.isNotEmpty()) {
+                    item(key = "lessons") {
+                        Column {
+                            LessonList(lessons, upNext, onOpen = openLesson)
+                            if (practice != null && onChangeLessons != null) {
+                                unit.lessonChange?.let { LessonPlanAction(it, true, practice, onChangeLessons) }
+                            }
+                        }
+                    }
+                }
                 if (unit.unit.objectives.isNotEmpty()) {
                     item(key = "objectives") {
                         UnitObjectives(

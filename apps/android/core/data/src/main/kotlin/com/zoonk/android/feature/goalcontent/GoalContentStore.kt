@@ -14,6 +14,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
+import com.zoonk.api.models.ChangeChapterLessons
 import com.zoonk.api.models.PathChapterLesson
 import com.zoonk.api.models.PathGoalChapter
 import com.zoonk.api.models.StudyBlock
@@ -26,6 +27,12 @@ data class ChapterKey(
 )
 
 interface GoalContentApi {
+    suspend fun changeLessons(
+        session: AuthenticatedSession,
+        key: ChapterKey,
+        quote: String,
+    )
+
     suspend fun chapter(
         session: AuthenticatedSession,
         key: ChapterKey,
@@ -41,6 +48,20 @@ interface GoalContentApi {
 class LiveGoalContentApi(
     private val api: ApiClients,
 ) : GoalContentApi {
+    override suspend fun changeLessons(
+        session: AuthenticatedSession,
+        key: ChapterKey,
+        quote: String,
+    ) {
+        perform {
+            api
+                .clients(
+                    session,
+                ).plans
+                .changeChapterLessons(key.goalId, ChangeChapterLessons(chapterId = key.chapterId, quote = quote))
+        }
+    }
+
     override suspend fun chapter(
         session: AuthenticatedSession,
         key: ChapterKey,
@@ -91,6 +112,19 @@ class GoalContentStore(
             }
         }
         return null
+    }
+
+    suspend fun changeLessons(
+        key: ChapterKey,
+        quote: String,
+    ): MutationResult<Unit> {
+        val domains = PlanStore.WRITE_DOMAINS
+        val result =
+            cache.mutate(invalidating = domains, explained = { it.code == "PLAN_CHANGE_CONFLICT" }) {
+                api.changeLessons(it, key, quote)
+            }
+        if (result is MutationResult.Failed) cache.invalidate(domains)
+        return result
     }
 
     /** Extra practice on a chapter, opened where its block plays; null when the session changed meanwhile. */

@@ -13,6 +13,7 @@ export type ChapterHrefs = {
 };
 
 export type ChapterActions = {
+  changeLessons?: (quote: string) => Promise<boolean>;
   practice: () => Promise<AreaPracticeOutcome>;
   startTestOut: () => Promise<TestOutStart>;
 };

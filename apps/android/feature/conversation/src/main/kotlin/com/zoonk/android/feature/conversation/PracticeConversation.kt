@@ -213,7 +213,7 @@ fun PracticeConversation(
                 Icon(painterResource(R.drawable.ic_pause_filled), contentDescription = null, modifier = Modifier.size(14.dp * glyphScale()))
                 Text(stringResource(R.string.conversation_row_paused), style = MaterialTheme.typography.bodyMedium)
             },
-            chevron = false,
+            chevronSpace = true,
         )
     } else {
         ListRow(

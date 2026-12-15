@@ -1,3 +1,4 @@
+import { changeChapterLessonsSchema } from "@zoonk/core/plans/chapter-lessons-contract";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
 import { pathChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
@@ -99,6 +100,26 @@ export const planPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Answer or undo a plan change",
+      tags: ["Plans"],
+    },
+  },
+  "/goals/{goalId}/plan/chapter-lessons": {
+    post: {
+      description:
+        "Applies the lessonChange quote from a goal chapter or language unit. Adds its omitted lessons in order or undoes that selection. Finished lessons keep their progress. A stale quote returns 409.",
+      operationId: "changeChapterLessons",
+      requestBody: {
+        content: { "application/json": { schema: changeChapterLessonsSchema } },
+        required: true,
+      },
+      requestParams: { path: goalPathParamsSchema },
+      responses: {
+        ...planErrors,
+        "204": { description: "The plan changed" },
+        "409": planChangedWhileSavingResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Add or undo a chapter’s lessons",
       tags: ["Plans"],
     },
   },

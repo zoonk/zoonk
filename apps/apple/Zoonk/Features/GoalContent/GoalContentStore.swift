@@ -1,6 +1,15 @@
 import Foundation
 import Observation
 
+struct ChapterLessonChange: Decodable, Equatable, Sendable {
+  enum Kind: String, Decodable, Sendable { case add, undo }
+  enum Placement: String, Decodable, Sendable { case chapter, plan }
+  let count: Int
+  let kind: Kind
+  let placement: Placement
+  let quote: String
+}
+
 struct GoalChapter: Decodable, Equatable, Sendable {
   struct Chapter: Decodable, Equatable, Sendable {
     let chapterId: String
@@ -70,6 +79,7 @@ struct GoalChapter: Decodable, Equatable, Sendable {
   }
 
   let chapter: Chapter
+  var lessonChange: ChapterLessonChange?
   let lessons: [Lesson]
   let mistakes: Mistakes
   /// The plan's next chapter after this one, which a finished chapter offers.
@@ -106,6 +116,7 @@ private struct AreaPracticeBlock: Decodable {
 @MainActor
 @Observable
 final class GoalContentStore {
+  @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private let api: GoalContentAPI
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private var chapters: [String: Resource<GoalChapter>] = [:]
@@ -114,6 +125,7 @@ final class GoalContentStore {
   init(api: GoalContentAPI, cache: AppCache) {
     self.api = api
     self.cache = cache
+    saves = LearnerSaves(cache: cache)
   }
 
   func chapter(goalId: String, chapterId: String) -> Resource<GoalChapter> {
@@ -161,6 +173,16 @@ final class GoalContentStore {
     return unit
   }
 
+  func changeLessons(goalId: String, chapterId: String, quote: String) async -> MutationResult<Bool>
+  {
+    await saves.save { [api, cache] in
+      await cache.mutate(invalidating: [.goals, .learnerModel]) { identity in
+        try await api.changeLessons(
+          token: identity.bearerToken, goalId: goalId, chapterId: chapterId, quote: quote)
+      }
+    }
+  }
+
   func practice(goalId: String, areaId: String) async -> MutationResult<AreaPracticeOutcome> {
     let result = await cache.mutate { identity in
       try await api.practice(token: identity.bearerToken, goalId: goalId, areaId: areaId)
@@ -181,6 +203,22 @@ struct GoalContentAPI: Sendable {
     try await clients.perform(token: token) { client in
       switch try await client.getGoalChapter(path: .init(goalId: goalId, chapterId: chapterId)) {
       case .ok(let response): return try PracticeJSON.recode(try response.body.json)
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func changeLessons(token: String, goalId: String, chapterId: String, quote: String) async throws
+    -> Bool
+  {
+    try await clients.perform(token: token) { client in
+      switch try await client.changeChapterLessons(
+        path: .init(goalId: goalId), body: .json(.init(chapterId: chapterId, quote: quote)))
+      {
+      case .noContent: return true
+      case .conflict: return false
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
