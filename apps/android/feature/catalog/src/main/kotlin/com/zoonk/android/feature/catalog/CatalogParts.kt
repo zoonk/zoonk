@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -268,7 +269,8 @@ internal fun StartActions(
     modifier: Modifier = Modifier,
     chapterId: String? = null,
     note: String? = null,
-    onTryLesson: (() -> Unit)? = null,
+    showTryLesson: Boolean = false,
+    secondary: Boolean = false,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val goal = summary.value?.goalOnCourse(courseId)
@@ -301,17 +303,18 @@ internal fun StartActions(
                 }
             }
 
-            Button(
-                onClick = start,
-                modifier = Modifier.layoutTarget(if (goal == null) "course-start:$courseId:${chapterId.orEmpty()}" else "goal:${goal.id}"),
-                busy = saving,
-                trailingIcon = ForwardIcon,
-            ) {
-                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course))
+            val target = Modifier.layoutTarget(if (goal == null) "course-start:$courseId:${chapterId.orEmpty()}" else "goal:${goal.id}")
+            val label = stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course)
+            if (secondary) {
+                OutlinedButton(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }
+            } else {
+                Button(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }
             }
 
-            if (onTryLesson != null) {
-                OutlinedButton(onClick = onTryLesson) { Text(stringResource(R.string.catalog_try_lesson)) }
+            if (showTryLesson) {
+                val scope = rememberCoroutineScope()
+                val showBlock = LocalShowBlock.current
+                OutlinedButton(onClick = { scope.launch { showBlock("try") } }) { Text(stringResource(R.string.catalog_try_lesson)) }
             }
         }
 
@@ -335,29 +338,33 @@ internal fun TryLessonCard(
     tryLesson: CatalogTryLesson,
     started: Boolean,
     modifier: Modifier = Modifier,
+    showTitle: Boolean = true,
+    lessonTitle: String? = null,
 ) {
     val locale = currentLocale()
 
     OutlinedCard(modifier.widthIn(max = COLUMN_WIDTH)) {
         Column(Modifier.padding(20.dp)) {
-            // Main's `text-label`: uppercase for the eye, as written for TalkBack.
-            val title = stringResource(R.string.catalog_try_free)
-            Text(
-                text = title.uppercase(locale),
-                modifier =
-                    Modifier.clearAndSetSemantics {
-                        heading()
-                        text = AnnotatedString(title)
-                    },
-                color = MaterialTheme.zoonk.faint,
-                style = MaterialTheme.zoonkType.label,
-            )
-            Spacer(Modifier.size(4.dp))
+            if (showTitle && !started) {
+                // Main's `text-label`: uppercase for the eye, as written for TalkBack.
+                val title = stringResource(R.string.catalog_try_lesson)
+                Text(
+                    text = title.uppercase(locale),
+                    modifier =
+                        Modifier.clearAndSetSemantics {
+                            heading()
+                            text = AnnotatedString(title)
+                        },
+                    color = MaterialTheme.zoonk.faint,
+                    style = MaterialTheme.zoonkType.label,
+                )
+                Spacer(Modifier.size(4.dp))
+            }
             Text(
                 text =
                     stringResource(
                         R.string.catalog_try_place,
-                        tryLesson.chapterTitle,
+                        lessonTitle ?: tryLesson.chapterTitle,
                         formatNumber(tryLesson.number.toDouble(), locale),
                     ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -390,7 +397,6 @@ internal fun FirstQuestion(
     }
 
     Column(modifier) {
-        // Inside "Try a lesson" the card's own title says what this is.
         if (!secondary) {
             Eyebrow(
                 icon = if (screen.guess) R.drawable.ic_casino else R.drawable.ic_auto_awesome,

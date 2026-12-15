@@ -164,6 +164,7 @@ filter:
     - getLessonQuestionThread
     - getLibraryLesson
     - getLibraryLessonFit
+    - getLibraryLessonProgress
     - getLibraryLessonReadiness
     - getLibraryMindMap
     - getMistakePattern

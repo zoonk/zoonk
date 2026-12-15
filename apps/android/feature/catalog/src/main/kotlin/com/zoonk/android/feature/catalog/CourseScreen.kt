@@ -16,7 +16,6 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -45,7 +44,6 @@ import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseResource
 import com.zoonk.api.models.FeedbackSubmissionContext
-import kotlinx.coroutines.launch
 
 @Composable
 fun CourseScreen(
@@ -98,8 +96,6 @@ private fun courseBlocks(
     return buildList {
         add(
             CatalogBlock("hero") {
-                val scope = rememberCoroutineScope()
-                val showBlock = LocalShowBlock.current
                 val hero = @Composable { modifier: Modifier ->
                     CourseHero(
                         app = app,
@@ -107,7 +103,7 @@ private fun courseBlocks(
                         course = course,
                         lessonCount = detail.chapters.sumOf { it.lessonCount }.toInt(),
                         promise = promise,
-                        onTryLesson = tryLesson?.takeUnless { beside }?.let { { scope.launch { showBlock("try") } } },
+                        showTryLesson = tryLesson != null && !beside && !started,
                         modifier = modifier,
                     )
                 }
@@ -130,7 +126,7 @@ private fun courseBlocks(
         )
 
         if (tryLesson != null && !beside) {
-            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started) })
+            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, showTitle = false) })
         }
 
         if (plan != null && course.format != CourseResource.Format.EXAM) {
@@ -168,7 +164,7 @@ private fun CourseHero(
     course: CourseResource,
     lessonCount: Int,
     promise: String?,
-    onTryLesson: (() -> Unit)?,
+    showTryLesson: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
@@ -241,7 +237,7 @@ private fun CourseHero(
         Spacer(Modifier.size(16.dp))
         PlanLine(startsHere = false, lessonCount = lessonCount)
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, course.id.toString(), onTryLesson = onTryLesson)
+        StartActions(app, navigator, course.id.toString(), showTryLesson = showTryLesson)
     }
 }
 

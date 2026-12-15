@@ -53,15 +53,16 @@ private struct CourseLandingList: View {
   var body: some View {
     PaneSplit {
       ZoonkList {
-        pitch
+        pitch(beside: true)
       }
     } secondary: {
       ZoonkList {
+        preview(beside: true)
         contents
       }
     } single: {
       ZoonkList {
-        pitch
+        pitch(beside: false)
         contents
       }
     }
@@ -69,12 +70,21 @@ private struct CourseLandingList: View {
   }
 
   @ViewBuilder
-  private var pitch: some View {
+  private func preview(beside: Bool) -> some View {
+    if let lesson = detail.course.tryLesson {
+      TryLessonSection(lesson: lesson, beside: beside)
+    }
+  }
+
+  @ViewBuilder
+  private func pitch(beside: Bool) -> some View {
     if let edition = detail.course.edition(in: catalog.language) {
       EditionNotice(edition: edition)
     }
 
-    CourseHeroSection(detail: detail)
+    CourseHeroSection(detail: detail, beside: beside)
+
+    if !beside { preview(beside: false) }
 
     if !detail.course.isExam {
       CoursePlanSections(detail: detail)
@@ -152,6 +162,7 @@ extension CourseRelease {
 private struct CourseHeroSection: View {
 
   let detail: CourseDetail
+  let beside: Bool
 
   var body: some View {
     Section {
@@ -187,7 +198,8 @@ private struct CourseHeroSection: View {
           start: .lessons(detail.chapters.reduce(0) { $0 + ($1.lessonCount ?? $1.lessons.count) }))
 
         CatalogStartActions(
-          courseID: detail.course.id, tryLessonID: detail.course.tryLessonID
+          courseID: detail.course.id,
+          tryLessonID: beside ? nil : detail.course.tryLesson?.lessonId
         )
         .padding(.top, 4)
       }

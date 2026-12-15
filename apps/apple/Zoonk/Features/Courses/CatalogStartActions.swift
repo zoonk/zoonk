@@ -3,9 +3,11 @@ import SwiftUI
 struct CatalogStartActions: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(AppRouter.self) private var router
+  @Environment(CourseCatalogStore.self) private var catalog
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(GoalSwitch.self) private var goalSwitch
+  @Environment(\.listScroll) private var scroll
 
   let courseID: String
   /// The chapter a chapter page starts the plan from; nil for the whole course.
@@ -16,6 +18,7 @@ struct CatalogStartActions: View {
   }
 
   let tryLessonID: String?
+  var planStyle: ZoonkButtonStyle = .mainAction
   /// Nil shows the visitor's "Start free, no account needed."
   var note: Text?
 
@@ -39,6 +42,7 @@ struct CatalogStartActions: View {
         note
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
+          .fixedSize(horizontal: false, vertical: true)
       } else if session.state.isSignedOut {
         Text(
           "Start free, no account needed.",
@@ -63,7 +67,7 @@ struct CatalogStartActions: View {
           comment: "Takes a learner whose goal follows this course back to Today")
       }
       .layoutTarget("goal:\(goal.id)")
-      .buttonStyle(.mainAction)
+      .buttonStyle(planStyle)
     } else {
       BusyButton(isBusy: false, icon: .forward) {
         router.open(.courseStart(courseId: courseID, chapterId: chapterID))
@@ -71,16 +75,14 @@ struct CatalogStartActions: View {
         Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
       }
       .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
-      .buttonStyle(.mainAction)
+      .buttonStyle(planStyle)
     }
 
-    if let tryLessonID {
+    if let tryLessonID, catalog.lessonStarted(id: tryLessonID).value != true {
       Button {
-        router.open(.lesson(lessonId: tryLessonID, fromCatalog: true))
+        scroll?.scrollTo(tryLessonID, anchor: .top)
       } label: {
-        Text(
-          "Try a lesson", tableName: "Courses",
-          comment: "Opens one of the course's lessons to try before starting a plan")
+        TryLessonSection.title
       }
       .layoutTarget("lesson:\(tryLessonID)")
       .buttonStyle(.outline)
