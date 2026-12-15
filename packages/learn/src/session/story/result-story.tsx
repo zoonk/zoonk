@@ -39,6 +39,8 @@ function EarnedContinue({ next }: { next: (shown: number) => void }) {
 
 /** What a result's page passes its `Steps` so the earned screens read as the same flow. */
 export type ResultPage = {
+  /** Goes on into what was earned, as `next`'s press does; null when nothing follows. */
+  advance: ((shown: number) => void) | null;
   after: number;
   startAtEnd: boolean;
   /** Continue into what was earned, in place of the result's own way on; null when nothing follows. */
@@ -94,6 +96,7 @@ export function ResultStory({
     <CelebrationScope play={!returned}>
       {openingSound && <DoneSound />}
       {children({
+        advance: next ?? null,
         after,
         next: next ? <EarnedContinue next={next} /> : null,
         startAtEnd: returned,

@@ -2,7 +2,7 @@
 
 import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { OPEN_PAGE_HERE_SCRIPT } from "@zoonk/ui/lib/open-page-here-script";
+import { OPEN_PAGE_HERE_SCRIPT } from "../lib/open-page-here-script";
 
 /**
  * Opens a server-rendered page at the element it's placed in, before the browser first paints it,

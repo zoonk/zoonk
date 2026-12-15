@@ -87,6 +87,7 @@ fun GenerationWait(
     since: Long? = null,
     share: Float? = null,
     retryInBar: Boolean = false,
+    focusRetry: Boolean = false,
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val progress = kind.progress(run)
@@ -149,7 +150,7 @@ fun GenerationWait(
         // Under the steps, as main's, so a failure moves none of them.
         run.failure
             .takeIf { run.status == GenerationRun.Status.Failed && !stopsInBar }
-            ?.let { GenerationFailureNotice(it, onRetry) }
+            ?.let { GenerationFailureNotice(it, onRetry, modifier = if (focusRetry) Modifier.focusOnShow() else Modifier) }
     }
 }
 
@@ -276,7 +277,7 @@ fun GenerationFailureNotice(
         }
 
     OutlinedCard(modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
-        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(modifier = Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val titleStyle = MaterialTheme.typography.titleSmall
             // Beside a title, its description and a button, the mark sits on the title's line, at the size of text.
             Box(Modifier.height(with(LocalDensity.current) { titleStyle.lineHeight.toDp() }), contentAlignment = Alignment.Center) {

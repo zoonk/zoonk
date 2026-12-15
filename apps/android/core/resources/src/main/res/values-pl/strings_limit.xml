@@ -21,7 +21,7 @@
   "limit_label_runs": "5f1a93b17d5d720b1c4ce3b345030da38fd4e9553d8acc10d82fcac9ebd8405c",
   "limit_label_uploads": "5c1777d47fc0b9aac46ea7c5bd110ca158d849481fb6f0c95d4e9246c9294ac8",
   "limit_left": "3c1249e85e20175aa47cee4e53d4ca237f32be664c86302dbbac24c78eda0a4c",
-  "limit_left_of_total": "3da10e5704c3cb3e28885503399b9593dcb06886ee216981af7ee2dda375117d",
+  "limit_left_of_total": "d12748bb3ff6bb3bcff744b09bd14a3572b91372f53e128c05902cf968e1c7e6",
   "limit_lesson_ready": "b9e98cbfc9758207c0dbf77c62eb3cceee005092819b4e5c9460a548a637ac04",
   "limit_lessons_day": "fbce5c113297c2d9a3045548b5017a86b76893f12a040edbf4007f608b257acb",
   "limit_lessons_free": "44f3dbe8e1c31179c1978d13395626bae15bba6164c8c163df3bef6b39941f24",
@@ -63,7 +63,7 @@
   "limit_sign_up_required": "7723711811b3198247b23040404b49bbec41991e8f8777072ef17053e5f5206e",
   "limit_slow_down_minutes": "bc6ca47c429e20d2a9ad515f53bcf8c796273e6d04881675a4009b94e0b60691",
   "limit_slow_down_seconds": "30d51b41c45cd9b352de33ac9db147c38947c0bbd4f5457d7f017ba5e1969b49",
-  "limit_still_review": "d0d5c60035ca1ca39d7449bb8896b8901a55314ed3cc37a442688b87be8a8bfe",
+  "limit_still_review": "72b0407bc24960ce3bf8f4fe3e354f8db4cbf443c3a857ffbcf3b7ddc859ba9d",
   "limit_try_again_now": "b62ff365daf8bba39dd873a6f534c04629c759aa0364887c293602a49bc429b0",
   "limit_uploads_day": "3271ec27944c897557f7933c436f4b3bff32f67c0e84821c2d4587b564beb8de",
   "limit_uploads_used": "eeebe52f65b119d8242066088e5be5dc44e63f7c47ddfbdb764fd1f5a8c317f5"
@@ -102,7 +102,7 @@
     <string name="limit_try_again_now">Możesz już spróbować ponownie.</string>
     <!-- [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
     <string name="limit_sentence">%1$s. %2$s</string>
-    <string name="limit_still_review">Nadal możesz robić powtórki i pracować nad błędami.</string>
+    <string name="limit_still_review">Nadal możesz robić powtórki i pracować nad błędami.</string>
     <string name="limit_help_guest">To już wszystko, co możesz wypróbować bez konta</string>
     <string name="limit_help_day">Wykorzystano limit na dziś</string>
     <string name="limit_help_used">Wykorzystano limit</string>
@@ -160,7 +160,7 @@
     <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
     <string name="limit_readout_on">więcej %1$s</string>
     <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
-    <string name="limit_left_of_total">Pozostało %1$s z %2$s</string>
+    <string name="limit_left_of_total">Pozostało %1$s z %2$s</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_free_lessons">Bezpłatne lekcje</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->

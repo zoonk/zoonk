@@ -53,6 +53,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
@@ -103,7 +104,7 @@ internal fun SubjectReadouts(
         ) {
             Readout(
                 stringResource(
-                    if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_prepared,
+                    if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study,
                     formatProgressShare(bar.studied, locale),
                 ),
                 style = MaterialTheme.typography.displaySmall,
@@ -180,7 +181,7 @@ internal fun NotPlannedNotice(
         }
 
     OutlinedCard(Modifier.fillMaxWidth().padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 20.dp)) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(
                 painter = painterResource(R.drawable.ic_do_not_disturb_on),
                 contentDescription = null,

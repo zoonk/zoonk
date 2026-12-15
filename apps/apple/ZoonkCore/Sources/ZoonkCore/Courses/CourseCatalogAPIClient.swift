@@ -7,6 +7,7 @@ public protocol CourseCatalogAPIClient: Sendable {
   func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter
   func listCourseChapters(courseID: String) async throws -> [CourseChapter]
   func listChapterLessons(_ key: CatalogChapterKey) async throws -> [CourseLesson]
+  func lessonStarted(lessonID: String, token: String) async throws -> Bool
   func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson
   func searchCatalog(query: CatalogSearchQuery) async throws -> CatalogSearchResults
 }

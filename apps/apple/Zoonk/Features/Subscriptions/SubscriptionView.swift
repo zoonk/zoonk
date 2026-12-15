@@ -11,10 +11,14 @@ struct SubscriptionScreen: View {
   var body: some View {
     NavigationStack {
       Group {
-        if !isGuest, let account = session.account,
+        if session.state == .unavailable {
+          AccountUnavailable()
+        } else if session.state == .restoring {
+          ProgressView()
+        } else if !isGuest, let account = session.account,
           let appAccountToken = UUID(uuidString: account.user.id)
         {
-          SubscriptionView(appAccountToken: appAccountToken)
+          SubscriptionView(appAccountToken: appAccountToken, restorePlacement: .topBarLeading)
         } else {
           ScrollView {
             SubscriptionMarketingContent(
@@ -73,6 +77,7 @@ struct SubscriptionView: View {
   @State private var boughtHere = false
 
   let appAccountToken: UUID
+  let restorePlacement: ToolbarItemPlacement
 
   var body: some View {
     Group {
@@ -132,10 +137,13 @@ struct SubscriptionView: View {
       SubscriptionMarketingContent(
         freePlan: settings.freePlan,
         viewer: settings.allowance.value?.tier == .free ? .free : .subscribed,
-        allowance: settings.allowance.value)
+        allowance: settings.allowance.value
+      )
+      // StoreKit makes its filled capsule the button style of everything in the store, so a
+      // question's row would be drawn as one.
+      .buttonStyle(.borderless)
     }
-    .subscriptionStoreControlStyle(.prominentPicker)
-    .subscriptionStoreButtonLabel(.multiline)
+    .subscriptionStoreControlStyle(PlusStoreControls(), placement: .buttonsInBottomBar)
     .storeButton(.hidden, for: .cancellation)
     .storeButton(.hidden, for: .restorePurchases)
     .storeButton(.visible, for: .policies)
@@ -160,7 +168,7 @@ struct SubscriptionView: View {
     }
     .loads(settings.allowance, settings.freePlan, refreshable: false)
     .toolbar {
-      ToolbarItem(placement: .bottomBar) {
+      ToolbarItem(placement: restorePlacement) {
         restorePurchasesButton
       }
     }
@@ -306,6 +314,54 @@ struct SubscriptionView: View {
     case nil:
       nil
     }
+  }
+}
+
+/// StoreKit's plan picker with the price and "Subscribe" drawn as main draws them: StoreKit fixes
+/// the type and ink of its own button and renewal terms, and those terms are too faint to read.
+/// StoreKit keeps the button in the bottom bar only for a style with the picker's placement. The
+/// button fills the bar on every width, under the price centered over it.
+private struct PlusStoreControls: SubscriptionStoreControlStyle {
+  typealias Placement = PickerSubscriptionStoreControlStyle.Placement
+
+  func makeBody(configuration: Configuration) -> some View {
+    SubscriptionStorePicker {
+      ForEach(configuration.options) { option in
+        SubscriptionPickerOption(option)
+      }
+    } confirmation: { option in
+      VStack(spacing: 8) {
+        FactSegments(facts: [price(of: option)])
+          .typeStyle(.body.weight(.medium))
+
+        Button(action: option.subscribe) {
+          Text("Subscribe", tableName: "Subscriptions")
+        }
+        .buttonStyle(.mainAction)
+        .controlSize(.large)
+        .environment(\.mainActionFillsRow, true)
+      }
+    }
+  }
+
+  private func price(of option: Configuration.Option) -> FactSegments.Fact {
+    let period = option.subscriptionPeriod
+    let per: String? =
+      switch (period?.unit, period?.value) {
+      case (.month, 1):
+        String(
+          localized: "per month", table: "Subscriptions",
+          comment: "After a plan's price, such as “$9.90 per month”")
+      case (.year, 1):
+        String(
+          localized: "per year", table: "Subscriptions",
+          comment: "After a plan's price, such as “$99.00 per year”")
+      default: nil
+      }
+
+    return FactSegments.Fact(
+      text: option.displayPrice, unit: per,
+      spoken: per.map { "\(option.displayPrice) \($0)" })
   }
 }
 

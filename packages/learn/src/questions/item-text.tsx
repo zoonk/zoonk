@@ -13,13 +13,15 @@ import { SpokenMath } from "../rich-text/spoken-math";
 import { useMathWords } from "../rich-text/use-spoken-text";
 import { LessonVisual } from "../visuals/lesson-visual";
 import { type ItemTextBlock, parseItemLine, parseItemText } from "./_utils/item-text";
+import { QUESTION_FOCUS_CLASS } from "./focus-question";
 import { ItemPicture, type ItemPictureData } from "./item-picture";
 
 type ItemTable = Extract<ItemTextBlock, { kind: "table" }>;
 
 /** Keep a question's own digits as written, including codes and IDs. */
-function useQuestionTypesetting() {
-  const locale = useAppLocale();
+function useQuestionTypesetting(language?: string) {
+  const appLocale = useAppLocale();
+  const locale = language ?? appLocale;
 
   return (segments: RichInlineSegment[]) =>
     typesetProse({
@@ -29,8 +31,8 @@ function useQuestionTypesetting() {
     });
 }
 
-function ItemParagraph({ lines }: { lines: RichInlineSegment[][] }) {
-  const typeset = useQuestionTypesetting();
+function ItemParagraph({ lines, locale }: { lines: RichInlineSegment[][]; locale?: string }) {
+  const typeset = useQuestionTypesetting(locale);
 
   return (
     <p>
@@ -48,9 +50,9 @@ function ItemParagraph({ lines }: { lines: RichInlineSegment[][] }) {
   );
 }
 
-function ItemTableView({ table }: { table: ItemTable }) {
+function ItemTableView({ locale, table }: { locale?: string; table: ItemTable }) {
   const words = useMathWords();
-  const typeset = useQuestionTypesetting();
+  const typeset = useQuestionTypesetting(locale);
 
   return (
     <RichTable
@@ -63,9 +65,20 @@ function ItemTableView({ table }: { table: ItemTable }) {
   );
 }
 
-export function ItemText({ className, text }: { className?: string; text: string }) {
+export function ItemText({
+  className,
+  locale,
+  text,
+}: {
+  className?: string;
+  locale?: string;
+  text: string;
+}) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3", className)} data-slot="item-text">
+    <div
+      className={cn("flex min-w-0 flex-col gap-3", QUESTION_FOCUS_CLASS, className)}
+      data-slot="item-text"
+    >
       {parseItemText(text).map((block, index) => {
         const key = `${block.kind}-${index}`;
 
@@ -74,9 +87,9 @@ export function ItemText({ className, text }: { className?: string; text: string
         }
 
         return block.kind === "table" ? (
-          <ItemTableView key={key} table={block} />
+          <ItemTableView key={key} locale={locale} table={block} />
         ) : (
-          <ItemParagraph key={key} lines={block.lines} />
+          <ItemParagraph key={key} locale={locale} lines={block.lines} />
         );
       })}
     </div>
@@ -89,8 +102,8 @@ export function ItemText({ className, text }: { className?: string; text: string
  * read in words. A line that is one code block, such as an option that is a program, shows it as
  * code.
  */
-export function ItemLine({ text }: { text: string }) {
-  const typeset = useQuestionTypesetting();
+export function ItemLine({ locale, text }: { locale?: string; text: string }) {
+  const typeset = useQuestionTypesetting(locale);
   const code = readWholeCodeFence(text);
 
   if (code) {
@@ -108,17 +121,23 @@ export function ItemSupport({
   className,
   context,
   image,
+  locale,
   visual,
 }: {
   className?: string;
   context: string | null;
   image: ItemPictureData | null;
+  locale?: string;
   visual: LessonVisualData | null;
 }) {
   return (
     <>
       {context && (
-        <ItemText className={cn("text-reading leading-relaxed", className)} text={context} />
+        <ItemText
+          className={cn("text-reading leading-relaxed", className)}
+          locale={locale}
+          text={context}
+        />
       )}
       {image && <ItemPicture image={image} />}
       <LessonVisual compact visual={visual} />
@@ -128,10 +147,12 @@ export function ItemSupport({
 
 export function ItemStem({
   text,
+  locale,
   heading = false,
 }: {
   text: string;
+  locale?: string;
   heading?: false | "h1" | "h2";
 }) {
-  return <RichTextBlocks paragraphTag={heading || "p"} text={text} />;
+  return <RichTextBlocks locale={locale} paragraphTag={heading || "p"} text={text} />;
 }

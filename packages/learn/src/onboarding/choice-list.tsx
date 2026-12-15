@@ -16,7 +16,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
-import { CHOICE_PICKED_ROW_CLASS } from "./choice-styles";
+import { CHOICE_GROUP_CLASS, CHOICE_PICKED_ROW_CLASS } from "./choice-styles";
 import { useOnboardingAnnounce } from "./onboarding-announcer";
 
 export type Choice<Value extends string> = {
@@ -33,8 +33,6 @@ export type Choice<Value extends string> = {
   trailing?: React.ReactNode;
   value: Value;
 };
-
-export const CHOICE_GROUP_CLASS = "divided-rows flex flex-col";
 
 /** A row with something attached under it: its fill runs on into the attached block's. */
 const CHOICE_ROW_WITH_ATTACHED_CLASS = "before:-bottom-px before:rounded-b-none";

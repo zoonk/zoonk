@@ -663,7 +663,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@ poprawnych odpowiedzi w ciągu ostatnich %3$lld dni"
+            "value" : "%1$@ z %2$@ poprawnych odpowiedzi w ciągu ostatnich %3$lld dni"
           }
         },
         "pt" : {
@@ -1630,7 +1630,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld dni nauki w ciągu ostatnich %2$lld miesięcy"
+            "value" : "%1$lld dni nauki w ciągu ostatnich %2$lld miesięcy"
           }
         },
         "pt" : {
@@ -2573,7 +2573,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W podziale na dni"
+            "value" : "W podziale na dni"
           }
         },
         "pt" : {
@@ -2690,7 +2690,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -4170,7 +4170,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak danych o Energii"
+            "value" : "Brak danych o Energii"
           }
         },
         "pt" : {
@@ -4345,7 +4345,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak nauki w ciągu ostatnich %lld miesięcy"
+            "value" : "Brak nauki w ciągu ostatnich %lld miesięcy"
           }
         },
         "pt" : {
@@ -5696,7 +5696,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wynik w kolejnych tygodniach"
+            "value" : "Wynik w kolejnych tygodniach"
           }
         },
         "pt" : {

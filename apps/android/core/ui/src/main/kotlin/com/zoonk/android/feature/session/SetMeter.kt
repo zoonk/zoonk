@@ -7,6 +7,7 @@ import androidx.compose.ui.res.pluralStringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
+import com.zoonk.android.ui.components.studyTrackColor
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 
@@ -23,6 +24,7 @@ fun SetMeter(
     val stops = set.stops.filter { it.status != StopStatus.Skipped }
     if (stops.size < 2) return
 
+    val ahead = studyTrackColor()
     val done = MaterialTheme.colorScheme.tertiary
     // The set's own place: while the day's Review comes next, the stop that follows it.
     val place = (set.stops.firstOrNull { it.key == nextKey } ?: set.stops.firstOrNull { it.isOpen })?.key
@@ -32,7 +34,7 @@ fun SetMeter(
                 when {
                     stop.isOver -> MeterPart.Fill.Solid(done)
                     stop.key == place -> MeterPart.Fill.Place(stop.answeredShare)
-                    else -> MeterPart.Fill.Track
+                    else -> MeterPart.Fill.Solid(ahead)
                 },
             )
         },

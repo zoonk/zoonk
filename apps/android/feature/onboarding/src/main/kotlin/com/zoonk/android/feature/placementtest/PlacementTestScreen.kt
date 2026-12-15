@@ -247,12 +247,13 @@ internal fun ColumnScope.PlacementTestFlow(
 
         PlacementTestPhase.Arrived -> {
             LaunchedEffect(Unit) { vm.start() }
-            StepLoading()
+            StepLoading(starting = true)
         }
 
         PlacementTestPhase.Waiting, is PlacementTestPhase.PreparationFailed -> {
             val failedStart = shown is PlacementTestPhase.PreparationFailed
             PlacementWaiting(
+                startFailed = held == PlacementTestPhase.Arrived,
                 existingPlan = onboarding == null,
                 run =
                     if (failedStart) {

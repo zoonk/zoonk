@@ -24,7 +24,6 @@ import com.zoonk.android.feature.plan.PlanEffectDiff
 import com.zoonk.android.feature.plan.planChangeAppliedLine
 import com.zoonk.android.feature.plan.planChangeOfficialDateLine
 import com.zoonk.android.feature.plan.planChangeWords
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
@@ -160,15 +159,14 @@ private fun Decisions(
             // "Change my plan" takes the room "Not now" leaves.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (change.canApply) {
-                    Button(
+                    OfferButton(
+                        label = stringResource(if (overridesOfficialDate) R.string.today_plan_use_my_date else R.string.plan_apply),
                         onClick = { onDecide(Decision.APPLIED) },
                         modifier = Modifier.weight(1f),
                         enabled = !deciding,
                         focusableWhenDisabled = true,
-                        size = ButtonSize.Small,
-                    ) {
-                        ButtonLabel(stringResource(if (overridesOfficialDate) R.string.today_plan_use_my_date else R.string.plan_apply))
-                    }
+                        filled = true,
+                    )
                 }
                 OutlinedButton(
                     onClick = { onDecide(Decision.DECLINED) },

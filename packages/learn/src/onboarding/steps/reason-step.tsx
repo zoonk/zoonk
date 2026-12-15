@@ -39,6 +39,7 @@ function ReasonWords({
 
 /** A reason with a level moves on when it's picked; a certificate and Something else ask for words. */
 export function ReasonStep({
+  initialReason,
   onAnswer,
   pending,
   reasons,
@@ -46,6 +47,7 @@ export function ReasonStep({
   targetLanguage,
   targetRegion,
 }: {
+  initialReason: { reason: LanguageReason | null; words: string };
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   reasons: readonly LanguageReasonView[];
@@ -55,8 +57,8 @@ export function ReasonStep({
 }) {
   const t = useExtracted();
   const copyFor = useReasonCopy();
-  const [reason, setReason] = useState<LanguageReason | null>(null);
-  const [words, setWords] = useState("");
+  const [reason, setReason] = useState(initialReason.reason);
+  const [words, setWords] = useState(initialReason.words);
 
   const example = getCertificateExample({ language: targetLanguage, region: targetRegion });
 

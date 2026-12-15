@@ -19,6 +19,7 @@ enum FollowUpKind {
   checkFactSensitivity       @map("check_fact_sensitivity")
   voiceWord                  @map("voice_word")
   checkSpeechClip            @map("check_speech_clip")
+  gradeMockEssays            @map("grade_mock_essays")
   writeSpeakingPaper         @map("write_speaking_paper")
   reviewAlphabetLesson       @map("review_alphabet_lesson")
   checkUploadVisibility      @map("check_upload_visibility")
@@ -35,6 +36,7 @@ enum FollowUpKind {
   writeSentenceOrders        @map("write_sentence_orders")
   updateLessonsShowing       @map("update_lessons_showing")
   catchUpMockReplan          @map("catch_up_mock_replan")
+  settleMock                 @map("settle_mock")
   researchGoal               @map("research_goal")
   repairExamGraphPlans       @map("repair_exam_graph_plans")
 }

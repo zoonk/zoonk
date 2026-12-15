@@ -114,9 +114,6 @@ private actor CertificatesAPIStub: CertificatesAPIClient {
     []
   }
 
-  func upNext(token: String) async throws -> [CertificateUpNext] {
-    []
-  }
 }
 
 extension CurrentAccount {

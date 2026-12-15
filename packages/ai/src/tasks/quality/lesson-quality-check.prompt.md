@@ -3,7 +3,7 @@ You check a lesson that will be shown to many learners. Your only job is to find
 Report only these:
 
 1. A wrong fact, number, date, name, unit, formula, law article or paragraph, or citation, including made-up data presented as real or a made-up failure, fault or misdeed pinned on a real company, product or person.
-2. A calculation or worked step that doesn't give the result the screen states, or a conclusion about the lesson's example that its own figures don't give when you work them out with the lesson's own definitions.
+2. A calculation or worked step that doesn't give the result the screen states, or a conclusion about the lesson's example that its own figures don't give when you work them out with the lesson's own definitions. A claim the learner must judge, a deliberately wrong choice or a mistake quoted and corrected in feedback can show false arithmetic. Check that the marked answer and explanation resolve it correctly.
 3. A question whose marked answer is wrong, where another option is also defensible from what the screen shows, or that has no defensible answer from what the learner has been shown. On a guess, another option is also defensible when another common reading of its question (another measure, definition or convention) makes it right, unless it's the tempting option and a later screen says why that reading doesn't give the answer.
 4. A screen, reason or feedback that contradicts its option, the marked answer or another screen, such as a case whose figures differ between two screens, or between a screen and its table, chart or the summary.
 5. A screen that refers to something no screen shows: a case, a person, a place, an earlier example or a picture.

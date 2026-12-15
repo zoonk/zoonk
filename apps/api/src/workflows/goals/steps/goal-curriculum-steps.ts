@@ -21,9 +21,13 @@ import { saveExamSkillGraph } from "@zoonk/core/library/curriculum/reusable-curr
 import {
   type GoalSkillGraph,
   linkGoalSkillPrerequisites,
-  saveGoalSkills,
+  planGoalSkills,
+  readSkillLevels,
+  storeGoalSkills,
 } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
+import { type CourseLevel } from "@zoonk/db";
+import { resolveIdentities } from "../../_shared/library-identity";
 
 type GraphProvenance = Awaited<ReturnType<typeof generateSkillGraph>>["provenance"];
 
@@ -82,7 +86,15 @@ export async function pruneNoticeGraphStep(input: Parameters<typeof pruneGoalNot
   return pruneGoalNoticeGraph(input);
 }
 
-export async function saveGoalSkillsStep({
+export async function readSkillLevelsStep(
+  skillIds: string[],
+): Promise<Record<string, CourseLevel>> {
+  "use step";
+
+  return readSkillLevels(skillIds);
+}
+
+async function planGoalSkillsStep({
   analytics,
   courses,
   provenance,
@@ -96,10 +108,10 @@ export async function saveGoalSkillsStep({
   scope: CurriculumScope;
   serviceTier?: ServiceTier;
   skills: GoalSkillGraph["skills"];
-}): Promise<Record<string, string>> {
+}) {
   "use step";
 
-  return saveGoalSkills({
+  return planGoalSkills({
     analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
     courses,
     provenance,
@@ -107,6 +119,25 @@ export async function saveGoalSkillsStep({
     serviceTier,
     skills,
   });
+}
+
+async function storeGoalSkillsStep(input: Parameters<typeof storeGoalSkills>[0]) {
+  "use step";
+  return storeGoalSkills(input);
+}
+
+export async function saveGoalSkillsStep(
+  input: Parameters<typeof planGoalSkillsStep>[0],
+): Promise<Record<string, string>> {
+  const groups = await planGoalSkillsStep(input);
+
+  const saved = await Promise.all(
+    groups.map(async (group) =>
+      storeGoalSkillsStep({ group, resolutions: await resolveIdentities(group.plan.batch) }),
+    ),
+  );
+
+  return Object.fromEntries(saved.flatMap((ids) => Object.entries(ids)));
 }
 
 export async function linkSkillPrerequisitesStep(input: {

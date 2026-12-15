@@ -91,7 +91,8 @@ describe("test progress while a sitting stays open", () => {
       { asked: 3, right: 2 },
     ]);
 
-    expect(placement?.focusTest?.offer).toStrictEqual({ minutes: 5, questions: 10 });
+    expect(placement?.complete).toBe(true);
+    expect(placement?.focusTest?.offer).toBeNull();
   });
 
   it.each(["mock", "chapter test-out"])(

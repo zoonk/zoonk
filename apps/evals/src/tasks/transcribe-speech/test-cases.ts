@@ -2,7 +2,11 @@ import { type TestCase } from "@/lib/types";
 
 export type SpeechClipInput = { language: string; spokenText: string; targetText: string };
 
-export type SpeechClipExpected = { flaggedWords: string[] };
+export type SpeechClipExpected = {
+  flaggedWords: string[];
+  /** A listener can understand an accented word in context even when the sounds differ. */
+  pronunciationFlags?: string[];
+};
 
 export const TEST_CASES: TestCase<SpeechClipExpected, SpeechClipInput>[] = [
   {
@@ -65,7 +69,7 @@ export const TEST_CASES: TestCase<SpeechClipExpected, SpeechClipInput>[] = [
     },
   },
   {
-    expected: { flaggedWords: [] },
+    expected: { flaggedWords: ["think"], pronunciationFlags: [] },
     id: "en-think-sink",
     userInput: {
       language: "en",
@@ -92,7 +96,7 @@ export const TEST_CASES: TestCase<SpeechClipExpected, SpeechClipInput>[] = [
     },
   },
   {
-    expected: { flaggedWords: [] },
+    expected: { flaggedWords: ["mais"], pronunciationFlags: [] },
     id: "pt-mais-mas",
     userInput: {
       language: "pt",

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -187,8 +188,6 @@ private fun NextStop(
     val skips = viewModel(key = "session-up-next-skip:$goalId") { StopSkipViewModel(app) }
     val today by app.today.today.collectShown()
     val day = (today.value as? TodayRead.Day)?.takeIf { it.today.goal.id == goalId }
-    val todayFresh by app.today.today.freshState
-        .collectAsStateWithLifecycle()
     val read = goalNext(goalId, app)
 
     when {
@@ -196,15 +195,18 @@ private fun NextStop(
             val next = read.value as? GoalNextView.OnSet
             val named = next?.rows?.firstOrNull { it.key == route.stopKey && !it.isOver && it.status != StopStatus.Later }
             val stop = named ?: next?.next
-            if (next == null || stop == null) {
-                // A read a task's end just outdated can still lack what's next.
-                if (day == null || todayFresh is LoadState.Loaded || todayFresh is LoadState.Failed) {
-                    ToToday(navigator)
-                } else {
-                    SessionLoading(navigator)
+            // Only the set we opened on can predate Search. A skip's answer already says what follows.
+            val source = if (day == null) app.goalStops.next[goalId] else app.today.today
+            val opening = rememberSaveable(route, source) { source.revision }
+            if (source.revision == opening && named == null && (route.stopKey != null || stop == null)) {
+                val fresh by source.freshState.collectAsStateWithLifecycle()
+                when (fresh) {
+                    is LoadState.Loaded -> Unit
+                    is LoadState.Failed -> return SessionFailed(navigator, source::invalidate)
+                    else -> return SessionLoading(navigator)
                 }
-                return
             }
+            if (next == null || stop == null) return ToToday(navigator)
             val here = stop.key == route.stopKey
             UpNextScreen(
                 ShownStop(
@@ -258,7 +260,11 @@ private fun SessionFailed(
     onRetry: () -> Unit,
 ) {
     TaskScaffold(onClose = navigator::closeTask) { padding ->
-        LoadFailedMessage(onRetry = onRetry, modifier = Modifier.padding(padding))
+        LoadFailedMessage(
+            onRetry = onRetry,
+            modifier = Modifier.padding(padding),
+            description = null,
+        )
     }
 }
 

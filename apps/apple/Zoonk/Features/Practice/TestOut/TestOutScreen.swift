@@ -64,7 +64,7 @@ struct TestOutScreen: View {
     case .loading where summary.summary.value != nil && goalId == nil:
       PracticeRedirect { hooks.navigate(.today) }
     case .loading:
-      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     case .failed(let error):
       PracticeLoadFailureView(error: error) {
         guard let goalId else { return }
@@ -319,7 +319,10 @@ final class TestOutVisit {
 
   var failures: Int { max(saveFailures, finishFailures) }
 
-  var isPending: Bool { isFinishing || (finishesWhenSaved && isSaving) }
+  var isPending: Bool {
+    if failures > 0 { return isSaving || isFinishing }
+    return finishesWhenSaved || isFinishing
+  }
 
   /// A sitting still waiting for its questions, kept for its title and its Start.
   private var shown: TestOutSitting?

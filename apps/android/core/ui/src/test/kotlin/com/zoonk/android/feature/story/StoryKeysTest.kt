@@ -3,8 +3,16 @@ package com.zoonk.android.feature.story
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -29,6 +37,8 @@ class StoryKeysTest {
 
     private fun showStory() =
         compose.setContent {
+            val input = LocalInputModeManager.current
+            LaunchedEffect(input) { input.requestInputMode(InputMode.Keyboard) }
             ZoonkTheme {
                 CompositionLocalProvider(LocalStoryHost provides StoryHost()) {
                     Story(
@@ -52,6 +62,7 @@ class StoryKeysTest {
 
         compose.onRoot().performKeyInput { pressKey(Key.Enter) }
         compose.waitForIdle()
+        compose.onNodeWithText("Next lesson").assertIsFocused().assert(!hasAnyAncestor(isFocusable()))
         assertEquals(0, finished)
 
         compose.onRoot().performKeyInput { pressKey(Key.Enter) }

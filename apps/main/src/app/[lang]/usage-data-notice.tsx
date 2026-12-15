@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { LegalLink } from "@/i18n/navigation";
 import { hasSessionHint } from "@/lib/learner/session-hint";
 import { chooseUsageDataSharing } from "@/lib/usage-data/usage-data-choice";
 import { USAGE_NOTICE_ATTRIBUTE } from "@/lib/usage-data/usage-notice-script";
@@ -10,9 +10,9 @@ import { useExtracted } from "next-intl";
 
 function PrivacyLink(chunks: React.ReactNode) {
   return (
-    <Link className="hover:text-foreground underline underline-offset-3" href="/privacy">
+    <LegalLink className="hover:text-foreground underline underline-offset-3" href="/privacy">
       {chunks}
-    </Link>
+    </LegalLink>
   );
 }
 

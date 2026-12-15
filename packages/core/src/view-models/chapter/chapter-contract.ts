@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { goalReferenceSchema } from "../../goals/goal-reference-schema";
 import { skillStateCountsSchema } from "../../learner/contract";
+import { chapterLessonChangeSchema } from "../../plans/chapter-lessons-contract";
 import { mapSkillSchema } from "../map/map-contract";
 
 const chapterLessonSchema = z
@@ -68,6 +69,7 @@ export const chapterViewSchema = z
     }),
     counts: skillStateCountsSchema,
     goal: goalReferenceSchema,
+    lessonChange: chapterLessonChangeSchema.optional(),
     lessons: z
       .array(chapterLessonSchema)
       .meta({ description: "The plan's lessons in this chapter" }),

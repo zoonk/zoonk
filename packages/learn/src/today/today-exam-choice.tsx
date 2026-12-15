@@ -1,6 +1,7 @@
 "use client";
 
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { SignpostIcon, Undo2Icon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
@@ -29,7 +30,11 @@ function useSave() {
     setFailed(false);
 
     startTransition(async () => {
-      const { data } = await safeAsync(action);
+      const { data } = await safeAsync(() => untilNavigation(action()));
+
+      if (data === LEFT) {
+        return;
+      }
 
       // Updates after an `await` join the transition only when started in one again.
       startTransition(() => {

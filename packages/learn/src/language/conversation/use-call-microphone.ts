@@ -1,12 +1,12 @@
 "use client";
 
+import { takeHeldMicrophone } from "@zoonk/ui/lib/held-microphone";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type MicrophoneProblem,
   getMicrophoneProblem,
   stopTracks,
-} from "@zoonk/ui/hooks/use-voice-recorder";
-import { takeHeldMicrophone } from "@zoonk/ui/lib/held-microphone";
-import { useCallback, useEffect, useRef, useState } from "react";
+} from "../../speech/use-voice-recorder";
 import { type SpeechSample, sampleSpeech } from "./speech-activity";
 
 /** Called on fail, end and close; an AudioContext closes only once. */

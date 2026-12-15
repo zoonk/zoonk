@@ -1,6 +1,7 @@
 import "server-only";
 import { type EvaluationRunDetails, evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
+import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import {
   type MemoryGateCandidate,
   type MemoryGateProbabilities,
@@ -64,11 +65,14 @@ type MemoryGateRun = EvaluationRunDetails &
  * can't override the verdict.
  */
 export async function gateMemoryFact({
+  analytics,
   candidate,
 }: {
+  analytics?: AiGenerationContext;
   candidate: MemoryGateCandidate;
 }): Promise<MemoryGateRun> {
   const { answers, ...run } = await evaluateQuestions({
+    analytics,
     fallbackModel: FALLBACK_EVALUATION_MODEL,
     input: memoryGateClassifier.toInput(candidate),
     model: EVALUATION_MODEL,

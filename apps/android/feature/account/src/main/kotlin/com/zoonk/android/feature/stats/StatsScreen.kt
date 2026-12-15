@@ -60,6 +60,7 @@ import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.api.models.CurrentUserActivityResponseActivity
+import com.zoonk.api.models.CurrentUserProgressResponse
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -261,22 +262,14 @@ private fun statsEmpty(
     page: StatsPage,
     stats: StatsStore,
 ): Int? {
-    val progress by stats.progress.collectShown()
-    val shown =
-        when (page) {
-            StatsPage.Overview, StatsPage.Level -> progress
-            StatsPage.Energy -> stats.energy.collectShown().value
-            StatsPage.Activity -> stats.activity.collectShown().value
-            StatsPage.Score -> stats.score.collectShown().value
-            StatsPage.Patterns -> stats.patterns.collectShown().value
-        }
+    val shown by shownBy(page, stats).first().collectShown()
     if (!shown.hasContent) return null
     val value = shown.value
 
     val empty =
         when (page) {
-            StatsPage.Overview -> !progress.value.studied()
-            StatsPage.Level -> progress.value?.level == null
+            StatsPage.Overview -> !(value as? CurrentUserProgressResponse).studied()
+            StatsPage.Level -> (value as? CurrentUserProgressResponse)?.level == null
             StatsPage.Activity -> ((value as? CurrentUserActivityResponseActivity)?.learningDays ?: 0L) == 0L
             else -> value == null
         }

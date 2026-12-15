@@ -8,7 +8,9 @@ import { UserDropdownMenu } from "@/app/[lang]/(app)/(catalog)/_components/user-
 import { useStatsPages } from "@/app/[lang]/(app)/(stats)/_components/stats-pages";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { VisitorLook } from "@/components/learner/visitor-look";
+import { usePathname } from "@/i18n/navigation";
 import { useBeltLabel } from "@/lib/belt-label";
+import { getMenu } from "@/lib/menu";
 import { useListedPlaces } from "@/lib/saved-lessons/saved-lessons-place";
 import {
   type LearnerSummary,
@@ -16,34 +18,28 @@ import {
 } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { BeltLevel } from "@zoonk/learn/shell/level-link";
 import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
-import {
-  SIDEBAR_ACCOUNT_CLASS,
-  SIDEBAR_ITEM_CLASS,
-  SidebarSection,
-} from "@zoonk/ui/components/sidebar";
+import { SIDEBAR_ACCOUNT_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
 import { LearnSidebarLink } from "./learn-sidebar-links";
-import { PrivateShellPlaceholder } from "./private-shell-placeholder";
 
-function StudyLinksList({ places }: { places: LearnerSummaryPlaces }) {
+function StudyLinksList({ places }: { places?: Partial<LearnerSummaryPlaces> }) {
   const t = useExtracted();
 
   return (
     <>
       <LearnSidebarLink
-        count={places.readyMistakes}
+        count={places?.readyMistakes}
         label={t("Mistakes notebook")}
         menu="mistakes"
       />
-      {places.mindMaps && <LearnSidebarLink label={t("Mind maps")} menu="mindMaps" />}
-      {places.exam && <LearnSidebarLink label={t("Mock exam")} menu="mock" />}
-      {places.exam && <LearnSidebarLink label={t("Your exam")} menu="exam" />}
-      {places.speaking && <LearnSidebarLink label={t("Speaking")} menu="speaking" />}
-      {places.lessons && <LearnSidebarLink label={t("Your lessons")} menu="lessons" />}
+      {(places?.mindMaps ?? true) && <LearnSidebarLink label={t("Mind maps")} menu="mindMaps" />}
+      {places?.exam && <LearnSidebarLink label={t("Mock exam")} menu="mock" />}
+      {places?.exam && <LearnSidebarLink label={t("Your exam")} menu="exam" />}
+      {places?.speaking && <LearnSidebarLink label={t("Speaking")} menu="speaking" />}
+      {places?.lessons && <LearnSidebarLink label={t("Your lessons")} menu="lessons" />}
     </>
   );
 }
@@ -52,11 +48,26 @@ function ListedStudyLinks({ places }: { places: LearnerSummaryPlaces }) {
   return <StudyLinksList places={useListedPlaces(places)} />;
 }
 
+/** The chooser links back to the exam through the sidebar even before its options arrive. */
+function PendingStudyLinks() {
+  const path = usePathname();
+
+  return (
+    <StudyLinksList
+      places={{
+        exam: path === getMenu("mock").url || path === getMenu("exam").url,
+        lessons: path === getMenu("lessons").url,
+        speaking: path === getMenu("speaking").url,
+      }}
+    />
+  );
+}
+
 /** The page shown can add its own row, and a dynamic route's path is known only at request time. */
-function StudyLinksView({ places }: { places: LearnerSummaryPlaces }) {
+function StudyLinksView({ places }: { places?: LearnerSummaryPlaces }) {
   return (
     <Suspense fallback={<StudyLinksList places={places} />}>
-      <ListedStudyLinks places={places} />
+      {places ? <ListedStudyLinks places={places} /> : <PendingStudyLinks />}
     </Suspense>
   );
 }
@@ -67,7 +78,7 @@ function StatsLinks() {
   const pages = useStatsPages();
 
   return (
-    <SidebarSection aria-label={t("Statistics")} label={t("Statistics")}>
+    <SidebarSection className="mt-auto" aria-label={t("Statistics")} label={t("Statistics")}>
       {pages.map((page) => (
         <LearnSidebarLink key={page.menu} label={page.label} menu={page.menu} />
       ))}
@@ -75,7 +86,7 @@ function StatsLinks() {
   );
 }
 
-function StudySectionView({ places }: { places: LearnerSummaryPlaces }) {
+function StudySectionView({ places }: { places?: LearnerSummaryPlaces }) {
   const t = useExtracted();
 
   return (
@@ -88,32 +99,11 @@ function StudySectionView({ places }: { places: LearnerSummaryPlaces }) {
   );
 }
 
-function SectionSkeleton({ label, rows }: { label: string; rows: string[] }) {
+function PendingSections() {
   return (
-    <SidebarSection label={label}>
-      {rows.map((row) => (
-        <div className={cn(SIDEBAR_ITEM_CLASS, "pointer-events-none")} key={row}>
-          <Skeleton className="size-4 shrink-0 rounded-sm" />
-          <Skeleton className="h-3 w-24 max-w-full rounded-sm" />
-        </div>
-      ))}
-    </SidebarSection>
-  );
-}
-
-/**
- * Only the rows every learner has: how many more Study rows come isn't known yet, so Statistics,
- * which follows them, appears with them rather than moving down.
- */
-function LearnerSectionsSkeleton() {
-  const t = useExtracted();
-
-  return (
-    <PrivateShellPlaceholder>
-      <div aria-hidden="true">
-        <SectionSkeleton label={t("Study")} rows={["mistakes", "mindMaps"]} />
-      </div>
-    </PrivateShellPlaceholder>
+    <div className="signed-in:contents hidden">
+      <StudySectionView />
+    </div>
   );
 }
 
@@ -125,12 +115,12 @@ function FrameStudySection() {
     return <StudySectionView places={learner.summary.places} />;
   }
 
-  return learner.status === "visitor" ? null : <LearnerSectionsSkeleton />;
+  return learner.status === "visitor" ? null : <PendingSections />;
 }
 
 export function LearnerSections() {
   return (
-    <Suspense fallback={<LearnerSectionsSkeleton />}>
+    <Suspense fallback={<PendingSections />}>
       <FrameStudySection />
     </Suspense>
   );
@@ -152,8 +142,13 @@ function PendingSidebarAccount({ visitor }: { visitor: React.ReactNode }) {
   return (
     <>
       <VisitorLook>{visitor}</VisitorLook>
-      <div aria-hidden="true" className="signed-in:flex hidden h-11 w-full items-center px-1">
+      <div
+        aria-hidden="true"
+        className="signed-in:flex hidden h-11 w-full items-center gap-1.5 px-1"
+      >
         <PendingAccountAvatar className="size-6" />
+        <Skeleton className="sidebar-collapsed:hidden h-3 w-20 rounded-sm" />
+        <Skeleton className="sidebar-collapsed:hidden ms-auto h-3 w-14 rounded-sm" />
       </div>
     </>
   );
