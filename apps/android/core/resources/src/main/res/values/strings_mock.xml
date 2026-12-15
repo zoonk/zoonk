@@ -124,6 +124,8 @@
     <string name="mock_step_failed">That didn\'t go through. Try again in a moment.</string>
     <string name="mock_step_slow">Still handing it in. This is taking longer than usual.</string>
     <string name="mock_handed_in_title">Mock exam handed in</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">Checking your answers</string>
     <string name="mock_see_result">See result</string>
     <string name="mock_continue_section">Continue</string>
     <string name="mock_time_up">Time\'s up</string>

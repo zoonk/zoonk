@@ -33,6 +33,7 @@ import { WRITING_MAX_CHARACTERS_PER_LINE } from "../essays/writing-lines";
 import { loadWrittenProjection } from "../estimates/load-goal-estimates";
 import { loadExamHistory } from "../view/_utils/exam-history";
 import { CGU, CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
+import { submitAndSettle } from "./_test-utils/settle-handed-in";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { gradeMockEssays, gradeOwedMockEssay } from "./grade-mock-essays";
@@ -41,7 +42,6 @@ import { type MockShape, mockConditionsSchema } from "./mock-contract";
 import { listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
-import { submitMockSection } from "./submit-mock-section";
 
 // Stub the model provider to keep mock grading off the network.
 vi.mock("@zoonk/ai/tasks/grading/grade-essay", () => ({ gradeWritingEvidence: vi.fn() }));
@@ -576,7 +576,7 @@ describe("written mock sittings", () => {
     ).resolves.toMatchObject({ durationMs: 5000 });
 
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + SESSION_LENGTH_MS - 1000));
-    await submitMockSection({ blockId: id, input: UTC, section: 0 });
+    await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
     await expect(view(id)).resolves.toMatchObject({
       essays: [
@@ -865,7 +865,7 @@ describe("written mock sittings", () => {
       }),
     ).resolves.toStrictEqual({ status: "saved" });
 
-    await submitMockSection({ blockId: id, input: UTC, section: 0 });
+    await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
     await expect(view(id)).resolves.toMatchObject({
       current: {
@@ -885,7 +885,7 @@ describe("written mock sittings", () => {
 
     await save({ id, itemId: short.id, text: "Short answer" });
     await save({ id, itemId: long?.id ?? "", text: "Long answer" });
-    const submit = () => submitMockSection({ blockId: id, input: UTC, section: 1 });
+    const submit = () => submitAndSettle({ blockId: id, input: UTC, section: 1 });
     await Promise.all([submit(), submit()]);
     await submit();
 
@@ -1010,7 +1010,7 @@ describe("written mock sittings", () => {
     });
 
     await save({ id, itemId: short.id, text: "Answer to the written test" });
-    await submitMockSection({ blockId: id, input: UTC, section: 0 });
+    await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
     await expect(view(id)).resolves.toMatchObject({
       essays: [{ itemId: short.id, status: "pending", unsure: false }, { status: "blank" }],
@@ -1084,7 +1084,7 @@ describe("written mock sittings", () => {
     await expect(save({ id, itemId: short.id, text })).resolves.toMatchObject({ status: "saved" });
     await expect(save({ id, itemId: long.id, text })).resolves.toMatchObject({ status: "saved" });
 
-    await submitMockSection({ blockId: id, input: UTC, section: 0 });
+    await submitAndSettle({ blockId: id, input: UTC, section: 0 });
 
     await expect(gradeMockEssays({ blockId: id, input: UTC })).resolves.toMatchObject({
       status: "graded",

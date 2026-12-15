@@ -32,6 +32,7 @@ msgstr "Tu respuesta y la correcta"
 
 #: src/_components/answer-pair.tsx
 #: src/mock/mock-question.tsx
+#: src/onboarding/entry/unclear-goal.tsx
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
@@ -616,6 +617,52 @@ msgstr "Esta lección no está disponible"
 msgctxt "-rTwFN"
 msgid "Your plan goes on without it."
 msgstr "Tu plan sigue sin ella."
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "2gZdB5"
+msgid "Added to your plan"
+msgstr "En tu plan"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "TB5W2H"
+msgid "At the end of your plan"
+msgstr "Al final de tu plan"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "gEsXsW"
+msgid "At the end of this unit"
+msgstr "Al final de esta unidad"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "lmc7oO"
+msgid "At the end of this chapter"
+msgstr "Al final de este capítulo"
+
+#. Lessons a change adds to the learner's plan, as a signed count.
+#: src/_components/lesson-plan-action.tsx
+#: src/plan-diff/plan-effect-diff.tsx
+msgctxt "VmeD8u"
+msgid "{count, plural, one {+# lesson} other {+# lessons}}"
+msgstr "{count, plural, one {+# lección} many {+# lecciones} other {+# lecciones}}"
+
+#: src/_components/lesson-plan-action.tsx
+#: src/conversation/tutor-plan-change.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/memory/memory-screen.tsx
+#: src/memory/memory-updated.tsx
+#: src/plan/plan-change-applied.tsx
+#: src/plan/plan-editor-change.tsx
+#: src/plan/plan-suggestion-context.tsx
+#: src/questions/undo-button.tsx
+#: src/today/today-exam-choice.tsx
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "Deshacer"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "oRzrGu"
+msgid "Add to plan"
+msgstr "Añadir al plan"
 
 #: src/_components/lesson-summaries.tsx
 msgctxt "vc1FfA"
@@ -1535,6 +1582,7 @@ msgstr "Cambiar"
 #: src/appearance/buddy-settings.tsx
 #: src/buddies/buddy-menu.tsx
 #: src/buddies/buddy-screen.tsx
+#: src/onboarding/steps-flow.tsx
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "DWD-Vm"
 msgid "Choose your buddy"
@@ -2281,6 +2329,7 @@ msgid "Certificates"
 msgstr "Certificados"
 
 #: src/certificates/certificate-page.tsx
+#: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
@@ -3297,19 +3346,6 @@ msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "Ahora no"
 
-#: src/conversation/tutor-plan-change.tsx
-#: src/focus-test/focus-test-result.tsx
-#: src/memory/memory-screen.tsx
-#: src/memory/memory-updated.tsx
-#: src/plan/plan-change-applied.tsx
-#: src/plan/plan-editor-change.tsx
-#: src/plan/plan-suggestion-context.tsx
-#: src/questions/undo-button.tsx
-#: src/today/today-exam-choice.tsx
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr "Deshacer"
-
 #: src/conversation/tutor-tool-offer.tsx
 msgctxt "mytixa"
 msgid "{lessons, plural, one {Pass it to skip # lesson you already know.} other {Pass it to skip up to # lessons you already know.}}"
@@ -3418,6 +3454,21 @@ msgstr "Sugeridos"
 msgctxt "4Ythsw"
 msgid "Search countries"
 msgstr "Buscar países"
+
+#: src/course/course-release-label.tsx
+msgctxt "rczj9N"
+msgid "This version only"
+msgstr "Solo esta versión"
+
+#: src/course/course-release-label.tsx
+msgctxt "MnGxGF"
+msgid "Stays on {release}"
+msgstr "Se mantiene en {release}"
+
+#: src/course/course-release-label.tsx
+msgctxt "qrO5op"
+msgid "Written for {release}"
+msgstr "Preparado para {release}"
 
 #: src/course/use-level-name.ts
 msgctxt "9uOFF3"
@@ -5010,6 +5061,7 @@ msgid "Show fewer chapters"
 msgstr "Mostrar menos capítulos"
 
 #: src/journey/journey-chapters.tsx
+#: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"
@@ -5415,6 +5467,7 @@ msgid "Your {language} level"
 msgstr "Tu nivel de {language}"
 
 #: src/journey/standing-sheet.tsx
+#: src/mock/mock-result-plan.tsx
 #: src/mock/mock-result-view.tsx
 msgctxt "BcEbrR"
 msgid "Your preparation"
@@ -9033,6 +9086,11 @@ msgid "Mock exam handed in"
 msgstr "Simulacro entregado"
 
 #: src/mock/mock-screen.tsx
+msgctxt "J4nOaT"
+msgid "Checking your answers"
+msgstr "Comprobando tus respuestas"
+
+#: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
 msgstr "Se acabó el tiempo"
@@ -9307,6 +9365,7 @@ msgstr "Crear un objetivo"
 
 #: src/onboarding/entry/goal-entry.tsx
 #: src/onboarding/onboarding-skeletons.tsx
+#: src/onboarding/start-flow.tsx
 msgctxt "AaFZIp"
 msgid "What's your goal?"
 msgstr "¿Cuál es tu objetivo?"
@@ -9372,21 +9431,6 @@ msgstr "No podemos ayudarte con este objetivo"
 msgctxt "Q354iN"
 msgid "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?"
 msgstr "Zoonk no enseña nada que pueda hacerte daño a ti o a otras personas, ni juegos de azar ni formas de hacer trampa. ¿Hay algo más que te gustaría aprender?"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "0ijmyj"
-msgid "Edit goal"
-msgstr "Editar objetivo"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UfGKGv"
-msgid "Write your goal again"
-msgstr "Vuelve a escribir tu objetivo"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "eE4lLC"
-msgid "We couldn't tell what you want to learn."
-msgstr "No pudimos entender qué quieres aprender."
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
@@ -9550,6 +9594,36 @@ msgctxt "yN-ccj"
 msgid "Next, we'll show you what we understood."
 msgstr "Después, te mostraremos lo que entendimos."
 
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "aqcIzP"
+msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+msgstr "Añade el nombre o los temas que cubre, como «IELTS» o «un examen de biología sobre las células»."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "T17puQ"
+msgid "Which exam are you taking?"
+msgstr "¿Qué examen vas a hacer?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "b6vwIf"
+msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+msgstr "Podemos enseñarte a hacerlo por tu cuenta, como escribir un ensayo o corregir un error de programación."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "P8ZvXd"
+msgid "What would you like to learn to do?"
+msgstr "¿Qué te gustaría aprender a hacer?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "mY2D_V"
+msgid "Try something like “speak French on my trip” or “pass my driving test”."
+msgstr "Prueba con algo como «hablar francés en mi viaje» o «aprobar el examen de conducir»."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "¿Qué quieres aprender?"
+
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
 msgid "We couldn't save your goal. Try again in a moment."
@@ -9666,6 +9740,12 @@ msgctxt "EKtClK"
 msgid "Getting started"
 msgstr "Primeros pasos"
 
+#: src/onboarding/onboarding-skeletons.tsx
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "8s-b4U"
+msgid "How much do you already know?"
+msgstr "¿Cuánto sabes ya?"
+
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -9688,6 +9768,7 @@ msgid "To be confirmed"
 msgstr "Por confirmar"
 
 #: src/onboarding/plan-receipt.tsx
+#: src/onboarding/steps-flow.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "0VV_sK"
 msgid "Goal"
@@ -9744,6 +9825,79 @@ msgctxt "s2KyHA"
 msgid "Your answers for this goal are cleared, and you type a goal again."
 msgstr "Se borran tus respuestas para este objetivo y vuelves a escribir uno."
 
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/understood/understood-screen.tsx
+msgctxt "8nmZkr"
+msgid "Here's what we understood"
+msgstr "Esto es lo que entendimos"
+
+#. Asks what the learner hopes to get out of learning this subject.
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "VFiUAH"
+msgid "What you want from it"
+msgstr "Lo que esperas lograr"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/subjects-level-step.tsx
+msgctxt "65ILOx"
+msgid "Subjects you know well"
+msgstr "Materias que conoces bien"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "DejB0r"
+msgid "Your level"
+msgstr "Tu nivel"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/country-step.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/use-content-country-row.ts
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-country.tsx
+#: src/plan/plan-language.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "País"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/reason-step.tsx
+msgctxt "GJAhWB"
+msgid "Why you're learning it"
+msgstr "Por qué aprendes este idioma"
+
+#: src/onboarding/steps-flow.tsx
+#: src/today/today-exam-moment.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Tu examen"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/date-step.tsx
+msgctxt "P7PLVj"
+msgid "Date"
+msgstr "Fecha"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/question-steps.tsx
+#: src/onboarding/steps/role-step.tsx
+msgctxt "D05Dha"
+msgid "Change careers"
+msgstr "Cambiar de profesión"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/role-step.tsx
+msgctxt "mHYLmy"
+msgid "What do you do at work?"
+msgstr "¿Qué haces en tu trabajo?"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "m-5-7M"
+msgid "Your target"
+msgstr "Tu meta"
+
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"
 msgid "Your buddy grows as you learn."
@@ -9763,16 +9917,6 @@ msgstr "¿De qué país es el examen?"
 msgctxt "jFT6CV"
 msgid "Which country should your lessons be about?"
 msgstr "¿Sobre qué país quieres que traten tus lecciones?"
-
-#: src/onboarding/steps/country-step.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/use-content-country-row.ts
-#: src/onboarding/understood/use-understood-rows.ts
-#: src/plan/plan-country.tsx
-#: src/plan/plan-language.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "País"
 
 #: src/onboarding/steps/country-step.tsx
 msgctxt "4D1yJQ"
@@ -9818,11 +9962,6 @@ msgstr "Aún no lo reservé"
 msgctxt "4-H9Zy"
 msgid "When is your exam?"
 msgstr "¿Cuándo es tu examen?"
-
-#: src/onboarding/steps/date-step.tsx
-msgctxt "P7PLVj"
-msgid "Date"
-msgstr "Fecha"
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "R8HSEX"
@@ -9892,11 +10031,6 @@ msgstr "Aproximadamente {time}"
 msgctxt "P05JFf"
 msgid "Not sure, give me a short test"
 msgstr "No sé, quiero una prueba rápida"
-
-#: src/onboarding/steps/level-choices.tsx
-msgctxt "DejB0r"
-msgid "Your level"
-msgstr "Tu nivel"
 
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "qcCnqJ"
@@ -10033,11 +10167,6 @@ msgid "I want to learn what I need for a new role and build a portfolio"
 msgstr "Quiero aprender lo que necesito para un nuevo puesto y crear un portafolio"
 
 #: src/onboarding/steps/question-steps.tsx
-msgctxt "D05Dha"
-msgid "Change careers"
-msgstr "Cambiar de profesión"
-
-#: src/onboarding/steps/question-steps.tsx
 msgctxt "rOoGXV"
 msgid "I want to get back to the level I had"
 msgstr "Quiero recuperar el nivel que tenía"
@@ -10052,22 +10181,6 @@ msgstr "Repasar lo que estudié"
 msgctxt "u-tiM5"
 msgid "What do you want from it?"
 msgstr "¿Qué quieres lograr al aprenderlo?"
-
-#. Asks what the learner hopes to get out of learning this subject.
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "VFiUAH"
-msgid "What you want from it"
-msgstr "Lo que esperas lograr"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "¿Cuánto sabes ya?"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "m-5-7M"
-msgid "Your target"
-msgstr "Tu meta"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
@@ -10101,11 +10214,6 @@ msgctxt "Y7fjZb"
 msgid "What score do you need?"
 msgstr "¿Qué puntaje necesitas?"
 
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "E10uH8"
-msgid "Tell us a bit more"
-msgstr "Cuéntanos un poco más"
-
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "22M_i9"
 msgid "Which exam?"
@@ -10115,11 +10223,6 @@ msgstr "¿Qué examen?"
 msgctxt "j4_o5O"
 msgid "Why are you learning it?"
 msgstr "¿Por qué lo estás aprendiendo?"
-
-#: src/onboarding/steps/reason-step.tsx
-msgctxt "GJAhWB"
-msgid "Why you're learning it"
-msgstr "Por qué aprendes este idioma"
 
 #. Over the first few lessons of a plan that was just made, the first one highlighted.
 #: src/onboarding/steps/reveal-body.tsx
@@ -10147,16 +10250,6 @@ msgstr "{count, plural, one {# materia} many {# materias} other {# materias}}"
 msgctxt "gdK5-t"
 msgid "{total, plural, one {# topic} other {# topics}}"
 msgstr "{total, plural, one {# tema} other {# temas}}"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "_1P3JX"
-msgid "Where are you headed?"
-msgstr "¿A qué te quieres dedicar?"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "mHYLmy"
-msgid "What do you do at work?"
-msgstr "¿Qué haces en tu trabajo?"
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10223,11 +10316,6 @@ msgstr "Tu plan se salta lo básico de esas materias."
 msgctxt "OpYINI"
 msgid "Which subjects do you already know well?"
 msgstr "¿Qué materias ya conoces bien?"
-
-#: src/onboarding/steps/subjects-level-step.tsx
-msgctxt "65ILOx"
-msgid "Subjects you know well"
-msgstr "Materias que conoces bien"
 
 #. [bare-year-row] An unconfirmed exam date with a bare year number.
 #: src/onboarding/understood/understood-date-row.ts
@@ -10331,11 +10419,6 @@ msgstr "Corregir algo"
 msgctxt "pWjhwg"
 msgid "Looks right"
 msgstr "Confirmar"
-
-#: src/onboarding/understood/understood-screen.tsx
-msgctxt "8nmZkr"
-msgid "Here's what we understood"
-msgstr "Esto es lo que entendimos"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"
@@ -10473,12 +10556,6 @@ msgstr "{names} y {count, plural, one {# tema más} other {# temas más}}"
 msgctxt "SBr2Ck"
 msgid "Your plan changed since you saw this. Here's what it does now."
 msgstr "Tu plan cambió desde que viste esto. Así queda ahora."
-
-#. Lessons a change adds to the learner's plan, as a signed count.
-#: src/plan-diff/plan-effect-diff.tsx
-msgctxt "VmeD8u"
-msgid "{count, plural, one {+# lesson} other {+# lessons}}"
-msgstr "{count, plural, one {+# lección} many {+# lecciones} other {+# lecciones}}"
 
 #. Lessons a change takes out of the learner's plan, as a signed count with a minus sign.
 #: src/plan-diff/plan-effect-diff.tsx
@@ -13102,11 +13179,6 @@ msgstr "Agregar tu resultado"
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "Ver tu examen"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "Tu examen"
 
 #: src/today/today-finished.tsx
 msgctxt "bGbW_K"

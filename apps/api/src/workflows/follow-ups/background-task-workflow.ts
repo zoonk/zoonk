@@ -47,6 +47,7 @@ export type BackgroundTask = Exclude<
       | "researchGoal"
       | "catchUpMockReplan"
       | "refreshPath"
+      | "settleMock"
       | "settleSessionDay"
       | "settleTestOutPlans"
       | "reviewAlphabetLesson"

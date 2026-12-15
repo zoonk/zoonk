@@ -59,12 +59,13 @@ interface MockRunApi {
         draft: MockDraft,
     ): SaveOutcome
 
+    /** The mock as the hand-in left it; null when another device already took the step. */
     suspend fun submitSection(
         session: AuthenticatedSession,
         blockId: String,
         section: Int,
         timeZone: String,
-    )
+    ): MockExam?
 
     suspend fun endBreak(
         session: AuthenticatedSession,
@@ -83,11 +84,12 @@ interface MockRunApi {
         blockId: String,
     ): String?
 
+    /** The mock as the hand-in left it; null when another device already took the step. */
     suspend fun finish(
         session: AuthenticatedSession,
         blockId: String,
         timeZone: String,
-    )
+    ): MockExam?
 
     /** The sitting's one admission covers every answer, so grading is never refused for the day. */
     suspend fun gradeEssays(
@@ -146,9 +148,8 @@ class LiveMockRunApi(
         blockId: String,
         section: Int,
         timeZone: String,
-    ) {
-        stepping { api.clients(session).exams.submitMockSection(UUID.fromString(blockId), section.toLong(), MockTimeZoneInput(timeZone)) }
-    }
+    ) = stepping { api.clients(session).exams.submitMockSection(UUID.fromString(blockId), section.toLong(), MockTimeZoneInput(timeZone)) }
+        ?.let { maps.prepareFor(it.mock) }
 
     override suspend fun endBreak(
         session: AuthenticatedSession,
@@ -182,9 +183,8 @@ class LiveMockRunApi(
         session: AuthenticatedSession,
         blockId: String,
         timeZone: String,
-    ) {
-        stepping { api.clients(session).exams.finishMock(UUID.fromString(blockId), MockTimeZoneInput(timeZone)) }
-    }
+    ) = stepping { api.clients(session).exams.finishMock(UUID.fromString(blockId), MockTimeZoneInput(timeZone)) }
+        ?.let { maps.prepareFor(it.mock) }
 
     override suspend fun gradeEssays(
         session: AuthenticatedSession,
@@ -202,14 +202,14 @@ class LiveMockRunApi(
     ): MockPlanOfferResult =
         perform { api.clients(session).exams.adaptPlanFromMock(UUID.fromString(blockId), MockPlanOfferInput(offer, timeZone)) }
 
-    /** A step another device already took (409) leaves the mock as it stands, which the read after it shows. */
-    private suspend inline fun <reified T> stepping(noinline call: suspend () -> Response<T>) {
+    /** A step another device already took (409) leaves the mock as it stands, which a read then shows. */
+    private suspend inline fun <reified T> stepping(noinline call: suspend () -> Response<T>): T? =
         try {
             perform(call)
         } catch (e: ApiException) {
             if (e.status != CONFLICT) throw e
+            null
         }
-    }
 
     private companion object {
         const val CONFLICT = 409
@@ -242,8 +242,10 @@ class MockRunStore(
     private suspend fun readMock(
         session: AuthenticatedSession,
         blockId: String,
-    ): MockExam? {
-        val mock = api.mock(session, blockId) ?: return null
+    ): MockExam? = api.mock(session, blockId)?.let(::known)
+
+    /** A section this app can't draw is a failure to show, never a question drawn wrong. */
+    private fun known(mock: MockExam): MockExam {
         val current = mock.current
         if (current != null && encodeWithKnownEnums(MockExamCurrent.serializer(), current) == null) {
             throw ApiException(ApiError.Unavailable)
@@ -266,13 +268,18 @@ class MockRunStore(
         setId: String,
     ): MutationResult<PlayOutcome> = cache.mutate { api.play(it, blockId, setId) }
 
-    /** Each step reads the mock again, which then shows where it stands. Handing in the last section grades it. */
+    /** Each step answers with where the mock stands. Handing in the last section grades it. */
     suspend fun submitSection(
         blockId: String,
         section: Int,
     ): MutationResult<MockExam?> = step(blockId, FINISHING) { api.submitSection(it, blockId, section, timeZone()) }
 
-    suspend fun endBreak(blockId: String): MutationResult<MockExam?> = step(blockId, FINISHING) { api.endBreak(it, blockId) }
+    /** Ending a break answers with nothing, so the mock is read again. */
+    suspend fun endBreak(blockId: String): MutationResult<MockExam?> =
+        step(blockId, FINISHING) {
+            api.endBreak(it, blockId)
+            null
+        }
 
     /** The mock read again once the part started, or the run writing its paper first. */
     suspend fun startSpeaking(blockId: String): MutationResult<Written<MockExam?>> =
@@ -284,6 +291,9 @@ class MockRunStore(
     suspend fun finish(blockId: String): MutationResult<MockExam?> = step(blockId, FINISHING) { api.finish(it, blockId, timeZone()) }
 
     fun gradesReceived() = cache.invalidate(setOf(DataDomain.LearnerModel))
+
+    /** What a handed-in mock earned is recorded a moment after its hand-in, moving what a finish moves. */
+    fun settled() = cache.invalidate(FINISHING)
 
     /** Grading writes the essays' grades and records them as the learner's answers. */
     suspend fun gradeEssays(blockId: String): MutationResult<MockExam?> =
@@ -299,14 +309,14 @@ class MockRunStore(
     ): MutationResult<MockPlanOfferResult> =
         cache.mutate(invalidating = PlanStore.WRITE_DOMAINS) { api.adapt(it, blockId, offer, timeZone()) }
 
+    /** [write] answers with the mock as it left it, or null for a read of it. */
     private suspend fun step(
         blockId: String,
         invalidating: Set<DataDomain> = emptySet(),
-        write: suspend (AuthenticatedSession) -> Unit,
+        write: suspend (AuthenticatedSession) -> MockExam?,
     ): MutationResult<MockExam?> =
         cache.mutate(invalidating) { session ->
-            write(session)
-            readMock(session, blockId)
+            write(session)?.let(::known) ?: readMock(session, blockId)
         }
 
     private companion object {

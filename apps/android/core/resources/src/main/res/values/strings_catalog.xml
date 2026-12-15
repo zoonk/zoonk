@@ -152,4 +152,7 @@
     <string name="catalog_for_professionals">For professionals</string>
     <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
     <string name="catalog_for_everyone">For everyone</string>
+    <string name="catalog_release">Written for %1$s</string>
+    <string name="catalog_release_pinned">Stays on %1$s</string>
+    <string name="catalog_this_version_only">This version only</string>
 </resources>

@@ -69,6 +69,8 @@
   "catalog_plan_line": "ec0daad44c68746a06af8fea2c72f422079aeaa0662f58f56bddb0ec30907035",
   "catalog_plan_line_chapter": "b115929e0e87eec2811494cf82a88df783f4c52f093958a45470098867e728cb",
   "catalog_quick_question": "c48ef591d968fe2ee43ce4f198e48e6085b6e63da2dc016f1c8f18b90228f070",
+  "catalog_release": "4ad5119e89f681b4de2616225999722584d42918433b4f886178aafbf2cdfbfc",
+  "catalog_release_pinned": "344e8f99fb6e989f742c9477723919c0cc58262c7b81714cfa1eda1b3260541e",
   "catalog_show_fewer_chapters": "81ba706eeb778fd818a8bde019746bec27cc837a0dde1a4cec039385d9cd9326",
   "catalog_show_more_chapters": "86f305e17de85046b64e038195c66ed6257535e43fad2a9b7e6e31e0f38ea2f1",
   "catalog_start_course": "3ff52e4e00228cae5c540d6dc40195a7b4093d56be3c11ed8feadb6306cafbbd",
@@ -93,6 +95,7 @@
   "catalog_subject_tech": "30d872418c214abe539ac0e689f4166c4ebba1c59231d65c4dd8a2aea601b77c",
   "catalog_subtitle": "54fdbed265cbf02e17d39da3993033f6e2c92c6dbe9bbb2204b3e90af748b3e7",
   "catalog_this_chapter": "37e80e022da325ac00cf5f2e6f6b990c7ccf6e14c58ef4ecb453aada8c1a838f",
+  "catalog_this_version_only": "eec290361a66f706a89a88383b18d3fcd006c9527f2f29d0660db210096661ff",
   "catalog_title": "a0049692f8902383184e93e6ca213508d370c060f8388ae2d335a16e2596f0e8",
   "catalog_try_free": "a334f5241bfb15eb51ab1bcebec14b665465dde2bb15dee3ab7b7e1d024dfea2",
   "catalog_try_lesson": "e3361cabeb7b7bf727d7732f1bcdd35e3fee81a26f07402182ee077bce2deb4f",
@@ -239,4 +242,7 @@
     <string name="catalog_for_professionals">전문가용</string>
     <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
     <string name="catalog_for_everyone">모두를 위한</string>
+    <string name="catalog_release">%1$s 기준</string>
+    <string name="catalog_release_pinned">%1$s 버전으로 고정</string>
+    <string name="catalog_this_version_only">이 버전만</string>
 </resources>

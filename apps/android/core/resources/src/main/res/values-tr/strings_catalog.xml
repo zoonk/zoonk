@@ -69,6 +69,8 @@
   "catalog_plan_line": "b795ce64439020cd21ffdc75d9d1d10b8288d11183c131facedfb0635a56492f",
   "catalog_plan_line_chapter": "e49bd4fb0cf884df79966029567b96659b9f99a7c77fbd50bf5e98ba4ed15c50",
   "catalog_quick_question": "a42de0c2b91fca06a2a357f2caf7a7ff82bdc4c8afe760ae68cde3ef7bb746bd",
+  "catalog_release": "151bca9c148de315290a40194bc273b29aafa58935c8a95162821c65ab00b0ca",
+  "catalog_release_pinned": "e46b6e3260e1cb5f30c115091d95d816aafd0d552aa7df472839e29235bf4691",
   "catalog_show_fewer_chapters": "f13c04678ccc679e5915b7ddb6aa95eca14918ed94aa868f418a8b9f41d2181e",
   "catalog_show_more_chapters": "41ce82227a7942a06498bbb3b571e5e958b3292de1fa57cd28f3ddc3f74a04d9",
   "catalog_start_course": "b0100dca9476dcceceffc0656305c7f295507e165aadb35bcce4b7bacd7ffe67",
@@ -93,6 +95,7 @@
   "catalog_subject_tech": "86ef6aa5919d8c4a60416593897f7cf6b6bea2663df4df842a7cc5f03f278d52",
   "catalog_subtitle": "87b13381dcca593086f433fc9717d92a93eb0e903960429d31cd188e3708122a",
   "catalog_this_chapter": "f53f7fb3e2d767d0b0abb1ee804838a7b560796cd6159f0fcc7aedd5fe28c2b6",
+  "catalog_this_version_only": "25baeba28e9faed8e56eaf6e6ca05f44c8fa131ded1dbf522ba2b9ee92f2653d",
   "catalog_title": "156f645f096c7171eb6508235e5f3aff9a463ef353ac284c2cdfbedfa339a00a",
   "catalog_try_free": "012066659f8bb4f7797db298b725614132eb5bdfd366aaf6ecc88a2499f3b055",
   "catalog_try_lesson": "dede8d9e137709061210b0a4e2f9300dbde7cc1f86af0233e5a45879a1117059",
@@ -245,4 +248,7 @@
     <string name="catalog_for_professionals">Alanında çalışanlar için</string>
     <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
     <string name="catalog_for_everyone">Herkes için</string>
+    <string name="catalog_release">%1$s için hazırlandı</string>
+    <string name="catalog_release_pinned">%1$s sürümünde kalır</string>
+    <string name="catalog_this_version_only">Yalnızca bu sürüm</string>
 </resources>

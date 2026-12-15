@@ -70,18 +70,13 @@ async function MockContent({ params, searchParams }: Props) {
     });
   }
 
-  const continueHref =
-    mock.purpose === "placement" && mock.goalId
-      ? `/start/${mock.goalId}`
-      : sessionReturn.continueHref;
-
   return (
     <MainLearnProvider>
       <DrawnMath content={mock}>
         <StoryHostView>
           <MockClient
             againHref={MOCK_ENTRY_HREFS.choose}
-            continueHref={continueHref}
+            continueHref={sessionReturn.continueHref}
             mock={mock}
             tutor={{ ...tutor, goalId: mock.goalId ?? tutor.goalId }}
           />

@@ -3,12 +3,6 @@ import Foundation
 // Re-read from the generated types (`PracticeJSON.recode`), so the runner can change its drafts and
 // plays as the learner goes.
 
-enum MockPurpose: String, Decodable, Sendable {
-  case planned
-  case practice
-  case placement
-}
-
 struct MockShape: Hashable, Codable, Sendable {
   enum Kind: String, Codable, Sendable {
     case full
@@ -567,7 +561,7 @@ struct MockVerdict: Hashable, Decodable, Sendable {
 extension MockView {
   /// The sitting whose open mistakes the result offers to practice; nil once none are left.
   var mistakesToPractice: String? {
-    practiceAvailable && purpose != .placement ? mockId : nil
+    practiceAvailable ? mockId : nil
   }
 }
 
@@ -575,6 +569,8 @@ struct MockView: Hashable, Decodable, Sendable {
   enum Status: String, Decodable, Sendable {
     case ready
     case running
+    /// Closed, with a typed answer still being graded: it has no result yet.
+    case handedIn
     case finished
     case expired
   }
@@ -621,7 +617,6 @@ struct MockView: Hashable, Decodable, Sendable {
   var pacing: Pacing?
   var passMarks: PassMarks?
   var planItemId: String?
-  var purpose: MockPurpose
   var questions: Int
   var reached: DayResult.Reached?
   var result: MockResult?
@@ -630,12 +625,16 @@ struct MockView: Hashable, Decodable, Sendable {
   var scoring: Scoring
   var sections: [MockSection]
   var sessionId: String?
+  /// From the hand-in until what it earned is recorded: the day's moments, the week, the plan's
+  /// question, its mistakes and the result's preparation are empty until then.
+  var settling: Bool
   var shape: MockShape?
   var sizeSource: MockSizeSource
   var speaking: MockSpeaking?
   var status: Status
   var trueFalseLabels: PracticeTrueFalseLabels
   var verdict: MockVerdict?
+  var week: StoryBeat.Week?
 
   enum Pacing: String, Decodable, Sendable {
     case official
@@ -658,6 +657,16 @@ struct MockView: Hashable, Decodable, Sendable {
 
   var gradingEssays: Bool {
     essays.contains { $0.grading == true }
+  }
+
+  /// Handed in, with its score or what it earned still on the way.
+  var isSettling: Bool {
+    status == .handedIn || settling
+  }
+
+  /// What it earned, one screen each, once it's recorded.
+  var earned: [StoryBeat] {
+    settling ? [] : StoryBeat.earned(from: day, week: week, id: "mock:\(blockId)")
   }
 }
 
@@ -723,7 +732,6 @@ struct ExamMockSummary: Hashable, Decodable, Sendable, Identifiable {
   var finishedAt: Date
   var measure: Double
   var number: Int
-  var purpose: MockPurpose
   var scoring: MockView.Scoring
   var shape: MockShape?
   var total: Int
@@ -739,7 +747,6 @@ struct MockOptions: Hashable, Decodable, Sendable {
 
   struct Running: Hashable, Decodable, Sendable {
     var id: String
-    var purpose: MockPurpose
   }
 
   struct Requested: Hashable, Decodable, Sendable {

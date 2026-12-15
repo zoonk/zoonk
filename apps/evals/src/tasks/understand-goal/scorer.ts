@@ -1,5 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
+import { type UnclearReason } from "@zoonk/utils/goal-clarification";
 import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
@@ -65,6 +66,7 @@ export type UnderstandGoalExpected = {
   /** A follow-up question it must ask, or null when the words leave nothing to ask. */
   followUp?: RegExp | null;
   goals?: ExpectedGoal[];
+  unclearReason?: UnclearReason;
   route: "explain" | "goals" | "instrument" | "unclear" | "unsafe";
 };
 
@@ -346,7 +348,12 @@ export const scoreUnderstandGoal: TaskScorer<UnderstandGoalExpected> = ({ output
     };
   }
 
+  const routeOnly = Object.keys(parsed).length === 1;
+
   const problems = [
+    ...(!routeOnly && expected.unclearReason && parsed.unclearReason !== expected.unclearReason
+      ? [`unclear reason ${show(parsed.unclearReason)}`]
+      : []),
     ...(expected.goals && goals.length !== expected.goals.length ? [`${goals.length} goals`] : []),
     ...(expected.goals ?? []).flatMap((goal, index) =>
       checkGoal({ expected: goal, goal: goals[index] }),

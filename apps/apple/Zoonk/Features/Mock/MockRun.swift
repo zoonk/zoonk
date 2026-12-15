@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftUI
 
-/// Every step reads the mock again, so the screen always matches what's stored.
+/// Every step shows the mock as the server left it, so the screen always matches what's stored.
 @MainActor
 @Observable
 final class MockRun {
@@ -29,6 +29,16 @@ final class MockRun {
   private static let leaveWait = Duration.seconds(5)
   private static let answerDeadlineGrace: TimeInterval = 30
 
+  /// How often the mock is read again while it settles or its essays grade.
+  struct FollowPace: Sendable {
+    /// What a hand-in earned is recorded a second or two after it, so it's read often at first.
+    var fast = Duration.seconds(1)
+    var fastFor = Duration.seconds(10)
+    var slow = Duration.seconds(3)
+    /// A settlement still pending this long after this device handed the mock in starts again.
+    var wakeAfter = Duration.seconds(5)
+  }
+
   let mock: Resource<MockView>
   let queue: MockDraftQueue
 
@@ -40,6 +50,8 @@ final class MockRun {
   private(set) var failed = false
   private(set) var slow = false
   private(set) var isWritingPaper = false
+  /// Reading the mock again until its score and what it earned are in.
+  private(set) var isFollowingSettlement = false
   private var retryGrading: EssayGrading = .idle
   var essayGrading: EssayGrading { view?.gradingEssays == true ? .grading : retryGrading }
   private var sectionTimeUp = false
@@ -51,22 +63,28 @@ final class MockRun {
   @ObservationIgnored private let store: ExamStore
   @ObservationIgnored private let blockId: String
   @ObservationIgnored private let now: () -> Date
+  @ObservationIgnored private let pace: FollowPace
   @ObservationIgnored private let unsent: UnsentMockDrafts
   @ObservationIgnored private var adopted: String?
   @ObservationIgnored private var shown: (itemId: String, at: ContinuousClock.Instant)?
   @ObservationIgnored private var unsavedText: MockDraft?
   @ObservationIgnored private var textTask: Task<Void, Never>?
   @ObservationIgnored private let taps = ScreenTasks()
+  /// When this device handed it in; a mock opened already handed in has none.
+  @ObservationIgnored private var handedInAt: ContinuousClock.Instant?
+  @ObservationIgnored private var woke = false
 
   init(
     store: ExamStore,
     blockId: String,
     defaults: UserDefaults = .standard,
-    now: @escaping () -> Date = { .now }
+    now: @escaping () -> Date = { .now },
+    pace: FollowPace = FollowPace()
   ) {
     self.store = store
     self.blockId = blockId
     self.now = now
+    self.pace = pace
     let mock = store.mock(blockId: blockId)
     self.mock = mock
     let unsent = UnsentMockDrafts(blockId: blockId, defaults: defaults)
@@ -140,7 +158,7 @@ final class MockRun {
   /// changes as they did then.
   private func restoreUnsent(_ view: MockView) {
     guard view.status == .running, let current = view.current else {
-      if view.status == .finished || view.status == .expired {
+      if view.status == .handedIn || view.status == .finished || view.status == .expired {
         unsent.clear()
       }
 
@@ -298,13 +316,13 @@ final class MockRun {
   func submitSection() async {
     let section = current?.section ?? 0
     await step(.submit) { api, token, blockId in
-      try await api.submitSection(token: token, blockId: blockId, section: section)
+      try await api.submitSection(token: token, blockId: blockId, section: section)?.view
     }
   }
 
   func finish() async {
     await step(.finish) { api, token, blockId in
-      try await api.finish(token: token, blockId: blockId)
+      try await api.finish(token: token, blockId: blockId)?.view
     }
   }
 
@@ -363,11 +381,12 @@ final class MockRun {
   private func step(
     _ kind: Step,
     timeout: Duration = stepTimeout,
-    _ request: @escaping (ExamAPI, String, String) async throws -> MockStepOutcome?
+    _ request: @escaping (ExamAPI, String, String) async throws -> MockView?
   ) async {
     guard busy == nil, let blockId = view?.blockId else { return }
     busy = kind
     failed = false
+    let wasSettling = view?.isSettling == true
 
     if let question {
       leave(question.itemId)
@@ -381,7 +400,7 @@ final class MockRun {
 
     // Answers are saved first, then the step.
     let refusals = queue.refusals
-    let result: MutationResult<MockStepOutcome?>? = await within(timeout) {
+    let result: MutationResult<MockView?>? = await within(timeout) {
       [queue, store, domains = kind.invalidating] in
       queue.retryNow()
       await queue.idle()
@@ -398,15 +417,20 @@ final class MockRun {
     }
 
     switch result {
-    case .done(let outcome):
-      if outcome == .finished {
-        store.cache.invalidate([.goals, .learnerModel, .userProgress, .userSession])
+    case .done(let stepped):
+      // A step that answers without the mock, or a section already handed in elsewhere, reads it.
+      if let stepped {
+        mock.update { _ in stepped }
+      } else {
+        await mock.refresh()
       }
 
-      await mock.refresh()
       stopWaiting()
 
-      if let view { adopt(view) }
+      if let view {
+        adopt(view)
+        noteHandIn(view, wasSettling: wasSettling)
+      }
     case .obsolete:
       stopWaiting()
     case .failed, nil:
@@ -415,17 +439,71 @@ final class MockRun {
     }
   }
 
-  func followGrades() async {
-    while view?.gradingEssays == true {
+  /// A hand-in from here starts the wait for its settlement; See result pressed on a mock already
+  /// handed in is that wait's one nudge.
+  private func noteHandIn(_ view: MockView, wasSettling: Bool) {
+    guard view.isSettling else { return }
+
+    if wasSettling {
+      woke = true
+    } else {
+      handedInAt = .now
+      woke = false
+    }
+  }
+
+  /// Reads the mock again while its essays grade, every 3 s, and while its score or what it earned
+  /// is still on the way: every second at first, then every 3 s. Still pending a few seconds after
+  /// this device handed it in, or after the screen opened on it, it hands it in again once, which
+  /// starts a settlement that never did.
+  func follow() async {
+    let started = ContinuousClock.now
+    defer { isFollowingSettlement = false }
+
+    while let view, view.gradingEssays || view.isSettling {
+      let settling = view.isSettling
+      isFollowingSettlement = settling
+      let fast = settling && ContinuousClock.now - started < pace.fastFor
+
       do {
-        try await Task.sleep(for: .seconds(3))
+        try await Task.sleep(for: fast ? pace.fast : pace.slow)
       } catch {
         return
       }
-      await mock.refresh()
-      if view?.gradingEssays == false {
+
+      if settling, !woke, ContinuousClock.now - (handedInAt ?? started) >= pace.wakeAfter {
+        woke = true
+        await wake()
+      } else {
+        await mock.refresh()
+      }
+
+      // The read that ends a wait also ends this task, since the screen follows the mock: what it
+      // recorded is shown everywhere before that.
+      let read = self.view
+
+      if view.gradingEssays, read?.gradingEssays == false {
         store.cache.invalidate([.learnerModel])
       }
+
+      if settling, read?.isSettling == false {
+        store.cache.invalidate([.goals, .learnerModel, .userProgress, .userSession])
+      }
+
+      guard !Task.isCancelled else { return }
+    }
+  }
+
+  /// Finishing is idempotent: it answers with the mock and starts its settlement if it never did.
+  private func wake() async {
+    let result = await store.write { [blockId] api, token in
+      try await api.finish(token: token, blockId: blockId)
+    }
+
+    if case .done(let step?) = result {
+      mock.update { _ in step.view }
+    } else {
+      await mock.refresh()
     }
   }
 

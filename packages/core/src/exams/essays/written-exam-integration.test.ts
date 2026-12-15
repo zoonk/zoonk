@@ -8,7 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { recordLearnerAnswer } from "../../learner/record-learner-answer";
+import { recordLearnerAnswer } from "../../learner/_test-utils/record-answer";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { finishStudyBlock } from "../../sessions/finish-study-block";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";

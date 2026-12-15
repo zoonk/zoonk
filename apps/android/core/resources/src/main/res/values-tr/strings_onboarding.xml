@@ -69,8 +69,6 @@
   "onboarding_finish_later": "587877ada00bd7a77375760b90296110252f5d8f90d52968052fd02899ddbe3a",
   "onboarding_finish_later_description": "3f4166ad02823405d3ba4174d789c2ce0f632f6d1f17506801ee1c5f4a297b65",
   "onboarding_fix_something": "8bec742480541afd967d6384918f423ce91bb9027a6831bda4f8fdb8a6fa40c9",
-  "onboarding_follow_ups_description": "e8b0925e514a3777d98c4f3cd9af87600f575dcba246bc5e7200ce9a4bee3483",
-  "onboarding_follow_ups_title": "80e4a3b1c49ae5493ef7ba8b19ec9bf0552d323d1adda902df0f79acb4e602ab",
   "onboarding_go_to_plan": "31f47954a7cf9a7e32407b429f606c3d81b80fff4fb03461be33145b01d8f6f2",
   "onboarding_goals_at_once_line": "87a0d8370ac6791830c49587c646ef6eef7a0432eb89a475f25f2ec51c12c801",
   "onboarding_goals_at_once_title": "06f524ad0e183bdab032784ef6b5d9ec85c317cd8878da3d43e189cab2fa9978",
@@ -222,14 +220,11 @@
   "onboarding_reveal_start_here": "20cba9a08a3fc5766740dc7acc8e8792ae16714d8e11dc901de88b8df3d36449",
   "onboarding_reveal_subjects": "6d1ca0cccbf565391897529fe0b009170b93781c3fb2a47d444bb5e92606971c",
   "onboarding_rewrite_hint": "192bfd658b3634e22e57281351b6570364a5b86770e1aa96617a95788ae321a8",
-  "onboarding_role_career_description": "688e96d0d063fdf3e46740c34d36cebfc8ff23c5bf26b6d1b5c14aacf1e1e42c",
-  "onboarding_role_career_title": "0cfbcb76b02fb4869e1ba7d6f579f36dacde32e3326289c0bd4fb9721fe38b52",
   "onboarding_role_now_placeholder": "3763786292dc1fd75d43163458014668dd878f67b6efed84b476b7a3d5d7e61c",
   "onboarding_role_placeholder": "6d21ca39184a25826ce383dd46918e29c2ed629af13b5ed48e06041410881038",
   "onboarding_role_tasks": "3311fc63c096d8e060910f63cf47257f672c646c50340dcbad52cad2c7efad51",
   "onboarding_role_tasks_placeholder": "e13615dcce78b579e65f01a41415946b39a4f8b908be3faa333cc3b85cbe363d",
   "onboarding_role_wanted_placeholder": "2405bf28fcaf151d352235c9c87481763bd13fe440a4ee3ab5e52609a8730c7a",
-  "onboarding_role_work_description": "9f534b23ca00cd867befe21ef0829679a4c25f151dfb27fc7bfca3327c0caaa3",
   "onboarding_role_work_title": "a6add58090435895fe9f143c582c4e30338493065c1cd3cd1cedad714702b738",
   "onboarding_row_course": "78d7359ff111ffaf05389fd3093fbd4d256f6a77ea464ce9dfe86b9dec14d96f",
   "onboarding_row_cutoff_score": "0058d0d7ffd1eb5d5b2a59b0a0d5b105e714d4f47b9b0825aa7fca16ef779462",
@@ -292,8 +287,12 @@
   "onboarding_test_question_progress": "0681a4ae9cb2a39daf4152dcea487dfc687f1322dab14f0d72b6ac9c1c3504b6",
   "onboarding_to_add_material": "f718c98e736571c3db21a990dca33e3e9d46dccc3fbb097666bfc4f92ab6cd9d",
   "onboarding_try_another_goal": "dd62984eb51eba5953599d3b473d10dfdddbe982719ec376db0ceabfdff1cb06",
-  "onboarding_unclear_description": "adba79e14f9d39e59ea943311f7e0be7b303c0836c947b80ff62acb4f4740182",
-  "onboarding_unclear_title": "daf42c49f137592985b2d1fba17804633df5d9938996a9eff6827ae98b4fd51c",
+  "onboarding_unclear_description": "baacb930f02845475aefe34ff1fe8493f91189f894db340408a55ea2022cdba8",
+  "onboarding_unclear_exam_description": "b5f72cbdc8cad2d142c8400bb6ec88e3542a7d42b63992cb20b99155c91ec1ed",
+  "onboarding_unclear_exam_title": "7af570bfdf43762a6c39e961f4b7736bc03404ed5b8ade35e0cde08f3a9b008e",
+  "onboarding_unclear_task_description": "f8195fdbd69d869b6bc122b2cf00cbe774a4982c58304371c05448c69684a009",
+  "onboarding_unclear_task_title": "60570190b0184a3fe0d6689f915d18df48908ef72e3489cd522977c212d7a5bc",
+  "onboarding_unclear_title": "2ec5f3b2824a32f0599e60c22a473955e39201f54b759d89fd4e2bea76616da7",
   "onboarding_understanding_description": "ceb2533573a9bdfc535a44f4f392a97811bdbd93b1586c5b3adf9ec0ac0e2823",
   "onboarding_understanding_title": "79e393f8d450a926dfa7341b48a92c0ebcfe8b18a995a5f52607115b06b5ad63",
   "onboarding_understood_free_account_title": "36f6bf89ee6e45ad775bd03c8c9cdca3095eb2953fdb906f7fd31c39e08adf57",
@@ -311,7 +310,6 @@
   "onboarding_waitlist_sign_in": "e6452ea4146bde31bc0c801ad09ab4db1ead60d228c75a1b95178b54f083dfaf",
   "onboarding_what_you_wrote": "3cfe32255e34a7f3b3814e9b7fa90b73e5a0f96ffee62859f0e7345f33f52b2e",
   "onboarding_whats_next": "7e14e87ac1540e52e950697b259463ccdf3c71763365d381c5aca873596a8e58",
-  "onboarding_write_again": "c9f924042061bbd1c97b8ea982ed70d4cfe1822d059549ae3d176960bc5e28c1",
   "onboarding_you_picked": "080551822c9fff78b6e74b67707fad11bb9256470dbdf734cf01041bc2bfde0b",
   "onboarding_your_answer": "17cb2aba66ff04830c9eda17fb6b58996b491b78e7abef66a2eabed722c5caa3",
   "onboarding_your_plan_ready": "e2c5330b242ce2343e52522c025710622647eb4200d9df54d9f6fbe19253b8ba",
@@ -447,9 +445,12 @@
     <string name="onboarding_declined_title">Bu hedef konusunda yardımcı olamıyoruz</string>
     <string name="onboarding_declined_description">Zoonk sana ya da başkalarına zarar verebilecek şeyleri, kumar oynamayı veya hile yapmayı öğretmez. Öğrenmek istediğin başka bir şey var mı?</string>
     <string name="onboarding_try_another_goal">Yeni hedef</string>
-    <string name="onboarding_unclear_title">Bize biraz daha anlat</string>
-    <string name="onboarding_unclear_description">Ne öğrenmek ya da yapabilmek istiyorsun? Örneğin: “ehliyet sınavını geçmek”, “işim için istatistiği anlamak” veya “seyahatimde Fransızca konuşmak”.</string>
-    <string name="onboarding_write_again">Hedefi düzenle</string>
+    <string name="onboarding_unclear_title">Ne öğrenmek istiyorsun?</string>
+    <string name="onboarding_unclear_description">Örneğin “seyahatimde Fransızca konuşmak” veya “ehliyet sınavını geçmek”.</string>
+    <string name="onboarding_unclear_exam_title">Hangi sınava gireceksin?</string>
+    <string name="onboarding_unclear_exam_description">Sınavın adını veya konusunu ekle. Örneğin “IELTS” veya “hücrelerle ilgili bir biyoloji sınavı”.</string>
+    <string name="onboarding_unclear_task_title">Ne yapmayı öğrenmek istersin?</string>
+    <string name="onboarding_unclear_task_description">Kompozisyon yazmak veya koddaki bir hatayı düzeltmek gibi işleri kendi başına yapmayı öğrenebilirsin.</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">Henüz %1$s dersleri veremiyoruz</string>
     <string name="onboarding_instrument_description">Bugün müziğin temelleriyle başlayabilirsin: nota okuma, ritim ve kulak eğitimi.</string>
@@ -640,13 +641,8 @@
     <string name="onboarding_reason_description">Cevabın, kursunun hedef seviyesini belirler.</string>
     <string name="onboarding_score_title">Kaç puan alman gerekiyor?</string>
     <string name="onboarding_score_placeholder">Örn. 7 puan, 100 puan</string>
-    <string name="onboarding_follow_ups_title">Bize biraz daha anlat</string>
-    <string name="onboarding_follow_ups_description">Birkaç ayrıntı, planını sana daha uygun hâle getirir.</string>
     <string name="onboarding_your_answer">Cevabın</string>
-    <string name="onboarding_role_career_title">Ne iş yapmak istiyorsun?</string>
-    <string name="onboarding_role_career_description">Plan, o işte ilk günden bilmen gerekenleri kapsar.</string>
     <string name="onboarding_role_work_title">İşinde neler yapıyorsun?</string>
-    <string name="onboarding_role_work_description">İşinden örneklerle çalışacağız.</string>
     <string name="onboarding_role_wanted_placeholder">Örn. veri analisti, hemşire</string>
     <string name="onboarding_role_now_placeholder">Örn. öğretmen, öğrenci</string>
     <string name="onboarding_role_placeholder">Örn. hemşire, öğretmen</string>

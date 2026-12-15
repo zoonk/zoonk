@@ -10,6 +10,7 @@
   "mock_break_time_left": "43c60fd16bdf26e5295ff23a226c2ee92eb42722f964b57eea78442bc11620a9",
   "mock_cell_answered": "9fd1742c2543efa225945d6c78f6cfedb8b8b82e45cc0ea51c18df2edbc6adb6",
   "mock_cell_unsure": "cf050ba62e33089cd85ffbb91a4db5dfd02ef8362b9da7c40ebee4eba44deb75",
+  "mock_checking_answers": "029263b3c408e6ce983cd236e50b2954eaba73b1e96b4f00595e2707ecd36a4a",
   "mock_continue": "d484d6987ce9da48a0a05d13206675acecc4674a12e960efe25a96602b7a47e2",
   "mock_continue_section": "d7518f7a6c75b5991efb4df8505e92e801635257e828e414c4a45e5b694fa5f6",
   "mock_every_answered": "6db1c3f830e94e0f68512203d23d84cab1ae0e2eb50bda4699c21ecd988123df",
@@ -225,6 +226,8 @@
     <string name="mock_step_failed">처리하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
     <string name="mock_step_slow">아직 제출하고 있어요. 평소보다 오래 걸리고 있어요.</string>
     <string name="mock_handed_in_title">모의고사 제출 완료</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">답안을 확인하고 있어요</string>
     <string name="mock_see_result">결과 보기</string>
     <string name="mock_continue_section">계속하기</string>
     <string name="mock_time_up">시간이 다 됐어요</string>

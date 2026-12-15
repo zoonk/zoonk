@@ -324,7 +324,10 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func understand(goal: String, material: SentMaterial, token: String) async throws
+  func understand(
+    goal: String, material: SentMaterial, replacing: Components.Schemas.SetupReplacement?,
+    token: String
+  ) async throws
     -> OnboardingDraft
   {
     let output = try await clients.perform(token: token) { client in
@@ -334,11 +337,14 @@ struct OnboardingAPI: Sendable {
             goal: goal,
             language: Self.language,
             materialIntent: material.intent,
+            replacing: replacing.map { .init(value1: $0) },
             sourceIds: material.sourceIDs,
             timeZone: TimeZone.current.identifier)))
     }
 
     switch output {
+    case .conflict:
+      throw OnboardingError.refused
     case .created(let response):
       return try response.body.json
     case .accepted(let response):
@@ -401,6 +407,30 @@ struct OnboardingAPI: Sendable {
       return try response.body.json
     case .ok(let response):
       return try response.body.json
+    case .code402(let response):
+      throw Self.error(try response.body.json)
+    case .forbidden(let response):
+      throw Self.error(try response.body.json)
+    case .tooManyRequests(let response):
+      throw Self.error(try response.body.json)
+    case .unauthorized:
+      throw APIError.unauthorized
+    default:
+      throw APIError.unavailable
+    }
+  }
+
+  func releaseConfirmedSetup(draftID: String, goalIDs: [String], token: String) async throws {
+    let output = try await clients.perform(token: token) { client in
+      try await client.releaseConfirmedSetup(
+        path: .init(understandingId: draftID), body: .json(.init(goalIds: goalIDs)))
+    }
+
+    switch output {
+    case .noContent:
+      return
+    case .conflict:
+      throw OnboardingError.refused
     case .code402(let response):
       throw Self.error(try response.body.json)
     case .forbidden(let response):

@@ -7,6 +7,7 @@
   "plan_activity_vocabulary": "0f38df13d340245d91076818644fcb88a9bd855db016acf91cebdf09a0c21423",
   "plan_activity_writing": "f8880c48c8fd7d82e0d1e798904f738ff43e39e9338e55e1a297dc920c231572",
   "plan_add_exam_date": "0dbc2877b7b149c13d0dc6b2f9441d46455413d6eecf7270199e318c00dcce36",
+  "plan_add_lessons": "ddf61500354903397c9eba6d40c289c08d599a34e9d116b805cc027405eb5cd2",
   "plan_adjust_plan": "b345524c6fca7ee6a9858cd201d8c8aeefaa8e82756fd7262b7c3e0b60c60207",
   "plan_all_prerequisites": "0afefd6c297f9a1ef12c5bfcff06e023f12e89dd8de656d43eeae09eb590da77",
   "plan_apply": "0070391111ee7ebce79abfb3ac1dc9350b85aa0829d81cffeb168431c1244e97",
@@ -139,6 +140,9 @@
   "plan_effect_lessons_added": "173e1e2b9e662e52a44ebf8eeb9aae10b9dc8f51332e0b62eed3ccc8e134e813",
   "plan_effect_lessons_removed": "eac38f9a27d726d7046d63c3dbe4c6c4b6967f448c52d589a7c42b1185aefe68",
   "plan_effect_numbers_different": "4f234499719ac7f09014f5999f85dac7aa36c66a04db36db8d63b3c1f4b78957",
+  "plan_end_of_chapter": "92e79ee370cc854fa5685febe35c28e062f95ec0655c21f060f7bbaa0db13800",
+  "plan_end_of_plan": "de01dac511dcedcfa2a22ec2a795e3f77d21b09a94fd4dd5ed564b4ce9a7bdca",
+  "plan_end_of_unit": "f89795c18fde88a67e81fd48b64bcce37e4aeae5e3ee42a45f00ed5f0a2c1326",
   "plan_estimate_based_on": "f39657c5b892bebefbf7fd7fa43cf17b6585cb18160adf8ef66ebe74ec5f5e48",
   "plan_estimate_based_on_last": "9a84f00f05c74328076349e2458e239aff2e9911838f181955099513493110eb",
   "plan_estimate_based_on_reviews": "cd65fa14c4b8e2c8972e9170b591649984f95567250ffe5ef1c7dc9a637ced61",
@@ -179,6 +183,7 @@
   "plan_keep_studying": "8886bf31b84c648c8f910574f29889d9af073db71149bf9f6a844f8da699118f",
   "plan_lesson_count": "0bd35e09b3d56c12af4c69d87581bbe7f2a341acdb22d60f79a94b95eb353fc5",
   "plan_lessons": "b3c5878d231409800298e7e37dfcb5f2c3a3b8df01b0308493b8666f4192ef08",
+  "plan_lessons_added": "fbc8650b7383811cf14998a9ad330e2322144e9a84568d68a2adbba04f5a46df",
   "plan_lessons_done_of": "38b1e5994bd4b0dca6e1deda3c6018affe74764aa6eb94edadf1f2dadf2a4494",
   "plan_lessons_of": "d6a9eb3b1615a9459a32b081b8d34656eb2db543f4fdafa95aafdf46ac7e0d81",
   "plan_lessons_on_the_way": "a7eef1be32d2f1818a4a63c911ba1f3b4aa065f6ee503174538638db8ce458c9",
@@ -783,4 +788,9 @@
     </plurals>
     <!-- Beside a written part's points estimate: the least points it asks for, like "Minimum: 600". -->
     <string name="plan_written_minimum">최소: %1$s</string>
+    <string name="plan_add_lessons">계획에 추가</string>
+    <string name="plan_end_of_chapter">이 챕터 끝에</string>
+    <string name="plan_end_of_unit">이 단원 끝에</string>
+    <string name="plan_end_of_plan">학습 계획 끝에</string>
+    <string name="plan_lessons_added">학습 계획에 추가했어요</string>
 </resources>
