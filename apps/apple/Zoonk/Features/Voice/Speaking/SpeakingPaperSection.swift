@@ -126,7 +126,7 @@ struct SpeakingPaperSection: View {
         if let source = URL(string: paper.source) {
           Link(destination: source) {
             Text("Official format", tableName: "Voice")
-              .underline()
+              .softLink()
           }
         }
       }

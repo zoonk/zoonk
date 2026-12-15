@@ -46628,6 +46628,16 @@
                         "evening",
                         "__unknown_api_value__"
                       ]
+                    },
+                    "best": {
+                      "type": "boolean",
+                      "description": "True for every qualifying group tied at the highest whole percent when the verdict is best"
+                    },
+                    "percent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "description": "Share correct rounded to the nearest whole percent, zero when there are no answers"
                     }
                   },
                   "required": [
@@ -46635,7 +46645,9 @@
                     "incorrectAnswers",
                     "score",
                     "totalAnswers",
-                    "period"
+                    "period",
+                    "best",
+                    "percent"
                   ]
                 }
               },
@@ -46699,6 +46711,16 @@
                         "saturday",
                         "__unknown_api_value__"
                       ]
+                    },
+                    "best": {
+                      "type": "boolean",
+                      "description": "True for every qualifying group tied at the highest whole percent when the verdict is best"
+                    },
+                    "percent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "description": "Share correct rounded to the nearest whole percent, zero when there are no answers"
                     }
                   },
                   "required": [
@@ -46706,7 +46728,9 @@
                     "incorrectAnswers",
                     "score",
                     "totalAnswers",
-                    "dayOfWeek"
+                    "dayOfWeek",
+                    "best",
+                    "percent"
                   ]
                 }
               }
@@ -46738,7 +46762,7 @@
               "notEnough",
               "__unknown_api_value__"
             ],
-            "description": "best: the strongest group (strongestWeekday for dayVerdict, strongestTime for timeVerdict) stands out from the others that count; even: the groups that count score a few points apart, so any of them works; notEnough: fewer than two groups count"
+            "description": "best: one or more groups stand out at the highest whole percent; even: the groups that count score a few points apart, so any of them works; notEnough: fewer than two groups count"
           },
           "points": {
             "nullable": true,

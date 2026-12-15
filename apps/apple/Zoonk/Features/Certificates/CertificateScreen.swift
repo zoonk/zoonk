@@ -255,7 +255,7 @@ private struct CertificateDetail: View {
             Text(
               "Change", tableName: "Certificates", comment: "Changes the name on the certificates"
             )
-            .underline()
+            .softLink()
             .typeWeight(.semibold)
           }
         }
