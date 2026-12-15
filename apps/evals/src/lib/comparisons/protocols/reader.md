@@ -59,4 +59,6 @@ When `B` is null, read `A` alone: set `overall` to null, give no criterion prefe
 
 ## Answer
 
+Write reasons, claims and explanations in English. In your prose, put exact excerpts in their original language between « and » and keep your own punctuation outside them. For a quote location, copy a short, continuous excerpt from that side of that pair. No field labels, added punctuation or ellipses. Use a range to name a field or screen. Check the words separately in each output before citing them for both.
+
 Return one verdict per pair with its `pairId`, in the format you're given, and nothing else.

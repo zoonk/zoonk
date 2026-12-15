@@ -22,7 +22,7 @@ struct GoalStartScreen: View {
 
   private var needsAccount: Bool? {
     guard let summary = learner.summary.value else {
-      return session.state == .restoring || session.authenticatedSession != nil ? nil : false
+      return session.state.isSignedOut ? false : nil
     }
 
     return summary.identity.isAnonymous && !summary.followedGoals.isEmpty
@@ -117,6 +117,7 @@ private struct GoalStartFlow: View {
   @State private var error: GoalError?
   @State private var draft: DraftState?
   @State private var goalID: String?
+  @State private var visit = DraftVisit()
   @State private var sending: Task<Void, Never>?
   /// Each sending of the goal's words, which joins its events before the goal exists.
   @State private var attemptID: String?
@@ -194,7 +195,8 @@ private struct GoalStartFlow: View {
   @ViewBuilder private var content: some View {
     if let goalID {
       NavigationStack {
-        GoalSetupContent(goalID: goalID) {
+        GoalSetupContent(goalID: goalID, backToCard: backToCard) {
+          visit.confirmation = nil
           self.goalID = nil
           needsAccount = false
           words = ""
@@ -341,7 +343,7 @@ private struct GoalStartFlow: View {
   /// Main's: at the goals studied at once, the screen is only the gate, with no box to type in. A
   /// month's new goals used up shows after a try.
   private var limitGate: GoalLimitGate? {
-    limit == .activeGoals ? GoalLimitGate(limit, at: .now) : nil
+    visit.confirmation == nil && limit == .activeGoals ? GoalLimitGate(limit, at: .now) : nil
   }
 
   private var title: Text {
@@ -358,12 +360,24 @@ private struct GoalStartFlow: View {
     return true
   }
 
+  private func backToCard(_ view: GoalOnboarding) -> (() -> Void)? {
+    guard let confirmation = visit.confirmation, confirmation.goals.first == view.goal.id,
+      confirmation.matches(view)
+    else { return nil }
+
+    return {
+      draft = .draft(id: confirmation.draft.id, sentHere: false)
+      path = [.draft]
+      goalID = nil
+    }
+  }
+
   private var shownDraft: OnboardingDraft? {
     guard case .draft(let id, _) = draft else {
       return nil
     }
 
-    return onboarding.draft(id: id).value
+    return visit.confirmation?.draft ?? onboarding.draft(id: id).value
   }
 
   @ViewBuilder
@@ -379,7 +393,7 @@ private struct GoalStartFlow: View {
         sentHere: sentHere && onboarding.draft(id: id).value?.materialQuestion == nil,
         onRewrite: rewrite,
         onBack: { path = [] },
-        onGoal: { goalID = $0 })
+        onGoal: { goalID = $0 }, visit: visit)
     case nil:
       EmptyView()
     }
@@ -416,6 +430,12 @@ private struct GoalStartFlow: View {
     composer.items = goal.material
   }
 
+  private func forgetUncertainCard(_ confirmation: DraftVisit.Confirmation?) {
+    guard let confirmation, confirmation.goals.ids == visit.confirmation?.goals.ids else { return }
+    onboarding.draft(id: confirmation.draft.id).invalidate(rereadsWhileShown: false)
+    visit.confirmation = nil
+  }
+
   private func rewrite(_ revision: DraftRevision) {
     guard let shown = shownDraft else { return }
     let goal = SentGoal(draft: shown, keeping: composer.items, revision: revision)
@@ -438,9 +458,26 @@ private struct GoalStartFlow: View {
       path = [.draft]
     }
 
+    if let confirmed = visit.confirmation?.draft, goal == confirmed.prompt,
+      (sent.sourceIDs ?? []) == confirmed.sources.map(\.id),
+      sent.intent == nil || sent.intent?.rawValue == confirmed.materialIntent?.rawValue
+    {
+      composer.handedOff()
+      draft = .draft(id: confirmed.id, sentHere: false)
+      return
+    }
+
     sending = Task {
+      let confirmation = visit.confirmation
       do {
-        let id = try await onboarding.understand(goal: goal, material: sent)
+        let replacement = confirmation.map {
+          Components.Schemas.SetupReplacement(draftId: $0.draft.id, goalIds: $0.goals.ids)
+        }
+        try Task.checkCancellation()
+        let id = try await onboarding.understand(goal: goal, material: sent, replacing: replacement)
+        if let replacement, visit.confirmation?.draft.id == replacement.draftId {
+          visit.confirmation = nil
+        }
         // A late reply still links an attempt the learner left.
         UsageAnalytics.track(
           .onboardingProgressed(.attemptLinked(attemptID: attempt, onboardingID: id), at: .now))
@@ -452,6 +489,7 @@ private struct GoalStartFlow: View {
         composer.handedOff()
         draft = .draft(id: id, sentHere: true)
       } catch is CancellationError {
+        forgetUncertainCard(confirmation)
         // The session changed meanwhile.
         if !Task.isCancelled {
           path = []
@@ -464,7 +502,12 @@ private struct GoalStartFlow: View {
         // Back at the box with the words, the choice and the material still there to send.
         composer.items = composer.items.marking(unavailable: ids)
         path = []
+      } catch let refusal as OnboardingError where refusal.isAnswer && confirmation != nil {
+        guard !Task.isCancelled, let confirmation else { return }
+        visit.editError = GoalError.starting(refusal)
+        draft = .draft(id: confirmation.draft.id, sentHere: false)
       } catch {
+        forgetUncertainCard(confirmation)
         guard !Task.isCancelled else {
           return
         }
@@ -482,6 +525,7 @@ struct DraftView: View {
   let onRewrite: (DraftRevision) -> Void
   let onBack: () -> Void
   let onGoal: (String) -> Void
+  var visit = DraftVisit()
 
   @Environment(OnboardingStore.self) private var onboarding
   @State private var retryError: GoalError?
@@ -494,26 +538,23 @@ struct DraftView: View {
     Group {
       // One card for a draft read or being read again, its controls waiting while it is; a read
       // that fails offers to read it again.
-      switch card.freshState {
+      switch visit.confirmation.map({ LoadState.loaded($0.draft) }) ?? card.freshState {
       case .loaded,
         .loading where card.value != nil:
-        card.value.map(page)
+        (visit.confirmation?.draft ?? card.value).map(page)
       case .failed:
         GoalLoadFailure {
           await card.refresh()
         }
       case .idle, .loading, .empty:
-        ZoonkList {
-          ProgressView()
-            .frame(maxWidth: .infinity)
-            .listRowBackground(Color.clear)
-        }
+        PageLoading()
       }
     }
     // Hiding the system's Back also stops the edge swipe; the one in its place says Back waits.
-    .navigationBarBackButtonHidden(!creation.canLeave)
+    .disabled(visit.isReleasing)
+    .navigationBarBackButtonHidden(!creation.canLeave || visit.isReleasing)
     .toolbar {
-      if !creation.canLeave {
+      if !creation.canLeave || visit.isReleasing {
         ToolbarItem(placement: .topBarLeading) {
           Button {
           } label: {
@@ -528,13 +569,17 @@ struct DraftView: View {
       }
     }
     // One saved as a goal meanwhile goes on with that goal's setup.
-    .onChange(of: card.value?.goalId, initial: true) { _, goalID in
+    .onChange(
+      of: visit.confirmation == nil && creation.canLeave ? card.freshValue?.goalId : nil,
+      initial: true
+    ) {
+      _, goalID in
       if let goalID {
         onGoal(goalID)
       }
     }
     .onDisappear { creation.leave(card) }
-    .loads(card, refreshable: false)
+    .loads(visit.confirmation == nil ? [card] : [], refreshable: false)
   }
 
   @ViewBuilder
@@ -549,7 +594,8 @@ struct DraftView: View {
       failed(draft)
     case .understood:
       ReadDraftView(
-        card: card, draft: draft, creation: creation, sentHere: sentHere, onRewrite: onRewrite,
+        card: card, visit: visit, draft: draft, creation: creation, sentHere: sentHere,
+        onRewrite: onRewrite,
         onBack: onBack, onCreated: onGoal)
     }
   }

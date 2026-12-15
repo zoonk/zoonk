@@ -64,7 +64,9 @@ export function CallIntro({ call }: { call: ChallengeCall }) {
             t("{count, plural, one {# goal} other {# goals}}", { count: call.goals.length }),
           !weekly &&
             challenge.passMark !== null &&
-            t("{count} to win", { count: String(challenge.passMark) }),
+            t("{count, plural, one {# goal to win} other {# goals to win}}", {
+              count: challenge.passMark,
+            }),
         ]}
         reward={challenge.reward.brainPower}
       />

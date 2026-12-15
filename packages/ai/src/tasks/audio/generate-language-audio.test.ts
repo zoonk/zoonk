@@ -54,6 +54,7 @@ vi.mock("@zoonk/utils/logger", () => ({ logWarning: logWarningMock }));
 
 vi.mock("../../provenance/ai-generation-sink", () => ({
   captureAiGeneration: captureAiGenerationMock,
+  captureUnansweredCall: vi.fn(),
 }));
 
 function logged() {

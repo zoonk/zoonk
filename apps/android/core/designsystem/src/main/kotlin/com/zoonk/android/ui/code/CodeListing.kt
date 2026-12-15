@@ -62,6 +62,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -663,20 +664,37 @@ fun CodeSnippet(
     code: String,
     language: String?,
     modifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val lines = rememberHighlightedCode(code, language)
-    val column = codeColumnWidth(MaterialTheme.zoonkType.code)
     val spoken = rememberSpokenCode()
-    val deepest = lines.maxOfOrNull(::indentOf) ?: 0
+    val snippet = modifier.fillMaxWidth().then(CodeWords).clearAndSetSemantics { text = AnnotatedString(spoken.snippet(code)) }
 
     ProvideLayoutDirection(LayoutDirection.Ltr) {
+        if (maxLines != Int.MAX_VALUE) {
+            val colors = codeColors()
+            val preview =
+                remember(lines, colors, maxLines) {
+                    buildAnnotatedString {
+                        lines.take(maxLines + 1).forEachIndexed { index, tokens ->
+                            if (index > 0) append('\n')
+                            append(styledCodeLine(tokens, colors))
+                        }
+                    }
+                }
+            Text(preview, snippet, style = MaterialTheme.zoonkType.code, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            return@ProvideLayoutDirection
+        }
+
+        val column = codeColumnWidth(MaterialTheme.zoonkType.code)
+        val deepest = lines.maxOfOrNull(::indentOf) ?: 0
         Layout(
             content = {
                 lines.forEach { tokens ->
                     CodeLineText(tokens, wraps = true, hang = SNIPPET_HANG, column = column, deepest = deepest)
                 }
             },
-            modifier = modifier.fillMaxWidth().then(CodeWords).clearAndSetSemantics { text = AnnotatedString(spoken.snippet(code)) },
+            modifier = snippet,
         ) { measurables, constraints ->
             val rows = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
             val lastLineEnd = measurables.lastOrNull()?.maxIntrinsicWidth(constraints.maxHeight) ?: 0

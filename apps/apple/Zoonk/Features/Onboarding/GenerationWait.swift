@@ -895,9 +895,7 @@ struct GenerationFailureNotice: View {
             .accessibilityHidden(true)
           content
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .panel()
+        .noticeCard()
       }
     }
     .announcesAlert([title, description].compactMap(\.self).joinedSentences())

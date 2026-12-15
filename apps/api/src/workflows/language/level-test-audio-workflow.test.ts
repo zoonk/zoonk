@@ -1,6 +1,7 @@
 import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
+import * as levelTestAudio from "@zoonk/core/language/level-test/prepare-level-test-audio";
 import { prisma } from "@zoonk/db";
 import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -143,5 +144,20 @@ describe(levelTestAudioWorkflow, () => {
     expect(
       new Set(vi.mocked(voiceClipWithModel).mock.calls.map(([input]) => input.text)),
     ).toStrictEqual(new Set([failing]));
+  });
+
+  it("stops the test waiting when the run fails, and keeps the bank owing", async () => {
+    const { pair } = await bankOwingAudio();
+
+    vi.spyOn(levelTestAudio, "listLevelTestPassagesToVoice").mockRejectedValueOnce(
+      new Error("Database unavailable"),
+    );
+
+    await expect(levelTestAudioWorkflow({ pair })).rejects.toThrow("Database unavailable");
+
+    const bank = await findBank(pair);
+
+    expect(bank).toMatchObject({ audioFailures: 0, audioOwedAt: expect.any(Date) });
+    expect(bank.content).not.toHaveProperty("voicing");
   });
 });

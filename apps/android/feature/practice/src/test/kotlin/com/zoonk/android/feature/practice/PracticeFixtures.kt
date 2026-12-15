@@ -1,9 +1,9 @@
 package com.zoonk.android.feature.practice
 
 import android.content.Context
-import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
@@ -13,6 +13,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
+import com.zoonk.android.data.waitFor
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.mistakes.noChoices
 import com.zoonk.android.feature.plan.learnerSummary
@@ -41,7 +42,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
-import org.robolectric.Shadows.shadowOf
 import java.util.UUID
 
 private const val PRACTICE_SESSION = "1b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
@@ -49,26 +49,17 @@ private const val PRACTICE_BLOCK = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
 internal fun strings(vararg values: String) = JsonArray(values.map(::JsonPrimitive))
 
-internal fun signedInApp(
+internal fun ComposeContentTestRule.signedInApp(
     context: Context,
     vararg threads: TutorThreadKey,
 ): AppContainer {
     val app = AppContainer.preview(context, account = account(ANA))
     app.scope.launch { app.sessions.restore() }
-    // The restore writes the learner's drafts' folder off the main thread before it signs in.
-    repeat(RESTORE_TRIES) {
-        shadowOf(Looper.getMainLooper()).idle()
-        if (app.sessions.state.value is SessionState.SignedIn) return@repeat
-        Thread.sleep(RESTORE_WAIT_MILLIS)
-    }
-    check(app.sessions.state.value is SessionState.SignedIn)
+    waitFor { app.sessions.state.value is SessionState.SignedIn }
     app.learnerSummary.summary.replace(learnerSummary())
     threads.forEach { app.tutor.threads[it].replace(TutorThread.Empty) }
     return app
 }
-
-private const val RESTORE_TRIES = 100
-private const val RESTORE_WAIT_MILLIS = 20L
 
 internal const val IDEAS_LESSON = "cb4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 

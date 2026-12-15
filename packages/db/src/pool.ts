@@ -6,6 +6,12 @@ const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
 
 /**
+ * `attachDatabasePool` keeps a function billed while pg's idle timer runs. Two seconds spans
+ * the common 1.7s gap between lesson requests without waiting through a six-second poll.
+ */
+const IDLE_TIMEOUT_MS = 2000;
+
+/**
  * `next build` prerenders on many workers, each with its own pool: at 10 connections each, their
  * first queries can overflow Postgres's accept queue and fail the build.
  */
@@ -84,6 +90,7 @@ export function createDatabasePool(connectionString: string | undefined) {
   const pool = new Pool({
     connectionString,
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+    idleTimeoutMillis: IDLE_TIMEOUT_MS,
     max: building ? BUILD_MAX_CONNECTIONS : MAX_CONNECTIONS,
   });
 

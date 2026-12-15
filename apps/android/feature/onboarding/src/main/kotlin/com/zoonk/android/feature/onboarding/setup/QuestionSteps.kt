@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,10 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -53,6 +56,8 @@ import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.plan.ExamOptionChecks
 import com.zoonk.android.feature.plan.ExamPickLimit
+import com.zoonk.android.feature.plan.UnavailableChoice
+import com.zoonk.android.feature.plan.examChoiceQuestion
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.components.Button
@@ -113,6 +118,8 @@ internal fun ColumnScope.StepForm(
     skipLabel: String? = null,
     @DrawableRes skipIcon: Int = R.drawable.ic_skip_next,
     notice: (@Composable () -> Unit)? = null,
+    /** What comes before the question, such as the words it answers. */
+    lead: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.(continueStep: () -> Unit) -> Unit = {},
 ) {
     SetupContent {
@@ -125,6 +132,7 @@ internal fun ColumnScope.StepForm(
         }
         val continueStep = { send(StepSender.Continue, onContinue) }
 
+        lead?.invoke(this)
         StepHeading(title, description, subject)
         content(continueStep)
         PlanStartNotice()
@@ -132,14 +140,22 @@ internal fun ColumnScope.StepForm(
             notice?.invoke()
             TaskActions { main ->
                 if (onSkip != null) {
-                    OutlinedButton(
-                        busy = pending && sender == StepSender.Skip,
-                        onClick = { send(StepSender.Skip, onSkip) },
-                        enabled = !pending,
-                        focusableWhenDisabled = pending,
-                        leadingIcon = { ButtonIcon(skipIcon) },
-                    ) {
-                        Text(skipLabel ?: stringResource(R.string.onboarding_skip))
+                    val skip = { send(StepSender.Skip, onSkip) }
+                    val busy = pending && sender == StepSender.Skip
+                    if (skipLabel == null) {
+                        TextButton(onClick = skip, busy = busy, enabled = !pending, focusableWhenDisabled = pending) {
+                            Text(stringResource(R.string.onboarding_skip))
+                        }
+                    } else {
+                        OutlinedButton(
+                            busy = busy,
+                            onClick = skip,
+                            enabled = !pending,
+                            focusableWhenDisabled = pending,
+                            leadingIcon = { ButtonIcon(skipIcon) },
+                        ) {
+                            Text(skipLabel)
+                        }
                     }
                 }
                 Button(
@@ -203,10 +219,11 @@ internal fun StepHeading(
 @Composable
 internal fun ColumnScope.PurposeStep(
     subject: String,
+    initial: PathOnboardingAnswerInputPurpose.Purpose?,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
-    var purpose by rememberSaveable { mutableStateOf<PathOnboardingAnswerInputPurpose.Purpose?>(null) }
+    var purpose by rememberSaveable { mutableStateOf(initial) }
     val answer = { picked: PathOnboardingAnswerInputPurpose.Purpose ->
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputPurposeValue(
@@ -280,7 +297,6 @@ internal fun ColumnScope.LevelStep(
     }
     StepForm(
         title = stringResource(R.string.onboarding_level_title),
-        description = stringResource(R.string.onboarding_level_description),
         subject = subject,
         canContinue = level != null,
         pending = pending,
@@ -447,33 +463,49 @@ internal fun ColumnScope.TextStep(
 
 @Composable
 internal fun ColumnScope.FollowUpsStep(
+    subject: String,
     questions: List<String>,
+    index: Int,
     pending: Boolean,
     words: UnsentWords,
+    onNext: () -> Unit,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
-    val answers = words.values
-    val send = { values: List<String?> ->
+    val question = questions.getOrNull(index) ?: return
+    val field = words.fields[index]
+
+    fun advance(skip: Boolean) {
+        if (index < questions.lastIndex) {
+            if (skip) field.clearText()
+            onNext()
+            return
+        }
+
+        val answers =
+            words.values.mapIndexed { position, value ->
+                if (skip && position == index) null else value.trim().ifEmpty { null }
+            }
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputFollowUpsValue(
-                PathOnboardingAnswerInputFollowUps(values, PathOnboardingAnswerInputFollowUps.Question.FOLLOW_UPS),
+                PathOnboardingAnswerInputFollowUps(answers, PathOnboardingAnswerInputFollowUps.Question.FOLLOW_UPS),
             ),
         )
     }
 
-    StepForm(
-        title = stringResource(R.string.onboarding_follow_ups_title),
-        description = stringResource(R.string.onboarding_follow_ups_description),
-        pending = pending,
-        onContinue = { send(answers.map { it.trim().ifEmpty { null } }) },
-        onSkip = { send(questions.map { null }) },
-    ) {
-        questions.forEachIndexed { index, question ->
+    key(index) {
+        StepForm(
+            title = question,
+            subject = subject,
+            canContinue = field.text.isNotBlank(),
+            pending = pending,
+            onContinue = { advance(skip = false) },
+            onSkip = { advance(skip = true) },
+        ) {
             AnswerField(
                 label = question,
+                hideLabel = true,
                 placeholder = stringResource(R.string.onboarding_your_answer),
-                state = words.fields[index],
-                focusFirst = index == 0,
+                state = field,
             )
         }
     }
@@ -481,6 +513,7 @@ internal fun ColumnScope.FollowUpsStep(
 
 @Composable
 internal fun ColumnScope.RoleStep(
+    subject: String,
     careerChange: Boolean,
     pending: Boolean,
     words: UnsentWords,
@@ -491,11 +524,8 @@ internal fun ColumnScope.RoleStep(
     val answer = { text: String -> text.trim().ifEmpty { null } }
 
     StepForm(
-        title = stringResource(if (careerChange) R.string.onboarding_role_career_title else R.string.onboarding_role_work_title),
-        description =
-            stringResource(
-                if (careerChange) R.string.onboarding_role_career_description else R.string.onboarding_role_work_description,
-            ),
+        title = stringResource(if (careerChange) R.string.onboarding_purpose_career_change else R.string.onboarding_role_work_title),
+        subject = subject,
         canContinue = (if (careerChange) second else role).isNotBlank(),
         pending = pending,
         onContinue = {
@@ -838,11 +868,12 @@ internal fun ColumnScope.ExamChoiceStep(
                 }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    choice.group,
+                    if (choice.unavailable == listOf(choice.group)) examChoiceQuestion(choice) else choice.group,
                     modifier = Modifier.semantics { heading() },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleSmall,
                 )
+                UnavailableChoice(choice)
                 if (choice.take > 1) {
                     ExamPickLimit(choice.take)
                     ExamOptionChecks(
@@ -865,13 +896,17 @@ internal fun ColumnScope.ExamChoiceStep(
     }
 }
 
+/** The learner's own buddy, once setup has saved it, as the buddy question's answer. */
+internal val LocalOwnBuddy = staticCompositionLocalOf<BuddyInput?> { null }
+
 @Composable
 internal fun ColumnScope.BuddyStep(
+    initial: BuddyInput?,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
-    var kind by rememberSaveable { mutableStateOf(BuddyKind.Zu) }
-    val name = rememberTextFieldState()
+    var kind by rememberSaveable { mutableStateOf(initial?.let { BuddyKind.of(it.kind.value) } ?: BuddyKind.Zu) }
+    val name = rememberTextFieldState(initial?.name.orEmpty())
 
     StepForm(
         title = stringResource(R.string.onboarding_buddy_title),
@@ -901,21 +936,24 @@ internal fun ColumnScope.BuddyStep(
 
 /** Only a screen's first field takes focus as it opens. */
 @Composable
-private fun AnswerField(
+internal fun AnswerField(
     label: String,
     placeholder: String?,
     state: TextFieldState,
     focusFirst: Boolean = true,
+    hideLabel: Boolean = false,
+    maxLength: Int = MAX_ANSWER_LENGTH,
+    multiline: Boolean = false,
     onDone: (() -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
     OutlinedTextField(
         state = state,
-        maxLength = MAX_ANSWER_LENGTH,
-        modifier = Modifier.fillMaxWidth().focusRequester(focus),
-        label = label,
+        maxLength = maxLength,
+        modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { if (hideLabel) contentDescription = label },
+        label = if (hideLabel) null else label,
         placeholder = placeholder?.let { { Text(it) } },
-        lineLimits = TextFieldLineLimits.SingleLine,
+        lineLimits = if (multiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
         keyboardOptions =
             KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,

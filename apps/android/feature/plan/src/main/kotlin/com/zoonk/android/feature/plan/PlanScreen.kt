@@ -46,7 +46,9 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
@@ -285,6 +287,8 @@ private fun PlanSetupLeft(
     val viewModel = planViewModel(app, goal.id)
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     val paused = goal.status == LearnerSummaryGoal.Status.PAUSED
+    val setup by app.onboarding.onboardings[goal.id.toString()].collectShown()
+    val left = setup.value?.left().takeUnless { paused }
 
     Text(text = goal.displayName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     PlanTitleWithGoalMenu(goal, app, navigator)
@@ -294,16 +298,31 @@ private fun PlanSetupLeft(
                 if (paused) {
                     stringResource(R.string.plan_this_goal_paused)
                 } else {
-                    stringResource(R.string.plan_setup_left_title)
+                    stringResource(
+                        when (left) {
+                            OnboardingLeft.Test -> R.string.placementtest_resume
+                            OnboardingLeft.Result -> R.string.placementtest_result_ready
+                            else -> R.string.plan_setup_left_title
+                        },
+                    )
                 },
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
         )
-        Text(
-            text = stringResource(if (paused) R.string.plan_nothing_planned_until_resume else R.string.plan_setup_left_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (left != OnboardingLeft.Result) {
+            Text(
+                text =
+                    stringResource(
+                        when {
+                            paused -> R.string.plan_nothing_planned_until_resume
+                            left == OnboardingLeft.Test -> R.string.onboarding_answers_saved
+                            else -> R.string.plan_setup_left_description
+                        },
+                    ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (paused) {
             Button(
                 onClick = { viewModel.setStatus(LearnerSummaryGoal.Status.ACTIVE) },
@@ -314,7 +333,7 @@ private fun PlanSetupLeft(
             }
         } else {
             Button(onClick = { navigator.open(AppRoute.GoalSetup(goal.id.toString())) }, modifier = Modifier.padding(top = 8.dp)) {
-                Text(stringResource(R.string.plan_continue))
+                Text(stringResource(if (left == OnboardingLeft.Result) R.string.focustest_see_your_result else R.string.plan_continue))
             }
         }
     }

@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "generation_connection_lost": "35f1ad1f85376580bdd9d2f003b329c4f08a9b553758cfd378f83c16c4f38804",
-  "generation_connection_lost_description": "a71922d21d6b800adac2585b098c2827a043335b85c21d73bd353187f3cfe6e7",
+  "generation_connection_lost_description": "d074045ed13e6be30ef5de8e8d779339a36227e2019dfc3e3a5a5f3b17d353cc",
   "generation_curriculum": "09994e959b0a393427b82f88d73b120e6a05b8462d37f3071959f2b085f1e9ef",
   "generation_curriculum_plan": "183c7bf4735adf61869a88f026aa0e2061490bbb6dbb280131eb1a5b654ca02e",
   "generation_failed_description": "c9db9dc9374e6ff7d84f34c5687c149f516700a05c59d971422b1b9489bca90b",
@@ -26,7 +26,7 @@
 -->
 <resources>
     <string name="generation_connection_lost">Utracono połączenie</string>
-    <string name="generation_connection_lost_description">Nie otrzymujemy już informacji o postępie. Praca może nadal trwać.</string>
+    <string name="generation_connection_lost_description">Nie otrzymujemy już informacji o postępie. Praca może nadal trwać.</string>
     <string name="generation_reconnect">Połącz ponownie</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Coś poszło nie tak po naszej stronie</string>

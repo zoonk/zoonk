@@ -49,7 +49,7 @@ internal fun LazyListScope.todayNext(
     if (offer != null) {
         item(key = "offer", contentType = "offer") {
             PageStage(Modifier.pageItem()) {
-                NextLevelOffer(offer) { actions.navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
+                NextLevelOffer(offer, underTitle = true) { actions.navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
             }
         }
         return

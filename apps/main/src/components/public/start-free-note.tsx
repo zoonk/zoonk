@@ -16,10 +16,7 @@ export async function StartFreeNote({ pricing = false }: { pricing?: boolean }) 
       {pricing && (
         <>
           {space}
-          <Link
-            className="hover:text-foreground hit-area relative underline underline-offset-4"
-            href="/pricing"
-          >
+          <Link className="hover:text-foreground hit-area soft-link relative" href="/pricing">
             {t("See prices")}
           </Link>
         </>

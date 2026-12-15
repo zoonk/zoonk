@@ -14,7 +14,7 @@ import { type MathVersion, withRecordedNumbers } from "../library/items/item-mat
 import { ITEM_SET_INCLUDE } from "../library/items/item-sets";
 import { type SessionItem, parseSessionItem } from "../sessions/_utils/session-items";
 import { isSameMistakeQuestion } from "./mistake-replay-identity";
-import { matchesMistakeSource } from "./mistake-source-snapshot";
+import { matchesMistakeSource, matchesRecordedMathSource } from "./mistake-source-snapshot";
 
 export type MistakeLessonReplay = {
   level: CourseLevel;
@@ -53,7 +53,19 @@ export function readMistakeReplay(snapshot: unknown): MistakeReplay | null {
   }
 
   if (replay.kind === "item" && "item" in replay) {
-    return storedReplaySchema.parse(replay);
+    const saved = storedReplaySchema.parse(replay);
+
+    if (saved.kind === "item" && saved.item.format === "numeric" && saved.math) {
+      const math = withRecordedNumbers({
+        ...saved.item.content,
+        language: saved.item.language,
+        values: saved.math.values,
+      });
+
+      return math ? { ...saved, math } : saved;
+    }
+
+    return saved;
   }
 
   return replay.kind === "lesson" && "lesson" in replay ? storedReplaySchema.parse(replay) : null;
@@ -151,7 +163,7 @@ function originalItemReplay({
       ? { item: parsed, kind: "item", math, tutorAvailable: true }
       : null;
 
-    return replay && matchesMistakeSource({ replay, snapshot }) ? replay : null;
+    return replay && matchesRecordedMathSource({ replay, snapshot }) ? replay : null;
   }
 
   const replay: LoadedReplay = { item: parsed, kind: "item", tutorAvailable: true };

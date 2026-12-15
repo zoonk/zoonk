@@ -74,7 +74,7 @@ fun typesetMath(
 ): TypesetMath {
     val source = latex.replace(OVER_ESCAPED_COMMAND) { it.value.substring(1) }
     val piece = MathParser(source, words).parse(until = null, style = Script.Normal)
-    return TypesetMath(piece.text, piece.spoken.trim().replace(SPACES, " "))
+    return TypesetMath(piece.forDisplay(), piece.spoken.trim().replace(SPACES, " "))
 }
 
 private enum class Script { Normal, Superscript, Subscript }
@@ -87,13 +87,34 @@ private data class Piece(
 
     val plain: String get() = text.text
 
+    fun forDisplay(): AnnotatedString {
+        if (BREAKABLE_GAP !in plain || plain.split(' ').any { it.length > SHORT_FORMULA }) return text
+
+        return buildAnnotatedString {
+            var start = 0
+            plain.forEachIndexed { index, char ->
+                if (char == BREAKABLE_GAP) {
+                    append(text.subSequence(start, index))
+                    append(OPERATOR_GAP)
+                    start = index + 1
+                }
+            }
+            append(text.subSequence(start, plain.length))
+        }
+    }
+
     companion object {
         val Empty = Piece(AnnotatedString(""), "")
     }
 }
 
 /** A thin gap around relations and operators, as KaTeX spaces `=` and `+`. */
-private const val OPERATOR_GAP = "\u2005"
+private const val OPERATOR_GAP = "\u00A0"
+
+/** Keep short terms together between natural breaks in prose or before ±, even in a compound formula. */
+private const val SHORT_FORMULA = 20
+
+private const val BREAKABLE_GAP = '\u2005'
 
 private const val FUNCTION_GAP = "\u2006"
 
@@ -185,7 +206,9 @@ private class MathParser(
         if (isBinary && (last == null || last in "$OPERATOR_GAP([{,")) return piece
 
         val gap = Piece(AnnotatedString(OPERATOR_GAP), " ")
-        return gap + piece + gap
+        val space = if (text == "±" || text == "∓") " " else BREAKABLE_GAP.toString()
+        val before = Piece(AnnotatedString(space), " ")
+        return before + piece + gap
     }
 
     /** A [kind] of script on the [line] it's written on; one already raised or lowered can't move a second level, so it's written out: x^2. */

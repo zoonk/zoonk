@@ -1,4 +1,4 @@
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import {
   type QuestionFormat,
   extractQuestionFormats,
@@ -25,6 +25,7 @@ export async function generateQuestionFormats(
     model: input.model,
     parts: input.parts,
     reasoning: input.reasoning,
+    serviceTier: taskServiceTier("extract-question-formats"),
     useFallback: false,
   });
 

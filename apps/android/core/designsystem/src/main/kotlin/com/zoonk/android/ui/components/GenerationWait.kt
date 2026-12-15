@@ -291,7 +291,7 @@ fun GenerationFailureNotice(
         }
     } else {
         OutlinedCard(modifier = notice) {
-            Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(modifier = Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val lineHeight = MaterialTheme.typography.titleLarge.lineHeight
                 Box(Modifier.height(with(LocalDensity.current) { lineHeight.toDp() }), contentAlignment = Alignment.Center) {
                     Icon(

@@ -36,7 +36,9 @@ describe("exam lesson admission", () => {
     mockSession(user.id);
     const started = await startLibraryLesson({ input: {}, lessonId: first.lesson.id });
 
-    expect(started.status).toBe("started");
+    if (started.status !== "started") {
+      throw new Error(started.status);
+    }
 
     await expect(
       startLibraryLesson({ input: {}, lessonId: next.lesson.id }),
@@ -47,10 +49,12 @@ describe("exam lesson admission", () => {
 
     const resumed = await startLibraryLesson({ input: {}, lessonId: first.lesson.id });
 
-    expect(resumed.status).toBe("started");
+    expect(resumed).toMatchObject({
+      run: { ...started.run, clockId: expect.any(String) },
+      status: "started",
+    });
 
-    expect(started).toHaveProperty("run");
-    expect(resumed).toMatchObject(started);
+    expect(resumed).not.toHaveProperty("run.clockId", started.run.clockId);
 
     await expect(
       prisma.usageRecord.count({ where: { kind: "lessonStart", userId: user.id } }),

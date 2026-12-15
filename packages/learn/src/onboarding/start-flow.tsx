@@ -1,6 +1,7 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { DraftScreen } from "./entry/draft-screen";
@@ -62,12 +63,10 @@ function useFollowSubmission({
   draft,
   submission: { follow, settle },
   takes,
-  sending,
 }: {
   draft: OnboardingDraftView | null;
   submission: ReturnType<typeof useSubmitUnderstanding>;
   takes: boolean;
-  sending: boolean;
 }) {
   const settleShown = useEffectEvent((shown: OnboardingDraftView) => settle(shown));
 
@@ -78,7 +77,7 @@ function useFollowSubmission({
   }, [draft]);
 
   const followHandedOff = useEffectEvent(async (signal: AbortSignal) => {
-    const handedOff = takes ? getHandedOffGoal() : null;
+    const handedOff = getHandedOffGoal();
 
     if (!handedOff) {
       return;
@@ -92,14 +91,30 @@ function useFollowSubmission({
   });
 
   useEffect(() => {
-    if (!takes || !sending) {
+    if (!takes) {
       return;
     }
 
     const controller = new AbortController();
     void followHandedOff(controller.signal);
     return () => controller.abort();
-  }, [takes, sending]);
+  }, [takes]);
+
+  return () => {
+    const handoff = takes ? getHandedOffGoal() : null;
+
+    if (handoff) {
+      forgetHandedOffGoal(handoff);
+    }
+  };
+}
+
+function openSetup(navigation: OnboardingNavigation, draft: OnboardingDraftView) {
+  return (id: string, goalIds?: string[]) =>
+    navigation.toSteps(
+      id,
+      goalIds && draft.understanding?.status === "goals" ? { draft, goalIds } : undefined,
+    );
 }
 
 type GoalStartFlowProps = {
@@ -107,7 +122,9 @@ type GoalStartFlowProps = {
   /** `null` is the resolved default buddy; `undefined` isn't known yet. */
   buddy?: LearnBuddy | null;
   canAttach?: boolean;
+  confirmed?: boolean;
   defaultGoal?: string;
+  entryNotice?: React.ReactNode;
   fromSharedPlan?: boolean;
   goalLimit?: GoalLimit | null;
   initialDraft?: OnboardingDraftView | null;
@@ -119,12 +136,14 @@ type GoalStartFlowProps = {
 };
 
 function useStartDraft({
+  confirmed,
   creation,
   initialDraft,
   navigation,
   setState,
   state,
 }: {
+  confirmed?: boolean;
   creation: ReturnType<typeof useGoalCreation>;
   initialDraft: OnboardingDraftView | null;
   navigation: OnboardingNavigation;
@@ -136,24 +155,33 @@ function useStartDraft({
     setState((current) => toDraftState({ current, draft }));
   };
 
-  const savedDraft = useFollowSavedDraft({
-    follow: takeDraft,
-    initialDraft,
-    shown: state.kind === "draft" ? state.draft : null,
-  });
+  const shown = state.kind === "draft" ? state.draft : null;
+  const savedDraft = useFollowSavedDraft({ follow: takeDraft, initialDraft, shown });
 
-  return (draft: OnboardingDraftView) => {
+  const showDraft = (draft: OnboardingDraftView) => {
     navigation.showDraft(draft.id);
     savedDraft.markOwn();
     takeDraft(draft);
   };
+
+  const restoreCard =
+    confirmed && state.kind === "draft"
+      ? ({ error }: { error: GoalError }) => {
+          creation.setError(error);
+          setState(state);
+        }
+      : undefined;
+
+  return { draft: shown, restoreCard, showDraft };
 }
 
 function GoalStartFlow({
   actions,
   buddy,
   canAttach = false,
+  confirmed,
   defaultGoal = "",
+  entryNotice,
   fromSharedPlan = false,
   goalLimit = null,
   initialDraft = null,
@@ -175,23 +203,18 @@ function GoalStartFlow({
 
   useFocusTitleOnNewScreen(getScreenKey(state));
 
-  const showDraft = useStartDraft({ creation, initialDraft, navigation, setState, state });
+  const card = useStartDraft({ confirmed, creation, initialDraft, navigation, setState, state });
 
   const draftActions = useDraftActions({
-    draft: state.kind === "draft" ? state.draft : null,
-    onDraft: showDraft,
+    draft: card.draft,
+    onDraft: card.showDraft,
     understanding: actions.understanding,
   });
 
   const showEntry = ({ error = null, words }: { error?: GoalError | null; words: string }) => {
     draftActions.cancel();
     submission.cancel();
-    const handoff = takesHandedOffGoal ? getHandedOffGoal() : null;
-
-    if (handoff) {
-      forgetHandedOffGoal(handoff);
-    }
-
+    cancelHandoff();
     navigation.showDraft(null);
     creation.clearError();
     setState({ error, kind: "entry", words });
@@ -209,9 +232,9 @@ function GoalStartFlow({
     draftId: state.kind === "draft" ? state.draft.id : null,
     onDraft: (draft) => {
       material.clear();
-      showDraft(draft);
+      card.showDraft(draft);
     },
-    onError: showEntry,
+    onError: card.restoreCard ?? showEntry,
     onExplanation: answerOrExplain,
     onMaterialUnavailable: ({ sourceIds, words }) => {
       material.markMissing(sourceIds);
@@ -224,11 +247,10 @@ function GoalStartFlow({
     understanding: actions.understanding,
   });
 
-  useFollowSubmission({
-    draft: state.kind === "draft" ? state.draft : null,
-    sending: state.kind === "sending",
+  const cancelHandoff = useFollowSubmission({
+    draft: card.draft,
     submission,
-    takes: takesHandedOffGoal && initialDraft === null,
+    takes: takesHandedOffGoal && initialDraft === null && state.kind === "sending",
   });
 
   const goalSend = useSubmitGoal({
@@ -251,6 +273,7 @@ function GoalStartFlow({
   const onBack = getBack({ editDraft, question: material.question, showEntry, state });
   const bar = { backDisabled: creation.isCreating, onBack };
 
+  const t = useExtracted();
   const examples = useExamplesThroughBox(goalSend.submit);
 
   const rail = showsRail({ atGoalLimit, hasMaterial: material.attached.length > 0, state }) ? (
@@ -259,7 +282,10 @@ function GoalStartFlow({
 
   return (
     <OnboardingRailProvider rail={rail}>
-      <OnboardingFrame bar={bar}>
+      <OnboardingFrame
+        bar={{ ...bar, backLabel: t("What's your goal?") }}
+        notice={state.kind === "entry" && entryNotice}
+      >
         {state.kind === "entry" && (
           <GoalStartEntry
             atGoalLimit={atGoalLimit}
@@ -296,7 +322,7 @@ function GoalStartFlow({
               isCreating: creation.isCreating || submission.isSubmitting,
               run: (run) =>
                 creation.create({
-                  onCreated: navigation.toSteps,
+                  onCreated: openSetup(navigation, state.draft),
                   onLimit: () => void draftActions.loadRead(),
                   run,
                 }),

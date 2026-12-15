@@ -375,6 +375,7 @@ enum class GenerationKind(
                 "signUpRequired" to StepPlace.Done,
                 "writeWritingPrompt" to StepPlace.Phase("question"),
             ),
+        doneOnCompleted = "writeWritingPrompt",
     ),
     ;
 
