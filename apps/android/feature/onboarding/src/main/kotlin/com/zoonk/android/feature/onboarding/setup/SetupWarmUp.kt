@@ -38,6 +38,7 @@ import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.layoutPart
+import com.zoonk.android.ui.scaffold.pageMargin
 
 internal val LocalSetupWarmUp = compositionLocalOf<WarmUpStore?> { null }
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }
@@ -96,7 +97,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         if (canShowAside && layout != null) {
             {
                 Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Box(Modifier.padding(16.dp)) { shownProgress() }
+                    Box(Modifier.padding(horizontal = pageMargin(), vertical = 16.dp)) { shownProgress() }
                     layout.aside()
                 }
             }

@@ -141,7 +141,7 @@ fun GoalBox(
     leading: (@Composable () -> Unit)? = null,
     placeholder: String? = null,
     hiddenLabel: String? = null,
-    pinSubmit: (@Composable (button: @Composable () -> Unit) -> Unit)? = null,
+    pinSubmit: (@Composable (button: @Composable (Modifier) -> Unit) -> Unit)? = null,
     attachments: (@Composable () -> Unit)? = null,
     onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
     onReceiveFiles: ((List<Uri>) -> Unit)? = null,
@@ -251,7 +251,7 @@ fun GoalBox(
                     }
                 }
                 val inPanel: @Composable () -> Unit = { if (pinSubmit == null) submitButton(Modifier) }
-                pinSubmit?.invoke { submitButton(Modifier.fillMaxWidth()) }
+                pinSubmit?.invoke(submitButton)
 
                 if (!buttonBeside) {
                     val wordsLine: (@Composable () -> Unit)? =
