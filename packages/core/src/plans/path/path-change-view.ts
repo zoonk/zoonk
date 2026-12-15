@@ -23,6 +23,15 @@ export function toPathChangeView({
   const planVersion = context.plan.version;
   const payload = parsePlanChangePayload(change.payload);
 
+  const skipped = new Set(payload.planItemIds);
+
+  const titles =
+    change.kind === "testedOut"
+      ? context.items
+          .filter((item) => item.kind === "lesson" && item.lessonId && skipped.has(item.id))
+          .map((item) => item.titleSnapshot)
+      : [];
+
   const operations = payload.operations.filter((operation) =>
     isPathOperation(operation, goal.kind),
   );
@@ -42,6 +51,8 @@ export function toPathChangeView({
     id: change.id,
     kind: change.kind,
     lessonsKnown: payload.lessonsSkipped ?? 0,
+    ...(titles.length > 0 &&
+      titles.length === payload.lessonsSkipped && { skippedLessons: titles }),
     officialDate: goal.kind === "exam" ? payload.officialDate : null,
     operations,
     quote: getPathQuote(payload.pathEffect),

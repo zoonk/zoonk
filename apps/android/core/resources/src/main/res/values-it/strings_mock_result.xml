@@ -92,8 +92,8 @@
   "mock_result_timing": "b76cb72dd0dcd98c4b1488f13082c08aab6777633d00e3266a0ec949578ae60f",
   "mock_result_timing_area": "20d2bca67183c3fa9980c9383e934fe675629f4517dc7abf8a2c86dd135fefda",
   "mock_result_to_pass": "e6c5cdc90d5089aae1c667f5da5aeb61607614e73a5d02a700851710fc9d0cde",
-  "mock_result_typed_estimate": "78a4d145c1080ffa71332e589a7cc38c5034c12e847942003aeb9e6e7f491658",
-  "mock_result_typed_no_estimate": "8a1593b1e7314404e3a4e31561052b6df533062299390349e5ad3cc17786e87e",
+  "mock_result_typed_estimate": "4626a92ad0085b85507b62e3093b704775e6a8d54e2c47069a89f55f5b6f39ce",
+  "mock_result_typed_no_estimate": "213ca2b67e4373c7aa36d9b038a712f57dbacc44305a1edf83b94df9658ef8e8",
   "mock_result_unjudged_percent": "d4c9045d0a5555e2fb227a1499e3384d63cac505cdacdb579bef4afdf296944f",
   "mock_result_unjudged_points": "8e6fac0fac1fd5e728ce3854ba6600415d7e421e37cfb5123722a6b977f4ee44",
   "mock_result_unjudged_points_decimal": "70e5998127395c1db5f7000d557869dc2115028049a32c4eb41b39c52a8e8679",
@@ -290,9 +290,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Punteggio stimato, da 0 a %1$s</string>
     <string name="mock_result_not_every_task">Non tutti i compiti sono stati svolti, quindi non c’è una stima per questa prova.</string>
-    <string name="mock_result_typed_no_estimate">Hai risposto per iscritto ad almeno un compito e il testo non permette di valutare come parli, quindi non c’è una stima per la parte orale. La prossima volta rispondi a voce a tutti i compiti per ottenerla.</string>
+    <string name="mock_result_typed_no_estimate">Con le risposte scritte non abbiamo potuto valutare né la pronuncia né la fluidità. Rispondi a voce in ogni compito per ottenere una stima.</string>
     <string name="mock_result_task_not_graded">Non è stato possibile valutare un compito, quindi non c’è un punteggio stimato per la parte orale.</string>
-    <string name="mock_result_typed_estimate">Hai risposto per iscritto ad almeno un compito, quindi per quei compiti la stima non valuta come parli.</string>
+    <string name="mock_result_typed_estimate">Non abbiamo valutato la pronuncia nei compiti in cui hai risposto solo per iscritto.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">L’esame richiede almeno %1$s su %2$s sommando questa prova e quella di ascolto.</string>
     <string name="mock_result_pass_paper">L’esame richiede almeno %1$s in questa prova.</string>

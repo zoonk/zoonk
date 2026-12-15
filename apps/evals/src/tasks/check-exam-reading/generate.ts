@@ -1,4 +1,4 @@
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import {
   type ExamReadingFindings,
   type ReadSubject,
@@ -63,6 +63,7 @@ export async function generateReadingCheck(
     exam: input.exam,
     model: input.model,
     reasoning: input.reasoning,
+    serviceTier: taskServiceTier("check-exam-reading"),
     subjects: input.subjects,
     total: input.total,
     useFallback: false,

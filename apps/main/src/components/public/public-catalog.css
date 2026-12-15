@@ -153,6 +153,10 @@
   }
 }
 
+.st-ctree:has(.st-tree-note :is(.invisible, .hidden)) .st-tree-stem[data-part="top"] {
+  height: 52px;
+}
+
 .st-cbar-go {
   display: inline-flex;
   align-items: center;

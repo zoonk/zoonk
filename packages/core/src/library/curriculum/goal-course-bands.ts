@@ -60,18 +60,26 @@ function toBand({
   };
 }
 
+/** A saved skill is outlined in its Library band, as later outlines do, whatever band the graph named. */
 export function groupGoalCourseBands({
   graph,
   idsByKey,
+  levels,
 }: {
   graph: GoalSkillGraph;
   idsByKey: Readonly<Record<string, string>>;
+  levels: Readonly<Record<string, CourseLevel>>;
 }): GoalCourseNeed[] {
-  const courses = graph.courses.flatMap((course) => {
-    const skills = graph.skills.filter((skill) => skill.course === course.key);
-    const levels = [...new Set(skills.map((skill) => skill.level))];
+  const saved = graph.skills.map((skill) => ({
+    ...skill,
+    level: levels[idsByKey[skill.key] ?? ""] ?? skill.level,
+  }));
 
-    const bands = levels
+  const courses = graph.courses.flatMap((course) => {
+    const skills = saved.filter((skill) => skill.course === course.key);
+    const courseLevels = [...new Set(skills.map((skill) => skill.level))];
+
+    const bands = courseLevels
       .map((level) => toBand({ idsByKey, level, skills }))
       .filter((band) => band.skills.length > 0)
       .toSorted((a, b) => a.firstPhase - b.firstPhase);

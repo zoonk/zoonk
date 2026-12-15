@@ -49,9 +49,11 @@ struct RemindersView: View {
               Text(
                 "Paused while you're away. Studying turns them back on.", tableName: "Reminders")
             } icon: {
-              Image(systemName: "moon.zzz")
+              Image(systemName: "pause")
             }
             .foregroundStyle(.mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .noticeCard()
           }
         }
       }

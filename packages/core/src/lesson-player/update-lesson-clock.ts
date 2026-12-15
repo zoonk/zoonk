@@ -1,13 +1,37 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { getBlockElapsedMs, pausedBlockTiming } from "../sessions/_utils/block-timing";
+import { type FocusTiming, pauseTiming } from "../player/contracts/completion-duration";
 import { readBlockPayload } from "../sessions/block-payload";
+import { mergeLearningEventContentIds } from "../stats/record-learning-event";
 import { getSession } from "../users/get-session";
+import { readRunTiming } from "./_utils/lesson-clock";
 import { findLessonRun, getRunStudySessionId } from "./_utils/lesson-runs";
 import { type LessonClockInput, lessonClockInputSchema } from "./lesson-clock-contract";
 
 export type LessonClockOutcome = { status: "updated" | "ignored" | "unauthorized" | "notFound" };
+
+function moveClock({ timing, input }: { timing: FocusTiming | null; input: LessonClockInput }) {
+  const clock = timing?.clock;
+
+  if (
+    !timing ||
+    !clock ||
+    clock.id !== input.clockId ||
+    clock.runId !== input.runId ||
+    input.sequence <= clock.sequence
+  ) {
+    return null;
+  }
+
+  const now = new Date();
+
+  return {
+    ...pauseTiming({ lesson: true, now, timing }),
+    activeAt: input.state === "running" ? now.toISOString() : null,
+    clock: { ...clock, sequence: input.sequence },
+  };
+}
 
 /** Authorizes the run; stale, replayed and superseded clock transitions change nothing. */
 export async function updateLessonClock({
@@ -39,11 +63,27 @@ export async function updateLessonClock({
 
   const sessionId = getRunStudySessionId(run);
 
-  if (!sessionId || run.endedAt) {
+  if (run.endedAt) {
     return { status: "ignored" };
   }
 
   return writeLearnerChange({ userId }, async (tx) => {
+    if (!sessionId) {
+      const current = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
+
+      const timing =
+        current.endedAt || getRunStudySessionId(current)
+          ? null
+          : moveClock({ input, timing: readRunTiming(current) });
+
+      if (!timing) {
+        return unchanged({ status: "ignored" as const });
+      }
+
+      await mergeLearningEventContentIds(tx, current.id, { timing });
+      return { status: "updated" as const };
+    }
+
     const found = await tx.studySessionBlock.findFirst({
       where: {
         kind: "learn",
@@ -61,31 +101,15 @@ export async function updateLessonClock({
 
     await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${found.id}::uuid FOR UPDATE`;
     const block = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: found.id } });
-    const timing = readBlockPayload(block).timing;
-    const clock = timing?.clock;
+    const payload = readBlockPayload(block);
+    const timing = moveClock({ input, timing: payload.timing });
 
-    if (!timing || !clock || clock.runId !== run.id || input.sequence <= clock.sequence) {
+    if (!timing || block.status !== "active") {
       return unchanged({ status: "ignored" as const });
     }
 
-    const now = new Date();
-
     await tx.studySessionBlock.update({
-      data: {
-        payload: {
-          ...readBlockPayload(block),
-          timing: {
-            ...(input.state === "paused"
-              ? pausedBlockTiming({ block, now })
-              : {
-                  ...timing,
-                  activeAt: now.toISOString(),
-                  elapsedMs: getBlockElapsedMs({ block, now }),
-                }),
-            clock: { ...clock, sequence: input.sequence },
-          },
-        },
-      },
+      data: { payload: { ...payload, timing } },
       where: { id: block.id },
     });
 

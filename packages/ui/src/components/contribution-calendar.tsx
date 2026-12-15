@@ -35,7 +35,7 @@ const DAY_RING_CLASS = cn(
 const CALENDAR_SIZE_CLASS = cn(
   "@container/calendar [--calendar-gap:round(down,clamp(0.125rem,calc(15cqw/var(--calendar-shown)),0.375rem),1px)]",
   "[--calendar-shown:var(--calendar-weeks,53)] max-sm:data-recent-on-phone:[--calendar-shown:min(var(--calendar-weeks,53),26)]",
-  "[--calendar-cell:clamp(0.5rem,round(down,calc((100cqw-(var(--calendar-shown)-1)*var(--calendar-gap))/var(--calendar-shown)),1px),1.5rem)]",
+  "[--calendar-cell:clamp(0.5rem,calc((100cqw-(var(--calendar-shown)-1)*var(--calendar-gap))/var(--calendar-shown)),1.5rem)]",
 );
 
 /**
@@ -104,6 +104,63 @@ export function ContributionCalendarTitle({ children, className, ...props }: Com
   );
 }
 
+/** Keep the whole month over its week, clear of its neighbors and of the faded scroll edges. */
+function positionMonths(viewport: HTMLDivElement) {
+  const periods = viewport.querySelectorAll<HTMLElement>(
+    '[data-slot="contribution-calendar-period"]',
+  );
+
+  const grid = viewport.querySelector('[data-slot="contribution-calendar-grid"]');
+
+  if (!grid) {
+    return;
+  }
+
+  const place = () => {
+    const bounds = viewport.getBoundingClientRect();
+    const edge = grid.getBoundingClientRect();
+    const step = Number(getComputedStyle(viewport).scrollPaddingLeft.replace("px", "")) || 0;
+    const left = edge.left < bounds.left ? bounds.left + step : edge.left;
+    const right = edge.right > bounds.right ? bounds.right - step : edge.right;
+
+    const labels = Array.from(periods, (label) => ({
+      label,
+      week: label.parentElement?.getBoundingClientRect(),
+      width: label.getBoundingClientRect().width,
+    }));
+
+    labels.reduce((end, { label, week, width }) => {
+      if (!week || week.width === 0) {
+        return end;
+      }
+
+      const x = Math.min(week.left, right - width);
+      const fits = week.left < right && x >= left && x >= end + 4;
+
+      label.style.visibility = fits ? "visible" : "";
+      label.style.left = fits ? `${x - week.left}px` : "";
+
+      return fits ? x + width : end;
+    }, -Infinity);
+  };
+
+  const observer = new ResizeObserver(place);
+
+  observer.observe(viewport);
+  observer.observe(grid);
+
+  for (const period of periods) {
+    observer.observe(period);
+  }
+
+  viewport.addEventListener("scroll", place);
+
+  return () => {
+    observer.disconnect();
+    viewport.removeEventListener("scroll", place);
+  };
+}
+
 /**
  * RTL so a calendar too wide for its column even at its smallest days opens at its newest edge. The
  * side with earlier or later weeks fades by one week, the only sign on a still screen that the rest
@@ -122,6 +179,7 @@ export function ContributionCalendarViewport({
       )}
       data-slot={VIEWPORT_SLOT}
       dir="rtl"
+      ref={(viewport) => (viewport ? positionMonths(viewport) : undefined)}
       {...props}
     >
       {children}
@@ -148,8 +206,8 @@ export function ContributionCalendarContent({
 }
 
 /**
- * Name it with `aria-label`. Spreading the weeks only takes up the pixels their rounding leaves, so
- * a period too short to fill the column keeps its weeks together at the start.
+ * Name it with `aria-label`. Let the days take fractional pixels and keep both gaps whole.
+ * Spreading the weeks apart makes the painted gaps alternate by a pixel.
  */
 export function ContributionCalendarGrid({
   className,
@@ -158,7 +216,8 @@ export function ContributionCalendarGrid({
   return (
     <ChartInspectorPoints
       className={cn(
-        "flex w-max min-w-[min(100%,calc(var(--calendar-shown)*(var(--calendar-cell)+1px)+(var(--calendar-shown)-1)*var(--calendar-gap)))] justify-between gap-(--calendar-gap) focus-visible:ring-0 [&>:last-child_[data-slot=contribution-calendar-period]]:right-0 [&>:last-child_[data-slot=contribution-calendar-period]]:left-auto [&>:nth-child(-n+2)_[data-slot=contribution-calendar-period]]:hidden",
+        "grid auto-cols-fr grid-flow-col gap-(--calendar-gap) overflow-clip focus-visible:ring-0",
+        "w-[calc(var(--calendar-shown)*(var(--calendar-cell)+var(--calendar-gap))-var(--calendar-gap))]",
         "max-sm:in-data-recent-on-phone:[&>:nth-last-child(n+27)]:hidden",
         DAY_RING_CLASS,
         className,
@@ -174,10 +233,7 @@ export function ContributionCalendarGrid({
 export function ContributionCalendarWeek({ children, className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn(
-        "relative grid w-(--calendar-cell) shrink-0 grid-rows-7 gap-(--calendar-gap) pt-5",
-        className,
-      )}
+      className={cn("relative grid grid-rows-7 gap-(--calendar-gap) pt-5", className)}
       data-slot="contribution-calendar-week"
       {...props}
     >
@@ -194,7 +250,7 @@ export function ContributionCalendarPeriod({
   return (
     <span
       className={cn(
-        "text-faint text-2xs absolute top-0 left-0 font-mono whitespace-nowrap tabular-nums",
+        "text-faint text-2xs invisible absolute top-0 left-0 font-mono whitespace-nowrap tabular-nums",
         className,
       )}
       data-slot="contribution-calendar-period"
@@ -212,7 +268,7 @@ export function ContributionCalendarDay({
   return (
     <ChartInspectorPoint
       aria-hidden="true"
-      className={cn("size-(--calendar-cell) shrink-0 rounded-xs", className)}
+      className={cn("h-(--calendar-cell) w-full rounded-xs", className)}
       data-slot="contribution-calendar-day"
       {...props}
     />
