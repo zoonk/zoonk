@@ -91,6 +91,31 @@ function NextLevelChip() {
   return <Eyebrow>{useNextLevelChip()}</Eyebrow>;
 }
 
+/** The next level's start right under its title, so it can't read as opening the course below it. */
+function StudyNextActions({
+  certificates,
+  level,
+  startNextLevel,
+}: Pick<PlanSuggestionHost, "certificates" | "startNextLevel"> & { level: NextLevel | null }) {
+  if (!level && !certificates) {
+    return null;
+  }
+
+  return (
+    <SuggestionActions
+      main={
+        level ? (
+          <KeepGoingAction offer={level} startNextLevel={startNextLevel} />
+        ) : (
+          certificates && <CertificateAction certificates={certificates} primary />
+        )
+      }
+    >
+      {level && certificates && <CertificateAction certificates={certificates} primary={false} />}
+    </SuggestionActions>
+  );
+}
+
 /** A finished goal's way on, the offer Today leads with, beside the certificate it earned. */
 export function StudyNextSuggestion({
   certificates,
@@ -134,23 +159,14 @@ export function StudyNextSuggestion({
           </SuggestionDescription>
         )}
 
-        <RelatedCourses courseHref={courseHref} offer={offer} />
+        {!level && <RelatedCourses courseHref={courseHref} offer={offer} />}
 
-        {(level || certificates) && (
-          <SuggestionActions
-            main={
-              level ? (
-                <KeepGoingAction offer={level} startNextLevel={startNextLevel} />
-              ) : (
-                certificates && <CertificateAction certificates={certificates} primary />
-              )
-            }
-          >
-            {level && certificates && (
-              <CertificateAction certificates={certificates} primary={false} />
-            )}
-          </SuggestionActions>
-        )}
+        <StudyNextActions
+          certificates={certificates}
+          level={level}
+          startNextLevel={startNextLevel}
+        />
+        {level && <RelatedCourses courseHref={courseHref} offer={offer} />}
         {(claimFailed || startFailed) && <SuggestionSaveError />}
       </SlotContent>
     </Suggestion>

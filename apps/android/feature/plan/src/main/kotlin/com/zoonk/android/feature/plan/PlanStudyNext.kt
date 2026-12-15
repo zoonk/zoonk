@@ -79,10 +79,11 @@ internal fun StudyNextSuggestion(
         if (level != null) StageChip(stringResource(R.string.story_next_level))
         SuggestionHeader(title)
         if (level != null && level.courses.isEmpty()) SuggestionDescription(stringResource(R.string.story_next_level_line))
-        if (offer != null) {
-            val links = slot.links.closing(close)
-            NextCourseRows(offer) { links.course(it.courseId.toString()) }
+        val links = slot.links.closing(close)
+        val courses: @Composable () -> Unit = {
+            if (offer != null) NextCourseRows(offer) { links.course(it.courseId.toString()) }
         }
+        if (level == null) courses()
         if (level != null || certificates != null) {
             SuggestionActions {
                 level?.let { offered ->
@@ -93,6 +94,7 @@ internal fun StudyNextSuggestion(
                 certificateAction(level != null)
             }
         }
+        if (level != null) courses()
         if (start == NextLevelStart.Failed || host.claimFailed) SuggestionSaveError()
     }
 }

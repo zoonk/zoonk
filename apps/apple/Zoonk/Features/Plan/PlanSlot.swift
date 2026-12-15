@@ -636,6 +636,7 @@ func planFinishedTitle(_ offer: NextLevelOffer?) -> String {
 /// Main's `StudyNextSuggestion`: a finished goal's way on, the offer Today leads with, beside the
 /// certificate it earned. "Keep going" is the same press as Today's and the story's.
 private struct PlanFinishedSlot: View {
+  @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var store
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.isInSuggestionSheet) private var isInSheet
@@ -657,12 +658,19 @@ private struct PlanFinishedSlot: View {
       } else {
         VStack(alignment: .leading, spacing: 8) {
           words
-          related
+
+          if level == nil {
+            related
+          }
 
           ButtonRow(wraps: true) {
             actions(end.value)
           }
           .buttonStyle(.outline)
+
+          if level != nil {
+            related
+          }
 
           if failed {
             SuggestionSaveError()
@@ -726,9 +734,16 @@ private struct PlanFinishedSlot: View {
   @ViewBuilder private var related: some View {
     if let offer = context.plan.next {
       ForEach(offer.courses) { course in
-        PageLink(route: .course(courseId: course.courseId, title: course.title)) {
+        Button {
+          router.open(.course(courseId: course.courseId, title: course.title))
+        } label: {
           offer.courseRow(course)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .disclosureChevron()
+            .paddedAsDividedRow()
         }
+        .buttonStyle(.plain)
+        .padsItselfAsDividedRow()
       }
     }
   }
