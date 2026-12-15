@@ -187,6 +187,7 @@ function isOwnLanguage(lesson: ExerciseLesson) {
 
 export type CompletionStep = Pick<PlayableLibraryStep, "id" | "kind"> & {
   dictation: boolean;
+  isInteractiveTimeline: boolean;
   isMatch: boolean;
 };
 
@@ -208,12 +209,16 @@ function completionStep({
       return null;
     }
 
-    const isMatch =
-      kind === "activity" &&
-      "template" in screen.content &&
-      screen.content.template === "matchPairs";
+    const activity = kind === "activity" && "template" in screen.content ? screen.content : null;
 
-    return { dictation: false, id, isMatch, kind };
+    return {
+      dictation: false,
+      id,
+      isInteractiveTimeline:
+        activity?.template === "timeline" && activity.check.kind === "interaction",
+      isMatch: activity?.template === "matchPairs",
+      kind,
+    };
   }
 
   if (!isExerciseRow(row)) {
@@ -227,6 +232,7 @@ function completionStep({
     ? {
         dictation: kind === "listening" && exercise.sentence?.readsItself === true,
         id,
+        isInteractiveTimeline: false,
         isMatch: kind === "matchColumns",
         kind,
       }

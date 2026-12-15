@@ -145,9 +145,7 @@ function tallyCompletion({
     !tally.isComplete &&
     completionSteps.steps.some(
       (step) =>
-        step.kind === "activity" &&
-        step.content.template === "timeline" &&
-        step.content.check.kind === "interaction" &&
+        step.isInteractiveTimeline &&
         !optionalStepIds.has(step.id) &&
         !attempts.some((attempt) => attempt.stepId === step.id),
     );
