@@ -69,11 +69,16 @@ async function setup(model: string, privateRow = false) {
   }
 
   if (model === "Skill") {
-    const row = await skillFixture({ visibility });
+    const row = await skillFixture({ level: "advanced", visibility });
 
     return {
       id: row.id,
-      set: { description: "Correct description", example: "Example", name: "Corrected skill" },
+      set: {
+        description: "Correct description",
+        example: "Example",
+        level: "beginner",
+        name: "Corrected skill",
+      },
     };
   }
 

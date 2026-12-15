@@ -39,8 +39,13 @@ final class PlacementTestShots: XCTestCase {
       // The web's pictures use an 8 s clip: heard at the slower rate, both say 0:09.
       audio: .init(url: URL(string: "https://api.zoonk.test/a.mp3")!, durationMs: 8000),
       audioPending: false)
-    var pending = listening
-    pending.audioPending = true
+    let pending = LevelTest.Question(
+      id: id, options: listening.options, passage: listening.passage,
+      question: listening.question, skill: .listening, audio: nil, audioPending: true)
+    var unconfirmed = pending
+    unconfirmed.audioUnconfirmed = true
+    var unavailable = pending
+    unavailable.audioPending = false
     let store = PlanStore(api: PlanAPIStub(), cache: cache)
     let undo = PlacementResultUndo(
       goalId: id, changeId: id, lessons: 4, request: VisitRequest<Bool>(), plans: store,
@@ -126,7 +131,7 @@ final class PlacementTestShots: XCTestCase {
         "06-listening", true,
         AnyView(
           LevelTestQuestionScreen(
-            question: listening, number: 5, total: 12, canStop: true, targetLanguage: "pt",
+            question: listening, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )
@@ -136,7 +141,7 @@ final class PlacementTestShots: XCTestCase {
         "07-listening-large-text", false,
         AnyView(
           LevelTestQuestionScreen(
-            question: listening, number: 5, total: 12, canStop: true, targetLanguage: "pt",
+            question: listening, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )
@@ -147,7 +152,27 @@ final class PlacementTestShots: XCTestCase {
         "08-listening-audio-pending", false,
         AnyView(
           LevelTestQuestionScreen(
-            question: pending, number: 5, total: 12, canStop: true, targetLanguage: "pt",
+            question: pending, number: 5, total: 12, canStop: true,
+            isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
+            onDeferAudio: {}, onStop: {}
+          )
+          .environment(voice))
+      ),
+      (
+        "08b-listening-audio-retry", false,
+        AnyView(
+          LevelTestQuestionScreen(
+            question: unconfirmed, number: 5, total: 12, canStop: true,
+            isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
+            onDeferAudio: {}, onStop: {}
+          )
+          .environment(voice))
+      ),
+      (
+        "08c-listening-audio-unavailable", false,
+        AnyView(
+          LevelTestQuestionScreen(
+            question: unavailable, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )

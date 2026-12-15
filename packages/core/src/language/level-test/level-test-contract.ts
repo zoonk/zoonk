@@ -106,6 +106,8 @@ export const levelTestAnswerSchema = z.object({
   durationMs: z.int().min(0).default(0),
   id: z.string(),
   skipped: z.boolean().optional(),
+  /** Skipped for the learner because its recording wasn't coming: the test never asked it. */
+  unavailable: z.boolean().optional(),
 });
 
 const levelTestRangeSchema = z.object({ high: z.enum(CEFR_LEVELS), low: z.enum(CEFR_LEVELS) });
@@ -210,18 +212,18 @@ const questionViewSchema = z.object({
     .nullable()
     .meta({
       description:
-        "For listening, the message's recording; null while it's being made (audioPending) or when it couldn't be: then ask for it with POST /speech-clips when the learner plays it",
+        "The bank's listening recording. Null while pending or unavailable. A missing recording can be skipped without affecting the score and is never generated through /speech-clips",
     }),
   audioPending: z
     .boolean()
     .meta({
       description:
-        "The listening message's recording is still being made: read the test again in a few seconds",
+        "The bank still owes this recording. A later read of the test can return the clip",
     }),
   id: z.string(),
   level: z.enum(CEFR_LEVELS),
   options: z.array(z.string()),
-  passage: z.string().meta({ description: "For listening, the message the app reads aloud" }),
+  passage: z.string().meta({ description: "For listening, the transcript of the bank recording" }),
   question: z.string(),
   skill: questionSkillSchema,
 });

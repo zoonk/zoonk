@@ -274,3 +274,36 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
     page.getByRole("heading", { level: 1, name: "Choosing your first lessons" }),
   ).toBeVisible();
 });
+
+test("Leave opens Today while an onboarding answer is still on its way", async ({
+  authenticatedPage: page,
+  withProgressUser,
+}) => {
+  const goal = await createLearnGoal(withProgressUser.id, { onboarding: true });
+  const path = `/start/${goal.id}`;
+  await page.setViewportSize({ height: 860, width: 390 });
+  await page.goto(path);
+  const start = page.getByRole("button", { exact: true, name: "Start" });
+  await expectHydrated(start);
+  await start.click();
+  await atQuestion(page, 1);
+  const skip = page.getByRole("button", { name: "I don't know yet" });
+  const leave = testLeave(page);
+  await expectHydrated(skip);
+  await expectHydrated(leave);
+
+  await holdActionAnswer(page, path, {
+    start: () => skip.click(),
+    whileHeld: async () => {
+      await expect(skip).toBeDisabled();
+
+      await leave.click();
+
+      await expect(page).toHaveURL(/\/today$/u);
+      await expect(skip).toBeHidden();
+    },
+  });
+
+  await page.goto(path);
+  await atQuestion(page, 2);
+});

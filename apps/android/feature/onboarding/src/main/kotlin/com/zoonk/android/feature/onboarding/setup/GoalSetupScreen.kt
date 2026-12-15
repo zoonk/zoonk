@@ -283,7 +283,7 @@ fun GoalSetupScreen(
                         fold = fold,
                         previousAnswer = if (questionBack && vm.leaving == null) ({ vm.back() }) else null,
                         supportingPane = fold == null && (testing == null || bookFold == null),
-                        foldAside = testing == null,
+                        foldAside = testing?.asking == null,
                         aside = { view?.let { PlanSoFar(it.goal) } },
                         failure = setupFailure(vm, step, onReportAnswers),
                     ),

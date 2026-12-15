@@ -552,11 +552,6 @@ msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "짝꿍이 질문에 답하고 계획을 조정해 줘요."
 
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "xQ7ze5"
-msgid "A certificate for every course level, language level and plan you finish."
-msgstr "코스 레벨, 언어 레벨, 계획을 마칠 때마다 인증서를 받아요."
-
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"
 msgid "Glasses for your buddy and a medal for every challenge you win."
@@ -636,11 +631,9 @@ msgid "What you'll study until your goal, and what it covers."
 msgstr "목표를 이루기까지 공부할 내용과 목표에 포함된 내용을 확인해 보세요."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/auth-gate.tsx
-#: src/components/catalog-site/course-bar.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-start-bar.tsx
@@ -673,6 +666,7 @@ msgstr "짧은 설명"
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
@@ -840,8 +834,6 @@ msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
 msgstr "이 코스는 {courseLanguage}로 진행돼요. 레슨은 {language}로 진행돼요."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/app/[lang]/(home)/page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/public/start-free-note.tsx
@@ -2200,11 +2192,6 @@ msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "새 버전에 추가된 학습자의 계획과 진도 복구 작업을 실행할 수 있어요. 각 작업은 본인이 실행한 것으로 기록돼요."
 
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.z06lTS"
-msgid "It can't change course content by itself."
-msgstr "코스 콘텐츠를 직접 바꿀 수는 없어요."
-
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.hTEHLL"
@@ -2597,7 +2584,7 @@ msgid "We couldn't sign you in."
 msgstr "로그인하지 못했어요."
 
 #: src/app/global-not-found.tsx
-#: src/components/catalog/catalog-not-found.tsx
+#: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "페이지를 찾을 수 없어요"
@@ -2753,6 +2740,11 @@ msgstr "{count, plural, other {레슨 #개}}"
 msgctxt "marketing.j_7RA-"
 msgid "All lessons"
 msgstr "모든 레슨"
+
+#: src/components/catalog-site/course-bar.tsx
+msgctxt "qOX_mN"
+msgid "Start course"
+msgstr "코스 시작하기"
 
 #: src/components/catalog-site/course-bar.tsx
 msgctxt "vZu-i7"

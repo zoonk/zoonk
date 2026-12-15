@@ -267,6 +267,10 @@ final class MockDraftQueueTests: XCTestCase {
     XCTAssertFalse(
       queue.countsTowardsProgress(answer, initiallyStored: nil), "It counts while on its way")
 
+    let changed = draft("a", .choice(1))
+    XCTAssertTrue(queue.countsTowardsProgress(changed, initiallyStored: nil))
+    XCTAssertFalse(queue.countsTowardsProgress(answer.nextEdit(), initiallyStored: nil))
+
     gate.open()
     await queue.idle()
     XCTAssertTrue(queue.countsTowardsProgress(answer, initiallyStored: nil))
@@ -367,7 +371,12 @@ final class MockRunKeptAnswersTests: XCTestCase {
     XCTAssertEqual(unsent.read().map(\.answer), [.choice(1)])
 
     await transport.setOffline(false)
+    let gate = TestGate()
+    await transport.holdSaves(until: gate)
     let reopened = try await open(store)
+    XCTAssertFalse(reopened.isCountedAsAnswered(Self.itemOne))
+    XCTAssertEqual(MockSectionCounts(run: reopened).answered, 0)
+    gate.open()
     await reopened.queue.idle()
 
     XCTAssertEqual(reopened.drafts[Self.itemOne]?.answer, .choice(1))
@@ -513,14 +522,14 @@ final class MockRunKeptAnswersTests: XCTestCase {
     run.queue.stop()
   }
 
-  func testAFinishedMockClearsItsKeptAnswers() async throws {
+  func testAFinishedMockClearsItsKeptAnswersAndFollowsTheSubmittedEssay() async throws {
     unsent.keep(
       MockDraft(answer: .choice(0), durationMs: 0, unsure: false, itemId: Self.itemOne),
       inPlace: false)
-    let transport = MockTransport(itemIds: [Self.itemOne], status: "finished")
+    let transport = MockTransport(itemIds: [Self.itemOne], status: "finished", format: "essay")
+    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
 
-    _ = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
-
+    XCTAssertEqual(run.essayGrading, .grading)
     XCTAssertTrue(unsent.read().isEmpty)
     let saved = await transport.saved
     XCTAssertTrue(saved.isEmpty)
@@ -601,6 +610,12 @@ private actor MockTransport: ClientTransport {
     offline = value
   }
 
+  private var saveGate: TestGate?
+
+  func holdSaves(until gate: TestGate) {
+    saveGate = gate
+  }
+
   func endSession() {
     sessionEnded = true
   }
@@ -627,6 +642,7 @@ private actor MockTransport: ClientTransport {
     }
 
     if let body {
+      await saveGate?.wait()
       let data = try await Data(collecting: body, upTo: 1 << 20)
       let draft = try JSONDecoder().decode(MockDraft.self, from: data)
       saved.append(draft)
@@ -664,12 +680,23 @@ private actor MockTransport: ClientTransport {
       """
       : "null"
 
+    let essays =
+      status == "finished" && format == "essay"
+      ? """
+      [{"area":null,"context":null,"grade":null,"grading":true,"itemId":"\(itemIds[0])",
+        "question":"Write about cities.","status":"pending","text":"Cities grow.","unsure":false,
+        "writing":{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,
+        "minimumWords":1,"points":null,"taskKey":"essay","title":"Cities and transport","unit":"answer",
+        "criteria":[{"id":"c1","name":"Argument","points":null}]}}]
+      """
+      : "[]"
+
     return """
       {
         "adapt": null, "blockId": "01a18235-e60e-7dbb-a938-b0ae54987c58", "brainPower": 0,
         "breakUntil": null, "canMove": false, "ceremony": null, "certificates": [], "checklist": [],
         "current": \(currentJSON), "date": "2026-10-29", "day": null,
-        "essays": [], "examDocument": "notice", "examName": "Sample Exam", "examQuestions": null,
+        "essays": \(essays), "examDocument": "notice", "examName": "Sample Exam", "examQuestions": null,
         "fullLength": true, "goalId": "44444444-4444-4444-8444-444444444444", "leftOut": [],
         "minutes": 30, "missionMoment": null, "mistakes": [], "mockId": null, "number": 1, "passMarks": {"language": "en", "texts": ["Score at least 10 points."]},
         "practiceAvailable": false,

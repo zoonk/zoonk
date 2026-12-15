@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import {
@@ -49,10 +50,15 @@ export function useProposalAnswer(plan: FocusTestPlanActions | null) {
     setPressed(status);
 
     startTransition(async () => {
-      const answered =
-        (await plan
-          ?.decide({ changeId: change.id, quote: change.quote, status })
-          .catch(() => null)) ?? null;
+      const answered = plan
+        ? await untilNavigation(
+            plan.decide({ changeId: change.id, quote: change.quote, status }),
+          ).catch(() => null)
+        : null;
+
+      if (answered === LEFT) {
+        return;
+      }
 
       setFailed(!answered);
 

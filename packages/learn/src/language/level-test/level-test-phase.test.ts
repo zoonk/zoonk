@@ -116,22 +116,22 @@ describe(toOpenedLevelTestPhase, () => {
 
 describe(toListeningOut, () => {
   it("skips one question for as long as the recording was never delivered", () => {
-    expect(toListeningOut({ audioPending: true, heard: false, playFailed: false })).toBe("skip");
-    expect(toListeningOut({ audioPending: false, heard: false, playFailed: true })).toBe("skip");
+    expect(toListeningOut({ hasRecording: false, heard: false, playFailed: false })).toBe("skip");
+    expect(toListeningOut({ hasRecording: true, heard: false, playFailed: true })).toBe("skip");
   });
 
   it("ends the test's listening only for a learner who has a recording to play", () => {
-    expect(toListeningOut({ audioPending: false, heard: false, playFailed: false })).toBe(
+    expect(toListeningOut({ hasRecording: true, heard: false, playFailed: false })).toBe(
       "cantListen",
     );
   });
 
   it("counts a miss once the message has played to its end", () => {
-    expect(toListeningOut({ audioPending: false, heard: true, playFailed: false })).toBe(
+    expect(toListeningOut({ hasRecording: true, heard: true, playFailed: false })).toBe(
       "notUnderstood",
     );
 
-    expect(toListeningOut({ audioPending: true, heard: true, playFailed: false })).toBe(
+    expect(toListeningOut({ hasRecording: false, heard: true, playFailed: false })).toBe(
       "notUnderstood",
     );
   });

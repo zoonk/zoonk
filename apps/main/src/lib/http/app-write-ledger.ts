@@ -23,7 +23,8 @@ function getChannel(): BroadcastChannel | null {
   return channel;
 }
 
-function announceWrite() {
+export function noteSettledAppWrite() {
+  changed += 1;
   getChannel()?.postMessage(null);
 }
 
@@ -34,8 +35,7 @@ export function noteAppWrite<T>(request: Promise<T>): Promise<T> {
 
   const settle = () => {
     write.settled = true;
-    changed += 1;
-    announceWrite();
+    noteSettledAppWrite();
   };
 
   writes.add(write);

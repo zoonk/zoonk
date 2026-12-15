@@ -1,6 +1,5 @@
 import { type PlanItemStatus } from "@zoonk/db";
 import { type ExistingPlanItem } from "../path/plan-items";
-import { countLessons } from "./stand-in-lessons";
 
 export type WorkProgress = "setAside" | "studied" | "testedOut" | "todo";
 
@@ -20,19 +19,25 @@ export function isWorkFinished(status: PlanItemStatus): boolean {
   return progress === "studied" || progress === "testedOut";
 }
 
-type CountedLesson = Pick<
-  ExistingPlanItem,
-  "chapterId" | "kind" | "lessonId" | "lessons" | "skillId" | "status"
->;
+type CountedLesson = Pick<ExistingPlanItem, "lessons" | "status">;
 
-export function countLessonProgress(
-  lessons: readonly CountedLesson[],
-  deferredLessons = 0,
-): { lessonsDone: number; lessonsTotal: number } {
-  return {
-    lessonsDone: countLessons(lessons.filter((item) => getWorkProgress(item.status) === "studied")),
-    lessonsTotal:
-      deferredLessons +
-      countLessons(lessons.filter((item) => getWorkProgress(item.status) !== "testedOut")),
-  };
+export function countLessonProgress(lessons: readonly CountedLesson[]) {
+  return lessons.reduce(
+    (counts, item) => {
+      const progress = getWorkProgress(item.status);
+
+      if (progress === "setAside") {
+        return counts;
+      }
+
+      const count = Math.max(1, item.lessons ?? 1);
+
+      return {
+        known: counts.known + (progress === "testedOut" ? count : 0),
+        studied: counts.studied + (progress === "studied" ? count : 0),
+        total: counts.total + count,
+      };
+    },
+    { known: 0, studied: 0, total: 0 },
+  );
 }

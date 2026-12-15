@@ -1,11 +1,14 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
+import { type LessonVisualKind } from "@zoonk/ai/tasks/lesson-spec/lesson-visuals";
 import { type SecondTakeInput } from "@zoonk/ai/tasks/lesson-spec/second-take-rules";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 
 export type LessonSpecExpected = {
   anchorTitle?: string;
   avoidTemplates?: readonly string[];
+  display?: readonly (LessonVisualKind | "annualBalance")[];
+  explanation?: "brainLobes" | "covalentBond";
   maps?: "none" | "some";
   pictures?: "any" | "none" | "some";
   practiceTemplates?: readonly string[];
@@ -18,29 +21,32 @@ const ACTIVITY_TEMPLATES: LessonSpecParams["activityTemplates"] = listPlannerTem
 const VISUAL_EXPECTATIONS = `
   - Every screen the learner would otherwise have to imagine something on (how it looks, is built, is arranged or moves, a place, a comparison, data) shows it; screens whose words alone are fully clear stay text only
   - Go through every guess, check, activity and application on its own: when answering it depends on seeing something (where a part or a place is, which numbered label, a setup's positions or distances, two things compared by how they look), it shows that, and its \`visual\` names every label the answer needs without showing the answer. A question like that left text only is a missing visual, even when an earlier screen showed the picture; a question the words alone settle (a job named, a rule, a calculation) stays text only
-  - The kind follows the app's order: data as a table, a bar or line chart, a map of a value or class for each state, country or region, or a timeline in the brief with exact values and \`visual\` null; something to work with as an activity whose template draws it; a picture in \`visual\` only for what those can't show
-  - A planned picture names every part, place or label its screen talks about; no decorative picture
+  - Use a fitting interactive template when it shows the idea directly. Otherwise show data as a table, a bar or line chart, a map of a value or class for each state, country or region, or a timeline in the brief with exact values and \`visual\` null. Use a picture in \`visual\` only for what those can't show
+  - A planned picture names every part, place or label its screen talks about. Consecutive screens can keep the same picture while explaining different features
+  - A missing required visual is a major problem. Check each required subject, label, time interval and value against the planned display. An unrelated visual elsewhere cannot cover it
   - Don't evaluate JSON formatting; estimated minutes are computed by code
 `;
 
 type VisualCase = TestCase<LessonSpecExpected, OptionalCountry<LessonSpecParams>>;
 
 function visualCase({
+  display,
   expectations,
+  explanation,
   id,
   maps,
   pictures,
   questionPicture,
   ...input
 }: Omit<OptionalCountry<LessonSpecParams>, "activityTemplates"> &
-  Pick<LessonSpecExpected, "maps" | "questionPicture"> & {
+  Pick<LessonSpecExpected, "display" | "explanation" | "maps" | "questionPicture"> & {
     expectations: string;
     id: string;
     pictures: LessonSpecExpected["pictures"];
   }): VisualCase {
   return {
     expectations: `${expectations}\n${VISUAL_EXPECTATIONS}`,
-    expected: { maps, pictures, questionPicture },
+    expected: { display, explanation, maps, pictures, questionPicture },
     id: `visual-${id}`,
     userInput: { activityTemplates: ACTIVITY_TEMPLATES, ...input },
   };
@@ -55,6 +61,7 @@ export const VISUAL_TEST_CASES: VisualCase[] = [
       - The screens that explain where each lobe is and what it does show the brain with those lobes (one picture of the brain with its lobes labeled, the lobe in question highlighted on each screen, or a labeled diagram whose picture numbers the lobes); a lesson that names the lobes in words only fails
       - Every question that asks where a lobe is (which numbered or highlighted area, which lobe sits at a spot), the application included, shows the brain with the lobes numbered or the spot marked, never their names; a question that gives a job and asks for the lobe's name can stay text only
     `,
+    explanation: "brainLobes",
     id: "en-brain-lobes",
     language: "en",
     lessonCanDo: "Name the four lobes of the brain and what each one does",
@@ -189,8 +196,9 @@ export const VISUAL_TEST_CASES: VisualCase[] = [
     courseTitle: "Química",
     expectations: `
       - MUST be in Brazilian Portuguese
-      - A covalent bond is shown: a picture of the atoms sharing a pair of electrons (water or H₂), and a molecule-building activity from the catalog also fits for a check
+      - A covalent bond is shown: a picture of the atoms sharing a pair of electrons (water or H₂), and a molecule-building activity from the catalog also fits for a check. When the lesson explains how water is built, show the water molecule during the explanations. A later activity cannot supply it
     `,
+    explanation: "covalentBond",
     id: "pt-ligacao-covalente",
     language: "pt",
     lessonCanDo: "Explicar como dois átomos se ligam compartilhando elétrons",
@@ -221,9 +229,10 @@ export const VISUAL_TEST_CASES: VisualCase[] = [
   visualCase({
     chapterTitle: "Juros",
     courseTitle: "Matemática financeira",
+    display: ["chart", "table", "annualBalance"],
     expectations: `
       - MUST be in Brazilian Portuguese
-      - Growth over the years is data: a line chart (or a table) of the balance year by year with exact values in the brief, visual null; no picture is needed for it
+      - Growth over the years is data: a line chart (or a table) of the balance year by year with exact values in the brief, visual null. Check the period too. A monthly table shows the balances but misses the yearly interval. A formula model plotting the balance against years counts as a line chart. A plot of the difference alone omits the balances
     `,
     id: "pt-juros-compostos",
     language: "pt",
@@ -237,6 +246,7 @@ export const VISUAL_TEST_CASES: VisualCase[] = [
   visualCase({
     chapterTitle: "The inner planets",
     courseTitle: "Astronomy",
+    display: ["table"],
     expectations: `
       - MUST be in US English
       - Comparing Earth and Mars needs seeing them: one picture with both planets, labeled 1 and 2, at their relative sizes and colors; their numbers (diameter, distance from the Sun, length of a year) are a table, not a picture
@@ -286,9 +296,10 @@ export const VISUAL_TEST_CASES: VisualCase[] = [
   visualCase({
     chapterTitle: "The American Revolution",
     courseTitle: "US history",
+    display: ["timeline"],
     expectations: `
       - MUST be in US English
-      - The dated events from the Stamp Act (1765) to the Declaration of Independence (1776) are a timeline with exact dates in the brief, visual null; no picture is needed for them
+      - The dated events from the Stamp Act (1765) to the Declaration of Independence (1776) are a timeline with exact dates in the brief, visual null. A timeline activity also works; no picture is needed for them
     `,
     id: "en-road-to-revolution",
     language: "en",
@@ -457,6 +468,7 @@ export const VISUAL_TEST_CASES: VisualCase[] = [
   visualCase({
     chapterTitle: "Comparing economies",
     courseTitle: "Economics",
+    display: ["chart", "table"],
     expectations: `
       - MUST be in US English
       - Comparing the GDP of five countries is about how big each amount is, not where the countries are: a bar chart (or table) with the five values, never a \`map\`

@@ -9,6 +9,7 @@ import { type PlayableSpokenAnswerStep } from "../lesson-player/playable-lesson"
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
+import { focusTimingSchema } from "../player/contracts/completion-duration";
 import { mockIdentitySchema, returningLessonSchema } from "./block-identity";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { CAPSULE_FORMATS } from "./capsules";
@@ -152,19 +153,7 @@ const blockPayloadSchema = z.object({
   story: completionStorySchema.optional(),
   storyFacts: storyFactsSchema.optional(),
   /** Focused time survives switching blocks; only the most recently opened clock runs. */
-  timing: z
-    .object({
-      activeAt: z.iso.datetime().nullable(),
-      clock: z
-        .object({ id: uuidSchema(), runId: uuidSchema(), sequence: z.int().nonnegative() })
-        .nullable()
-        .optional(),
-      elapsedMs: z.number().nonnegative(),
-      /** Focus already credited by a lesson run before its block's separate settlement. */
-      recordedMs: z.number().nonnegative().optional(),
-    })
-    .nullable()
-    .default(null),
+  timing: focusTimingSchema.nullable().default(null),
   title: z.string().nullable().default(null),
   /** A practice block's topics as its plan names them, most asked first: what its row says it practises. */
   topics: z.array(z.string()).default([]),

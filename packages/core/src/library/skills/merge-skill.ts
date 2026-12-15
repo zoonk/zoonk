@@ -100,7 +100,23 @@ async function movePointers(tx: TransactionClient, { duplicate, survivor }: Skil
   await Promise.all([
     tx.attempt.updateMany(move),
     tx.mistake.updateMany(move),
-    tx.planItem.updateMany(move),
+    tx.$executeRaw`
+      UPDATE plan_items AS item
+      SET skill_id = ${survivor.id}::uuid, updated_at = now(),
+        facts = CASE WHEN item.kind IN ('lesson', 'chapter') AND item.facts->'subject' IS NULL
+          AND origin.area IS NOT NULL
+          THEN jsonb_set(COALESCE(item.facts, '{}'::jsonb), '{subject}',
+            jsonb_build_object('area', origin.area, 'extra', origin.extra))
+          ELSE item.facts END
+      FROM plans p LEFT JOIN LATERAL (
+        SELECT COALESCE(skill->>'area', p.graph->'phases'->((skill->>'phase')::int)->>'name') AS area,
+          COALESCE(skill->'extra' = 'true'::jsonb, false) AS extra
+        FROM jsonb_array_elements(p.graph->'skills') skill
+        WHERE skill->>'skillId' = ${duplicate.id}
+        LIMIT 1
+      ) origin ON true
+      WHERE item.plan_id = p.id AND item.skill_id = ${duplicate.id}::uuid
+    `,
     tx.item.updateMany(move),
     tx.step.updateMany(move),
   ]);

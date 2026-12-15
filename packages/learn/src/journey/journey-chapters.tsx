@@ -16,6 +16,7 @@ import { usePlanScreen } from "../plan/plan-context";
 import { FoldRow } from "../today/today-fold-row";
 import { FarTopicSheet } from "../topic-outline/far-topic-sheet";
 import { useTopicOutlineActions } from "../topic-outline/topic-outline-actions";
+import { useWritingLine } from "../topic-outline/use-far-topic-line";
 import { ChapterCells } from "./chapter-cells";
 import { ChapterRowMark } from "./chapter-row-mark";
 import { getChapterWindow } from "./chapter-window";
@@ -71,6 +72,7 @@ function ChapterRow({
   rail: RailState | null;
 }) {
   const title = useChapterTitle();
+  const writingLine = useWritingLine();
   const isNext = chapter.state === "current";
   const outlineActions = useTopicOutlineActions();
   const onRail = railProps(rail);
@@ -81,7 +83,12 @@ function ChapterRow({
         <ChapterRowMark chapter={chapter} onRail={rail !== null} />
       </span>
       <PathRowBody value={chapter.cells && <ChapterCells cells={chapter.cells} />}>
-        <span className="line-clamp-2 font-medium">{title(chapter)}</span>
+        <span className="font-medium wrap-anywhere">{title(chapter)}</span>
+        {chapter.writing && !chapter.far && !chapter.chapterId && (
+          <span className="text-muted-foreground text-xs">
+            {writingLine({ far: chapter.far, lessons: chapter.lessonsTotal })}
+          </span>
+        )}
       </PathRowBody>
     </>
   );

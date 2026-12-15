@@ -23,18 +23,15 @@ export function LearnerClockProvider({
   return <LearnerClockContext value={clock}>{children}</LearnerClockContext>;
 }
 
-function readClock({
-  mounted,
-  snapshot,
-}: {
-  mounted: boolean;
-  snapshot: LearnerClockSnapshot | null;
-}): LearnerClock {
-  if (snapshot) {
-    return { now: new Date(snapshot.now), timeZone: snapshot.timeZone };
+export function useServerClock(enabled: boolean): LearnerClock | null {
+  const clock = use(LearnerClockContext);
+
+  if (!clock || !enabled) {
+    return null;
   }
 
-  return { now: new Date(), timeZone: mounted ? getLocalTimeZone() : "UTC" };
+  const snapshot = use(clock);
+  return { now: new Date(snapshot.now), timeZone: snapshot.timeZone };
 }
 
 /**
@@ -44,10 +41,10 @@ function readClock({
  * hydration draw in UTC.
  */
 export function useLearnerClock(): LearnerClock {
-  const clock = use(LearnerClockContext);
   const mounted = useIsMounted();
-  const snapshot = clock && !mounted ? use(clock) : null;
-  const drawn = useFirstValue(() => readClock({ mounted, snapshot }));
+  const snapshot = useServerClock(!mounted);
 
-  return drawn;
+  return useFirstValue(
+    () => snapshot ?? { now: new Date(), timeZone: mounted ? getLocalTimeZone() : "UTC" },
+  );
 }

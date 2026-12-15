@@ -43,6 +43,8 @@
   "account_sign_in_title": "06e6ce7df07f28e2017aca3e8f573b1a73a9beb2e69bc9cf0e482008996a54b2",
   "account_sign_out_failed": "ba61910c03f331c2cb62f26994d919a042e1113b75ff478741ed4604751985fe",
   "account_terms": "54726db05126ce3184136a8ae980d87c03e0a53cf82c09af58f7192c13b3c56d",
+  "account_unavailable": "82918b6a63cf33979484872ec3ad07d3893608c676fcd29e8275b0dbdf847c7b",
+  "account_unavailable_description": "75580378e556c0b4ea67c69840af4f27ba022e125e7927b3cd05470efc09edcf",
   "account_username": "116da6b06e9f55e5f645c5e54bd3bd28b99e38f1bcb7ac972230161e01296b6f",
   "account_username_available": "66fdb8556eb7a0b55597c626cf4ba25effeff3ca916879a6196ab3bb66472194",
   "account_username_checking": "5a8fd0d9e4421dc83d5c7f81e4b765c06886b4848d2b3937827693debefb0eb7",
@@ -103,6 +105,8 @@
     <string name="account_username_taken">%1$s zaten kullanılıyor</string>
     <string name="account_username_rules">3–30 karakter. Yalnızca a–z harfleri, rakamlar ve alt çizgi.</string>
     <string name="account_save_failed">Profilini kaydedemedik. Tekrar dene.</string>
+    <string name="account_unavailable">Hesaba erişilemiyor</string>
+    <string name="account_unavailable_description">Oturumun hâlâ açık. Bağlantını kontrol et ve tekrar dene.</string>
     <string name="account_menu_settings">Ayarlar</string>
     <string name="account_menu_subscription">Abonelik</string>
     <string name="account_menu_pricing">Fiyatlar</string>

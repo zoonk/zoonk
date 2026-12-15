@@ -1,8 +1,9 @@
+import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { FEATURE_CONTENT, getFeaturePageMetadata } from "@/components/marketing/feature-content";
 import { FeaturePage } from "@/components/marketing/feature-page";
+import { PublicNotFound } from "@/components/public/public-not-found";
 import { FEATURE_SLUGS, isFeatureSlug } from "@/lib/public/marketing-pages";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/features/[slug]">;
 
@@ -22,14 +23,18 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return isFeatureSlug(slug) ? getFeaturePageMetadata(slug) : {};
+  return isFeatureSlug(slug) ? getFeaturePageMetadata(slug) : getNotFoundMetadata();
 }
 
 export default async function Feature({ params }: Props) {
   const { slug } = await params;
 
   if (!isFeatureSlug(slug)) {
-    notFound();
+    return (
+      <NotFoundPage>
+        <PublicNotFound />
+      </NotFoundPage>
+    );
   }
 
   return <FeaturePage content={await FEATURE_CONTENT[slug]()} slug={slug} />;

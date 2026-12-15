@@ -445,15 +445,13 @@ describe(followUpsWorkflow, () => {
       },
     });
 
-    await runFollowUps(user.id);
+    await Promise.all([runFollowUps(user.id), runFollowUps(user.id)]);
 
-    await vi.waitFor(async () => {
-      await expect(countOwed(user.id)).resolves.toBe(0);
+    await expect(countOwed(user.id)).resolves.toBe(0);
 
-      await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      ).resolves.toMatchObject({ payload: { story: { beats: expect.any(Array) } } });
-    }, WAIT);
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+    ).resolves.toMatchObject({ payload: { story: { beats: expect.any(Array) } } });
   });
 
   it("retries a failed model call in its step until the work is done", async () => {

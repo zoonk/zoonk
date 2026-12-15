@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "testout_already_skipped": "1ae1f6ff0c68ee3f6cb1645eefd5ff25b995bbcc6289db1e0ff29fdd19dfb4fa",
-  "testout_answered": "cfb30b40c6152537780943dfa2324ceeb21a0a7313071154e47585de81e9f0e8",
+  "testout_answered": "f7d75feb0f67c4de3ce5c3904fa229b6dc81c77db5a7477fee4e2f9ddf76b7a8",
   "testout_aside_title": "6ba8a366fea648dfab604c286b65db738d4ac4d6422da7bd8b19599cfa970030",
   "testout_continue": "252ed225e3a947b8962c40f1c02d2098da9d89b2fea0421e72de8a4c18292a50",
   "testout_intro_detail": "d1b5d3666def8dd9d1af953188d306a6588a95cb25921fa1cbf6a6bb003b11f7",
@@ -11,12 +11,12 @@
   "testout_lessons_back_other": "a600b08b89c4666a5168f76e6accc3837c1ac13e9831451dad500aaa504a9c11",
   "testout_lessons_left": "951e60fc3caf430dc7a073ffd2ad2420b6da506acd4b516157713c65f1ce0ffc",
   "testout_lessons_off": "d536f34f792506af4ea8ea8e0a9447fde4e449f715f9a1088ddf322cd191c77b",
-  "testout_not_passed": "888134274886b6fad6f123a406927a7131ac2ced7a9300845829ba5554944022",
-  "testout_not_passed_detail": "bebec04c8b07d7a6cba25fb0a218c0bdcc940c3e351651ed864bfcd83cd82610",
+  "testout_not_passed": "7b7f59fd2cf407b81a489217623554a24b855f1b46b358b7ddbf7dcd9211c5b6",
+  "testout_not_passed_detail": "27d8572d6238543104a24c5e0f35b64f1813fecc3efbaa4d12df115ea9559bb6",
   "testout_nothing_to_skip": "f34335d62e1bc742e12d8f57bd25469ffba0f25bb068b744e03f0543e0bebc3a",
   "testout_passed": "98144267b93afd518dd71371439562f76e6ff42ed9cd538bfd9cbe02283796f9",
   "testout_right": "4845b858785966dfa17f92056763d2296c4b9c24670d7babf35a62282e5a81cc",
-  "testout_rule": "be1b7eca05b8b080be0c6ca6c0620d2bdc7bd59454357a80601f35b636dab337",
+  "testout_rule": "fe9adaeac353eeba452c79ef7d4e03b9a7ee817a409ee0023a43fc03592a4c6b",
   "testout_skips_lessons": "bceabdd32df0b623560e61b78ab3a92438b1303c97762ed8cea41fd319674bbe",
   "testout_start": "f8c1dd370fe68feeeda98111ed85f4e32f0201c55259e3d9b4d51137fe2f4dbb",
   "testout_stopped": "18a0e16e2d8ef175dba80d80b2f5d0ef7ce42268ebcdb5f1e71ca0b5999c56a4",
@@ -43,7 +43,7 @@
         <item quantity="many">100%% poprawnych odpowiedzi pomija %d lekcji</item>
         <item quantity="other">100%% poprawnych odpowiedzi oznacza pominięcie %d lekcji</item>
     </plurals>
-    <string name="testout_rule">Lekcje z tego, co już znasz, zostaną usunięte z planu. Informację zwrotną otrzymasz dopiero na końcu.</string>
+    <string name="testout_rule">Lekcje z tego, co już znasz, zostaną usunięte z planu. Informację zwrotną otrzymasz dopiero na końcu.</string>
     <string name="testout_aside_title">Co pominiesz po zaliczeniu testu</string>
     <plurals name="testout_lessons_left">
         <item quantity="one">%d lekcja</item>
@@ -52,11 +52,11 @@
         <item quantity="other">%d lekcji</item>
     </plurals>
     <string name="testout_passed">Test zaliczony</string>
-    <string name="testout_not_passed">Jeszcze nie, ale to w porządku</string>
+    <string name="testout_not_passed">Jeszcze nie, ale to w porządku</string>
     <!-- A test's result after the learner stopped it early. -->
     <string name="testout_stopped">Twoje odpowiedzi są zapisane</string>
     <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
-    <string name="testout_answered">%1$s z %2$s pytań ma już odpowiedź</string>
+    <string name="testout_answered">%1$s z %2$s pytań ma już odpowiedź</string>
     <!-- A test stopped early: how many of its answers were right. -->
     <plurals name="testout_right">
         <item quantity="one">%1$s poprawna odpowiedź</item>
@@ -64,7 +64,7 @@
         <item quantity="many">%1$s poprawnych odpowiedzi</item>
         <item quantity="other">%1$s poprawnej odpowiedzi</item>
     </plurals>
-    <string name="testout_not_passed_detail">Te lekcje zostaną w planie, a twoje odpowiedzi pomogą zacząć je od odpowiedniego miejsca.</string>
+    <string name="testout_not_passed_detail">Te lekcje zostaną w planie, a twoje odpowiedzi pomogą zacząć je od odpowiedniego miejsca.</string>
     <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
     <string name="testout_nothing_to_skip">Nie ma czego pominąć</string>
     <!-- The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level. -->

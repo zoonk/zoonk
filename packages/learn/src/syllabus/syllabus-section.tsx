@@ -1,5 +1,6 @@
 "use client";
 
+import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CoverageBar, CoverageLegend } from "../_components/coverage-bar";
@@ -34,12 +35,14 @@ const QUESTIONS_COLUMNS_CLASS = "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_m
 /** One line a subject: its name, then its bar, so the bars sort the subjects by eye. */
 const ROW_GRID_CLASS = cn(
   "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(5rem,40%)] items-center gap-x-3.5 py-2",
+  "@max-2xs/subjects:grid-cols-1 @max-2xs/subjects:gap-y-1",
   "@lg/subjects:grid-cols-[minmax(0,1fr)_minmax(7rem,14rem)]",
   QUESTIONS_COLUMNS_CLASS,
 );
 
 const NOTE_GRID_CLASS = cn(
   "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_fit-content(50%)] items-center gap-x-3.5 py-2",
+  "@max-2xs/subjects:grid-cols-1 @max-2xs/subjects:gap-y-1 @max-2xs/subjects:*:text-start",
   "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_fit-content(50%)]",
 );
 
@@ -105,9 +108,11 @@ function SubjectRow({
 }
 
 export function SyllabusSection({
+  choices,
   subjectHref,
   syllabus,
 }: {
+  choices: readonly ExamChoiceView[];
   subjectHref: (key: string) => string;
   syllabus: SyllabusSectionView;
 }) {
@@ -129,6 +134,7 @@ export function SyllabusSection({
       <SharedExamsNote sharedExams={syllabus.sharedExams} />
 
       <SubjectGroups
+        choices={choices}
         renderSubject={(subject) => (
           <SubjectRow
             href={subjectHref(subject.key)}

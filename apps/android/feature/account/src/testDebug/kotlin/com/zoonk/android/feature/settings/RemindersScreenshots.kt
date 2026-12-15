@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.settings
 
-import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.isDialog
@@ -13,6 +12,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
+import com.zoonk.android.data.waitFor
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
@@ -25,7 +25,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -71,11 +70,7 @@ class RemindersScreenshots {
     private fun show(onNavigator: (AppNavigator) -> Unit = {}) {
         val app = AppContainer.preview(compose.activity, account = account(ANA))
         app.scope.launch { app.sessions.restore() }
-        repeat(RESTORE_TRIES) {
-            shadowOf(Looper.getMainLooper()).idle()
-            if (app.sessions.state.value is SessionState.SignedIn) return@repeat
-            Thread.sleep(RESTORE_WAIT_MILLIS)
-        }
+        compose.waitFor { app.sessions.state.value is SessionState.SignedIn }
         app.reminderWithPlan(on = true)
         compose.setContent {
             val navigator = rememberAppNavigator()
@@ -91,10 +86,5 @@ class RemindersScreenshots {
         val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
         val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
         writeRender(file, bitmap)
-    }
-
-    private companion object {
-        const val RESTORE_TRIES = 100
-        const val RESTORE_WAIT_MILLIS = 20L
     }
 }

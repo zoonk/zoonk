@@ -22,7 +22,7 @@ struct GoalStartScreen: View {
 
   private var needsAccount: Bool? {
     guard let summary = learner.summary.value else {
-      return session.state == .restoring || session.authenticatedSession != nil ? nil : false
+      return session.state.isSignedOut ? false : nil
     }
 
     return summary.identity.isAnonymous && !summary.followedGoals.isEmpty
@@ -503,11 +503,7 @@ struct DraftView: View {
           await card.refresh()
         }
       case .idle, .loading, .empty:
-        ZoonkList {
-          ProgressView()
-            .frame(maxWidth: .infinity)
-            .listRowBackground(Color.clear)
-        }
+        PageLoading()
       }
     }
     // Hiding the system's Back also stops the edge swipe; the one in its place says Back waits.

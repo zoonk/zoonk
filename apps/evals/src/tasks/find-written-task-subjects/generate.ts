@@ -1,4 +1,4 @@
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import {
   type WrittenTaskInput,
   type WrittenTaskSubjects,
@@ -41,6 +41,7 @@ export async function generateTaskSubjects(
     model: input.model,
     names,
     reasoning: input.reasoning,
+    serviceTier: taskServiceTier("find-written-task-subjects"),
     tasks: input.tasks,
     useFallback: false,
   });

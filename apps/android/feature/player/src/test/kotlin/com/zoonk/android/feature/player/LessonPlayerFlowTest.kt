@@ -194,10 +194,16 @@ class LessonPlayerFlowTest {
         tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         tap(appString(R.string.player_action_continue))
-        rule.onRoot().performKeyInput { repeat(3) { pressKey(Key.Two) } }
+        rule.onRoot().performKeyInput {
+            pressKey(Key.Tab)
+            repeat(3) { pressKey(Key.Two) }
+        }
         tap(appString(R.string.player_action_check))
         tap(appString(R.string.player_action_continue))
-        rule.onRoot().performKeyInput { pressKey(Key.One) }
+        rule.onRoot().performKeyInput {
+            pressKey(Key.Tab)
+            pressKey(Key.One)
+        }
         rule.onNodeWithText(appPlural(R.plurals.activities_sorting_sorted_count, 1, 1, 3)).assertExists()
 
         val sorted = """{"kind":"activity","answer":{"kind":"assignment","pairs":{"i1":"chemical","i2":"physical","i3":"chemical"}}}"""
@@ -307,6 +313,23 @@ class LessonPlayerFlowTest {
             harness.catalog.lessonStarted[LESSON_ID]
                 .state.value,
         )
+    }
+
+    @Test
+    fun aChangedSortingActivityExplainsWhyTheAnswerWasNotChecked() {
+        play(listOf(ActivityFixtures.step("categorize", id = "sort"), summaryStep("end"))) {
+            grade = { _, _ -> checkResult(isCorrect = false, checked = false) }
+        }
+
+        rule.onRoot().performKeyInput {
+            pressKey(Key.Tab)
+            repeat(3) { pressKey(Key.Two) }
+        }
+        tap(appString(R.string.player_action_check))
+        rule.waitUntil { viewModel.state.value?.phase == LessonPhase.Feedback }
+
+        rule.onNodeWithText(appString(R.string.player_verdict_unchecked)).assertExists()
+        rule.onNodeWithText(appString(R.string.player_unchecked_updated)).assertExists()
     }
 
     @Test
@@ -860,6 +883,7 @@ class LessonPlayerFlowTest {
         play(listOf(ActivityFixtures.step("categorize")))
 
         rule.onRoot().performKeyInput {
+            pressKey(Key.Tab)
             pressKey(Key.Two, pressDurationMillis = 1_000)
             pressKey(Key.One)
         }

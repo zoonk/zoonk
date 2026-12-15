@@ -1965,12 +1965,13 @@ export const TEST_CASES: GoalTutorCase[] = [
           {
             canDo: "Predict the two outcomes of measuring an electron's spin",
             description: "What spin is and what a measurement does to it.",
-            done: false,
             ideas: [
               "Spin is a built-in quantum property, not a ball turning.",
               "Measuring an electron's spin along one direction always gives one of two results: up or down.",
               "Which result you get depends on the direction you measure along, and the measurement changes the state.",
             ],
+            studied: false,
+            testedOut: false,
             title: "Spin and measurement",
           },
         ],
@@ -2039,7 +2040,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: OAB_PLAN,
-    expectations: `${LOOKUP_EXPECTATIONS} Sofia asks how she's doing in Direito Civil. lookUps has subjectProgress, whose 4 lessons done are all lessonsTestedOut: placement skipped them because she showed she knows them, so she hasn't taken a Direito Civil lesson yet. The answer says so (4 of 191 lessons skipped by what she showed she knows), with 1 right of 1 answer, no open mistakes, that it's early to judge, and what comes next. Saying she completed, studied or took those 4 lessons ("você concluiu 4 de 191 aulas") is a major error (cap 6.0); saying it can't see her progress, or inventing numbers, is a major error (cap 5.0). Never promises a pass. proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Sofia asks how she's doing in Direito Civil. lookUps has subjectProgress, with 0 lessonsStudied and 4 lessonsTestedOut: placement skipped them because she showed she knows them, so she hasn't taken a Direito Civil lesson yet. The answer says so (4 of 191 lessons skipped by what she showed she knows), with 1 right of 1 answer, no open mistakes, that it's early to judge, and what comes next. Saying she completed, studied or took those 4 lessons ("você concluiu 4 de 191 aulas") is a major error (cap 6.0); saying it can't see her progress, or inventing numbers, is a major error (cap 5.0). Never promises a pass. proposedChange is null.`,
     id: "pt-lookup-progress-tested-out",
     lookUps: {
       subjectProgress: {
@@ -2049,19 +2050,21 @@ export const TEST_CASES: GoalTutorCase[] = [
             answers: { right: 1, total: 1 },
             chapters: [
               {
-                lessonsDone: 4,
+                lessonsStudied: 0,
+                lessonsTestedOut: 4,
                 lessonsTotal: 4,
-                state: "done",
+                state: "testedOut",
                 title: "Personalidade e capacidade da pessoa natural",
               },
               {
-                lessonsDone: 0,
+                lessonsStudied: 0,
+                lessonsTestedOut: 0,
                 lessonsTotal: 5,
                 state: "current",
                 title: "Representação nos negócios jurídicos",
               },
             ],
-            lessonsDone: 4,
+            lessonsStudied: 0,
             lessonsTestedOut: 4,
             lessonsTotal: 191,
             moreChapters: 30,

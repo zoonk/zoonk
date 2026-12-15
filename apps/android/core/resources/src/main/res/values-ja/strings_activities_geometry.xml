@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_geometry_badge_build_it": "111ea4ab86b5b4b431d34e8736dea5270cede274dbc8b37c08c20811b680b619",
   "activities_geometry_badge_drag_corner": "674f1f4114069f1a1d6cf328106408d882c1210ba0df9cafa6425c9f9a12b7de",
   "activities_geometry_badge_move_curve": "8438f204ae34cdbd2a67a3794b8fac87805f5cb60622cd2ad718343acedde641",
   "activities_geometry_badge_turn_it": "fcc83adf91d372f9d7ed5d37def5aeb768c49e56ebb5d446155a46151cf2760f",
@@ -61,9 +60,11 @@
   "activities_geometry_molecule_atom": "722efae40536e21544605b93a4b779816948d80d4da8f1dcaa5382f5257949b1",
   "activities_geometry_molecule_atom_bonds": "8e0a1f292830b50a97b800b073103f9a4878267471f109513ced79a38cf9eaf2",
   "activities_geometry_molecule_bonds": "d5ea7e677f95f4118a3866af97c768591e77c2eb2132cb6fbf592f1116b28be6",
-  "activities_geometry_molecule_bonds_in_all": "a11950cd30128dac516616f1e10efa539dd05ec1e60295e5031716d0a41de291",
+  "activities_geometry_molecule_bonds_in_all": "c0b9c8924bb1a5c7027b18ea82b2b02525e11fd856604abd64f6d6e014a1b2bd",
   "activities_geometry_molecule_build": "6b739b58b30b1e6c0870fa38b924fb5d30f6331a37ad8089a405412ddcc22e6d",
   "activities_geometry_molecule_built": "8bfe096b949994ea8ac8ef0fce163f4aedd7b642a0a8b63b0e7aa118fbff00e6",
+  "activities_geometry_molecule_count_double": "27b2fd3ff12e46796d5fac3ee4b9f82aaf1e5aede28183d235680fb58cb02bc3",
+  "activities_geometry_molecule_count_triple": "280cf0eebac9b4cc86bf3cbcd30e86991d839d3e3d28d87c5b50f028a4c452f9",
   "activities_geometry_molecule_double_bond": "aa5a8777d369a071ed101fe12a85b12590659321e8bcf1cb09ce891b1ee3fff3",
   "activities_geometry_molecule_example": "3aab4d61ec55a386f3f71938e4af859f84dfd21917d2fe3677ac65f283b27679",
   "activities_geometry_molecule_full": "4135f873d12855170b670dd077bba092572ebb0d5cc775f33bd42f6a2454a470",
@@ -135,7 +136,6 @@
     <string name="activities_geometry_board_straight_line">一直線</string>
     <string name="activities_geometry_board_full_turn">1回転</string>
     <string name="activities_geometry_board_area">面積</string>
-    <string name="activities_geometry_badge_build_it">組み立てる</string>
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">作る分子：%1$s</string>
     <string name="activities_geometry_molecule_built">作った分子：%1$s</string>
@@ -189,8 +189,10 @@
     <string name="activities_geometry_molecule_loose">%1$sには結合がありません。</string>
     <string name="activities_geometry_molecule_example">正解の一例</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="other">結合は全部で%1$d本です。二重結合は2本と数えます。</item>
+        <item quantity="other">結合は全部で%1$d本です。</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">二重結合は結合2本分として数えます。</string>
+    <string name="activities_geometry_molecule_count_triple">三重結合は結合3本分として数えます。</string>
     <string name="activities_geometry_badge_move_curve">線を動かす</string>
     <string name="activities_geometry_line_move">%1$sの線を動かす</string>
     <string name="activities_geometry_line_unmoved_line">%1$sは移動していません。</string>

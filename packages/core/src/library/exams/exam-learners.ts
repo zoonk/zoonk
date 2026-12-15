@@ -1,23 +1,14 @@
 import "server-only";
-import {
-  type Goal,
-  type GoalKind,
-  type Plan,
-  type ProductWhereInput,
-  type TransactionClient,
-  prisma,
-} from "@zoonk/db";
+import { type GoalKind, type ProductWhereInput, prisma } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { inWaves } from "@zoonk/utils/waves";
-import { findNamedChoices } from "../../exams/choices/named-exam-choices";
+import { saveNamedChoices } from "../../exams/choices/save-linked-choices";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import {
   refreshGoalTestSummary,
   refreshTestSummary,
 } from "../../learner/placement/_utils/test-sitting";
-import { getPlanState } from "../../plans/_utils/plan-context";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
-import { applyPlanOperations } from "../../plans/path/plan-operations";
 import { isExamCountryOwed } from "../../view-models/onboarding/onboarding-steps";
 import { getReferenceSyllabusNeed } from "../curriculum/goal-curriculum-inputs";
 import { toExamIdentity, toSharedContext } from "../curriculum/shared-graph-prompt";
@@ -25,7 +16,7 @@ import { courseFollowersFilter } from "../products/course-release";
 import { readsProductPage } from "../products/product-pages";
 import { linkGoalSources } from "../sources/link-goal-sources";
 import { followSourceRedirects } from "../sources/own-sources";
-import { type ExamStructure, examStructureSchema } from "./blueprint-contract";
+import { examStructureSchema } from "./blueprint-contract";
 import { readTestedLanguage } from "./blueprint-language";
 import { isOtherCountryExam } from "./exam-country";
 import { toLearnerBlueprint } from "./words/learner-exam";
@@ -114,38 +105,6 @@ export async function hasActiveProductGoals(productId: string): Promise<boolean>
   return goal !== null;
 }
 
-async function saveNamedChoices(
-  tx: TransactionClient,
-  { goal, structure }: { goal: Goal & { plan: Plan | null }; structure: ExamStructure | undefined },
-): Promise<boolean> {
-  const { plan } = goal;
-
-  if (!plan || !structure || goal.kind !== "exam") {
-    return false;
-  }
-
-  const state = getPlanState({ goal, plan });
-  const named = findNamedChoices({ goal, picks: state.settings, structure });
-
-  if (named.length === 0) {
-    return false;
-  }
-
-  const applied = applyPlanOperations({
-    goalKind: goal.kind,
-    operations: named.map((choice) => ({ kind: "setExamChoice" as const, ...choice })),
-    state,
-    today: new Date(),
-  });
-
-  if ("error" in applied) {
-    return false;
-  }
-
-  await tx.plan.update({ data: { settings: applied.state.settings }, where: { id: plan.id } });
-  return true;
-}
-
 /**
  * Also takes the options of the notice's choices that the learner's stated position or answers
  * name. Returns false without linking a notice of another country than the one the learner gave.
@@ -198,7 +157,11 @@ export async function linkGoalToExamBlueprint({
         });
       }
 
-      const picked = await saveNamedChoices(tx, { goal: current, structure });
+      const picked = await saveNamedChoices(tx, {
+        goal: current,
+        moving: current.examBlueprintId !== examBlueprintId,
+        structure,
+      });
 
       if (!linked && !picked) {
         return unchanged(true);

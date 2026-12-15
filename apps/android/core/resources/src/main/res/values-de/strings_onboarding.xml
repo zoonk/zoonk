@@ -33,7 +33,6 @@
   "onboarding_country_other": "408374ff49b8d6f410b54359f666de50b72418ee923c56325261d6bfb95fb8b9",
   "onboarding_country_title": "3217cbd355f73d96771f3a65cfeae1681902adefa1ac94ba2c389de664ee7e41",
   "onboarding_country_title_exam": "1e52b22fb3feeb7414e9a9c2a414f3ba5d02feabb21e45da4af833b56615350e",
-  "onboarding_course_build": "7d3f86de7eb76b08dbc6272474e19b2bb9a71bf89ad0e956eadef1cd13b1b5ad",
   "onboarding_course_chapter_description": "4d490b6b717975055a9f01f129c34cf4b6b71bc098af9f8c658e2c72177e8d01",
   "onboarding_course_chapters": "f0fd50c34f454d6891307022baa6832fc3f46701dcade4da527899355be2959f",
   "onboarding_course_failed": "21398867fef7e3a1a097899fe7123065e55132b900b3fdc09485b1e93736c0f7",
@@ -100,7 +99,6 @@
   "onboarding_language_test_play": "bb71f558bdeb475de4ac51cf5eb90b0bae272d616116297bbe907340cb092cb1",
   "onboarding_language_test_play_again": "b68df9f0ed2f48d1a7d68b45502882629e4c58b4ad2957a8efb6d2f9700fa84f",
   "onboarding_language_test_reading": "447d320b3399e9876cf2071a747b461f051873950c3025047a036f00a26d1d28",
-  "onboarding_language_test_skip_question": "fea3eeba110bb347eb9fea75a313ab085af1c1d6ccf088dfb0615fceff451083",
   "onboarding_language_test_speaking": "5bea8f9773d471b13425e1e5a950cfb0842f7cbc92ad0a640eee2b26ce692948",
   "onboarding_language_test_use_app_in": "abb80ce31fbf34eff1af4378de9c5a4685f6e4e4ad75b79aae8046e200ced797",
   "onboarding_language_test_writing": "e74362bf304c8b5d26befcc1dfad6092c1c68323011d8df17f7e089269b2caf9",
@@ -108,7 +106,6 @@
   "onboarding_level_advanced_description": "728230b5c0c27fefb735d36c76f2fe24ccdab49382d24c7e5b86c95f5553ffb4",
   "onboarding_level_basic": "9bed99de4abd13503275511f2dd1123e95744b49784013372dc5792a2300d210",
   "onboarding_level_basic_description": "87d96cd76fab4ae5b87bc2dca47312cf7391c55af552f9f7feeef3d221e7a83e",
-  "onboarding_level_description": "ef77ccfbd8254ef60b17e8dacdc511c1afd735ff4d3644e3a0c60e87241d75e0",
   "onboarding_level_intermediate": "3f4a730d0dbd213c1a553a6844c533c474610e98d66c1d6bef8cf46ce5bc8fd0",
   "onboarding_level_intermediate_description": "31562f79ddcc9b8a509cdcb7b94222dcd1af51c173a7df2e9af2adf750006500",
   "onboarding_level_label": "50813941b6b2eaecbf842db9836b441237010c3db35eba398397878bc739b5e1",
@@ -120,7 +117,7 @@
   "onboarding_library_course_fits": "79bc4818712ae951274d664b99bfd8a4a8a17cf04f2bf1274835ab094c5579bc",
   "onboarding_limit_daily_explanations": "3bb47f81b59a9250df795fbd8484972ff942865fdd2d8980a06ffb4a6c49de91",
   "onboarding_limit_daily_goals": "a4aa13d88bfda35d03749c6fd78a1d0acda60df7fa0ed96de5ad5285c086d0a9",
-  "onboarding_limit_guest": "3407e42e8c02cb0b3a2b891aaea5e30de1ad0d9ea6ca3fedb37a37e027e5064f",
+  "onboarding_limit_guest": "2c574229199dac9eff344a83b056b6557b38f33cabda338bb520406415d61356",
   "onboarding_limit_sign_up_required": "44add94cc1db01e90f7b287631f65bb057d91019ea1559abe6e6d343db5632b7",
   "onboarding_limit_slow_down": "eabcf025519973b31ce2b705d4172f6bca6926d030edcbfe8c6668ff94035680",
   "onboarding_looks_right": "09d21dd80a99badf22af9502b7d83e98d624b78ab7eac1a1327c529285b0fdd6",
@@ -343,7 +340,7 @@
     <string name="onboarding_your_text">Dein Text</string>
     <string name="onboarding_limit_daily_explanations">Heute kannst du keine weiteren Kurzerklärungen anfordern. Morgen geht’s weiter oder mit einem Abo sofort.</string>
     <string name="onboarding_limit_daily_goals">Du hast heute so viele neue Ziele gestartet, wie dein Tarif erlaubt. Versuch es morgen noch einmal.</string>
-    <string name="onboarding_limit_guest">Ohne Konto kannst du ein Ziel verfolgen. Erstelle ein kostenloses Konto, um weiterzumachen.</string>
+    <string name="onboarding_limit_guest">Ohne Konto kannst du ein Ziel verfolgen. Erstell ein kostenloses Konto, um ein weiteres zu starten.</string>
     <string name="onboarding_limit_sign_up_required">Erstelle dein kostenloses Konto, um weiterzumachen.</string>
     <string name="onboarding_limit_slow_down">Du startest gerade mehrere Ziele kurz hintereinander. Versuch es in ein paar Minuten noch einmal.</string>
     <string name="onboarding_read_limit_guest">Ohne Konto kannst du jeden Tag ein paar neue Ziele senden. Erstelle ein kostenloses Konto, um weiterzumachen.</string>
@@ -550,7 +547,6 @@
     <string name="onboarding_language_test_use_app_in">App auf %1$s verwenden</string>
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">Nicht verstanden</string>
-    <string name="onboarding_language_test_skip_question">Diese Frage überspringen</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
     <string name="onboarding_language_test_cant_listen">Hören in diesem Test überspringen</string>
     <string name="onboarding_language_test_audio_on_its_way">Wir erstellen die Sprachnachricht…</string>
@@ -596,7 +592,6 @@
     <string name="onboarding_purpose_refresh_description">Ich möchte wieder mein früheres Level erreichen</string>
     <string name="onboarding_purpose_other">Etwas anderes</string>
     <string name="onboarding_level_title">Wie viel weißt du schon?</string>
-    <string name="onboarding_level_description">Das bestimmt nur, wo dein Plan beginnt.</string>
     <string name="onboarding_level_label">Dein Level</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
     <string name="onboarding_you_picked">Du hast %1$s ausgewählt</string>
@@ -618,8 +613,7 @@
     </plurals>
     <!-- Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence -->
     <string name="onboarding_course_language_note">Dieser Kurs ist auf %1$s. Deine Lektionen sind auf %2$s.</string>
-    <string name="onboarding_course_build">Meinen Plan erstellen</string>
-    <!-- Read out while Build my plan starts the course. -->
+    <!-- Read out while Continue starts the course. -->
     <string name="onboarding_course_starting">Wir starten deinen Plan…</string>
     <string name="onboarding_course_failed">Wir konnten diesen Kurs nicht starten.</string>
     <string name="onboarding_course_start_free">Starte kostenlos, ohne Konto.</string>

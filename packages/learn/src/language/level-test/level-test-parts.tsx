@@ -13,12 +13,11 @@ import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { formatClock } from "../../_utils/clock";
+import { type usePoll } from "../../_utils/use-poll";
 import {
   SpeechFailedNote,
   SpeechStatusIcon,
-  canRetrySpeech,
   useSpeechActionLabel,
-  withoutFailure,
 } from "../../speech/speech-parts";
 import { type PlaybackTime } from "../../speech/speech-player-provider";
 import { type useSpokenAudio } from "../../speech/use-spoken-audio";
@@ -57,22 +56,23 @@ function MessageLine({
 export function ListeningMessage({
   language,
   onHeard,
-  pending,
+  poll,
   question,
   speech,
 }: {
   language: string;
   onHeard: () => void;
-  pending: boolean;
+  poll: ReturnType<typeof usePoll>;
   question: TestQuestion;
   speech: ReturnType<typeof useSpokenAudio>;
 }) {
   const t = useExtracted();
   const [played, setPlayed] = useState(false);
   const [time, setTime] = useState<PlaybackTime | null>(null);
-  // A limit a retry can't lift leaves the button as play: pressing it again wouldn't help.
-  const canRetry = speech.state.status !== "failed" || canRetrySpeech(speech.state.limit);
-  const buttonState = canRetry ? speech.state : withoutFailure(speech.state);
+  const pending = question.audioPending && poll.status === "polling";
+  // No recording, and none on its way or the reads stopped: the button reads the test again.
+  const retryRead = !question.audio && !pending;
+  const buttonState = retryRead ? { limit: null, status: "failed" as const } : speech.state;
   const { status } = buttonState;
   const playing = status === "playing";
 
@@ -82,23 +82,28 @@ export function ListeningMessage({
   );
 
   const play = () => {
+    if (retryRead) {
+      poll.restart();
+      return;
+    }
+
+    if (!question.audio) {
+      return;
+    }
+
     setPlayed(true);
 
     speech.speak({
       onDone: onHeard,
       onTime: setTime,
       rate: LISTENING_RATE,
-      segments: [{ audioUrl: question.audio?.url ?? null, text: question.passage }],
+      segments: [{ audioUrl: question.audio.url, text: null }],
     });
   };
 
   const toggle = status === "loading" || playing ? speech.cancel : play;
 
-  const audioKey = useAudioKey(() => (speech.isAvailable && !pending ? toggle() : false));
-
-  if (!speech.isAvailable) {
-    return <p lang={language}>{question.passage}</p>;
-  }
+  const audioKey = useAudioKey(() => (pending ? false : toggle()));
 
   return (
     <div className="flex flex-col gap-3" data-slot="listening-message">
@@ -133,8 +138,8 @@ export function ListeningMessage({
       </div>
 
       {/* The row's button is the retry, so the note brings no second one. */}
-      {speech.state.status === "failed" && (
-        <SpeechFailedNote language={language} limit={speech.state.limit} />
+      {buttonState.status === "failed" && (
+        <SpeechFailedNote language={language} limit={buttonState.limit} />
       )}
     </div>
   );

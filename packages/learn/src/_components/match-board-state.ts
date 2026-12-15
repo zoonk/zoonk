@@ -171,6 +171,10 @@ export function cardState(
     return isIn(locked) ? "right" : "done";
   }
 
+  if (rows) {
+    return "idle";
+  }
+
   if (isIn(cue)) {
     return "wrong";
   }

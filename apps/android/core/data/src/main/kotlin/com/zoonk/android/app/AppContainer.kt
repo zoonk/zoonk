@@ -181,13 +181,15 @@ import kotlin.time.TimeSource
 
 class AppContainer private constructor(
     context: Context,
+    apiBaseUrl: String,
     credentials: SessionCredentials,
     preview: Preview?,
     analyticsSdk: AnalyticsSdk?,
     val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
-    constructor(context: Context, analyticsSdk: AnalyticsSdk?) : this(
+    constructor(context: Context, apiBaseUrl: String, analyticsSdk: AnalyticsSdk?) : this(
         context,
+        apiBaseUrl,
         EncryptedSessionCredentials(context),
         preview = null,
         analyticsSdk = analyticsSdk,
@@ -195,7 +197,7 @@ class AppContainer private constructor(
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val snackbars = AppSnackbars()
-    val api = ApiClients("${BuildConfig.API_BASE_URL}/v1/".toHttpUrl(), apiHttpClient { buildTypeSetup() })
+    val api = ApiClients("$apiBaseUrl/v1/".toHttpUrl(), apiHttpClient { buildTypeSetup() })
     val images = PrivateImages(api.baseUrl, imageLoader(context, api.http))
     val drafts = DraftStore(File(context.filesDir, "drafts"), scope)
     val networkAvailable = networkAvailable(context)
@@ -393,7 +395,12 @@ class AppContainer private constructor(
                 .stateIn(scope, SharingStarted.Eagerly, LearnerAccess.Restoring)
 
     fun retrySessionRestore() {
-        scope.launch { sessions.retryRestore() }
+        scope.launch {
+            sessions.retryRestore()
+            if (sessions.state.value is SessionState.SignedIn && learnerSummary.summary.state.value is LoadState.Failed) {
+                learnerSummary.summary.load()
+            }
+        }
     }
 
     val catalog = CatalogStore(LiveCatalogApi(api), cache)
@@ -449,11 +456,14 @@ class AppContainer private constructor(
             certificatesApi: CertificatesApi? = null,
         ) = AppContainer(
             context,
+            apiBaseUrl = PREVIEW_API_BASE_URL,
             account?.let(::PreviewCredentials) ?: NoStoredSession,
             preview = Preview(access, sessionApi ?: account?.let(::PreviewSessionApi), certificatesApi),
             analyticsSdk = null,
             timeSource,
         )
+
+        private const val PREVIEW_API_BASE_URL = "http://localhost:4000"
     }
 }
 

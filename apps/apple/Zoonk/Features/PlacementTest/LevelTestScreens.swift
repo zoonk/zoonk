@@ -31,7 +31,7 @@ struct LanguageTestResultView: View {
           VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(skills.enumerated()), id: \.element) { index, skill in
               if index > 0 {
-                Divider()
+                RowDivider()
               }
 
               row(skill)
@@ -40,7 +40,7 @@ struct LanguageTestResultView: View {
             // The caption under the rows is about every row: right under the last one, it would
             // read as that row's own line.
             if skipped > 0 {
-              Divider()
+              RowDivider()
             }
           }
         }

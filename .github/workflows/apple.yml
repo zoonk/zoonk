@@ -8,6 +8,7 @@ on:
       - .github/workflows/apple.yml
       - .github/workflows/native-changes.yml
       - .github/actions/apple-last-build/**
+      - .github/actions/last-build/**
   pull_request:
     branches: [main]
     paths:
@@ -15,9 +16,12 @@ on:
       - .github/workflows/apple.yml
       - .github/workflows/native-changes.yml
       - .github/actions/apple-last-build/**
+      - .github/actions/last-build/**
     types: [opened, synchronize, reopened]
+  workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 env:
@@ -26,22 +30,20 @@ env:
 jobs:
   changes:
     uses: ./.github/workflows/native-changes.yml
-    # Finding the last passing run reads this workflow's runs.
-    permissions:
-      contents: read
-      actions: read
     with:
       app: apple
 
   format:
     name: Swift formatting
     needs: changes
-    if: needs.changes.outputs.changed == 'true'
+    # On `main`, the `build` job runs formatting and ZoonkCore tests so push runs use 2 macOS
+    # runners instead of 3, avoiding macOS runner queue waits and cutting billable macOS minutes.
+    if: github.event_name == 'pull_request' && needs.changes.outputs.changed == 'true'
     runs-on: xcode-27
     timeout-minutes: 15
     concurrency:
       group: ${{ github.workflow }}-format-${{ github.event.pull_request.number || github.run_id }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      cancel-in-progress: true
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -51,14 +53,30 @@ jobs:
         with:
           node-version-file: package.json
 
+      - name: Identify Xcode toolchain
+        id: xcode
+        run: xcodebuild -version | shasum -a 256 | awk '{ print "version=" $1 }' >> "$GITHUB_OUTPUT"
+
+      - name: Restore ZoonkCore build cache
+        uses: ./.github/actions/last-build
+        with:
+          workflow: apple.yml
+          path: apps/apple/ZoonkCore/.build
+          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}
+          fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
+
       - name: Check Swift formatting
         run: make -C apps/apple format-check formatting-check
 
+      - name: Run ZoonkCore tests
+        run: make -C apps/apple test-core
+
   build:
     needs: changes
-    # Pull requests only check formatting: on this runner, a change to the API contract or to many
-    # files recompiles the whole app for about 10 minutes. Agents run the unit tests locally.
-    if: github.event_name == 'push' && needs.changes.outputs.changed == 'true'
+    # Pull requests check formatting and run the native ZoonkCore unit suite (~seconds): on this
+    # runner, a change to the API contract or to many files recompiles the whole app. Agents run
+    # the hosted Mac unit tests locally.
+    if: github.event_name != 'pull_request' && needs.changes.outputs.changed == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -70,6 +88,30 @@ jobs:
         uses: ./.github/actions/apple-last-build
         with:
           build: device
+
+      - name: Restore ZoonkCore build cache
+        id: zoonkcore-cache
+        uses: ./.github/actions/last-build
+        with:
+          workflow: apple.yml
+          path: apps/apple/ZoonkCore/.build
+          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.last.outputs.xcode-version }}
+          fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
+
+      - name: Check Swift formatting
+        run: make -C apps/apple format-check formatting-check
+
+      - name: Run ZoonkCore tests
+        run: make -C apps/apple test-core
+
+      - name: Save ZoonkCore build cache
+        if: steps.zoonkcore-cache.outputs.publish == 'true'
+        uses: ./.github/actions/last-build
+        with:
+          save: "true"
+          path: apps/apple/ZoonkCore/.build
+          name: ${{ steps.zoonkcore-cache.outputs.name }}
+          fingerprint: ${{ steps.zoonkcore-cache.outputs.fingerprint }}
 
       - name: Build iPhone and iPad app
         env:
@@ -83,43 +125,53 @@ jobs:
         run: make -C apps/apple build
 
       - name: Trim unused Swift package binaries
-        if: steps.last.outputs.packages-hit != 'true'
+        if: steps.last.outputs.save-packages == 'true'
         run: sh apps/apple/scripts/prune-swift-packages.sh "${{ runner.temp }}/apple-source-packages"
 
       - name: Save Swift packages
-        if: steps.last.outputs.packages-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: steps.last.outputs.save-packages == 'true'
+        uses: ./.github/actions/last-build
         with:
+          save: "true"
           path: ${{ runner.temp }}/apple-source-packages
-          key: ${{ steps.last.outputs.packages-key }}
+          name: ${{ steps.last.outputs.packages-key }}
 
       - name: Save OpenAPI generator binaries
-        if: steps.last.outputs.api-client-tool-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: steps.last.outputs.save-api-client-tool == 'true'
+        uses: ./.github/actions/last-build
         with:
+          save: "true"
           path: ~/.cache/zoonk/api-client-tool
-          key: ${{ steps.last.outputs.api-client-tool-key }}
+          name: ${{ steps.last.outputs.api-client-tool-key }}
 
       - name: Save generated ZoonkAPI sources
-        if: steps.last.outputs.api-client-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: steps.last.outputs.save-api-client == 'true'
+        uses: ./.github/actions/last-build
         with:
+          save: "true"
           path: ~/.cache/zoonk/api-client
-          key: ${{ steps.last.outputs.api-client-key }}
+          name: ${{ steps.last.outputs.api-client-key }}
 
       - name: Check String Catalogs
         run: make -C apps/apple strings-check
 
+      - name: Trim build cache bloat
+        if: steps.last.outputs.save-build == 'true'
+        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/Build/ProfileData
+
       - name: Save this build
-        if: steps.last.outputs.build-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: steps.last.outputs.save-build == 'true'
+        uses: ./.github/actions/last-build
         with:
+          save: "true"
+          retention-days: 7
           path: apps/apple/DerivedData/Make
-          key: ${{ steps.last.outputs.build-key }}
+          name: ${{ steps.last.outputs.build-key }}
+          fingerprint: ${{ steps.last.outputs.build-fingerprint }}
 
   test:
     needs: changes
-    if: github.event_name == 'push' && needs.changes.outputs.changed == 'true'
+    if: github.event_name != 'pull_request' && needs.changes.outputs.changed == 'true'
     runs-on: xcode-27
     timeout-minutes: 25
     steps:
@@ -156,9 +208,16 @@ jobs:
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/apple-unit-tests.xcresult" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Trim build cache bloat
+        if: steps.last.outputs.save-build == 'true'
+        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/Build/ProfileData
+
       - name: Save this build
-        if: steps.last.outputs.build-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: steps.last.outputs.save-build == 'true'
+        uses: ./.github/actions/last-build
         with:
+          save: "true"
+          retention-days: 7
           path: apps/apple/DerivedData/Make
-          key: ${{ steps.last.outputs.build-key }}
+          name: ${{ steps.last.outputs.build-key }}
+          fingerprint: ${{ steps.last.outputs.build-fingerprint }}

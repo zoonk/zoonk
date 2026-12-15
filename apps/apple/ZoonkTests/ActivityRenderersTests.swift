@@ -207,7 +207,7 @@ final class ActivityRenderersTests: XCTestCase {
       [2, 1, 3])
   }
 
-  func testTimelinePlacesEventsInOrderOfTheirGuessedYears() throws {
+  func testTimelineGradesGuessedYears() throws {
     let content = try content(
       #"{"template":"timeline","prompt":"Place them.","check":{"kind":"interaction","explanation":"x"},"fields":{"anchors":[{"label":"Great Pyramid built","year":-2560}],"end":2000,"events":[{"id":"moon","label":"Moon landing","year":1969},{"id":"cleo","label":"Cleopatra rules Egypt","year":-51}],"start":-3000}}"#
     )
@@ -216,9 +216,16 @@ final class ActivityRenderersTests: XCTestCase {
       TimelineScale.Placement(id: "cleo", year: -100),
     ]
 
-    XCTAssertEqual(TimelineScale.placedOrder(placements), ["cleo", "moon"])
-    XCTAssertTrue(grade(.timeline, content, .order(TimelineScale.placedOrder(placements))))
-    XCTAssertFalse(grade(.timeline, content, .order(["moon", "cleo"])))
+    XCTAssertFalse(grade(.timeline, content, .timeline(placements)))
+    XCTAssertTrue(
+      grade(
+        .timeline, content,
+        .timeline([.init(id: "moon", year: 2000), .init(id: "cleo", year: -50)])))
+    XCTAssertFalse(
+      grade(
+        .timeline, content,
+        .timeline([.init(id: "moon", year: -2000), .init(id: "cleo", year: -3000)])))
+    XCTAssertFalse(grade(.timeline, content, .order(["cleo", "moon"])))
     XCTAssertEqual(TimelineScale.yearStep(start: -3000, end: 2000), 50)
     XCTAssertEqual(TimelineScale.snapYear(-490, start: -3000, end: 2000), -500)
     XCTAssertEqual(TimelineScale.yearsBetween(-51, 1969), 2019, "no year 0")
@@ -244,8 +251,8 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertEqual(wrong.map(\.isRight), [false, false])
 
     let inPlace = fields.trackEvents(
-      placements: [moon, cleo], answer: .order(["cleo", "moon"]), isChecked: true)
-    XCTAssertEqual(inPlace.map(\.isRight), [true, true])
+      placements: [], answer: .timeline([moon, cleo]), isChecked: true)
+    XCTAssertEqual(inPlace.map(\.isRight), [false, true])
     XCTAssertEqual(
       inPlace.map(\.showsGuess), [true, false], "a guess on the real year isn't shown")
 

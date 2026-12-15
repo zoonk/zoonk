@@ -71,7 +71,7 @@ fun AccountMenu(
     }
 
     // Main's frame offers a visitor Log in beside the menu.
-    if (signedIn == null) {
+    if (session is SessionState.SignedOut) {
         TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
     }
 
@@ -108,7 +108,7 @@ fun AccountMenu(
                             null
                         },
                 ) { go(AppRoute.Subscription) }
-            } else {
+            } else if (session is SessionState.SignedOut || signedIn != null) {
                 MenuItem(stringResource(R.string.account_menu_pricing), R.drawable.ic_sell) { go(AppRoute.Subscription) }
             }
 
@@ -119,7 +119,7 @@ fun AccountMenu(
                     sendFeedback.open()
                 }
             }
-            HorizontalDivider()
+            if (session != SessionState.Restoring) HorizontalDivider()
 
             when {
                 user != null -> {
@@ -137,7 +137,26 @@ fun AccountMenu(
                     MenuItem(stringResource(R.string.gate_log_in), R.drawable.ic_login) { go(AppRoute.Login) }
                 }
 
-                else -> {
+                session == SessionState.Unavailable -> {
+                    val message =
+                        if (app.sessions.current == null) {
+                            R.string.account_failure_network
+                        } else {
+                            R.string.account_unavailable_description
+                        }
+                    Text(
+                        text = stringResource(message),
+                        modifier = Modifier.widthIn(max = 280.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    MenuItem(stringResource(R.string.load_failed_try_again), R.drawable.ic_refresh) {
+                        isOpen = false
+                        app.retrySessionRestore()
+                    }
+                }
+
+                session is SessionState.SignedOut -> {
                     MenuItem(stringResource(R.string.gate_log_in), R.drawable.ic_login) { go(AppRoute.Login) }
                 }
             }

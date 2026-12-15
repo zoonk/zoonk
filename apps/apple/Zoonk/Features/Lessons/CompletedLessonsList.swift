@@ -63,8 +63,7 @@ struct CompletedLessonsList: View {
         Task { await lessons.refresh() }
       }
     case .idle where chips == nil, .loading where chips == nil:
-      ProgressView()
-        .lonePage()
+      PageLoading()
     default:
       ZoonkList {
         Section {

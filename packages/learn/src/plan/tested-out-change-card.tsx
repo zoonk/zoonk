@@ -1,6 +1,7 @@
 "use client";
 
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -36,7 +37,12 @@ function TestedOutChangeCard({
 
   const undo = () =>
     startTransition(async () => {
-      const saved = await onUndo(change.id).catch(() => false);
+      const saved = await untilNavigation(onUndo(change.id)).catch(() => false);
+
+      if (saved === LEFT) {
+        return;
+      }
+
       setFailed(!saved);
       setUndone(saved);
     });

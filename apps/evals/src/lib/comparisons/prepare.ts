@@ -9,6 +9,7 @@ import { captureEvalImages } from "../image-files";
 import { assertTakesNewRuns, supportsModel } from "../models";
 import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
 import { type RegisteredTask } from "../types";
+import { assertControlLanguages } from "./controls";
 import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
 import { generationSourceHash } from "./generation-source";
 import { hash, hashJson } from "./identity";
@@ -18,6 +19,7 @@ import verifierProtocol from "./protocols/verifier.md";
 import { assertReaderPlan, freezeReaders } from "./reader-selection";
 import {
   type Reader,
+  type Variant,
   controlsSchema,
   digest,
   identifier,
@@ -81,6 +83,10 @@ export async function prepare(options: PrepareOptions) {
     throw new Error(
       "This pending selection predates generation provenance. Use a new comparison ID.",
     );
+  }
+
+  if (saved) {
+    assertControlLanguages(saved);
   }
 
   assertReaderPlan({
@@ -154,14 +160,41 @@ export async function prepare(options: PrepareOptions) {
       : variant,
   };
 
-  const packets = buildPackets({ ...frozen, runsCompared, variants }, outputs);
+  const measured = {
+    challenger: measuredVariant(
+      variants.challenger,
+      runsCompared.map((run) => run.challenger),
+    ),
+    incumbent:
+      variants.incumbent &&
+      measuredVariant(
+        variants.incumbent,
+        runsCompared.map((run) => run.incumbent),
+      ),
+  };
+
+  const packets = buildPackets(
+    { ...frozen, runsCompared, variants: measured },
+    outputs,
+    options.task.readerOutput,
+  );
 
   return writeRecord(path.join(dir, "manifest.json"), manifestSchema, {
     ...frozen,
     packets,
     runsCompared,
-    variants,
+    variants: measured,
   });
+}
+
+function measuredVariant(variant: Variant, slots: Run["challenger"][]): Variant {
+  const levels = new Set(slots.flatMap((slot) => slot?.reasoning ?? []));
+
+  if (levels.size === 0) {
+    return variant;
+  }
+
+  return { ...variant, reasoning: levels.size === 1 ? ([...levels][0] ?? "unknown") : "mixed" };
 }
 
 async function freezeChallenger({
@@ -220,6 +253,29 @@ function assertOutputType({
   }
 }
 
+function readerControls(
+  controls: z.infer<typeof controlsSchema> | null,
+  read: RegisteredTask["readerOutput"],
+) {
+  if (!controls || !read) {
+    return controls;
+  }
+
+  return {
+    pairs: controls.pairs.map((pair) => ({
+      ...pair,
+      clean:
+        typeof pair.clean === "string"
+          ? read({ input: pair.input, output: pair.clean })
+          : pair.clean,
+      flawed:
+        typeof pair.flawed === "string"
+          ? read({ input: pair.input, output: pair.flawed })
+          : pair.flawed,
+    })),
+  };
+}
+
 async function freeze(options: PrepareOptions) {
   const { task } = options;
 
@@ -265,13 +321,13 @@ async function freeze(options: PrepareOptions) {
     cases,
     challengerModel: challenger.model.id,
     codeCheck: image ? "background and frame" : task.codeChecks && "code checks",
-    controls,
+    controls: readerControls(controls, task.readerOutput),
     criteria: task.criteria ?? (image ? task.scoreCategories : []) ?? [],
     date: new Date().toISOString(),
     id: options.id,
     latencyBudget: task.latencyBudget ?? null,
     priorities: task.priorities,
-    protocols: { reader: readerProtocol, verifier: verifierProtocol },
+    protocols: { checkQuotes: true, reader: readerProtocol, verifier: verifierProtocol },
     question: options.question,
     readers,
     requiresAnswerKeyCheck: task.requiresAnswerKeyCheck,
@@ -290,6 +346,8 @@ async function freeze(options: PrepareOptions) {
   ) {
     throw new Error("The control bank needs to match the task criteria.");
   }
+
+  assertControlLanguages(selection);
 
   const blobs = await controlBlobs(selection.controls, image);
 
@@ -570,6 +628,7 @@ async function generateSlot({
         durationMs: entry.duration,
         hash: hash(output),
         ...(task.output === "image" ? { mediaType: "image/webp" as const } : {}),
+        reasoning: entry.generation.reasoning,
         systemPromptHash: produced.systemPromptHash,
         userPromptHash: promptHashFor(entry),
       };
