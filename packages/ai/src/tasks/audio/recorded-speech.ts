@@ -1,7 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { type TTSVoice } from "@zoonk/utils/languages";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { captureAiGeneration } from "../../provenance/ai-generation-sink";
+import { startModelRun } from "../../provenance/run-task-generation";
 import { type TaskProvenance } from "../../provenance/task-provenance";
 import { type ServiceTier } from "../../provider-options";
 import { getWavSeconds } from "./speech-limits";
@@ -36,28 +35,30 @@ export async function generateRecordedSpeech({
   text: string;
   voice: TTSVoice;
 }): Promise<{ audio: Uint8Array; provenance: TaskProvenance }> {
-  const startedAt = performance.now();
+  const run = startModelRun({ analytics, promptVersion, task });
 
-  const { audio, providerMetadata } = await generateSpeechWithProvider({
-    instructions,
-    language,
+  const { audio, providerMetadata } = await run.attempt(
+    () =>
+      generateSpeechWithProvider({
+        instructions,
+        language,
+        model,
+        ...(serviceTier ? { serviceTier } : {}),
+        text,
+        voice,
+      }),
     model,
-    ...(serviceTier ? { serviceTier } : {}),
-    text,
-    voice,
-  });
+  );
 
-  const provenance = buildSpeechProvenance({
-    instructions,
-    latencyMs: Math.round(performance.now() - startedAt),
-    promptVersion,
-    requestedModel,
-    runId: randomUUID(),
-    text,
-    voiced: { durationSeconds: getWavSeconds(audio), model, providerMetadata },
-  });
-
-  await captureAiGeneration({ context: analytics, provenance, task });
+  const provenance = await run.finish((details) =>
+    buildSpeechProvenance({
+      ...details,
+      instructions,
+      requestedModel,
+      text,
+      voiced: { durationSeconds: getWavSeconds(audio), model, providerMetadata },
+    }),
+  );
 
   return { audio, provenance };
 }

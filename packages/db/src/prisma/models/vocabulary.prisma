@@ -31,14 +31,16 @@ model ClipAudit {
   @@map("clip_ending_audits")
 }
 
-/// Shared by every language pair learning it. Its provenance and `audio*` columns are null for rows
-/// made before generated rows stored their provenance.
+/// A spelling with one reading. Existing words and context-free tiles keep the empty key.
 model Word {
   id                   String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
   organizationId       String                @map("organization_id") @db.Uuid
   organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   targetLanguage       String                @map("target_language") @db.VarChar(10)
   word                 String
+  readingKey           String                @default("") @map("reading_key")
+  readingLanguage      String?               @map("reading_language") @db.VarChar(10)
+  meaning              String?
   romanization         String?
   audioUrl             String?               @map("audio_url")
   model                String?
@@ -58,20 +60,17 @@ model Word {
   lessonWords          LessonWord[]
   pronunciationReviews PronunciationReview[]
 
-  @@unique([organizationId, targetLanguage, word], name: "orgWord")
+  @@unique([organizationId, targetLanguage, word, readingKey], name: "orgWord")
   @@map("words")
 }
 
-/// A guide depends on the learner's language, not the word's meaning, so it's keyed on
-/// (wordId, userLanguage) rather than living on `Word` or `LessonWord`.
+/// A guide for a reader language and the default tip outside a lesson.
 model WordPronunciation {
   id            String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
   wordId        String    @map("word_id") @db.Uuid
   word          Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
   userLanguage  String    @map("user_language") @db.VarChar(10)
   pronunciation String
-  /// Null when there is no real trap. Each lesson that teaches the word replaces the guide and tip
-  /// together, so they always come from the same writer.
   tip           String?
   model         String?
   promptVersion String?   @map("prompt_version")
@@ -114,19 +113,21 @@ model Sentence {
 /// The translation, distractors and note belong to the lesson, because meaning depends on the
 /// situation ("banco" is a bank in one lesson and a bench in another).
 model LessonWord {
-  lessonId      String   @map("lesson_id") @db.Uuid
-  lesson        Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  wordId        String   @map("word_id") @db.Uuid
-  word          Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
-  position      Int      @db.SmallInt
-  translation   String
-  distractors   String[] @default([])
-  note          String?
-  model         String
-  promptVersion String   @map("prompt_version")
-  runId         String   @map("run_id")
-  generatedAt   DateTime @default(now()) @map("generated_at")
-  createdAt     DateTime @default(now()) @map("created_at")
+  lessonId         String   @map("lesson_id") @db.Uuid
+  lesson           Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  wordId           String   @map("word_id") @db.Uuid
+  word             Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  position         Int      @db.SmallInt
+  translation      String
+  distractors      String[] @default([])
+  note             String?
+  pronunciation    String?
+  pronunciationTip String?  @map("pronunciation_tip")
+  model            String
+  promptVersion    String   @map("prompt_version")
+  runId            String   @map("run_id")
+  generatedAt      DateTime @default(now()) @map("generated_at")
+  createdAt        DateTime @default(now()) @map("created_at")
 
   @@id([lessonId, wordId])
   @@index([wordId])

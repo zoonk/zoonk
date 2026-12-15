@@ -96,6 +96,7 @@ struct LevelTestFlow: View {
 
   var body: some View {
     content
+      .trackQuestionTime($shownAt)
       .task { await open() }
       .onDisappear {
         tasks.cancel()
@@ -141,20 +142,30 @@ struct LevelTestFlow: View {
       LevelTestQuestionScreen(
         question: question, selectsAll: selectsAll, number: number, total: total,
         canStop: canStop,
-        targetLanguage: targetLanguage, isSaving: isAnswering || pressed != nil,
+        isSaving: isAnswering || pressed != nil,
         failures: answerFailures, context: context, onReport: { showsSaveReport = true },
         onAnswer: { answer(question, attemptID: attemptID, with: $0, skips: $1) },
         onDeferAudio: {
           answer(question, attemptID: attemptID, with: .dontKnow, skips: false, defersAudio: true)
         },
-        onStop: { save(.other) { try await finish(attemptID) } }
+        onStop: { save(.other) { try await finish(attemptID) } },
+        onRetryAudio: {
+          var retry = question
+          retry.audioUnconfirmed = false
+          retry.audioPending = true
+          phase = .question(
+            attemptID: attemptID, retry, selectsAll: selectsAll, number: number,
+            total: total, canStop: canStop)
+        }
       )
       .id(question.id)
       .onAppear {
         shownAt = .now
         visit.firstQuestion(context, number: number, sitting: attemptID).map(UsageAnalytics.track)
       }
-      .task(id: question.id) { await waitForAudio(question, attemptID: attemptID) }
+      .task(id: "\(question.id) \(question.audioPending) \(question.audioUnconfirmed)") {
+        await waitForAudio(question, attemptID: attemptID)
+      }
     case .finish(let attemptID):
       TestOutcome(
         title: Text(TestCopy.answersSaved),
@@ -330,20 +341,44 @@ struct LevelTestFlow: View {
     return true
   }
 
+  /// A wait that ends on another question (another device moved the test on) shows where the
+  /// test is now, so the screen never keeps waiting on a question the test left.
   private func waitForAudio(_ question: LevelTest.Question, attemptID: String) async {
-    guard question.audioPending,
-      let shown = try? await question.waitingForAudio(read: {
+    guard question.audioPending, question.audio == nil, !question.audioUnconfirmed else {
+      return
+    }
+
+    let shown: LevelTest.Question?
+
+    do {
+      shown = try await question.waitingForAudio(read: {
         try await store.languageTest(goalID: goalID, attemptID: attemptID)
-      }),
-      case .question(_, let current, let selectsAll, let number, let total, let canStop) = phase,
-      current.id == shown.id
+      })
+    } catch {
+      return
+    }
+
+    guard !Task.isCancelled,
+      case .question(
+        let currentAttempt, let current, let selectsAll, let number, let total, let canStop) = phase,
+      currentAttempt == attemptID, current.id == question.id
     else {
       return
     }
 
-    phase = .question(
-      attemptID: attemptID, shown, selectsAll: selectsAll, number: number, total: total,
-      canStop: canStop)
+    if let shown {
+      phase = .question(
+        attemptID: attemptID, shown, selectsAll: selectsAll, number: number, total: total,
+        canStop: canStop)
+    } else if let test = try? await store.languageTest(goalID: goalID, attemptID: attemptID) {
+      try? await show(test, attemptID: attemptID)
+    } else {
+      var unconfirmed = current
+      unconfirmed.audioUnconfirmed = true
+      phase = .question(
+        attemptID: attemptID, unconfirmed, selectsAll: selectsAll, number: number, total: total,
+        canStop: canStop)
+    }
   }
 
   // MARK: - Saves

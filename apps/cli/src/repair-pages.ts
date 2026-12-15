@@ -33,10 +33,12 @@ function addPage({
  */
 export async function runRepairPages({
   apply,
+  body,
   path,
   send,
 }: {
   apply: boolean;
+  body?: Record<string, unknown>;
   path: string;
   send: SendJson;
 }) {
@@ -45,7 +47,12 @@ export async function runRepairPages({
 
   do {
     // oxlint-disable-next-line no-await-in-loop -- Each page starts after the last row of the one before.
-    const page = await send({ body: { apply, ...(after ? { after } : {}) }, method: "POST", path });
+    const page = await send({
+      body: { ...body, apply, ...(after ? { after } : {}) },
+      method: "POST",
+      path,
+    });
+
     const { next } = page;
 
     if (next !== null && typeof next !== "string") {

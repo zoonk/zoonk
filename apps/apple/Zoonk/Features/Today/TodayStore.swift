@@ -67,6 +67,16 @@ final class TodayStore {
     return view
   }
 
+  /// Search can start a step missing from Today's cached set. A skip or a changed plan
+  /// already supplied what comes next, even while the rest of Today refreshes.
+  func sessionState(for place: StopPlace?) -> LoadState<TodayContent> {
+    guard let place, writing(place) != nil else { return today.state }
+    guard let view, view.goal.id == place.goalID,
+      view.next.open?.startableStop(place.stopKey) != nil
+    else { return today.freshState }
+    return today.state
+  }
+
   func show(_ next: GoalNext, goalID: String) {
     today.update { content in
       guard case .goal(var view) = content, view.goal.id == goalID else {
@@ -162,6 +172,7 @@ final class TodayStore {
     }
 
     if case .done(let skip) = result {
+      writings[request.place] = nil
       show(skip.next, goalID: request.goalID)
     }
 

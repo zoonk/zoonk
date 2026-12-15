@@ -1,20 +1,21 @@
 "use client";
 
+import {
+  timelineHits,
+  timelineOrder,
+  yearStep,
+} from "@zoonk/core/library/activities/templates/_utils/timeline";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import {
-  ActivityCanvas,
-  ActivityCanvasLabel,
-  ActivityTextAlternative,
-} from "../_components/activity-canvas";
+import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { type TrackEvent, hasShownGuess } from "./timeline-event-card";
 import { TimelineGaps } from "./timeline-gaps";
-import { placedOrder, snapYear, yearStep } from "./timeline-scale";
+import { snapYear } from "./timeline-scale";
 import { TimelineTrack } from "./timeline-track";
 import { TimelineTray } from "./timeline-tray";
 import { useFormatYear } from "./use-format-year";
@@ -27,7 +28,7 @@ const MIN_HEIGHT = 320;
 const CHARACTER_WIDTH = 7.2;
 const CARD_CHROME = 150;
 const LINE_HEIGHT = 20;
-const CARD_BASE = 34;
+const CARD_BASE = 74;
 
 function cardGap(labels: readonly string[], width: number): number {
   const longest = Math.max(...labels.map((label) => label.length), 1);
@@ -35,20 +36,20 @@ function cardGap(labels: readonly string[], width: number): number {
   return CARD_BASE + LINE_HEIGHT * Math.max(lines, 1);
 }
 
-function resultOf({
-  answer,
-  expected,
-  id,
-}: Pick<TimelineProps, "answer" | "expected"> & { id: string }): TrackEvent["result"] {
-  if (
-    answer?.kind !== "order" ||
-    expected?.kind !== "interaction" ||
-    expected.answer.kind !== "order"
-  ) {
+function markedEvents({ answer, expected }: Pick<TimelineProps, "answer" | "expected">) {
+  if (expected?.kind !== "interaction" || expected.answer.kind !== "timeline") {
     return null;
   }
 
-  return expected.answer.ids.indexOf(id) === answer.ids.indexOf(id) ? "correct" : "incorrect";
+  const { targets } = expected.answer;
+
+  if (answer?.kind === "order") {
+    return new Set(timelineOrder(targets).filter((id, index) => answer.ids[index] === id));
+  }
+
+  return answer?.kind === "timeline"
+    ? timelineHits({ placements: answer.placements, targets })
+    : null;
 }
 
 function TimelineDescription({
@@ -124,7 +125,7 @@ function ExploredTimeline({ content, labelId }: Pick<TimelineProps, "content" | 
           events={[]}
           formatYear={formatYear}
           onMove={() => null}
-          step={yearStep(fields.start, fields.end)}
+          step={yearStep(fields)}
           trackRef={trackRef}
           yearAt={yearAt}
         />
@@ -154,7 +155,9 @@ function TimelineQuestion({
   const t = useExtracted();
   const { check, fields } = content;
   const { ref, width } = useMeasuredWidth<HTMLDivElement>();
-  const [placements, setPlacements] = useState<Placement[]>([]);
+  const [draft, setDraft] = useState<Placement[]>([]);
+  const placements = answer?.kind === "timeline" ? answer.placements : draft;
+  const marks = markedEvents({ answer, expected });
   const [dragId, setDragId] = useState<string | null>(null);
   const [isRevealed, setIsRevealed] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -187,11 +190,11 @@ function TimelineQuestion({
   }, [focusId]);
 
   function update(next: Placement[]) {
-    setPlacements(next);
+    setDraft(next);
 
     if (check.kind === "interaction") {
       const isComplete = next.length === fields.events.length;
-      onAnswerChange(isComplete ? { ids: placedOrder(next), kind: "order" } : null);
+      onAnswerChange(isComplete ? { kind: "timeline", placements: next } : null);
     }
   }
 
@@ -211,6 +214,8 @@ function TimelineQuestion({
     );
   }
 
+  const missed = marks ? "incorrect" : null;
+
   const trackEvents: TrackEvent[] = fields.events.flatMap((event) => {
     const guess = placements.find((placement) => placement.id === event.id)?.year;
 
@@ -224,7 +229,7 @@ function TimelineQuestion({
         id: event.id,
         isRevealed: showTruth,
         label: event.label,
-        result: isChecked ? resultOf({ answer, expected, id: event.id }) : null,
+        result: marks && marks.has(event.id) ? "correct" : missed,
         year: event.year,
       },
     ];
@@ -232,12 +237,6 @@ function TimelineQuestion({
 
   return (
     <ActivityCanvas labelId={labelId}>
-      <ActivityCanvasLabel className="tabular-nums">
-        {t("{count} of {total} events placed", {
-          count: String(trackEvents.length),
-          total: String(fields.events.length),
-        })}
-      </ActivityCanvasLabel>
       <div ref={ref}>
         <TimelineTrack
           anchors={fields.anchors}
@@ -253,8 +252,10 @@ function TimelineQuestion({
           disabled={isChecked || showTruth}
           events={trackEvents}
           formatYear={formatYear}
-          onMove={(id, year) => place(id, year)}
-          step={yearStep(fields.start, fields.end)}
+          onMove={place}
+          onPick={setFocusId}
+          activeId={focusId ?? placements.at(-1)?.id}
+          step={yearStep(fields)}
           trackRef={trackRef}
           yearAt={yearAt}
         />
@@ -264,6 +265,8 @@ function TimelineQuestion({
       {trayEvent && (
         <div className={cn(isChecked && "invisible")} inert={isChecked}>
           <TimelineTray
+            count={placements.length}
+            total={fields.events.length}
             label={trayEvent.label}
             onDragEnd={() => setDragId(null)}
             onDragMove={(point) => {
@@ -272,7 +275,7 @@ function TimelineQuestion({
             }}
             onDragStart={() => setDragId(trayEvent.id)}
             onPlace={() => {
-              place(trayEvent.id, snapYear((fields.start + fields.end) / 2, fields));
+              place(trayEvent.id, snapYear({ axis, share: 0.5 }));
               setFocusId(trayEvent.id);
             }}
           />

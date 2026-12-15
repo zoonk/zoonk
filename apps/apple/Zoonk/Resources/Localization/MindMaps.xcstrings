@@ -43,7 +43,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**W skrócie:** %@"
+            "value" : "**W skrócie:** %@"
           }
         },
         "pt" : {
@@ -726,19 +726,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Najpierw przygotujemy %lld lekcje i wliczymy je do twojej puli bezpłatnych lekcji."
+                  "value" : "Najpierw przygotujemy %lld lekcje i wliczymy je do twojej puli bezpłatnych lekcji."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Najpierw przygotujemy %lld lekcję i wliczymy ją do twojej puli bezpłatnych lekcji."
+                  "value" : "Najpierw przygotujemy %lld lekcję i wliczymy ją do twojej puli bezpłatnych lekcji."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Najpierw przygotujemy %lld lekcji i wliczymy je do twojej puli bezpłatnych lekcji."
+                  "value" : "Najpierw przygotujemy %lld lekcji i wliczymy je do twojej puli bezpłatnych lekcji."
                 }
               }
             }
@@ -1239,25 +1239,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Przygotowujemy %lld mapy. Możesz w tym czasie opuścić stronę."
+                  "value" : "Przygotowujemy %lld mapy. Możesz w tym czasie opuścić stronę."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Przygotowujemy %lld map. Możesz w tym czasie opuścić stronę."
+                  "value" : "Przygotowujemy %lld map. Możesz w tym czasie opuścić stronę."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Przygotowujemy %lld mapę. Możesz w tym czasie opuścić stronę."
+                  "value" : "Przygotowujemy %lld mapę. Możesz w tym czasie opuścić stronę."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Przygotowujemy %lld map. Możesz w tym czasie opuścić stronę."
+                  "value" : "Przygotowujemy %lld map. Możesz w tym czasie opuścić stronę."
                 }
               }
             }
@@ -1395,7 +1395,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa myśli z najważniejszymi zagadnieniami"
+            "value" : "Mapa myśli z najważniejszymi zagadnieniami"
           }
         },
         "pt" : {
@@ -1453,7 +1453,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
+            "value" : "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
           }
         },
         "pt" : {
@@ -1512,7 +1512,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każda osoba z linkiem może zobaczyć tę mapę. Twój plik pozostaje prywatny."
+            "value" : "Każda osoba z linkiem może zobaczyć tę mapę. Twój plik pozostaje prywatny."
           }
         },
         "pt" : {
@@ -1629,7 +1629,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie tworzenia"
+            "value" : "W trakcie tworzenia"
           }
         },
         "pt" : {
@@ -1983,7 +1983,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem."
+            "value" : "Sprawdź połączenie z internetem."
           }
         },
         "pt" : {
@@ -3037,7 +3037,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zniknie z twojej listy. Każdy nadal będzie mógł znaleźć tę mapę."
+            "value" : "Zniknie z twojej listy. Każdy nadal będzie mógł znaleźć tę mapę."
           }
         },
         "pt" : {
@@ -3096,7 +3096,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link przestanie działać. Dodane przez ciebie pliki pozostaną w twojej bibliotece."
+            "value" : "Link przestanie działać. Dodane przez ciebie pliki pozostaną w twojej bibliotece."
           }
         },
         "pt" : {
@@ -3154,7 +3154,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na obrazku były błędy, więc pokazujemy mapę myśli w formie tekstu."
+            "value" : "Na obrazku były błędy, więc pokazujemy mapę myśli w formie tekstu."
           }
         },
         "pt" : {
@@ -5100,7 +5100,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń z zapisanych map: %@"
+            "value" : "Usuń z zapisanych map: %@"
           }
         },
         "pt" : {
@@ -5159,7 +5159,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń z zapisanych"
+            "value" : "Usuń z zapisanych"
           }
         },
         "pt" : {
@@ -6040,7 +6040,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ucz się z map"
+            "value" : "Ucz się z map"
           }
         },
         "pt" : {
@@ -6450,7 +6450,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
+            "value" : "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
           }
         },
         "pt" : {
@@ -7040,7 +7040,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się połączyć z serwerem."
+            "value" : "Nie udało się połączyć z serwerem."
           }
         },
         "pt" : {
@@ -7098,7 +7098,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało nam się połączyć z serwerem. Sprawdź połączenie z internetem."
+            "value" : "Nie udało nam się połączyć z serwerem. Sprawdź połączenie z internetem."
           }
         },
         "pt" : {
@@ -7392,7 +7392,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przygotowujemy lekcje, a potem mapę myśli…"
+            "value" : "Przygotowujemy lekcje, a potem mapę myśli…"
           }
         },
         "pt" : {
@@ -7801,7 +7801,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy rozdziały z twojego planu będą gotowe, pojawią się tutaj wraz ze swoimi mapami myśli."
+            "value" : "Gdy rozdziały z twojego planu będą gotowe, pojawią się tutaj wraz ze swoimi mapami myśli."
           }
         },
         "pt" : {
@@ -7919,7 +7919,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę."
+            "value" : "Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę."
           }
         },
         "pt" : {

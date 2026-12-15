@@ -1,5 +1,4 @@
-import { getCatalogNotFoundMetadata } from "@/components/catalog/catalog-not-found";
-import { NotFoundPage } from "@/components/errors/not-found-page";
+import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { getCourseStaticParams } from "@/data/catalog/catalog-static-params";
 import { type LibraryCourseRoute, resolveCourseRoute } from "@/data/catalog/resolve-catalog-route";
@@ -92,7 +91,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = await resolveCourseRoute(routeParams);
 
   if (route.kind === "notFound") {
-    return getCatalogNotFoundMetadata();
+    return getNotFoundMetadata();
   }
 
   return getLibraryCourseMetadata({ locale: lang, params: routeParams, route });

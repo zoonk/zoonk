@@ -1,9 +1,9 @@
 "use client";
 
-import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-limits";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { deviceStorage, subscribeToDeviceStorage } from "../_utils/device-storage";
-import { createWritingClock } from "./writing-clock";
+import { useActivityClock } from "../_utils/use-activity-clock";
 import {
   type DraftPosition,
   type Kept,
@@ -17,25 +17,6 @@ import {
 import { type WritingActions, type WrittenEssay } from "./writing-types";
 
 const DRAFT_SAVE_MS = 1500;
-
-/** The writing clock, paused while the page is out of view. */
-function useWritingClock() {
-  const clock = useMemo(() => createWritingClock(), []);
-
-  useEffect(() => {
-    const onVisibility = () =>
-      document.visibilityState === "hidden" ? clock.hidden() : clock.visible();
-
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [clock]);
-
-  return {
-    durationMs: clock.durationMs,
-    reset: clock.reset,
-    typed: () => clock.typed({ visible: document.visibilityState === "visible" }),
-  };
-}
 
 /**
  * Leaving by any route saves the latest edit: the tab hidden or closed, with a request that
@@ -151,7 +132,7 @@ export function useWritingDraft({
   const gradedAdmission = useRef(showingGrade);
   const locked = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const clock = useWritingClock();
+  const clock = useActivityClock({ maxMs: MAX_WRITING_MS, startOnMount: false });
 
   useEffect(() => {
     live.current = { conflict, opened, text };
@@ -248,7 +229,7 @@ export function useWritingDraft({
       return;
     }
 
-    clock.typed();
+    clock.start();
     show({ conflict: live.current.conflict, text: next });
     keep(next);
     setSaveFailed(false);

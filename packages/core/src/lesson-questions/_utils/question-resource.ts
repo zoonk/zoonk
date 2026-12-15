@@ -1,6 +1,10 @@
 import "server-only";
 import { type LessonQuestionGetPayload, type LessonQuestionThreadGetPayload } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { readEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { getAllowance } from "../../entitlements/get-allowance";
+import { getAnytimeMockAccess } from "../../exams/mocks/_utils/anytime-mock-access";
+import { loadCallLengths } from "../../language/conversations/_utils/practice-call";
 import { changeGoalSelect, toPlanChangeView } from "../../plans/_utils/plan-change-view";
 import { WRITTEN_CADENCES } from "../../plans/path/plan-state";
 import { getLessonsBetweenEssays } from "../../sets/_utils/due-long-task";
@@ -12,6 +16,7 @@ import {
 } from "../contract";
 import { type TutorToolOffer, tutorToolOfferSchema } from "../tutor-tool-offer-contract";
 import { findAboutCheckedAnswer } from "./about-checked-answer";
+import { getStartGoalAccess } from "./start-goal-access";
 
 export const lessonQuestionResourceOmit = { contextSnapshot: true } as const;
 
@@ -67,9 +72,33 @@ function toCurrentOffer(value: unknown): unknown {
   return offer;
 }
 
-function readToolOffer(value: unknown): TutorToolOffer | null {
+async function readToolOffer(value: unknown): Promise<TutorToolOffer | null> {
   const parsed = tutorToolOfferSchema.safeParse(toCurrentOffer(value));
-  return parsed.success ? parsed.data : null;
+
+  if (!parsed.success) {
+    return null;
+  }
+
+  const offer = parsed.data;
+
+  if (offer.kind === "startGoal") {
+    return { ...offer, access: getStartGoalAccess(await getAllowance()) };
+  }
+
+  if (offer.kind === "mockExam") {
+    return { ...offer, access: await getAnytimeMockAccess({ kind: "exam" }) };
+  }
+
+  if (offer.kind === "plus") {
+    const viewer = await readEntitlementViewer();
+    return { ...offer, subscribed: viewer?.tier === "plus" };
+  }
+
+  if (offer.kind === "conversationCall") {
+    return { ...offer, call: { character: offer.call.character, ...(await loadCallLengths()) } };
+  }
+
+  return offer;
 }
 
 export async function toLessonQuestionResource(
@@ -91,7 +120,7 @@ export async function toLessonQuestionResource(
       : null,
     question: question.question,
     status: readAnswerStatus({ now: new Date(), question }),
-    toolOffer: readToolOffer(question.toolOffer),
+    toolOffer: await readToolOffer(question.toolOffer),
     updatedAt: question.updatedAt.toISOString(),
   };
 }

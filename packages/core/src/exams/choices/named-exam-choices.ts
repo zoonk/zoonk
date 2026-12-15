@@ -5,7 +5,6 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
 import {
   type ChoiceGroup,
-  findChosenOptions,
   isPossiblePick,
   isRequiredChoice,
   listChoiceGroups,
@@ -108,9 +107,7 @@ export function findNamedChoices({
       return [];
     }
 
-    const isPicked = picks.examChoices.some(
-      (choice) => choice.group === group.name && findChosenOptions({ choice, structure }),
-    );
+    const isPicked = picks.examChoices.some((choice) => choice.group === group.name);
 
     const subjects = isPicked ? null : findNamedOptions({ group, read, typed });
     return subjects ? [{ group: group.name, subjects }] : [];

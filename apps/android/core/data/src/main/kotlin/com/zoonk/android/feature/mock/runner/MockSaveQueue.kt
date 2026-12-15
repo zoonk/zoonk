@@ -41,7 +41,7 @@ data class MockDraft(
 }
 
 /** `Refused` holds until every refused question's answer is stored. */
-enum class DraftSaveStatus { Saved, Saving, Retrying, Refused }
+enum class DraftSaveStatus { Saved, Saving, Retrying, Resending, Refused }
 
 /** What sending one answer came to; [Stop] when the session it belongs to ended. */
 enum class SendResult { Stored, Refused, Unreachable, Stop }
@@ -90,7 +90,7 @@ class MockSaveQueue(
     /** Returns once every answer given so far is stored or refused, or the session ended. */
     suspend fun idle() {
         if (!isBusy) return
-        state.first { stopped || (it != DraftSaveStatus.Saving && it != DraftSaveStatus.Retrying) }
+        state.first { !isBusy }
     }
 
     /** A handed-in section's answers can't be saved again, so its refusals have nothing left to ask. */
@@ -158,6 +158,7 @@ class MockSaveQueue(
         state.value =
             when {
                 retry != null -> DraftSaveStatus.Retrying
+                attempt > 0 && isBusy -> DraftSaveStatus.Resending
                 isBusy -> DraftSaveStatus.Saving
                 refused.isNotEmpty() -> DraftSaveStatus.Refused
                 else -> DraftSaveStatus.Saved

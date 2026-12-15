@@ -35,7 +35,7 @@ import {
   isOutsidePlanReplay,
   lockRunBlock,
 } from "./lesson-study-block";
-import { reviewLessonPlanSkills } from "./plan-skill-review";
+import { type loadLessonAttempts, reviewLessonPlanSkills } from "./plan-skill-review";
 import { getLessonCompletionSeconds } from "./session-lesson-duration";
 
 type RunBlock = NonNullable<Awaited<ReturnType<typeof lockRunBlock>>>;
@@ -103,7 +103,7 @@ async function markTeachingBoundary({
 
 type FinishLessonRunInput = {
   answerPoints: number;
-  answers: Parameters<typeof reviewLessonPlanSkills>[0]["answers"];
+  answers: Awaited<ReturnType<typeof loadLessonAttempts>>;
   identityKey: string;
   lessonId: string;
   planSkillIds: readonly string[];
@@ -152,6 +152,7 @@ export async function finishLessonRun({
     const score = scoreLibraryLesson({ ...tally, answerPoints, isFirstCompletion });
 
     const seconds = await getLessonCompletionSeconds({
+      answers,
       block,
       now: completedAt,
       run: currentRun,

@@ -113,6 +113,18 @@ async function moveLearnerWords({ guestUserId, transaction, userId }: GuestLinkC
     ORDER BY word_id
     ON CONFLICT (user_id, word_id) DO NOTHING
   `;
+
+  await transaction.$executeRaw`
+    WITH moved AS (
+      DELETE FROM word_meaning_reviews WHERE user_id = ${guestUserId}::uuid RETURNING *
+    )
+    INSERT INTO word_meaning_reviews (user_id, word_id, user_language, meaning, stage, due_on, last_reviewed_at)
+    SELECT ${userId}::uuid, word_id, user_language, meaning, stage, due_on, last_reviewed_at FROM moved
+    ORDER BY word_id, user_language, meaning
+    ON CONFLICT (user_id, word_id, user_language, meaning) DO UPDATE
+    SET stage = EXCLUDED.stage, due_on = EXCLUDED.due_on, last_reviewed_at = EXCLUDED.last_reviewed_at
+    WHERE EXCLUDED.last_reviewed_at > word_meaning_reviews.last_reviewed_at
+  `;
 }
 
 async function moveMemoryInsights({ guestUserId, transaction, userId }: GuestLinkContext) {

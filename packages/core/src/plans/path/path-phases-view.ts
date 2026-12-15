@@ -1,4 +1,5 @@
 import { type GoalKind } from "@zoonk/db";
+import { countLessonProgress } from "../_utils/work-progress";
 import { type PlanPathFields } from "../plan-path-view-contract";
 import { type PlanUnitCallView } from "../plan-view-contract";
 import { type BuiltPathItem } from "./build-path";
@@ -12,21 +13,6 @@ import {
 type Phase = PlanPathFields["phases"][number];
 type Chapter = Phase["chapters"][number];
 type Call = Omit<PlanUnitCallView, "locked">;
-
-function countPathLessons(items: readonly BuiltPathItem[]) {
-  return items.reduce(
-    (counts, item) => {
-      const count = item.lessons ?? 1;
-
-      return {
-        known: counts.known + (item.status === "testedOut" ? count : 0),
-        studied: counts.studied + (item.status === "done" ? count : 0),
-        total: counts.total + count,
-      };
-    },
-    { known: 0, studied: 0, total: 0 },
-  );
-}
 
 function toCall(view: Call | undefined, locked: boolean): Chapter["unitCall"] {
   return view
@@ -68,7 +54,7 @@ function groupChapters({
     }
 
     const { chapterId, skillId } = first;
-    const numbers = countPathLessons(lessons);
+    const numbers = countLessonProgress(lessons);
     const finished = numbers.known + numbers.studied;
     const current = next ? lessons.includes(next) : false;
     const writing = lessons.some((item) => !item.lessonId && item.status === "todo");
@@ -96,6 +82,7 @@ function groupChapters({
         deeper: false,
         far,
         lessonsDone: finished,
+        ...(numbers.known > 0 && { lessonsKnown: numbers.known }),
         lessonsTotal: numbers.total,
         skillId: far ? skillId : null,
         skills: !chapterId && numbers.known === numbers.total ? [first.title] : [],
@@ -130,7 +117,7 @@ export function pathPhasesView({
   phases: readonly { milestone: string | null; name: string }[];
 }) {
   const lessons = items.filter((item) => isPathLesson(item));
-  const numbers = countPathLessons(lessons);
+  const numbers = countLessonProgress(lessons);
 
   const { current, states } = getPathPhaseStates({
     items,
@@ -151,7 +138,7 @@ export function pathPhasesView({
 
   const views = phases.map((phase, index): Phase => {
     const teaching = lessons.filter((item) => item.phase === index);
-    const counts = countPathLessons(teaching);
+    const counts = countLessonProgress(teaching);
     const lessonsDone = counts.studied + counts.known;
     const boss = bosses.get(index);
 

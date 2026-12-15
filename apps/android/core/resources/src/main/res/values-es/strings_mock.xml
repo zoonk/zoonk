@@ -61,7 +61,6 @@
   "mock_right_answers": "4220f23ccb2e750bb7bcf4a400354ca6b13e0005f3747a698664d7bbc3799204",
   "mock_row_detail": "429d0021721dc66b0c0db0ca92f875d3d2faa8a40aae01b5ef92e99b1ff42b32",
   "mock_save_retry": "d6790c93bc364818f80dfc60dad8594b9de5c209b8f2767857df4686ef59ad20",
-  "mock_section_answered_of": "bb1ee105d7d210ad5601f59fd1491954880c7d5e3291f8de090758b89b4df18d",
   "mock_section_number": "42c9e464dcffacb6052de12e09f920bdc546f84e32a53d34562a1b1d2ce49c7c",
   "mock_sections": "5c815aa7490bf4b178364bbc46c34dcb9ef81516a4e1278a11a7ad92e9ee76b7",
   "mock_see_result": "0989b026a8853ee81495e014139eaa213fbb6ba59eb5bc85dd0a643d3ffc6378",
@@ -238,7 +237,6 @@
     <string name="mock_section_number">Sección %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Entregada</string>
-    <string name="mock_section_answered_of">%1$s de %2$s</string>
     <string name="mock_save_retry">Vuelve a intentarlo antes de continuar</string>
     <string name="mock_try_again">Reintentar</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->

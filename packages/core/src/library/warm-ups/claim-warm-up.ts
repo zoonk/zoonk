@@ -1,9 +1,18 @@
 import { type generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
 import "server-only";
-import { type ExamBlueprint, type Goal, type WarmUp, prisma } from "@zoonk/db";
+import {
+  type ExamBlueprint,
+  type Goal,
+  type TransactionClient,
+  type WarmUp,
+  prisma,
+} from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getContentCountryScope } from "../content-country";
 import { type CurriculumScope } from "../curriculum/curriculum-scope";
 import { readLearnerExamStructure, toLearnerBlueprint } from "../exams/words/learner-exam";
+import { loadGoalMaterial } from "../sources/goal-material";
+import { formatMaterialOverview, toMaterialPages } from "../sources/material-pages";
 import { NO_FINISHED_LESSON } from "./_utils/no-finished-lesson-sql";
 import { type GoalWarmUp } from "./warm-up-contract";
 import { getWarmUpKey } from "./warm-up-key";
@@ -20,6 +29,10 @@ export type WarmUpClaim =
   | { id: string; input: WarmUpInput; status: "claimed" };
 
 const STALE_CLAIM_MS = 10 * 60 * 1000;
+
+export function staleWarmUpBefore() {
+  return new Date(Date.now() - STALE_CLAIM_MS);
+}
 
 /**
  * Internal workflow bridge: the calling run has already authorized its goal and decided its scope.
@@ -39,34 +52,44 @@ export async function claimWarmUp({
   workflowRunId: string;
 }): Promise<WarmUpClaim> {
   const goal = await prisma.goal.findUnique({
-    include: { examBlueprint: true, warmUp: { select: { identityKey: true } } },
-    where: { id: goalId },
+    include: {
+      examBlueprint: true,
+      warmUp: { select: { id: true, identityKey: true, privateGoalId: true, status: true } },
+    },
+    where: {
+      audience: scope.audience ?? null,
+      id: goalId,
+      status: "active",
+      userId: scope.ownerId ?? undefined,
+    },
   });
 
-  if (!goal || goal.kind === "explain" || goal.audience !== (scope.audience ?? null)) {
+  if (!goal || goal.kind === "explain") {
     return { status: "none" };
   }
 
-  const identityKey = getWarmUpKey({ ...scope, kind: goal.kind });
+  const privateGoalId = scope.ownerId ? goal.id : null;
+  const identityKey = getWarmUpKey({ ...scope, goalId: goal.id, kind: goal.kind });
   const replace = shouldReplaceDeck({ current, goal, identityKey });
-  const kept = await readReadyWarmUpId(replace ? null : goal.warmUpId);
 
-  if (kept) {
-    return { id: kept, status: "ready" };
+  if (!replace && goal.warmUp?.status === "ready") {
+    return { id: goal.warmUp.id, status: "ready" };
   }
 
-  if (!identityKey || !scope.generalGoal) {
+  if (!identityKey) {
     return { status: "none" };
   }
 
   const languageIdentity = { identityKey, language: goal.language };
 
   await prisma.warmUp.createMany({
-    data: [{ ...languageIdentity, runId: workflowRunId }],
+    data: [{ ...languageIdentity, privateGoalId, runId: workflowRunId }],
     skipDuplicates: true,
   });
 
-  const stored = await prisma.warmUp.findUniqueOrThrow({ where: { languageIdentity } });
+  const stored = await prisma.warmUp.findUniqueOrThrow({
+    where: { languageIdentity, privateGoalId },
+  });
 
   if (stored.status === "ready") {
     await linkWarmUp({ audience: goal.audience, current: replace, goalId, id: stored.id });
@@ -83,7 +106,7 @@ export async function claimWarmUp({
   const claimed = await prisma.warmUp.updateMany({
     data: { claimedAt: new Date(), runId: workflowRunId },
     where: {
-      OR: [{ runId: workflowRunId }, { claimedAt: { lt: new Date(Date.now() - STALE_CLAIM_MS) } }],
+      OR: [{ runId: workflowRunId }, { claimedAt: { lt: staleWarmUpBefore() } }],
       id: stored.id,
       status: "writing",
     },
@@ -99,19 +122,45 @@ export async function claimWarmUp({
     return ready.status === "ready" ? { id: stored.id, status: "ready" } : { status: "none" };
   }
 
+  const topic = privateGoalId ? await privateTopic(goal) : scope.generalGoal;
+
+  if (!topic) {
+    await failWarmUp({ id: stored.id, workflowRunId });
+    return { status: "none" };
+  }
+
   return {
     id: stored.id,
     input: {
       country: getContentCountryScope(scope),
-      goal: scope.generalGoal,
+      goal: topic,
       kind: goal.kind,
       language: goal.language,
       practitioner: goal.audience === "practitioner",
-      subjects: await readWarmUpSubjects(goal),
+      subjects: privateGoalId ? undefined : await readWarmUpSubjects(goal),
       ...(scope.targetLanguage && { targetLanguage: scope.targetLanguage }),
     },
     status: "claimed",
   };
+}
+
+const MAX_PRIVATE_CONTEXT = 1200;
+
+async function privateTopic(goal: Goal) {
+  const material = await loadGoalMaterial(goal.id);
+
+  const overview = formatMaterialOverview({
+    maxCharacters: MAX_PRIVATE_CONTEXT,
+    pages: toMaterialPages(material),
+  });
+
+  const answers = isJsonObject(goal.details) && goal.details.followUps;
+
+  const context = Array.isArray(answers)
+    ? JSON.stringify(answers).slice(0, MAX_PRIVATE_CONTEXT)
+    : null;
+
+  return [goal.title, goal.prompt, context, overview].filter(Boolean).join("\n");
 }
 
 async function readWarmUpSubjects({
@@ -140,9 +189,15 @@ function shouldReplaceDeck({
   identityKey,
 }: {
   current: boolean;
-  goal: { audience: CurriculumScope["audience"]; warmUp: { identityKey: string } | null };
+  goal: Pick<Goal, "audience" | "id"> & {
+    warmUp: Pick<WarmUp, "identityKey" | "privateGoalId"> | null;
+  };
   identityKey: string | null;
 }): boolean {
+  if (goal.warmUp?.privateGoalId && goal.warmUp.privateGoalId !== goal.id) {
+    return true;
+  }
+
   const storedKey = goal.warmUp?.identityKey;
 
   if (storedKey && storedKey.startsWith("practitioner:") !== (goal.audience === "practitioner")) {
@@ -193,9 +248,12 @@ export async function readWarmUpState(warmUpId: string | null): Promise<GoalWarm
 }
 
 /** Internal workflow bridge: whether a goal's learner can still meet the first lesson wait that shows a deck. */
-export async function canShowFirstLessonWarmUp(goalId: string): Promise<boolean> {
-  const rows = await prisma.$queryRaw<unknown[]>`
-    SELECT 1 FROM goals g WHERE g.id = ${goalId}::uuid AND ${NO_FINISHED_LESSON}`;
+export async function canShowFirstLessonWarmUp(
+  goalId: string,
+  db: TransactionClient = prisma,
+): Promise<boolean> {
+  const rows = await db.$queryRaw<unknown[]>`
+    SELECT 1 FROM goals g WHERE g.id = ${goalId}::uuid AND g.status = 'active' AND g.kind <> 'explain' AND ${NO_FINISHED_LESSON}`;
 
   return rows.length > 0;
 }

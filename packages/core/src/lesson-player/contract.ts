@@ -85,7 +85,7 @@ export const lessonStepCheckResultSchema = z
       .boolean()
       .meta({
         description:
-          "False when the answer wasn't checked: it was neither right nor wrong. It isn't recorded and saves no mistake. Two cases: a typed answer past a few graded answers to the same screen a day (code still recognizes an accepted answer, and anything else comes with the sample answer in `correctAnswer`), and an answer that isn't right to a screen of any kind whose content, version, word or sentence a staff fix changed after the run started, since the learner may still be looking at the old screen (`correctAnswer` is null). True otherwise.",
+          "False when no answer was graded. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded.",
       }),
     correctAnswer: z
       .string()
@@ -194,7 +194,7 @@ export const libraryLessonRunSchema = z
       .nullable()
       .optional()
       .describe(
-        "This player's lesson clock interval. Send visibility transitions to POST /library/lessons/{lessonId}/clock with an increasing sequence. A new start replaces it; null outside an active study block.",
+        "This player's lesson clock interval. Send visibility transitions to POST /library/lessons/{lessonId}/clock with an increasing sequence. A new start replaces it. Null when no clock is available.",
       ),
     hyperdrive: z
       .object({

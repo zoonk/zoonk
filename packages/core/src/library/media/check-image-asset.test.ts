@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { getScreenPictures } from "../../lesson-player/_utils/screen-pictures";
 import { mockSearchTerms } from "../identity/_test-utils/identity-mocks";
+import { createStepImage } from "./_test-utils/create-step-image";
 import {
   drawBlankImage,
   drawTestImage,
@@ -28,7 +29,6 @@ import {
   removeImageAsset,
   replaceImageAsset,
 } from "./check-image-asset";
-import { createStepImage } from "./lesson-images";
 
 const alt = "Mão com um pequeno corte na pele e micróbios entrando pelo corte.";
 

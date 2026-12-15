@@ -1,12 +1,7 @@
 import { CatalogPageBar } from "@/components/catalog/catalog-page-bar";
 import { PageNotFound } from "@/components/public/not-found-message";
-import { type Metadata } from "next";
+import { CatalogNotFoundSearch } from "@/components/public/not-found-search";
 import { getExtracted } from "next-intl/server";
-
-export async function getCatalogNotFoundMetadata(): Promise<Metadata> {
-  const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("Page not found") };
-}
 
 export async function CatalogNotFound() {
   const t = await getExtracted();
@@ -14,7 +9,7 @@ export async function CatalogNotFound() {
   return (
     <>
       <CatalogPageBar back={{ href: "/courses", label: t("Explore courses") }} />
-      <PageNotFound />
+      <PageNotFound search={<CatalogNotFoundSearch />} />
     </>
   );
 }

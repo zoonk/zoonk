@@ -11,6 +11,7 @@ import {
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { getAnswerTimeMs } from "../../stats/_utils/settle-answered-activity";
 
 const MISTAKE_PRACTICE_LEDGER_KIND = "mistakePractice";
 
@@ -209,10 +210,11 @@ export function getPracticeTime({
     ...answers.map((answer) => answer.answeredAt.getTime() - answer.durationMs),
   );
 
-  const seconds = Math.round(Math.max(0, endedAt.getTime() - startedAt) / MS_PER_SECOND);
+  const elapsedMs = Math.max(0, endedAt.getTime() - startedAt);
+  const measuredMs = getAnswerTimeMs(answers, MAX_SECONDS_PER_ANSWER * MS_PER_SECOND);
 
   return {
-    seconds: Math.min(seconds, answers.length * MAX_SECONDS_PER_ANSWER),
+    seconds: Math.round(Math.min(elapsedMs, measuredMs) / MS_PER_SECOND),
     startedAt: new Date(startedAt),
   };
 }

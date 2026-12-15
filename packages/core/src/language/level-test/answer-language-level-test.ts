@@ -9,6 +9,7 @@ import {
   loadLevelTestContext,
   toLevelTestView,
 } from "./_utils/level-test-state";
+import { skipSilentListening } from "./_utils/silent-listening";
 import {
   LANGUAGE_LEVEL_TEST_OFFER,
   type LanguageLevelTestView,
@@ -17,7 +18,7 @@ import {
   type LevelTestQuestion,
 } from "./level-test-contract";
 import { levelTestPart } from "./level-test-parts";
-import { getNextLevelTestStep } from "./level-test-rules";
+import { countAsked, getNextLevelTestStep } from "./level-test-rules";
 
 export type AnswerLanguageLevelTestResult =
   | { status: "invalid" | "notFound" | "notLanguage" | "notReady" | "unauthorized" }
@@ -154,7 +155,7 @@ export async function answerLanguageLevelTest({
     return context;
   }
 
-  const { bank, bankId, bankRunId, bankWrittenAt, owned, progress } = context;
+  const { bank, bankId, bankRunId, bankVoicing, owned, progress } = context;
 
   if (!bank || !bankId || !bankRunId) {
     return { status: "notReady" };
@@ -171,7 +172,7 @@ export async function answerLanguageLevelTest({
   ) {
     return {
       status: "ready",
-      test: await toLevelTestView({ bank, bankWrittenAt, goal: owned.goal, progress }),
+      test: await toLevelTestView({ bank, bankVoicing, goal: owned.goal, progress }),
     };
   }
 
@@ -194,12 +195,19 @@ export async function answerLanguageLevelTest({
 
   const recordId = progress.recordId ?? crypto.randomUUID();
 
-  const next = {
-    ...progress,
-    answers: [...progress.answers, answer],
-    recordId,
-    startedAt: progress.startedAt ?? new Date().toISOString(),
-  };
+  const answered = countAsked(progress.answers) + 1;
+
+  const next = await skipSilentListening({
+    bank,
+    language: owned.goal.targetLanguage,
+    progress: {
+      ...progress,
+      answers: [...progress.answers, answer],
+      recordId,
+      startedAt: progress.startedAt ?? new Date().toISOString(),
+    },
+    voicing: bankVoicing,
+  });
 
   const saved = await saveLevelTestProgress({
     from: progress,
@@ -229,14 +237,14 @@ export async function answerLanguageLevelTest({
     goal: owned.goal,
     progress,
     question: step.question,
-    questionNumber: next.answers.length,
+    questionNumber: answered,
   });
 
   return {
     status: "ready",
     test: await toLevelTestView({
       bank,
-      bankWrittenAt,
+      bankVoicing,
       goal: owned.goal,
       lastCorrect: answer.skipped ? null : answer.correct === true,
       progress: next,

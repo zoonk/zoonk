@@ -133,7 +133,7 @@ internal fun ColumnScope.FocusTestFlow(
 
     when {
         shown == FocusTestPhase.Loading || shown == FocusTestPhase.Starting -> {
-            StepLoading()
+            StepLoading(starting = shown == FocusTestPhase.Starting)
         }
 
         shown == FocusTestPhase.LoadFailed -> {
@@ -155,6 +155,7 @@ internal fun ColumnScope.FocusTestFlow(
 
         shown == FocusTestPhase.StartFailed -> {
             PlacementWaiting(
+                startFailed = true,
                 run = GenerationRun(GenerationRun.Status.Failed, GenerationFailure.Generation),
                 onRetry = vm::start,
                 hold = hold,

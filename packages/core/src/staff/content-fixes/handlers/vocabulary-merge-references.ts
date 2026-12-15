@@ -42,6 +42,18 @@ async function mergeLearnedWord(
     ON CONFLICT (user_id, word_id) DO UPDATE
     SET learned_at = LEAST(learner_words.learned_at, EXCLUDED.learned_at), text = EXCLUDED.text
   `;
+
+  await tx.$executeRaw`
+    WITH moved AS (
+      DELETE FROM word_meaning_reviews WHERE word_id = ${id}::uuid RETURNING *
+    )
+    INSERT INTO word_meaning_reviews (user_id, word_id, user_language, meaning, stage, due_on, last_reviewed_at)
+    SELECT user_id, ${mergeInto}::uuid, user_language, meaning, stage, due_on, last_reviewed_at FROM moved
+    ORDER BY user_id, user_language, meaning
+    ON CONFLICT (user_id, word_id, user_language, meaning) DO UPDATE
+    SET stage = EXCLUDED.stage, due_on = EXCLUDED.due_on, last_reviewed_at = EXCLUDED.last_reviewed_at
+    WHERE EXCLUDED.last_reviewed_at > word_meaning_reviews.last_reviewed_at
+  `;
 }
 
 async function mergePronunciationReview(tx: TransactionClient, { id, mergeInto }: Merge) {

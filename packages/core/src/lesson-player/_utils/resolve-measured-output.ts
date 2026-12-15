@@ -16,6 +16,11 @@ export async function resolveMeasuredOutput({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<LessonStepAnswer | null> {
+  if (step.kind === "activity" && step.content.template === "timeline" && savedAnswer) {
+    const saved = lessonStepAnswerSchema.safeParse(savedAnswer);
+    return saved.success ? saved.data : null;
+  }
+
   if (step.kind !== "activity" || step.content.template !== "codeRunner") {
     return answer;
   }

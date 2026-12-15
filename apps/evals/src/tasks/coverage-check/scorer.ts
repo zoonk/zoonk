@@ -363,15 +363,17 @@ export const scoreCoverageCheck: TaskScorer<CoverageCheckExpected> = ({ output, 
 
   const gaps = scoreGaps({ expected, flagged: parsed.flagged });
 
-  if (expected.gaps.length === 0 && !expected.examWeights && !expected.placements) {
+  const edits = expected.examWeights ?? (testCase.userInput.goalKind === "exam" ? [] : undefined);
+
+  if (expected.gaps.length === 0 && !edits && !expected.placements) {
     return createFixedScore({
       conclusion: gaps.details.length === 0 ? "None" : gaps.details.join(" "),
       score: Math.max(MIN_SCORE, MAX_SCORE - gaps.falseAlarms.length),
     });
   }
 
-  const weights = expected.examWeights
-    ? scoreWeightChanges({ expected: expected.examWeights, weightChanges: parsed.weightChanges })
+  const weights = edits
+    ? scoreWeightChanges({ expected: edits, weightChanges: parsed.weightChanges })
     : null;
 
   const gapWeights = scoreGapWeights({ expected, flagged: parsed.flagged });

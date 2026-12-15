@@ -5,8 +5,10 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { checkWarmUp } from "./check-warm-up";
 import { type WarmUpClaim, claimWarmUp, failWarmUp, readWarmUpState } from "./claim-warm-up";
+import { getWarmUp } from "./get-warm-up";
 import { saveWarmUp } from "./save-warm-up";
 import { getWarmUpKey } from "./warm-up-key";
 import { writeWarmUp } from "./write-warm-up";
@@ -103,7 +105,7 @@ async function goalWarmUp(goalId: string) {
   return readWarmUpState(goal.warmUpId);
 }
 
-describe("shared warm-up writing", () => {
+describe("warm-up writing", () => {
   beforeEach(() => {
     vi.mocked(generateWarmUpCards).mockResolvedValue(result({ cards: rawCards() }));
 
@@ -302,22 +304,65 @@ describe("shared warm-up writing", () => {
     await expect(readWarmUpState(goal.warmUpId)).resolves.toBeNull();
   });
 
-  it("gives a private scope nothing", async () => {
-    const { goals, scope } = await newGoals();
+  it("keeps a class test's quiz with its own goal through retries and deletion", async () => {
+    const [user, other] = await Promise.all([userFixture(), userFixture()]);
+    const attrs = { kind: "exam" as const, prompt: "Addition for my class test", userId: user.id };
+    const [goal, sibling] = await Promise.all([goalFixture(attrs), goalFixture(attrs)]);
+    const scope = { generalGoal: null, language: "en", ownerId: user.id, targetLanguage: null };
+    const request = { goalId: goal.id, scope, workflowRunId: crypto.randomUUID() };
+    const claim = await claimWarmUp(request);
+
+    expect(claim.status).toBe("claimed");
+    expect(claim).toMatchObject({ input: { goal: expect.stringContaining(attrs.prompt) } });
+
+    const retry = { ...request, workflowRunId: crypto.randomUUID() };
+
+    await expect(claimWarmUp(retry)).resolves.toMatchObject({ status: "following" });
+
+    const id = await writeDeck({ ...request, claim });
+
+    await expect(claimWarmUp(retry)).resolves.toStrictEqual({ id, status: "ready" });
+    expect(generateWarmUpCards).toHaveBeenCalledOnce();
+    expect(checkWarmUpCards).toHaveBeenCalledOnce();
 
     await expect(
-      claimWarmUp({
-        goalId: goals[0]!.id,
-        scope: { ...scope, ownerId: goals[0]!.userId },
-        workflowRunId: crypto.randomUUID(),
-      }),
+      claimWarmUp({ ...retry, goalId: sibling.id, scope: { ...scope, ownerId: other.id } }),
     ).resolves.toStrictEqual({ status: "none" });
 
-    expect(generateWarmUpCards).not.toHaveBeenCalled();
+    const separate = await claimWarmUp({ ...retry, goalId: sibling.id });
 
-    await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: goals[0]!.id } }),
-    ).resolves.toMatchObject({ warmUpId: null });
+    expect(separate.status).toBe("claimed");
+
+    const siblingId = await writeDeck({ ...retry, claim: separate, goalId: sibling.id });
+
+    expect(siblingId).not.toBe(id);
+
+    mockGuestSession(user.id);
+
+    await expect(getWarmUp(id!)).resolves.toMatchObject({
+      deck: {
+        cards: expect.arrayContaining([expect.objectContaining({ question: "What is 1 + 1?" })]),
+      },
+      status: "ready",
+    });
+
+    mockSession(other.id);
+
+    await expect(getWarmUp(id!)).resolves.toStrictEqual({ status: "notFound" });
+
+    await prisma.goal.update({ data: { warmUpId: null }, where: { id: goal.id } });
+    mockSession(user.id);
+
+    await expect(getWarmUp(id!)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(claimWarmUp(retry)).resolves.toStrictEqual({ id, status: "ready" });
+
+    await prisma.goal.delete({ where: { id: goal.id } });
+
+    await expect(prisma.warmUp.findUnique({ where: { id: id! } })).resolves.toBeNull();
+
+    await prisma.user.delete({ where: { id: user.id } });
+
+    await expect(prisma.warmUp.findUnique({ where: { id: siblingId! } })).resolves.toBeNull();
   });
 
   it("leaves a goal whose deck a write cleared while it was written without that deck", async () => {

@@ -23,7 +23,7 @@ describe(getGoalPath, () => {
         edition: {
           check: null,
           citations: [],
-          dates: ["2030-11-03", "2030-11-10"].map((date, index) => ({
+          dates: ["2030-10-27", "2030-11-03"].map((date, index) => ({
             citation,
             date,
             kind: "exam",
@@ -43,8 +43,8 @@ describe(getGoalPath, () => {
       createdAt: new Date("2030-01-01"),
       examBlueprintId: blueprint.id,
       kind: "exam",
-      targetDate: new Date("2030-11-03"),
-      timezone: "UTC",
+      targetDate: new Date("2030-10-27"),
+      timezone: "America/New_York",
       userId: user.id,
     });
 
@@ -52,14 +52,14 @@ describe(getGoalPath, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 
     try {
-      vi.setSystemTime(new Date("2030-11-10T12:00:00Z"));
+      vi.setSystemTime(new Date("2030-11-04T04:59:59Z"));
 
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({
-        plan: { examDate: { date: "2030-11-03", over: false } },
+        plan: { examDate: { date: "2030-10-27", over: false, overAt: "2030-11-04T05:00:00.000Z" } },
         status: "ready",
       });
 
-      vi.setSystemTime(new Date("2030-11-11T12:00:00Z"));
+      vi.setSystemTime(new Date("2030-11-04T05:00:00Z"));
       const after = await countDatabaseStatements(() => getGoalPath(goal.id));
 
       expect(after.writes).toBe(0);

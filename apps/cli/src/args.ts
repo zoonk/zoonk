@@ -23,7 +23,7 @@ export type Command =
   | { name: "login" }
   | { name: "logout" }
   | { name: "disputedTakes" }
-  | { name: "repair"; apply: boolean; path: string }
+  | { name: "repair"; apply: boolean; body?: Record<string, unknown>; path: string }
   | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
@@ -49,6 +49,24 @@ function post(path: string, body: Record<string, unknown>, shape?: OutputShape):
   return { name: "request", request: { body, method: "POST", path }, shape };
 }
 
+function languagePlanSizeRepair(args: string[], { apply, graph }: Options): Command {
+  const [planId, ...rest] = args;
+  const named = planId !== undefined || graph !== undefined;
+
+  if (rest.length > 0 || (named && (!planId || !graph))) {
+    throw usageError(
+      "A plan id goes with --graph <languageSkillGraphId>, the graph to size it from: pnpm zoonk staff repair-language-plan-sizes <planId> --graph <languageSkillGraphId> [--apply]",
+    );
+  }
+
+  return {
+    apply: apply === true,
+    ...(planId && graph && { body: { plan: { graphId: graph, id: planId } } }),
+    name: "repair",
+    path: "/staff/language-plan-size-repair",
+  };
+}
+
 const COMMANDS = new Map<string, CommandSpec>([
   ["login", { arguments: 0, build: () => ({ name: "login" }), options: [] }],
   ["logout", { arguments: 0, build: () => ({ name: "logout" }), options: [] }],
@@ -59,16 +77,17 @@ const COMMANDS = new Map<string, CommandSpec>([
   ["staff seed-example-maps", { arguments: 0, build: exampleMindMapsCommand, options: ["apply"] }],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
   [
-    "staff repair-language-plan-sizes",
+    "staff repair-warm-up",
     {
-      arguments: 0,
-      build: (_args, { apply }) => ({
-        apply: apply === true,
-        name: "repair",
-        path: "/staff/language-plan-size-repair",
-      }),
+      arguments: 1,
+      build: ([goalId], { apply }) =>
+        post("/staff/warm-up-repair", { apply: apply === true, goalId }),
       options: ["apply"],
     },
+  ],
+  [
+    "staff repair-language-plan-sizes",
+    { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
   ],
   [
     "staff lesson-activities",
@@ -250,6 +269,7 @@ function parseCommandLine(argv: string[]) {
         by: { type: "string" },
         check: { type: "boolean" },
         fields: { type: "string" },
+        graph: { type: "string" },
         help: { short: "h", type: "boolean" },
         "ids-file": { type: "string" },
         limit: { type: "string" },

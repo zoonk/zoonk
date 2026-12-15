@@ -22,12 +22,16 @@ import {
   type SpecInput,
   planLesson,
 } from "@zoonk/core/library/curriculum/plan-lesson";
-import { saveLessonSpecs } from "@zoonk/core/library/curriculum/save-lesson-specs";
+import {
+  planLessonSplits,
+  storeLessonSpecs,
+} from "@zoonk/core/library/curriculum/save-lesson-specs";
 import {
   isLessonSpecSavedByRun,
   readLessonSpecRunId,
   releaseStaleLessonClaims,
 } from "@zoonk/core/library/generation/lesson-generation-state";
+import { saveLibraryLessons } from "../../_shared/library-lessons";
 import { isRunActive } from "../../_shared/run-activity";
 import { type LessonStreamStep } from "./lesson-progress-step";
 
@@ -104,19 +108,20 @@ export async function judgeLessonPictureStep({
   return judgePlannedPicture({ analytics, picture });
 }
 
-async function saveLessonPlan({
+async function planSplitsStep({
   judged,
   planned,
 }: {
   judged: readonly JudgedPicture[];
   planned: PlannedLessonSpecs;
-}): Promise<LessonSpecOutcome> {
+}) {
+  "use step";
   // The runtime runs a step's body again when its result was lost after the body ended.
   if (await isLessonSpecSavedByRun(planned)) {
-    return "ready";
+    return "ready" as const;
   }
 
-  const saved = await saveLessonSpecs({
+  return planLessonSplits({
     analytics: planned.analytics,
     homeChapterId: planned.homeChapterId,
     lessonId: planned.lessonId,
@@ -125,18 +130,34 @@ async function saveLessonPlan({
     specs: dropDecorativePictures({ judged, specs: planned.specs }),
     workflowRunId: planned.workflowRunId,
   });
-
-  await using stream = createStepStream<LessonStreamStep>();
-  await stream.status({ entityId: planned.lessonId, status: "completed", step: "planLesson" });
-
-  return saved.status === "saved" ? "ready" : "missing";
 }
 
-export async function saveLessonSpecStep(input: {
-  judged: readonly JudgedPicture[];
-  planned: PlannedLessonSpecs;
-}): Promise<CourseContentWrite<LessonSpecOutcome>> {
+async function storeSpecsStep(input: Parameters<typeof storeLessonSpecs>[0]) {
   "use step";
+  const saved = await collectCourseContentTags(() => storeLessonSpecs(input));
 
-  return collectCourseContentTags(() => saveLessonPlan(input));
+  const ready = saved.value.status === "saved" || (await isLessonSpecSavedByRun(input));
+
+  await using stream = createStepStream<LessonStreamStep>();
+  await stream.status({ entityId: input.lessonId, status: "completed", step: "planLesson" });
+  return { tags: saved.tags, value: ready ? ("ready" as const) : ("missing" as const) };
+}
+
+export async function saveLessonSpecStep(
+  input: Parameters<typeof planSplitsStep>[0],
+): Promise<CourseContentWrite<LessonSpecOutcome>> {
+  const plan = await planSplitsStep(input);
+
+  if (!plan || plan === "ready") {
+    return { tags: [], value: plan ?? "missing" };
+  }
+
+  const { splits, ...spec } = plan;
+
+  const saved =
+    splits.lessons.length > 0 ? await saveLibraryLessons(splits) : { tags: [], value: [] };
+
+  const result = await storeSpecsStep({ ...spec, splitIds: saved.value });
+
+  return { tags: [...saved.tags, ...result.tags], value: result.value };
 }

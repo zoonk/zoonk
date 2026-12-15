@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getNoticedPattern } from "@zoonk/core/language/patterns/get-noticed-pattern";
@@ -63,11 +62,7 @@ async function MistakesBody({ searchParams }: Pick<Props, "searchParams">) {
   ]);
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   return (

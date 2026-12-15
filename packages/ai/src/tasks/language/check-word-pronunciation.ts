@@ -4,7 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions } from "../../provider-options";
+import { buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { isCloserToNative } from "./_utils/ipa-similarity";
 import systemPrompt from "./check-word-pronunciation.prompt.md";
@@ -70,7 +70,13 @@ export async function checkWordPronunciation({
   word,
 }: CheckWordPronunciationParams) {
   const userPrompt = buildUserPrompt({ englishIpa, ipa, language, word });
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("check-word-pronunciation"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

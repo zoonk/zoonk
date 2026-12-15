@@ -3,8 +3,12 @@ import { type Item } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
-import { type ImageAnalytics } from "../media/_utils/draw-library-image";
-import { drawItemImage, getItemImageRequest, loadItemImageScope } from "../media/item-images";
+import {
+  type ImageAnalytics,
+  type LibraryPicture,
+  drawLibraryImage,
+} from "../media/_utils/draw-library-image";
+import { getItemImageRequest, loadItemImageScope, planItemImage } from "../media/item-images";
 import { type DataTables, toTableSourceVersion } from "../quality/_utils/table-cells";
 import { type SourceVersion, reconcileItemReviewFlags } from "../sources/content-review-flags";
 import { type KeyCheckedItem, type KeyedFormat } from "./check-item-keys";
@@ -122,43 +126,9 @@ async function storeBatch({
   });
 }
 
-async function drawPictures({
+export async function storePlainItems({
   analytics,
-  entries,
-  language,
-  skillId,
-}: {
-  analytics?: ImageAnalytics;
-  entries: readonly (CheckedItem & { tableSource: SourceVersion | null })[];
-  language: string;
-  skillId: string;
-}) {
-  if (entries.length === 0) {
-    return { drawn: [], failed: [], unchecked: [] };
-  }
-
-  const scope = await loadItemImageScope(skillId);
-
-  const results = await Promise.all(
-    entries.map(async (entry) => {
-      const picture = await drawItemImage({ analytics, item: entry.item, language, scope });
-      return { ...entry, mediaAssetId: picture?.assetId ?? null, picture };
-    }),
-  );
-
-  return {
-    drawn: results.filter((entry) => entry.mediaAssetId !== null),
-    failed: results
-      .filter((entry) => entry.mediaAssetId === null)
-      .map(({ index }) => ({ index, problems: [PICTURE_FAILED] })),
-    unchecked: results.flatMap((entry) => (entry.picture?.drawn ? [entry.picture.assetId] : [])),
-  };
-}
-
-/** Internal workflow bridge for shared content; callers must start background checks for returned `unchecked` pictures. */
-export async function createItems({
-  analytics,
-  entry,
+  entry: entryMode,
   examBlueprintId = null,
   field = null,
   mockOnly = false,
@@ -188,8 +158,8 @@ export async function createItems({
     /** A language goal's options are in the practiced language, so their numbers are read its way. */
     optionLanguage?: string | null;
     tables?: DataTables;
-  }): Promise<{ created: Item[]; rejected: RejectedItem[]; unchecked: string[] }> {
-  const answerFormat = { entry, select };
+  }) {
+  const answerFormat = { entry: entryMode, select };
 
   const checked = items.map((written, index) => {
     const drawn = drawItemVisual({ item: written, tables });
@@ -226,32 +196,70 @@ export async function createItems({
     sourceCitation,
   };
 
-  const [plain, pictures] = await Promise.all([
-    storeBatch({
-      entries: passing
-        .filter((checkedItem) => !getItemImageRequest(checkedItem.item))
-        .map((checkedItem) => ({ ...checkedItem, mediaAssetId: null })),
-      pictured: false,
-      rows,
-    }),
-    drawPictures({
-      analytics,
-      entries: passing.filter((checkedItem) => getItemImageRequest(checkedItem.item)),
-      language,
-      skillId,
-    }),
+  const entries = passing.filter((entry) => getItemImageRequest(entry.item));
+
+  const plain = passing
+    .filter((item) => !getItemImageRequest(item.item))
+    .map((item) => ({ ...item, mediaAssetId: null }));
+
+  const [created, scope] = await Promise.all([
+    storeBatch({ entries: plain, pictured: false, rows }),
+    entries.length > 0 ? loadItemImageScope(skillId) : Promise.resolve(null),
   ]);
 
-  const pictured = await storeBatch({ entries: pictures.drawn, pictured: true, rows });
+  const requests = scope
+    ? entries.map(({ item }) => planItemImage({ analytics, item, language, scope }))
+    : [];
+
+  const rejected = checked
+    .filter((entry) => entry.problems.length > 0)
+    .map(({ index, problems }) => ({ index, problems }));
+
+  return { created, plan: { entries, rows }, rejected, requests };
+}
+
+/** Callers start background checks for newly drawn pictures. */
+export async function storePicturedItems({
+  plan: { entries, rows },
+  pictures,
+}: {
+  plan: Awaited<ReturnType<typeof storePlainItems>>["plan"];
+  pictures: (LibraryPicture | null)[];
+}): Promise<{ created: Item[]; rejected: RejectedItem[]; unchecked: string[] }> {
+  const results = entries.map((entry, index) => ({
+    ...entry,
+    mediaAssetId: pictures[index]?.assetId ?? null,
+  }));
+
+  const illustrated = await storeBatch({
+    entries: results.filter((entry) => entry.mediaAssetId !== null),
+    pictured: true,
+    rows,
+  });
+
+  const failed = results
+    .filter((entry) => entry.mediaAssetId === null)
+    .map(({ index }) => ({ index, problems: [PICTURE_FAILED] }));
 
   return {
-    created: [...plain, ...pictured],
-    rejected: [
-      ...checked
-        .filter((checkedItem) => checkedItem.problems.length > 0)
-        .map(({ index, problems }) => ({ index, problems })),
-      ...pictures.failed,
-    ],
-    unchecked: pictures.unchecked,
+    created: illustrated,
+    rejected: failed,
+    unchecked: pictures.flatMap((picture) => (picture?.drawn ? [picture.assetId] : [])),
+  };
+}
+
+export async function createItems(input: Parameters<typeof storePlainItems>[0]) {
+  const { created, plan, rejected, requests } = await storePlainItems(input);
+
+  const pictures = await Promise.all(
+    requests.map(async (request) => (request ? drawLibraryImage(request) : null)),
+  );
+
+  const pictured = await storePicturedItems({ pictures, plan });
+
+  return {
+    created: [...created, ...pictured.created],
+    rejected: [...rejected, ...pictured.rejected],
+    unchecked: pictured.unchecked,
   };
 }

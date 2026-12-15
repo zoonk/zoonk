@@ -62,6 +62,14 @@ final class QuestionBlockRun {
   private let now: () -> Date
   /// When the question in view was shown, which its answer's time counts from.
   private var shownAt: Date
+  private var pause = QuestionPause<Date>()
+
+  func setActive(_ active: Bool) {
+    let instant = now()
+    if let paused = pause.setActive(active, now: instant) {
+      shownAt.excludeQuestionPause(from: paused, to: instant)
+    }
+  }
 
   /// The block's say-it, played in place of the questions it replaces, when this run plays it.
   let sayIt: StudySayIt?
@@ -122,7 +130,7 @@ final class QuestionBlockRun {
       return nil
     }
 
-    guard let question else { return nil }
+    guard let question, question.isBankQuestion else { return nil }
 
     return .question(
       itemId: question.itemId, question: question.question, blockId: detail.block.id,

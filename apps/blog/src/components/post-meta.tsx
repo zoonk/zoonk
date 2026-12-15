@@ -11,7 +11,7 @@ export function PostMeta({ date, authorId }: PostMetaProps) {
   const facts = [formatPostDate({ isoDate: date, year: "always" }), author?.name];
 
   return (
-    <p className="not-prose text-muted-foreground flex flex-wrap items-center font-mono text-xs">
+    <p className="not-prose text-muted-foreground flex flex-wrap items-center gap-1 font-mono text-xs">
       <span>{facts.filter(Boolean).join(FACT_SEPARATOR)}</span>
 
       {author?.social.map((link) => (

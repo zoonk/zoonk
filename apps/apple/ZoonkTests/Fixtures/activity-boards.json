@@ -1632,7 +1632,16 @@
   },
   {
     "id": "activity-timeline",
-    "missed": { "answer": { "ids": ["moon", "cleo"], "kind": "order" }, "kind": "activity" },
+    "missed": {
+      "answer": {
+        "kind": "timeline",
+        "placements": [
+          { "id": "moon", "year": -51 },
+          { "id": "cleo", "year": 1969 }
+        ]
+      },
+      "kind": "activity"
+    },
     "step": {
       "citation": null,
       "content": {
