@@ -42,6 +42,7 @@ function toOption({
     reason: fillMathText({
       language,
       text: reason,
+      unit,
       values: { ...values, [RESULT_PLACEHOLDER]: value },
     }).trim(),
     text: formatMathAnswer({ language, unit, value }),
@@ -159,14 +160,16 @@ export function toMathCheckContent({
       text: option.text,
     }));
 
-  const filledContext = context ? fillMathText({ language, text: context, values }).trim() : "";
+  const filledContext = context
+    ? fillMathText({ language, text: context, unit: math.unit, values }).trim()
+    : "";
 
   return {
     content: {
       basis: null,
       ...(filledContext ? { context: filledContext } : {}),
       options,
-      question: fillMathText({ language, text: question, values }).trim(),
+      question: fillMathText({ language, text: question, unit: math.unit, values }).trim(),
     },
     item: { context, math, question },
     ok: true,

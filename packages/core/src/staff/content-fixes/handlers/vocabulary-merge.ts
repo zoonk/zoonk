@@ -99,6 +99,7 @@ function defineMerge<Model extends VocabularyModel>(model: Model) {
       if (
         !source ||
         !target ||
+        source.readingKey !== target.readingKey ||
         source.targetLanguage !== "sr" ||
         target.targetLanguage !== "sr" ||
         source.organizationId !== target.organizationId ||

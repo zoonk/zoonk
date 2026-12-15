@@ -14,6 +14,7 @@ import { renderLearnScreen } from "../_test-utils/learn-screen";
 import { allowMicrophone } from "../_test-utils/microphone";
 import {
   type Actions,
+  ROUND_ID,
   openPractice,
   practiceEntries,
   practiceFeedback,
@@ -400,7 +401,9 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     answer.resolve({ recording: "notWanted", status: "disputed" });
 
-    await expect.poll(() => finish.mock.calls).toStrictEqual([[{ answerIds: [takeId] }]]);
+    await expect
+      .poll(() => finish.mock.calls)
+      .toStrictEqual([[{ answerIds: [takeId], roundId: ROUND_ID }]]);
   });
 
   it("stops counting a take in 'Say it again', leaving its Try again, and ends a round with nothing counted where it was opened", async () => {

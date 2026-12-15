@@ -1,6 +1,6 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
-import { type OptionalCountry, type Task, type TaskCodeChecks } from "@/lib/types";
+import { type OptionalCountry, type Task } from "@/lib/types";
 import { sumLanguageModelUsage } from "@zoonk/ai/provenance/combine-task-provenance";
 import { assembleChallengeCase } from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
 import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
@@ -55,24 +55,25 @@ async function generateFirstChallengeDraft(params: ChallengeCaseParams) {
   };
 }
 
-const checkOutput: TaskCodeChecks = ({ output, testCase }) => {
-  const { data = [], language, variant } = testCase.userInput as ChallengeCaseParams;
+function checkOutput({ input, output }: { input: Record<string, unknown>; output: string }) {
+  const { data = [], language, variant } = input as ChallengeCaseParams;
   const written = JSON.parse(output) as WrittenChallengeCase;
-  const { problems } = checkWrittenChallenge({ language, tables: data, variant, written });
+  const { content, problems } = checkWrittenChallenge({ language, tables: data, variant, written });
+  const delivered = content && { ...content, summary: written.summary };
 
   return {
     blockingProblems: problems,
     criteria: ["decisions"],
-    ...(problems.length === 0 ? challengeAnswerKeys(written) : {}),
-    judgedOutput: output,
+    ...(delivered ? challengeAnswerKeys(delivered) : {}),
+    judgedOutput: delivered ? JSON.stringify(delivered, null, 2) : output,
     passed: problems.length === 0 ? 1 : 0,
     problems,
     total: 1,
   };
-};
+}
 
 export const challengeCaseTask: Task<OptionalCountry<ChallengeCaseParams>, WrittenChallengeCase> = {
-  codeChecks: checkOutput,
+  codeChecks: ({ output, testCase }) => checkOutput({ input: testCase.userInput, output }),
   criteria: [...CHALLENGE_CASE_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "Write the challenge that closes a chapter: a work case with a team and decisions that change the state, or a light What if for overview courses. Code checks the decision graph, then a judge",
@@ -100,13 +101,18 @@ export const challengeCaseTask: Task<OptionalCountry<ChallengeCaseParams>, Writt
     reason: "Shared cases are reused across learners, and the case is the lesson's practice",
     waits: "Set by the lesson's wait: a learner, soon or later",
   },
+  readerOutput: (params) => checkOutput(params).judgedOutput,
   requiresAnswerKeyCheck: true,
   score: ({ criteria, output, testCase }) =>
     scoreWithCodeChecks({
-      check: (value) => checkOutput({ output: value, testCase }),
+      check: (value) => checkOutput({ input: testCase.userInput, output: value }),
       criteria,
       output,
       testCase,
     }),
-  testCases: TEST_CASES,
+  testCases: TEST_CASES.map((testCase) => ({
+    ...testCase,
+    expectations: `${testCase.expectations}
+Judge choice positions in the order shown here, after the app's shuffle. At decision time the learner sees the choice texts, never their ids, ratings, effects, replies or debrief notes. Check those separately for accuracy and consequences.`,
+  })),
 };

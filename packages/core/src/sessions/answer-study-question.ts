@@ -29,6 +29,7 @@ import {
   type BlockPayload,
   getBlockItemIds,
   getBlockOrder,
+  getWordBoard,
   readBlockPayload,
 } from "./block-payload";
 import { getHyperdriveLevel, scoreAnswers } from "./brain-power";
@@ -45,7 +46,7 @@ async function isPassedOverMiss({
   payload: BlockPayload;
   session: StudySessionRow;
 }): Promise<boolean> {
-  if (isCorrect || payload.wordBoard?.id === item.id || !session.goalId || !item.skillId) {
+  if (isCorrect || getWordBoard(payload, item.id) || !session.goalId || !item.skillId) {
     return false;
   }
 
@@ -140,10 +141,10 @@ async function loadStudyItem({
 }) {
   const { itemId } = input;
 
-  if (payload.wordBoard?.id === itemId) {
-    return isWordBoardAnswer(payload.wordBoard, input.answer)
-      ? wordBoardItem(payload.wordBoard)
-      : null;
+  const board = getWordBoard(payload, itemId);
+
+  if (board) {
+    return isWordBoardAnswer(board, input.answer) ? wordBoardItem(board) : null;
   }
 
   const practiceIds = block.kind === "practice" ? payload.itemIds : [];
@@ -295,7 +296,8 @@ export async function answerStudyQuestion({
     feedback: {
       blank: isLeftBlank({ answer: recorded.attempt.answer, itemId: item.id, payload }),
       correctAnswer: isCheckpoint ? null : graded.correctAnswer,
-      explanation: isCheckpoint || payload.wordBoard?.id === item.id ? null : graded.explanation,
+      ...(!isCheckpoint && { formattedAnswer: graded.formattedAnswer }),
+      explanation: isCheckpoint || getWordBoard(payload, item.id) ? null : graded.explanation,
       hyperdrive: { level: getHyperdriveLevel(streak), streak },
       isCorrect: recorded.attempt.isCorrect,
       mistakeFixed: drill !== undefined && recorded.fixedMistakeIds.includes(drill.mistakeId),

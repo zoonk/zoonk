@@ -1,51 +1,52 @@
 import "server-only";
+import { setTimeout as wait } from "node:timers/promises";
 import { waitUntil } from "@vercel/functions";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type AiCallRow, toAiCallRow, writeAiCalls } from "./write-ai-calls";
 
-const FLUSH_DELAY_MS = 1000;
 const MAX_BATCH = 200;
+
+type Batch = { flush: Promise<void>; rows: AiCallRow[] };
 
 declare global {
   /** On `globalThis` for the same reason as the sinks: bundles don't share module state. */
-  var zoonkAiCallQueue: { flush: Promise<void> | null; rows: AiCallRow[] } | undefined;
+  var zoonkAiCallQueue: Batch | undefined;
+  var zoonkAiCallStarts: Batch | undefined;
 }
 
-function getQueue() {
-  globalThis.zoonkAiCallQueue ??= { flush: null, rows: [] };
-  return globalThis.zoonkAiCallQueue;
-}
+function queueCall(generation: AiGeneration): Promise<void> {
+  const key = generation.pending ? "zoonkAiCallStarts" : "zoonkAiCallQueue";
+  const batch = globalThis[key];
+  const row = toAiCallRow(generation);
 
-async function flushQueue(): Promise<void> {
-  const queue = getQueue();
-  const rows = queue.rows.splice(0);
-  queue.flush = null;
-
-  if (rows.length === 0) {
-    return;
+  if (batch && batch.rows.length < MAX_BATCH) {
+    batch.rows.push(row);
+    return batch.flush;
   }
 
-  await writeAiCalls(rows).catch((error: unknown) => {
-    reportFailure("Could not save AI calls", { details: { rows: rows.length }, error });
+  const rows = [row];
+
+  const flush = wait(0).then(async () => {
+    if (globalThis[key]?.rows === rows) {
+      globalThis[key] = undefined;
+    }
+
+    await writeAiCalls(rows).catch((error: unknown) => {
+      reportFailure("Could not save AI calls", { details: { rows: rows.length }, error });
+    });
   });
+
+  globalThis[key] = { flush, rows };
+  return flush;
 }
 
-function scheduleFlush(): Promise<void> {
-  const queue = getQueue();
+export function logAiCall(generation: AiGeneration): Promise<void> | void {
+  const flush = queueCall(generation);
 
-  if (queue.rows.length >= MAX_BATCH) {
-    return flushQueue();
+  if (generation.pending) {
+    return flush;
   }
 
-  queue.flush ??= new Promise<void>((resolve) => {
-    setTimeout(resolve, FLUSH_DELAY_MS);
-  }).then(flushQueue);
-
-  return queue.flush;
-}
-
-export function logAiCall(generation: AiGeneration): void {
-  getQueue().rows.push(toAiCallRow(generation));
-  waitUntil(scheduleFlush());
+  waitUntil(flush);
 }

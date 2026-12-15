@@ -88,7 +88,7 @@ private typealias Item = PlayableLibraryStepActivityContentCategorizeFieldsItems
 
 val categorizeRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_sorting_badge_sort_groups, R.drawable.ic_category) },
+        badge = { null },
         canvas = { CategorizeActivity(it) },
         explain = ActivityExplain({ !it.isCorrect }) { CategorizeExplain(it) },
     )

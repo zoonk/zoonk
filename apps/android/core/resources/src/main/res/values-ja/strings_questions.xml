@@ -9,7 +9,7 @@
   "questions_drill_open_lesson": "9a7c055ec459d31377fec63f182f9296dcdd321a16a658546a185252659bd7df",
   "questions_drill_redo": "e77e0353cc36456acf8a1160c9ec4e230c51f98b588a28d2940e0ea2f40ef6ee",
   "questions_drill_spot_the_trap": "a8c0350ea559b3755503564b1bdc1fae56451588eb46f13c468ce1ee96e1a550",
-  "questions_drill_start": "98932062454bf626b93124b4c41671b651152147df74011505e5079f0eb5ca85",
+  "questions_drill_start": "3971d85a8661ee4ec492f37a7a2567aba02998ea0d3815efed1a5a0ce0738e2f",
   "questions_drill_trap": "163951ea7f6e4c53c4fc5a664bfe57a5a9beddc1087a0bdde7d69891da1f8d3e",
   "questions_entry_decimals": "c9ba713cd77dacf1f881b340df30cf29a2b2d19c872134f858ea7bdc715b6de9",
   "questions_entry_fraction": "be5aeb9f01e9add0839fac5c411bbe1a2b7fa9db3e61b8b9e25feb23f1d4ba41",
@@ -28,7 +28,6 @@
   "questions_match_paired": "347b588660b7c6b2ddaf200f94ec600c6886350d42814e8613a97fd40ca8be37",
   "questions_match_unpaired": "16a86435f79c0cc6ecfd8b3daee7303887d6548687ed22d2e6cc92f38cef02aa",
   "questions_matched_with": "fe35c3bfe4188e5c08e4f2f90a28d3d82d7babd3ddb62f51fc14db1fe17d3397",
-  "questions_mistakes_fixed": "dd935979acfeac761f921a8a20c7b70c1809d9eb0de4415e40c7d70576d69c5b",
   "questions_not_quite": "483a3850f38401bbf8c591eb1e09b15be4f6feb87700d8e0eb97f54eb2be2bea",
   "questions_pick_all": "b243c73a143410df84faea675eb40ac9a33296249cb0e4cdeea94f23804f0420",
   "questions_pick_count": "294a260c9774c85614feb4fcd1d7a9ca927ac87f39e2bdef824276feaa407400",
@@ -93,10 +92,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_dont_know_yet">まだわからない</string>
     <string name="questions_right_answer">正解：%1$s</string>
     <string name="questions_result">結果</string>
-    <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
-    <plurals name="questions_mistakes_fixed">
-        <item quantity="other">%d件の間違いを克服しました。間違いノートから削除されます。</item>
-    </plurals>
     <string name="questions_show_less">折りたたむ</string>
     <string name="questions_read_again">全文をもう一度読む</string>
     <string name="questions_set_place_audio">この音声の%1$d問目（全%2$d問）</string>
@@ -107,7 +102,8 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">過去問・%1$s</string>
     <string name="questions_drill_spot_the_trap">ひっかけがあります。見つけてから答えましょう。</string>
     <string name="questions_drill_no_guessing">自信があるときだけ答えてください。「自信がない」と答えても大丈夫です。</string>
-    <string name="questions_drill_start">問題を始める</string>
+    <!-- [start-button] Starts the practice questions. -->
+    <string name="questions_drill_start">始める</string>
     <string name="questions_drill_not_sure_praise">いい判断です。予想で答えるより、自信がないと伝えるほうがいいですね。</string>
     <string name="questions_drill_trap">ひっかけ：</string>
     <string name="questions_drill_not_sure">自信がない</string>

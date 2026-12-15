@@ -560,8 +560,24 @@ describe("publishing one reviewed lesson screen version", () => {
 
     const additions = [
       { distractors: ["ma", "mà"], key: "rising", translation: "mom", word: "má" },
-      { distractors: ["ma", "má"], key: "falling", translation: "but", word: "mà" },
+      {
+        distractors: ["ma", "má"],
+        key: "falling",
+        pronunciation: "mah",
+        readingIpa: "/ma˨˩/",
+        translation: "but",
+        word: "mà",
+      },
     ];
+
+    const original = await prisma.word.create({
+      data: {
+        audioUrl: "https://blob.test/original.mp3",
+        organizationId: word.organizationId,
+        targetLanguage: "vi",
+        word: "mà",
+      },
+    });
 
     const existing = await prisma.word.create({
       data: { organizationId: word.organizationId, targetLanguage: "vi", word: "má" },
@@ -590,7 +606,7 @@ describe("publishing one reviewed lesson screen version", () => {
         {
           media: [
             { kind: "clip", text: "má" },
-            { kind: "clip", text: "mà" },
+            { kind: "clip", reading: { ipa: "ma˨˩", translation: "but" }, text: "mà" },
           ],
         },
       ],
@@ -663,6 +679,12 @@ describe("publishing one reviewed lesson screen version", () => {
     });
 
     expect(words[2]?.word.audioUrl).not.toBe(words[1]?.word.audioUrl);
+    expect(words[2]).toMatchObject({ pronunciation: "mah", word: { readingKey: "ipa:ma˨˩" } });
+    expect(words[2]?.word.audioUrl).not.toBe(original.audioUrl);
+
+    await expect(
+      prisma.word.findUniqueOrThrow({ where: { id: original.id } }),
+    ).resolves.toStrictEqual(original);
 
     const inverse = await revertInAdmin({
       fixId: fix.id,

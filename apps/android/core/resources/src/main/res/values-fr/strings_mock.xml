@@ -61,7 +61,6 @@
   "mock_right_answers": "98da9eb58249471cd7cea4a0c5c3f1b8c0ff0a4b7173473687c8d44fa208142b",
   "mock_row_detail": "50887ae08dbdabecdd7b9ff1e9271bc86f9176c3c87ce9b00575fd36f00ef95c",
   "mock_save_retry": "f4e88479f8b573b8c8bfc8216a1dfc89adb129668edd94e278835a97b1b72b98",
-  "mock_section_answered_of": "6e6c7fed8ee94360011781b25418bea4d37603f229401de1381c86497da79502",
   "mock_section_number": "23ad9a2147d82cfa7f660ec8513be7d00a7a82f25f4692ac276d79f5bffd8eb1",
   "mock_sections": "2d5ec46cb70d362c9095495248d94d14c7d016bc20dfeb44f8d84b11691daa37",
   "mock_see_result": "cd3edb73b5abd96134249f7a068cd46f68712a1996c0d9d589cf35d7bdfcdee6",
@@ -238,7 +237,6 @@
     <string name="mock_section_number">Partie %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Rendue</string>
-    <string name="mock_section_answered_of">%1$s sur %2$s</string>
     <string name="mock_save_retry">Réessaie avant de continuer</string>
     <string name="mock_try_again">Réessayer</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->

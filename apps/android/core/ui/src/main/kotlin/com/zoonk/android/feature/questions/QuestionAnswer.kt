@@ -3,8 +3,7 @@ package com.zoonk.android.feature.questions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.zoonk.android.feature.player.steps.StepPart
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.components.focusOnShow
 
 /** A checked answer: what was sent, the right one when the server says it, and the verdict. */
 data class AnswerCheck(
@@ -37,20 +36,13 @@ fun QuestionAnswer(
     onSubmit: (Answer) -> Unit,
     modifier: Modifier = Modifier,
     part: StepPart = StepPart.Whole,
+    focusAnswer: Boolean = true,
 ) {
     if (!part.showsTurn && question.format != QuestionFormat.TrueFalse) return
 
+    val answer = if (part.showsTurn && focusAnswer) modifier.focusOnShow(question.itemId) else modifier
     when (question.format) {
         QuestionFormat.Numeric -> {
-            val sent =
-                (check?.answer as? Answer.Numeric)?.value?.let {
-                    formatNumber(
-                        it,
-                        currentLocale(),
-                        MAX_SHOWN_DIGITS,
-                        grouping = false,
-                    )
-                }
             NumericAnswerField(
                 question.entry,
                 question.unit,
@@ -58,8 +50,8 @@ fun QuestionAnswer(
                 enabled,
                 onAnswer,
                 onSubmit,
-                modifier,
-                initialText = sent.orEmpty(),
+                answer,
+                initialValue = (check?.answer as? Answer.Numeric)?.value,
             )
         }
 
@@ -69,7 +61,7 @@ fun QuestionAnswer(
                 enabled,
                 onAnswer,
                 onSubmit,
-                modifier,
+                answer,
                 initialText = (check?.answer as? Answer.Text)?.text.orEmpty(),
             )
         }
@@ -82,7 +74,7 @@ fun QuestionAnswer(
                 check = order?.let { (check.marked as? Answer.Order)?.order.orEmpty() },
                 enabled = enabled && check == null,
                 onAnswer = onAnswer,
-                modifier = modifier,
+                modifier = answer,
             )
         }
 
@@ -96,7 +88,7 @@ fun QuestionAnswer(
                 enabled = enabled,
                 onAnswer = onAnswer,
                 onSubmit = onSubmit,
-                modifier = modifier,
+                modifier = answer,
             )
         }
 
@@ -109,7 +101,7 @@ fun QuestionAnswer(
                 picked = draft,
                 enabled = enabled,
                 onAnswer = onAnswer,
-                modifier = modifier,
+                modifier = answer,
                 part = part,
             )
         }
@@ -121,7 +113,7 @@ fun QuestionAnswer(
                 check = check?.let { ChoiceCheck(it.marked.picks, it.answer.picks) },
                 enabled = enabled,
                 onAnswer = onAnswer,
-                modifier = modifier,
+                modifier = answer,
             )
         }
     }
@@ -135,6 +127,3 @@ private val AnswerCheck.mark: AnswerMark?
             isCorrect -> AnswerMark.Correct
             else -> AnswerMark.Wrong
         }
-
-/** A sent number shows as typed, never rounded. */
-private const val MAX_SHOWN_DIGITS = 20

@@ -11,30 +11,24 @@ import {
 } from "./certificate-labels";
 
 /** An earned certificate is white paper in dark mode too, as its picture is, so it carries its own ink. */
-const TONE = {
-  ahead:
-    "bg-muted [--sheet-ink:var(--color-foreground)] [--sheet-line:var(--color-border)] [--sheet-mark:var(--color-faint)] [--sheet-muted:var(--color-muted-foreground)] [--sheet-rule:var(--color-surface-3)]",
-  earned:
-    "bg-white [--sheet-ink:#121214] [--sheet-line:rgb(0_0_0/13%)] [--sheet-mark:#4b95e5] [--sheet-muted:#64646b] [--sheet-rule:rgb(0_0_0/13%)] dark:outline-1 dark:-outline-offset-1 dark:outline-[oklch(1_0_0/10%)]",
-} as const;
+const SHEET_CLASS =
+  "bg-white [--sheet-ink:#121214] [--sheet-line:rgb(0_0_0/13%)] [--sheet-mark:#4b95e5] [--sheet-muted:#64646b] [--sheet-rule:rgb(0_0_0/13%)] dark:outline-1 dark:-outline-offset-1 dark:outline-[oklch(1_0_0/10%)]";
 
 const RULE_CLASS = "block rounded-full bg-(--sheet-rule)";
 
 /** `name` and `date` are null where they aren't known yet, and a line holds their place. */
-export function CertificateDrawing({
+function CertificateDrawing({
   className,
   date,
   label,
   name,
   title,
-  tone = "earned",
 }: {
   className?: string;
   date: string | null;
   label: string;
   name: string | null;
   title: React.ReactNode;
-  tone?: keyof typeof TONE;
 }) {
   // Its own namespace, so a public page can draw it with only these words.
   const t = useExtracted("certificateDrawing");
@@ -44,7 +38,7 @@ export function CertificateDrawing({
       aria-label={label}
       className={cn(
         "@container block aspect-297/210 w-full overflow-hidden rounded-md p-[3%] shadow-[inset_0_0_0_1px_var(--sheet-line)]",
-        TONE[tone],
+        SHEET_CLASS,
         className,
       )}
       data-slot="certificate-drawing"

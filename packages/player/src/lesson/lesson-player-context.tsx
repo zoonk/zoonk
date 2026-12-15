@@ -98,6 +98,7 @@ type LessonPlayerConfig = {
   outline: boolean;
   saved?: boolean;
   routes: LessonPlayerRoutes;
+  savingSounds?: boolean;
   setSoundsEnabled: (enabled: boolean) => void;
   slots: LessonPlayerSlots;
   soundsEnabled: boolean;

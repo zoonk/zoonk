@@ -36,6 +36,7 @@ import com.zoonk.android.feature.onboarding.start.ComposerNotes
 import com.zoonk.android.feature.onboarding.start.HeldTextSheet
 import com.zoonk.android.feature.onboarding.start.MaterialChips
 import com.zoonk.android.feature.onboarding.start.UnreadableNote
+import com.zoonk.android.feature.onboarding.start.canUpload
 import com.zoonk.android.feature.onboarding.start.followedChips
 import com.zoonk.android.feature.onboarding.start.picked
 import com.zoonk.android.feature.onboarding.start.shownUploads
@@ -143,7 +144,7 @@ internal fun MindMapMaker(
     val resolver = LocalContext.current.contentResolver
     val uploads = composer.shownUploads(allowance)
     // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
-    val canUpload = uploads?.limit == null && composer.uploadsOpen
+    val canUpload = composer.canUpload(uploads)
     var openText by rememberSaveable { mutableStateOf<String?>(null) }
     val toAccount = { navigate(AppRoute.Login) }
     VisitOf(maker.visit)

@@ -43,6 +43,8 @@
   "account_sign_in_title": "667214834d9cac309cc747d996d1942d440f3c1968ffd98ea716a018abb97cd0",
   "account_sign_out_failed": "72b8f27be0c26d5e353075916690a94e56a35af18594c9a6edc3c5c96a555a70",
   "account_terms": "6c6b5509e04bcf97b58df3bc743d42f39de1f9f783274dfb44664c7d1e4af390",
+  "account_unavailable": "b30a6a2d71be6bbc5a38db371f3862a525e2e3c328f1cf3f2397c74d7928b31d",
+  "account_unavailable_description": "c1883c265e713969bf54bf4f1ec885b982362736dae22949ad99989dafbf0d42",
   "account_username": "d2be2f027137e19d7e47eb87105ed93066cd521313dc68e1d99e2ad6aaf88b0f",
   "account_username_available": "da8f401057f06e825c8e9dd4dd0eb1fea7554b79ece85483420cb6033434094f",
   "account_username_checking": "0702d55723094a40b73f360054c3b3714166e8039cb8153fa59fe413d7c586aa",
@@ -103,6 +105,8 @@
     <string name="account_username_taken">%1$s è già in uso</string>
     <string name="account_username_rules">3–30 caratteri. Solo lettere a–z, numeri e trattini bassi.</string>
     <string name="account_save_failed">Non siamo riusciti a salvare il tuo profilo. Riprova.</string>
+    <string name="account_unavailable">Account non disponibile</string>
+    <string name="account_unavailable_description">La tua sessione è ancora attiva. Controlla la connessione e riprova.</string>
     <string name="account_menu_settings">Impostazioni</string>
     <string name="account_menu_subscription">Abbonamento</string>
     <string name="account_menu_pricing">Prezzi</string>

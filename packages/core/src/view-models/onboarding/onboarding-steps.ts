@@ -134,8 +134,8 @@ function isAskedAtCourseStart({
   );
 }
 
-/** An exam whose country was said or picked has it answered, so only an unplaced one is asked. */
-function isContentCountryMissing({ details, kind }: Pick<StepGoal, "details" | "kind">): boolean {
+/** Only a goal whose reading found its content varies by country asks whose country it's for. */
+export function asksContentCountry({ details, kind }: Pick<StepGoal, "details" | "kind">): boolean {
   return (kind === "learn" || kind === "exam") && details.countryDependent === true;
 }
 
@@ -143,7 +143,7 @@ function isContentCountryMissing({ details, kind }: Pick<StepGoal, "details" | "
 export function isExamCountryOwed(goal: Pick<StepGoal, "details" | "kind">): boolean {
   return (
     goal.kind === "exam" &&
-    isContentCountryMissing(goal) &&
+    asksContentCountry(goal) &&
     !getAnsweredQuestions(goal.details).includes("contentCountry")
   );
 }
@@ -158,7 +158,7 @@ function isQuestionMissing({ goal, question }: { goal: StepGoal; question: Onboa
 
   switch (question) {
     case "contentCountry":
-      return isContentCountryMissing(goal);
+      return asksContentCountry(goal);
     case "purpose":
       return kind === "learn" && !hasText(details.purpose);
     case "role":

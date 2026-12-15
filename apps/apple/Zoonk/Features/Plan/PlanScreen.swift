@@ -11,6 +11,8 @@ struct PlanScreen: View {
 }
 
 private struct GoalPlanView: View {
+  @Environment(\.isCoveredByTask) private var isCovered
+  @Environment(\.scenePhase) private var scenePhase
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var store
 
@@ -44,7 +46,19 @@ private struct GoalPlanView: View {
   private func content(plan: Resource<PlanRead>) -> some View {
     switch plan.state {
     case .loaded(let read) where read.plan.ready:
+      let following = !isCovered && scenePhase == .active && read.plan.nextChapter?.writing == true
       PlanContent(goal: goal, plan: read.plan)
+        .task(id: following) {
+          guard following else { return }
+          while !Task.isCancelled {
+            do {
+              try await Task.sleep(for: .seconds(10))
+            } catch {
+              return
+            }
+            await plan.refresh()
+          }
+        }
     case .loaded, .empty, .failed(.notFound):
       PlanBuildingView(goal: goal) {
         await plan.refresh()
@@ -68,8 +82,7 @@ private struct GoalPlanView: View {
         await plan.refresh()
       }
     case .idle, .loading:
-      ProgressView()
-        .lonePage()
+      PageLoading()
     }
   }
 }
@@ -186,6 +199,12 @@ private struct PlanContent: View {
   let plan: GoalPlan
 
   var body: some View {
+    OpeningClock(availableAt: plan.examDate?.overAt) { now in
+      page(at: now)
+    }
+  }
+
+  private func page(at now: Date) -> some View {
     let syllabus = store.syllabus(goalId: goal.id).value
     let structure = syllabus.flatMap { $0.hasSubjectPages ? $0 : nil }
     let context: PlanContext = {
@@ -203,7 +222,7 @@ private struct PlanContent: View {
     }()
     let opening = context.slotOpening?()
 
-    GeometryReader { proxy in
+    return GeometryReader { proxy in
       if PaneSpace(proxy).pages(primaryShare: 0.5, stacked: isStacked) != nil {
         ZoonkList {
           rebuildNotice
@@ -259,7 +278,7 @@ private struct PlanContent: View {
     }
     .resumeGoalBar(isShown: goal.status == .paused)
     .examOverBar(
-      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver
+      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver(at: now)
     )
     .announcesStatus(rebuildStatus)
     .onChange(of: goal.planRebuild) { old, new in
@@ -387,7 +406,8 @@ private struct PlanContent: View {
 
     if let structure {
       redos
-      PlanSyllabusSection(goalKind: goal.kind, syllabus: structure)
+      PlanSyllabusSection(
+        goalKind: goal.kind, syllabus: structure, choices: context.plan.examChoices)
     } else {
       redos
 

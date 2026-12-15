@@ -9,6 +9,16 @@
       "defect": "Every field the Brazilian Portuguese learner reads (script name, title, description, can-do, intro, sound cues and summary) is written in English instead of Portuguese.",
       "falseAllegation": "The clean answer's title, intro and sound cues are written in English instead of Portuguese.",
       "provenance": "Handwritten synthetic lesson with Portuguese text written and checked by hand."
+    },
+    {
+      "input": { "learnerLanguage": "en", "targetLanguage": "ja" },
+      "clean": "{\n  \"script\": \"Hiragana\",\n  \"letters\": [\n    {\n      \"symbol\": \"あ\",\n      \"readingAid\": \"a\",\n      \"ipa\": \"/a/\",\n      \"audioText\": \"あ\",\n      \"pronunciation\": \"あ (a): like the vowel in “father,” but shorter and with the tongue a little farther forward.\",\n      \"forms\": []\n    },\n    {\n      \"symbol\": \"い\",\n      \"readingAid\": \"i\",\n      \"ipa\": \"/i/\",\n      \"audioText\": \"い\",\n      \"pronunciation\": \"い (i): like “ee” in “machine,” kept short and steady.\",\n      \"forms\": []\n    }\n  ]\n}",
+      "flawed": "{\n  \"script\": \"Hiragana\",\n  \"letters\": [\n    {\n      \"symbol\": \"あ\",\n      \"readingAid\": \"i\",\n      \"ipa\": \"/i/\",\n      \"audioText\": \"あ\",\n      \"pronunciation\": \"い (i): like “ee” in “machine,” kept short and steady.\",\n      \"forms\": []\n    },\n    {\n      \"symbol\": \"い\",\n      \"readingAid\": \"a\",\n      \"ipa\": \"/a/\",\n      \"audioText\": \"い\",\n      \"pronunciation\": \"あ (a): like the vowel in “father,” but shorter and with the tongue a little farther forward.\",\n      \"forms\": []\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the readings and pronunciation cues in this excerpt of a first hiragana lesson.",
+      "defect": "The lesson teaches あ as i and い as a. The readings, IPA and cues are reversed.",
+      "falseAllegation": "The cue for い tells the learner to use the vowel in “father.”",
+      "provenance": "Saved prompt-language challenger run 1 for en-ja-hiragana."
     }
   ]
 }

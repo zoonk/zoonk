@@ -55,6 +55,9 @@ private struct MockStage: View {
           finishedHere = true
         }
       }
+      .task(id: scenePhase == .active && run.view?.gradingEssays == true) {
+        if scenePhase == .active { await run.followGrades() }
+      }
       .onChange(of: scenePhase) { _, phase in
         if phase == .active {
           run.queue.retryNow()
@@ -67,7 +70,7 @@ private struct MockStage: View {
   private var content: some View {
     switch run.mock.state {
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
         .navigationTitle(untitledMock)
     case .empty, .failed(.notFound):
       NotFoundView()
@@ -96,7 +99,7 @@ private struct MockStage: View {
   private func stage(_ view: MockView) -> some View {
     if view.status == .ready {
       // Before it starts, its challenge introduces it and starts it.
-      ProgressView()
+      PageLoading()
         .task {
           guard let planItemId = view.planItemId else { return }
           router.dismissTask()
@@ -189,7 +192,7 @@ extension MockRun {
         String(localized: "Try again before you move on", table: "Mock"),
         tone: .waiting,
         action: BarNote.Action(
-          label: Text("Try again", tableName: "Mock"), isEnabled: save == .retrying,
+          label: Text("Try again", tableName: "Mock"), isBusy: save == .resending,
           perform: retry))
     case .saved, .saving, .refused:
       break

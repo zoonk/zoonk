@@ -47,8 +47,14 @@ const IO_TIMEOUT_MS = 3000;
 const COMMAND_TIMEOUT_MS = 26_000;
 const BASE_TIMEOUT_MS = 900_000;
 const INSTALL_ERROR_TAIL = 2000;
+/** Vercel Sandbox rejects a shorter extension, which happens when a learner runs again within a second. */
+const MIN_EXTENSION_MS = 1000;
 /** A learner's sandbox from before a toolchain change lacks what the new commands expect. */
 const BASE_TAG = "zoonkCodeBase";
+
+function isSealed(sandbox: Sandbox) {
+  return sandbox.networkPolicy === "deny-all" && sandbox.credentials === undefined;
+}
 
 function sandboxCommands(
   sandbox: Sandbox,
@@ -124,6 +130,14 @@ export function createSandboxDriver(options?: SandboxOptions): SandboxDriver {
         throw new Error("The program sandbox base has no snapshot");
       }
 
+      if (!isSealed(fork)) {
+        await safeAsync(commands.stop);
+
+        throw new Error(
+          "A program sandbox must have no network and no Vercel credentials: learner code in it could reach the internet or spend the API project's AI budget",
+        );
+      }
+
       return commands;
     },
     reuse: async ({ deadline, language, name, timeoutMs }) => {
@@ -133,6 +147,7 @@ export function createSandboxDriver(options?: SandboxOptions): SandboxDriver {
 
       if (
         sandbox.status !== "running" ||
+        !isSealed(sandbox) ||
         sandbox.persistent ||
         !sandbox.sourceSnapshotId ||
         !sandbox.expiresAt ||
@@ -144,7 +159,9 @@ export function createSandboxDriver(options?: SandboxOptions): SandboxDriver {
       const extraMs = Date.now() + timeoutMs - sandbox.expiresAt.getTime();
 
       if (extraMs > 0) {
-        await sandbox.currentSession().extendTimeout(extraMs, { signal });
+        await sandbox
+          .currentSession()
+          .extendTimeout(Math.max(extraMs, MIN_EXTENSION_MS), { signal });
       }
 
       return sandboxCommands(sandbox, deadline);

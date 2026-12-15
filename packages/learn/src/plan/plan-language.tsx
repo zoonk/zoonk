@@ -1,41 +1,28 @@
 "use client";
 
-import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useId, useTransition } from "react";
-import { useChangeSaveFailed } from "../_components/save-error";
+import { useId, useOptimistic } from "react";
+import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { CountryField } from "../language-variety/country-field";
 import { usePlanScreen } from "./plan-context";
-import { useTappedChoice } from "./use-tapped-choice";
 
 /** Saved on the goal, not as a plan change: lessons stay the same, so there's nothing to preview. */
 export function PlanLanguage() {
   const t = useExtracted();
   const selectId = useId();
   const { country } = usePlanScreen().goal;
-  const picked = useTappedChoice(country?.region ?? null);
-  const saveFailed = useChangeSaveFailed();
-  const [isSaving, startSaving] = useTransition();
+  const [shown, pick] = useOptimistic(country?.region ?? null);
+  const { isPending: isSaving, run } = useOptimisticSave();
 
   if (!country) {
     return null;
   }
 
   const save = (region: string | null) => {
-    const showSaved = picked.pick(region);
-
-    startSaving(async () => {
-      const { data: saved } = await safeAsync(() => country.onSave(region));
-
-      // Updates after an `await` join the transition only when started in one again.
-      startSaving(() => {
-        if (!saved) {
-          saveFailed();
-        }
-
-        showSaved();
-      });
-    });
+    run(
+      () => pick(region),
+      () => country.onSave(region),
+    );
   };
 
   return (
@@ -50,7 +37,7 @@ export function PlanLanguage() {
         id={selectId}
         language={country.language}
         onChange={save}
-        value={picked.shown}
+        value={shown}
       />
     </section>
   );

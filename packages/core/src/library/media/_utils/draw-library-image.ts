@@ -5,7 +5,8 @@ import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { resolveLibraryIdentity } from "../../identity/resolve-library-identity";
-import { drawImage } from "./draw-image";
+import { resolvePicture } from "../resolve-picture";
+import { BLANK_FRAME, drawImage } from "./draw-image";
 import { canStorePicture } from "./picture-store";
 import { saveImageAsset } from "./save-image-asset";
 
@@ -72,16 +73,10 @@ export async function planLibraryImageScene({
   return parts.length > 0 ? { ...planned, labels: numberLabels(parts) } : planned;
 }
 
-/**
- * The caller must dispatch the background image check when the returned picture is newly drawn.
- * Only the call that stored it says so, even when another drew the same scene at once, so each
- * picture is checked, and repaired, once.
- */
-export async function drawLibraryImage({
+export async function prepareLibraryImage({
   alt,
   analytics,
   canvas = "landscape",
-  category,
   context,
   language,
   numberedParts,
@@ -89,7 +84,7 @@ export async function drawLibraryImage({
   request,
   screenText,
   textAllowed,
-}: LibraryImageRequest): Promise<LibraryPicture | null> {
+}: LibraryImageRequest) {
   if (!canStorePicture(ownerId)) {
     return null;
   }
@@ -109,20 +104,63 @@ export async function drawLibraryImage({
   const prompt = describeImageScene(scene);
   const hasLabels = parts.length === 0 && scene.labels.length > 0;
 
-  const resolution = await resolveLibraryIdentity({
-    analytics,
-    request: { canvas, hasLabels, kind: "image", language, ownerId, prompt, textAllowed },
-  });
+  return {
+    identity: {
+      analytics,
+      request: {
+        canvas,
+        hasLabels,
+        kind: "image" as const,
+        language,
+        ownerId,
+        prompt,
+        textAllowed,
+      },
+    },
+    scene,
+  };
+}
 
+/**
+ * The caller must dispatch the background image check when the returned picture is newly drawn.
+ * Only the call that stored it says so, even when another drew the same scene at once, so each
+ * picture is checked, and repaired, once.
+ */
+export async function renderLibraryImage({
+  alt,
+  category,
+  plan: {
+    scene,
+    identity: {
+      analytics,
+      request: { canvas, hasLabels, language, ownerId, prompt },
+    },
+  },
+  resolution,
+  correctBlank,
+}: Pick<LibraryImageRequest, "alt" | "category"> & {
+  plan: NonNullable<Awaited<ReturnType<typeof prepareLibraryImage>>>;
+  resolution: Awaited<ReturnType<typeof resolveLibraryIdentity>>;
+  correctBlank: boolean;
+}): Promise<LibraryPicture | "blank" | null> {
   if (resolution.kind === "existing") {
     return { assetId: resolution.id, drawn: false };
   }
 
   const palette = getImagePalette(category);
-  const drawn = await drawImage({ analytics, attempts: 2, canvas, language, palette, scene });
+
+  const drawn = await drawImage({
+    analytics,
+    attempts: 1,
+    canvas,
+    language,
+    palette,
+    scene,
+    ...(correctBlank && { corrections: [BLANK_FRAME] }),
+  });
 
   if (!drawn) {
-    return null;
+    return "blank";
   }
 
   const { data: saved, error } = await safeAsync(() =>
@@ -145,4 +183,12 @@ export async function drawLibraryImage({
   }
 
   return { assetId: saved.row.id, drawn: saved.created };
+}
+
+export async function drawLibraryImage(input: LibraryImageRequest) {
+  return resolvePicture(input, {
+    prepare: prepareLibraryImage,
+    render: renderLibraryImage,
+    resolve: resolveLibraryIdentity,
+  });
 }

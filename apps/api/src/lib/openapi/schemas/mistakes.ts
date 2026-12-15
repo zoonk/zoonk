@@ -1,5 +1,9 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
-import { mistakeAvailabilitySchema, mistakeListInputSchema } from "@zoonk/core/mistakes/contract";
+import {
+  mistakeAvailabilitySchema,
+  mistakeListInputSchema,
+  mistakePracticeProgressSchema,
+} from "@zoonk/core/mistakes/contract";
 import { mistakeSnapshotSchema } from "@zoonk/core/mistakes/mistake-snapshot";
 import {
   activityBrainPowerSchema,
@@ -86,6 +90,7 @@ export const mistakeListResponseSchema = z
       }),
       fixed: z.number().int().min(0),
       open: z.number().int().min(0),
+      unavailable: z.number().int().min(0),
     }),
     data: z.array(mistakeSchema),
     pagination: paginationSchema,
@@ -120,6 +125,9 @@ export const mistakePracticeResponseSchema = z
       z.object({
         cause: mistakeCauseSchema.nullable(),
         drill: mistakeDrillSchema,
+        ideasFirst: z
+          .boolean()
+          .meta({ description: "The first recap of this lesson in this round" }),
         lesson: lessonReplaySchema.nullable(),
         mistakeId: uuidSchema(),
         questions: z
@@ -135,6 +143,8 @@ export const mistakePracticeResponseSchema = z
         tutorAvailable: z.boolean(),
       }),
     ),
+    progress: z.array(mistakePracticeProgressSchema),
+    roundId: uuidSchema(),
     trueFalseLabels: trueFalseLabelsSchema.meta({
       description:
         "How true-or-false statements are answered: the goal's exam's with `goalId`, `trueFalse` without one",

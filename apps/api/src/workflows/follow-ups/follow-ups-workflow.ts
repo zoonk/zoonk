@@ -35,6 +35,7 @@ import { startOrResumeResearch } from "../research/start-or-resume-research";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
 import { backgroundTaskWorkflow, getBackgroundTaskToken } from "./background-task-workflow";
+import { settleSessionDayStep } from "./steps/background-task-steps";
 import { catchUpMockReplanStep } from "./steps/catch-up-mock-replan-step";
 import {
   endFollowUpStep,
@@ -109,6 +110,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
   switch (followUp.kind) {
     case "placeExamSkills":
       return placeExamSkills(followUp);
+    case "settleSessionDay":
+      return settleSessionDayStep({ ...followUp.input, userId });
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
@@ -178,11 +181,11 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     }
     case "makeMindMap":
       return startMindMapRequest(followUp.input.learnerMapId);
+    case "gradeMockEssays":
     case "askToCancelSecondStorePlus":
     case "checkFactSensitivity":
     case "classifyMistakeCause":
     case "endWebPlusBesideStore":
-    case "settleSessionDay":
     case "voiceContentFix":
     case "voiceWord":
       await startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
@@ -251,6 +254,7 @@ async function runFollowUp(followUp: OwedFollowUp): Promise<void> {
   await startFollowUp(followUp);
 
   if (
+    followUp.kind !== "gradeMockEssays" &&
     followUp.kind !== "answerResearchUpload" &&
     followUp.kind !== "rebuildGoalCurriculum" &&
     followUp.kind !== "prepareMockSupply" &&

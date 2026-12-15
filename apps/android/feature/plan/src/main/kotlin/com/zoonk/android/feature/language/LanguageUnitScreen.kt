@@ -113,6 +113,7 @@ import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.mainActionWidth
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pageTitle
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.LanguageUnit
@@ -380,8 +381,8 @@ private fun LevelChip(levels: String) {
     Text(
         levels,
         Modifier
-            .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.chip)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.chip)
             .padding(horizontal = 8.dp, vertical = 2.dp),
         style = MaterialTheme.zoonkType.data,
     )
@@ -415,7 +416,15 @@ private fun UnitPractice(
     val rows =
         buildList<@Composable () -> Unit> {
             add { PracticeConversation(unit.conversation, chapterId, unit.goalId, actions.start, actions.open, state = practiceCall) }
-            if (unit.canTestOut) add { TestOutRow(onOpen = { actions.open(AppRoute.TestOut(chapterId = chapterId.toString())) }) }
+            if (unit.canTestOut) {
+                add {
+                    TestOutRow(
+                        title = unit.unit.title,
+                        isUnit = true,
+                        onOpen = { actions.open(AppRoute.TestOut(chapterId = chapterId.toString())) },
+                    )
+                }
+            }
             if (unit.mistakes.isNotEmpty()) {
                 add {
                     DisclosureRow(

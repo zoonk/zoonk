@@ -18,6 +18,7 @@ import {
 import { type MemoryChange, type MemorySource } from "./memory-contract";
 
 export type CandidateContext = {
+  goalId?: string;
   language: string;
   provenance: NewMemoryFact["provenance"];
   source: MemorySource;
@@ -26,22 +27,26 @@ export type CandidateContext = {
 
 export type MemoryGate = { sensitive: boolean };
 
+function memoryAnalytics({ goalId, userId }: CandidateContext) {
+  return { contentScope: "personal" as const, distinctId: userId, goalId };
+}
+
+type CandidateInput = { candidate: MemoryCandidate; context: CandidateContext };
+
 /** Null when the candidate isn't worth keeping; a model failure throws. */
-export async function gateMemoryCandidate(candidate: MemoryCandidate): Promise<MemoryGate | null> {
+export async function gateMemoryCandidate({
+  candidate,
+  context,
+}: CandidateInput): Promise<MemoryGate | null> {
   if (candidate.intent === "forget") {
     return { sensitive: false };
   }
 
-  const verdict = await gateMemoryFact({ candidate });
+  const verdict = await gateMemoryFact({ analytics: memoryAnalytics(context), candidate });
   return verdict.decision === "keep" ? { sensitive: verdict.sensitive } : null;
 }
 
-type SaveInput = {
-  candidate: MemoryCandidate;
-  context: CandidateContext;
-  gate: MemoryGate;
-  remainingIds?: string[];
-};
+type SaveInput = CandidateInput & { gate: MemoryGate; remainingIds?: string[] };
 
 type Decision =
   | { action: "add" }
@@ -75,7 +80,12 @@ async function decide({ candidate, context, remainingIds }: SaveInput): Promise<
     userId,
   });
 
-  const run = await reconcileMemoryFact({ existing: page.facts, fact: candidate });
+  const run = await reconcileMemoryFact({
+    analytics: memoryAnalytics(context),
+    existing: page.facts,
+    fact: candidate,
+  });
+
   const decision = run?.decision;
 
   if (decision?.action === "replace" || decision?.action === "remove") {
@@ -158,13 +168,7 @@ async function rememberInBatches(input: SaveInput): Promise<MemoryChange | null>
     : result;
 }
 
-export async function rememberCandidate({
-  candidate,
-  context,
-}: {
-  candidate: MemoryCandidate;
-  context: CandidateContext;
-}): Promise<MemoryChange | null> {
-  const gate = await gateMemoryCandidate(candidate);
-  return gate ? rememberInBatches({ candidate, context, gate }) : null;
+export async function rememberCandidate(input: CandidateInput): Promise<MemoryChange | null> {
+  const gate = await gateMemoryCandidate(input);
+  return gate ? rememberInBatches({ ...input, gate }) : null;
 }

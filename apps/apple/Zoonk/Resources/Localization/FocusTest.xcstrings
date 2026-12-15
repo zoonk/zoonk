@@ -49,7 +49,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -267,25 +267,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -438,7 +438,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Znasz już coś z tego?"
+            "value" : "Znasz już coś z tego?"
           }
         },
         "pt" : {
@@ -1083,7 +1083,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę."
+            "value" : "Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę."
           }
         },
         "pt" : {
@@ -1142,7 +1142,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie"
+            "value" : "W trakcie"
           }
         },
         "pt" : {
@@ -1378,7 +1378,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nie w tym teście"
+            "value" : "nie w tym teście"
           }
         },
         "pt" : {
@@ -1614,7 +1614,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie."
+            "value" : "Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie."
           }
         },
         "pt" : {
@@ -3008,19 +3008,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcje o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcje o tym, co już znasz."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcję o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcję o tym, co już znasz."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcji o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcji o tym, co już znasz."
                 }
               }
             }
@@ -3358,19 +3358,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcje z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcje z materiałem, który już znasz"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcję z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcję z materiałem, który już znasz"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcji z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcji z materiałem, który już znasz"
                 }
               }
             }

@@ -14,8 +14,7 @@ struct WritingAnswerScreen: View {
       Group {
         switch attempt.state {
         case .idle, .loading:
-          ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .empty, .failed(.notFound):
           NotFoundView()
         case .failed:

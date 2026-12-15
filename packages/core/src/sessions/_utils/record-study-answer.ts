@@ -2,7 +2,7 @@ import { type AttemptEvidence, type StudySessionBlock } from "@zoonk/db";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
 import { type applyDrillRules } from "../../mistakes/drill-answer";
-import { readBlockPayload } from "../block-payload";
+import { getWordBoard, readBlockPayload } from "../block-payload";
 import { type StudyAnswerInput } from "../contract";
 import { recordSessionAttempt } from "./record-session-attempt";
 import { type GradedSessionAnswer, type SessionItem } from "./session-items";
@@ -47,7 +47,7 @@ export async function recordStudyAnswer({
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
   const payload = readBlockPayload(block);
-  const board = payload.wordBoard?.id === item.id ? payload.wordBoard : null;
+  const board = getWordBoard(payload, item.id);
 
   const corrected =
     graded.correction !== undefined &&

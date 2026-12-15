@@ -49,7 +49,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ o %2$@"
+            "value" : "%1$@ o %2$@"
           }
         },
         "pt" : {
@@ -755,7 +755,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1333,7 +1333,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Długopis z czarnym wkładem i przezroczystą obudową"
+            "value" : "Długopis z czarnym wkładem i przezroczystą obudową"
           }
         },
         "pt" : {
@@ -1451,7 +1451,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krótki test ustny z egzaminatorem. Na koniec poznasz szacunkowy wynik dla każdego kryterium."
+            "value" : "Krótki test ustny z egzaminatorem. Na koniec poznasz szacunkowy wynik dla każdego kryterium."
           }
         },
         "pt" : {
@@ -2640,7 +2640,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z poprzednich egzaminów"
+            "value" : "Z poprzednich egzaminów"
           }
         },
         "pt" : {
@@ -2817,7 +2817,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzamin próbny IELTS z mówienia"
+            "value" : "Egzamin próbny IELTS z mówienia"
           }
         },
         "pt" : {
@@ -2999,7 +2999,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W egzaminach próbnych: %1$lld z %2$lld poprawnych odpowiedzi, gdy masz pewność, i %3$lld z %4$lld poprawnych, gdy wybierasz „Niepewne”."
+            "value" : "W egzaminach próbnych: %1$lld z %2$lld poprawnych odpowiedzi, gdy masz pewność, i %3$lld z %4$lld poprawnych, gdy wybierasz „Niepewne”."
           }
         },
         "pt" : {
@@ -3589,7 +3589,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dokument tożsamości ze zdjęciem i karta rejestracyjna"
+            "value" : "Dokument tożsamości ze zdjęciem i karta rejestracyjna"
           }
         },
         "pt" : {
@@ -3648,7 +3648,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powtarzanie zdań, a potem krótka rozmowa z egzaminatorem. Na koniec szacunkowy wynik w skali od 1 do 6 dla każdego kryterium."
+            "value" : "Powtarzanie zdań, a potem krótka rozmowa z egzaminatorem. Na koniec szacunkowy wynik w skali od 1 do 6 dla każdego kryterium."
           }
         },
         "pt" : {
@@ -5353,7 +5353,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Godziny zamknięcia wejścia i rozpoczęcia egzaminu"
+            "value" : "Godziny zamknięcia wejścia i rozpoczęcia egzaminu"
           }
         },
         "pt" : {
@@ -5469,7 +5469,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli nie masz pewności, i tak odpowiedz: za takie odpowiedzi dostajesz punkty."
+            "value" : "Jeśli nie masz pewności, i tak odpowiedz: za takie odpowiedzi dostajesz punkty."
           }
         },
         "pt" : {
@@ -5823,7 +5823,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obszary twojego egzaminu, poziom przygotowania do każdego z nich i egzaminy próbne."
+            "value" : "Obszary twojego egzaminu, poziom przygotowania do każdego z nich i egzaminy próbne."
           }
         },
         "pt" : {
@@ -5941,7 +5941,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan dojazdu z zapasem czasu"
+            "value" : "Plan dojazdu z zapasem czasu"
           }
         },
         "pt" : {

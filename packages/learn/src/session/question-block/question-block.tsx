@@ -139,7 +139,7 @@ export function QuestionBlock({
   lessonHref = null,
   renderSayIt,
   title = null,
-  tutor: itemTutor,
+  tutor,
 }: {
   actions: SessionActions;
   buddy?: LearnBuddy | null;
@@ -163,8 +163,20 @@ export function QuestionBlock({
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
   const draft = useDraftAnswer(run.state.index, question);
   const bankQuestion = question && !isWordBoard(question) ? question : null;
-  const tutor = bankQuestion ? itemTutor : null;
-  const aside = useBlockAside({ question, tutor });
+
+  const item = getBlockTutorItem({
+    blockDrill,
+    detail,
+    index: run.state.index,
+    phase,
+    question: bankQuestion,
+  });
+
+  const aside = useBlockAside({
+    question: blockDrill.stage === "idea" ? null : bankQuestion,
+    tutor: item ? tutor : null,
+  });
+
   const screen = `${blockDrill.stage === "idea"}:${run.state.index}`;
   useScreenAtTop(phase.kind === "finished" ? "finished" : screen);
 
@@ -180,7 +192,7 @@ export function QuestionBlock({
     );
   }
 
-  const askButton = tutor?.button;
+  const askButton = item && tutor?.button;
 
   const block = (
     <AnswerFeelContext value={feel}>
@@ -224,10 +236,7 @@ export function QuestionBlock({
     return block;
   }
 
-  return tutor.wrap(
-    getBlockTutorItem({ blockDrill, detail, index: run.state.index, phase, question }),
-    block,
-  );
+  return tutor.wrap(item, block);
 }
 
 function QuestionBlockBody({

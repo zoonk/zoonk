@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { useLearnerAllowance } from "../../_components/allowance-context";
 import { findShownAllowance } from "../../_components/allowance-item";
 import { toHelpLimit } from "../../_components/comes-back-words";
-import { HelpLimitNotice } from "../../_components/help-limit-notice";
+import { HelpLimitNotice, useLiveLimit } from "../../_components/help-limit-notice";
 import { type Allowance, AllowanceCells } from "../../_components/limit-row";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
@@ -156,7 +156,9 @@ function UploadsLeft({ allowance }: { allowance: Allowance }) {
 
 /** A free learner's uploads, once three or fewer are left, and the limit once none are. */
 export function useShownUploads() {
-  return findShownAllowance({ allowance: useLearnerAllowance(), kind: "upload" });
+  const uploads = findShownAllowance({ allowance: useLearnerAllowance(), kind: "upload" });
+  const limit = useLiveLimit(uploads?.limit ?? null);
+  return uploads?.limit && !limit ? null : uploads;
 }
 
 /** At the upload limit the paperclip leaves the box, and this takes its place under it, untapped. */
@@ -203,12 +205,18 @@ export function UploadAllowance({
 }
 
 /** Read by screen readers once material is in; keyed, so a second "Your text" is heard too. */
-function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
+export function AddedAnnouncement({
+  added,
+  attached,
+}: {
+  added: AttachedSource | null;
+  attached: readonly StartAttachment[];
+}) {
   const t = useExtracted();
 
   return (
     <p className="sr-only" role="status">
-      {added && (
+      {added && attached.some((item) => item.id === added.id) && (
         <span key={added.id}>
           {t({
             description:
@@ -244,7 +252,7 @@ export function MaterialNotices({
 
   return (
     <>
-      <AddedAnnouncement added={attached.some((item) => item.id === added?.id) ? added : null} />
+      <AddedAnnouncement added={added} attached={attached} />
       <UnreadableNote items={attached} />
       <AttachFailureNotice failure={failure} />
 

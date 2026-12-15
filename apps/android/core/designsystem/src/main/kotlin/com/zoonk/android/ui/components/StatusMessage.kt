@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
@@ -30,11 +31,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonkType
 
 /**
@@ -45,7 +46,7 @@ import com.zoonk.android.ui.theme.zoonkType
 fun StatusMessage(
     @DrawableRes icon: Int,
     title: String,
-    description: String,
+    description: String?,
     modifier: Modifier = Modifier,
     fillsPage: Boolean = true,
     actions: @Composable ColumnScope.() -> Unit,
@@ -62,8 +63,14 @@ fun StatusMessage(
                     else -> Modifier.verticalScroll(scroll)
                 }
             Column(
-                modifier = Modifier.fillMaxWidth().then(fill).padding(horizontal = 20.dp, vertical = 64.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .then(
+                            fill,
+                        ).padding(horizontal = 20.dp, vertical = 64.dp)
+                        .wrapContentWidth()
+                        .widthIn(max = READABLE_WIDTH),
                 verticalArrangement = Arrangement.Center,
             ) {
                 Icon(
@@ -75,21 +82,19 @@ fun StatusMessage(
                 Spacer(Modifier.size(20.dp))
                 WholeWordsText(
                     text = title,
-                    modifier = Modifier.widthIn(max = READABLE_WIDTH).semantics { heading() },
-                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                 )
-                Spacer(Modifier.size(12.dp))
-                Text(
-                    text = description,
-                    modifier = Modifier.widthIn(max = READABLE_WIDTH),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.zoonkType.lead,
-                )
+                if (description != null) {
+                    Spacer(Modifier.size(12.dp))
+                    Text(
+                        text = description,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.zoonkType.lead.balanced(),
+                    )
+                }
                 Column(
                     modifier = Modifier.spaceAboveWhenShown(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     content = actions,
                 )
@@ -124,12 +129,13 @@ fun LoadFailedMessage(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     inBar: Boolean = true,
+    description: String? = stringResource(R.string.load_failed_description),
     actions: @Composable ColumnScope.() -> Unit = {},
 ) {
     StatusMessage(
         icon = R.drawable.ic_warning,
         title = stringResource(R.string.load_failed_title),
-        description = stringResource(R.string.load_failed_description),
+        description = description,
         modifier = modifier.loadFailed(),
         fillsPage = inBar,
     ) {

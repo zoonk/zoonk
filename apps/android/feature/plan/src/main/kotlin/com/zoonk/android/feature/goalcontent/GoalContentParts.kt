@@ -60,6 +60,7 @@ import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummary
@@ -207,7 +208,7 @@ fun FrequencyChip(modifier: Modifier = Modifier) {
         text = stringResource(R.string.goalcontent_asked_a_lot),
         modifier =
             modifier
-                .background(MaterialTheme.zoonk.warning.copy(alpha = CHIP_TINT_ALPHA), MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.zoonk.warning.copy(alpha = CHIP_TINT_ALPHA), MaterialTheme.shapes.chip)
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,

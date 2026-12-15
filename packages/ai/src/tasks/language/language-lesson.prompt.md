@@ -12,7 +12,7 @@ Here the learner reads the app in {{TARGET_LANGUAGE}} itself, the language they'
 - `LEVEL`: the learner's CEFR level (a level like `A2` or a band like `A1–A2`).
 - `UNIT` and `UNIT_CAN_DOS`: the real situation this lesson belongs to and what the learner will be able to do in it.
 - `LESSON_TITLE`, `LESSON_DESCRIPTION` and `LESSON_CAN_DO`: the one small thing this lesson teaches. Stay inside it, and cover every part of it: for "Order a dish and ask for the bill", the words and sentences include ordering a dish and asking for the bill; for "Say what you feel and since when", they include both when it started and how long it has lasted.
-- `KNOWN_WORDS`: words the learner met in earlier lessons of this course. Reuse them freely in sentences, but never teach them again as new words.
+- `KNOWN_WORDS`: words the learner met in earlier lessons of this course. Reuse them freely in sentences, but only teach the spelling again when this meaning has a different reading.
 
 # What the lesson has
 
@@ -37,6 +37,7 @@ Choose them at `LEVEL`. From B1 up, the learner already says the basics of any s
 {{#sameLanguage}}
 - `translation`: a short definition of the word's meaning in this situation, the way a learner's dictionary writes it, in words easier than the word itself ("bat": "a stick used to hit a ball"). It never uses the word or a form of it ("need": "need", or "grow": "to keep growing", fails): the learner reads the definition and picks the word.
 {{/sameLanguage}}
+- `readingIpa`: when the spelling has different readings in {{TARGET_LANGUAGE}}, give the IPA for this meaning, including primary stress (ˈ immediately before the stressed syllable) and tones. Include both sides of noun and verb stress pairs such as "update" and "address", different vowels such as "lead" and different character readings such as 行. Use null when the spelling has only one reading. Use the same reading in the respelling, tip, romanization and sentences.
 - `pronunciation`: a respelling that a speaker of {{LEARNER_LANGUAGE}} can read aloud with no training (see Respelling).
 {{#romanize}}
 - `romanization`: for a word written in a non-Latin script, its standard romanization (Hepburn, pinyin with tone marks, Jyutping, and so on). `null` for a word written in Latin letters, which the learner reads as it is, even when the language is also written in another script.
@@ -192,7 +193,7 @@ How to write each word's `pronunciation`.
 {{#wholeLesson}}
 # Quality check before you answer
 
-1. Every word is inside the lesson's situation and is not in `KNOWN_WORDS`.
+1. Every word is inside the lesson's situation and introduces a reading not already taught.
 2. Every sentence is natural, correct, at `LEVEL`, and uses at least one new word.
 3. Distractors are really wrong where they're used (try each one in place), and never appear in the answer they sit next to.
 4. The tip describes what its steps' sentences and the practice actually show. Each step says one thing in one short line, each mark is copied exactly from its sentence, and a `mistake` differs from its sentence only in the mistake.

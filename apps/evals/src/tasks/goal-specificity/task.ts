@@ -20,6 +20,7 @@ export const goalSpecificityTask: Task<
     classifier: goalSpecificityClassifier,
     toOutput: (privateCourse) => ({ privateCourse }),
   }),
+  evaluationLabel: "privateCourse",
   generate: classifyGoalSpecificity,
   id: "goal-specificity",
   name: "Goal specificity",
@@ -27,7 +28,8 @@ export const goalSpecificityTask: Task<
     distribution: "private",
     first: "latency",
     reads: "Code decides whether a course is shared and its general form",
-    reason: "Onboarding waits on it; code checks the label",
+    reason:
+      "Onboarding waits on the split. A label alone cannot supply the shared goal or personal details.",
     waits: "A learner waits in onboarding",
   },
   score: scoreGoalSpecificity,

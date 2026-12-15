@@ -101,7 +101,7 @@ fun QuestionVerdict(
 ) {
     val verdict = checked.verdict()
     val right = checked.rightAnswer()
-    val line = if (right.listed) null else answerText(right.answer, checked.question, checked.words)
+    val line = if (right.listed) null else answerText(right.answer, checked.question, checked.words, checked.feedback.formattedAnswer)
     val reason = verdictReason(checked.feedback.explanation, currentLocale().toLanguageTag()).reason
 
     VerdictBar(verdict.tone) {
@@ -156,7 +156,7 @@ fun QuestionExplain(
 fun MistakeNote(feedback: AnswerFeedback) {
     val text =
         when {
-            feedback.fixedCount > 1 -> pluralStringResource(R.plurals.questions_mistakes_fixed, feedback.fixedCount, feedback.fixedCount)
+            feedback.fixedCount > 1 -> pluralStringResource(R.plurals.story_mistakes_fixed, feedback.fixedCount, feedback.fixedCount)
             feedback.requiresLaterDay -> stringResource(R.string.mistakes_practice_later_day)
             else -> return
         }
@@ -178,7 +178,7 @@ fun verdict(
     when {
         isCorrect -> Verdict(stringResource(R.string.questions_correct), FeedbackTone.Right)
         blank -> Verdict(stringResource(R.string.questions_left_blank), FeedbackTone.Neutral)
-        notSure -> Verdict(stringResource(R.string.questions_dont_know_yet), FeedbackTone.Neutral)
+        notSure -> Verdict(stringResource(R.string.player_verdict_sample_answer), FeedbackTone.Neutral)
         else -> Verdict(stringResource(R.string.questions_not_quite), FeedbackTone.Wrong)
     }
 
@@ -212,8 +212,9 @@ fun AnswerLine(
     question: Question,
     words: TrueFalseWords,
     style: TextStyle,
+    formattedAnswer: String? = null,
 ) {
-    val text = answerText(answer, question, words) ?: return
+    val text = answerText(answer, question, words, formattedAnswer) ?: return
     val (before, after) = stringResource(label, ANSWER_MARK).split(ANSWER_MARK).let { it.first() to it.getOrElse(1) { "" } }
     val shown = if (answer is Answer.Text) SpokenText(AnnotatedString(text)) else itemLine(text)
     val muted = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -234,9 +235,10 @@ internal fun answerText(
     answer: Answer?,
     question: Question,
     words: TrueFalseWords,
+    formattedAnswer: String? = null,
 ): String? {
     val options = question.options.orEmpty()
-    val locale = currentLocale()
+    val locale = question.entry.numberLocale(currentLocale())
 
     return when (answer) {
         null, Answer.DontKnow -> {
@@ -264,7 +266,7 @@ internal fun answerText(
         }
 
         is Answer.Numeric -> {
-            formatMathAnswer(answer.value, locale, question.unit?.symbol)
+            formattedAnswer ?: formatMathAnswer(answer.value, locale, question.unit?.symbol)
         }
 
         is Answer.Matches -> {

@@ -7,8 +7,34 @@ import XCTest
 /// request that failed after the learner left leaves its button working on return.
 @MainActor
 final class TodayVisitTests: XCTestCase {
+  func testResizingTodayKeepsTheExamChoiceOpenWhenSavingFails() async throws {
+    let day = try todayWithNotice(examChoice: [
+      "group": "Foreign language", "take": 1,
+      "options": [["name": "English"], ["name": "Spanish"]],
+    ])
+    let visit = try await todayVisit(day, goal: .exam, holding: "createPlanExamChoice")
+    try await visit.activate(String(localized: "Choose", table: "Plan"))
+    try await visit.activate("Spanish")
+    try await visit.server.waitForHeldRequest()
+
+    visit.window.frame.size.width = 1200
+    try await waitForLayout(in: visit.window)
+    try await visit.server.release()
+    let failure = String(localized: "That didn't save. Try again.", table: "Today")
+    try await waitForTestCondition("The lost answer needs a visible retry") {
+      spoken(in: visit.window).contains(failure)
+    }
+
+    visit.window.frame.size.width = 420
+    try await waitForLayout(in: visit.window)
+    try await visit.activate("Spanish")
+    try await waitForTestCondition("Could not retry the same answer in the open sheet") {
+      await visit.server.writes.filter { $0 == "createPlanExamChoice" }.count == 2
+    }
+  }
+
   func testTodayShowsAStoppedRebuildEvenWhenTheSummaryHasNotSeenIt() async throws {
-    var day = try rebuildingToday()
+    var day = try todayWithNotice()
     day.rebuild = .preparing
     let api = StudyAPIStub(today: .goal(day))
     let store = TodayStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
@@ -36,7 +62,7 @@ final class TodayVisitTests: XCTestCase {
 
   func testReturningWhileARebuildRetryIsPendingLetsTheLearnerRetryAgain() async throws {
     let operation = "createGoalGeneration"
-    var day = try rebuildingToday()
+    var day = try todayWithNotice()
     day.rebuild = .failed
     let visit = try await todayVisit(day, goal: .learn, holding: operation)
     let label = String(localized: "Try again", table: "Plan")
@@ -53,7 +79,7 @@ final class TodayVisitTests: XCTestCase {
 
   func testARebuildThatStopsBeforeTodaySeesItPreparingCanBeRetriedAgain() async throws {
     let operation = "createGoalGeneration"
-    var failed = try rebuildingToday()
+    var failed = try todayWithNotice()
     failed.rebuild = .failed
     let api = StudyAPIStub(today: .goal(failed))
     let store = TodayStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
@@ -124,13 +150,15 @@ final class TodayVisitTests: XCTestCase {
     return visit
   }
 
-  private func rebuildingToday() throws -> TodayView {
+  private func todayWithNotice(examChoice: [String: Any]? = nil) throws -> TodayView {
     var fixtures = try XCTUnwrap(
       JSONSerialization.jsonObject(with: SetFixtures.data("today")) as? [String: Any])
     var view = try XCTUnwrap(fixtures.removeValue(forKey: "mid-set") as? [String: Any])
-    view["notice"] = "rebuild"
+    view["notice"] = examChoice == nil ? "rebuild" : "examChoice"
+    view["examChoice"] = examChoice
     view["goal"] = [
-      "examDocument": "notice", "id": PageServer.goalID, "kind": "learn", "title": "Biology",
+      "examDocument": "notice", "id": PageServer.goalID,
+      "kind": examChoice == nil ? "learn" : "exam", "title": "Biology",
     ]
     return try JSONDecoder().decode(
       TodayView.self, from: JSONSerialization.data(withJSONObject: view))

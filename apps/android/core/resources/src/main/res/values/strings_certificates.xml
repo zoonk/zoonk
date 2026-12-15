@@ -8,11 +8,10 @@
     <string name="certificates_course_level">%1$s · %2$s</string>
     <string name="certificates_empty_title">No certificates yet</string>
     <string name="certificates_continue_learning">Continue learning</string>
-    <string name="certificates_your_next">Your next certificate</string>
-    <!-- Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”. -->
-    <string name="certificates_plan_share">%1$s of your plan</string>
-    <!-- The kind of document, above the learner's name on a certificate. -->
-    <string name="certificates_of_completion">Certificate of completion</string>
+    <string name="certificates_finish">Finish a level or plan</string>
+    <string name="certificates_study">Study at least half the lessons</string>
+    <string name="certificates_tested_out">Lessons you test out of don’t count as studied.</string>
+    <string name="certificates_challenges">Win the required challenges</string>
     <string name="certificates_gate_title">Certificates need a subscription</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">View certificate</string>

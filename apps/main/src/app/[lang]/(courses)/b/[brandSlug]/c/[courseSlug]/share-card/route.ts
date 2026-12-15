@@ -1,3 +1,4 @@
+import { getCourseShareCardStaticParams } from "@/data/catalog/catalog-static-params";
 import { createCourseOpenGraphImage } from "@/lib/metadata/course-opengraph-image";
 
 /**
@@ -7,10 +8,14 @@ import { createCourseOpenGraphImage } from "@/lib/metadata/course-opengraph-imag
  */
 export const maxDuration = 10;
 
+export function generateStaticParams() {
+  return getCourseShareCardStaticParams();
+}
+
 export async function GET(
   _request: Request,
   { params }: RouteContext<"/[lang]/b/[brandSlug]/c/[courseSlug]/share-card">,
 ) {
-  const { brandSlug, courseSlug } = await params;
-  return createCourseOpenGraphImage({ brandSlug, courseSlug });
+  const { brandSlug, courseSlug, lang } = await params;
+  return createCourseOpenGraphImage({ brandSlug, courseSlug, lang });
 }
