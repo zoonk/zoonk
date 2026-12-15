@@ -44,6 +44,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.mock.mockSubject
+import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.mock.result.MockResult
 import com.zoonk.android.navigation.AppNavigator
@@ -58,6 +59,7 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.taskColumn
@@ -410,16 +412,18 @@ private fun MockHandedIn(
     run: MockRun,
     onClose: () -> Unit,
 ) {
-    val finishing = run.busy == MockStep.Finish || run.view.status == MockExam.Status.HANDED_IN
+    val grading = run.view.status == MockExam.Status.HANDED_IN
     MockStepFrame(
         viewModel,
         run,
         onClose,
+        // As the result it turns into, so the header doesn't change when the score lands.
+        title = { StepsTitle(mockTitle(run.view.number), count = 1, index = 0) },
         actions = {
             TaskActions { main ->
                 MockMainButton(
                     text = stringResource(R.string.mock_see_result),
-                    busy = finishing,
+                    busy = run.busy == MockStep.Finish || grading,
                     enabled = !run.pending,
                     onClick = viewModel::finish,
                     modifier = main,
@@ -429,7 +433,7 @@ private fun MockHandedIn(
     ) {
         StepHeader {
             StepTitle(stringResource(R.string.mock_handed_in_title))
-            StepDetail(stringResource(R.string.mock_answers_saved))
+            StepDetail(stringResource(if (grading) R.string.mock_handed_in_checking else R.string.mock_answers_saved))
         }
     }
 }

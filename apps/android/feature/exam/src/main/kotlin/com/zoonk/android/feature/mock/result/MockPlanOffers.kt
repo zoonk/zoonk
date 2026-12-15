@@ -7,24 +7,25 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -42,8 +43,11 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PendingReadout
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
@@ -121,30 +125,46 @@ internal fun PlanOffers.open(adapt: MockAdapt?): Offer? = planOffers(adapt).firs
 
 fun planOffers(adapt: MockAdapt?): List<Offer> = listOfNotNull(Offer.SKIP.takeIf { adapt != null })
 
-/** The preparation it measured, the single value when it didn't move; while [settling], its place is busy. */
+/**
+ * The preparation it measured, the single value when it didn't move. While [measuring], its readout's line names it and the
+ * meter's place waits below, so nothing on the step moves when the preparation lands.
+ */
 @Composable
 internal fun PlanStep(
     adapt: MockAdapt?,
     preparation: MockResultPreparation?,
     movedTopics: List<String>?,
     offers: PlanOffers,
-    settling: Boolean,
+    measuring: Boolean,
 ) {
     val question = offers.open(adapt) ?: planOffers(adapt).firstOrNull()
-    val movedIsTitle = preparation == null && movedTopics != null
+    val pending = preparation == null && measuring
+    val prepared = preparation != null || measuring
+    val movedIsTitle = !prepared && movedTopics != null
 
-    Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (preparation == null && !movedIsTitle && !settling) StepLabel(stringResource(R.string.mock_result_your_plan))
+    Column(
+        Modifier
+            .semantics(mergeDescendants = true) {
+                heading()
+                if (pending) progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+            }.stepHeading(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (!prepared && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
         when {
-            settling -> ReadoutBusy(MaterialTheme.typography.displayMedium)
             preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
+            pending -> PendingReadout(stringResource(R.string.mock_result_your_preparation), style = MaterialTheme.typography.displayMedium)
             movedIsTitle -> StepTitle(stringResource(R.string.mock_result_plan_moved))
             else -> question?.let { StepTitle(offerTitle(it, adapt)) }
         }
     }
-    preparation?.let { PreparationMeter(it) }
+    if (preparation != null) {
+        PreparationMeter(preparation)
+    } else if (pending) {
+        MeterSkeleton()
+    }
     movedTopics?.let { MovedTopics(it, showTitle = !movedIsTitle) }
-    if (adapt != null && planOffers(adapt).isNotEmpty()) PlanChange(adapt, offers, showTitle = preparation != null || movedTopics != null)
+    if (adapt != null && planOffers(adapt).isNotEmpty()) PlanChange(adapt, offers, showTitle = prepared || movedTopics != null)
 }
 
 /** The plan already moved these earlier when the mock finished: there's nothing to answer. */
@@ -161,12 +181,12 @@ internal fun MovedTopics(
     }
 }
 
-/** A readout's place while its value is still being measured: the line it takes, with the busy spinner. */
+/** A readout's place while its value is still being measured: the line it takes, about half as wide. */
 @Composable
-internal fun ReadoutBusy(style: TextStyle) {
-    val height = with(LocalDensity.current) { style.lineHeight.toDp() }
-    Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.CenterStart) {
-        CircularProgressIndicator(Modifier.size(height / 2))
+internal fun ReadoutSkeleton(style: TextStyle) {
+    Box(Modifier.fillMaxWidth(READOUT_SKELETON_WIDTH).clearAndSetSemantics {}) {
+        Readout("0", Modifier.alpha(0f), style = style)
+        Skeleton(Modifier.matchParentSize())
     }
 }
 
@@ -296,19 +316,31 @@ private fun SkipRows(topics: List<String>) {
     }
 }
 
-/** The open question's answers inside the page, where the aside asks it. */
+/** The open question's answers inside the page, where the aside asks it; while the mock [settling], they show but wait. */
 @Composable
 internal fun InlinePlanAnswers(
     adapt: MockAdapt,
     offer: Offer,
     offers: PlanOffers,
+    settling: Boolean,
     onAccept: (Offer) -> Unit,
     onDecline: (Offer) -> Unit,
 ) {
     val copy = offerCopy(offer, adapt)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(busy = offers.applying, onClick = { onAccept(offer) }, size = ButtonSize.Small) { Text(copy.accept) }
-        TextButton(onClick = { onDecline(offer) }, enabled = !offers.applying, size = ButtonSize.Small) { Text(copy.decline) }
+        OutlinedButton(
+            busy = offers.applying,
+            enabled = !settling,
+            focusableWhenDisabled = true,
+            onClick = { onAccept(offer) },
+            size = ButtonSize.Small,
+        ) { Text(copy.accept) }
+        TextButton(
+            onClick = { onDecline(offer) },
+            enabled = !offers.applying && !settling,
+            focusableWhenDisabled = true,
+            size = ButtonSize.Small,
+        ) { Text(copy.decline) }
     }
 }
 
@@ -384,3 +416,4 @@ private fun answerLine(answer: OfferAnswer): String? =
 
 private const val PERCENT = 100.0
 private const val TOPICS_NAMED = 3
+private const val READOUT_SKELETON_WIDTH = 0.5f

@@ -19,7 +19,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,6 +48,7 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LocalStepHeading
+import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepPagerActions
@@ -92,6 +96,7 @@ internal fun MockResult(
     val offered = planOffers(view.adapt)
     val movedTopics = result?.movedTopics?.takeIf { it.isNotEmpty() }
     val planChanged = offered.isNotEmpty() || movedTopics != null
+    val measuring = view.settling && view.goalId != null
     // Known from the first answer, while what the mock earned is still being recorded, so the steps and the aside drawn
     // then never change while the learner reads.
     val planned = view.goalId != null || preparation != null || planChanged
@@ -226,7 +231,7 @@ internal fun MockResult(
                             MockResultPart.Plan -> {
                                 listOf(
                                     ResultStep(PLAN, part.beside) {
-                                        PlanStep(view.adapt, preparation, movedTopics, offers, settling = view.settling)
+                                        PlanStep(view.adapt, preparation, movedTopics, offers, measuring = measuring)
                                     },
                                 )
                             }
@@ -254,7 +259,6 @@ internal fun MockResult(
                 LaunchedEffect(continuing, view.settling) {
                     if (!continuing || view.settling) return@LaunchedEffect
                     continuing = false
-                    // A plan offer waits for its answer, as it does when the mock settled before Continue.
                     if (asking == null) goOn()
                 }
 
@@ -282,10 +286,13 @@ internal fun MockResult(
                                 val (copy, offer) = asking
                                 OutlinedButton(
                                     onClick = { offersViewModel.decline(offer) },
-                                    enabled = !offers.applying,
+                                    enabled = !offers.applying && !view.settling,
+                                    focusableWhenDisabled = true,
                                 ) { Text(copy.decline) }
                                 Button(
                                     busy = offers.applying,
+                                    enabled = !view.settling,
+                                    focusableWhenDisabled = true,
                                     onClick = { offersViewModel.accept(offer) },
                                     modifier = main,
                                 ) { Text(copy.accept) }
@@ -343,7 +350,7 @@ internal fun MockResult(
                                                 }
                                             },
                                         preparation,
-                                        settling = view.settling && view.goalId != null,
+                                        measuring = measuring,
                                     ) {
                                         if (planChanged) {
                                             AsideSection(stringResource(R.string.mock_result_your_plan)) {
@@ -354,6 +361,7 @@ internal fun MockResult(
                                                             adapt,
                                                             offer,
                                                             offers,
+                                                            view.settling,
                                                             offersViewModel::accept,
                                                             offersViewModel::decline,
                                                         )
@@ -438,24 +446,28 @@ private fun ResultSummary(
     if (hasBreakdown(result)) Breakdown(result, inPoints = view.scoreNotes.counts != MockScoreNotes.Counts.RIGHT_ANSWERS, opened, onToggle)
 }
 
-/** [preparation] shows even when it didn't move, as its single value; while [settling] its section's place is busy. */
+/** [preparation] shows even when it didn't move, as its single value; while [measuring], its section holds its places. */
 @Composable
 private fun ResultAside(
     summary: (@Composable () -> Unit)?,
     preparation: MockResultPreparation?,
-    settling: Boolean,
+    measuring: Boolean,
     rest: @Composable ColumnScope.() -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
         summary?.invoke()
-        if (settling || preparation != null) {
+        if (preparation != null) {
             AsideSection(stringResource(R.string.mock_result_your_preparation)) {
-                if (preparation == null) {
-                    ReadoutBusy(MaterialTheme.typography.headlineMedium)
-                } else {
-                    PreparationReadout(preparation, MaterialTheme.typography.headlineMedium)
-                    PreparationMeter(preparation)
-                }
+                PreparationReadout(preparation, MaterialTheme.typography.headlineMedium)
+                PreparationMeter(preparation)
+            }
+        } else if (measuring) {
+            AsideSection(
+                stringResource(R.string.mock_result_your_preparation),
+                Modifier.semantics(mergeDescendants = true) { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+            ) {
+                ReadoutSkeleton(MaterialTheme.typography.headlineMedium)
+                MeterSkeleton()
             }
         }
         rest()
@@ -465,9 +477,10 @@ private fun ResultAside(
 @Composable
 private fun AsideSection(
     title: String,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(title)
         content()
     }
