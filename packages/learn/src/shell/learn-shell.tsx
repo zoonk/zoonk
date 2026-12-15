@@ -54,8 +54,7 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
  *   and this one opens in the aside.
  * - `computer`: from `lg`, where the sidebar holds the goal and every page it lists.
  * - `learner`, `visitor`: from `lg`, a page the sidebar lists in that state.
- * - `tabs`: a page whose way back is Today, the Plan or the buddy, for a learner, who reaches them by
- *   the tab bar under `lg` and the sidebar from it. A visitor has neither and keeps the link.
+ * - `tabs`: a tab root with its own selected tab on phones. A visitor keeps the link.
  * - `sectionTabs`: from `md`, where a section's own tabs lead to its first page.
  */
 export const NO_WAY_BACK = {
