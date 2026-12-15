@@ -57420,7 +57420,7 @@
           },
           "settling": {
             "type": "boolean",
-            "description": "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `adapt`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false. Read the mock again until then"
+            "description": "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false, and `adapt` can be applied only then. Read the mock again until then"
           },
           "shape": {
             "nullable": true,
@@ -57529,7 +57529,7 @@
       },
       "MockAdapt": {
         "nullable": true,
-        "description": "What the finished mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes); null when it offers nothing, before it's over and for a placement mock",
+        "description": "What the handed-in mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes, accepted once `settling` is false); null when it offers nothing, before it's handed in and for a placement mock",
         "type": "object",
         "properties": {
           "skip": {

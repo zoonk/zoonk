@@ -249,7 +249,7 @@ export const mockViewResponseSchema = z
       .boolean()
       .meta({
         description:
-          "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `adapt`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false. Read the mock again until then",
+          "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false, and `adapt` can be applied only then. Read the mock again until then",
       }),
     shape: mockShapeSchema
       .nullable()

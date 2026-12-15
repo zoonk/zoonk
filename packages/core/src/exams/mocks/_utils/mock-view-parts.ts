@@ -73,22 +73,26 @@ export async function loadFinished({
     };
   }
 
-  const result = readStoredMockResult(owned.mock.result);
-  const reached = keptReachedSchema.safeParse(owned.mock.result).data?.reached ?? NOTHING_REACHED;
   const settled = owned.mock.status === "finished";
+  const stored = readStoredMockResult(owned.mock.result);
+  // What the settlement measures shows only once all of it is saved.
+  const result = stored && !settled ? { ...stored, preparation: null } : stored;
 
-  // What the settlement writes (the plan's offer, the notebook's mistakes) waits for it.
+  const reached = settled
+    ? (keptReachedSchema.safeParse(owned.mock.result).data?.reached ?? NOTHING_REACHED)
+    : NOTHING_REACHED;
+
+  // The plan's offer reads only the score, so it shows from the hand-in; accepting it waits for the
+  // settlement, as the notebook's mistakes do.
   const [review, offers, { grades, numericBlankItems, views: essays }, practice] =
     await Promise.all([
       loadMockReview({ areas, items, mock: owned.mock, userId: owned.userId }),
-      settled
-        ? loadMockPlanOffers({
-            blueprint: owned.blueprint,
-            goal: owned.goal,
-            purpose: conditions.purpose,
-            result,
-          })
-        : null,
+      loadMockPlanOffers({
+        blueprint: owned.blueprint,
+        goal: owned.goal,
+        purpose: conditions.purpose,
+        result,
+      }),
       loadMockEssayViews({ areas, mock: owned.mock }),
       settled
         ? loadPracticeEntries({ mockId: owned.mock.id, skillIds: null, userId: owned.userId })
