@@ -1,6 +1,10 @@
 import "server-only";
 import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { openPdf } from "./render-pdf-page";
+import { PAGE_BREAK } from "./source-contract";
+import { hasWords } from "./source-read-status";
+
+export const MAX_VISUAL_PAGES = 40;
 
 const IMAGE_PAINT_OPERATORS = new Set<number>([
   OPS.paintImageMaskXObject,
@@ -15,13 +19,15 @@ const IMAGE_PAINT_OPERATORS = new Set<number>([
 
 export async function findPdfImagePages({
   bytes,
-  candidates,
-  limit,
+  text,
 }: {
   bytes: Uint8Array;
-  candidates: number[];
-  limit: number;
+  text: string;
 }): Promise<number[]> {
+  const candidates = text
+    .split(PAGE_BREAK)
+    .flatMap((page, index) => (hasWords(page) ? [] : [index]));
+
   if (candidates.length === 0) {
     return [];
   }
@@ -42,7 +48,7 @@ export async function findPdfImagePages({
         imagePages.push(index);
       }
 
-      if (imagePages.length === limit) {
+      if (imagePages.length === MAX_VISUAL_PAGES) {
         break;
       }
     }

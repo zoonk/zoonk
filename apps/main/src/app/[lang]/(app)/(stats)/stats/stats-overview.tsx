@@ -184,7 +184,7 @@ export async function StatsOverview() {
 
   return (
     <ProgressContent>
-      <ListGroup>
+      <ListGroup className="@container">
         <LevelRow level={progress?.level ?? null} />
         <EnergyRow energy={studied ? energy : null} />
         <DaysStudiedRow activity={activity} />

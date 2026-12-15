@@ -167,7 +167,9 @@ async function applyRelease({
     await addWhatsNew({ ...run, comparison, state });
   }
 
-  const flagIds = await advanceCourseReleaseStep({ comparison, courseId: run.courseId, state });
+  const flagIds = await deliverCourseContent(
+    advanceCourseReleaseStep({ comparison, courseId: run.courseId, state }),
+  );
 
   if (!flagIds) {
     return "moved";

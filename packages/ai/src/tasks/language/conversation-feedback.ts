@@ -6,7 +6,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import {
   type AddressForm,
   addressFormTemplate,
@@ -170,7 +170,13 @@ export async function writeConversationFeedback(params: WriteConversationFeedbac
   });
 
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("conversation-feedback"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

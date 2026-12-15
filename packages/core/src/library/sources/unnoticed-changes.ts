@@ -1,6 +1,11 @@
 import "server-only";
 import { type Source, type TransactionClient } from "@zoonk/db";
-import { SOURCE_READ_VERSION, type SourceTopic, hasOwnFreshnessChecks } from "./source-contract";
+import {
+  SOURCE_READ_VERSION,
+  type SourceTopic,
+  hasOwnFreshnessChecks,
+  sourceStructureSchema,
+} from "./source-contract";
 import { appendTextChange, summarizeTextChange } from "./text-change";
 
 const NOTICE_FAILURES = 3;
@@ -36,6 +41,7 @@ export type OwedSourceChange = {
 export async function oweSourceChangeNotice({
   contentHash,
   previousReadingHash,
+  scanned,
   sourceId,
   text,
   topic,
@@ -44,6 +50,7 @@ export async function oweSourceChangeNotice({
   contentHash: string;
   /** `hashPreviousReading` of the bytes `text` was read from, for a source stored by that reader. */
   previousReadingHash: string | null;
+  scanned: boolean;
   sourceId: string;
   text: string | null;
   topic: SourceTopic;
@@ -64,6 +71,7 @@ export async function oweSourceChangeNotice({
       contentHash: true,
       extractedText: true,
       readVersion: true,
+      structure: true,
       unnoticedChanges: true,
       unnoticedFromHash: true,
       unnoticedRevision: true,
@@ -71,16 +79,21 @@ export async function oweSourceChangeNotice({
     where: { id: sourceId },
   });
 
-  const artifactChanged = topic === "dataArtifact" && contentHash !== stored.contentHash;
-
-  const change =
-    summarizeTextChange({ current: text, previous: stored.extractedText }) ??
-    (artifactChanged ? "The published data table file changed." : null);
-
   const isRereading =
     stored.readVersion < SOURCE_READ_VERSION && previousReadingHash === stored.contentHash;
 
-  if (!change || isRereading) {
+  if (stored.contentHash === contentHash || isRereading) {
+    return {};
+  }
+
+  const hadScans = sourceStructureSchema.safeParse(stored.structure).data?.visualPages;
+
+  const change =
+    summarizeTextChange({ current: text, previous: stored.extractedText }) ??
+    (topic === "dataArtifact" ? "The published data table file changed." : null) ??
+    (scanned || hadScans ? "The published PDF with scanned pages changed." : null);
+
+  if (!change) {
     return {};
   }
 

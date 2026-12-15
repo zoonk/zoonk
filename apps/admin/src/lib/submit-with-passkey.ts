@@ -1,4 +1,5 @@
 import { signWithPasskey } from "@zoonk/auth/passkeys/passkey-browser";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { APPROVAL_FIELD, type StaffWriteOutcome } from "./staff-approval-contract";
 
 const NOT_SIGNED = "Your passkey didn't confirm, so nothing changed. Try again.";
@@ -11,6 +12,7 @@ export async function submitWithPasskey<Outcome extends Partial<StaffWriteOutcom
   action: (formData: FormData) => Promise<Outcome>,
   formData: FormData,
 ): Promise<Outcome> {
+  const here = currentVisit();
   formData.delete(APPROVAL_FIELD);
   const first = await action(formData);
 
@@ -18,9 +20,9 @@ export async function submitWithPasskey<Outcome extends Partial<StaffWriteOutcom
     return first;
   }
 
-  const assertion = await signWithPasskey(first.approval);
+  const assertion = here() && (await signWithPasskey(first.approval));
 
-  if (!assertion) {
+  if (!assertion || !here()) {
     return { ...first, approval: null, error: NOT_SIGNED };
   }
 

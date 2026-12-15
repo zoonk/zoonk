@@ -38,13 +38,10 @@ export function FreshnessActions({
     action: async (previous: AdminActionState, formData: FormData) => {
       const { error } = await submitWithPasskey(sendFreshnessCommandAction, formData);
 
-      if (!error) {
-        showSuccessToast("Checking now. A change updates what learners see.");
-      }
-
       return { error, submissionId: previous.submissionId + 1 };
     },
     initialState: { error: null, submissionId: 0 },
+    onSuccess: () => showSuccessToast("Checking now. A change updates what learners see."),
   });
 
   const target = (

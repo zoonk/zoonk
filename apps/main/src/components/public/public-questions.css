@@ -1,0 +1,114 @@
+.st-faq {
+  align-items: start;
+  grid-template-rows: auto 1fr;
+
+  & > .st-h2 {
+    grid-column: 1 / span 5;
+  }
+
+  & .st-faq-help {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+    margin-top: 24px;
+
+    & a {
+      color: var(--st-ink);
+    }
+  }
+
+  & > .st-qs {
+    grid-column: 7 / span 6;
+    grid-row: 1 / span 2;
+    border-top: 1px solid var(--st-line);
+  }
+
+  @media (width < 64rem) {
+    & > .st-qs {
+      margin-top: 40px;
+    }
+
+    & .st-faq-help {
+      margin-top: 20px;
+    }
+  }
+}
+
+.st-qs > details {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--st-line);
+
+  & > summary {
+    position: relative;
+    display: block;
+    padding: 28px 34px 28px 0;
+    border-radius: 0;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 500;
+    letter-spacing: -0.018em;
+    color: var(--st-ink);
+    box-shadow: none;
+
+    & > [data-slot="line-marker"],
+    & > :last-child:not(:first-child) {
+      display: none;
+    }
+
+    /* A plus that loses its upright when open. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      top: 50%;
+      width: 12px;
+      height: 1.5px;
+      margin-top: -0.75px;
+      border-radius: 1px;
+      background: var(--st-muted);
+    }
+
+    &::after {
+      transform: rotate(90deg);
+    }
+
+    &:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  &[open] > summary::after {
+    display: none;
+  }
+
+  & > div {
+    padding: 0 0 28px;
+  }
+
+  & > div p {
+    max-width: 520px;
+    padding: 0;
+    font-size: 17px;
+    line-height: 26px;
+    color: var(--st-muted);
+    text-wrap: pretty;
+  }
+
+  & > div a {
+    color: var(--st-ink);
+  }
+
+  @media (width < 64rem) {
+    & > summary {
+      font-size: 18px;
+      line-height: 26px;
+    }
+
+    & > div p {
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+}

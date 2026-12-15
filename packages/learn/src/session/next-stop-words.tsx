@@ -16,7 +16,6 @@ import { StatusRegion } from "../_components/status-region";
 import { useFormatDuration } from "../_utils/time-format";
 import { type useNextStopStart } from "./next-stop-bar";
 import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
-import { useKindName } from "./use-kind-name";
 
 type StartAction = Pick<ReturnType<typeof useNextStopStart>, "busy" | "run">;
 
@@ -39,22 +38,15 @@ function FreeStep({ start, step }: { start: StartAction; step: NextStopAlternati
   );
 }
 
-/** The line over the title: the stop's kind, unless its title already says it, and its minutes. */
-function StopKicker({ stop }: { stop: NextStopView }) {
+function StopDuration({ minutes }: Pick<NextStopView, "minutes">) {
   const formatDuration = useFormatDuration();
-  const kindName = useKindName();
-  const kind = kindName(stop.kind);
 
-  return (
-    <StageKicker detail={stop.minutes && formatDuration(stop.minutes)}>
-      {kind === stop.title ? null : kind}
-    </StageKicker>
-  );
+  return minutes ? <StageKicker detail={formatDuration(minutes)} /> : null;
 }
 
 /**
  * A cap that holds the next lesson, in the next stop's words: what ran out and what stays free.
- * Kind and minutes show over the title only once the lesson opens again: held, they'd belong to
+ * Minutes show over the title only once the lesson opens again: held, they'd belong to
  * a lesson the screen doesn't offer.
  */
 export function LockedWords({
@@ -72,7 +64,7 @@ export function LockedWords({
 
   return (
     <>
-      {words.opened && <StopKicker stop={stop} />}
+      {words.opened && <StopDuration minutes={stop.minutes} />}
       <StageTitle>{words.title}</StageTitle>
       <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4" data-slot="next-stop-limit">
         {words.line && <p className="text-muted-foreground text-base leading-6">{words.line}</p>}
@@ -85,7 +77,7 @@ export function LockedWords({
 const LINE_CLASS = "text-muted-foreground text-base leading-6 lg:text-xl";
 
 /**
- * The next stop in words: its kind and minutes, its title, and under it the one sentence a ready
+ * The next stop in words: its duration, its title, and under it the one sentence a ready
  * stop has, or `children` (the wait, a write that failed, a lesson that wasn't written).
  */
 export function StopWords({
@@ -107,7 +99,7 @@ export function StopWords({
 
   return (
     <>
-      <StopKicker stop={stop} />
+      <StopDuration minutes={stop.minutes} />
       <StageTitle>{stop.title}</StageTitle>
 
       <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4">

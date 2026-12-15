@@ -87,12 +87,13 @@ export function cleanWrittenLanguageLesson({
   inputs,
 }: {
   content: LanguageLessonContent;
-  inputs: Pick<LanguageLessonInputs, "learnerLanguage" | "targetLanguage"> & {
+  inputs: Pick<LanguageLessonInputs, "learnerLanguage" | "targetLanguage" | "knownReadings"> & {
     writerInput: Pick<LanguageLessonInputs["writerInput"], "knownWords">;
   };
 }): LanguageLessonContent | null {
   const cleaned = cleanLanguageLesson({
     content,
+    knownReadings: inputs.knownReadings,
     knownWords: inputs.writerInput.knownWords ?? [],
     sameLanguage: isSameLanguage(inputs),
     targetLanguage: inputs.targetLanguage,

@@ -3,6 +3,7 @@
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { SignpostIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";
@@ -47,7 +48,14 @@ function useExamChoice({ onChange }: { onChange?: (change: PathChangeView) => vo
 
     startTransition(async () => {
       request.start();
-      const { data: outcome } = await safeAsync(() => actions.chooseExamOption(input));
+
+      const { data: outcome } = await safeAsync(() =>
+        untilNavigation(actions.chooseExamOption(input)),
+      );
+
+      if (outcome === LEFT) {
+        return;
+      }
 
       // Updates after an `await` join the transition only when started in one again.
       startTransition(() => {
@@ -119,7 +127,7 @@ function ManyOptionsChoice({ choice }: { choice: ExamChoiceView }) {
           choice={choice}
           onSave={(subjects) => choose({ group: choice.group, subjects })}
           pending={isPending}
-          saveSize="lg"
+          editor
         />
       </div>
     </section>

@@ -92,7 +92,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val moleculeBuilderRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_geometry_badge_build_it, R.drawable.ic_science) },
+        badge = { null },
         canvas = { if (it.isExploring) ExploredMolecule(it) else MoleculeBuilderActivity(it) },
         explain =
             ActivityExplain({ (it.content as MoleculeBuilderContent).value.check !is InteractionCheckValue || !it.isCorrect }) {
@@ -674,7 +674,11 @@ private fun MoleculeStructure(
         )
     }
     Text(
-        pluralStringResource(R.plurals.activities_geometry_molecule_bonds_in_all, total, total),
+        buildList {
+            add(pluralStringResource(R.plurals.activities_geometry_molecule_bonds_in_all, total, total))
+            if (structure.bonds.any { it.order == 2 }) add(stringResource(R.string.activities_geometry_molecule_count_double))
+            if (structure.bonds.any { it.order == 3 }) add(stringResource(R.string.activities_geometry_molecule_count_triple))
+        }.joinSentences(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )

@@ -99,21 +99,6 @@ struct Certificate: Decodable, Hashable, Identifiable, Sendable {
   }
 }
 
-/// A goal that can still earn a certificate.
-struct CertificateUpNext: Equatable, Identifiable, Sendable {
-  let id: String
-  let displayName: String
-  /// A language goal's flag, as the API names it (`us`, `es-ct`); nil for other goals.
-  var languageFlag: String?
-  var targetLanguage: String?
-  /// The country the learner chose for a language goal, such as `AR`; nil without one.
-  var targetRegion: String?
-  /// The plan's share of lessons done, 0 to 1; nil for a language, which earns one by levels.
-  let progress: Double?
-  /// The day the plan is set to finish ("2027-11-14"), when it has one.
-  var endDate: String?
-}
-
 extension CertificateFacts {
   /// The certificate pictures are A4 landscape.
   static let aspectRatio: CGFloat = 297 / 210

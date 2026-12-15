@@ -78,7 +78,6 @@ export type LessonStartOutcome =
   | LessonRunRefusal
   | {
       answers: LessonRunAnswers;
-      /** Null for a lesson outside a study block: there's no clock to pause. */
       clockId: string | null;
       hyperdrive: LessonRunHyperdrive;
       /** Whose run it is: answers not saved yet are kept on the device under this learner. */
@@ -188,7 +187,7 @@ export type LessonPlayerAdapters = {
   /** Saves the lesson for later, or stops keeping it; without it, the player has no bookmark. */
   saveLesson?: SaveLesson;
   /** Keeps the learner's Sounds preference; without it, the menu's switch holds for this lesson only. */
-  saveSounds?: (enabled: boolean) => Promise<unknown>;
+  saveSounds?: (enabled: boolean) => Promise<boolean>;
   /**
    * Saves the script the learner reads the lesson's language in and resolves once the host passes
    * the lesson again, written in it; false when it didn't save. Without it, the menu has no switch.

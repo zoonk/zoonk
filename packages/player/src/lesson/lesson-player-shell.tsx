@@ -243,9 +243,10 @@ function LessonPlayerFrame() {
       <main
         aria-label={t("Lesson content")}
         className={cn(
-          "flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto outline-none",
+          "relative flex min-h-0 flex-1 scrollbar-gutter-stable flex-col overflow-x-hidden overflow-y-auto outline-none",
           dotPaper && "dot-paper",
         )}
+        data-slot="task-frame-body"
         id={LESSON_CONTENT_ID}
         // oxlint-disable-next-line zoonk/held-press-control -- Lesson controls replay their own early presses. The content landmark observes the resulting click.
         onClick={actions.engage}

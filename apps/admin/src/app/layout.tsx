@@ -1,7 +1,8 @@
+import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
-import { TimeZoneCookieScript } from "@zoonk/ui/components/time-zone-cookie-script";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
+import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata } from "next";
 import "./globals.css";
 
@@ -66,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html className={FONT_VARIABLES} lang="en" suppressHydrationWarning>
       <head>
         <SidebarStateScript />
-        <TimeZoneCookieScript />
+        <InlineScript script={timeZoneCookieScript()} />
       </head>
       <body className="font-sans antialiased">
         <Toaster />

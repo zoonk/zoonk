@@ -44,6 +44,7 @@ struct CheckpointScreen: View {
         checkpoint
       }
     }
+    .trackQuestionTime($shownAt)
     .task(id: session.authenticatedSession) { await read() }
     .task { await settings.preferences.load() }
     .feedbackSheet(
@@ -56,7 +57,7 @@ struct CheckpointScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let loaded):
@@ -183,23 +184,28 @@ struct CheckpointScreen: View {
           retry: { Task { await retry() } })
       }
 
-      // Once an answer is checked the main action is Continue: the fight's beat never holds the
-      // learner.
-      if question == nil || feedback != nil {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Continue", table: "Practice"),
-          isBusy: state.isPending
-        ) { Task { await next() } }
-      } else {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Check", table: "Practice"),
-          isBusy: state.isPending, isDisabled: question?.answerToSubmit(draft) == nil
-        ) { Task { await confirm() } }
+      let advances = question == nil || feedback != nil
+      PracticeMainButton(
+        title: advances
+          ? LocalizedStringResource("Continue", table: "Practice")
+          : LocalizedStringResource("Check", table: "Practice"),
+        isBusy: state.isPending,
+        isDisabled: !advances && question?.answerToSubmit(draft) == nil
+      ) {
+        Task {
+          if advances { await next() } else { await confirm() }
+        }
       }
+      .practiceFocus(advances ? .next : .check)
     }
+    .practiceFlow(destination(state), question: question)
     .announcesStatus(verdict(state))
+  }
+
+  private func destination(_ state: CheckpointDuelState) -> PracticeFocus {
+    if state.failure != nil { return .retry }
+    if state.feedback != nil || state.currentQuestion == nil { return .next }
+    return state.isPending ? .check : .answer
   }
 
   private func band(_ feedback: CheckpointDuelState.Feedback, state: CheckpointDuelState)
@@ -367,11 +373,9 @@ private struct DuelOver: View {
   var body: some View {
     if state.isDuel, let decision = state.decision {
       VStack(spacing: 16) {
-        TricksterCharacter(
-          cracks: TricksterCharacter.cracks(right: state.broken, passMark: state.plates)
-        )
-        .frame(width: 160, height: 160)
-        .accessibilityHidden(true)
+        DuelTrickster(state: state)
+          .frame(width: 160, height: 160)
+          .accessibilityHidden(true)
 
         Text(DuelCopy.decisionLine(decision))
           .typeStyle(.section)
@@ -603,11 +607,13 @@ private struct CheckpointReviewRow: View {
   let labels: PracticeTrueFalseLabels
 
   @Environment(\.legibilityWeight) private var legibility
-  @State private var reportsQuestion = false
+  @State private var reportedQuestion: FeedbackContext?
 
   var body: some View {
     let verdict = PracticeVerdict(isCorrect: answer.isCorrect)
-    let correct: PracticeAnswer? = try? PracticeJSON.recode(answer.correctAnswer)
+    let correct: PracticeAnswer? =
+      answer.formattedAnswer.map(PracticeAnswer.text)
+      ?? (try? PracticeJSON.recode(answer.correctAnswer))
 
     RowLayout(alignment: .top) {
       RowSymbol(verdict.tone.symbol)
@@ -620,23 +626,14 @@ private struct CheckpointReviewRow: View {
             .accessibilityValue(Text(verdict.label))
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          Menu {
-            Button {
-              reportsQuestion = true
-            } label: {
-              Label {
-                Text("Report a problem", tableName: "Feedback")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Image(systemName: "ellipsis")
-              .typeStyle(.rowTitle)
-              .foregroundStyle(.mutedForeground)
+          ReportProblemMenu(label: Text("Question options", tableName: "Practice")) {
+            reportedQuestion = FeedbackContext(
+              contentID: question.itemId, contentKind: .item, screen: "checkpoint-review")
           }
+          .labelStyle(.iconOnly)
+          .typeStyle(.rowTitle)
+          .foregroundStyle(.mutedForeground)
           .buttonStyle(.borderless)
-          .accessibilityLabel(Text("Question options", tableName: "Practice"))
         }
 
         if let correct {
@@ -668,11 +665,7 @@ private struct CheckpointReviewRow: View {
     } value: {
       EmptyView()
     }
-    .feedbackSheet(
-      isPresented: $reportsQuestion,
-      context: FeedbackContext(
-        contentID: question.itemId, contentKind: .item, screen: "checkpoint-review"),
-      isReport: true)
+    .reportProblemSheet($reportedQuestion)
   }
 }
 
@@ -693,7 +686,11 @@ enum CheckpointCopy {
         "Mock exam", table: "Practice", comment: "Title of a mock exam block.")
     }
 
-    return checkpoint.isDuel
+    return questionTitle(duel: checkpoint.isDuel)
+  }
+
+  static func questionTitle(duel: Bool) -> LocalizedStringResource {
+    duel
       ? LocalizedStringResource(
         "The Trickster", table: "Practice", comment: "Title of a Trickster duel.")
       : LocalizedStringResource(

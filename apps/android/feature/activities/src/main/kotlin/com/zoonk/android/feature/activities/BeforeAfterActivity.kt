@@ -166,7 +166,7 @@ private fun StateCard(
     Surface(
         modifier = modifier.fillMaxWidth().semantics { contentDescription = state.label },
         shape = RoundedCornerShape(ZoonkRadius.option),
-        color = if (isAfter) accent.copy(alpha = SOFT) else MaterialTheme.colorScheme.surface,
+        color = if (isAfter) MaterialTheme.zoonk.vizAccentSoft else MaterialTheme.colorScheme.surface,
         border = if (isAfter) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -288,6 +288,5 @@ internal fun changeRatio(
     return if (before == null || after == null || before == 0.0) null else after / before
 }
 
-private const val SOFT = 0.16f
 private const val DASHED = 0.4f
 private const val GROW_MILLIS = 700

@@ -6,13 +6,7 @@
   "activities_math_area_split_height": "0a921533c6100a6c0552ae35ad9a726f09e2dcb0a47f42caa01f044f28f2dd2f",
   "activities_math_area_split_width": "b360d7360f68f16b84e03e02c46b3e535b27a40fd5f257ea8d870834ed82f9a1",
   "activities_math_area_total": "67174a7c604833910b4022d76c994c45e5b36e1fc1c881e3c1c721e48e68e3ed",
-  "activities_math_badge_explore": "d36300d49aa7fd97171c7af8282d3080504762fd3edbb3367c5d70a64de3a3b4",
-  "activities_math_badge_hands_on": "196240077957f0cdc0e3c0d119593cd3ba8352c70056520b115c2dd0a9191718",
-  "activities_math_badge_place_it": "dfb49b38274475e4174079a8be5bb9069fc0b0882b8fe230f695e95e94bc3d9e",
   "activities_math_badge_predict_first": "bdc9fecc41d9350868dc0d6ff719aa98958becf8ff91bb2b0c3b3b399da13f8a",
-  "activities_math_badge_simulate": "b3a1a5f07dbe8a08d5f10fa90fb2099d0a33da9221188081facd5f24cc3f89c0",
-  "activities_math_badge_split_it": "85bd5c80757ec801195e2c443dd669352f88a8174a51e3249fdd13fb454e3c99",
-  "activities_math_badge_try_it": "5c42b0ef3dfa7318c49a8a2170c4a4791a6d21971935b6d7490682d7dfdc2365",
   "activities_math_balance_description": "5526dd1cf0b05ae346b0fc9c2502dc05b4591b671c5d10b691750acbc6a02cee",
   "activities_math_balance_done": "816a1f1a1541fbabcb71f49e7f81744ef8d5f27e713178f14e3e3bcedac157bd",
   "activities_math_balance_heavier": "9fd62b0decc53ddcb8271385983a097bb407698d75b18f419a4d78c4c1e16a89",
@@ -83,18 +77,12 @@
 -->
 <resources>
     <!-- A badge on an activity where the learner places a dot along a number line. -->
-    <string name="activities_math_badge_place_it">점 놓기</string>
     <!-- A badge on an activity whose sliders change a model's results. -->
-    <string name="activities_math_badge_try_it">해 보기</string>
     <!-- A short badge on an activity where the learner takes blocks off a balance scale by hand. -->
-    <string name="activities_math_badge_hands_on">직접 해 보기</string>
     <!-- A short badge on an activity where the learner drags handles along a distribution's curve; one word where the language allows. -->
-    <string name="activities_math_badge_explore">살펴보기</string>
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
-    <string name="activities_math_badge_split_it">나누기</string>
     <string name="activities_math_badge_predict_first">먼저 예상하기</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <string name="activities_math_badge_simulate">모의실험하기</string>
     <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
     <string name="activities_math_number_line_label">%1$s (%2$s)</string>
     <string name="activities_math_number_line_answer">수직선 위의 내 답</string>

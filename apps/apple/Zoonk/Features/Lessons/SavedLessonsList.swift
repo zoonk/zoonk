@@ -105,8 +105,7 @@ struct SavedLessonsList: View {
         Task { await lessons.refresh() }
       }
     case .empty, .idle, .loading:
-      ProgressView()
-        .lonePage()
+      PageLoading()
     }
   }
 }

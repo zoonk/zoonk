@@ -244,7 +244,7 @@ export type GoalView = GoalCountryFields &
       ready: boolean;
       currentPhase: number | null;
       lessonsDone: number;
-      /** Every lesson the plan teaches but those tested out. */
+      lessonsKnown?: number;
       lessonsTotal: number;
       phaseCount: number;
     } | null;

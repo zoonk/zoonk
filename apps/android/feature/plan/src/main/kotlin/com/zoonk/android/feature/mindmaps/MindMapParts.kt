@@ -66,6 +66,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.MindMapImage
@@ -202,7 +203,7 @@ internal fun MindMapOutlineText(
                             color = quiet,
                             style = number,
                         )
-                        Text(branch.title, Modifier.alignByBaseline(), style = heading)
+                        ReadingText(branch.title, Modifier.alignByBaseline(), style = heading)
                     }
                     Text(branch.explanation)
                     Points(branch.points, lead)
@@ -211,7 +212,7 @@ internal fun MindMapOutlineText(
 
             outline.comparison?.let { comparison ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(comparison.title, Modifier.semantics { heading() }, style = heading)
+                    ReadingText(comparison.title, Modifier.semantics { heading() }, style = heading)
                     ComparisonTable(comparison.columns.map { it.name to it.points })
                 }
             }

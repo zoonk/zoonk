@@ -9,7 +9,7 @@
   "questions_drill_open_lesson": "6bb6957d5fd122c6a30802eacc461471a9a8ac2eaf0db060a64b157aa772d037",
   "questions_drill_redo": "c4351570328c5307cbf4ab2e01bcef30bde19cc1710b313d6c72831fa617f37b",
   "questions_drill_spot_the_trap": "48228caa5980965ee264d6ff74e78297c02701ff622ad06a9741602f83c7131f",
-  "questions_drill_start": "7c565608d2ac13fe4360f2d20b21d0368d4ffba91671fab56a83d3f58f205419",
+  "questions_drill_start": "7ff5132b096a6b68a04515a8c03653aa83e189ed6eed0a4ee5018186f66f30fa",
   "questions_drill_trap": "88c96f0974a860560d30231b5f3d0457c6f9e659ac36fa3478ff4a7865d69fe2",
   "questions_entry_decimals": "a4aaadf164b9ae8c45dd267bfad9f5a94fda06709511a005c276c2c32108df41",
   "questions_entry_fraction": "9bea14b615c076f678948cf20634b9ef061db3c840a2a0c6d732fd11b188fa99",
@@ -28,7 +28,6 @@
   "questions_match_paired": "4628a4d9a7a98ee409525c98c82d42b1291f7528c6d1befe7a84401d43a71df0",
   "questions_match_unpaired": "9ad5d567b18894e3078cc85026d3b281a39e7c1b72e59f8aa42e4d8b94da27a6",
   "questions_matched_with": "97628d68b1cd118e24dc5a5560b6af67e432bb22d2a3ceaa86fef1931550cfb6",
-  "questions_mistakes_fixed": "b94fa654949463d15703b017a7392de4f2d8b6c1669f270162c46f62bc640ecd",
   "questions_not_quite": "30f56e8678e6522b0808f86ae39a8c224a69c8b7987f3a5a3ff3027bcdadfae6",
   "questions_pick_all": "e6a9e8849803f03475f76638bac80d04562de14025a9f1e13950cf89c1665e9e",
   "questions_pick_count": "820283360e9e21414e58aeaa0bf66385f5d7a7f0f3324846c50dcbb3e8d8f7d3",
@@ -95,11 +94,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_dont_know_yet">Ich weiß es noch nicht</string>
     <string name="questions_right_answer">Richtige Antwort: %1$s</string>
     <string name="questions_result">Ergebnis</string>
-    <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
-    <plurals name="questions_mistakes_fixed">
-        <item quantity="one">%d Fehler korrigiert. Er wird aus deinem Fehlerheft entfernt.</item>
-        <item quantity="other">%d Fehler korrigiert. Sie werden aus deinem Fehlerheft entfernt.</item>
-    </plurals>
     <string name="questions_show_less">Weniger anzeigen</string>
     <string name="questions_read_again">Alles noch einmal lesen</string>
     <string name="questions_set_place_audio">Frage %1$d von %2$d zu dieser Aufnahme</string>
@@ -110,7 +104,8 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Frage aus einer früheren Prüfung · %1$s</string>
     <string name="questions_drill_spot_the_trap">Hier steckt eine Falle. Finde sie, bevor du antwortest.</string>
     <string name="questions_drill_no_guessing">Antworte nur, wenn du dir sicher bist. Es ist okay zu sagen, dass du unsicher bist.</string>
-    <string name="questions_drill_start">Fragen starten</string>
+    <!-- [start-button] Starts the practice questions. -->
+    <string name="questions_drill_start">Starten</string>
     <string name="questions_drill_not_sure_praise">Gut entschieden. Zu sagen, dass du unsicher bist, ist besser als zu raten.</string>
     <string name="questions_drill_trap">Die Falle:</string>
     <string name="questions_drill_not_sure">Ich bin mir nicht sicher</string>

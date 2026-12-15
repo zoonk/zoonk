@@ -4,6 +4,7 @@ import {
   type ChapterMindMapView,
   type MindMapStatus,
 } from "@zoonk/core/mind-maps/mind-map-contract";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState, useTransition } from "react";
 import { type MindMapLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { usePoll } from "../_utils/use-poll";
@@ -75,7 +76,11 @@ export function useMindMapRequest({
 
   const showRead = async (): Promise<boolean> => {
     const read = order.startRead();
-    const next = await actions.read(chapterId).catch(() => null);
+    const next = await untilNavigation(actions.read(chapterId)).catch(() => null);
+
+    if (next === LEFT) {
+      return true;
+    }
 
     if (next && read.isLatest()) {
       onViewChange(next);
@@ -129,9 +134,13 @@ export function useMindMapRequest({
 
   const create = () =>
     startTransition(async () => {
-      const outcome = await actions
-        .request(chapterId)
-        .catch((): MindMapRequestOutcome => ({ status: "failed" }));
+      const outcome = await untilNavigation(actions.request(chapterId)).catch(
+        (): MindMapRequestOutcome => ({ status: "failed" }),
+      );
+
+      if (outcome === LEFT) {
+        return;
+      }
 
       await settle(outcome);
     });

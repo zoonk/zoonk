@@ -1,5 +1,9 @@
 import { prisma } from "@zoonk/db";
-import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import {
+  attemptFixture,
+  mistakeFixture,
+  playableMistakeFixture,
+} from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -108,10 +112,10 @@ describe(listCurrentUserMistakes, () => {
     mockSession(user.id);
 
     await Promise.all([
-      mistakeFixture({ cause: "trap", userId: user.id }),
+      playableMistakeFixture({ cause: "trap", userId: user.id }),
       mistakeFixture({ cause: "trap", status: "fixed", userId: user.id }),
-      mistakeFixture({ cause: "gap", userId: user.id }),
-      mistakeFixture({ userId: user.id }),
+      playableMistakeFixture({ cause: "gap", userId: user.id }),
+      playableMistakeFixture({ userId: user.id }),
     ]);
 
     const result = await listCurrentUserMistakes(query({ cause: "trap", status: "open" }));
@@ -122,6 +126,7 @@ describe(listCurrentUserMistakes, () => {
       byCause: { gap: 1, guess: 0, misread: 0, time: 0, trap: 2, unsorted: 1 },
       fixed: 1,
       open: 3,
+      unavailable: 0,
     });
   });
 
@@ -163,8 +168,8 @@ describe(listCurrentUserMistakes, () => {
     mockSession(user.id);
 
     const [inKept, ...inRemoved] = await Promise.all([
-      mistakeFixture({ skillId: kept?.id, userId: user.id }),
-      mistakeFixture({ skillId: removed?.id, userId: user.id }),
+      playableMistakeFixture({ skillId: kept?.id, userId: user.id }),
+      playableMistakeFixture({ skillId: removed?.id, userId: user.id }),
       mistakeFixture({ skillId: finer.id, status: "fixed", userId: user.id }),
     ]);
 

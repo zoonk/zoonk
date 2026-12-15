@@ -46,6 +46,8 @@ const REASONS: Record<string, string> = {
   "core/data StudyReminderStore.save(write)": "Private: the store's own write.",
   "core/data SubscriptionStore.buy(host)":
     "The Checkout view model's own window holder, asked for when Play's sheet opens; no frame passes it.",
+  "core/data SubscriptionStore.change(host)":
+    "The PlusChanges view model's own window holder, asked for when Play's dialog opens; no frame passes it.",
   "feature/account PreferencesViewModel.save(write)": "Private: the view model's own write.",
   "feature/account RemindersViewModel.save(settle, write)":
     "Private: the view model's own write and its state reset after it.",

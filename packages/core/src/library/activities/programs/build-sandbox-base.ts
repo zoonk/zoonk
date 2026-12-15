@@ -12,6 +12,7 @@ import {
   sandboxBase,
 } from "./sandbox-driver";
 import { SANDBOX_TOOLCHAINS, runBudgetMs } from "./sandbox-languages";
+import { RUNTIME_SMOKE } from "./sandbox-runtime-smoke";
 import { SANDBOX_STAGING_DIR, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
 
 const EXPECTED_SETUID = [
@@ -97,14 +98,29 @@ async function checkIsolation({
   }
 }
 
-/** A hello program prints `hello` with nothing on stderr, and a broken one reports its line and the language's own message. */
-async function smokePrograms({
+type SmokeTarget = { language: SandboxLanguage; sandbox: ProgramSandbox };
+
+async function checkDiagnostic({
+  code,
+  kind,
   language,
+  message,
   sandbox,
-}: {
-  language: SandboxLanguage;
-  sandbox: ProgramSandbox;
-}) {
+}: SmokeTarget & { code: string; kind: "syntax" | "runtime"; message: string }) {
+  const result = await executeSandboxProgram({ code, language, runId: randomUUID(), sandbox });
+
+  if (
+    result.stop !== "error" ||
+    result.error?.line !== ERROR_LINE ||
+    result.error.message !== message
+  ) {
+    throw new Error(
+      `${language} ${kind} smoke expected line ${ERROR_LINE}: ${message}. Got ${result.stop} ${JSON.stringify(result.error)}. Output: ${result.errorOutput}`,
+    );
+  }
+}
+
+async function smokePrograms({ language, sandbox }: SmokeTarget) {
   const { hello, invalid, message } = SANDBOX_TOOLCHAINS[language].smoke;
   const good = await executeSandboxProgram({ code: hello, language, runId: randomUUID(), sandbox });
 
@@ -112,18 +128,7 @@ async function smokePrograms({
     throw new Error(`${language} hello smoke failed (${good.stop}): ${good.errorOutput}`);
   }
 
-  const bad = await executeSandboxProgram({
-    code: invalid,
-    language,
-    runId: randomUUID(),
-    sandbox,
-  });
-
-  if (bad.stop !== "error" || bad.error?.line !== ERROR_LINE || bad.error.message !== message) {
-    throw new Error(
-      `${language} syntax smoke expected line ${ERROR_LINE}: ${message}. Got ${bad.stop} ${JSON.stringify(bad.error)}. Output: ${bad.errorOutput}`,
-    );
-  }
+  await checkDiagnostic({ code: invalid, kind: "syntax", language, message, sandbox });
 }
 
 async function buildBase({
@@ -153,15 +158,22 @@ async function smokeSandboxFork({
   language: SandboxLanguage;
   options?: SandboxOptions;
 }) {
+  const runtimeSmoke = RUNTIME_SMOKE[language];
+
   const sandbox = await createSandboxDriver(options).fork({
     deleteOnStop: true,
     language,
     name: `check-${randomUUID()}`,
-    timeoutMs: 2 * runBudgetMs(language),
+    timeoutMs: (runtimeSmoke ? 3 : 2) * runBudgetMs(language),
   });
 
   try {
     await smokePrograms({ language, sandbox });
+
+    if (runtimeSmoke) {
+      await checkDiagnostic({ ...runtimeSmoke, kind: "runtime", language, sandbox });
+    }
+
     await checkIsolation({ language, sandbox });
   } finally {
     await sandbox.stop();

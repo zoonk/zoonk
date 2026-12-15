@@ -44,8 +44,11 @@ export type LessonScreen = {
   unsentAnswer: boolean;
 };
 
+const WORD_OR_NUMBER = /[\p{L}\p{N}]/u;
+
+/** A sign or a stray mark alone, such as "-" from the sign key, isn't an answer yet. */
 function hasText(text: string): boolean {
-  return text.trim().length > 0;
+  return WORD_OR_NUMBER.test(text);
 }
 
 function isAnswerReady(answer: LessonPlayerAnswer | undefined): boolean {
@@ -95,7 +98,7 @@ function getChallengeAction(
     return { action: "check", busy: false, disabled: false, label: "seeResult" };
   }
 
-  return { action: "continue", busy: false, disabled: !progress.pendingChoiceId, label: "check" };
+  return { action: "continue", busy: false, disabled: !progress.pendingChoiceId, label: "confirm" };
 }
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {

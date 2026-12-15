@@ -108,7 +108,13 @@ function ChapterPractice() {
       </PageSectionHeader>
 
       <ListGroup>
-        {canTestOut && <TestOutStartRow onStart={actions.startTestOut} />}
+        {canTestOut && (
+          <TestOutStartRow
+            scope="chapter"
+            title={chapter.chapter.title}
+            onStart={actions.startTestOut}
+          />
+        )}
         {showsMistakes && <ChapterMistakes />}
       </ListGroup>
     </PageSection>
@@ -121,7 +127,7 @@ function ChapterBody({
   renderLessonText: (text: string) => React.ReactNode;
 }) {
   const t = useExtracted();
-  const { chapter, hrefs } = useChapterScreen();
+  const { actions, chapter, hrefs } = useChapterScreen();
 
   return (
     <DetailLayout
@@ -143,6 +149,8 @@ function ChapterBody({
       <DetailContent>
         {chapter.lessons.length > 0 && (
           <LessonList
+            change={chapter.lessonChange}
+            onChange={actions.changeLessons}
             lessonHref={(lessonId) => `${hrefs.lessonBasePath}/${lessonId}`}
             lessons={chapter.lessons}
             upNext

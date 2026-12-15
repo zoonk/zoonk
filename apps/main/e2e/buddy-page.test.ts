@@ -245,10 +245,17 @@ test.describe("Buddy tab", () => {
       await expect(conversation.getByText("Answer to: What should I review today?")).toBeVisible();
       await expect(page.getByText("A question about my other goal")).toBeHidden();
 
-      await page.goto(`/buddy/${theirs.id}`);
+      const release = await holdScripts(page);
+      await page.goto(`/buddy/${theirs.id}`, { waitUntil: "domcontentloaded" });
 
       await expect(page.getByText("This page isn't here")).toBeVisible();
-      await expect(page.getByText("A stranger's own question")).toBeHidden();
+      await expect(page.getByText("A stranger's own question")).toHaveCount(0);
+
+      await page.getByRole("button", { name: "Search for buddy" }).click();
+      await release();
+
+      await expect(page.getByRole("dialog", { name: "Search or ask" })).toBeVisible();
+      await expect(page.getByText("A stranger's own question")).toHaveCount(0);
     });
   });
 
