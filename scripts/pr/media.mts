@@ -173,14 +173,16 @@ export function pairPanel({
   before,
   focus,
   label,
+  note,
 }: {
   after: string;
   before: string;
   focus?: string;
   label: string;
+  note?: string;
 }): string[] {
   return panel({
-    body: pairsBody({ label, pairs: [{ after, before, focus }] }),
+    body: [...(note ? [note, ""] : []), ...pairsBody({ label, pairs: [{ after, before, focus }] })],
     open: false,
     summary: `${label}: say what changed here`,
   });

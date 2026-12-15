@@ -69,6 +69,8 @@
   "catalog_plan_line": "c420b0b4557219758632eab3379ca0b0e5f659fe547de82248ba2e4e0ec79afb",
   "catalog_plan_line_chapter": "63250be68f7fd543186a646a3b814b391e6107ee8c33b66df6ee45a363109d42",
   "catalog_quick_question": "5ddecec9769628de7aecfafe7ca35b9570baa3369dcedd584e084e0f6d73310c",
+  "catalog_release": "9eca3e92e94c7541e36bb9f421b34e7305b141450e1c7bd88bde413e11e6a21e",
+  "catalog_release_pinned": "aff72939c2c5d3330b384661ec5d81c19b0e9adae6314142accc5bed21fddb9c",
   "catalog_show_fewer_chapters": "35f061c36fbab033a171d929376e9e1de5c2a448c40a272d991c14e912348bff",
   "catalog_show_more_chapters": "b16dbe8babbfd3b9252381c285e1a845870ce707d8dd12bbb6a09f06698857e1",
   "catalog_start_course": "25b7e9ca49d5cbe1b2545458930dbfbd33af213fdff29a2e481d68eab19c06ac",
@@ -93,6 +95,7 @@
   "catalog_subject_tech": "b2b8bc76a3758787d125e92179a7d46328ee5b398aaa385b3b35570341750c3b",
   "catalog_subtitle": "a77462aafbcd5f77cf7892e557d46b60cfac103599f37577d0b8afd419f1490a",
   "catalog_this_chapter": "a501703ea8693d81638ba777314b2c9ba0170463f99847681e5bb0febbb17a0f",
+  "catalog_this_version_only": "9218871a01bc78f6f67c5097302ce3d49aa8e398a72a0afb74baca9b324a5612",
   "catalog_title": "f9c63a40478b4c95da6620ec8cf5db7a745cec1213dab39cb9be50ed31f7e4e8",
   "catalog_try_free": "22e1ac60e9ae956ce453050dcd4eb21a12e404fd3b0e5003f35aa779f1ca7c22",
   "catalog_try_lesson": "4a39fcb0a7f1e517b4eff24c7dfef891ed194e09fe4fbe1e9d51fbc87369ce73",
@@ -239,4 +242,7 @@
     <string name="catalog_for_professionals">実務者向け</string>
     <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
     <string name="catalog_for_everyone">誰でも学べる</string>
+    <string name="catalog_release">%1$s に対応</string>
+    <string name="catalog_release_pinned">%1$s に固定</string>
+    <string name="catalog_this_version_only">このバージョンのみ</string>
 </resources>

@@ -46,6 +46,11 @@ struct LessonListSection: View {
   /// Whether the next lesson stands out as the learner's place, as on main.
   var upNext = true
   @Binding var showsLeftOut: Bool?
+  let change: ChapterLessonChange?
+  let goalId: String?
+  let chapterId: String
+  let changing: VisitRequest<Bool>
+  var unit = false
 
   var body: some View {
     let parts = LessonListParts(lessons)
@@ -68,6 +73,10 @@ struct LessonListSection: View {
         }
         .disclosureGroupStyle(.foldUnderLabelStartingList)
         .layoutNest()
+      }
+      if let change, let goalId {
+        LessonPlanAction(
+          change: change, goalId: goalId, chapterId: chapterId, changing: changing, unit: unit)
       }
     } header: {
       // Main's: under the chapter's meter, a list of only the plan's lessons needs no title, so
@@ -153,6 +162,64 @@ struct LessonRow: View {
       Text("Up next", tableName: "Plan", comment: "Spoken state of the next lesson")
     } else {
       Text("Coming up", tableName: "Plan", comment: "Spoken state of a later lesson")
+    }
+  }
+}
+
+private struct LessonPlanAction: View {
+  @Environment(GoalContentStore.self) private var store
+  let change: ChapterLessonChange
+  let goalId: String
+  let chapterId: String
+  let changing: VisitRequest<Bool>
+  let unit: Bool
+
+  private var placement: Text {
+    if change.kind == .undo {
+      return Text("Added to your plan", tableName: "Plan")
+    }
+    if change.placement == .plan {
+      return Text("At the end of your plan", tableName: "Plan")
+    }
+    return unit
+      ? Text("At the end of this unit", tableName: "Plan")
+      : Text("At the end of this chapter", tableName: "Plan")
+  }
+
+  var body: some View {
+    LabeledContent {
+      BusyButton(isBusy: changing.isRunning, icon: change.kind == .undo ? .undo : .addLessons) {
+        changing.run { [store, goalId, chapterId, change] in
+          switch await store.changeLessons(
+            goalId: goalId, chapterId: chapterId, quote: change.quote)
+          {
+          case .done(let applied): return applied
+          case .failed: return false
+          case .obsolete: return nil
+          }
+        }
+      } label: {
+        if change.kind == .undo {
+          Text("Undo", tableName: "Plan", comment: "Undoes the latest plan change")
+        } else {
+          Text("Add to plan", tableName: "Plan")
+        }
+      }
+      .buttonStyle(.outline)
+      .controlSize(.small)
+    } label: {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(
+          "+\(change.count) lessons", tableName: "Plan",
+          comment: "Lessons a change adds to the learner's plan, as a signed count."
+        )
+        .typeStyle(.rowTitle)
+        placement.typeStyle(.meta).foregroundStyle(.mutedForeground)
+      }
+      .accessibilityElement(children: .combine)
+    }
+    if changing.outcome == false {
+      SuggestionSaveError()
     }
   }
 }

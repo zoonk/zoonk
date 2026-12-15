@@ -64,6 +64,8 @@ The local `ZoonkCore` Swift package holds the hand-written wire models (`ZoonkWi
 
 `scripts/api-client.mts` builds the standalone `ZoonkAPIGenerator` package once per toolchain in release mode (`~/.cache/zoonk/api-client-tool`) and caches the generated Swift sources by content hash of `openapi.json`, `openapi-generator-config.yaml`, and `ZoonkAPIGenerator` (`~/.cache/zoonk/api-client`). `make`, `pnpm iphone`, `pnpm ipad`, worktree setup, and the Xcode schemes run it automatically, so fresh worktrees copy the cached Swift files in milliseconds without compiling or running `swift-openapi-generator` during `xcodebuild`. Run `make -C apps/apple api-client` to populate or refresh them directly.
 
+Xcode lists a package's source files when it opens the project, before a scheme's pre-action runs, so files the pre-action writes into an empty `Generated/` would compile only on the next build. `ZoonkAPI`'s `GeneratedClient` build plugin therefore copies `Generated/*.swift` into the build folder when Xcode plans the build, after the pre-action, and the first build of a fresh checkout or `DerivedData` compiles the client. Xcode asks once to trust the plugin; command-line builds pass `-skipPackagePluginValidation`.
+
 The committed `ZoonkAPI/Sources/ZoonkAPI/openapi.json` file is an OpenAPI 3.0 compatibility projection generated from the same schemas as the public OpenAPI 3.1 contract. It must not be edited by hand. After changing the contract, run one command from the repository root:
 
 ```sh

@@ -240,6 +240,7 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var answered: PracticeAnsweredMark?
   var area: String?
   var capsuleKey: String?
+  var isBankQuestion: Bool { capsuleKey != "wordMeanings" }
   var citation: PracticeCitation?
   var context: String?
   var drill: PracticeDrill?

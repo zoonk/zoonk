@@ -3,7 +3,6 @@ import SwiftUI
 struct SubjectScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
-  @State private var isReporting = false
 
   let subjectKey: String
 
@@ -62,37 +61,12 @@ struct SubjectScreen: View {
         }
       }
       .barTitleAfterHero(subject?.shortName ?? String(localized: AppTab.plan.title))
-      .toolbar {
-        ToolbarItem(placement: .primaryAction) {
-          Menu {
-            Button {
-              isReporting = true
-            } label: {
-              Label {
-                Text(
-                  "Report a problem", tableName: "Plan",
-                  comment: "Opens the feedback form about the subject page")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Label {
-              if goal.kind == .exam {
-                Text(
-                  "Subject options", tableName: "Plan",
-                  comment: "Spoken label of the subject's … menu")
-              } else {
-                Text("Module options", tableName: "Plan")
-              }
-            } icon: {
-              Image(systemName: "ellipsis")
-            }
-          }
-        }
-      }
-      .feedbackSheet(
-        isPresented: $isReporting, context: FeedbackContext(screen: "subject"), isReport: true
+      .reportProblemMenu(
+        FeedbackContext(screen: "subject"),
+        label: goal.kind == .exam
+          ? Text(
+            "Subject options", tableName: "Plan", comment: "Spoken label of the subject's … menu")
+          : Text("Module options", tableName: "Plan")
       )
       .loads(syllabus)
     }
@@ -1262,9 +1236,7 @@ private struct SubjectNotPlannedNotice: View {
     }
     .typeStyle(.note)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, 16)
-    .padding(.vertical, 12)
-    .panel()
+    .noticeCard()
   }
 
   private func restore() {

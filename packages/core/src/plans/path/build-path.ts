@@ -200,7 +200,25 @@ function keepOpenItems({
 function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): BuiltPathItem[] {
   const isExam = input.goal.kind === "exam";
   const selected = withBaseChoices({ choices: getKeptBaseChoices(input), input });
-  const finished = saved.filter((item) => item.status === "done" || item.status === "testedOut");
+  const choices = input.settings.chapterLessons ?? [];
+  const included = new Set(choices.flatMap((choice) => (choice.included ? choice.lessonIds : [])));
+
+  const excluded = new Map(
+    choices
+      .filter((choice) => !choice.included)
+      .map((choice) => [choice.chapterId, new Set(choice.lessonIds)]),
+  );
+
+  const additions = saved.filter(
+    (item) => item.lessonId && item.status !== "skipped" && included.has(item.lessonId),
+  );
+
+  const chosenKeys = new Set(additions.map((item) => item.key));
+
+  const finished = saved.filter(
+    (item) => !chosenKeys.has(item.key) && (item.status === "done" || item.status === "testedOut"),
+  );
+
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);
   const previous = new Map(saved.map((item) => [item.key, item]));
 
@@ -226,12 +244,31 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
     : unique;
 
   const subjects = subjectsBySkill(input.graph);
-  const teach = lessons.map((unit) => toItem({ saved: previous, subjects, unit }));
+
+  const teach = lessons
+    .filter(
+      (unit) =>
+        !chosenKeys.has(unit.key) &&
+        !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
+    )
+    .map((unit) => toItem({ saved: previous, subjects, unit }));
 
   const used = new Set(teach.map((item) => item.id));
   const retained = finished.filter((item) => LEARN_KINDS.has(item.kind) && !used.has(item.id));
 
-  return [...retained, ...teach].toSorted((a, b) => a.phase - b.phase);
+  const orderedItems = [...retained, ...teach].toSorted((a, b) => a.phase - b.phase);
+
+  for (const item of additions) {
+    const index = orderedItems.findLastIndex((row) => row.chapterId === item.chapterId);
+    const anchor = orderedItems[index];
+
+    orderedItems.splice(anchor ? index + 1 : orderedItems.length, 0, {
+      ...item,
+      phase: anchor?.phase ?? orderedItems.at(-1)?.phase ?? 0,
+    });
+  }
+
+  return orderedItems;
 }
 
 export function buildPath(input: BuildPathInput): BuiltPath {

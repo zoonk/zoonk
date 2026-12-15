@@ -52,6 +52,7 @@ model User {
   evaluationRuns        EvaluationRun[]
   aiCalls               AiCall[]
   pronunciationReviews  PronunciationReview[]
+  wordMeaningReviews    WordMeaningReview[]
   spokenTakes           SpokenTake[]              @relation("SpokenTakeLearner")
   labeledSpokenTakes    SpokenTake[]              @relation("SpokenTakeLabeler")
   milestones            Milestone[]

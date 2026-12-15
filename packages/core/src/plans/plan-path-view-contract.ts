@@ -5,6 +5,7 @@ import { pathNextLevelOfferSchema } from "../goals/next-level-offer-contract";
 import { pathOperationSchema } from "./path-plan-contract";
 import { pathEffectSchema } from "./path/path-effect-contract";
 import { BASE_CHOICES } from "./path/plan-state";
+import { planProductCourseSchema } from "./plan-course-contract";
 import { quoteSeenSchema } from "./plan-decision-contract";
 import { type PlanView } from "./plan-view-contract";
 
@@ -207,6 +208,12 @@ export const planPathFieldsSchema = z.object({
     .array(z.object({ id: uuidSchema(), lessonId: uuidSchema(), lessonTitle: z.string() }))
     .meta({ description: "Finished lessons the learner asked to study again" }),
   phases: z.array(phaseSchema),
+  productCourses: z
+    .array(planProductCourseSchema)
+    .optional()
+    .meta({
+      description: "Product courses this plan follows, when their taught releases are known",
+    }),
   state: z.enum(["finished", "paused"]).nullable(),
 });
 

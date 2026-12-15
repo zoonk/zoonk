@@ -206,7 +206,16 @@ private fun CourseHero(
             }
         }
 
-        CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
+            course.release?.let {
+                Text(
+                    it.label(course.title),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
         Spacer(Modifier.size(20.dp))
 
         if (subject.label != null) {

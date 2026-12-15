@@ -62,6 +62,8 @@ function getBlockBrainPower(prepared: PreparedBlock, checkpoint: CheckpointOutco
 }
 
 type QuestionSettlementInput = SettleInput & {
+  /** A mock settled after its hand-in credits the hand-in's instant. */
+  finishedAt?: Date;
   settledBySkip?: true;
   source?: MissionCompletionSource;
 };
@@ -96,7 +98,7 @@ async function settleLockedQuestionBlock(
   tx: TransactionClient,
   input: QuestionSettlementInput,
 ): Promise<SettleQuestionBlockResult> {
-  const { block, session, settledBySkip, source, timeZone, userId } = input;
+  const { block, finishedAt, session, settledBySkip, source, timeZone, userId } = input;
 
   if (block.status !== "active") {
     return { status: "blockFinished" };
@@ -109,7 +111,7 @@ async function settleLockedQuestionBlock(
   }
 
   const { checkpoint, correct, own, payload, scored } = prepared;
-  const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
+  const lock = await getCompletionEnergyContext({ finishedAt, timeZone, transaction: tx, userId });
 
   const { count } = await tx.studySessionBlock.updateMany({
     data: { completedAt: lock.completedAt, status: "completed" },
@@ -235,31 +237,40 @@ async function settleLockedQuestionBlock(
   };
 }
 
+/** Settles the block inside a learner write that already holds the plans and the learner. */
+export async function settleQuestionBlockIn(
+  tx: TransactionClient,
+  input: QuestionSettlementInput,
+): Promise<SettleQuestionBlockResult> {
+  const { block, session, userId } = input;
+
+  await lockSessionAnswerBlock({ blockId: block.id, sessionId: session.id, tx, userId });
+
+  const blocks = await tx.studySessionBlock.findMany({
+    orderBy: { position: "asc" },
+    where: { sessionId: session.id },
+  });
+
+  const current = blocks.find((candidate) => candidate.id === block.id);
+
+  if (!current) {
+    return { status: "blockFinished" };
+  }
+
+  return settleLockedQuestionBlock(tx, {
+    ...input,
+    block: current,
+    session: { ...session, blocks },
+  });
+}
+
 export async function settleQuestionBlock(
   input: QuestionSettlementInput,
 ): Promise<SettleQuestionBlockResult> {
   const { block, session, userId } = input;
 
   const result = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    await lockSessionAnswerBlock({ blockId: block.id, sessionId: session.id, tx, userId });
-
-    const blocks = await tx.studySessionBlock.findMany({
-      orderBy: { position: "asc" },
-      where: { sessionId: session.id },
-    });
-
-    const current = blocks.find((candidate) => candidate.id === block.id);
-
-    if (!current) {
-      return unchanged({ status: "blockFinished" });
-    }
-
-    const settled = await settleLockedQuestionBlock(tx, {
-      ...input,
-      block: current,
-      session: { ...session, blocks },
-    });
-
+    const settled = await settleQuestionBlockIn(tx, input);
     return settled.status === "ready" ? settled : unchanged(settled);
   });
 

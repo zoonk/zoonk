@@ -222,6 +222,9 @@ private func makeCourse(
     levels: payload.levels.map { makeCourseLevel($0.level) },
     organization: payload.organization.map { makeCourseOrganization($0.value1) },
     quickTestMinutes: payload.quickTestMinutes,
+    release: payload.release.map {
+      CourseRelease(isPinned: $0.value1.isPinned, name: $0.value1.name)
+    },
     slug: payload.slug,
     targetLanguage: payload.targetLanguage,
     title: payload.title,

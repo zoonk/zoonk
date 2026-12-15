@@ -7,6 +7,7 @@ import { useOpeningDay } from "../_components/comes-back-words";
 import { Page } from "../_components/page";
 import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
+import { CourseReleaseLabel } from "../course/course-release-label";
 import { type AlphabetLink } from "../language/units/alphabet-row";
 import { PlanExamOverBar } from "../plan/exam-over-actions";
 import {
@@ -33,8 +34,9 @@ import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
 import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
 import { PendingRedoSection } from "./journey-phase-events";
 import { PlanHeader } from "./plan-header";
-import { MoreSection, PathSection } from "./plan-sections";
+import { MoreSection, PathSection, ProductCourses } from "./plan-sections";
 import { PlanSummary } from "./plan-summary";
+import { getOfferedCourses } from "./related-courses";
 import { ResumeGoalBar } from "./resume-goal-bar";
 import { type JourneyStanding } from "./standing-sheet";
 
@@ -111,6 +113,14 @@ function JourneyBody({
   const course = getPlanLibraryCourse(plan);
   const courseHref = course && links.course(course);
 
+  const release = plan.productCourses?.find(
+    (product) => product.courseId === plan.course?.courseId,
+  )?.release;
+
+  const alreadyOffered = getOfferedCourses(plan.next).some(
+    (item) => item.courseId === plan.course?.courseId,
+  );
+
   const hasTestRow = usePlacementTestRow() !== null || plan.focusTest !== null;
 
   const tests = (
@@ -152,7 +162,7 @@ function JourneyBody({
         bottomBar={goalStatus && <JourneyBottomBar examOver={examOver} goalStatus={goalStatus} />}
       >
         <Page data-slot="journey">
-          <PlanHeader>
+          <PlanHeader subtitle={release && <CourseReleaseLabel release={release} />}>
             {canAdjust && <AdjustPlanButton onAdjust={() => editor.open()} />}
             <JourneyMenu courseHref={courseHref} examHref={links.exam} goal={goalMenu} />
           </PlanHeader>
@@ -165,6 +175,7 @@ function JourneyBody({
           </div>
 
           <PendingRedoSection />
+          <ProductCourses links={links} />
 
           {syllabus ? (
             <SyllabusSection
@@ -173,7 +184,11 @@ function JourneyBody({
               syllabus={syllabus}
             />
           ) : (
-            <PathSection alphabet={alphabet} courseHref={courseHref} links={links} />
+            <PathSection
+              alphabet={alphabet}
+              courseHref={alreadyOffered ? null : courseHref}
+              links={links}
+            />
           )}
         </Page>
 

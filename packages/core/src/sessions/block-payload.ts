@@ -12,7 +12,7 @@ import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
 import { focusTimingSchema } from "../player/contracts/completion-duration";
 import { mockIdentitySchema, returningLessonSchema } from "./block-identity";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
-import { CAPSULE_FORMATS } from "./capsules";
+import { CAPSULE_FORMATS, MAX_LIGHT_MATCH_PAIRS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
 import { studyMapRefSchema } from "./map-review-contract";
 import { missionSchema } from "./mission-contract";
@@ -161,6 +161,28 @@ const blockPayloadSchema = z.object({
   uncheckedMistakeIds: z.array(z.string()).default([]),
   /** Nothing is due; use weak studied topics rather than leaving the day empty. */
   weakest: z.boolean().default(false),
+  wordBoard: z
+    .object({
+      id: uuidSchema(),
+      language: z.string(),
+      pairs: z
+        .array(
+          z.object({
+            due: z.boolean(),
+            left: z.string(),
+            meaning: z.string(),
+            reviewedAt: z.iso.datetime().nullable(),
+            right: z.string(),
+            stage: z.int().nonnegative(),
+            wordId: uuidSchema(),
+          }),
+        )
+        .min(3)
+        .max(MAX_LIGHT_MATCH_PAIRS),
+      question: z.string(),
+      skillId: uuidSchema(),
+    })
+    .optional(),
   writing: writingBlockSchema.optional(),
   writingLessonId: uuidSchema().optional(),
   writingPacing: writingPacingSchema.shape.source.optional(),
@@ -168,6 +190,7 @@ const blockPayloadSchema = z.object({
 });
 
 export type BlockPayload = z.infer<typeof blockPayloadSchema>;
+export type WordBoard = NonNullable<BlockPayload["wordBoard"]>;
 export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
 export type BlockSayIt = z.infer<typeof sayItSchema>;
@@ -203,6 +226,10 @@ export function getUnservedMistakeIds({
   uncheckedMistakeIds,
 }: Pick<BlockPayload, "mistakeIds" | "uncheckedMistakeIds">): string[] {
   return mistakeIds.filter((id) => !uncheckedMistakeIds.includes(id));
+}
+
+export function getWordBoard(payload: BlockPayload, itemId: string): WordBoard | null {
+  return payload.wordBoard?.id === itemId ? payload.wordBoard : null;
 }
 
 /** Answers are saved as shown indexes. Each block keeps the shuffle it opened with. */

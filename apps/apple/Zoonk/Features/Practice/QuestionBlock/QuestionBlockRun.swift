@@ -130,7 +130,7 @@ final class QuestionBlockRun {
       return nil
     }
 
-    guard let question else { return nil }
+    guard let question, question.isBankQuestion else { return nil }
 
     return .question(
       itemId: question.itemId, question: question.question, blockId: detail.block.id,

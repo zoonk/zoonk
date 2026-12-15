@@ -83,6 +83,7 @@ fun QuestionAnswer(
                 left = question.left.orEmpty(),
                 right = question.right.orEmpty(),
                 key = question.key,
+                wordBoard = !question.isBankQuestion,
                 check = check,
                 enabled = enabled,
                 onAnswer = onAnswer,

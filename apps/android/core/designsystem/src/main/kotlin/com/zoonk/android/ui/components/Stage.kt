@@ -262,6 +262,7 @@ fun StageTitle(
     text: String,
     modifier: Modifier = Modifier,
     readOnShow: Boolean = true,
+    underTitle: Boolean = false,
 ) {
     val center = LocalStageAlign.current == StageAlign.Center
     val wide = stageIsWide()
@@ -281,9 +282,12 @@ fun StageTitle(
                     heading()
                     liveRegion = LiveRegionMode.Polite
                 },
+        // Under a page's own title (a finished goal's Today) it's a block's title, a size under the page's, as main's is.
         style =
-            MaterialTheme.typography.headlineMedium.let {
-                if (wide) it.copy(fontSize = 48.sp, lineHeight = 52.8.sp, letterSpacing = (-0.03).em) else it
+            when {
+                underTitle -> MaterialTheme.typography.titleLarge
+                wide -> MaterialTheme.typography.headlineMedium.copy(fontSize = 48.sp, lineHeight = 52.8.sp, letterSpacing = (-0.03).em)
+                else -> MaterialTheme.typography.headlineMedium
             },
         textAlign = if (center) TextAlign.Center else TextAlign.Start,
     )

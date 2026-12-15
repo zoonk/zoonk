@@ -24,8 +24,13 @@ import { MockSkeleton } from "./mock-skeleton";
 
 type MockProps = { againHref: string; continueHref: string; mock: MockView; tutor: TutorViewer };
 
+/** A handed-in mock, graded or still waiting for a typed answer's grade. */
 function isResult(body: unknown): body is MockView {
-  return isJsonObject(body) && body.status === "finished" && Array.isArray(body.essays);
+  return (
+    isJsonObject(body) &&
+    (body.status === "finished" || body.status === "handedIn") &&
+    Array.isArray(body.essays)
+  );
 }
 
 async function readResult(blockId: string): Promise<MockView | null> {
@@ -57,19 +62,18 @@ function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
     [blockId, refresh],
   );
 
-  const exit = mock.purpose === "placement" ? continueHref : "/today";
   const waiting = useReadAgainAfterWrites(mock);
 
   const hrefs = useMemo(
     () => ({
       again: againHref,
       continue: continueHref,
-      exit,
+      exit: "/today",
       mistakes: (mockId: string) =>
         `/mistakes/practice?${new URLSearchParams({ mockId, mockPage: blockId })}`,
       speakingTask: (conversationId: string) => `/conversation/${conversationId}?mock=${blockId}`,
     }),
-    [againHref, blockId, continueHref, exit],
+    [againHref, blockId, continueHref],
   );
 
   if (waiting) {

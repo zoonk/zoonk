@@ -85,6 +85,7 @@ import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
 import com.zoonk.android.feature.questions.initialAnswer
+import com.zoonk.android.feature.questions.isBankQuestion
 import com.zoonk.android.feature.questions.isLongText
 import com.zoonk.android.feature.questions.questionExplains
 import com.zoonk.android.feature.questions.verdict
@@ -611,7 +612,7 @@ internal fun runTutorScope(
     val checked = run.phase as? RunPhase.Checked
     return when {
         run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
-        !question.tutorAvailable -> null
+        !question.tutorAvailable || !question.isBankQuestion -> null
         else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)
     }
 }
@@ -664,7 +665,7 @@ internal fun runReportTarget(
     question: Question?,
     run: QuestionRun,
 ): FeedbackTarget? {
-    if (question == null || run.stage == DrillStage.Ideas) return null
+    if (question == null || !question.isBankQuestion || run.stage == DrillStage.Ideas) return null
     return FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, UUID.fromString(question.itemId))
 }
 

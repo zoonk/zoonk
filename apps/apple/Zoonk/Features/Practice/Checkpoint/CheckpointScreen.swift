@@ -607,7 +607,7 @@ private struct CheckpointReviewRow: View {
   let labels: PracticeTrueFalseLabels
 
   @Environment(\.legibilityWeight) private var legibility
-  @State private var reportsQuestion = false
+  @State private var reportedQuestion: FeedbackContext?
 
   var body: some View {
     let verdict = PracticeVerdict(isCorrect: answer.isCorrect)
@@ -626,23 +626,14 @@ private struct CheckpointReviewRow: View {
             .accessibilityValue(Text(verdict.label))
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          Menu {
-            Button {
-              reportsQuestion = true
-            } label: {
-              Label {
-                Text("Report a problem", tableName: "Feedback")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Image(systemName: "ellipsis")
-              .typeStyle(.rowTitle)
-              .foregroundStyle(.mutedForeground)
+          ReportProblemMenu(label: Text("Question options", tableName: "Practice")) {
+            reportedQuestion = FeedbackContext(
+              contentID: question.itemId, contentKind: .item, screen: "checkpoint-review")
           }
+          .labelStyle(.iconOnly)
+          .typeStyle(.rowTitle)
+          .foregroundStyle(.mutedForeground)
           .buttonStyle(.borderless)
-          .accessibilityLabel(Text("Question options", tableName: "Practice"))
         }
 
         if let correct {
@@ -674,11 +665,7 @@ private struct CheckpointReviewRow: View {
     } value: {
       EmptyView()
     }
-    .feedbackSheet(
-      isPresented: $reportsQuestion,
-      context: FeedbackContext(
-        contentID: question.itemId, contentKind: .item, screen: "checkpoint-review"),
-      isReport: true)
+    .reportProblemSheet($reportedQuestion)
   }
 }
 

@@ -31,6 +31,7 @@ import {
   type StudyQuestion,
   type StudyQuestionAnswer,
 } from "../session-types";
+import { isWordBoard } from "./is-word-board";
 
 /**
  * An answer as feedback shows it: picked options, pairs and numbers as item text with their
@@ -142,7 +143,7 @@ export type CheckedQuestion = {
     "correctAnswer" | "explanation" | "formattedAnswer" | "isCorrect"
   > & { blank?: boolean; workedSteps: string[] };
   question: Pick<StudyQuestion, "left" | "options" | "right" | "unit"> &
-    Partial<Pick<StudyQuestion, "citation" | "entry" | "key">>;
+    Partial<Pick<StudyQuestion, "capsuleKey" | "citation" | "entry" | "key">>;
   trueFalseLabels: TrueFalseLabels;
 };
 
@@ -163,7 +164,10 @@ function getVerdict({ answer, feedback }: CheckedQuestion): Verdict {
 }
 
 export function correctedMatchTotal({ answer, feedback, question }: CheckedQuestion): number {
-  return feedback.isCorrect && "misses" in answer && answer.misses?.length === 1
+  return !isWordBoard(question) &&
+    feedback.isCorrect &&
+    "misses" in answer &&
+    answer.misses?.length === 1
     ? (question.key?.length ?? 0)
     : 0;
 }
@@ -228,7 +232,7 @@ export function useQuestionExplains({
   return [
     more,
     getRightAnswer(checked).listed,
-    hasMatchMisses(checked),
+    !isWordBoard(checked.question) && hasMatchMisses(checked),
     feedback.workedSteps.length > 0,
     Boolean(question.citation),
     notes,

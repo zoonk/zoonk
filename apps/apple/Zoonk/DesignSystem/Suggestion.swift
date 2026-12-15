@@ -119,8 +119,7 @@ struct TodaySuggestionCard<Content: View>: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(14)
-    .panel()
+    .noticeCard()
     .layoutBlock(.card)
     .listRowSeparator(.hidden)
     .listRowInsets(.vertical, 0)
@@ -189,9 +188,7 @@ struct SuggestionLine<Mark: View, Summary: View, Action: View>: View {
     }
     // The same room on every side, as main's card: the mark sits as far from its edge as the
     // action from its own.
-    .padding(8)
-    .frame(minHeight: 48)
-    .panel()
+    .noticeCard()
     .layoutBlock(.card)
   }
 }

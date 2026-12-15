@@ -161,12 +161,19 @@ class MockRunnerViewModel(
     private var timedOutDuringStep = false
     private var away = false
     private val grading = MutableStateFlow(EssayGrading.Idle)
-    private var gradeRead: Job? = null
+    private var rereads: Job? = null
+
+    /** When this screen first saw the mock still settling, which reads it often at first. */
+    private var unsettledSince: TimeMark? = null
+
+    /** When this device handed the mock in: a settlement still pending a moment later is woken once. */
+    private var handedInHere: TimeMark? = null
+    private var wokenUp = false
 
     val state: StateFlow<MockRun> = run.asStateFlow()
 
-    /** A result opened finished was seen before, so it never celebrates again. */
-    val openedFinished: Boolean = opened.view.status == MockExam.Status.FINISHED
+    /** A result opened finished and settled was seen before, so it never celebrates again. */
+    val openedFinished: Boolean = opened.view.status == MockExam.Status.FINISHED && !opened.view.settling
     val saveStatus: StateFlow<DraftSaveStatus> = queue.status
     val essayGrading: StateFlow<EssayGrading> = grading.asStateFlow()
 
@@ -338,16 +345,38 @@ class MockRunnerViewModel(
 
     fun finish() = step(MockStep.Finish) { store.finish(blockId) }
 
-    private fun followGrades() {
-        if (away || !run.value.view.gradingEssays || gradeRead?.isActive == true) return
-        grading.value = EssayGrading.Grading
-        gradeRead =
+    /**
+     * As main's runner: while essays grade, the mock is read again every 3 s; while what it earned is still being
+     * recorded, every second at first, then every 3 s. A settlement still pending a moment after this device handed it
+     * in, or after the screen opened on it, gets one more finish, which starts it again if its start was lost.
+     */
+    private fun follow() {
+        if (away) return
+        val view = run.value.view
+        if (view.gradingEssays) grading.value = EssayGrading.Grading
+        if (!view.gradingEssays && !view.unsettled) return
+        if (rereads?.isActive == true) return
+        rereads =
             viewModelScope.launch {
-                while (run.value.view.gradingEssays && sessions.current == owner) {
-                    delay(3.seconds)
-                    reread()
+                while (sessions.current == owner) {
+                    val now = run.value.view
+                    if (!now.gradingEssays && !now.unsettled) break
+                    val early = now.unsettled && (unsettledSince?.elapsedNow() ?: Duration.ZERO) < OFTEN_FOR
+                    delay(if (early) OFTEN else REREAD)
+                    if (wakeUpDue()) wakeUp() else reread()
                 }
             }
+    }
+
+    /** Pending a few seconds after this device handed it in, or after the screen opened on it. */
+    private fun wakeUpDue(): Boolean {
+        val since = handedInHere ?: unsettledSince ?: return false
+        return !wokenUp && run.value.view.unsettled && since.elapsedNow() >= WAKE_UP_AFTER
+    }
+
+    private suspend fun wakeUp() {
+        wokenUp = true
+        (store.finish(blockId) as? MutationResult.Done)?.value?.let(::show)
     }
 
     fun gradeEssays() {
@@ -374,7 +403,7 @@ class MockRunnerViewModel(
     fun onStart() {
         if (!away) return
         away = false
-        followGrades()
+        follow()
         watchDeadline(run.value.view)
         val current = run.value.view.current ?: return
         val abandoned = clock.now() > current.deadline + ABANDONMENT_DELAY
@@ -384,7 +413,7 @@ class MockRunnerViewModel(
     /** Off screen, what's typed reaches the disk now rather than after the pause. */
     fun onStop() {
         away = true
-        gradeRead?.cancel()
+        rereads?.cancel()
         viewModelScope.launch { unsent?.flush() }
     }
 
@@ -417,6 +446,7 @@ class MockRunnerViewModel(
     ) {
         if (run.value.pending) return
         val refusals = queue.refusals
+        val before = run.value.view
         run.value.question?.let { leaveQuestion(it.itemId) }
         run.update { it.copy(busy = kind, error = false) }
         viewModelScope.launch {
@@ -440,8 +470,19 @@ class MockRunnerViewModel(
                 )
             }
             if (next == null) return@launch afterFailedStep()
+            handedIn(before, kind, next)
             reset(next)
         }
+    }
+
+    /** A hand-in starts the wait for what it earned; "See result" pressed while it waits is its one wake-up. */
+    private fun handedIn(
+        before: MockExam,
+        kind: MockStep,
+        next: MockExam,
+    ) {
+        if (before.unsettled && kind == MockStep.Finish) wokenUp = true
+        if (!before.unsettled && next.unsettled && handedInHere == null) handedInHere = time.markNow()
     }
 
     /** A step that didn't go through leaves the question on screen, unless a read meanwhile moved the mock on or its clock ran out. */
@@ -464,11 +505,12 @@ class MockRunnerViewModel(
         textSave?.cancel()
         unsavedText = null
         queue.forgetRefusals()
-        if (run.value.view.gradingEssays && !next.gradingEssays) {
-            gradeRead?.cancel()
+        val was = run.value.view
+        if (was.gradingEssays && !next.gradingEssays) {
             grading.value = EssayGrading.Idle
             store.gradesReceived()
         }
+        if (was.unsettled && !next.unsettled) store.settled()
         run.value = start(next)
         enter(next, kept = emptyList())
     }
@@ -478,8 +520,9 @@ class MockRunnerViewModel(
         view: MockExam,
         kept: List<MockDraft>,
     ) {
-        if (view.status == MockExam.Status.FINISHED || view.status == MockExam.Status.EXPIRED) {
-            followGrades()
+        if (view.status in CLOSED) {
+            unsettledSince = if (view.unsettled) unsettledSince ?: time.markNow() else null
+            follow()
             viewModelScope.launch { unsent?.remove() }
             return
         }
@@ -684,6 +727,15 @@ class MockRunnerViewModel(
 
         /** Essays grade at once, about 9 to 17 s each and up to 24 s on the fallback model. */
         val ESSAY_GRADING_TIMEOUT = 120.seconds
+
+        val REREAD = 3.seconds
+
+        /** What a hand-in earned is usually recorded within a second or two. */
+        val OFTEN = 1.seconds
+        val OFTEN_FOR = 10.seconds
+        val WAKE_UP_AFTER = 5.seconds
+
+        val CLOSED = setOf(MockExam.Status.HANDED_IN, MockExam.Status.FINISHED, MockExam.Status.EXPIRED)
     }
 }
 
@@ -722,6 +774,10 @@ private fun MockRun.replaying(draft: MockDraft): MockRun {
 
 private val MockExam.gradingEssays: Boolean
     get() = essays.any { it.grading == true }
+
+/** Handed in, with its score or what it earned still being recorded. */
+internal val MockExam.unsettled: Boolean
+    get() = status == MockExam.Status.HANDED_IN || settling
 
 private fun MockExam.withPlayed(
     setId: String,

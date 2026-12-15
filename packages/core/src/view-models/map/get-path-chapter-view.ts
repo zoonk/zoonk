@@ -18,8 +18,8 @@ import { readActiveSubscription } from "../../learner/facts/subscription";
 import { countSkillStates } from "../../learner/mastery-state";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
-import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { countChapterMistakes } from "../../mistakes/mistake-availability";
+import { chapterSelection } from "../../plans/_utils/chapter-selection";
 import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
 import { type PathItem, readPathItems } from "../../plans/path/path-items";
 import {
@@ -29,12 +29,9 @@ import {
 } from "../../plans/path/path-progress";
 import { parsePlanPhases } from "../../plans/path/plan-state";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
-import {
-  buildChapterLessons,
-  buildChapterSummaries,
-  loadChapterLessons,
-} from "../chapter/_utils/chapter-lessons";
-import { loadChapterNumbering } from "../syllabus/_utils/chapter-numbers";
+import { buildChapterLessons, buildChapterSummaries } from "../chapter/_utils/chapter-lessons";
+import { loadChapterContent } from "../chapter/_utils/load-chapter-content";
+import { releaseChapterLocation } from "../chapter/_utils/release-chapter";
 import { type MapSkill } from "./map-contract";
 import { type PathChapterView } from "./path-chapter-contract";
 
@@ -178,20 +175,14 @@ export async function getPathChapterView({
     phases: parsePlanPhases(saved?.phases).length,
   });
 
-  const location = locateChapter({ chapterId, items, phase: current, plan });
+  const planned = locateChapter({ chapterId, items, phase: current, plan });
+  const location = planned ?? (await releaseChapterLocation({ chapterId, goal, saved }));
 
   if (!location) {
     return { status: "notFound" };
   }
 
-  const [chapter, lessons, numbering] = await Promise.all([
-    prisma.chapter.findFirst({
-      select: { id: true, level: true, title: true },
-      where: { ...libraryRowsVisibleTo(goal.userId), id: chapterId },
-    }),
-    loadChapterLessons(chapterId),
-    loadChapterNumbering(goal),
-  ]);
+  const { chapter, lessons, numbering } = await loadChapterContent({ chapterId, goal });
 
   if (!chapter) {
     return { status: "notFound" };
@@ -248,12 +239,21 @@ export async function getPathChapterView({
         },
         counts: countSkillStates(mapSkills),
         goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
+        lessonChange: chapterSelection({
+          chapterId,
+          goal,
+          includeNewChapter: !planned,
+          lessons,
+          plan: saved,
+        })?.change,
         lessons: lessonStates,
         mistakes: { open },
         nextChapterId: location.nextChapterId,
         skills: mapSkills,
         summaries: buildChapterSummaries({ lessons, states: lessonStates }),
-        testOut: { available: location.state !== "done" && !blocked.has(chapterId) },
+        testOut: {
+          available: Boolean(planned) && location.state !== "done" && !blocked.has(chapterId),
+        },
       },
       status: "ready" as const,
     },

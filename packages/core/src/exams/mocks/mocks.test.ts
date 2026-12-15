@@ -1,16 +1,17 @@
 import { prisma } from "@zoonk/db";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { trackServerEvent } from "../../analytics/server";
+import { registerFollowUpStarter } from "../../follow-ups/follow-up-starter";
 import { awardMilestones } from "../../milestones/award-milestones";
 import { grantGlasses } from "../../milestones/grant-glasses";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { settleHandedInMocks } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
@@ -27,11 +28,11 @@ vi.mock(import("../../milestones/award-milestones"), async (importOriginal) => {
   return { ...actual, awardMilestones: vi.fn(actual.awardMilestones) };
 });
 
-async function answeredMock(): Promise<string> {
-  const { blockId } = await scheduledMockSetup();
+async function answeredMock() {
+  const { blockId, user } = await scheduledMockSetup();
   await startMock({ blockId, input: {} });
   await answerRight({ blockId, count: 9 });
-  return blockId;
+  return { blockId, userId: user.id };
 }
 
 async function readChange(blockId: string) {
@@ -56,7 +57,7 @@ describe("mock exams", () => {
 
   it("runs without feedback and grades once handed in", async () => {
     const flush = runDeferredWork();
-    const { blockId, goal } = await scheduledMockSetup();
+    const { blockId, goal, user } = await scheduledMockSetup();
 
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 
@@ -115,19 +116,29 @@ describe("mock exams", () => {
       ),
     );
 
-    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
+    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toMatchObject({
       status: "finished",
     });
 
-    const finished = await getMock(blockId);
+    const handedIn = await getMock(blockId);
 
-    expect(finished).toMatchObject({
+    expect(handedIn).toMatchObject({
       mock: {
         result: { blank: 1, correct: 6, net: null, scoring: "raw", total: 9 },
+        settling: true,
         status: "finished",
       },
       status: "ready",
     });
+
+    await settleHandedInMocks(user.id);
+    const finished = await getMock(blockId);
+
+    expect(finished).toMatchObject({ mock: { settling: false, status: "finished" } });
+
+    expect(finished.status === "ready" && finished.mock.review).toStrictEqual(
+      handedIn.status === "ready" && handedIn.mock.review,
+    );
 
     await flush();
 
@@ -154,7 +165,7 @@ describe("mock exams", () => {
 
     expect(event).toMatchObject({ correctAnswers: 6, incorrectAnswers: 3 });
 
-    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
+    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toMatchObject({
       status: "finished",
     });
   });
@@ -212,7 +223,9 @@ describe(finishMock, () => {
     await startMock({ blockId, input: {} });
     await answerRight({ blockId, count: 3 });
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
+    await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({ status: "finished" });
+
+    await settleHandedInMocks(user.id);
 
     const finished = await getMock(blockId);
 
@@ -246,7 +259,7 @@ describe(finishMock, () => {
   it("ends only the learner's own running mock, and grades it once", async () => {
     const { blockId, user } = await scheduledMockSetup();
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({
+    await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({
       status: "notRunning",
     });
 
@@ -266,9 +279,12 @@ describe(finishMock, () => {
 
     mockSession(user.id);
     await finishMock({ blockId, input: {} });
+    await settleHandedInMocks(user.id);
     const graded = await getMock(blockId);
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
+    await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({ status: "finished" });
+
+    await settleHandedInMocks(user.id);
 
     await expect(getMock(blockId)).resolves.toStrictEqual(graded);
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(9);
@@ -283,70 +299,80 @@ describe(finishMock, () => {
       Array.from({ length: 12 }, () => finishMock({ blockId, input: {} })),
     );
 
-    expect(outcomes).toStrictEqual(
-      Array.from({ length: 12 }, () => ({ status: "fulfilled", value: { status: "finished" } })),
-    );
+    expect(
+      outcomes.map((outcome) => outcome.status === "fulfilled" && outcome.value.status),
+    ).toStrictEqual(Array.from({ length: 12 }, () => "finished"));
+
+    await expect(
+      prisma.followUp.count({ where: { kind: "settleMock", userId: user.id } }),
+    ).resolves.toBe(1);
+
+    await settleHandedInMocks(user.id);
 
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(9);
   });
 
-  it("grades a hand-in whose grading request died once its claim runs out", async () => {
-    const { blockId } = await scheduledMockSetup();
-    await startMock({ blockId, input: {} });
-    await answerRight({ blockId, count: 9 });
+  it("starts a settlement whose first start was lost when the same hand-in comes again", async () => {
+    const { blockId, userId } = await answeredMock();
+    await finishMock({ blockId, input: {} });
 
-    await prisma.mockExam.update({
-      data: {
-        handInClaimedAt: new Date(SESSION_NOW.getTime() - 6 * MS_PER_MINUTE),
-        sectionIndex: 1,
-      },
-      where: { blockId },
+    const flush = runDeferredWork();
+    const starter = vi.fn(async (_userId: string) => null);
+    registerFollowUpStarter(starter);
+
+    onTestFinished(() => {
+      globalThis.zoonkFollowUpStarter = undefined;
     });
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
+    await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({
+      mock: { settling: true },
+      status: "finished",
+    });
 
-    const finished = await getMock(blockId);
+    await flush();
 
-    expect(finished.status === "ready" && finished.mock.result).toMatchObject({ correct: 9 });
+    expect(starter).toHaveBeenCalledExactlyOnceWith(userId);
+
+    await settleHandedInMocks(userId);
+    await flush();
+    starter.mockClear();
+
+    await finishMock({ blockId, input: {} });
+    await flush();
+
+    expect(starter).not.toHaveBeenCalled();
   });
 
-  it("grades a finish that stopped halfway on the next try, recording each answer once", async () => {
-    const { blockId, user } = await scheduledMockSetup();
-    await startMock({ blockId, input: {} });
-    const running = await answerRight({ blockId, count: 9 });
-    const firstItemId = running.current?.questions[0]?.itemId ?? "";
+  it("records nothing from a settlement that failed, and settles it once on the retry", async () => {
+    const { blockId, userId } = await answeredMock();
 
-    const [block, item, mock] = await Promise.all([
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
-      prisma.item.findUniqueOrThrow({ where: { id: firstItemId } }),
-      prisma.mockExam.findUniqueOrThrow({ where: { blockId } }),
-    ]);
+    await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({ status: "finished" });
 
-    await Promise.all([
-      prisma.mockExam.update({ data: { sectionIndex: 1 }, where: { id: mock.id } }),
-      attemptFixture({
-        itemId: item.id,
-        mockExamId: mock.id,
-        skillId: item.skillId,
-        studySessionId: block.sessionId,
-        userId: user.id,
-      }),
-    ]);
+    vi.mocked(grantGlasses).mockRejectedValueOnce(new Error("Connection lost"));
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
+    await expect(settleHandedInMocks(userId)).rejects.toThrow("Connection lost");
 
-    const [finished, perItem] = await Promise.all([
-      getMock(blockId),
-      prisma.attempt.groupBy({ _count: true, by: ["itemId"], where: { userId: user.id } }),
-    ]);
+    await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(0);
 
-    expect(finished.status === "ready" && finished.mock.result).toMatchObject({
-      correct: 9,
-      total: 9,
+    await expect(prisma.mockExam.findUniqueOrThrow({ where: { blockId } })).resolves.toMatchObject({
+      result: { correct: 9, preparation: null },
+      status: "handedIn",
+    });
+
+    await settleHandedInMocks(userId);
+
+    const perItem = await prisma.attempt.groupBy({
+      _count: true,
+      by: ["itemId"],
+      where: { userId },
     });
 
     expect(perItem).toHaveLength(9);
     expect(perItem.every((row) => row._count === 1)).toBe(true);
+
+    await expect(prisma.mockExam.findUniqueOrThrow({ where: { blockId } })).resolves.toMatchObject({
+      status: "finished",
+    });
   });
 
   it.each([
@@ -363,11 +389,12 @@ describe(finishMock, () => {
   ])("shows the same change on a retry $retry failed", async ({ fail, later }) => {
     const clean = await answeredMock();
 
-    await expect(finishMock({ blockId: clean, input: {} })).resolves.toStrictEqual({
+    await expect(finishMock({ blockId: clean.blockId, input: {} })).resolves.toMatchObject({
       status: "finished",
     });
 
-    const once = await readChange(clean);
+    await settleHandedInMocks(clean.userId);
+    const once = await readChange(clean.blockId);
 
     expect(once.preparation?.after).toBeGreaterThan(once.preparation?.before ?? 1);
     expect(once.reached.level).not.toBeNull();
@@ -375,14 +402,15 @@ describe(finishMock, () => {
     const retried = await answeredMock();
     fail().mockRejectedValueOnce(new Error("Connection lost"));
 
-    await expect(finishMock({ blockId: retried, input: {} })).rejects.toThrow("Connection lost");
-
-    vi.setSystemTime(SESSION_NOW.getTime() + later);
-
-    await expect(finishMock({ blockId: retried, input: {} })).resolves.toStrictEqual({
+    await expect(finishMock({ blockId: retried.blockId, input: {} })).resolves.toMatchObject({
       status: "finished",
     });
 
-    await expect(readChange(retried)).resolves.toStrictEqual(once);
+    await expect(settleHandedInMocks(retried.userId)).rejects.toThrow("Connection lost");
+
+    vi.setSystemTime(SESSION_NOW.getTime() + later);
+    await settleHandedInMocks(retried.userId);
+
+    await expect(readChange(retried.blockId)).resolves.toStrictEqual(once);
   });
 });

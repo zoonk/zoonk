@@ -66,6 +66,8 @@ private fun CheckedQuestion.rightAnswer(): RightAnswer {
     return RightAnswer(answer, answer is Answer.Order || answer is Answer.Matches)
 }
 
+val Question.isBankQuestion: Boolean get() = capsuleKey != "wordMeanings"
+
 private fun CheckedQuestion.hasMatchMisses(): Boolean = (answer as? Answer.Matches)?.misses?.isNotEmpty() == true && question.key != null
 
 /** Worked steps are for a miss: a right answer already took them. */
@@ -80,7 +82,7 @@ fun questionExplains(
     checked: CheckedQuestion?,
     notes: Boolean = false,
 ): Boolean {
-    checked ?: return false
+    if (checked == null || !checked.question.isBankQuestion) return false
     val more = verdictReason(checked.feedback.explanation, currentLocale().toLanguageTag()).more
     return more || checked.rightAnswer().listed || checked.hasMatchMisses() || checked.workedSteps.isNotEmpty() ||
         checked.question.citation != null || notes
@@ -117,7 +119,7 @@ private fun QuestionVerdictEnd(checked: CheckedQuestion) {
     val corrected =
         checked.question.key
             ?.size
-            ?.takeIf { it > 1 && feedback.isCorrect && answer?.misses?.size == 1 }
+            ?.takeIf { it > 1 && checked.question.isBankQuestion && feedback.isCorrect && answer?.misses?.size == 1 }
     corrected?.let { VerdictCount(it - 1, it) }
     val streak = feedback.hyperdrive?.streak ?: 0
     when {

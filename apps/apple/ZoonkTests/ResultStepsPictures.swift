@@ -95,18 +95,31 @@ final class ResultStepsPictures: XCTestCase {
       }
     }
 
-    let dependencies = AppDependencies.hosted(transport: MockResultTransport())
-    let run = MockRun(
-      store: dependencies.examStore, blockId: MockResultTransport.blockId,
-      defaults: try XCTUnwrap(UserDefaults(suiteName: "result-steps-pictures")))
-    await run.mock.load()
-    let view = try XCTUnwrap(run.view)
-    for size in Size.allCases {
-      try await capture(
-        "mock", size: size, walk: ["Continue", "Continue"], returns: false,
-        dependencies: dependencies
-      ) {
-        MockResultView(run: run, view: view)
+    // A mock's result as it's handed in, while what it earned is still being recorded, then settled.
+    for settling in [false, true] {
+      let dependencies = AppDependencies.hosted(transport: MockResultTransport(settling: settling))
+      let run = MockRun(
+        store: dependencies.examStore, blockId: MockResultTransport.blockId,
+        defaults: try XCTUnwrap(UserDefaults(suiteName: "result-steps-pictures")))
+      await run.mock.load()
+      let view = try XCTUnwrap(run.view)
+      for size in Size.allCases {
+        try await capture(
+          settling ? "mock-settling" : "mock", size: size, walk: ["Continue", "Continue"],
+          returns: false, dependencies: dependencies
+        ) {
+          MockResultView(run: run, view: view)
+        }
+      }
+
+      if settling {
+        for size in Size.allCases {
+          try await capture(
+            "mock-checking", size: size, walk: [], returns: false, dependencies: dependencies
+          ) {
+            MockScorePendingView(run: run)
+          }
+        }
       }
     }
   }
@@ -190,11 +203,24 @@ private struct MockResultTransport: ClientTransport {
     guard operationID == "getMock" else { throw URLError(.notConnectedToInternet) }
     return (
       HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(Self.json)
+      HTTPBody(json)
     )
   }
 
-  private static let json = """
+  var settling = false
+
+  /// Settling, the preparation is still to come; the plan's question is there from the hand-in.
+  private var json: String {
+    settling
+      ? Self.settled
+        .replacingOccurrences(
+          of: #""preparation": {"after": 0.62, "before": 0.48}"#, with: #""preparation": null"#
+        )
+        .replacingOccurrences(of: #""settling": false"#, with: #""settling": true"#)
+      : Self.settled
+  }
+
+  private static let settled = """
     {
       "adapt": {"skip": {"lessons": 3, "topics": ["Pretérito indefinido"]}},
       "blockId": "\(blockId)", "brainPower": 60,
@@ -234,7 +260,7 @@ private struct MockResultTransport: ClientTransport {
         {"breakAfterMinutes": null, "colorKey": "general", "essays": 0, "index": 0, "minutes": 30,
          "name": "Part 1", "navigation": null, "questions": 60, "status": "done", "tools": null}
       ],
-      "sessionId": null, "shape": {"area": null, "day": 1, "kind": "full"},
+      "sessionId": null, "settling": false, "shape": {"area": null, "day": 1, "kind": "full"},
       "sizeSource": {"formats": null, "material": false, "pastEdition": null, "questions": "notice",
                      "subjects": null, "time": "notice"},
       "speaking": null, "startTime": null, "status": "finished", "timeZone": "UTC",
