@@ -100,7 +100,7 @@ struct PlanStandingSheet: View {
     } else if let score = preparation.estimatedScore {
       Section {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Estimated score", tableName: "Plan").typeStyle(.note)
+          PreparationLabel(Text("Estimated score", tableName: "Plan"))
           BigQuantity(PlanScore.range(low: score.low, high: score.high, scale: score.scale))
           estimateSource(score, preparation).typeStyle(.note).foregroundStyle(.mutedForeground)
         }
@@ -137,8 +137,8 @@ struct PlanStandingSheet: View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
         if line == nil {
-          Text("Study progress", tableName: "Plan", comment: "The study measure on an exam plan")
-            .typeStyle(.note)
+          PreparationLabel(
+            Text("Study progress", tableName: "Plan", comment: "The study measure on an exam plan"))
         }
         BigQuantity(text, style: scoreFirst ? .section : .readout)
 
@@ -170,5 +170,17 @@ struct PlanStandingSheet: View {
     context.goal.kind == .exam
       ? Text("Your preparation", tableName: "Plan", comment: "Title of the exam preparation sheet")
       : Text("Your progress", tableName: "Plan", comment: "Title of the goal progress sheet")
+  }
+}
+
+struct PreparationLabel: View {
+  let title: Text
+
+  init(_ title: Text) {
+    self.title = title
+  }
+
+  var body: some View {
+    title.typeStyle(.label).foregroundStyle(.faint)
   }
 }

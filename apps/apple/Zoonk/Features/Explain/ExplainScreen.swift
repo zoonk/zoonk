@@ -129,7 +129,6 @@ private struct ExplanationOutline: View {
     ZoonkList {
       Section {
         PageHeader(explanation.title, chip: Chip(quickExplanationLabel))
-          .listRowBackground(Color.clear)
       }
 
       if explanation.lesson == nil {
@@ -270,7 +269,6 @@ private struct ExplainEnding: View {
               .celebratesOnce(id: summary)
           }
         }
-        .listRowBackground(Color.clear)
       }
 
       if !isSaving {
@@ -407,7 +405,6 @@ private struct ExplanationWait: View {
     Section {
       GenerationTimeline(wait: wait)
     }
-    .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
     .task(id: generationID) {
       var stopped = false

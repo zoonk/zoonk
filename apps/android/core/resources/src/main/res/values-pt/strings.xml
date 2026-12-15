@@ -68,7 +68,7 @@
   "navigation_user_menu": "9c89aff9ce59cdf1d035b55c0a3e8307dcb320777370b2c7a584305f7557f7f6",
   "not_found_description": "1f9f90c25b9cdd4a59d58f3d29c44e56568fd95d2d3d254a1779cd835ac342ca",
   "not_found_go_home": "a2407deb9bd8a2d9e3821ce97004d01a459e7ed4feebcd49c91171d9bc23e77d",
-  "not_found_title": "5449f3391d73077f1de36fe6fe7b47d05d15cc8bf0b797d0ebd978c88a62bc72",
+  "not_found_title": "adf03d04ca96b9c11ee4db92698d8dde9e37b1849a9320ac1c4c0bc8a70f48e1",
   "player_not_saved": "a40d816f4947a6d40eedc246ccc3f421db3efe25c1f5bd48943198f64ae8579f",
   "player_not_saved_description": "d0fe090c55c8473bdd4fd0966759d8a004e34ff26ab76b0794bb5bb8f3b830a4",
   "suggestion_other_options": "f9be4bfafc5d7f4c4cca0982fc79187353b37b20c9fa9177cb5db61bc8b85d63",
@@ -168,7 +168,7 @@
     <string name="test_out_unit">Pule esta unidade com um teste</string>
     <string name="test_out_skip_chapter">Passe no teste para pular o restante deste capítulo.</string>
     <string name="test_out_skip_unit">Passe no teste para pular o restante desta unidade.</string>
-    <string name="not_found_title">A gente não encontrou esta página</string>
+    <string name="not_found_title">Esta página não existe</string>
     <string name="not_found_description">O link pode ser antigo ou ter sido digitado errado.</string>
     <string name="not_found_go_home">Hoje</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->

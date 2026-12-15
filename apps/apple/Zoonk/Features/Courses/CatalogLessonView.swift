@@ -74,7 +74,6 @@ private struct CatalogLessonList: View {
           }
         }
       }
-      .listRowBackground(Color.clear)
 
       if case .choice(let screen) = value.firstScreen {
         Section {

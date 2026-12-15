@@ -68,7 +68,7 @@
   "navigation_user_menu": "96f94594c1591d29a646a2e1776108e8a03d2454d1bf7a02b8d88636bd8ce649",
   "not_found_description": "ce3925aee7c5a6fdf101e58e54f660d3dadbea286d0bd5a497fe4effff5d48dc",
   "not_found_go_home": "16bd8042e2d8a55df73c397bbce15e61c256beeb4351313d26caecf41b6880de",
-  "not_found_title": "419d88b8e752e8fcc8b01a6602c4629ff071eec5dea464231b2c677904dbcf81",
+  "not_found_title": "10b2299197fc2c46b74de4ba569e371877ff468154a33b46af584fba534f8155",
   "player_not_saved": "935a3eb56de624d863959c0f9087faf9f745fdb110e86d99fa21d3c4ccb428fe",
   "player_not_saved_description": "207b45112dc85fb429fb9f0df9fc302f97f6d49d182b197dfe1a9fd410e68fed",
   "suggestion_other_options": "9c683e929b15323496bc6e9e27f462ef1e81d98936e85c0f8c6afa5d97950f18",
@@ -168,7 +168,7 @@
     <string name="test_out_unit">テストでこのユニットをスキップ</string>
     <string name="test_out_skip_chapter">テストに合格すると、このチャプターの残りをスキップできます。</string>
     <string name="test_out_skip_unit">テストに合格すると、このユニットの残りをスキップできます。</string>
-    <string name="not_found_title">ページが見つかりませんでした</string>
+    <string name="not_found_title">このページはありません</string>
     <string name="not_found_description">リンクが古いか、正しく入力されていない可能性があります。</string>
     <string name="not_found_go_home">今日</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->

@@ -706,7 +706,6 @@ private struct MindMapNotDrawn: View {
           NearMindMaps(maps: map.nearMatches) { slug in
             router.open(.publicMindMap(slug: slug))
           }
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
         } header: {
           SectionTitle(
@@ -822,7 +821,6 @@ private struct MindMapStop: View {
           }
           .buttonStyle(.mainAction)
           .controlSize(.large)
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
         }
 
@@ -842,7 +840,6 @@ private struct MindMapStop: View {
             )
             .typeStyle(.body)
             .foregroundStyle(.mutedForeground)
-            .listRowBackground(Color.clear)
           }
         }
 

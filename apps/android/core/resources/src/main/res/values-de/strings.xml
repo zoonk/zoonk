@@ -68,7 +68,7 @@
   "navigation_user_menu": "5d57cc2419ea568a83c04c978ac8dc88ff024767d3037c91cd3ee121fb73085e",
   "not_found_description": "0bc2f9de7bd79d4b841e8a58a6b012c9e8855f22c5edb7952c2bc3b2e6011f0a",
   "not_found_go_home": "4a2265783e15966bd8bd85b067b222a2cf838839a6ba25c38edc83f67199ba5b",
-  "not_found_title": "b1e0973d910b5c0d021ea3dd0e0433fd7699bf0a6c6719ebf6b3ae87f3fa75ac",
+  "not_found_title": "279fa37cdbff9b0dd8e3add21f2c3b7bcdb1011123f680f744807af212d699ad",
   "player_not_saved": "3ef9a97073667e282b1ee412ab06c48d7c6f71b74e66d9ec7acbe7b0f8438bec",
   "player_not_saved_description": "908f1c4f92b1cb4c40fd68cc66456f0160df2e931290982425b67c79d1065316",
   "suggestion_other_options": "fda348302dcb64a9bbb7b8a50cd7a96bf957ee59e7e2c4daae10efce212904d4",
@@ -168,7 +168,7 @@
     <string name="test_out_unit">Diese Einheit mit einem Test überspringen</string>
     <string name="test_out_skip_chapter">Besteh den Test, um den Rest dieses Kapitels zu überspringen.</string>
     <string name="test_out_skip_unit">Besteh den Test, um den Rest dieser Einheit zu überspringen.</string>
-    <string name="not_found_title">Wir konnten diese Seite nicht finden</string>
+    <string name="not_found_title">Diese Seite gibt es nicht</string>
     <string name="not_found_description">Der Link ist vielleicht veraltet oder falsch eingegeben.</string>
     <string name="not_found_go_home">Heute</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->

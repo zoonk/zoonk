@@ -16,10 +16,12 @@ import { getExtracted } from "next-intl/server";
 
 function SourceRowParts({
   icon,
+  status,
   title,
   trailing,
 }: {
   icon: React.ReactNode;
+  status?: React.ReactNode;
   title: string;
   trailing?: React.ReactNode;
 }) {
@@ -29,6 +31,7 @@ function SourceRowParts({
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{title}</ListRowTitle>
+          {status}
         </ListRowContent>
         {trailing && (
           <ListRowTrailing className="text-foreground font-sans">{trailing}</ListRowTrailing>
@@ -96,13 +99,20 @@ async function AddedByZoonkRow() {
 }
 
 /** Plus bought on the website, with its own action, such as Cancel Plus, at the row's end. */
-export async function WebsiteRow({ action }: { action: React.ReactNode }) {
+export async function WebsiteRow({
+  action,
+  status,
+}: {
+  action: React.ReactNode;
+  status?: React.ReactNode;
+}) {
   const t = await getExtracted();
 
   return (
     <div className={LIST_ROW_CLASS}>
       <SourceRowParts
         icon={<CreditCardIcon aria-hidden="true" />}
+        status={status}
         title={t({
           description:
             "On the subscription page, labels Plus bought on the Zoonk website, where it's managed.",

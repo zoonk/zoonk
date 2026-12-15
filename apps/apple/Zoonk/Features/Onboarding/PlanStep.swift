@@ -517,7 +517,6 @@ private struct PlanReveal: View {
               goalName: goal.displayName, preparing: preparing)
           }
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
 
         if let first {
@@ -550,18 +549,11 @@ private struct PlanReveal: View {
       starting.leave()
     }
     .sheet(isPresented: $showsPath) {
-      NavigationStack {
-        ZoonkList {
-          RevealStructure(context: context, syllabus: syllabus, open: $open, titled: false)
-        }
-        .navigationTitle(
-          Text("Your path", tableName: "Plan", comment: "Title of the plan's phases")
-        )
-        .toolbarTitleDisplayMode(.inline)
-        .sheetClose { showsPath = false }
+      DetailsSheet(
+        title: Text("Your path", tableName: "Plan", comment: "Title of the plan's phases")
+      ) {
+        RevealStructure(context: context, syllabus: syllabus, open: $open)
       }
-      .presentationDetents([.medium, .large])
-      .zoonkSheet()
     }
   }
 

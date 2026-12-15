@@ -694,7 +694,6 @@ private struct MockAnswerSheet: View {
             .monospacedDigit()
             .foregroundStyle(.mutedForeground)
         }
-        .listRowBackground(Color.clear)
       }
 
       Section {

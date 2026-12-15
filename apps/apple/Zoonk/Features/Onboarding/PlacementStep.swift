@@ -166,7 +166,6 @@ struct TestOutcome<Lead: View>: View {
           }
         }
         .foregroundStyle(.mutedForeground)
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
 

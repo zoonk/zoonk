@@ -84,7 +84,6 @@ private struct EditTextSheet: View {
                   comment: "Under a field in a sheet: the text edited there didn't save"))
             }
           }
-          .listRowBackground(Color.clear)
         }
       }
       .sheetListHeight($listHeight)

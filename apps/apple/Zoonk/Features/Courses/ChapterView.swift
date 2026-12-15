@@ -126,7 +126,6 @@ private struct ChapterLandingList: View {
         )
         .padding(.top, 4)
       }
-      .listRowBackground(Color.clear)
     }
   }
 

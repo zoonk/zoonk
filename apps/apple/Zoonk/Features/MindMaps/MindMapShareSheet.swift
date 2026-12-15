@@ -56,7 +56,6 @@ struct MindMapShareSheet: View {
             FailureLine(message: Self.stopFailed)
           }
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
     } footer: {

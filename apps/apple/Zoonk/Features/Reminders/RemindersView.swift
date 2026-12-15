@@ -37,7 +37,6 @@ struct RemindersView: View {
             canChange: reminder.emailOn || reminder.pushOn
           )
           .layoutBlock(.readout)
-          .listRowBackground(Color.clear)
         }
 
         if reminder.quiet {
