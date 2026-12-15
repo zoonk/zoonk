@@ -93,6 +93,10 @@ struct NextSet: Decodable, Hashable, Sendable {
     stops.first { $0.key == nextKey }
   }
 
+  func startableStop(_ key: String?) -> GoalStop? {
+    stops.first { $0.key == key && $0.canStart }
+  }
+
   /// The set's own place: while the day's review comes next, the stop that follows it.
   var placeKey: String? {
     let open = set.stops.filter(\.canStart)
@@ -208,6 +212,7 @@ enum NextLevelOffer: OmittableAPIContent, Hashable, Sendable {
   struct Level: Decodable, Hashable, Sendable {
     let goalId: String
     let level: CourseLevel
+    var field: Related.Course?
     let startedGoalId: String?
     let title: String
   }

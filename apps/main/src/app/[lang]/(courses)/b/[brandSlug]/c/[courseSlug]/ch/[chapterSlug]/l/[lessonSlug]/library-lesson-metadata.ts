@@ -1,5 +1,5 @@
 import "server-only";
-import { getCatalogNotFoundMetadata } from "@/components/catalog/catalog-not-found";
+import { getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { type LibraryLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getLessonUrls } from "@/lib/public/public-canonical";
@@ -29,7 +29,7 @@ export async function getLibraryLessonMetadata({
   ]);
 
   if (!lesson) {
-    return getCatalogNotFoundMetadata();
+    return getNotFoundMetadata();
   }
 
   return {

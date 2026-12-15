@@ -216,7 +216,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ z bemolem"
+            "value" : "%@ z bemolem"
           }
         },
         "pt" : {
@@ -332,7 +332,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ durowy z septymą wielką"
+            "value" : "%@ durowy z septymą wielką"
           }
         },
         "pt" : {
@@ -448,7 +448,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ molowy z septymą małą"
+            "value" : "%@ molowy z septymą małą"
           }
         },
         "pt" : {
@@ -506,7 +506,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ z krzyżykiem"
+            "value" : "%@ z krzyżykiem"
           }
         },
         "pt" : {
@@ -1420,7 +1420,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$#@count@ w rytmie."
+            "value" : "%1$lld z %2$#@count@ w rytmie."
           },
           "substitutions" : {
             "count" : {
@@ -1854,7 +1854,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rytm ma %#@steps@, a miara wypada co %2$lld. Stukaj, gdy wypadają kroki %3$@. Na każdą miarę słychać kliknięcie."
+            "value" : "Rytm ma %#@steps@, a miara wypada co %2$lld. Stukaj, gdy wypadają kroki %3$@. Na każdą miarę słychać kliknięcie."
           },
           "substitutions" : {
             "steps" : {
@@ -2042,7 +2042,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Takt %1$lld z %2$lld"
+            "value" : "Takt %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -3456,7 +3456,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W rytmie"
+            "value" : "W rytmie"
           }
         },
         "pt" : {
@@ -3862,7 +3862,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odtwórz dźwięk, a potem wybierz."
+            "value" : "Odtwórz dźwięk, a potem wybierz."
           }
         },
         "pt" : {
@@ -3985,7 +3985,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runda %1$lld z %2$lld"
+            "value" : "Runda %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -4333,7 +4333,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Głośniki i słuchawki mogą odtwarzać dźwięk z lekkim opóźnieniem. Stukaj w rytm %lld kliknięć, byśmy mogli uwzględnić to opóźnienie."
+            "value" : "Głośniki i słuchawki mogą odtwarzać dźwięk z lekkim opóźnieniem. Stukaj w rytm %lld kliknięć, byśmy mogli uwzględnić to opóźnienie."
           }
         },
         "pt" : {
@@ -4573,7 +4573,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uderzenie %1$lld wypadło o %2$lld ms za wcześnie."
+            "value" : "Uderzenie %1$lld wypadło o %2$lld ms za wcześnie."
           }
         },
         "pt" : {
@@ -4638,7 +4638,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uderzenie %1$lld wypadło o %2$lld ms za późno."
+            "value" : "Uderzenie %1$lld wypadło o %2$lld ms za późno."
           }
         },
         "pt" : {
@@ -4819,7 +4819,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij przy każdym kliknięciu · %1$lld z %2$lld"
+            "value" : "Stuknij przy każdym kliknięciu · %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -5226,7 +5226,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało nam się dopasować wystarczającej liczby uderzeń do kliknięć. Spróbuj ponownie i stukaj przy każdym kliknięciu."
+            "value" : "Nie udało nam się dopasować wystarczającej liczby uderzeń do kliknięć. Spróbuj ponownie i stukaj przy każdym kliknięciu."
           }
         },
         "pt" : {

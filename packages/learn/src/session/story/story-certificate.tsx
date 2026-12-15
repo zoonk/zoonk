@@ -6,12 +6,11 @@ import { useExtracted } from "next-intl";
 import { DrawnCertificate } from "../../certificates/certificate-drawing";
 import { useLevelName } from "../../course/use-level-name";
 
-const SHEET_CLASS =
-  "mb-4 w-80 max-w-full lg:w-96 [@media(height<36em)]:mb-0 [@media(height<36em)]:w-40";
+const SHEET_CLASS = "w-80 max-w-full lg:w-96 [@media(height<36em)]:w-40";
 
 /**
  * The certificate as a story screen's object: drawn, so the learner's name, what it certifies and
- * the day read at the stage's size, the same for every learner. "View" opens the real sheet.
+ * the day read at the stage's size, the same for every learner. "View certificate" opens the real sheet.
  */
 export function StageCertificate({
   arrives = false,

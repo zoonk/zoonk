@@ -27,6 +27,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -54,11 +55,35 @@ class TodayTapTest {
         return todayViewModel(cache, TodayStore(todayApi, cache, CoroutineScope(SupervisorJob() + dispatcher), { "UTC" }), plans, api)
     }
 
-    private val model = TodayModel(todayRead("mid-set"))
+    private val model = TodayModel(todayRead("mid-set", "lessonStatus" to JsonObject(emptyMap())))
     private val lesson = model.set!!.next!!
 
     /** The route Today owes the visit, which its screen opens and then acknowledges. */
     private fun owed(viewModel: TodayViewModel): List<TodayRoute> = listOfNotNull(viewModel.route.value)
+
+    @Test
+    fun firstTapOpensTheWrittenLessonBeforeTheStopAnswers() =
+        runTest(dispatcher) {
+            val firstDay = TodayModel(todayRead("first-day"))
+            val next = requireNotNull(firstDay.set?.next)
+            val viewModel = today()
+            assertEquals(firstDay.today.lessonStatus.keys, firstDay.writtenLessons.toSet())
+            val capped = TodayModel(todayRead("first-day", "next" to goalNextJson("lesson-held")))
+            assertEquals(listOf(next.lessonId.toString()), capped.writtenLessons)
+
+            viewModel.start(firstDay, next, TodayTap.Next)
+            runCurrent()
+
+            val route = viewModel.route.value?.route as AppRoute.Lesson
+            assertEquals(next.lessonId.toString(), route.lessonId)
+            assertEquals(next.key, route.stop?.key)
+            assertEquals(
+                firstDay.set.set.id
+                    .toString(),
+                route.stop?.setId,
+            )
+            assertEquals(emptyList<Any>(), api.starts)
+        }
 
     /** Switching goals or a new day ends the visit, so another goal's row never shows this one's failure. */
     @Test

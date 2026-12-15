@@ -56,6 +56,7 @@ import com.zoonk.android.feature.practice.UndoButton
 import com.zoonk.android.feature.practice.UndoFailed
 import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
@@ -143,6 +144,7 @@ fun TestOutScreen(
                 createSavedStateHandle(),
             )
         }
+    TrackQuestionTime(viewModel.questionClock)
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     if (ui.nothingToSkip) {
@@ -443,17 +445,21 @@ internal fun TestOutResult(
         opening = { page ->
             RunFinished(
                 title =
-                    stringResource(
-                        when {
-                            outcome.passed -> R.string.testout_passed
-                            outcome.stoppedEarly -> R.string.testout_stopped
-                            else -> R.string.testout_not_passed
-                        },
-                    ),
+                    if (undone) {
+                        detail
+                    } else {
+                        stringResource(
+                            when {
+                                outcome.passed -> R.string.testout_passed
+                                outcome.stoppedEarly -> R.string.testout_stopped
+                                else -> R.string.testout_not_passed
+                            },
+                        )
+                    },
                 action = stringResource(R.string.testout_continue),
                 saving = false,
                 onClose = onClose,
-                detail = detail,
+                detail = detail.takeUnless { undone },
                 actions = {
                     UndoFailed(ui.undo)
                     TaskActions { width ->

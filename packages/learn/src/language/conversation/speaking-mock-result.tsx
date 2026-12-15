@@ -2,13 +2,14 @@
 
 import {
   type LanguageConversationView,
-  type SpeakingMockExam,
   type SpeakingMockFeedback,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { SPEAKING_MOCK_CRITERIA } from "@zoonk/core/language/conversations/speaking-mock-format";
+import {
+  SPEAKING_MOCK_CRITERIA,
+  SPEAKING_MOCK_SCALES,
+} from "@zoonk/core/language/conversations/speaking-mock-format";
 import { LightbulbIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { CHIP_CLASS } from "../../_components/chip";
 import { DetailsDrawer } from "../../_components/details-drawer";
 import { Eyebrow } from "../../_components/eyebrow";
 import {
@@ -21,6 +22,7 @@ import {
 } from "../../_components/step-card";
 import { Steps, type StepsItem } from "../../_components/steps";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
+import { BandScale } from "../../mock/band-scale";
 import { ResultStory } from "../../session/story/result-story";
 import { type StoryBeat } from "../../session/story/story-beats";
 import { TaskMainLink } from "../../shell/task-frame";
@@ -47,17 +49,6 @@ function useBandRange() {
     bandHigh === bandLow ? band(bandLow) : `${band(bandLow)}–${band(bandHigh)}`;
 }
 
-function useBandLabel() {
-  const t = useExtracted();
-
-  const labels: Record<SpeakingMockExam, string> = {
-    ielts: t("Estimated band, from 0 to 9"),
-    toefl: t("Estimated band, from 1 to 6"),
-  };
-
-  return (exam: SpeakingMockExam) => labels[exam];
-}
-
 function BandStep({
   conversation,
   feedback,
@@ -68,16 +59,28 @@ function BandStep({
   const t = useExtracted();
   const title = useConversationTitle(conversation);
   const range = useBandRange();
-  const bandLabel = useBandLabel();
+  const { minBand, maxBand } = SPEAKING_MOCK_SCALES[feedback.exam];
 
   return (
     <>
       <StepCard>
-        <StepHeader>
+        <StepHeader className="w-full gap-4">
           <LabeledStepTitle label={title}>
             <StepTitleNumber>{range(feedback.overall)}</StepTitleNumber>
           </LabeledStepTitle>
-          <StepDetail>{bandLabel(feedback.exam)}</StepDetail>
+          <span className="sr-only">
+            {feedback.exam === "ielts"
+              ? t("Estimated band, from 0 to 9")
+              : t("Estimated band, from 1 to 6")}
+          </span>
+          <BandScale
+            className="w-full"
+            low={feedback.overall.bandLow}
+            high={feedback.overall.bandHigh}
+            min={minBand}
+            max={maxBand}
+            size="page"
+          />
         </StepHeader>
       </StepCard>
 
@@ -86,7 +89,7 @@ function BandStep({
   );
 }
 
-function CriteriaStep({ feedback }: { feedback: SpeakingMockFeedback }) {
+function CriteriaStep({ feedback, typed }: { feedback: SpeakingMockFeedback; typed: boolean }) {
   const t = useExtracted();
   const criterionName = useCriterionName();
   const range = useBandRange();
@@ -96,24 +99,21 @@ function CriteriaStep({ feedback }: { feedback: SpeakingMockFeedback }) {
     key,
   }));
 
-  const typed = rows.some((row) => !row.graded);
-
   return (
     <StepCard>
       <StepHeader>
         <StepTitle>{t("By criterion")}</StepTitle>
         {typed && (
           <StepDetail>
-            {t("You typed your replies, so this estimate leaves out how you sound.")}
+            {t("You typed all your answers, so we didn't score pronunciation.")}
           </StepDetail>
         )}
       </StepHeader>
       <ResultRows>
         {rows.map(({ graded, key }) => (
           <ResultRow key={key}>
-            <span className="flex min-w-0 items-center gap-2 font-medium">
-              <span data-slot="list-row-title">{criterionName(key)}</span>
-              {key === feedback.focus && <span className={CHIP_CLASS}>{t("Focus")}</span>}
+            <span className="min-w-0 font-medium" data-slot="list-row-title">
+              {criterionName(key)}
             </span>
             {graded ? (
               <span className="shrink-0 font-mono font-medium whitespace-nowrap tabular-nums">
@@ -204,31 +204,18 @@ export function SpeakingMockResult({
   const t = useExtracted();
   const focus = feedback?.criteria.find((criterion) => criterion.criterion === feedback.focus);
 
-  const steps = feedback
+  const items: StepsItem[] = feedback
     ? [
-        {
-          content: <BandStep conversation={conversation} feedback={feedback} />,
-          id: "band",
-          title: null,
-        },
+        { content: <BandStep conversation={conversation} feedback={feedback} />, id: "band" },
         feedback.criteria.length > 0 && {
-          content: <CriteriaStep feedback={feedback} />,
+          content: (
+            <CriteriaStep feedback={feedback} typed={conversation.result?.spokenSeconds === 0} />
+          ),
           id: "criteria",
-          title: t("By criterion"),
         },
-        focus && {
-          content: <FocusStep criterion={focus} />,
-          id: "focus",
-          title: t("Work on this first"),
-        },
+        focus && { content: <FocusStep criterion={focus} />, id: "focus" },
       ].filter((step) => step !== false && step !== undefined)
-    : [{ content: <NoScoreStep />, id: "noScore", title: null }];
-
-  const items: StepsItem[] = steps.map((step, index) => ({
-    content: step.content,
-    id: step.id,
-    nextLabel: steps[index + 1]?.title ?? undefined,
-  }));
+    : [{ content: <NoScoreStep />, id: "noScore" }];
 
   const wayOn = <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>;
 

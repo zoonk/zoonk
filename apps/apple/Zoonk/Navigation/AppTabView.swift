@@ -16,6 +16,7 @@ struct AppTabView: View {
       }
       .sheet(item: router.sheet(presentedBy: 0)) { sheet in
         AppSheetView(sheet: sheet)
+          .environment(\.sidebarHasFeedback, tabBarPlacement == .sidebar)
       }
       .onChange(of: session.account?.user.id) { previous, current in
         // Signing in keeps a visitor's place, and a guest's: their plan and progress move to the

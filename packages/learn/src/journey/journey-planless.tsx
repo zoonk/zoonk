@@ -37,16 +37,26 @@ const SETUP_TITLE_ID = "journey-setup-title";
 const SETUP_TITLE_CLASS = "text-reading font-medium";
 
 export function JourneySetup({
+  stage,
   continueHref,
   goalStatus,
   goalTitle,
 }: {
+  stage?: "setup" | "test" | "result";
   continueHref: string;
   goalStatus: GoalStatusControl;
   goalTitle: string;
 }) {
   const t = useExtracted();
   const paused = goalStatus.status === "paused";
+  const test = !paused && (stage === "test" || stage === "result");
+  const heading = paused ? t("This goal is paused") : t("Your plan comes after a few questions");
+
+  const body = paused
+    ? t("Nothing is planned until you resume it.")
+    : t("Answer them and we'll plan your lessons until you reach your goal.");
+
+  const title = stage === "result" ? t("Your test result is ready") : t("Continue your test");
 
   return (
     <Page data-slot="journey-setup">
@@ -54,21 +64,27 @@ export function JourneySetup({
 
       <PageSection aria-labelledby={SETUP_TITLE_ID} className="max-w-xl items-start gap-2">
         <h2 className={SETUP_TITLE_CLASS} id={SETUP_TITLE_ID}>
-          {paused ? t("This goal is paused") : t("Your plan comes after a few questions")}
+          {test ? title : heading}
         </h2>
-        <p className="text-muted-foreground text-sm">
-          {paused
-            ? t("Nothing is planned until you resume it.")
-            : t("Answer them and we'll plan your lessons until you reach your goal.")}
-        </p>
+        {(!test || stage !== "result") && (
+          <p className="text-muted-foreground text-sm">
+            {test ? t("Your answers are saved.") : body}
+          </p>
+        )}
       </PageSection>
 
       {paused ? (
-        <ResumeGoalBar onResume={() => goalStatus.onSetStatus("active")} />
+        <ResumeGoalBar
+          activeGoals={goalStatus.activeGoals}
+          limited={goalStatus.limited}
+          onResume={() => goalStatus.onSetStatus("active")}
+        />
       ) : (
         <BottomBar>
           <BottomBarActions>
-            <EnterLink href={continueHref}>{t("Continue")}</EnterLink>
+            <EnterLink href={continueHref}>
+              {stage === "result" ? t("See your result") : t("Continue")}
+            </EnterLink>
           </BottomBarActions>
         </BottomBar>
       )}
@@ -102,6 +118,14 @@ export function JourneyBuilding({
           </GenerationTimelineDescription>
         </GenerationWait>
       </section>
+
+      {goalStatus.status === "paused" && (
+        <ResumeGoalBar
+          activeGoals={goalStatus.activeGoals}
+          limited={goalStatus.limited}
+          onResume={() => goalStatus.onSetStatus("active")}
+        />
+      )}
     </Page>
   );
 }

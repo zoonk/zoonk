@@ -54,21 +54,17 @@ private struct WeekKeyRings: View {
       ForEach(week.days, id: \.date) { day in
         let isToday = day.date == week.today
 
-        VStack(spacing: 3) {
-          WeekDayLetter(date: day.date, isToday: isToday)
-          StudiedDayRing(studied: day.studied, isToday: isToday, size: ringSize, isKey: true)
-        }
-        .overlay(alignment: .bottom) {
-          if isToday {
-            Circle()
-              .fill(Color(.foreground))
-              .frame(width: 3, height: 3)
-              .offset(y: 6)
+        StudiedDayRing(studied: day.studied, isToday: isToday, size: ringSize, isKey: true)
+          .overlay(alignment: .bottom) {
+            if isToday {
+              Circle()
+                .fill(Color(.foreground))
+                .frame(width: 4, height: 4)
+                .offset(y: 7)
+            }
           }
-        }
       }
     }
-    .padding(.bottom, 7)
     .accessibilityHidden(true)
   }
 }
@@ -125,7 +121,7 @@ struct StageWeek: View {
         }
         .settles(delay: .beat, from: 0.6)
     } else if remindsTomorrow, day == week.tomorrow {
-      GoalRing(share: 1, size: size, isQuiet: true) {
+      GoalRing(share: 0, track: .reminder, size: size) {
         Image(systemName: "bell")
           .font(.system(size: size * 0.42, weight: .medium))
           .foregroundStyle(.successText)

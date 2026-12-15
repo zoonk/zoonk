@@ -4,7 +4,7 @@ import { type SubjectTopicsExpected } from "./task";
 
 type TopicsCase = TestCase<SubjectTopicsExpected, SubjectTopicsEvalInput>;
 
-const TJPB_NOTICE = {
+export const TJPB_NOTICE = {
   title:
     "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
   url: "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf",

@@ -30,6 +30,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.android.feature.today.WeekDayRing
 import com.zoonk.android.ui.components.GoalRing
+import com.zoonk.android.ui.components.GoalRingTrack
 import com.zoonk.android.ui.components.WeekDayLetter
 import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.components.stageSize
@@ -87,7 +88,7 @@ internal fun StageWeek(
 
 @Composable
 private fun BellRing(size: Dp) {
-    GoalRing(share = 1f, size = size, quiet = true) {
+    GoalRing(share = 0f, track = GoalRingTrack.Reminder, size = size) {
         Icon(
             painterResource(R.drawable.ic_notifications),
             contentDescription = null,

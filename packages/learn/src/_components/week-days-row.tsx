@@ -4,7 +4,7 @@ import { CalendarCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ListRowIcon } from "./list-group";
 import { SheetRow } from "./sheet-row";
-import { type StudiedDay, WeekDayLetter, WeekDayRing } from "./week-row";
+import { type StudiedDay, WeekDayRing } from "./week-row";
 
 type Week = { days: readonly StudiedDay[]; today: string };
 
@@ -13,14 +13,11 @@ function WeekRings({ days, today }: Week) {
   return (
     <span
       aria-hidden="true"
-      className="stacked:gap-x-1 grid max-w-full grid-cols-7 justify-items-center gap-x-1.5 gap-y-0.5 pb-1.5"
+      className="stacked:gap-1 flex max-w-full items-center gap-1.5"
       data-slot="week-rings"
     >
       {days.map((day) => (
-        <WeekDayLetter date={new Date(day.date)} isToday={day.date === today} key={day.date} />
-      ))}
-      {days.map((day) => (
-        <span className="relative flex w-full max-w-3.5 min-w-0" key={day.date}>
+        <span className="relative flex min-w-0 justify-center py-1.75" key={day.date}>
           <WeekDayRing
             className="aspect-square h-auto max-w-full"
             isToday={day.date === today}
@@ -29,7 +26,7 @@ function WeekRings({ days, today }: Week) {
           />
           {day.date === today && (
             <span
-              className="bg-foreground absolute top-full left-1/2 mt-0.75 size-0.75 -translate-x-1/2 rounded-full"
+              className="bg-foreground absolute bottom-0 size-1 rounded-full"
               data-slot="week-rings-today"
             />
           )}

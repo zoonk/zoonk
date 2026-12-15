@@ -15,7 +15,6 @@ import {
   type SkillClaim,
   listAnsweredWrong,
   listKnownSkills,
-  listTakenToKnow,
   listToConfirm,
   readSkillClaims,
   readSkillConfirmations,
@@ -227,19 +226,6 @@ export async function loadSkillEvidence({
     claims: readSkillClaims(events),
     known: listKnownSkills({ events, passedOver }),
   };
-}
-
-/** Returns only skills assumed known without study; missing one brings its lessons back. */
-export async function loadSkillsToRelearn(input: {
-  goalId: string;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<Set<string>> {
-  if (input.skillIds.length === 0) {
-    return new Set();
-  }
-
-  return listTakenToKnow(await loadClaimEvents(input));
 }
 
 /**

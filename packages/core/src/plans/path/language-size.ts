@@ -306,8 +306,9 @@ function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
  * plan. The plan takes the lessons the learner finished or skipped, then each situation's next
  * lessons in course order up to its size, plus every lesson they asked to go deeper with. A lesson
  * two situations share counts for the one the path assigns it to and is narrowed to it, so the
- * path's own assignment of what's left can't move it. A situation whose course outline is its size
- * keeps it whole.
+ * path's own assignment of what's left can't move it; a settled one counts for the situation the
+ * learner settled it under, even once it's linked elsewhere, or another situation's credit would
+ * leave its own a lesson short. A situation whose course outline is its size keeps it whole.
  */
 export function keepSituationLessons<Lesson extends PlannerLesson>({
   graph,
@@ -316,13 +317,23 @@ export function keepSituationLessons<Lesson extends PlannerLesson>({
   settings,
 }: {
   graph: PlanGraph;
-  items: readonly Pick<ExistingPlanItem, "lessonId" | "status">[];
+  items: readonly Pick<ExistingPlanItem, "lessonId" | "skillId" | "status">[];
   lessons: readonly Lesson[];
   settings: Pick<PlanSettings, "deepenings">;
 }): Lesson[] {
-  const settled = new Set(
-    items.flatMap((item) => (item.status !== "todo" && item.lessonId ? [item.lessonId] : [])),
+  const settledUnder = new Map(
+    items.flatMap((item) =>
+      item.status !== "todo" && item.lessonId ? [[item.lessonId, item.skillId] as const] : [],
+    ),
   );
+
+  const settled = new Set(settledUnder.keys());
+  const planned = new Set(graph.skills.map((skill) => skill.skillId));
+
+  const pinned = lessons.map((lesson) => {
+    const skillId = settledUnder.get(lesson.lessonId);
+    return skillId && planned.has(skillId) ? { ...lesson, skillIds: [skillId] } : lesson;
+  });
 
   const deeper = new Set((settings.deepenings ?? []).flatMap((deepening) => deepening.lessonIds));
 
@@ -330,11 +341,11 @@ export function keepSituationLessons<Lesson extends PlannerLesson>({
     graph.skills.flatMap((skill) => (skill.outlined ? [] : [[skill.skillId, skill.lessons]])),
   );
 
-  const assigned = assignLessonSkills({ lessons, skills: graph.skills });
+  const assigned = assignLessonSkills({ lessons: pinned, skills: graph.skills });
   const isSettled = (lesson: PlannerLesson) => settled.has(lesson.lessonId);
 
   const dropped = new Set(
-    lessons
+    pinned
       .toSorted((a, b) => Number(isSettled(b)) - Number(isSettled(a)) || compareCourseOrder(a, b))
       .flatMap((lesson) => {
         const skillId = assigned.get(lesson.lessonId) ?? "";
@@ -349,7 +360,7 @@ export function keepSituationLessons<Lesson extends PlannerLesson>({
       }),
   );
 
-  return lessons.flatMap((lesson) => {
+  return pinned.flatMap((lesson) => {
     const skillId = assigned.get(lesson.lessonId);
 
     if (dropped.has(lesson.lessonId)) {

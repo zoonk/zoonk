@@ -18,6 +18,7 @@ import { getExamCalendar, toStageDates } from "../_utils/exam-calendar";
 import { loadGoalScoreEvidence } from "../estimates/load-goal-estimate";
 import { getExamName } from "../exam-name";
 import { getExamStage } from "../final-stretch/final-stretch-rules";
+import { HANDED_IN } from "../mocks/_utils/handed-in-mock";
 import {
   type ExamResultInput,
   type ExamResultView,
@@ -134,7 +135,7 @@ export async function reportExamResult({
 
   const [estimate, mocksTaken] = await Promise.all([
     loadEstimateBefore({ goal, input, userId }),
-    prisma.mockExam.count({ where: { goalId, status: "finished" } }),
+    prisma.mockExam.count({ where: { goalId, status: HANDED_IN } }),
   ]);
 
   const firstDay = calendar.stageDays[0]?.date;

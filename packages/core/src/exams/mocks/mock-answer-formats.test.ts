@@ -7,12 +7,12 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { thirdsMath, thirdsQuestion } from "../../library/items/_test-utils/math-problems";
+import { submitAndSettle } from "./_test-utils/settle-handed-in";
 import { getMock } from "./get-mock";
 import { type MockAnswer } from "./mock-answer-contract";
 import { type MockView } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
-import { submitMockSection } from "./submit-mock-section";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
 const SUBJECT = "Paper 1";
@@ -225,7 +225,7 @@ describe("a mock in the exam's own answer formats", () => {
     await answer({ id, itemId: itemIds.word, value: { text: " Went " } });
     await answer({ id, itemId: itemIds.miss, value: { text: "goed" } });
 
-    await submitMockSection({ blockId: id, input: { timeZone: "UTC" }, section: 0 });
+    await submitAndSettle({ blockId: id, input: { timeZone: "UTC" }, section: 0 });
 
     const finished = await readMock(id);
 

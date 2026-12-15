@@ -19,26 +19,36 @@ export function getLevelTestPlanningStart({
   skipped: CefrLevel | undefined;
   /** The level the learner said, as the test read it; null when they said none. */
   stated: number | null;
-}): number | null {
+}) {
   const assessment = getLevelTestAssessment(input);
   const finished = assessment.filter(({ complete }) => complete);
 
-  if (finished.length === 0) {
-    return null;
+  const ranked = finished
+    .map(({ posterior, skill, unknownStreak }) => ({
+      mean: unknownStreak ? 0 : getMean(posterior),
+      skill,
+    }))
+    .toSorted((a, b) => a.mean - b.mean);
+
+  const [lowest, next] = ranked;
+
+  if (!lowest) {
+    return { planningStart: null };
   }
 
-  const mean = Math.min(
-    ...finished.map(({ posterior, unknownStreak }) => (unknownStreak ? 0 : getMean(posterior))),
-  );
+  const { mean } = lowest;
 
   // The posterior estimates the level being studied. A supported statement names a level reached.
   const reached = Math.max(0, mean - 1);
   const claimed = stated === null ? 0 : getClaimedLevel({ finished, reached, stated });
   const start = languagePlanningBand(Math.max(reached, claimed, skipped ? getBand(skipped) : 0));
 
-  return finished.length === assessment.length || stated === null
-    ? start
-    : Math.min(start, languagePlanningBand(stated));
+  const planningStart =
+    finished.length === assessment.length || stated === null
+      ? start
+      : Math.min(start, languagePlanningBand(stated));
+
+  return { planningStart, startingSkill: next?.mean === mean ? undefined : lowest.skill };
 }
 
 function getClaimedLevel({

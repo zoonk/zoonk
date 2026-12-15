@@ -87,7 +87,24 @@ struct TodayGoalView: View {
       }
     }
     .modifier(LanguageTodayLoading(goal: view.goal))
+    .environment(
+      \.barHoldsMainAction,
+      asksAfterExam || TodayActions.hasMainAction(next: view.next, isWriting: isPreparing)
+    )
     .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
+    .task(id: isCovered ? [] : view.writtenLessonIDs) {
+      guard !isCovered, let lessonPlayer else { return }
+      await withTaskGroup(of: Void.self) { group in
+        for id in view.writtenLessonIDs {
+          let lesson = lessonPlayer.lesson(id: id)
+          if case .notGenerated = lesson.value {
+            group.addTask { await lesson.refresh() }
+          } else {
+            group.addTask { await lesson.load() }
+          }
+        }
+      }
+    }
     .task(id: isCovered ? [] : view.writingLessonIDs) {
       await store.followWriting(lessonIDs: isCovered ? [] : view.writingLessonIDs)
     }
@@ -325,7 +342,7 @@ struct TodayGoalView: View {
     let request = StopRequest(stop, in: next, goalID: view.goal.id)
 
     // Main links a written lesson: it opens at once, and its stop starts with its run.
-    if stop.kind == .lesson, let lessonID = stop.lessonId, view.lessonStatus[lessonID] == .ready {
+    if let lessonID = view.writtenLessonID(for: stop) {
       tapTask.outcome = nil
       router.openLesson(lessonID, startingStop: request)
       return
