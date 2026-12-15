@@ -170,7 +170,12 @@ export const TEST_CASES: WrittenGradingCase[] = [
     expected: {
       /** 10.7.2 says what the case study asks of the candidate, its only word on what earns credit. */
       "2.1": {
-        conventions: ["10.7.2 O estudo de caso deverá ser elaborado"],
+        conventions: [
+          "análise crítica",
+          "identificação dos problemas",
+          "aplicação dos conhecimentos",
+          "proposição de soluções",
+        ],
         criterionPoints: [],
         zeroKinds: ["blank", "offTopic", "wrongForm"],
       },

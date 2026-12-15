@@ -4,7 +4,7 @@ import { isComputableSheet } from "@zoonk/core/exams/essays/_utils/writing-sheet
 export type WrittenTaskFact = {
   kind: "writtenTask";
   combination?: "sum" | "mean" | null;
-  /** Words each of which some convention's passage must quote. */
+  /** Words each of which some convention's text must hold, case aside. */
   conventions?: string[];
   count?: number;
   criterionPoints?: number[];
@@ -35,7 +35,7 @@ export type WrittenTaskFact = {
 
 export type WrittenGrading = {
   combination?: { method: string; step: number | null } | null;
-  conventions?: ({ passage: string } | { citation: { passage: string } })[];
+  conventions?: { text: string }[];
   criteria: {
     awards?: { count?: number | null; points: number | null; pointsHigh?: number | null }[];
     id: string;
@@ -123,12 +123,10 @@ function hasZeroKinds(fact: WrittenTaskFact, grading: WrittenGrading | null | un
 }
 
 function hasConventions(fact: WrittenTaskFact, grading: WrittenGrading | null | undefined) {
-  const passages = (grading?.conventions ?? []).map((rule) =>
-    "passage" in rule ? rule.passage : rule.citation.passage,
-  );
+  const texts = (grading?.conventions ?? []).map(({ text }) => text.toLowerCase());
 
   return (fact.conventions ?? []).every((words) =>
-    passages.some((passage) => passage.includes(words)),
+    texts.some((text) => text.includes(words.toLowerCase())),
   );
 }
 
