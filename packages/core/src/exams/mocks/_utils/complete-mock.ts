@@ -261,6 +261,7 @@ export async function completeMock({
     measureGoalPreparation(facts),
     brainPower && awardMilestones({ brainPower, userId: mock.userId }),
   ]);
+
   const spentMs = graded.reduce((sum, answer) => sum + answer.durationMs, 0);
 
   const result = analyzeMock({

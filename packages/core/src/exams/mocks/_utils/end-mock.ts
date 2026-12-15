@@ -127,6 +127,7 @@ export async function endMock({
   const claimed = await claimHandIn(sitting, timeZone);
 
   if (!claimed) {
+    // oxlint-disable-next-line zoonk/no-silent-catch -- The request holding the claim reads its own; a failure here changes nothing.
     await reads.catch(() => null);
     await wait(CLAIM_POLL_MS);
     const reread = await findMockSitting(prisma, mock.id);
