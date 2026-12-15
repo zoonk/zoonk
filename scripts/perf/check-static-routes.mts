@@ -9,7 +9,7 @@ import {
 } from "../../apps/main/src/data/sitemaps/sitemap-page-ids.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { htmlMarkers } from "./html-markers.mts";
-import { getCatalogPlaceholderMatcher, getNavigationRoutes } from "./navigation-routes.mts";
+import { getNavigationRoutes } from "./navigation-routes.mts";
 import { PAGE_SHARE_CARDS, getPageShareCardPaths } from "./page-share-cards.mts";
 import { type PageMeta, getRedirectProblems, hasSetCookie } from "./redirect-artifacts.mts";
 
@@ -31,7 +31,6 @@ type PrerenderManifest = {
 
 type Artifact = { artifact: string; problems: string[]; route: string; tags?: string[] };
 const HTTP_OK = 200;
-const HTTP_NOT_FOUND = 404;
 const REDIRECT_MIN = 300;
 const REDIRECT_END = 400;
 const IMPLICIT_TAG_PREFIX = "_N_T_";
@@ -108,11 +107,9 @@ function sharedTagArtifacts(pages: Artifact[]): Artifact[] {
 async function pageArtifact({
   entry,
   path,
-  placeholder,
 }: {
   entry: Prerender;
   path: string;
-  placeholder: boolean;
 }): Promise<Artifact> {
   const problems = staticProblems(entry);
 
@@ -134,14 +131,12 @@ async function pageArtifact({
     problems.push("postponed in page metadata");
   }
 
-  if (!placeholder && meta.status && meta.status >= REDIRECT_MIN && meta.status < REDIRECT_END) {
+  if (meta.status && meta.status >= REDIRECT_MIN && meta.status < REDIRECT_END) {
     const flight = await readFile(resolve(directory, `${artifact}.rsc`), "utf8");
     problems.push(...getRedirectProblems({ flight, meta }));
   } else {
-    const expectedStatus = placeholder ? HTTP_NOT_FOUND : HTTP_OK;
-
-    if (meta.status !== expectedStatus) {
-      problems.push(`content status=${meta.status ?? "missing"}, expected ${expectedStatus}`);
+    if (meta.status !== HTTP_OK) {
+      problems.push(`content status=${meta.status ?? "missing"}, expected ${HTTP_OK}`);
     }
 
     if (markers.headings === 0) {
@@ -229,12 +224,10 @@ function expectedPaths(source: string): string[] {
 async function routeArtifacts({
   manifest,
   metadata,
-  isPlaceholder,
   source,
 }: {
   manifest: PrerenderManifest;
   metadata: boolean;
-  isPlaceholder: (source: string, path: string) => boolean;
   source: string;
 }): Promise<Artifact[]> {
   const entries = Object.entries(manifest.routes).filter(
@@ -263,9 +256,7 @@ async function routeArtifacts({
 
   const artifacts = await Promise.all(
     entries.map(([path, entry]) =>
-      metadata
-        ? metadataArtifact({ entry, path })
-        : pageArtifact({ entry, path, placeholder: isPlaceholder(source, path) }),
+      metadata ? metadataArtifact({ entry, path }) : pageArtifact({ entry, path }),
     ),
   );
 
@@ -283,8 +274,6 @@ async function routeArtifacts({
 }
 
 async function checkStatic(): Promise<void> {
-  const isPlaceholder = getCatalogPlaceholderMatcher(values.app);
-
   const [manifest, required] = await Promise.all([
     json<PrerenderManifest>(resolve(dist, "prerender-manifest.json")),
     getNavigationRoutes(values.app),
@@ -297,12 +286,8 @@ async function checkStatic(): Promise<void> {
   console.log(`Derived navigation routes (${required.length})`);
 
   const groups = await Promise.all([
-    ...required.map((source) =>
-      routeArtifacts({ isPlaceholder, manifest, metadata: false, source }),
-    ),
-    ...METADATA_SOURCES.map((source) =>
-      routeArtifacts({ isPlaceholder, manifest, metadata: true, source }),
-    ),
+    ...required.map((source) => routeArtifacts({ manifest, metadata: false, source })),
+    ...METADATA_SOURCES.map((source) => routeArtifacts({ manifest, metadata: true, source })),
   ]);
 
   const routes = groups.flat();

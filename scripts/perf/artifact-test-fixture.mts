@@ -3,7 +3,6 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import UNLISTED_ROUTE from "../../apps/main/src/data/catalog/catalog-placeholder.json" with { type: "json" };
 import {
   type SitemapResource,
   getSitemapPageIds,
@@ -101,39 +100,4 @@ export async function fixture() {
 
 export async function check(data: Awaited<ReturnType<typeof fixture>>) {
   return run(process.execPath, [script, "--dist", data.dist, "--app", data.app]);
-}
-
-export async function catalogFixture(suffix = "") {
-  const data = await fixture();
-  const directory = `[lang]/(catalog)/b/[brandSlug]/c/[courseSlug]${suffix}`;
-  const source = `/${directory.replace("(catalog)/", "")}`;
-  const values = new Map(Object.entries(UNLISTED_ROUTE));
-
-  const path = source
-    .replace("[lang]", "en")
-    .replaceAll(/\[(?<name>\w+)\]/gu, (_segment, name: string) => values.get(name) ?? "");
-
-  const artifact = join(data.dist, "server/app", path.slice(1));
-  await mkdir(join(data.app, directory), { recursive: true });
-  await mkdir(join(artifact, ".."), { recursive: true });
-
-  await writeFile(
-    join(data.app, directory, "page.tsx"),
-    "export const ensureStatic = 'navigation';",
-  );
-
-  await writeFile(`${artifact}.html`, "<h1>We couldn't find this page</h1>");
-  await writeFile(`${artifact}.meta`, JSON.stringify({ headers: {}, status: 404 }));
-
-  data.manifest.routes[path] = {
-    _isEnsureStaticPage: true,
-    compute: "static",
-    renderingMode: "PARTIALLY_STATIC",
-    response: "initial",
-    routeType: "page",
-    srcRoute: source,
-  };
-
-  await writeFile(join(data.dist, "prerender-manifest.json"), JSON.stringify(data.manifest));
-  return { ...data, artifact, path, source };
 }

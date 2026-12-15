@@ -3,7 +3,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "vitest";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
-import { catalogFixture, check, fixture } from "./artifact-test-fixture.mts";
+import { check, fixture } from "./artifact-test-fixture.mts";
 
 describe("static redirect artifacts", () => {
   it("accepts a persisted redirect without an h1 and rejects Set-Cookie", async () => {
@@ -79,6 +79,21 @@ describe("route artifact gates", () => {
       await rm(data.root, { recursive: true });
     }
   });
+
+  it("rejects postponed work even on a successful content page", async () => {
+    const data = await fixture();
+
+    try {
+      await writeFile(
+        join(data.dist, "server/app/en.meta"),
+        JSON.stringify({ postponed: "", status: 200 }),
+      );
+
+      await assert.rejects(check(data), { code: 1, stderr: /postponed/u });
+    } finally {
+      await rm(data.root, { recursive: true });
+    }
+  });
 });
 
 function taggedMeta({ status, tags }: { status: number; tags: string }) {
@@ -87,22 +102,25 @@ function taggedMeta({ status, tags }: { status: number; tags: string }) {
 
 describe("shared cache tags", () => {
   it("rejects a cache tag every page carries, but not Next's implicit ones", async () => {
-    const data = await catalogFixture();
-    const homes = SUPPORTED_LOCALES.map((locale) => join(data.dist, `server/app/${locale}.meta`));
+    const data = await fixture();
+
+    const [first = "", ...rest] = SUPPORTED_LOCALES.map((locale) =>
+      join(data.dist, `server/app/${locale}.meta`),
+    );
 
     try {
       await Promise.all([
-        ...homes.map((home) =>
-          writeFile(home, taggedMeta({ status: 200, tags: "_N_T_/layout,catalog-courses" })),
-        ),
         writeFile(
-          `${data.artifact}.meta`,
-          taggedMeta({ status: 404, tags: "_N_T_/layout,catalog-courses,course:1" }),
+          first,
+          taggedMeta({ status: 200, tags: "_N_T_/layout,catalog-courses,course:1" }),
+        ),
+        ...rest.map((home) =>
+          writeFile(home, taggedMeta({ status: 200, tags: "_N_T_/layout,catalog-courses" })),
         ),
       ]);
 
       await assert.rejects(check(data), { code: 1, stderr: /every page: .*catalog-courses/u });
-      await writeFile(homes[0] ?? "", taggedMeta({ status: 200, tags: "_N_T_/layout" }));
+      await writeFile(first, taggedMeta({ status: 200, tags: "_N_T_/layout,course:1" }));
 
       const checked = await check(data);
       assert.doesNotMatch(checked.stdout, /every page/u);

@@ -188,8 +188,8 @@ async function holdRequestsFor(page: Page, pathname: string) {
 }
 
 /**
- * Chapter and lesson pages are rendered on request, never stored, and the build doesn't check a tap
- * into them. With every later request for the page held, it shows only when its link's prefetch
+ * Course, chapter and lesson pages are rendered on request, never stored, and the build doesn't
+ * check a tap into them. With every later request for the page held, it shows only when its link's prefetch
  * already brought the whole page.
  */
 test.describe("a tap inside the public Library", () => {
@@ -234,6 +234,27 @@ test.describe("a tap inside the public Library", () => {
     await expect(page.getByRole("heading", { level: 1, name: chapter.title })).toBeVisible();
     await expect(page.getByRole("link", { name: written.title }).first()).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${chapterPath}$`, "u"));
+
+    held.resolve(null);
+  });
+
+  test("shows a course from its link's prefetch on its chapter's page", async ({ page }) => {
+    const { chapter, chapterPath, course, coursePath } = await createLibraryCourse();
+    const prefetched = waitForFullPrefetch(page, coursePath);
+
+    await page.goto(chapterPath);
+
+    const link = page.getByRole("main").getByRole("link", { name: course.title }).first();
+
+    await expectHydrated(link);
+    await prefetched;
+
+    const held = await holdRequestsFor(page, coursePath);
+    await link.click();
+
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(course.title);
+    await expect(page.getByRole("link", { name: chapter.title }).first()).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${coursePath}$`, "u"));
 
     held.resolve(null);
   });

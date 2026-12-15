@@ -2,7 +2,7 @@
  * Next checks at build that a tap on any page under this layout shows something at once, and reads
  * each page with these sample values to do it. The root layout can't hold them: a page may answer
  * whole, without a shell, only when no layout above it asks for that check, and the library's
- * chapter and lesson pages do.
+ * course, chapter and lesson pages do.
  */
 export const instant = {
   unstable_samples: [

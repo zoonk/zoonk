@@ -1,6 +1,5 @@
-import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
+import { getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { PublicNotFound } from "@/components/public/public-not-found";
-import { getCourseStaticParams } from "@/data/catalog/catalog-static-params";
 import { type LibraryCourseRoute, resolveCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getCourseUrl } from "@/lib/public/public-canonical";
@@ -12,22 +11,9 @@ import { LibraryCoursePage } from "./library-course-page";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]">;
 
-/**
- * The same for everyone; the learner's own bits are read in the browser. Written whole before it's
- * served, so a missing course answers a real 404.
- */
-export const ensureStatic = "navigation";
-
-/**
- * The page is all one static answer, so it reads its address outside any boundary: inside one, its
- * skeleton would ship in the HTML, and a slow first visit would show it. Links prefetch it in full,
- * so a tap is still instant without the check.
- */
-export const instant = { unstable_disableValidation: true };
-
-export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  return getCourseStaticParams(params.lang);
-}
+/** Rendered whole on each request and never stored, as the lesson page under it explains. */
+// oxlint-disable-next-line zoonk/no-instant-opt-out -- This page answers whole instead of streaming; see the lesson page.
+export const instant = false;
 
 /** Editions in other languages have their own slugs, so each is listed as an explicit alternate. */
 async function getEditionAlternates(courseId: string): Promise<Record<string, string>> {
@@ -102,11 +88,7 @@ export default async function CoursePage({ params }: Props) {
   const route = await resolveCourseRoute(routeParams);
 
   if (route.kind === "notFound") {
-    return (
-      <NotFoundPage>
-        <PublicNotFound />
-      </NotFoundPage>
-    );
+    return <PublicNotFound />;
   }
 
   return (

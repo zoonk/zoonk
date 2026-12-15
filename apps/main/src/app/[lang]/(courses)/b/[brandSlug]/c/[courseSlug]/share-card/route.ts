@@ -1,4 +1,3 @@
-import { getCourseShareCardStaticParams } from "@/data/catalog/catalog-static-params";
 import { createCourseOpenGraphImage } from "@/lib/metadata/course-opengraph-image";
 
 /**
@@ -8,8 +7,9 @@ import { createCourseOpenGraphImage } from "@/lib/metadata/course-opengraph-imag
  */
 export const maxDuration = 10;
 
+/** No card is drawn at build: one address that no course has makes Next keep each course's card from its first request. */
 export function generateStaticParams() {
-  return getCourseShareCardStaticParams();
+  return [{ brandSlug: "-", courseSlug: "-" }];
 }
 
 export async function GET(

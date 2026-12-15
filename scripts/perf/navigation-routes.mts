@@ -1,7 +1,6 @@
 import { globSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, dirname, resolve, sep } from "node:path";
-import UNLISTED_ROUTE from "../../apps/main/src/data/catalog/catalog-placeholder.json" with { type: "json" };
 
 /** Keep literals as single tokens, so comments and strings cannot declare source contracts. */
 function sourceTokens(source: string): string[] {
@@ -65,43 +64,4 @@ export async function getNavigationRoutes(appDirectory: string): Promise<string[
   );
 
   return [...new Set(pages.map(({ file }) => urlPattern(dirname(file))))].toSorted();
-}
-
-/** The route groups that hold catalog pages: the brand's inside the app frame, the rest on the public site. */
-const CATALOG_GROUPS = new Set(["(catalog)", "(courses)"]);
-
-export function getCatalogPlaceholderMatcher(appDirectory: string) {
-  const app = resolve(appDirectory);
-  const values = new Map(Object.entries(UNLISTED_ROUTE));
-
-  const catalog = new Set(
-    globSync("**/page.{ts,tsx,js,jsx,mdx}", { cwd: app })
-      .filter((file) => file.split(sep).some((part) => CATALOG_GROUPS.has(part)))
-      .map((file) => urlPattern(dirname(file))),
-  );
-
-  return (source: string, path: string): boolean => {
-    const pattern = source.split("/");
-    const actual = path.split("/");
-    let catalogSegments = 0;
-
-    const matches = pattern.every((segment, index) => {
-      if (segment === "[lang]") {
-        return Boolean(actual[index]);
-      }
-
-      const name = /^\[(?<name>[\w$]+)\]$/u.exec(segment)?.groups?.name;
-
-      if (!name) {
-        return segment === actual[index];
-      }
-
-      catalogSegments += 1;
-      return values.has(name) && values.get(name) === actual[index];
-    });
-
-    return (
-      catalog.has(source) && pattern.length === actual.length && catalogSegments > 0 && matches
-    );
-  };
 }
