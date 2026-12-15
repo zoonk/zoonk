@@ -6,7 +6,6 @@ import { type MockSitting } from "./owned-mock";
 
 type Moment = "after" | "before";
 
-/** The first measure of each moment wins, so every try of one hand-in shows the same change. */
 async function keepMeasure({
   measured,
   mockId,
