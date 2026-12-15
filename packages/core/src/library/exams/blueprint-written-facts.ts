@@ -3,6 +3,8 @@ import { type Citation } from "./blueprint-contract";
 import { describePoints, toFacts } from "./blueprint-fact-claims";
 import { type KeptFacts } from "./blueprint-kept";
 import { type ExtractionDocument, type Passage } from "./blueprint-passages";
+import { isPassageInDocument } from "./passage-check";
+import { type CriterionPlace, describeLevel, nameCriterion } from "./written-claim-names";
 import { writtenGradingSchema } from "./written-grading";
 
 type Task = NonNullable<BlueprintExtraction["mock"]>["sections"][number]["tasks"][number];
@@ -13,6 +15,7 @@ type Limit = Grading["limits"][number];
 type ZeroRule = Grading["zeroing"][number];
 type Rule = Passage & { text: string };
 type Claim = { key: string; rule: Rule; statement: string };
+type IsQuoted = (rule: Rule) => boolean;
 
 const ZERO_TRIGGERS: Record<ZeroRule["kinds"][number], string> = {
   blank: "a blank answer",
@@ -67,8 +70,9 @@ function describeCriterion({ points, weight }: Criterion): string {
   ].join("");
 }
 
-function describeAward({ count, points, pointsHigh, text }: Award): string {
-  const level = `the level "${text}"`;
+function describeAward({ award, quoted }: { award: Award; quoted: boolean }): string {
+  const { count, points, pointsHigh, text } = award;
+  const level = describeLevel({ quoted, text });
   const counted = count === null ? "" : `, given for ${count} of the counted elements`;
 
   if (points === null) {
@@ -79,20 +83,25 @@ function describeAward({ count, points, pointsHigh, text }: Award): string {
   return `an answer at ${level} earns ${earns}${counted}`;
 }
 
-function criterionClaims({ criterion, key }: { criterion: Criterion; key: string }): Claim[] {
-  const name = `"${criterion.text}"`;
+function criterionClaims({
+  isQuoted,
+  key,
+  ...place
+}: CriterionPlace & { isQuoted: IsQuoted; key: string }): Claim[] {
+  const { count, criterion } = place;
+  const under = count === 1 ? "" : `under "${criterion.text}", `;
 
   return [
-    { key, rule: criterion, statement: `${name} ${describeCriterion(criterion)}` },
+    { key, rule: criterion, statement: `${nameCriterion(place)} ${describeCriterion(criterion)}` },
     ...criterion.awards.map((award, index) => ({
       key: `${key}.awards.${index}`,
       rule: award,
-      statement: `under ${name}, ${describeAward(award)}`,
+      statement: `${under}${describeAward({ award, quoted: isQuoted(award) })}`,
     })),
     ...criterion.parts.map((part, index) => ({
       key: `${key}.parts.${index}`,
       rule: part,
-      statement: `under ${name}, the marker counts the element "${part.text}"`,
+      statement: `${under}the marker counts the element "${part.text}"`,
     })),
   ];
 }
@@ -145,12 +154,18 @@ function describeZeroRule(rule: ZeroRule): string {
   return `${rule.text}${lines} (a zero applies for ${triggers})`;
 }
 
-function gradingClaims(grading: Grading): Claim[] {
+function gradingClaims({ grading, isQuoted }: { grading: Grading; isQuoted: IsQuoted }): Claim[] {
   const { combination, conventions, criteria, language, limits, rounding, zeroing } = grading;
 
   return [
     ...criteria.flatMap((criterion, index) =>
-      criterionClaims({ criterion, key: `criteria.${index}` }),
+      criterionClaims({
+        count: criteria.length,
+        criterion,
+        index,
+        isQuoted,
+        key: `criteria.${index}`,
+      }),
     ),
     ...(combination && combination.method !== "other"
       ? [
@@ -207,8 +222,13 @@ export function writtenRuleFacts({
 }) {
   const part = `In the written task "${task.officialIdentifier ?? task.description}"`;
 
+  const isQuoted: IsQuoted = ({ document, text }) => {
+    const source = documents[document - 1]?.text;
+    return Boolean(source) && isPassageInDocument({ passage: text, text: source ?? "" });
+  };
+
   return task.grading
-    ? gradingClaims(task.grading).flatMap(({ key, rule, statement }) =>
+    ? gradingClaims({ grading: task.grading, isQuoted }).flatMap(({ key, rule, statement }) =>
         toFacts({
           claims: [{ id: `${id}.grading.${key}`, statement: `${part}: ${statement}` }],
           documents,
@@ -306,7 +326,9 @@ export function toWrittenGrading({
 
   const complete =
     isReadableSheet(grading) &&
-    gradingClaims(grading).every(({ key }) => kept.has(`${id}.grading.${key}`));
+    gradingClaims({ grading, isQuoted: () => false }).every(({ key }) =>
+      kept.has(`${id}.grading.${key}`),
+    );
 
   return writtenGradingSchema.safeParse({
     ...toCitedSheet({ cite, grading }),
