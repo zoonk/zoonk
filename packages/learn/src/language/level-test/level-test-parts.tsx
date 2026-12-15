@@ -212,7 +212,7 @@ export function LevelRanges({
   }
 
   return (
-    <dl className="divide-border divide-y">
+    <dl>
       {RANGE_SKILLS.map((skill) => {
         const range = ranges[skill];
 

@@ -29,18 +29,8 @@ struct LanguageTestResultView: View {
       Section {
         SkippedCaption(lessons: skipped) {
           VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(skills.enumerated()), id: \.element) { index, skill in
-              if index > 0 {
-                RowDivider()
-              }
-
+            ForEach(skills, id: \.self) { skill in
               row(skill)
-            }
-
-            // The caption under the rows is about every row: right under the last one, it would
-            // read as that row's own line.
-            if skipped > 0 {
-              RowDivider()
             }
           }
         }

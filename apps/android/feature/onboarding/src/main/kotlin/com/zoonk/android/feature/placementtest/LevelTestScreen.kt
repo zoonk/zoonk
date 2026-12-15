@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -325,7 +324,6 @@ internal fun ColumnScope.LevelResult(
             LevelRanges(
                 startLevel = start,
                 ranges = ranges,
-                captioned = skipped > 0,
                 startingSkill = if (undo?.restoredLessons == null) result.result?.startingSkill?.value else null,
             )
         }
@@ -373,10 +371,8 @@ private fun LevelRanges(
     startLevel: String?,
     startingSkill: String?,
     ranges: Map<String, LanguageLevelTestResultResultRangesValue>,
-    captioned: Boolean,
 ) {
-    RANGE_SKILLS.forEachIndexed { index, (key, skill) ->
-        if (index > 0) HorizontalDivider()
+    RANGE_SKILLS.forEach { (key, skill) ->
         val range = ranges[key]
         val label =
             when {
@@ -395,7 +391,6 @@ private fun LevelRanges(
             if (range != null) RangeMeter(range, if (setsStart) startLevel else null)
         }
     }
-    if (captioned) HorizontalDivider()
 }
 
 @Composable
