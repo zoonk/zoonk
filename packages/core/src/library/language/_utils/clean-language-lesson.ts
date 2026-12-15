@@ -83,19 +83,21 @@ function hasMeaning({
   );
 }
 
+type CleanLessonInput = {
+  content: LanguageLessonContent;
+  knownReadings?: readonly { word: string; readingKey: string }[];
+  knownWords: readonly string[];
+  sameLanguage: boolean;
+  targetLanguage: string;
+};
+
 function cleanWords({
   content,
   knownReadings,
   knownWords,
   sameLanguage,
   targetLanguage,
-}: {
-  content: LanguageLessonContent;
-  knownReadings?: readonly { word: string; readingKey: string }[];
-  knownWords: readonly string[];
-  sameLanguage: boolean;
-  targetLanguage: string;
-}): LanguageLessonContent["words"] {
+}: CleanLessonInput): LanguageLessonContent["words"] {
   const known = new Set(knownWords.map((word) => normalizeDistractorKey(word)));
 
   function alreadyKnown(card: LanguageLessonContent["words"][number]) {
@@ -315,26 +317,16 @@ export function cleanLanguageActivities(
   };
 }
 
-export function cleanLanguageLesson({
-  content,
-  knownReadings,
-  knownWords,
-  sameLanguage,
-  targetLanguage,
-}: {
-  content: LanguageLessonContent;
-  knownReadings?: readonly { word: string; readingKey: string }[];
-  knownWords: readonly string[];
-  sameLanguage: boolean;
-  targetLanguage: string;
-}): LanguageLessonContent {
+export function cleanLanguageLesson(input: CleanLessonInput): LanguageLessonContent {
+  const { content, sameLanguage, targetLanguage } = input;
+
   return {
     ...cleanLanguageActivities(content),
     practice: cleanPractice(content),
     sentences: cleanSentences({ content, targetLanguage }),
     summary: content.summary.map(cleanProse).filter(Boolean),
     tip: cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
-    words: cleanWords({ content, knownReadings, knownWords, sameLanguage, targetLanguage }),
+    words: cleanWords(input),
     writing: cleanWriting(content),
   };
 }
