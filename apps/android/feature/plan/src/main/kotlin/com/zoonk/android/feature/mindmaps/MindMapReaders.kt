@@ -51,7 +51,6 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PrivatePictures
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -315,7 +314,6 @@ internal fun ReaderMap(
 ) {
     var zoomed by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
-    val language = currentLocale().language
     val picture = image.takeUnless { drawing }
     if (outline == null) {
         TaskScaffold(onClose = close) { PageLoading(Modifier.padding(it), MaterialTheme.colorScheme.tertiary) }
@@ -341,7 +339,7 @@ internal fun ReaderMap(
                     if (picture != null) PictureSlot(picture, mindMapAlt(outline, title), title, onZoom = { zoomed = true })
                     MapActions(
                         save = save.takeIf { picture != null },
-                        share = { context.shareLink(AppLink.webUrl(link, language)) },
+                        share = { context.shareLink(AppLink.shareUrl(link)) },
                         sharing = false,
                         third = bookmark?.let { keep -> { modifier -> MapSaveButton(keep.kept, keep.toggle, modifier) } },
                     )

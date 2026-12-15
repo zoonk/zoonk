@@ -97,7 +97,17 @@ describe("course placement after completion", () => {
       await refreshTestedOutPlan({ goalId, userId: user.id });
 
       await expect(getGoalPath(goalId)).resolves.toMatchObject({
-        plan: { currentPhase: 1, phases: stops },
+        plan: {
+          changes: expect.arrayContaining([
+            expect.objectContaining({
+              id: finished.completion.changeId,
+              lessonsKnown: 4,
+              skippedLessons: planItems.slice(0, 4).map((item) => item.titleSnapshot),
+            }),
+          ]),
+          currentPhase: 1,
+          phases: stops,
+        },
       });
 
       await expect(getGoalPlacement({ goalId })).resolves.toMatchObject({ placement: { result } });

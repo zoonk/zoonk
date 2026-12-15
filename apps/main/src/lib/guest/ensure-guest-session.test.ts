@@ -8,7 +8,7 @@ const auth = vi.hoisted(() => ({
 const api = vi.hoisted(() => ({ sendFromBrowser: vi.fn<() => Promise<Response | null>>() }));
 
 // Better Auth's anonymous sign-in needs a server; the test answers it by hand.
-vi.mock("@zoonk/auth/client", () => ({
+vi.mock("@zoonk/auth/client/guest", () => ({
   authClient: { getSession: auth.getSession, signIn: { anonymous: auth.signInAnonymously } },
 }));
 

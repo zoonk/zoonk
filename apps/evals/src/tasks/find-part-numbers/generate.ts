@@ -1,4 +1,4 @@
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import {
   type PartNumbersFinding,
   findPartNumbers,
@@ -95,6 +95,7 @@ export async function generatePartNumbers(
     model: input.model,
     pairs: listPartPairs(content),
     reasoning: input.reasoning,
+    serviceTier: taskServiceTier("find-part-numbers"),
     useFallback: false,
   });
 

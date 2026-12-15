@@ -1,11 +1,13 @@
 import { getLessonMapIdeaKey } from "@zoonk/ai/tasks/lesson-writer/lesson-map";
 import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { findBareLatex } from "@zoonk/utils/bare-latex";
+import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { parseInlineMarkupRanges } from "@zoonk/utils/inline-markup";
 import { findMathSpans } from "@zoonk/utils/math-spans";
 import { findPlaceholderText, findUnrenderedMarkdown } from "@zoonk/utils/text-flaws";
 import { lessonMapSchema } from "../../lessons/lesson-map";
 import { type LessonCheckProblem } from "../lesson-code-checks";
+import { findArithmeticErrors } from "./arithmetic";
 import { findLessonPhrases } from "./lesson-phrases";
 import { findTextFlaws } from "./screen-flaws";
 
@@ -52,6 +54,10 @@ function findIdeaFlaws({ language, map }: { language: string; map: LessonMap }):
 
     return [
       ...flaws,
+      ...findArithmeticErrors({ language, text: removeCodeFences(text) }).map((error) => ({
+        code: "arithmetic" as const,
+        problem: `Wrong arithmetic in the summary: ${error}`,
+      })),
       ...phrases.framing.map((phrase) => ({
         code: "lessonFraming" as const,
         problem: `The summary talks about the lesson itself ("${phrase}"); state each idea directly.`,

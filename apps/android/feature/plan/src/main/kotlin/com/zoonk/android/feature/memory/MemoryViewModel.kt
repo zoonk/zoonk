@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.Visit
+import com.zoonk.api.models.MemoryChangeReference
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -20,12 +21,13 @@ class MemoryViewModel(
     /** This visit to the page: a change that fails says so only on it. */
     val visit = Visit()
 
-    /** The last deletion, offered for Undo. */
-    var lastChange by mutableStateOf<MemoryChangeShown?>(null)
-        private set
+    class Removal(
+        val id: UUID,
+        val status: MemoryUndo = MemoryUndo.Offered,
+    )
 
-    var lastUndo by mutableStateOf(MemoryUndo.Offered)
-        private set
+    private val removals = visit.outcome<List<Removal>>()
+    val removal get() = removals.value?.lastOrNull()?.takeUnless { it.status == MemoryUndo.Undoing }
 
     private val saveFailure = visit.outcome<Unit>()
 
@@ -67,27 +69,40 @@ class MemoryViewModel(
         editFailed = false
     }
 
-    fun deleteFact(id: UUID) =
+    fun deleteFact(id: UUID) {
+        val started = visit.number
         save {
             val change = store.deleteFact(id) ?: return@save false
-            lastChange =
-                MemoryChangeShown(
-                    factId = null,
-                    statement = null,
-                    previousFactId = change.previous.id,
-                    previousStatement = change.previous.statement,
-                )
-            lastUndo = MemoryUndo.Offered
+            removals.send(started, removals.value.orEmpty() + Removal(change.previous.id))
             true
         }
+    }
 
-    fun undo() {
-        val change = lastChange ?: return
-        if (!lastUndo.canUndo) return
-        lastUndo = MemoryUndo.Undoing
+    fun finishRemoval(
+        offer: Removal,
+        undo: Boolean,
+    ) {
+        if (removal !== offer) return
+        val started = visit.number
+        val previous = removals.value.orEmpty() - offer
+        if (!undo || !offer.status.canUndo) {
+            removals.send(started, previous)
+            return
+        }
+
+        val pending = Removal(offer.id, MemoryUndo.Undoing)
+        removals.send(started, previous + pending)
         viewModelScope.launch {
-            val undo = store.undo(listOf(change.reference)).memoryUndo()
-            if (lastChange == change) lastUndo = undo
+            val status = store.undo(listOf(MemoryChangeReference(null, offer.id))).memoryUndo()
+            val updated =
+                removals.value.orEmpty().mapNotNull {
+                    when {
+                        it !== pending -> it
+                        status == MemoryUndo.Failed || status == MemoryUndo.Changed -> Removal(offer.id, status)
+                        else -> null
+                    }
+                }
+            removals.send(started, updated)
         }
     }
 

@@ -5,7 +5,7 @@ import {
   type ChallengeNode,
 } from "../steps/contract/challenge-content";
 
-const CHALLENGE_DECISIONS = { max: 4, min: 2 } as const;
+export const CHALLENGE_DECISIONS = { max: 4, min: 2 } as const;
 
 type ChallengeGraphIssue = { message: string; path: (number | string)[] };
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +14,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
@@ -29,7 +34,11 @@ import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.rememberWaitQuiz
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LayoutPart
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.layoutPart
+import com.zoonk.android.ui.scaffold.pageMargin
 
 internal val LocalSetupWarmUp = compositionLocalOf<WarmUpStore?> { null }
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }
@@ -60,7 +69,6 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
     onRetry: (() -> Unit)? = null,
     next: PlanNext? = null,
     waitSurface: String = surface.value,
-    /** A stopped run's Try again is the bar's, as the wait's [GenerationWait] says with its own `retryInBar`. */
     retryInBar: Boolean = false,
     skip: (@Composable () -> Unit)? = null,
     progress: @Composable (Float) -> Unit,
@@ -76,7 +84,12 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
     val shownProgress: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(WAIT_GAP)) {
             progress(share)
-            first?.let { FirstLessonRow(it) }
+            first?.let {
+                Column(Modifier.layoutPart(LayoutPart.WAIT, LayoutPart.Part.Row)) {
+                    HorizontalDivider()
+                    Column(Modifier.layoutPart(LayoutPart.LIST, LayoutPart.Part.Group)) { FirstLessonRow(it) }
+                }
+            }
         }
     }
     val layout = LocalSetupLayout.current
@@ -84,7 +97,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         if (canShowAside && layout != null) {
             {
                 Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Box(Modifier.padding(16.dp)) { shownProgress() }
+                    Box(Modifier.padding(horizontal = pageMargin(), vertical = 16.dp)) { shownProgress() }
                     layout.aside()
                 }
             }
@@ -104,7 +117,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
     val line =
         first?.takeUnless { it.done }?.let {
             if (it.ready) {
-                stringResource(R.string.warm_up_first_lesson_ready)
+                it.title ?: stringResource(R.string.warm_up_first_lesson_ready)
             } else if (it.stopped) {
                 stringResource(R.string.generation_failed_description)
             } else {
@@ -147,11 +160,13 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
 
                 startFirstLesson != null -> {
                     hold.MainAction(startFirstLesson)
-                    Text(
-                        stringResource(R.string.warm_up_plan_waiting),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (run.status != GenerationRun.Status.Failed) {
+                        Text(
+                            stringResource(R.string.warm_up_plan_waiting),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Button(
                         onClick = startFirstLesson,
                         modifier = Modifier.fillMaxWidth(),
@@ -177,13 +192,33 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
 @Composable
 private fun FirstLessonRow(lesson: GenerationFirstLesson) {
     val settled = lesson.ready || lesson.done
+    val label = stringResource(R.string.warm_up_first_lesson)
+    val note =
+        when {
+            lesson.done -> R.string.lessons_done
+            lesson.ready -> null
+            lesson.stopped -> R.string.generation_failed_description
+            else -> R.string.warm_up_first_lesson_screens
+        }
+    val title = lesson.title
+    if (title != null) SectionHeader(label, Modifier.padding(top = 16.dp))
     com.zoonk.android.ui.components.ListRow(
-        headline = { Text(stringResource(R.string.warm_up_first_lesson)) },
+        headline = { Text(title ?: label) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         leading = {
             if (settled) {
+                val announcement =
+                    if (lesson.ready && !lesson.done) {
+                        val ready = stringResource(R.string.warm_up_first_lesson_ready)
+                        Modifier.semantics {
+                            contentDescription = ready
+                            liveRegion = LiveRegionMode.Polite
+                        }
+                    } else {
+                        Modifier
+                    }
                 com.zoonk.android.ui.components
-                    .DoneMark()
+                    .DoneMark(announcement)
             } else if (!lesson.stopped) {
                 androidx.compose.material3.CircularProgressIndicator(
                     modifier = Modifier.size(16.dp),
@@ -192,19 +227,7 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
                 )
             }
         },
-        supporting = {
-            lesson.title?.let { Text(it) }
-            Text(
-                stringResource(
-                    when {
-                        lesson.done -> R.string.lessons_done
-                        lesson.ready -> R.string.warm_up_ready_to_start
-                        lesson.stopped -> R.string.generation_failed_description
-                        else -> R.string.warm_up_first_lesson_screens
-                    },
-                ),
-            )
-        },
+        supporting = note?.let { { Text(stringResource(it)) } },
     )
 }
 

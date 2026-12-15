@@ -13,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -60,7 +59,7 @@ fun SourcesChip(
                     url?.let {
                         {
                             TextButton(onClick = { openWebPage(context, it) }) {
-                                Text(stringResource(R.string.citation_open_source))
+                                LinkLabel(stringResource(R.string.citation_open_source))
                                 Icon(
                                     painterResource(R.drawable.ic_open_in_new),
                                     contentDescription = null,
@@ -140,6 +139,6 @@ fun IconNote(
             modifier = Modifier.size(with(LocalDensity.current) { style.lineHeight.toDp() }),
             tint = color,
         )
-        Text(text = text, color = color, style = style)
+        LinkText(text = text, color = color, style = style)
     }
 }

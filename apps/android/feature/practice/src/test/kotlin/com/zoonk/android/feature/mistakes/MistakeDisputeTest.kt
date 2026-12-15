@@ -73,7 +73,7 @@ class MistakeDisputeTest {
     }
 
     @Test
-    fun aDisputedReplayIsNeitherRightNorWrongAndTheEndWaitsForIt() =
+    fun aDisputedReplayIsNeitherRightNorWrongAndLeavingWaitsForIt() =
         runTest(dispatcher) {
             val gate = CompletableDeferred<Unit>()
             takes.dispute = {
@@ -91,7 +91,7 @@ class MistakeDisputeTest {
                 viewModel.disputeTake()
                 viewModel.leave()
                 advanceUntilIdle()
-                assertTrue(api.finishes.isEmpty())
+                assertEquals(false, viewModel.closed.value)
             } finally {
                 gate.complete(Unit)
             }
@@ -100,7 +100,8 @@ class MistakeDisputeTest {
             val state = viewModel.state.value!!
             assertEquals(Graded(isCorrect = false, blank = true), state.run.answers[0])
             assertEquals(MomentScore(0, 0), state.score)
-            assertEquals(listOf(UUID.fromString(TAKE)), api.finishes.single().answerIds)
+            assertTrue(viewModel.closed.value)
+            assertTrue(api.finishes.isEmpty())
         }
 
     @Test

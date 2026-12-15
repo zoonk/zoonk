@@ -52,6 +52,7 @@ describe(prepareGoalNext, () => {
 
     await prisma.planItem.update({ data: { lessonId: null }, where: { id: pick(items, 0).id } });
 
+    vi.stubGlobal("zoonkOutlineRunReader", async () => false);
     const asks = await Promise.all([prepareGoalNext(input), prepareGoalNext(input)]);
 
     expect(asks).toMatchObject([
@@ -68,6 +69,15 @@ describe(prepareGoalNext, () => {
     const later = new Date(SET_NOW.getTime() + 15 * 60_000);
 
     vi.setSystemTime(later);
+
+    vi.stubGlobal("zoonkOutlineRunReader", async () => true);
+
+    await expect(prepareGoalNext(input)).resolves.toMatchObject({
+      next: { status: "preparing", writing: true },
+      status: "ready",
+    });
+
+    vi.stubGlobal("zoonkOutlineRunReader", async () => false);
 
     await expect(prepareGoalNext(input)).resolves.toMatchObject({
       lessonsAskedAt: later.getTime(),

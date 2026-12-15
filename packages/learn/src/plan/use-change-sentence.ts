@@ -147,12 +147,17 @@ export function useOfficialDateLine() {
   const formatDate = useFormatIsoDate();
 
   return function officialDateLine(
-    change: Pick<PathChangeView, "officialDate" | "status">,
+    change: Pick<PathChangeView, "officialDate" | "operations" | "status">,
   ): string | null {
-    return change.status === "proposed" && change.officialDate
-      ? t("The official exam date is {date}.", {
-          date: formatDate(change.officialDate.date, "sentence"),
-        })
-      : null;
+    if (change.status !== "proposed" || !change.officialDate) {
+      return null;
+    }
+
+    const target = change.operations.findLast((op) => op.kind === "setTargetDate");
+    const date = formatDate(change.officialDate.date, "sentence");
+
+    return target && target.targetDate > change.officialDate.date
+      ? t("That's after the official exam date, {date}.", { date })
+      : t("The official exam date is {date}.", { date });
   };
 }

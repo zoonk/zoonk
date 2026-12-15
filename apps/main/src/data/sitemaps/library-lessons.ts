@@ -1,6 +1,7 @@
 import "server-only";
 import { QUICK_LESSON_KEY_WHERE } from "@zoonk/core/library/quick-lessons/quick-lesson-identity";
 import { prisma } from "@zoonk/db";
+import { cacheLife } from "next/cache";
 import { getSitemapCourseWhere } from "./course-where";
 import { isSitemapPage } from "./sitemap-page-ids";
 import { getSitemapPageRowIds, warnIfSitemapPageIsFull } from "./sitemap-pages";
@@ -28,6 +29,7 @@ type SitemapLesson = {
 
 async function listSitemapLibraryLessonPage(page: number): Promise<SitemapLesson[]> {
   "use cache";
+  cacheLife("days");
 
   const [where, ids] = await Promise.all([
     getSitemapLibraryLessonWhere(),

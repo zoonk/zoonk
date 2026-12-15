@@ -12,8 +12,7 @@ struct ChapterView: View {
     Group {
       switch catalog.chapter(chapter.key).state {
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
           .accessibilityLabel(
             Text(
               "Loading chapter", tableName: "Courses",
@@ -51,21 +50,25 @@ private struct ChapterLandingList: View {
   let detail: ChapterDetail
 
   var body: some View {
-    let lessonsBeside = (detail.chapter?.objectives.isEmpty ?? true) && outline.count <= 1
+    let lessonsBeside =
+      detail.chapter?.tryLesson == nil && (detail.chapter?.objectives.isEmpty ?? true)
+      && outline.count <= 1
     PaneSplit {
       ZoonkList {
-        header
+        header(beside: true)
         if !lessonsBeside { lessons }
       }
     } secondary: {
       ZoonkList {
+        preview(beside: true)
         if lessonsBeside { lessons }
         learn
         strip
       }
     } single: {
       ZoonkList {
-        header
+        header(beside: false)
+        preview(beside: false)
         lessons
         learn
         strip
@@ -97,7 +100,16 @@ private struct ChapterLandingList: View {
     hasLesson && (index ?? chapter.position ?? 0) > 0
   }
 
-  private var header: some View {
+  @ViewBuilder
+  private func preview(beside: Bool) -> some View {
+    if let lesson = detail.chapter?.tryLesson {
+      TryLessonSection(
+        lesson: lesson, beside: beside,
+        lessonTitle: detail.lessons.first { $0.id == lesson.lessonId }?.title)
+    }
+  }
+
+  private func header(beside: Bool) -> some View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
         HeroTitle(chapter.title)
@@ -110,11 +122,10 @@ private struct ChapterLandingList: View {
 
         ChapterStart(
           chapter: chapter, hasLesson: hasLesson, startsHere: startsHere,
-          tryLessonID: detail.tryLessonID
+          tryLessonID: beside ? nil : detail.chapter?.tryLesson?.lessonId
         )
         .padding(.top, 4)
       }
-      .listRowBackground(Color.clear)
     }
   }
 

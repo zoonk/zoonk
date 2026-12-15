@@ -469,15 +469,15 @@ msgid "Skip to content"
 msgstr "İçeriğe geç"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "Bir hedefle başla"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "_Zh44b"
 msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
 msgstr "Ne öğrenmek istediğini bize söyle, hedeflerine ulaşana kadar derslerini planlayalım."
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "Bir hedefle başla"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/mock/[blockId]/page.tsx
@@ -506,15 +506,9 @@ msgid "Courses"
 msgstr "Kurslar"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, {level}. seviye"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Seviye {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "Hesap seviyesi {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 msgctxt "zF7Cth"
@@ -551,11 +545,6 @@ msgstr "Arkadaşın"
 msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "Arkadaşın sorularını cevaplar ve planını düzenler."
-
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "xQ7ze5"
-msgid "A certificate for every course level, language level and plan you finish."
-msgstr "Tamamladığın her kurs seviyesi, dil seviyesi ve plan için bir sertifika."
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"
@@ -636,11 +625,9 @@ msgid "What you'll study until your goal, and what it covers."
 msgstr "Hedefine ulaşana kadar neler çalışacağın ve hedefinin neleri kapsadığı."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/auth-gate.tsx
-#: src/components/catalog-site/course-bar.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-start-bar.tsx
@@ -673,6 +660,7 @@ msgstr "Kısa açıklama"
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Devam et"
@@ -704,6 +692,22 @@ msgid "Paused"
 msgstr "Duraklatıldı"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Test sonucun hazır"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Testine devam et"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Planı gör"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Planın hazır"
@@ -715,15 +719,19 @@ msgid "Almost there"
 msgstr "Az kaldı"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "Cevapların kaydedildi."
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, other {# soru kaldı}}"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Planı gör"
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Sonucunu gör"
 
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 msgctxt "_pSoTA"
@@ -820,8 +828,6 @@ msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
 msgstr "Bu kursun dili {courseLanguage}. Derslerin dili {language} olacak."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/app/[lang]/(home)/page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/public/start-free-note.tsx
@@ -882,6 +888,11 @@ msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered} / {total}"
 
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+msgctxt "hH9Oht"
+msgid "{count, plural, one {# saved} other {# saved}}"
+msgstr "{count, plural, other {# kaydedildi}}"
+
 #: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
 msgctxt "IPuXf7"
 msgid "Log in again"
@@ -894,6 +905,11 @@ msgstr "Tekrar giriş yap"
 msgctxt "vlKhIl"
 msgid "Your name"
 msgstr "Adın"
+
+#: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
+msgctxt "CG1x0d"
+msgid "Name on your certificates"
+msgstr "Sertifikalarındaki ad"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -1216,12 +1232,6 @@ msgid "Plus"
 msgstr "Plus"
 
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-msgctxt "HkeWp4"
-msgid "Your last renewal payment failed."
-msgstr "Son yenileme ödemen alınamadı."
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
 msgctxt "oESc06"
 msgid "What's included"
 msgstr "Pakete dahil olanlar"
@@ -1357,6 +1367,11 @@ msgstr "Ödemeni onaylıyoruz…"
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Tekrar kontrol et"
+
+#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
+msgctxt "HkeWp4"
+msgid "Your last renewal payment failed."
+msgstr "Son yenileme ödemen alınamadı."
 
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
@@ -1507,11 +1522,11 @@ msgctxt "OIM20v"
 msgid "Past 30 days"
 msgstr "Son 30 gün"
 
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
+#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "ayzwJ0"
-msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, =0 {Hiç tam dolmadı} other {# gün tam doldu}}"
+msgctxt "Ac01M1"
+msgid "{count, plural, one {Full on # day} other {Full on # days}}"
+msgstr "{count, plural, one {# gün tam doldu} other {# gün tam doldu}}"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "0i1UHO"
@@ -1524,12 +1539,19 @@ msgctxt "FTi3b8"
 msgid "{percentage} today"
 msgstr "Bugün {percentage}"
 
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "frhPcD"
+msgid "Right answers charge your buddy’s battery."
+msgstr "Doğru cevaplar ders arkadaşının pilini doldurur."
+
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "wSjCCg"
-msgid "Your Energy now and over the past 12 months."
-msgstr "Şu anki ve son 12 aydaki Enerjin."
+msgctxt "hxaZeg"
+msgid "Your Energy now and over the past 30 days."
+msgstr "Şu anki Enerjin ve son 30 gündeki durumu."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
+#: src/lib/belt-label.ts
 msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {Beyaz} yellow {Sarı} orange {Turuncu} green {Yeşil} blue {Mavi} purple {Mor} brown {Kahverengi} red {Kırmızı} gray {Gri} black {Siyah} other {Kuşak}}"
@@ -1549,6 +1571,11 @@ msgstr "Sırada"
 msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "Tüm kuşaklar kazanıldı"
+
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "OSxrJu"
+msgid "Next level {level}"
+msgstr "Sıradaki seviye {level}"
 
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -1606,8 +1633,7 @@ msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number
 msgstr "{count, plural, other {# cevap}}, dikkate alınması için en az {minimum, number} gerekli"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
 msgctxt "HHFpcy"
 msgid "Best day"
 msgstr "En iyi gün"
@@ -1643,11 +1669,15 @@ msgctxt "mPEpnN"
 msgid "Evening"
 msgstr "Akşam"
 
-#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "7TFSMr"
-msgid "<big>Same</big><small> every day</small>"
-msgstr "<small>Her gün</small> <big>aynı</big>"
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "a8DVCO"
+msgid "Best days"
+msgstr "En iyi günler"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "wObmWR"
+msgid "Similar scores"
+msgstr "Benzer puanlar"
 
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "IrWIWh"
@@ -1705,15 +1735,14 @@ msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "Kuşağın, Beyin Gücü’n, çalıştığın günler, doğru cevapların ve en iyi çalıştığın zamanlar."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Seviye {level}"
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "Çalışılan gün"
-
-#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "7glvtK"
-msgid "Same"
-msgstr "Aynı"
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "mv7893"
@@ -2181,11 +2210,6 @@ msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "Bir sürümle gelen ve öğrencilerin planlarına ve ilerlemelerine eklenen düzeltmeleri uygulayabilir. Her düzeltme senin adına kaydedilir."
 
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.z06lTS"
-msgid "It can't change course content by itself."
-msgstr "Tek başına ders içeriğini değiştiremez."
-
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.hTEHLL"
@@ -2328,9 +2352,9 @@ msgid "Getting it ready takes a few minutes."
 msgstr "Hazırlamamız birkaç dakika sürüyor."
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "3x95yN"
-msgid "It takes a few minutes, and keeps going if you leave."
-msgstr "Birkaç dakika sürer, çıksan da hazırlamaya devam ederiz."
+msgctxt "clDFQB"
+msgid "It keeps going if you leave."
+msgstr "Çıksan da hazırlamaya devam ederiz."
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "SSl2nr"
@@ -2417,6 +2441,11 @@ msgstr "Planda neler var"
 msgctxt "TRZ5tN"
 msgid "{held} of {total}"
 msgstr "{held} / {total}"
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "4nd7tj"
+msgid "That's as many goals as you can study at once. Pause one to start this one."
+msgstr "Aynı anda en fazla bu kadar hedef üzerinde çalışabilirsin. Bu hedefe başlamak için birini duraklat."
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"
@@ -2578,7 +2607,7 @@ msgid "We couldn't sign you in."
 msgstr "Oturumunu açamadık."
 
 #: src/app/global-not-found.tsx
-#: src/components/catalog/catalog-not-found.tsx
+#: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Sayfa bulunamadı"
@@ -2734,6 +2763,11 @@ msgstr "{count, plural, other {# ders}}"
 msgctxt "marketing.j_7RA-"
 msgid "All lessons"
 msgstr "Tüm dersler"
+
+#: src/components/catalog-site/course-bar.tsx
+msgctxt "qOX_mN"
+msgid "Start course"
+msgstr "Kursa başla"
 
 #: src/components/catalog-site/course-bar.tsx
 msgctxt "vZu-i7"

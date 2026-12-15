@@ -469,15 +469,15 @@ msgid "Skip to content"
 msgstr "Vai al contenuto"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "Inizia con un obiettivo"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "_Zh44b"
 msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
 msgstr "Dicci cosa vuoi imparare e prepareremo le tue lezioni fino a farti raggiungere il tuo obiettivo."
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "Inizia con un obiettivo"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/mock/[blockId]/page.tsx
@@ -506,15 +506,9 @@ msgid "Courses"
 msgstr "Corsi"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, livello {level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Livello {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "Livello account {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 msgctxt "zF7Cth"
@@ -551,11 +545,6 @@ msgstr "Il tuo socio"
 msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "Il tuo socio risponde alle tue domande e adatta il tuo piano."
-
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "xQ7ze5"
-msgid "A certificate for every course level, language level and plan you finish."
-msgstr "Un certificato ogni volta che completi un livello di un corso, un livello linguistico o un piano."
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"
@@ -636,11 +625,9 @@ msgid "What you'll study until your goal, and what it covers."
 msgstr "Cosa studierai per raggiungere il tuo obiettivo e cosa comprende."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/auth-gate.tsx
-#: src/components/catalog-site/course-bar.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-start-bar.tsx
@@ -673,6 +660,7 @@ msgstr "Spiegazione rapida"
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continua"
@@ -704,6 +692,22 @@ msgid "Paused"
 msgstr "In pausa"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Il risultato del test è pronto"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Continua il test"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Vedi il piano"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Il tuo piano è pronto"
@@ -715,15 +719,19 @@ msgid "Almost there"
 msgstr "Ci sei quasi"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "Le tue risposte sono state salvate."
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, one {# domanda rimasta} other {# domande rimaste}}"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Vedi il piano"
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Vedi il tuo risultato"
 
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 msgctxt "_pSoTA"
@@ -820,8 +828,6 @@ msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
 msgstr "Questo corso è in {courseLanguage}. Le tue lezioni saranno in {language}."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/app/[lang]/(home)/page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/public/start-free-note.tsx
@@ -882,6 +888,11 @@ msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered} su {total}"
 
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+msgctxt "hH9Oht"
+msgid "{count, plural, one {# saved} other {# saved}}"
+msgstr "{count, plural, one {# salvata} other {# salvate}}"
+
 #: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
 msgctxt "IPuXf7"
 msgid "Log in again"
@@ -894,6 +905,11 @@ msgstr "Accedi di nuovo"
 msgctxt "vlKhIl"
 msgid "Your name"
 msgstr "Il tuo nome"
+
+#: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
+msgctxt "CG1x0d"
+msgid "Name on your certificates"
+msgstr "Nome sui tuoi certificati"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -1216,12 +1232,6 @@ msgid "Plus"
 msgstr "Plus"
 
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-msgctxt "HkeWp4"
-msgid "Your last renewal payment failed."
-msgstr "Il pagamento dell’ultimo rinnovo non è andato a buon fine."
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
 msgctxt "oESc06"
 msgid "What's included"
 msgstr "Cosa include"
@@ -1357,6 +1367,11 @@ msgstr "Stiamo confermando il pagamento…"
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Ricontrolla"
+
+#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
+msgctxt "HkeWp4"
+msgid "Your last renewal payment failed."
+msgstr "Il pagamento dell’ultimo rinnovo non è andato a buon fine."
 
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
@@ -1507,11 +1522,11 @@ msgctxt "OIM20v"
 msgid "Past 30 days"
 msgstr "Ultimi 30 giorni"
 
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
+#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "ayzwJ0"
-msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, =0 {Mai al massimo} one {Al massimo per # giorno} other {Al massimo per # giorni}}"
+msgctxt "Ac01M1"
+msgid "{count, plural, one {Full on # day} other {Full on # days}}"
+msgstr "{count, plural, one {Al massimo per # giorno} other {Al massimo per # giorni}}"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "0i1UHO"
@@ -1524,12 +1539,19 @@ msgctxt "FTi3b8"
 msgid "{percentage} today"
 msgstr "{percentage} oggi"
 
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "frhPcD"
+msgid "Right answers charge your buddy’s battery."
+msgstr "Le risposte corrette ricaricano la batteria del tuo socio."
+
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "wSjCCg"
-msgid "Your Energy now and over the past 12 months."
-msgstr "La tua Energia adesso e negli ultimi 12 mesi."
+msgctxt "hxaZeg"
+msgid "Your Energy now and over the past 30 days."
+msgstr "La tua Energia di oggi e degli ultimi 30 giorni."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
+#: src/lib/belt-label.ts
 msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {Bianca} yellow {Gialla} orange {Arancione} green {Verde} blue {Blu} purple {Viola} brown {Marrone} red {Rossa} gray {Grigia} black {Nera} other {Cintura}}"
@@ -1549,6 +1571,11 @@ msgstr "In arrivo"
 msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "Tutte le cinture ottenute"
+
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "OSxrJu"
+msgid "Next level {level}"
+msgstr "Prossimo livello {level}"
 
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
@@ -1606,8 +1633,7 @@ msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number
 msgstr "{count, plural, one {# risposta} other {# risposte}}, ne servono {minimum, number} per rilevare una tendenza"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
 msgctxt "HHFpcy"
 msgid "Best day"
 msgstr "Giorno migliore"
@@ -1643,11 +1669,15 @@ msgctxt "mPEpnN"
 msgid "Evening"
 msgstr "Sera"
 
-#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "7TFSMr"
-msgid "<big>Same</big><small> every day</small>"
-msgstr "<big>Uguale</big><small> ogni giorno</small>"
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "a8DVCO"
+msgid "Best days"
+msgstr "Giorni migliori"
+
+#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
+msgctxt "wObmWR"
+msgid "Similar scores"
+msgstr "Punteggi simili"
 
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "IrWIWh"
@@ -1705,15 +1735,14 @@ msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "La tua cintura, l’Energia, i giorni di studio, le risposte corrette e i momenti in cui rendi meglio."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Livello {level}"
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "Giorni di studio"
-
-#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "7glvtK"
-msgid "Same"
-msgstr "Uguale"
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "mv7893"
@@ -2181,11 +2210,6 @@ msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "Può applicare le correzioni che una nuova versione introduce nei piani e nei progressi degli studenti. Ogni correzione verrà registrata a tuo nome."
 
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.z06lTS"
-msgid "It can't change course content by itself."
-msgstr "Non può modificare da solo i contenuti del corso."
-
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.hTEHLL"
@@ -2328,9 +2352,9 @@ msgid "Getting it ready takes a few minutes."
 msgstr "Ci serve qualche minuto per prepararla."
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "3x95yN"
-msgid "It takes a few minutes, and keeps going if you leave."
-msgstr "Ci servono pochi minuti e continuiamo anche se esci."
+msgctxt "clDFQB"
+msgid "It keeps going if you leave."
+msgstr "Continuiamo anche se esci."
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "SSl2nr"
@@ -2417,6 +2441,11 @@ msgstr "Cosa comprende"
 msgctxt "TRZ5tN"
 msgid "{held} of {total}"
 msgstr "{held} su {total}"
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "4nd7tj"
+msgid "That's as many goals as you can study at once. Pause one to start this one."
+msgstr "Hai raggiunto il limite di obiettivi che puoi seguire insieme. Mettine uno in pausa per iniziare questo."
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"
@@ -2578,7 +2607,7 @@ msgid "We couldn't sign you in."
 msgstr "Non siamo riusciti a farti accedere."
 
 #: src/app/global-not-found.tsx
-#: src/components/catalog/catalog-not-found.tsx
+#: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Pagina non trovata"
@@ -2734,6 +2763,11 @@ msgstr "{count, plural, one {# lezione} other {# lezioni}}"
 msgctxt "marketing.j_7RA-"
 msgid "All lessons"
 msgstr "Tutte le lezioni"
+
+#: src/components/catalog-site/course-bar.tsx
+msgctxt "qOX_mN"
+msgid "Start course"
+msgstr "Inizia il corso"
 
 #: src/components/catalog-site/course-bar.tsx
 msgctxt "vZu-i7"
@@ -4987,7 +5021,7 @@ msgstr "Una domanda di ripasso da una lezione precedente."
 #: src/components/marketing/features-index.tsx
 msgctxt "marketing.BkpgO4"
 msgid "See if you're ready before it counts."
-msgstr "Scopri se sei preparato prima che il risultato conti."
+msgstr "Scopri come va la tua preparazione prima dell’esame."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/mock-exams.tsx
@@ -5125,7 +5159,7 @@ msgstr "Un attestato di completamento con il tuo nome."
 #: src/components/marketing/home-chapters.tsx
 msgctxt "BkpgO4"
 msgid "See if you're ready before it counts."
-msgstr "Scopri se sei preparato prima che il risultato conti."
+msgstr "Scopri come va la tua preparazione prima dell’esame."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "1pO1Jt"

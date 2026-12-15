@@ -1,5 +1,7 @@
 import "server-only";
 import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { getCourseCacheTag } from "../../cache/tags";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { CHALLENGE_KEY_PREFIX } from "../challenges/challenge-lesson-spec";
 import { readLessonMap } from "../lessons/lesson-map";
@@ -266,47 +268,48 @@ export async function advanceCourseRelease({
 
   const replay = comparison ? await replayAdvance(comparison) : null;
 
-  if (replay) {
-    return replay;
-  }
+  const result =
+    replay ??
+    (await prisma.$transaction(async (tx) => {
+      const { count } = await tx.course.updateMany({
+        data: { productReleaseId: toReleaseId },
+        where: { id: courseId, isPinned: false, productReleaseId: fromReleaseId },
+      });
 
-  return prisma.$transaction(async (tx) => {
-    const { count } = await tx.course.updateMany({
-      data: { productReleaseId: toReleaseId },
-      where: { id: courseId, isPinned: false, productReleaseId: fromReleaseId },
-    });
+      if (count === 0) {
+        return null;
+      }
 
-    if (count === 0) {
-      return null;
-    }
+      const rewrites = await dropOldPlans({
+        courseId,
+        keptLessonIds: comparison?.keptLessonIds ?? null,
+        tx,
+      });
 
-    const rewrites = await dropOldPlans({
-      courseId,
-      keptLessonIds: comparison?.keptLessonIds ?? null,
-      tx,
-    });
+      if (!comparison) {
+        return [];
+      }
 
-    if (!comparison) {
-      return [];
-    }
+      const notice = await tx.sourceChangeNotice.create({
+        data: {
+          ...toProvenanceData(comparison.provenance),
+          contentHash: comparison.page.contentHash,
+          fields: ["release"],
+          language,
+          message: comparison.whatsNew?.offer ?? comparison.release,
+          previousHash: comparison.page.contentHash,
+          sourceId: comparison.page.sourceId,
+        },
+      });
 
-    const notice = await tx.sourceChangeNotice.create({
-      data: {
-        ...toProvenanceData(comparison.provenance),
-        contentHash: comparison.page.contentHash,
-        fields: ["release"],
-        language,
-        message: comparison.whatsNew?.offer ?? comparison.release,
-        previousHash: comparison.page.contentHash,
-        sourceId: comparison.page.sourceId,
-      },
-    });
+      const flags = await tx.contentReviewFlag.createManyAndReturn({
+        data: rewrites.map((lessonId) => ({ lessonId, noticeId: notice.id })),
+        select: { id: true },
+      });
 
-    const flags = await tx.contentReviewFlag.createManyAndReturn({
-      data: rewrites.map((lessonId) => ({ lessonId, noticeId: notice.id })),
-      select: { id: true },
-    });
+      return flags.map((flag) => flag.id);
+    }));
 
-    return flags.map((flag) => flag.id);
-  });
+  revalidateCourseContent([getCourseCacheTag(courseId)]);
+  return result;
 }

@@ -77,7 +77,14 @@ async function regrade({
     script: lesson.readingScript,
   });
 
-  const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
+  const verdict = await gradeLessonAnswer({
+    answer,
+    lesson,
+    savedIsCorrect: attempt.isCorrect,
+    step,
+    useModel: false,
+    userId,
+  });
 
   if (!verdict) {
     return UNGRADED;

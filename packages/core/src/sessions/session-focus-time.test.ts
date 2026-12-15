@@ -19,7 +19,7 @@ import { startStudyBlock } from "./start-study-block";
 
 const NOW = new Date("2026-10-13T12:00:00Z");
 
-async function setup() {
+async function setup(durationMs = 5 * MS_PER_MINUTE) {
   freezeClock();
   vi.setSystemTime(NOW);
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
@@ -47,6 +47,7 @@ async function setup() {
     items.map((item) =>
       attemptFixture({
         answer: { selectedIndex: 0 },
+        durationMs,
         isCorrect: true,
         itemId: item.id,
         studySessionId: session.id,
@@ -90,6 +91,16 @@ function at(minutes: number) {
 }
 
 describe("session focus time", () => {
+  it("credits only the answer once when practice is left open after answering", async () => {
+    const { finish, seconds, start } = await setup(5000);
+    await start(0);
+    at(25);
+    await finish(0);
+    await finish(0);
+
+    await expect(seconds()).resolves.toBe(5);
+  });
+
   it("does not revive a skipped block's clock when Undo restores its active status", async () => {
     const { blocks, finish, seconds, start } = await setup();
     await start(0);
@@ -217,6 +228,7 @@ describe("session focus time", () => {
 
     await attemptFixture({
       answer: { selectedIndex: 0 },
+      durationMs: 5 * MS_PER_MINUTE,
       isCorrect: true,
       itemId: item.id,
       studySessionId: session.id,

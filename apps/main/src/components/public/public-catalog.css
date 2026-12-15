@@ -1,4 +1,4 @@
-@reference "../../app/globals.css";
+@reference "../../app/theme.css";
 
 /*
  * The catalog in the public site's frame: Explore courses, each subject, and the public course,
@@ -57,16 +57,10 @@
 }
 
 .st-crumb {
-  @apply hit-area;
+  @apply hit-area hover:soft-link;
   position: relative;
   border-radius: 6px;
   outline: none;
-
-  &:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--st-line2);
-    text-underline-offset: 4px;
-  }
 
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--st-accent);
@@ -151,6 +145,10 @@
     white-space: normal;
     text-wrap: balance;
   }
+}
+
+.st-ctree:has(.st-tree-note :is(.invisible, .hidden)) .st-tree-stem[data-part="top"] {
+  height: 52px;
 }
 
 .st-cbar-go {
@@ -415,14 +413,8 @@
   outline: none;
 
   &:is(a) {
-    @apply hit-area;
+    @apply hit-area hover:soft-link;
     position: relative;
-  }
-
-  &:is(a):hover {
-    text-decoration: underline;
-    text-decoration-color: var(--st-line2);
-    text-underline-offset: 4px;
   }
 
   &:focus-visible {
@@ -448,6 +440,7 @@
   }
 
   & a {
+    @apply hover:soft-link;
     display: flex;
     align-items: center;
     min-height: 36px;
@@ -461,9 +454,6 @@
 
     &:hover {
       color: var(--st-ink);
-      text-decoration: underline;
-      text-decoration-color: var(--st-line2);
-      text-underline-offset: 4px;
     }
 
     &:focus-visible {
@@ -1347,14 +1337,8 @@
   }
 
   & a.st-next-title {
-    @apply hit-area;
+    @apply hit-area hover:soft-link;
     position: relative;
-  }
-
-  & a.st-next-title:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--st-line2);
-    text-underline-offset: 4px;
   }
 
   & a.st-next-title:focus-visible {

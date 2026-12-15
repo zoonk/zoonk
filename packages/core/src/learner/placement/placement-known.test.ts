@@ -10,10 +10,16 @@ import {
   subarray,
 } from "fast-check";
 import { describe, expect, it } from "vitest";
+import { findNextQuestion } from "./_utils/next-placement-skill";
 import { type PlacementEvidence } from "./placement-beliefs";
 import { type PlacementSkill } from "./placement-graph";
 import { listKnownSkillIds, readSkillStatuses } from "./placement-known";
-import { type OwnLevel, chooseNextPlacementSkill, isPlacementSettled } from "./placement-steps";
+import {
+  type OwnLevel,
+  chooseNextPlacementSkill,
+  getAreaStarts,
+  isPlacementSettled,
+} from "./placement-steps";
 
 const CHAIN: PlacementSkill[] = [
   { id: "funcoes", order: 0, phase: 0, prerequisiteIds: [], sectionTitle: "Math" },
@@ -133,6 +139,62 @@ function statusesOf({
 }
 
 describe(readSkillStatuses, () => {
+  it("keeps a slipped skill in the plan while the next skill can still earn a skip", () => {
+    const skills = ["first", "next"].map((id, order) => ({
+      id,
+      order,
+      phase: 0,
+      prerequisiteIds: [],
+      sectionTitle: "Law",
+    }));
+
+    const evidence = [
+      { ...answer("first", "correct"), itemId: "one" },
+      { ...answer("first", "wrong"), itemId: "two" },
+    ];
+
+    const statuses = readSkillStatuses({ answers: evidence, evidence, skills });
+    const skillIds = skills.map((skill) => skill.id);
+
+    expect(
+      chooseNextPlacementSkill({ askableSkillIds: new Set(skillIds), evidence, skills, statuses }),
+    ).toBe("next");
+
+    const later = [
+      ...evidence,
+      ...confirmation("next"),
+      { ...answer("first", "correct"), itemId: "three" },
+    ];
+
+    const settled = readSkillStatuses({ answers: later, evidence: later, skills });
+
+    expect(getAreaStarts({ skills, statuses: settled })).toStrictEqual([
+      { area: "Law", confident: true, startSkillId: "first" },
+    ]);
+
+    expect(listKnownSkillIds({ answers: later, evidence: later, skillIds })).toStrictEqual([
+      "next",
+    ]);
+
+    expect(
+      findNextQuestion({
+        choice: { evidence: later, skills, statuses: settled },
+        items: [
+          {
+            content: { steps: ["a", "b", "c", "d"] },
+            format: "order",
+            id: "tap",
+            seen: false,
+            skillId: "first",
+          },
+        ],
+        preparingSkillIds: new Set(),
+        quickFormat: "multipleChoice",
+        waitsForExam: false,
+      }).item,
+    ).toBeNull();
+  });
+
   it("takes as known only what a skill's own answers confirm; what a right answer builds on is to confirm", () => {
     const statuses = statusesOf({ evidence: confirmation("graficos") });
 

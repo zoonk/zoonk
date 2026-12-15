@@ -239,12 +239,19 @@ function ChartPointTooltipContent({ detail: [label, value, note] }: { detail: Ch
 /**
  * Screen readers get the point's detail from the live region, so the popup is hidden from them.
  * `within` is a selector for the ancestor of the points the tooltip stays inside; without one it stays
- * inside the window.
+ * inside the window. For a plot the heading and axis labels stay clear of the popup.
  */
-export function ChartInspectorTooltip({ within }: { within?: string }) {
+export function ChartInspectorTooltip({
+  within,
+  plot = false,
+}: {
+  within?: string;
+  plot?: boolean;
+}) {
   const { activeIndex, anchor, close, details, groupRef, liveRegionId, open } = useChartInspector();
   const detail = details.at(activeIndex);
-  const boundary = within ? anchor?.closest(within) : null;
+  const selector = plot ? '[data-slot="chart-inspector-points"]' : within;
+  const boundary = selector ? anchor?.closest(selector) : null;
 
   return (
     <>
@@ -269,11 +276,18 @@ export function ChartInspectorTooltip({ within }: { within?: string }) {
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Positioner
             anchor={anchor}
-            className="isolate z-50 data-anchor-hidden:invisible"
+            className={cn(
+              "isolate z-50 data-anchor-hidden:invisible",
+              plot && "max-w-(--available-width)",
+            )}
             collisionBoundary={boundary ?? "clipping-ancestors"}
             collisionPadding={boundary ? 0 : TOOLTIP_GAP}
-            side="top"
+            side={plot ? "right" : "top"}
+            collisionAvoidance={
+              plot ? { align: "shift", fallbackAxisSide: "none", side: "flip" } : undefined
+            }
             sideOffset={TOOLTIP_GAP}
+            sticky={plot}
           >
             <TooltipPrimitive.Popup aria-hidden="true" data-slot="chart-inspector-tooltip">
               {detail && <ChartPointTooltipContent detail={detail} />}
