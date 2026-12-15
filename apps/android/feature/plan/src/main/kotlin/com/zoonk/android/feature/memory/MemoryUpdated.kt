@@ -71,11 +71,7 @@ internal fun MutationResult<Unit>.memoryUndo(): MemoryUndo =
         MutationResult.Obsolete -> MemoryUndo.Offered
     }
 
-/**
- * Main's "Memory updated" line wherever Zoonk learns or forgets something (the tutor, the memory page): the memory
- * mark, then one sentence with what changed and Undo at its end. The screen's view model runs the Undo, so leaving the
- * line doesn't cancel it.
- */
+/** The changes under the Buddy answer that made them. */
 @Composable
 fun MemoryUpdated(
     changes: List<MemoryChangeShown>,
