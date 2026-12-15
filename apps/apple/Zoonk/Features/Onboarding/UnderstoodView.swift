@@ -183,9 +183,9 @@ struct ReadDraftView: View {
     case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
       DeclinedOutcome(goal: draft.prompt, onRetry: onBack)
     case .PathGoalUnderstandingStatus(let unclear):
-      UnclearOutcome(goal: draft.prompt, reason: unclear.unclearReason, onRetry: onBack)
+      UnclearOutcome(goal: draft.prompt, reason: unclear.unclearReason) { onRewrite(.words($0)) }
     case nil:
-      UnclearOutcome(goal: draft.prompt, reason: nil, onRetry: onBack)
+      UnclearOutcome(goal: draft.prompt, reason: nil) { onRewrite(.words($0)) }
     }
   }
 
@@ -1171,10 +1171,14 @@ struct DeclinedOutcome: View {
   }
 }
 
+/// Main's `UnclearGoal`: the learner answers here, and the answer is read with their goal as one
+/// more line of it.
 private struct UnclearOutcome: View {
   let goal: String
   let reason: Components.Schemas.PathGoalUnderstandingStatus.UnclearReasonPayload?
-  let onRetry: () -> Void
+  let onAnswer: (String) -> Void
+
+  @State private var answer = ""
 
   private var clarification: (title: Text, description: Text) {
     switch reason {
@@ -1209,20 +1213,29 @@ private struct UnclearOutcome: View {
   }
 
   var body: some View {
-    ZoonkList {
+    let trimmed = answer.trimmingCharacters(in: .whitespacesAndNewlines)
+
+    QuestionForm {
       LearnerBubble(words: goal)
         .listRowSeparator(.hidden)
 
       OutcomeHeader(
         systemImage: "questionmark.bubble",
         title: clarification.title, description: clarification.description)
-    }
-    .bottomBar {
-      StepButtons(
-        continueLabel: Text(
-          "Edit goal", tableName: "Onboarding",
-          comment: "Goes back to write the goal with more detail"),
-        onContinue: onRetry)
+
+      Section {
+        LabeledField(
+          label: clarification.title,
+          prompt: Text(
+            "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
+          text: $answer,
+          limit: max(min(onboardingAnswerLimit, SentGoal.promptLimit - goal.count - 1), 1),
+          hideLabel: true)
+      }
+    } buttons: {
+      StepButtons(canContinue: !trimmed.isEmpty) {
+        onAnswer("\(goal)\n\(trimmed)")
+      }
     }
   }
 }
