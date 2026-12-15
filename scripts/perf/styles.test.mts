@@ -28,15 +28,15 @@ describe(headAssets, () => {
 
 describe(budgetProblems, () => {
   it("holds a Main page in the public frame to its own sheet's size, and the app to its own", () => {
-    const page = { app: "main", css: 56_000, fonts: [], where: "en.html" };
+    const page = { app: "main", css: 60_000, fonts: [], where: "en.html" };
     const html = '<div data-slot="public-page"></div>';
-    const over = { ...page, css: 56_001 };
+    const over = { ...page, css: 60_001 };
 
     assert.deepEqual(budgetProblems({ ...page, html }), []);
 
     assert.match(
-      budgetProblems({ ...over, html, sheets: "base.css 10000 + site.css 46001" })[0] ?? "",
-      /en\.html blocks on 56001 bytes of gzipped CSS \(maximum 56000\): base\.css 10000 \+ site\.css 46001\./u,
+      budgetProblems({ ...over, html, sheets: "base.css 10000 + site.css 50001" })[0] ?? "",
+      /en\.html blocks on 60001 bytes of gzipped CSS \(maximum 60000\): base\.css 10000 \+ site\.css 50001\./u,
     );
 
     assert.equal(budgetProblems({ ...over, where: "_not-found.html" }).length, 1);

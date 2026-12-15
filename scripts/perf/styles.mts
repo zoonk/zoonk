@@ -3,10 +3,10 @@ import { AtRule, type ChildNode, type Declaration, type Node, Rule, parse } from
 
 const LARGE_APP_CSS_BYTES = 75_000;
 // A public page blocks on Main's base and on `public-site.css`, whose utilities come only from
-// what public pages can draw: 52,274 bytes on the heaviest (a legal page) when this was set. It
-// grows with the code public pages import and no longer with every screen of the app, so 7% of
-// room is for the site's own growth.
-const PUBLIC_PAGE_CSS_BYTES = 56_000;
+// what public pages can draw: 55,457 bytes on the heaviest (Explore courses) when this was set,
+// against 83,763 with the app's whole sheet. It grows with the code public pages import and no
+// longer with every screen of the app, so 8% of room is for the site's own growth.
+const PUBLIC_PAGE_CSS_BYTES = 60_000;
 const DEFAULT_CSS_BYTES = 40_000;
 const FONT_BYTES = 32_000;
 const RULE_PREVIEW = 60;
