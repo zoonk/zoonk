@@ -183,7 +183,7 @@ class LevelTestStepFlowTest {
 
         assertEquals(listOf(true), api.levelTestAnswers.map { it.audioDeferred })
         assertEquals(listOf<Long?>(null), api.levelTestAnswers.map { it.answerIndex })
-        rule.onNodeWithText(appString(R.string.placementtest_take_again_later)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.placementtest_reading_start), substring = true).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.placementtest_not_tested)).assertIsDisplayed()
     }
 
@@ -194,7 +194,7 @@ class LevelTestStepFlowTest {
         tap(appString(R.string.placementtest_start))
 
         rule.onNodeWithText(appString(R.string.generation_placement)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_placement_waiting_time)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.focustest_skip_note)).assertIsDisplayed()
 
         api.levelTest = levelTestOf(attemptId = ATTEMPT)
@@ -330,7 +330,7 @@ class LevelTestStepFlowTest {
 
         rule.onNodeWithText(appString(R.string.onboarding_language_test_audio_on_its_way)).assertIsDisplayed()
         rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsNotEnabled()
-        rule.onNodeWithText(appString(R.string.onboarding_language_test_skip_question)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).assertIsDisplayed()
         val reads = api.levelTestReads
 
         api.levelTest = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 1, attemptId = ATTEMPT)
@@ -343,10 +343,40 @@ class LevelTestStepFlowTest {
     }
 
     @Test
+    fun retryingAfterThreeFailedReadsChecksTheTestWithoutRequestingSpeech() {
+        api.levelTest = levelTestOf(next = listeningQuestion(audioPending = true), answered = 1, attemptId = ATTEMPT)
+        show(opened = api.levelTest, speech = speech())
+        api.levelTestReadFailure = ApiException(ApiError.Network)
+        repeat(3) { rule.mainClock.advanceTimeBy(POLL_MS) }
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_audio_on_its_way)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.audio_did_not_play)).assertIsDisplayed()
+
+        api.levelTestReadFailure = null
+        api.levelTest = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 1, attemptId = ATTEMPT)
+        rule.onNodeWithContentDescription(appString(R.string.audio_try_again_label)).performClick()
+
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsEnabled()
+        assertEquals(emptyList<Pair<String, String>>(), asked)
+    }
+
+    @Test
+    fun aMessageWhoseRecordingIsNotComingSaysSoAndSkipsJustThisQuestion() {
+        show(opened = levelTestOf(next = listeningQuestion(), answered = 1, attemptId = ATTEMPT), speech = speech())
+        tap(appString(R.string.placementtest_start))
+        rule.onNodeWithText(appString(R.string.audio_did_not_play)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.audio_try_again_label)).assertIsEnabled()
+        tap(appString(R.string.onboarding_skip))
+
+        assertEquals(true, api.levelTestAnswers.single().skipped)
+        assertEquals(null, api.levelTestAnswers.single().audioDeferred)
+        assertEquals(emptyList<Pair<String, String>>(), asked)
+    }
+
+    @Test
     fun skippingAListeningQuestionWhoseMessageIsOnItsWayDoesNotScoreIt() {
         show(opened = levelTestOf(next = listeningQuestion(audioPending = true), answered = 1, attemptId = ATTEMPT), speech = speech())
         tap(appString(R.string.placementtest_start))
-        tap(appString(R.string.onboarding_language_test_skip_question))
+        tap(appString(R.string.onboarding_skip))
 
         assertEquals(
             listOf(Triple("listening-1", null, true)),
@@ -430,7 +460,7 @@ class LevelTestStepFlowTest {
             ApiJson.decodeFromString(
                 """
                 {"levels":[],"result":{"attemptId":"$ATTEMPT","changeId":null,"end":"audio_deferred","finishedAt":"2026-11-26T10:00:00Z",
-                 "lessonsSkipped":0,"levelsSkipped":[],"ranges":{"reading":{"low":"B1","high":"B2"}}}}
+                 "startLevel":"B1","startingSkill":"reading","lessonsSkipped":0,"levelsSkipped":[],"ranges":{"reading":{"low":"B1","high":"B2"}}}}
                 """.trimIndent(),
             )
         const val POLL_MS = 3_500L

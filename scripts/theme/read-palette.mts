@@ -6,7 +6,10 @@ import { readSubjects } from "./subject-palette.mts";
 
 export function readPalette() {
   const repoRoot = new URL("../../", import.meta.url);
-  const globalsCss = readFileSync(new URL("packages/ui/src/styles/globals.css", repoRoot), "utf8");
+  // The tokens (`globals.css`) and the theme that names them (`theme.css`).
+  const globalsCss = ["globals.css", "theme.css"]
+    .map((name) => readFileSync(new URL(`packages/ui/src/styles/${name}`, repoRoot), "utf8"))
+    .join("\n");
 
   const tailwindTheme = createRequire(new URL("packages/ui/package.json", repoRoot)).resolve(
     "tailwindcss/theme.css",

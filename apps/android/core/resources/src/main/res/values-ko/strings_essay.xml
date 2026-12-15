@@ -56,7 +56,6 @@
   "essay_lines_used": "bfa2569d96d568ae9342676208635c1c80cf88369eea9f3fd406bb82e6fead90",
   "essay_minus": "afc9b7e2e0a718b063f378f53081ef25726bdac69b40434a39d66d7abf131ed2",
   "essay_minus_range": "55c7ec8f254b3d6a4e4875894338f3d4aacb940a0cbaa7cc297070dc780fc43b",
-  "essay_more_tomorrow": "c92b06fbb6bc2ea9c469721c896af3bf409f96c703111e4bd370f3e51a827d7b",
   "essay_next_step": "339dcf2d23fef02a15f4de9a5c099326883369782033b3adfec093f063838e55",
   "essay_no_more_grading": "6e6d9b31fa6bb6c7294af34371951d285209b1b2d9ddb60b43a2e7fd01b533bf",
   "essay_no_points_in_notice": "c54490c439865dd6539099a3b707776dc45947db66213922887e1c251ef907d8",
@@ -104,6 +103,7 @@
   "essay_write_lines_question": "f9aad293602f6ac122c2c44a2f0e9fc1e64fb38b5cb68a76c77bcc38d9084528",
   "essay_write_question_number": "b1966c1b1428e8fa1bf0ee9d6e622dad83c6dc4d11953ee6613b8c6ac635c9b7",
   "essay_write_the_question": "b8a81c2019718a81f874cdc52b84587b30009cd8e256249d19c62f3b40f49aea",
+  "essay_write_tomorrow": "63b94db0d533c97fcaec134f1ea023aad3e18a6a80b9568852b33c2d6d9439d0",
   "essay_writing_exercise": "dfdb3a989ed961e26813dbf76306bdeecbc1b1cfa96c959b800f7c09e1b7e1e4",
   "essay_writing_exercise_detail": "92af0da20fefd271d384a38b3391cbe1eda848029f3fce126a6f9400d3f07be5",
   "essay_writing_practice": "1775dd3d2dad5606abbd69b0f190c0b73b1adc0960cd235459f0200156b88ad0",
@@ -221,7 +221,7 @@
     <string name="essay_removed">이 문제는 더 이상 시험에 나오지 않아요</string>
     <string name="essay_removed_detail">시험 공고가 바뀌어 계획에서 제외됐어요. 채점된 내용은 없어요.</string>
     <string name="essay_no_more_grading">오늘은 더 이상 채점할 수 없어요</string>
-    <string name="essay_more_tomorrow">내일 다시 이용할 수 있어요.</string>
+    <string name="essay_write_tomorrow">내일 답을 쓰셔도 돼요.</string>
     <string name="essay_left_for_tomorrow">내일 할 일</string>
     <string name="essay_part_minimum">서술형 시험 합격에 필요한 최소 점수: 총점의 %1$s</string>
     <string name="essay_part_minimum_points">서술형 시험 합격에 필요한 총점: %1$s점</string>

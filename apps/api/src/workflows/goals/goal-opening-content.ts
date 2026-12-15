@@ -18,6 +18,7 @@ import {
   type WrittenOpening,
   findOpeningStartStep,
   saveOpeningChapterStep,
+  withOpeningBandStep,
   writeGoalOpeningStep,
 } from "./steps/goal-opening-steps";
 
@@ -69,7 +70,8 @@ export async function writeOpening({
     throw new Error("The goal's opening wasn't saved to the Library.");
   }
 
-  return {
+  const opening = await withOpeningBandStep({
+    inputs,
     opening: {
       course: {
         countrySpecific: course.countrySpecific,
@@ -88,8 +90,10 @@ export async function writeOpening({
         name: skill.name,
       },
     },
-    written,
-  };
+    scope,
+  });
+
+  return { opening, written };
 }
 
 /** Under the course's outline claim, as an outline writes its chapters, so two never write one band at once. */

@@ -98,7 +98,7 @@ struct ChallengeStepView: View {
             Text(name)
               .typeStyle(.body.weight(.semibold))
 
-            if !slot.ai {
+            if !slot.ai, name != slot.role {
               Text(named(slot.role))
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
@@ -373,7 +373,7 @@ struct ChallengeStepView: View {
       avatar(name, slot: slot)
 
       VStack(alignment: .leading, spacing: 2) {
-        speaker(name, role: slot.flatMap { $0.ai ? nil : named($0.role) })
+        speaker(name, role: slot.flatMap { $0.ai || $0.role == name ? nil : named($0.role) })
           .typeStyle(.body)
         LessonRichText(named(message.text))
           .typeStyle(.reading)

@@ -1,6 +1,6 @@
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { type ExamDate, type ExamEdition, examDateSchema } from "./blueprint-contract";
-import { isPassageExactlyInDocument, normalizeText } from "./passage-check";
+import { findStoredRows, isProvisional, isProvisionalTitle, isQuoted } from "./exam-day-certainty";
 
 type FoundDays = Exclude<ExamDaysFinding, { status: "unknown" }>;
 
@@ -19,68 +19,6 @@ export function hasNoExamDayAhead({ edition, now }: { edition: ExamEdition; now:
 /** The quote names the year, so it can't be another edition's line. */
 function statesYear({ passage, year }: { passage: string; year: number | string }): boolean {
   return new RegExp(`(?<!\\d)${year}(?!\\d)`, "u").test(passage);
-}
-
-/**
- * A stored table writes a row as "| Aplicação | 8/11 e 15/11/2026 |", which a quote may write with
- * spaces. Only the match ignores the marks: the date must still sit in one cell of the stored row.
- */
-function withoutCellMarks(text: string): string {
-  return text.replaceAll("|", " ");
-}
-
-/** The quote's parts as the document must hold them: a part may end with a period where its sentence goes on. */
-function toQuotedParts(passage: string): string[] {
-  return withoutCellMarks(passage)
-    .split("…")
-    .map((part) => part.trim().replace(/[.,;:]+$/u, ""))
-    .filter((part) => part.length > 0);
-}
-
-/** A heading and the row under it, joined by "…", are the document's own words, in its order. */
-function isQuoted({ passage, text: stored }: { passage: string; text: string }): boolean {
-  const text = withoutCellMarks(stored);
-
-  const parts = toQuotedParts(passage);
-
-  const document = normalizeText(text);
-
-  const end = parts.reduce<number | null>((after, part) => {
-    const at = after === null ? -1 : document.indexOf(normalizeText(part), after);
-    return at < 0 ? null : at + 1;
-  }, 0);
-
-  return (
-    parts.length > 0 &&
-    end !== null &&
-    parts.every((part) => isPassageExactlyInDocument({ passage: part, text }))
-  );
-}
-
-const DRAFT_MARKS = [
-  "draft",
-  "проект",
-  "proyecto",
-  "projeto",
-  "projet",
-  "entwurf",
-  "bozza",
-  "minuta",
-  "taslak",
-  "projekt",
-  "草案",
-  "초안",
-];
-
-/** An order still out for comment isn't the edition's own days, whatever the finding calls it. */
-function readStatus(finding: FoundDays): FoundDays["status"] {
-  const words = [finding.source.title ?? "", ...finding.dates.map((day) => day.passage)]
-    .join(" ")
-    .toLowerCase();
-
-  return finding.status === "official" && DRAFT_MARKS.some((mark) => words.includes(mark))
-    ? "draft"
-    : finding.status;
 }
 
 function monthNames({ date, language }: { date: string; language: string }): string[] {
@@ -194,74 +132,7 @@ export function quotesExamDay({
   );
 }
 
-function normalizeLine(line: string): string {
-  return normalizeText(withoutCellMarks(line));
-}
-
-/**
- * Where the fewest lines from `start` that hold the quote end, or null when none do. Blank lines
- * change nothing a quote matches, so they're passed over without a check.
- */
-function findSpanEnd({
-  lines,
-  normalized,
-  start,
-  target,
-}: {
-  lines: readonly string[];
-  normalized: readonly string[];
-  start: number;
-  target: string;
-}): number | null {
-  const held: string[] = [];
-  let middleLength = 0;
-
-  for (let end = start; end < lines.length; end += 1) {
-    const line = normalized[end] ?? "";
-
-    if (line.length > 0) {
-      held.push(lines[end] ?? "");
-
-      if (normalizeLine(held.join("\n")).includes(target)) {
-        return end;
-      }
-
-      // Lines between a span's first and last sit inside the quote, so a longer middle can't hold it.
-      middleLength += end > start ? line.length + 1 : 0;
-
-      if (middleLength > target.length) {
-        return null;
-      }
-    }
-  }
-
-  return null;
-}
-
-/**
- * The fewest stored lines that hold the quote's line, however a PDF wraps or hyphenates it, with
- * their cell marks kept: never a row before it, whose date the quote could otherwise borrow.
- */
-function findStoredRows({ passage, text }: { passage: string; text: string }): string[] {
-  const target = normalizeText(toQuotedParts(passage).at(-1) ?? "");
-  const lines = text.split("\n");
-  const normalized = lines.map((line) => normalizeLine(line));
-
-  return lines.flatMap((_, start) => {
-    const end = normalized[start] ? findSpanEnd({ lines, normalized, start, target }) : null;
-
-    const later =
-      end !== null && end > start
-        ? findSpanEnd({ lines, normalized, start: start + 1, target })
-        : null;
-
-    return end === null || (later !== null && later <= end)
-      ? []
-      : [normalizeText(lines.slice(start, end + 1).join("\n"))];
-  });
-}
-
-function isDayStated({
+function checkDay({
   day,
   edition,
   language,
@@ -273,19 +144,28 @@ function isDayStated({
   language: string;
   status: FoundDays["status"];
   text: string;
-}): boolean {
-  const isThisEdition = status !== "lastSitting";
+}) {
+  const { date, passage } = day;
 
-  return (
-    isQuoted({ passage: day.passage, text }) &&
-    quotesExamDay({ date: day.date, language, passage: day.passage }) &&
-    findStoredRows({ passage: day.passage, text }).some((row) =>
-      statesDate({ date: day.date, language, passage: row }),
-    ) &&
-    (!isThisEdition ||
-      edition.year === null ||
-      statesYear({ passage: day.passage, year: edition.year }))
+  if (
+    !isQuoted({ passage, text }) ||
+    !quotesExamDay({ date, language, passage }) ||
+    (status !== "lastSitting" &&
+      edition.year !== null &&
+      !statesYear({ passage, year: edition.year }))
+  ) {
+    return null;
+  }
+
+  const rows = findStoredRows({ passage, text }).filter(({ row }) =>
+    statesDate({ date, language, passage: row }),
   );
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  return { day, provisional: isProvisional(passage) || rows.some((row) => row.provisional) };
 }
 
 /** The days a finding of that kind can hold: an order's days still ahead, a past sitting's past. */
@@ -332,18 +212,27 @@ export function toStatedExamDays({
   text: string | null;
 }): StatedExamDays | null {
   const today = toDay(now);
-  const status = readStatus(finding);
+  const { status } = finding;
   const dates = finding.dates.filter((day) => isInItsTime({ date: day.date, status, today }));
 
-  if (
-    !text ||
-    dates.length === 0 ||
-    !dates.every((day) => isDayStated({ day, edition, language, status, text }))
-  ) {
+  if (!text || dates.length === 0) {
     return null;
   }
 
-  const days = dates.map((day) => ({
+  const checked = dates.map((day) => checkDay({ day, edition, language, status, text }));
+
+  if (checked.some((entry) => entry === null)) {
+    return null;
+  }
+
+  const confirmed = checked.flatMap((entry) => (entry && !entry.provisional ? [entry.day] : []));
+
+  const draft =
+    status === "official" && (isProvisionalTitle(finding.source.title) || confirmed.length === 0);
+
+  const accepted = status === "official" && !draft ? confirmed : dates;
+
+  const days = accepted.map((day) => ({
     citation: { passage: day.passage, sourceId },
     date: day.date,
     kind: "exam" as const,
@@ -351,7 +240,11 @@ export function toStatedExamDays({
     startTime: null,
   }));
 
-  return { days, oneDatePerCandidate: finding.oneDatePerCandidate, status };
+  return {
+    days,
+    oneDatePerCandidate: finding.oneDatePerCandidate,
+    status: draft ? "draft" : status,
+  };
 }
 
 function basisYear(dates: readonly ExamDate[]): number | null {
@@ -371,4 +264,36 @@ export function isNewerBasis({
   const nextYear = basisYear(next);
 
   return nextYear !== null && (storedYear === null || nextYear > storedYear);
+}
+
+/** A notice can supply the same timetable as a later lookup. Keep its non-exam deadlines intact. */
+export function separateProvisionalDays({
+  documents,
+  edition,
+}: {
+  documents: readonly { sourceId: string; text: string | null }[];
+  edition: ExamEdition;
+}): ExamEdition {
+  const provisional = edition.dates.filter(({ citation, kind }) => {
+    if (kind !== "exam") {
+      return false;
+    }
+
+    const { passage, sourceId } = citation;
+    const text = documents.find((doc) => doc.sourceId === sourceId)?.text;
+
+    return (
+      isProvisional(passage) ||
+      (text &&
+        isProvisional(text) &&
+        findStoredRows({ passage, text }).some((row) => row.provisional))
+    );
+  });
+
+  if (provisional.length === 0) {
+    return edition;
+  }
+
+  const dates = edition.dates.filter((day) => !provisional.includes(day));
+  return { ...edition, dates, expectedFrom: { dates: provisional } };
 }

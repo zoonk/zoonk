@@ -7,7 +7,7 @@ export type StartState =
   | { kind: "choose" }
   /** `firstQuestion`: words the learner sent with their material, asked of it as they wrote them. */
   | { firstQuestion?: string; kind: "questions" }
-  | { attemptId?: string; goal: string; kind: "sending"; sentAt: number }
+  | { attemptId?: string; goal: string; kind: "sending"; sentAt: number; words: string }
   | { draft: OnboardingDraftView; kind: "draft"; sentAt?: number };
 
 export function getInitialState({
@@ -31,6 +31,7 @@ export function getInitialState({
         goal: handedOff.goal,
         kind: "sending",
         sentAt: handedOff.sentAt,
+        words: handedOff.goal,
       }
     : { error: null, kind: "entry", words: defaultGoal };
 }
@@ -56,7 +57,7 @@ export function getScreenKey(state: StartState): string {
     return state.draft.status === "understood" ? `${state.draft.id}:read` : "wait";
   }
 
-  return state.kind;
+  return state.kind === "sending" ? "wait" : state.kind;
 }
 
 export function getBack({
@@ -76,6 +77,10 @@ export function getBack({
         words:
           state.kind === "questions" ? state.firstQuestion || question.current?.value || "" : "",
       });
+  }
+
+  if (state.kind === "sending") {
+    return () => showEntry({ words: state.words });
   }
 
   return state.kind === "draft" ? () => editDraft(state.draft) : undefined;

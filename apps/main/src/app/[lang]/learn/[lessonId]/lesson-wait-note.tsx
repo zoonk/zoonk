@@ -51,7 +51,7 @@ export function WaitNote({ kind, state }: { kind: LessonKind; state: WaitState }
       )}
       {state === "gettingReady" && (
         <p className="text-muted-foreground text-base leading-relaxed">
-          {t("It takes a few minutes, and keeps going if you leave.")}
+          {t("It keeps going if you leave.")}
         </p>
       )}
     </div>

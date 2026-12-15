@@ -32,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -86,7 +85,6 @@ import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
-import kotlinx.coroutines.flow.drop
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentPatternTesterValue as PatternTesterContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFields.PlayableLibraryStepActivityContentPatternTesterFieldsFormulaValue as FormulaFieldsValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFields.PlayableLibraryStepActivityContentPatternTesterFieldsRegexValue as RegexFieldsValue
@@ -160,7 +158,17 @@ private fun PatternTesterActivity(props: ActivityProps) {
         remember(formula, pattern, reading) {
             if (formula != null && reading == FormulaReading.Readable) testFormula(pattern, formula.examples, formula.tolerance) else null
         }
-    val regexResults = if (regex == null) null else regexResults(regex, pattern)
+    val canAnswer = !props.isExploring && !props.isChecked && !props.isLocked
+    val regexResults =
+        if (regex == null) {
+            null
+        } else {
+            regexResults(regex, pattern) { tested ->
+                if (canAnswer && pattern == value.text.toString() && !isEmpty) {
+                    onAnswerChange(if (tested) patternAnswer(pattern) else null)
+                }
+            }
+        }
     val formulaPassing = formulaResults?.count(FormulaResult::passes)
     val description =
         stringResource(
@@ -170,9 +178,9 @@ private fun PatternTesterActivity(props: ActivityProps) {
                 else -> R.string.activities_code_formula_alternative
             },
         )
-    LaunchedEffect(value) {
-        snapshotFlow { value.text.toString() }.drop(1).collect { text ->
-            onAnswerChange(text.takeIf { it.jsTrim().isNotEmpty() }?.let(::patternAnswer))
+    LaunchedEffect(pattern) {
+        if (canAnswer && (formula != null || isEmpty)) {
+            onAnswerChange(if (reading == FormulaReading.Readable) patternAnswer(pattern) else null)
         }
     }
 
@@ -319,13 +327,22 @@ private fun PatternField(
 private fun regexResults(
     fields: RegexFields,
     pattern: String,
+    onTested: (Boolean) -> Unit,
 ): RegexTest? {
+    val report by rememberUpdatedState(onTested)
     val sandbox = LocalCodeSandbox.current
     rememberSandboxRuntime(sandbox, SandboxLanguage.JavaScript)
     // Keyed without the pattern, so the last results stay on screen until the new ones arrive.
     var results by remember(sandbox, fields) { mutableStateOf<RegexTest?>(null) }
     LaunchedEffect(sandbox, fields, pattern) {
-        results = if (pattern.isEmpty()) null else sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch)
+        if (pattern.isEmpty()) {
+            results = null
+            return@LaunchedEffect
+        }
+        report(false)
+        val tested = sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch)
+        results = tested
+        report(tested is RegexTest.Tested || tested == RegexTest.Unavailable)
     }
     return results
 }

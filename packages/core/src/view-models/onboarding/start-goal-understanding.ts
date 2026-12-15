@@ -15,16 +15,19 @@ import { findOwnSources } from "../../library/sources/own-sources";
 import { getSession } from "../../users/get-session";
 import { completeDraft, toDraftView } from "./_utils/onboarding-draft";
 import { toPathDraftView } from "./_utils/path-draft-view";
+import { invalidateReleasedSetup, releaseInWrite } from "./_utils/release-setup";
 import { findCompletableUnderstanding } from "./_utils/understanding-cache";
 import { type GoalUnderstandingInput, type OnboardingDraftView } from "./onboarding-contract";
 
 export type StartGoalUnderstandingResult =
+  | { status: "conflict" }
   | RefusedUsage
   | { status: "unauthorized" }
   | { sourceIds: string[]; status: "materialUnavailable" }
   | { draft: OnboardingDraftView; status: "understanding" | "understood" };
 
 type ReadingStart =
+  | { status: "conflict" }
   | Exclude<UsageDecision, { status: "allowed" }>
   | { draft: OnboardingDraft; status: "cached" | "claimed" | "followed" };
 
@@ -81,44 +84,63 @@ async function findDraftBeingRead({
 
 /**
  * The learner's lock makes finding the draft already reading these words and saving a new one a
- * single step, so two starts at once read the words once. A null viewer saves words already read.
+ * single step, so two starts at once read the words once. Cached words need no new claim.
  */
 async function startReading({
   input,
   material,
   userId,
   viewer,
+  cached,
 }: {
+  cached: boolean;
   input: GoalUnderstandingInput;
   material: SentMaterial;
   userId: string;
   viewer: EntitlementViewer | null;
 }): Promise<ReadingStart> {
-  const started = await writeLearnerChange<ReadingStart>({ userId }, async (tx) => {
-    const beingRead = await findDraftBeingRead({ input, material, tx, userId });
+  const started = await writeLearnerChange<ReadingStart>(
+    { planInputs: Boolean(input.replacing), userId },
+    async (tx) => {
+      if (input.replacing && viewer) {
+        const release = await releaseInWrite(tx, viewer, input.replacing, "rewrite");
 
-    if (beingRead) {
-      return unchanged({ draft: beingRead, status: "followed" });
-    }
+        if (release.status !== "allowed" && release.status !== "replayed") {
+          return unchanged(release);
+        }
+      }
 
-    const usage = viewer ? await claimAssistInWrite({ transaction: tx, viewer }) : null;
+      const beingRead = await findDraftBeingRead({ input, material, tx, userId });
 
-    if (usage && usage.status !== "allowed") {
-      return unchanged(usage);
-    }
+      if (beingRead) {
+        const followed = { draft: beingRead, status: "followed" } as const;
+        return input.replacing ? followed : unchanged(followed);
+      }
 
-    const draft = await tx.onboardingDraft.create({
-      data: toDraftData({ input, material, userId }),
-    });
+      const usage =
+        viewer && !cached ? await claimAssistInWrite({ transaction: tx, viewer }) : null;
 
-    return { draft, status: usage ? "claimed" : "cached" };
-  });
+      if (usage && usage.status !== "allowed") {
+        return unchanged(usage);
+      }
+
+      const draft = await tx.onboardingDraft.create({
+        data: toDraftData({ input, material, userId }),
+      });
+
+      return { draft, status: usage ? "claimed" : "cached" };
+    },
+  );
 
   if (started.status === "cached" || started.status === "claimed") {
     revalidateCacheTags([
       ...(started.status === "claimed" ? [getAllowanceCacheTag(userId)] : []),
       getOnboardingDraftsCacheTag(userId),
     ]);
+  }
+
+  if (input.replacing && "draft" in started) {
+    invalidateReleasedSetup(userId);
   }
 
   return started;
@@ -140,7 +162,7 @@ export async function startGoalUnderstanding(
     return { status: "unauthorized" };
   }
 
-  const guestLimit = await findGuestGoalLimit();
+  const guestLimit = input.replacing ? null : await findGuestGoalLimit();
 
   if (guestLimit) {
     return { limit: guestLimit, status: "limitReached" };
@@ -172,13 +194,19 @@ export async function startGoalUnderstanding(
           userId: session.user.id,
         });
 
-  const viewer = cached ? null : await getEntitlementViewer();
+  const viewer = cached && !input.replacing ? null : await getEntitlementViewer();
 
-  if (!cached && !viewer) {
+  if ((!cached || input.replacing) && !viewer) {
     return { status: "unauthorized" };
   }
 
-  const started = await startReading({ input, material, userId: session.user.id, viewer });
+  const started = await startReading({
+    cached: Boolean(cached),
+    input,
+    material,
+    userId: session.user.id,
+    viewer,
+  });
 
   if (!("draft" in started)) {
     return started;

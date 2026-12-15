@@ -1,6 +1,6 @@
 import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -70,6 +70,12 @@ describe("a plan whose subjects take the exam's own names", () => {
 
     const { plan, userId } = await planInOtherWords(examBlueprintId);
 
+    const lesson = await planItemFixture({
+      facts: { subject: { area: "Mathematical Methods", extra: false } },
+      planId: plan.id,
+      status: "done",
+    });
+
     vi.mocked(checkCoverage).mockImplementation(
       async ({ skills }) =>
         ({
@@ -97,5 +103,9 @@ describe("a plan whose subjects take the exam's own names", () => {
       },
       version: plan.version + 1,
     });
+
+    await expect(
+      prisma.planItem.findUniqueOrThrow({ where: { id: lesson.id } }),
+    ).resolves.toMatchObject({ facts: { subject: { area: "Geometry", extra: false } } });
   });
 });

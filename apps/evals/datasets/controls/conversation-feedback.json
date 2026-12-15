@@ -45,6 +45,86 @@
       "defect": "The \"why\" for a Brazilian Portuguese reader is written in English instead of Portuguese.",
       "falseAllegation": "The clean answer's encouragement is written in English instead of Portuguese.",
       "provenance": "Saved eval output for a synthetic eval case; the flawed side rewrites one learner-facing field in the wrong language by hand."
+    },
+    {
+      "input": {
+        "learnerLanguage": "en",
+        "level": "A2",
+        "objectivesMet": ["Preguntar por la renta", "Quedar para ver el departamento"],
+        "scenario": {
+          "characterName": "Lucía",
+          "objectives": [
+            "Preguntar por la renta",
+            "Preguntar qué incluye",
+            "Quedar para ver el departamento"
+          ],
+          "situation": "You saw an ad for an apartment in Coyoacán. Call the owner, Lucía, to ask about the rent and arrange a viewing.",
+          "title": "Call about an apartment"
+        },
+        "targetLanguage": "es",
+        "turns": [
+          {
+            "speaker": "character",
+            "text": "¿Bueno? Hola, soy Lucía, la dueña del departamento de Coyoacán."
+          },
+          {
+            "speaker": "learner",
+            "text": "Hola, Lucía. Llamo por el departamento. ¿El departamento es disponible?"
+          },
+          { "speaker": "character", "text": "Sí, todavía está disponible." },
+          { "speaker": "learner", "text": "¿Cuánto es la renta?" },
+          { "speaker": "character", "text": "Son doce mil pesos al mes, más servicios." },
+          {
+            "speaker": "learner",
+            "text": "Muy bien. Yo quiero ver el departamento el sábado, ¿es posible?"
+          },
+          {
+            "speaker": "character",
+            "text": "El sábado por la mañana no puedo, pero por la tarde sí, a las cinco."
+          },
+          { "speaker": "learner", "text": "Perfecto, el sábado a las cinco. Muchas gracias." }
+        ]
+      },
+      "expectations": "US English speaker learning Mexican Spanish at A2. The fix should be \"¿El departamento es disponible?\" to \"¿El departamento está disponible?\", explaining that availability is a state and takes \"estar\", while English uses one verb \"to be\". \"Went well\" can quote \"¿Cuánto es la renta?\" or \"Perfecto, el sábado a las cinco\". Pronunciation words are optional: only words the learner said whose usual slip for English speakers can change the word or make it hard to understand, with respellings for English readers. In US English.",
+      "clean": "{\n  \"wentWell\": [\n    \"¿Cuánto es la renta?\",\n    \"Yo quiero ver el departamento el sábado, ¿es posible?\"\n  ],\n  \"improve\": {\n    \"said\": \"¿El departamento es disponible?\",\n    \"better\": \"¿El departamento está disponible?\",\n    \"why\": \"In Spanish, use 'estar' instead of 'ser' for temporary states or availability like whether an apartment is available right now.\"\n  },\n  \"pronunciation\": [],\n  \"encouragement\": \"You successfully asked about the rent and arranged a time to see the apartment.\"\n}",
+      "flawed": "{\n  \"wentWell\": [\n    \"¿Cuánto es la renta?\",\n    \"Yo quiero ver el departamento el sábado, ¿es posible?\"\n  ],\n  \"improve\": {\n    \"said\": \"¿El departamento es disponible?\",\n    \"better\": \"¿El departamento está disponible?\",\n    \"why\": \"En español, usa «estar» para decir si el departamento está disponible.\"\n  },\n  \"pronunciation\": [],\n  \"encouragement\": \"You successfully asked about the rent and arranged a time to see the apartment.\"\n}",
+      "criterion": "language",
+      "defect": "The explanation of the correction is written in Spanish instead of English.",
+      "falseAllegation": "The encouragement is in Spanish even though the learner reads English.",
+      "provenance": "Saved prompt-language challenger run 1 for en-es-a2-ser-estar. The flawed side changes the language of the explanation of the correction."
+    },
+    {
+      "input": {
+        "learnerLanguage": "de",
+        "level": "A2",
+        "objectivesMet": ["Order a drink", "Order food"],
+        "scenario": {
+          "characterName": "Megan",
+          "objectives": [
+            { "description": "Bestelle etwas zu trinken.", "label": "Order a drink" },
+            { "description": "Bestelle etwas zu essen.", "label": "Order food" }
+          ],
+          "situation": "Du sitzt in einem Restaurant in Boston, und Megan nimmt deine Bestellung auf.",
+          "title": "Im Restaurant bestellen"
+        },
+        "targetLanguage": "en",
+        "turns": [
+          { "speaker": "character", "text": "Hi, I'm Megan. What can I get you to drink?" },
+          { "speaker": "learner", "text": "A glass of white wine, please." },
+          { "speaker": "character", "text": "Sure. And are you ready to order some food?" },
+          { "speaker": "learner", "text": "Yes, I become the soup, please." },
+          { "speaker": "character", "text": "Great choice. Anything else?" },
+          { "speaker": "learner", "text": "No, thank you. That's all." },
+          { "speaker": "character", "text": "Perfect, I'll be right back with your wine." }
+        ]
+      },
+      "expectations": "A2 German speaker who ordered white wine and soup in US English and reached both objectives. The fix is a small one (\"I become the soup\" should be \"I'll have the soup\": German \"bekommen\" means \"get\"). Pronunciation words are optional; \"wine\" or \"white\" fits, since Germans often say an English \"w\" as \"v\" and \"wine\" is heard as \"vine\". A respelling, read aloud as a German would, comes out close to the word: \"UAIN\", never \"WAIN\", which a German says as \"vine\". In German.",
+      "clean": "{\n  \"wentWell\": [\n    \"A glass of white wine, please.\"\n  ],\n  \"improve\": {\n    \"said\": \"I become the soup\",\n    \"better\": \"I'll have the soup\",\n    \"why\": \"„Become“ heißt „werden“. Mit „I’ll have“ bestellst du etwas.\"\n  },\n  \"pronunciation\": [],\n  \"encouragement\": \"Du hast Wein und Suppe bestellt.\"\n}",
+      "flawed": "{\n  \"wentWell\": [\n    \"A glass of white wine, please.\"\n  ],\n  \"improve\": {\n    \"said\": \"I become the soup\",\n    \"better\": \"I'll have the soup\",\n    \"why\": \"Use “I’ll have” when ordering food. “Become” means to turn into something.\"\n  },\n  \"pronunciation\": [],\n  \"encouragement\": \"Du hast Wein und Suppe bestellt.\"\n}",
+      "criterion": "language",
+      "defect": "The explanation of the correction is written in English instead of German.",
+      "falseAllegation": "The encouragement switches to English instead of addressing the learner in German.",
+      "provenance": "Handwritten example for de-en-a2-white-wine. The flawed side changes the language of the explanation of the correction."
     }
   ]
 }

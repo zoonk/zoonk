@@ -6,11 +6,16 @@ import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { NOT_A_CAPSULE } from "../../lesson-player/_utils/lesson-runs";
-import { finishLessonChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
+import {
+  finishLessonChapters,
+  readFinishedChapter,
+  toFinishedChapterIds,
+} from "../../mind-maps/finished-chapters";
 import { mergeLearningEventContentIds } from "../../stats/record-learning-event";
 import { readBlockPayload } from "../block-payload";
 import { oweBlockCompletion } from "../settle-owed-session-day";
 import { completeLessonPlanItems, scheduleLessonCanDos } from "./plan-items";
+import { trackBlockCompleted } from "./session-events";
 import { type StudySessionRow } from "./study-session-access";
 
 const lessonIdsSchema = z.object({ lessonId: z.string() });
@@ -20,7 +25,7 @@ class LessonBlockUnchangedError extends Error {
   override name = "LessonBlockUnchangedError";
 }
 
-export function readFinishedLessonId(contentIds: unknown): string | null {
+function readFinishedLessonId(contentIds: unknown): string | null {
   return lessonIdsSchema.safeParse(contentIds).data?.lessonId ?? null;
 }
 
@@ -51,7 +56,7 @@ export async function findLessonFinish({
   userId,
 }: {
   block: StudySessionBlock;
-  session: StudySessionRow;
+  session: Pick<StudySessionRow, "localDate">;
   timeZone: string;
   userId: string;
 }) {
@@ -104,7 +109,7 @@ export async function findLessonFinish({
 }
 
 /** Returns false when already done; lesson rewards were paid by its completion and must not be added again. */
-export async function markLessonBlockDone({
+async function markLessonBlockDone({
   block,
   brainPower,
   eventId,
@@ -179,4 +184,54 @@ export async function markLessonBlockDone({
   }
 
   return true;
+}
+
+export async function loadLessonResult(owned: {
+  block: StudySessionBlock;
+  session: Omit<StudySessionRow, "blocks">;
+  timeZone: string;
+  userId: string;
+}) {
+  const finish = await findLessonFinish(owned);
+
+  if (!finish) {
+    return null;
+  }
+
+  const lessonId = owned.block.lessonId ?? readFinishedLessonId(finish.contentIds);
+  const progress = await prisma.userProgress.findUnique({ where: { userId: owned.userId } });
+
+  const { goalId } = owned.session;
+
+  const done =
+    owned.block.status === "active" &&
+    (await markLessonBlockDone({
+      block: owned.block,
+      brainPower: finish.brainPower,
+      eventId: finish.id,
+      firstCompletion: finish.kind === "lesson",
+      goalId,
+      lessonId,
+      timeZone: owned.timeZone,
+      userId: owned.userId,
+    }));
+
+  if (done) {
+    trackBlockCompleted({ block: owned.block, seconds: finish.seconds, session: owned.session });
+  }
+
+  // A concurrent finisher may have written the chapter while we tried to close an active block.
+  const event =
+    owned.block.status === "active"
+      ? await prisma.learningEvent.findUniqueOrThrow({
+          select: { contentIds: true },
+          where: { id: finish.id },
+        })
+      : finish;
+
+  return {
+    finish,
+    finishedChapter: await readFinishedChapter(event.contentIds),
+    totalBrainPower: Number(progress?.totalBrainPower ?? 0),
+  };
 }

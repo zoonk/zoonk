@@ -16,6 +16,11 @@ typeOverrides:
     # doesn't decode is skipped instead of failing the catalog.
     CodeLanguageCatalog: ZoonkWire.CodeLanguageCatalog
     LessonMap: ZoonkWire.LessonSummary
+    LessonPlace: ZoonkWire.LessonPlace
+    LessonPlaceChallenge: ZoonkWire.LessonPlace.Challenge
+    LessonPlaceExample: ZoonkWire.LessonPlace.Example
+    LessonPlaceGuess: ZoonkWire.LessonPlace.Guess
+    LessonPlaceMissing: ZoonkWire.LessonPlace.Missing
     LessonStepAnswer: ZoonkWire.LessonAnswer
     LessonStepAnswerOutput: ZoonkWire.LessonAnswer
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
@@ -24,6 +29,7 @@ typeOverrides:
     StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
 filter:
   operations:
+    - acknowledgeMistakeIdeas
     - adaptPlanFromMock
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
@@ -33,6 +39,7 @@ filter:
     - answerTestOut
     - askMaterialQuestion
     - cancelStripeSubscription
+    - changeChapterLessons
     - checkLanguageConversationObjectives
     - claimCourseCertificate
     - claimCurrentUserStudyReminderOffer
@@ -162,6 +169,7 @@ filter:
     - getLessonQuestionThread
     - getLibraryLesson
     - getLibraryLessonFit
+    - getLibraryLessonProgress
     - getLibraryLessonReadiness
     - getLibraryMindMap
     - getMistakePattern
@@ -222,6 +230,7 @@ filter:
     - previewPlanChange
     - recordMockPlay
     - redeemLanguageConversationSdp
+    - releaseConfirmedSetup
     - reportExamResult
     - requestCurrentUserStepExampleLine
     - requestSpeechClip
@@ -259,5 +268,6 @@ filter:
     - setCurrentUserReadingScript
     - updateGoalFocusTest
     - updateLibraryLessonClock
+    - updateLibraryLessonPlace
     - updateMemoryFact
     - updateOwnLevel

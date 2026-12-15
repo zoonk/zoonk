@@ -56,7 +56,6 @@
   "essay_lines_used": "6eef4160fe7d70f3ab457a81fe5dd9a6909ad8e895aa3c2936ab425ddd7dd82e",
   "essay_minus": "7599382f501dc8ace1a70312c591a206aae72771f6d4348d46641bd6534a663c",
   "essay_minus_range": "aaf22b7a4030f9fa30256d4564a6296f8bda230f68dee806fcf4f540a02ba888",
-  "essay_more_tomorrow": "892073ad7ad02fcda04e750e76b174f597c7047fefa148ed085ac717e2eab2b2",
   "essay_next_step": "9d088e573dc8c3c3855851fd6355a33d2f06b30504bbcc815707e5fd774f42c3",
   "essay_no_more_grading": "e76eafb44f750ff87fcd2d69010b8aa83824e62113379e84455ac5803e9f886d",
   "essay_no_points_in_notice": "50fcf3c95375c7e8c9b615294a54f27ff38ffc8d3c5f0114244da3150222f298",
@@ -104,6 +103,7 @@
   "essay_write_lines_question": "fc28c732462de925562eac8711962e8b1d0717ced420c38190674c780ef9ae95",
   "essay_write_question_number": "0d246d40eb383a621a5daf37f958a4a3eefddd941b05bd6152ee51e86488dfae",
   "essay_write_the_question": "94aaba87857359c800f963707edc4b7216ce2dd4c0b43995899ddf469daf2ecb",
+  "essay_write_tomorrow": "b2c6f22883729f9b5fdcbd94b4f5a1760ad0757217ea7ee8cafb04addf7e3771",
   "essay_writing_exercise": "4b2cd42f10003b06931abb9e6ba5db963a3e89875191b5b494510a4fc5dfd094",
   "essay_writing_exercise_detail": "fda1b0ebd1b85e6dc48a45dc6ab70ec0323f5f314254d31f5f2e53ecce76a233",
   "essay_writing_practice": "b1c60f671253c31207b5a6db3e3f0eeac9d145f4da50ff2270775641d2f2487c",
@@ -233,7 +233,7 @@
     <string name="essay_removed">Esta questão não está mais na sua prova</string>
     <string name="essay_removed_detail">O edital da sua prova mudou, então esse tópico saiu do seu plano. Nada foi corrigido.</string>
     <string name="essay_no_more_grading">Hoje não dá para corrigir mais</string>
-    <string name="essay_more_tomorrow">Amanhã você terá mais.</string>
+    <string name="essay_write_tomorrow">Você pode escrever sua resposta amanhã.</string>
     <string name="essay_left_for_tomorrow">Para amanhã</string>
     <string name="essay_part_minimum">Mínimo para passar na prova discursiva: %1$s dos pontos</string>
     <string name="essay_part_minimum_points">Pontuação mínima para passar na prova discursiva: %1$s pontos no total</string>
