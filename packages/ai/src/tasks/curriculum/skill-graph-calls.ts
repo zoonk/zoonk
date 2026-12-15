@@ -112,7 +112,6 @@ export type SkillGraphParams = {
     course: { key: string; title: string };
     description: string;
     key: string;
-    level: (typeof COURSE_LEVELS)[number];
     name: string;
   } | null;
   librarySkills?: boolean;
@@ -197,7 +196,6 @@ function buildUserPrompt({ params, part }: { params: SkillGraphParams; part: Gra
         course: firstSkill.course,
         description: firstSkill.description,
         key: firstSkill.key,
-        level: firstSkill.level,
         name: firstSkill.name,
       }),
     }),
