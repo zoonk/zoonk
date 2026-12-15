@@ -3,8 +3,12 @@ import { type Citation } from "./blueprint-contract";
 import { describePoints, toFacts } from "./blueprint-fact-claims";
 import { type KeptFacts } from "./blueprint-kept";
 import { type ExtractionDocument, type Passage } from "./blueprint-passages";
-import { isPassageInDocument } from "./passage-check";
-import { type CriterionPlace, describeLevel, nameCriterion } from "./written-claim-names";
+import {
+  type CriterionPlace,
+  describeLevel,
+  isWordForWord,
+  nameCriterion,
+} from "./written-claim-names";
 import { writtenGradingSchema } from "./written-grading";
 
 type Task = NonNullable<BlueprintExtraction["mock"]>["sections"][number]["tasks"][number];
@@ -224,7 +228,7 @@ export function writtenRuleFacts({
 
   const isQuoted: IsQuoted = ({ document, text }) => {
     const source = documents[document - 1]?.text;
-    return Boolean(source) && isPassageInDocument({ passage: text, text: source ?? "" });
+    return Boolean(source) && isWordForWord({ quote: text, text: source ?? "" });
   };
 
   return task.grading

@@ -1,5 +1,5 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
-import { normalizeText } from "./passage-check";
+import { WORD_PATTERN, normalizeText } from "./passage-check";
 
 type Task = NonNullable<BlueprintExtraction["mock"]>["sections"][number]["tasks"][number];
 type Criterion = NonNullable<Task["grading"]>["criteria"][number];
@@ -7,11 +7,28 @@ type Criterion = NonNullable<Task["grading"]>["criteria"][number];
 export type CriterionPlace = { count: number; criterion: Criterion; index: number };
 
 const LEVEL_LABEL_WORDS = 12;
+const MIN_QUOTED_WORDS = 3;
+
+let lastWords: { line: string; text: string } | null = null;
+
+function toWordLine(text: string): string {
+  return ` ${normalizeText(text).match(WORD_PATTERN)?.join(" ") ?? ""} `;
+}
+
+/** Every word of `quote` in order with nothing between them: only punctuation and spacing differ. */
+export function isWordForWord({ quote, text }: { quote: string; text: string }): boolean {
+  if (lastWords?.text !== text) {
+    lastWords = { line: toWordLine(text), text };
+  }
+
+  const words = toWordLine(quote);
+  return words.split(" ").length - 2 >= MIN_QUOTED_WORDS && lastWords.line.includes(words);
+}
 
 /**
  * A long descriptor's passage skips part of it with "…", and a checker rejects the words it skipped.
- * When code finds the descriptor in the document, as it finds a passage, the checker only places the
- * level and its points, so its opening words name it.
+ * When code finds the descriptor word for word in the document, the checker only places the level and
+ * its points, so its opening words name it.
  */
 export function describeLevel({ quoted, text }: { quoted: boolean; text: string }): string {
   const words = text.split(/\s+/u);

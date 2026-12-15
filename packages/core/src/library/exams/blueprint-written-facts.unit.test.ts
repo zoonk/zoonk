@@ -211,7 +211,7 @@ describe("citing a written task's scoring sheet", () => {
 
     const unread = {
       ...long,
-      text: "Partial solution: one law is named, no forces are drawn and the numbers never reach a result",
+      text: LINES.argumentLong.replace("states every law", "states no law"),
     };
 
     const [criterion] = sheet().criteria;
