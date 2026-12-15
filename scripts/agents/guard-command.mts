@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 
 const GIT = String.raw`\bgit(?:\s+(?:-[Cc]\s+\S+|--no-pager|--[\w-]+=\S+))*\s+`;
 const ARGS = String.raw`(?:[^;&|\n]*\s)?`;
+const GAP = String.raw`(?:[^\S\n]|\\\n)+`;
+const FLAGS = String.raw`(?:${GAP}(?:-o${GAP}\S+|-[^\s;&|]+))*`;
+const REF = String.raw`(?!tag\s)[^-\s;&|<>#:\\)][^\s;&|<>)]*(?=$|[\s;&|)])`;
 
 const RULES = [
   {
@@ -29,6 +32,15 @@ const RULES = [
     pattern: /\bgit\b[^;&|\n]*\bpush\b[^;&|\n]*(?:--force(?:-with-lease)?\b|\s-f\b)/u,
     reason:
       "Push new commits instead: a force-push rewrites a branch other agents and reviewers have pulled.",
+  },
+  {
+    // Two or more branches after the remote, every branch at once, or gh-stack's single push.
+    pattern: new RegExp(
+      String.raw`${GIT}push(?![^;&|\n]*\s(?:--delete|-d)\b)(?:${FLAGS}${GAP}${REF}${FLAGS}${GAP}${REF}${FLAGS}${GAP}${REF}|[^;&|\n]*\s--(?:all|branches|mirror)\b)|\bgh\s+stack\s+(?:push|submit|sync)\b(?![^;&|\n]*\s(?:--help|-h)\b)`,
+      "u",
+    ),
+    reason:
+      "Push each branch on its own, the bottom of the stack first: `git push origin <bottom> && git push origin <next>`. When one push updates a pull request's branch and its base, GitHub starts every check twice and cancels one copy, and the cancelled copy can block the merge until someone reruns it.",
   },
   {
     pattern: new RegExp(
