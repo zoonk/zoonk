@@ -9,7 +9,7 @@ export function useTestFacts() {
   const formatDuration = useFormatDuration();
 
   const question = ({ number, total }: { number: number; total: number }): string =>
-    t("Question {number, number} of {total, number}", { number, total });
+    t("Question {number, number} of up to {total, number}", { number, total });
 
   return {
     about: (minutes: number): string =>

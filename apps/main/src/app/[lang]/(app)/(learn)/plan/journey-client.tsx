@@ -4,6 +4,7 @@ import {
   renameGoalAction,
   setGoalStatusAction,
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
+import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { claimCourseCertificateAction } from "@/components/learn/certificate-actions";
 import { recordCertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
@@ -33,6 +34,7 @@ import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-a
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
 import { currentVisit } from "@zoonk/utils/page-visit";
+import { useState } from "react";
 
 function useGoalStatus({
   goalId,
@@ -42,8 +44,11 @@ function useGoalStatus({
   status: GoalStatusControl["status"];
 }): GoalStatusControl {
   const router = useRouter();
+  const [limited, setLimited] = useState(false);
 
   return {
+    activeGoals: <LearnGoalMenu activeOnly />,
+    limited,
     onRename: (displayName) => renameGoalAction(goalId, displayName),
     onSetStatus: async (next) => {
       const here = next === "archived" ? openingHere() : stayingHere();
@@ -54,6 +59,10 @@ function useGoalStatus({
       }
 
       const outcome = answered.answer;
+
+      if (next === "active") {
+        setLimited(outcome === "limitReached");
+      }
 
       if (outcome === "saved" && next === "archived") {
         router.push("/today");
@@ -69,11 +78,21 @@ function useGoalStatus({
 
 type PlanlessGoal = { goalId: string; goalStatus: GoalStatusControl["status"]; goalTitle: string };
 
-export function JourneySetupClient({ goalId, goalStatus, goalTitle }: PlanlessGoal) {
+export function JourneySetupClient({
+  goalId,
+  goalStatus,
+  goalTitle,
+  stage,
+}: PlanlessGoal & { stage: "setup" | "test" | "result" }) {
   const status = useGoalStatus({ goalId, status: goalStatus });
 
   return (
-    <JourneySetup continueHref={`/start/${goalId}`} goalStatus={status} goalTitle={goalTitle} />
+    <JourneySetup
+      stage={stage}
+      continueHref={`/start/${goalId}`}
+      goalStatus={status}
+      goalTitle={goalTitle}
+    />
   );
 }
 

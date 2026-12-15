@@ -149,11 +149,13 @@ fun AnswerOption(
     val several = role == Role.Checkbox
     val marked = several || role == Role.RadioButton
     val keyGlyph = glyph ?: verdictGlyph
+    val digit = pickKey(marker - 1)
     val interactions = remember { MutableInteractionSource() }
     val indication = LocalIndication.current
     val inputModes = LocalInputModeManager.current
     val label = MaterialTheme.typography.labelLarge.copy(lineHeight = 24.sp)
-    val optionStyle = label.copy(lineBreak = label.lineBreak.copy(strategy = LineBreak.Strategy.Simple))
+    val strategy = if (tag == null) LineBreak.Strategy.Balanced else LineBreak.Strategy.Simple
+    val optionStyle = label.copy(lineBreak = label.lineBreak.copy(strategy = strategy))
     val spokenResult =
         when {
             result == AnswerResult.Guess || (result != null && picked && guessed) -> stringResource(R.string.answer_tag_your_guess)
@@ -207,9 +209,9 @@ fun AnswerOption(
             } else {
                 {
                     OptionKey(
-                        marker,
+                        digit ?: 0,
                         picked && result == null && !marked,
-                        (if (key == AnswerKey.Visible || keyGlyph != null) Modifier else Modifier.reservesRoom())
+                        (if ((key == AnswerKey.Visible && digit != null) || keyGlyph != null) Modifier else Modifier.reservesRoom())
                             .drawnIn { drawn.value }
                             .then(
                                 if (stacked) {

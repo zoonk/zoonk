@@ -2,9 +2,11 @@ import { generateText, streamText } from "ai";
 import { MockLanguageModelV4, convertArrayToReadableStream } from "ai/test";
 import { describe, expect, it, vi } from "vitest";
 import { isTimeoutError } from "../../evaluate/evaluation-timeout";
+import { captureAiGeneration } from "../../provenance/ai-generation-sink";
 import { extractExamBlueprint } from "./extract-exam-blueprint";
 import type * as Ai from "ai";
 
+vi.mock("../../provenance/ai-generation-sink", () => ({ captureAiGeneration: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("./extract-exam-blueprint.prompt.md", () => ({ default: "Read the exam's documents." }));
 vi.mock("./extract-question-formats.prompt.md", () => ({ default: "List the formats." }));
@@ -86,7 +88,7 @@ const topicsBySubject: Record<string, string[]> = {
   "Língua Portuguesa": ["1 Compreensão de textos", "2 Ortografia"],
 };
 
-async function answerReading(): Promise<void> {
+async function answerReading(raw?: string): Promise<void> {
   const model = new MockLanguageModelV4({
     doStream: {
       stream: convertArrayToReadableStream([
@@ -94,7 +96,9 @@ async function answerReading(): Promise<void> {
         { delta: JSON.stringify(reading), id: "answer", type: "text-delta" as const },
         { id: "answer", type: "text-end" as const },
         {
-          finishReason: { raw: "stop", unified: "stop" as const },
+          finishReason: raw
+            ? { raw, unified: "content-filter" as const }
+            : { raw: "stop", unified: "stop" as const },
           type: "finish" as const,
           usage: USAGE,
         },
@@ -182,6 +186,29 @@ function readFailing(corrections?: Parameters<typeof extractExamBlueprint>[0]["c
 }
 
 describe(extractExamBlueprint, () => {
+  it.each(["RECITATION", "SAFETY"])(
+    "records a paid %s stop even with a parseable answer",
+    async (reason) => {
+      await answerReading(reason);
+      vi.mocked(streamText).mockClear();
+
+      await expect(
+        extractExamBlueprint({ documents: [notice], exam: "PF", readFollowUps: false }),
+      ).rejects.toMatchObject({ rawFinishReason: reason });
+
+      expect(streamText).toHaveBeenCalledOnce();
+
+      expect(captureAiGeneration).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          failed: true,
+          provenance: expect.objectContaining({
+            usage: expect.objectContaining({ outputTokens: 10 }),
+          }),
+        }),
+      );
+    },
+  );
+
   it("reports a reading whose deadline ran out while the provider's retries waited as a timeout", async () => {
     // The reading's own deadline (`timeout`) ending a retry's wait: the AI SDK throws an
     // AbortError, which a workflow step takes for a cancellation and never retries.

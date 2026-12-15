@@ -14,6 +14,7 @@
   "certificates_caption_course_tested_out": "d72835f80bccd879a3e2ee450ff1bcb4f6c70d994c7a5cb2c36baf973d9b0b39",
   "certificates_caption_level": "26bbec1d322e3cd84befbae8b67bdf32b4b18adcd7fbc441e466b6dfad4183fc",
   "certificates_certificate": "adb8e5b11e4d7565be9991850aba0fa8d71a627c60f51da53392b1f351e2f481",
+  "certificates_challenges": "b7fa3a9211b48f37d1ca8921c9040cd63c2314516452cee41e0a33326268bf98",
   "certificates_change": "705948faa91a3351dae99e9671845004c59f7ee3443abcc07f76a30388cd49fb",
   "certificates_check_the_link": "6b49cc36b099c34767cdf222db58d06031db86f9a422a2697dcd4a286cad2a01",
   "certificates_continue_learning": "87f9da6d2ed8c49a636dae295789f39e09262408e088e20a08b3054e4d16bd82",
@@ -34,6 +35,7 @@
   "certificates_download": "b07cae933bc6b52d6ee57296f3a099d7f5522dd226fbac71cc5c121c37801db4",
   "certificates_downloaded": "1eca5503d6653bb31f5cf88e038826a0666f88b0028c0edeec5caaca39cffa22",
   "certificates_empty_title": "b31835070fc09afc590c0917804d87f230d193f0193a71ed07d81ccf8a7a17ff",
+  "certificates_finish": "2aaeb77dedf3afa4c67f95fed8fe719825a465bd3c791cb47319a39389693ad5",
   "certificates_gate_title": "7923aaba939c11c8296e14da7c6f8afbc5e98171373a87d9fc1e65298cd12f9c",
   "certificates_get": "c0eb7a898ca0a2261536fe476e4d803790b9420f95385e96da85e379aec5f73e",
   "certificates_issued_on": "b411be2fcab85fe4ab8efa05abfa144251f8bfd71c354352b4084ea51bed629e",
@@ -65,20 +67,19 @@
   "certificates_name_placeholder": "177c404a6b25119a11d33b063b228465a35cabd51c614619d9e9afd36209ad89",
   "certificates_name_save_failed": "6738153ccc378efbf3d748d6d14ff469e2fa3831fb5023c255169385b371671e",
   "certificates_not_found": "70e4c98448d2d7551e32db2e305e0864bf0186e9d4ebcb1166a7cbbc7705f999",
-  "certificates_of_completion": "eec972326df2c69e6133fc01995e78ee800e2d405964cb5719087ec4971cfbda",
   "certificates_picture_failed": "ac13e6b0ffb77454fbb0cded9ba22a2a9285f70e059099c296c659fa201ae2e2",
-  "certificates_plan_share": "3882f26c968899b63a90e845301f89d7525bcda2e32d0263d4e5e2e621e891c0",
   "certificates_print": "60c87b26e13ce7a90406b36466b7ec09e3fe994e28323e0484f55ca6a024677e",
   "certificates_recipient_name": "7471bb3a5c9a0512d006405be3baa9d01ed11fd8fc12a5ccc3018db3a364cab9",
   "certificates_save": "74fad0e2090c7383d8ed00a094247d79474050ced9a141bcbd16100370bff45e",
   "certificates_see_full": "8448b27cf086a5f87f3111363c6dbf560e1143e874a505c923aabb8aae690401",
   "certificates_share": "d2c91bcedf7d378b719e6f4b46970aa5f23ac160a592fb0624380f0243cb51e4",
+  "certificates_study": "9e0142b8c53a84cfabcfed27ad8ab9efb674da35ad29bc60cdd929b19e223e8d",
+  "certificates_tested_out": "1970da11acebc0ae182a1fc1e42d73c114c5798c36e94427f42e58deb7d29112",
   "certificates_title": "269aac309b2a2f38240b639c2c8bcf97ba08e4f6dd65c48c3032911e0f5fd50b",
   "certificates_topics_covered": "dafd7e17ebfee389b06f0bdacef4020a1d8625a59ee6cd835808e11abe323dfa",
   "certificates_verified": "573a1ee0c8b125357841dd1648132a3b53759ae1de86acbf30af4a5d8b9e2b0a",
   "certificates_view": "ca118f9eac8814366e7c0ceb73585d2e5ffb7c7fc95edc84ae002f8b411fb8af",
-  "certificates_view_several": "a63b9ce8847d9af9b0c42c9e3da77b3eb21c276aa8efd6718ed7a1a2878f927f",
-  "certificates_your_next": "1ab7881d83bcf87a2b92880552c3f52e99c57cc41c82ba66afad3a733f859d6f"
+  "certificates_view_several": "a63b9ce8847d9af9b0c42c9e3da77b3eb21c276aa8efd6718ed7a1a2878f927f"
 }
 -->
 <resources>
@@ -90,11 +91,10 @@
     <string name="certificates_course_level">%1$s · %2$s</string>
     <string name="certificates_empty_title">Aún no tienes certificados</string>
     <string name="certificates_continue_learning">Seguir aprendiendo</string>
-    <string name="certificates_your_next">Tu próximo certificado</string>
-    <!-- Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”. -->
-    <string name="certificates_plan_share">%1$s de tu plan</string>
-    <!-- The kind of document, above the learner's name on a certificate. -->
-    <string name="certificates_of_completion">Certificado de finalización</string>
+    <string name="certificates_finish">Completar un nivel o un plan</string>
+    <string name="certificates_study">Estudiar al menos la mitad de las lecciones</string>
+    <string name="certificates_tested_out">Las lecciones que la prueba confirma que ya conocías no cuentan como estudiadas.</string>
+    <string name="certificates_challenges">Ganar los desafíos requeridos</string>
     <string name="certificates_gate_title">Los certificados requieren una suscripción</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Ver certificado</string>

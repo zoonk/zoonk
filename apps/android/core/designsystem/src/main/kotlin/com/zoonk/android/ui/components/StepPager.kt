@@ -31,12 +31,15 @@ fun StepPagerActions(
     onIndexChange: (Int) -> Unit,
     ask: (@Composable () -> Unit)? = null,
     nextLabel: String? = null,
+    skipLabel: String? = null,
     finalAction: @Composable (main: Modifier) -> Unit,
 ) {
     BackHandler(enabled = index > 0) { onIndexChange(index - 1) }
 
     TaskActions(back = { StepBackButton(onClick = { onIndexChange(index - 1) }, enabled = index > 0) }, ask = ask) { main ->
-        if (index < count - 1) {
+        if (index < count - 1 && skipLabel != null) {
+            OutlinedButton(onClick = { onIndexChange(index + 1) }, modifier = main) { Text(skipLabel) }
+        } else if (index < count - 1) {
             Button(onClick = { onIndexChange(index + 1) }, modifier = main) { Text(nextLabel ?: stringResource(R.string.steps_continue)) }
         } else {
             finalAction(main)

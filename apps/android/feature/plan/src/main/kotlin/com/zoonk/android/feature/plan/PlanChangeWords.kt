@@ -78,7 +78,15 @@ fun audienceQuestion(practitioner: Boolean): String =
 @Composable
 fun planChangeOfficialDateLine(change: PlanChange): String? {
     val official = change.officialDate?.takeIf { change.status == PlanChange.Status.PROPOSED } ?: return null
-    return stringResource(R.string.plan_change_official_date, longDate(official.date.toJavaLocalDate()))
+    val day = official.date.toJavaLocalDate()
+    val target =
+        change.operations
+            .map { it.op }
+            .filterIsInstance<PlanOp.TargetDate>()
+            .lastOrNull()
+            ?.date
+    val line = if (target != null && target > day) R.string.plan_change_after_official_date else R.string.plan_change_official_date
+    return stringResource(line, longDate(day))
 }
 
 private const val OWN_LEVEL_SOURCE = "ownLevel"
@@ -106,11 +114,15 @@ private fun estimatedDateQuestion(ops: List<PlanOp>): String? {
 fun noticeDayText(
     date: LocalDate,
     estimated: Boolean,
-): String =
-    stringResource(
+    dayNumber: Int?,
+): String {
+    val day = longDate(date).replace('\u00A0', ' ')
+    val label = dayNumber?.let { stringResource(R.string.exam_day_time, stringResource(R.string.exam_format_day, it), day) } ?: day
+    return stringResource(
         if (estimated) R.string.plan_change_likely_date else R.string.plan_change_notice_says,
-        longDate(date).replace('\u00A0', ' '),
+        label,
     )
+}
 
 @Composable
 private fun balancedPractice() = factsLine(stringResource(R.string.plan_phase_practice), stringResource(R.string.plan_focus_balanced))

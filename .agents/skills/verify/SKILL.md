@@ -22,9 +22,13 @@ What a path can't size:
 
 Format, lint, typecheck and the affected tests for the change ([checks for a change](../../guides/checks.md)), then find the owner of every shared rule you touched and answer each item `pnpm verify:diff` lists: [automated checks](references/automated-checks.md).
 
-## 3. Use the change in the running app
+## 3. Try the changed path end to end
 
-Passing checks don't show the change working. Run the app on `pnpm start` and do what the change is for: click the button, submit the form, finish the lesson, reload to see it saved, come back as the same learner. [Using the running app](references/running-app.md) covers the web, the API, the native apps, server errors and AI output. For each new or changed entry point, also [attack it](references/attack.md).
+In the [running app](references/running-app.md), do what the change is for. Finish the lesson, reload to see it saved and come back as the same learner. For each new or changed entry point, also [attack it](references/attack.md).
+
+Fixtures can settle deterministic changes. When success depends on model behavior, including an eval's readers or checkers, run representative cases through the affected path end to end with live models within the task's authorization. Inspect the results, fix failures and rerun. Report actual spend, including experiments and failed attempts, and what remains unverified.
+
+If a cap, a no-spend instruction or required approval blocks that check, ask the designated decision maker to authorize the smallest useful run as soon as you see the gap. Say what offline checks can't prove, what you've spent and what the run would cost. Honor the restriction until explicitly changed. The check stays open until verified.
 
 ## 4. Measure the pages
 

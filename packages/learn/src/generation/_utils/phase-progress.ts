@@ -18,11 +18,9 @@ export type PhaseProgress<TPhase extends string> = {
 };
 
 const PERCENT = 100;
+const UNCONFIRMED_LIMIT = 97;
 
-export function getPhaseSteps<TPhase extends string>(
-  definition: Definition<TPhase>,
-  phase: TPhase,
-) {
+function getPhaseSteps<TPhase extends string>(definition: Definition<TPhase>, phase: TPhase) {
   return Object.entries(definition.steps).flatMap(([step, place]) =>
     place === phase ? [step] : [],
   );
@@ -55,9 +53,7 @@ function getFinishedShare<TPhase extends string>({
 }
 
 /** Phases that run at the same time make one stage, and stages run in order. */
-export function toStages<TItem extends { alongside?: boolean }>(
-  phases: readonly TItem[],
-): TItem[][] {
+function toStages<TItem extends { alongside?: boolean }>(phases: readonly TItem[]): TItem[][] {
   const starts = phases.flatMap((phase, index) => (phase.alongside && index > 0 ? [] : [index]));
   return starts.map((start, index) => phases.slice(start, starts[index + 1]));
 }
@@ -195,9 +191,9 @@ export function getPhaseProgress<TPhase extends string>({
         }),
       })),
     ),
-    progress: toPercent(
-      finished + sumOf(active.map((phase) => phase.share * phase.seconds)),
-      total,
+    progress: Math.min(
+      UNCONFIRMED_LIMIT,
+      toPercent(finished + sumOf(active.map((phase) => phase.share * phase.seconds)), total),
     ),
     target: toPercent(finished + sumOf(active.map((phase) => phase.seconds)), total),
   };

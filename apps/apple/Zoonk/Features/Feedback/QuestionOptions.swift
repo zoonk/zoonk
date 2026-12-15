@@ -21,24 +21,10 @@ private struct QuestionOptions: ViewModifier {
         skip, showsOptions: target != nil,
         label: Text("Question options", tableName: "Practice")
       ) {
-        if target != nil {
-          Button {
-            reporting = target
-          } label: {
-            Label {
-              Text("Report a problem", tableName: "Feedback")
-            } icon: {
-              Image(systemName: "flag")
-            }
-          }
+        if let target {
+          ReportProblemItem { reporting = target }
         }
       }
-      .feedbackSheet(
-        isPresented: Binding {
-          reporting != nil
-        } set: {
-          if !$0 { reporting = nil }
-        },
-        context: reporting ?? target ?? FeedbackContext(screen: "question"), isReport: true)
+      .reportProblemSheet($reporting)
   }
 }

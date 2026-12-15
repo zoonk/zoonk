@@ -41,7 +41,7 @@ data class LessonScreen(
     val secondTry: Boolean = false,
 )
 
-private val LessonStep.isMatchBoard: Boolean
+val LessonStep.isMatchBoard: Boolean
     get() = kind == StepKind.MatchColumns || (content as? StepContent.Activity)?.frame?.template == MATCH_PAIRS
 
 private const val MATCH_PAIRS = "matchPairs"

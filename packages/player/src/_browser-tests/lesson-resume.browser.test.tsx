@@ -41,7 +41,55 @@ async function answerRight() {
   await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 }
 
+async function reopenSql(query?: string) {
+  const sql = activityStep({ content: activityContentFixtures.sqlPlayground });
+  const lesson = buildLesson([sql, teachingStep("explanation"), teachingStep("check")]);
+
+  const resume = [
+    runAnswer({
+      answer: {
+        answer: { columns: ["answer"], kind: "rows", query, rows: [[7]] },
+        kind: "activity",
+      },
+      stepId: sql.id,
+    }),
+  ];
+
+  const adapters = buildAdapters(lesson, {
+    startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+  });
+
+  renderLessonPlayer({ adapters, lesson, resume });
+
+  await page.getByRole("button", { name: "Previous screen" }).click();
+
+  await expect.element(page.getByText("Your result: 1 row")).toBeVisible();
+
+  expect(adapters.checkStep).not.toHaveBeenCalled();
+
+  return page.getByRole("textbox", { name: "Query" });
+}
+
 describe("coming back to a lesson", () => {
+  it("keeps the summary after the last check with the checked answer one screen back", async () => {
+    const check = teachingStep("check");
+    const lesson = buildLesson([check, teachingStep("summary")]);
+    const resume = [runAnswer({ answer: { kind: "check", optionId: "likely" }, stepId: check.id })];
+
+    const adapters = buildAdapters(lesson, {
+      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+    });
+
+    renderLessonPlayer({ adapters, lesson, resume });
+
+    await expect.element(page.getByText(/An electron doesn't follow a path/u)).toBeVisible();
+
+    await page.getByRole("button", { name: "Previous screen" }).click();
+
+    await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeChecked();
+    expect(adapters.completeLesson).not.toHaveBeenCalled();
+  });
+
   it("only preselects an answer supplied when the player opens, checking it on a learner tap", async () => {
     const first = teachingStep("check");
     const lesson = buildLesson([first]);
@@ -63,6 +111,54 @@ describe("coming back to a lesson", () => {
 
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
     expect(adapters.checkStep).toHaveBeenCalledOnce();
+  });
+
+  it("resumes past a saved check when the original catalog answer is still in the link", async () => {
+    const first = teachingStep("check");
+
+    const lesson = buildLesson([
+      first,
+      {
+        ...teachingStep("explanation"),
+        content: { text: "Denser means more likely.", title: "Reading it" },
+      },
+      teachingStep("check"),
+    ]);
+
+    const adapters = buildAdapters(lesson);
+    const option = first.content.options[0];
+
+    if (!option) {
+      throw new Error("The first question needs an option");
+    }
+
+    renderLessonPlayer({
+      adapters,
+      firstAnswer: option.id,
+      lesson,
+      resume: [runAnswer({ stepId: first.id })],
+    });
+
+    await expect.element(page.getByText("Denser means more likely.")).toBeVisible();
+    expect(adapters.startLesson).not.toHaveBeenCalled();
+    expect(adapters.checkStep).not.toHaveBeenCalled();
+  });
+
+  it("reveals a guest's guess when the only saved answer is for a removed step", async () => {
+    const lesson = buildLesson([teachingStep("hook"), teachingStep("check")]);
+    const adapters = buildAdapters(lesson);
+
+    renderLessonPlayer({
+      adapters,
+      firstAnswer: "yes",
+      lesson,
+      resume: [runAnswer({ stepId: "removed" })],
+      viewer: { learnerId: null },
+    });
+
+    await expect.element(page.getByText(/The electron doesn't follow a path/u)).toBeVisible();
+    expect(adapters.startLesson).not.toHaveBeenCalled();
+    expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -241,6 +337,20 @@ describe("coming back to a lesson", () => {
 
     await expect.element(page.getByText("Your first pick: Add the tax")).toBeVisible();
     expect(adapters.checkStep).not.toHaveBeenCalled();
+  });
+
+  it("reopens the saved SQL query read-only with the rows it returned", async () => {
+    const query = "SELECT 7 AS answer";
+    const editor = await reopenSql(query);
+
+    await expect.element(editor).toHaveAttribute("readonly");
+    await expect.element(editor).toHaveValue(query);
+  });
+
+  it("shows legacy rows without an empty query editor", async () => {
+    const editor = await reopenSql();
+
+    await expect.element(editor).not.toBeInTheDocument();
   });
 
   it("shows a reopened code runner's right output beside a program that prints it", async () => {

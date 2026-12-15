@@ -22,7 +22,7 @@ private val ENGLISH =
         vector = { "vector $it" },
     )
 
-private const val GAP = "\u2005"
+private const val GAP = "\u00A0"
 
 class LessonMathTest {
     private fun math(latex: String) = typesetMath(latex, ENGLISH)
@@ -56,10 +56,16 @@ class LessonMathTest {
     }
 
     @Test
+    fun longEquationsCanWrapBeforeOperatorsWithoutSplittingNumbers() {
+        val equation = math("12x + 345 - 18x + 237 = 42x + 6")
+        assertTrue(equation.text.text.contains("237\u2005=${GAP}42x"))
+    }
+
+    @Test
     fun setsALongFractionAtFullSizeSoItsExponentsStayRaised() {
         val formula = math("\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}")
 
-        assertEquals("(\u2212b$GAP±$GAP√(b2$GAP\u2212${GAP}4ac))/(2a)", formula.text.text)
+        assertEquals("(\u2212b ±$GAP√(b2$GAP\u2212${GAP}4ac))/(2a)", formula.text.text)
 
         fun shifted(at: Int) = formula.text.spanStyles.any { it.start <= at && at < it.end && it.item.baselineShift != null }
         val square = formula.text.text.indexOf("b2")

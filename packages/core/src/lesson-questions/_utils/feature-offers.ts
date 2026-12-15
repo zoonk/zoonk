@@ -7,33 +7,18 @@ import {
   isLanguageRegion,
 } from "@zoonk/utils/language-regions";
 import { searchCourses } from "../../courses/search-courses";
-import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { hasCountryReading, isCountryGoal } from "../../goals/_utils/goal-content-country";
 import { MAX_GOAL_PROMPT_LENGTH } from "../../goals/goal-input-limits";
 import { loadDuePronunciation } from "../../language/pronunciation/load-due-pronunciation";
 import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
-import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { loadPracticeMistakes } from "../../mistakes/mistake-practice-eligibility";
 import { getLessonsBetweenEssays } from "../../sets/_utils/due-long-task";
 import { buildSyllabus } from "../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../view-models/syllabus/_utils/load-syllabus";
 import { type TutorToolOffer } from "../tutor-tool-offer-contract";
+import { getStartGoalAccess } from "./start-goal-access";
 import { type TutorToolResult } from "./tutor-tool-result";
-
-type StartGoalOffer = Extract<TutorToolOffer, { kind: "startGoal" }>;
-
-/** Plus offers cannot unlock its own daily cap; leave that refusal to goal creation. */
-function getStartGoalAccess(allowance: Allowance | null): StartGoalOffer["access"] {
-  if (!allowance || allowance.tier === "plus") {
-    return "open";
-  }
-
-  const { limit, used } = allowance.activeGoals;
-  const newGoalsLeft = allowance.items.find((item) => item.kind === "goal")?.remaining;
-  const atGoalLimit = limit !== null && used >= limit;
-
-  return atGoalLimit || newGoalsLeft === 0 ? "plusRequired" : "open";
-}
 
 async function findCatalogCourse({
   language,
@@ -123,9 +108,7 @@ export async function offerEssay(goal: Goal): Promise<TutorToolResult> {
 export async function offerMistakes(goal: Goal): Promise<TutorToolResult> {
   const skillIds = await loadGoalMistakeSkillIds(goal.id);
 
-  const open = await prisma.mistake.count({
-    where: { ...openVisibleMistakeWhere, skillId: { in: skillIds }, userId: goal.userId },
-  });
+  const { length: open } = await loadPracticeMistakes({ skillIds, userId: goal.userId });
 
   return open > 0
     ? { offer: { goalId: goal.id, kind: "mistakes", open }, status: "offered" }
