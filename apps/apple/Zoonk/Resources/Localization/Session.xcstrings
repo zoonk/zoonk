@@ -3455,65 +3455,6 @@
         }
       }
     },
-    "Diamond glasses!" : {
-      "comment" : "Glasses earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diamantbrille!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Lentes de diamante!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lunettes diamant !"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Occhiali a diamante!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ダイヤモンドのメガネ！"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다이아몬드 안경!"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okulary diamentowe!"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Óculos de diamante!"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elmas gözlük!"
-          }
-        }
-      }
-    },
     "Daily push reminder" : {
       "comment" : "Under a time of day: what the learner gets at that time, every day, as a notification on their phone.",
       "localizations" : {
@@ -3569,6 +3510,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Günlük bildirim hatırlatması"
+          }
+        }
+      }
+    },
+    "Diamond glasses!" : {
+      "comment" : "Glasses earned",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diamantbrille!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Lentes de diamante!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunettes diamant !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occhiali a diamante!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイヤモンドのメガネ！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다이아몬드 안경!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okulary diamentowe!"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos de diamante!"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elmas gözlük!"
           }
         }
       }
@@ -4103,6 +4103,65 @@
         }
       }
     },
+    "For finishing your first Trickster fight." : {
+      "comment" : "What earned the glasses",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für deinen ersten abgeschlossenen Kampf gegen den Trickser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por terminar tu primera pelea contra el Tramposo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour avoir terminé ton premier combat contre le Farceur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per aver completato la tua prima sfida contro il Briccone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初めてトリックスターとの戦いを終えた記念です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 트릭스터 대결을 완료하면 받을 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za ukończenie pierwszej walki ze Spryciarzem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por terminar sua primeira luta contra o Pegadinha."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk Hilebaz savaşını tamamladığın için."
+          }
+        }
+      }
+    },
     "For finishing your first writing task." : {
       "comment" : "What earned the glasses",
       "localizations" : {
@@ -4276,65 +4335,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlk zihin haritanı kaydettiğin için."
-          }
-        }
-      }
-    },
-    "For finishing your first Trickster fight." : {
-      "comment" : "What earned the glasses",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für deinen ersten abgeschlossenen Kampf gegen den Trickser."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por terminar tu primera pelea contra el Tramposo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour avoir terminé ton premier combat contre le Farceur."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per aver completato la tua prima sfida contro il Briccone."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めてトリックスターとの戦いを終えた記念です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 트릭스터 대결을 완료하면 받을 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Za ukończenie pierwszej walki ze Spryciarzem."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por terminar sua primeira luta contra o Pegadinha."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk Hilebaz savaşını tamamladığın için."
           }
         }
       }
@@ -7590,65 +7590,6 @@
         }
       }
     },
-    "This lesson didn't finish writing." : {
-      "comment" : "A lesson whose writing failed, offered again with Try again",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Lektion wurde nicht vollständig erstellt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se terminó de preparar esta lección."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La rédaction de cette leçon n’a pas abouti."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La scrittura di questa lezione non è stata completata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このレッスンの作成が完了しませんでした。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 레슨을 끝까지 만들지 못했어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się przygotować tej lekcji."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta aula não terminou de ser criada."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu dersin içeriği hazırlanamadı."
-          }
-        }
-      }
-    },
     "This lesson isn't available" : {
       "comment" : "A lesson its quality checks set aside",
       "localizations" : {
@@ -7885,61 +7826,61 @@
         }
       }
     },
-    "View" : {
-      "comment" : "Opens the certificate the learner just earned.",
+    "We couldn't get this lesson ready" : {
+      "comment" : "A lesson whose writing failed, offered again with Try again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ansehen"
+            "value" : "Wir konnten diese Lektion nicht vorbereiten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver"
+            "value" : "No pudimos preparar esta lección"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir"
+            "value" : "Nous n’avons pas pu préparer cette leçon"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizza"
+            "value" : "Non siamo riusciti a preparare questa lezione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "見る"
+            "value" : "このレッスンを準備できませんでした"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보기"
+            "value" : "이 레슨을 준비하지 못했어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobacz"
+            "value" : "Nie udało nam się przygotować tej lekcji"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver"
+            "value" : "A gente não conseguiu preparar esta aula"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görüntüle"
+            "value" : "Bu dersi hazırlayamadık"
           }
         }
       }

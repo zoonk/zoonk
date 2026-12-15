@@ -121,20 +121,23 @@ struct Stage<Object: View, Readouts: View>: View {
 /// Main's stage `Readout`: a drawn value over its words.
 struct StageReadout<Value: View>: View {
   let label: Text
+  var compact = false
   @ViewBuilder let value: Value
 
   var body: some View {
-    VStack(spacing: 8) {
+    VStack(spacing: compact ? 4 : 8) {
       ZStack {
-        Text(verbatim: "0")
-          .stageReadoutStyle()
-          .hidden()
+        if !compact {
+          Text(verbatim: "0")
+            .stageReadoutStyle()
+            .hidden()
+        }
         value
       }
-      .frame(minHeight: 44)
+      .frame(minHeight: compact ? nil : 44)
       .accessibilityHidden(true)
       label
-        .typeStyle(.body)
+        .typeStyle(compact ? .note : .body)
         .foregroundStyle(.mutedForeground)
         .multilineTextAlignment(.center)
     }

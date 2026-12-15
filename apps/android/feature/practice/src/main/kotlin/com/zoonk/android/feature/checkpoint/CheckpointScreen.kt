@@ -420,17 +420,31 @@ private fun DuelActions(
     onReportSaveFailure: () -> Unit,
 ) {
     if (state.error != null) {
-        SaveErrorText(state.saveFailures, onRetry = viewModel::retry.takeIf { !state.pending }, onReport = onReportSaveFailure)
+        SaveErrorText(state.saveFailures, onReport = onReportSaveFailure)
     }
     TaskActions { width ->
         val done = question == null || state.feedback != null
         val answer = state.selected ?: question?.initialAnswer
         Button(
             busy = state.pending,
-            onClick = { if (done) viewModel.next() else answer?.let(viewModel::confirm) },
+            onClick = {
+                when {
+                    state.error == DuelError.Finish -> viewModel.retry()
+                    done -> viewModel.next()
+                    else -> answer?.let(viewModel::confirm)
+                }
+            },
             modifier = if (state.pending || done) width.focusOnShow() else width,
             enabled = done || answer != null,
-        ) { Text(stringResource(if (done) R.string.practice_continue else R.string.practice_check)) }
+        ) {
+            val title =
+                when {
+                    state.error != null -> R.string.practice_try_again
+                    done -> R.string.practice_continue
+                    else -> R.string.practice_check
+                }
+            Text(stringResource(title))
+        }
     }
 }
 
@@ -617,7 +631,7 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
             StoryBeat.Done(
                 id = "done:${checkpoint.blockId}",
                 task = StoryTask.Checkpoint,
-                brainPower = checkpoint.reward.brainPower,
+                brainPower = earnedBrainPower(this, won = true),
                 correct = outcome.correct,
                 total = outcome.total,
             ),

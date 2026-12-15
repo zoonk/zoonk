@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -500,33 +501,48 @@ class CheckpointScreenshots {
     @Config(qualifiers = "pt-rBR-w390dp-h850dp-xxhdpi", fontScale = 2f)
     fun answersLabelPortugueseAtLargeText() = showAnswersLabel("duel-answers-button-pt-font200", "Ver respostas")
 
-    /** One button with words per row: [label] takes its own line above Back and Continue, so it never narrows Continue. */
+    /** With no Back at the start, the two labels share a row until the longer Portuguese pair needs two. */
     private fun showAnswersLabel(
         name: String,
         label: String,
-    ) = showResult(
-        name,
-        trickster(paidNow = true),
-        ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(3))),
-        story =
-            story(
-                """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1",
-                "brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185}""",
-            ),
-        verify = {
-            val backLabel = rule.activity.getString(R.string.navigation_back)
-            val continueLabel = rule.activity.getString(R.string.steps_continue)
-            val back = rule.onNodeWithContentDescription(backLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-            val answers = rule.onNodeWithText(label).assertIsDisplayed().getUnclippedBoundsInRoot()
-            val next = rule.onNodeWithText(continueLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-            val centers = listOf(back, next).map { (it.top.value + it.bottom.value) / 2 }
-            assertTrue("Back and $continueLabel should share a row: $centers", centers.max() - centers.min() <= 1f)
-            assertTrue(
-                "$label should take its own line above Back and $continueLabel: $answers, $back, $next",
-                answers.bottom <= minOf(back.top, next.top),
-            )
-        },
-    )
+    ) {
+        showResult(
+            name,
+            trickster(paidNow = true),
+            ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(3))),
+            story =
+                story(
+                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1",
+                "brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185,"wins":5}""",
+                ),
+            verify = {
+                rule.onNodeWithText("5").assertIsDisplayed()
+                val backLabel = rule.activity.getString(R.string.navigation_back)
+                val continueLabel = rule.activity.getString(R.string.steps_continue)
+                rule.onNodeWithContentDescription(backLabel).assertDoesNotExist()
+                val answers =
+                    rule
+                        .onNodeWithText(label)
+                        .assertIsEnabled()
+                        .assertIsDisplayed()
+                        .getUnclippedBoundsInRoot()
+                val next =
+                    rule
+                        .onNodeWithText(continueLabel)
+                        .assertIsEnabled()
+                        .assertIsDisplayed()
+                        .getUnclippedBoundsInRoot()
+                if (name == "duel-answers-button-pt-font200") {
+                    assertTrue("$label stacks above $continueLabel: $answers, $next", answers.bottom <= next.top)
+                } else {
+                    assertTrue("$label fits before $continueLabel: $answers, $next", answers.right <= next.left && answers.top == next.top)
+                }
+            },
+        )
+        rule.onNodeWithText(label).tapForRender()
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.onNode(isDialog()).assertExists()
+    }
 
     @Test
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
@@ -566,7 +582,7 @@ class CheckpointScreenshots {
             },
         )
         rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
-        rule.onNodeWithText(appString(R.string.ceremony_glasses_aviator)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.ceremony_glasses_aviator), substring = true).assertIsDisplayed()
         writeRender(File(folder, "first-paid-duel-glasses.png"), rule.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -601,7 +617,14 @@ class CheckpointScreenshots {
             arrayOf(
                 "weeklyActivity" to "trickster",
                 "status" to if (completed) "completed" else "active",
-                "result" to if (completed) JsonObject(weeklyDone - "kind" - "passMark") else null,
+                "result" to
+                    if (completed) {
+                        JsonObject(
+                            weeklyDone - "kind" - "passMark" + ("brainPower" to JsonPrimitive(if (paidNow) 230 else 30)),
+                        )
+                    } else {
+                        null
+                    },
                 "reward" to
                     ApiJson.parseToJsonElement(
                         """{"badge":$paidNow,"brainPower":${if (paidNow) 230 else 30},"glasses":null,"phaseComplete":false}""",

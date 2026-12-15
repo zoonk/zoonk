@@ -40,6 +40,7 @@ import com.zoonk.android.ui.characters.BuddyAct
 import com.zoonk.android.ui.characters.BuddyActor
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyGlasses
+import com.zoonk.android.ui.characters.BuddyGlassesMark
 import com.zoonk.android.ui.characters.BuddyStage
 import com.zoonk.android.ui.components.AnswerMark
 import com.zoonk.android.ui.components.AnswerMarks
@@ -49,7 +50,6 @@ import com.zoonk.android.ui.components.BrainPowerCount
 import com.zoonk.android.ui.components.EnergyBattery
 import com.zoonk.android.ui.components.FixedMarks
 import com.zoonk.android.ui.components.LevelBelt
-import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StageLabel
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageReadout
@@ -181,16 +181,16 @@ internal fun ColumnScope.EnergyScreen(
 ) {
     StageObject {
         EnergyBattery(
-            share = beat.reached / PERCENT,
+            share = (beat.after?.toFloat() ?: beat.reached.toFloat()) / PERCENT,
             modifier = Modifier.widthIn(max = stageSize(short = 96.dp, phone = 176.dp, wide = 224.dp)).fillMaxWidth(),
             size = BatterySize.Object,
-            from = if (arrives) (beat.reached - ENERGY_STEP).coerceAtLeast(0) / PERCENT else null,
+            from = if (arrives) beat.before?.toFloat()?.div(PERCENT) else null,
         )
     }
     StageTitle(stringResource(R.string.stats_energy))
     StageLabel {
         Text(
-            formatPercent(beat.reached / PERCENT.toDouble(), currentLocale()),
+            formatPercent((beat.after ?: beat.reached.toDouble()) / PERCENT, currentLocale()),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.titleMedium.withTabularFigures(),
         )
@@ -283,11 +283,6 @@ private fun MissionDiscs(
     }
 }
 
-/**
- * A belt, a buddy stage or glasses, on the buddy wearing what it earned. Never on a disc of the belt's own color: a white or
- * black belt would vanish into it, and the buddy wearing it says it on its own. Glasses are tried on until the learner
- * chooses: [worn] shows a check, left for now takes them off.
- */
 @Composable
 internal fun ColumnScope.MilestoneScreen(
     beat: StoryBeat.Milestone,
@@ -298,15 +293,19 @@ internal fun ColumnScope.MilestoneScreen(
     val belt = beat.belt
     val glasses = beat.glasses
     StageObject(burst = beat.kind != MilestoneKind.Glasses) {
-        BuddyActor(
-            buddy.look.copy(
-                belt = belt ?: buddy.look.belt,
-                glasses = if (worn == false) buddy.look.glasses else glasses ?: buddy.look.glasses,
-            ),
-            Modifier.size(storyBuddySize()),
-            expression = BuddyExpression.Happy,
-            reaction = ActReaction(if (glasses != null) BuddyAct.Proud else BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS).takeIf { arrives },
-        )
+        if (glasses != null && worn != true) {
+            BuddyGlassesMark(glasses, Modifier.widthIn(max = 192.dp).fillMaxWidth())
+        } else {
+            BuddyActor(
+                buddy.look.copy(
+                    belt = belt ?: buddy.look.belt,
+                    glasses = glasses ?: buddy.look.glasses,
+                ),
+                Modifier.size(storyBuddySize()),
+                expression = BuddyExpression.Happy,
+                reaction = ActReaction(if (glasses != null) BuddyAct.Proud else BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS).takeIf { arrives },
+            )
+        }
     }
     StageTitle(milestoneTitle(beat, belt, glasses, buddy.name))
     if (glasses != null && worn == true) {
@@ -356,7 +355,12 @@ private fun milestoneDetail(
 ): String =
     when (beat.kind) {
         MilestoneKind.Belt -> {
-            belt?.let { stringResource(R.string.ceremony_belt_reached, formatNumber(it.startBrainPower.toDouble(), currentLocale())) }
+            belt?.let {
+                stringResource(
+                    R.string.story_level_brain_power,
+                    formatNumber((beat.beltStartBrainPower ?: it.startBrainPower).toDouble(), currentLocale()),
+                )
+            }
                 ?: stringResource(R.string.ceremony_belt_detail)
         }
 
@@ -447,22 +451,12 @@ private fun ChapterLine(
             )
         }
         if (checks == 0) Box(Modifier.weight(1f).height(2.dp).background(success))
-        Box(
-            Modifier
-                .size(56.dp)
-                .scale(settle.value)
-                .drawBehind { drawCircle(success.copy(alpha = HALO_ALPHA), radius = size.minDimension / 2 + 8.dp.toPx()) }
-                .background(success, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.background)
-        }
+        Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(36.dp).scale(settle.value), tint = success)
         if (checks == 0) Box(Modifier.weight(1f))
     }
 }
 
 private const val PERCENT = 100f
-private const val ENERGY_STEP = 10L
 private const val ROOMY_MISSIONS = 3
 private const val MOST_CHECKS = 6
 private const val OUTLINE_ALPHA = 0.4f

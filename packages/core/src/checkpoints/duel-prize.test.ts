@@ -196,6 +196,10 @@ describe("a Trickster prize with open fights on two days", () => {
         wins: 1,
       });
 
+      await expect(getCheckpoint(newer.blockId)).resolves.toMatchObject({
+        checkpoint: { result: { brainPower: events[0]?.brainPower } },
+      });
+
       expect(events[0]?.brainPower).toBeGreaterThan(prize);
       expect(events[1]?.brainPower).toBeGreaterThan(0);
       expect(events[1]?.brainPower).toBeLessThan(prize);

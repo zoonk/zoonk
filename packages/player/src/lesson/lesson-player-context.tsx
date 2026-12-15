@@ -59,11 +59,7 @@ export type LessonCompletionSlotProps = {
   onRetry: () => void;
 };
 
-/** A saved lesson's end tells its story, which draws the header: `menu` goes at that header's end. */
-export type LessonEndSlotProps = LessonCompletionSlotProps & {
-  menu: ReactNode;
-  soundsEnabled: boolean;
-};
+export type LessonEndSlotProps = LessonCompletionSlotProps & { soundsEnabled: boolean };
 
 type LessonReportTarget = { contentId: string; contentKind: "step" };
 

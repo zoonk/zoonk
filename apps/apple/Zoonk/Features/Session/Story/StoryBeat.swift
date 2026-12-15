@@ -88,6 +88,12 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let id: String
     /// The tenth of Energy reached going up (60, 80, 100).
     let reached: Int
+    var change: Change?
+
+    struct Change: Decodable, Hashable, Sendable {
+      let before: Double
+      let after: Double
+    }
   }
 
   struct Missions: Decodable, Hashable, Sendable {
@@ -124,6 +130,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let key: String
     let milestoneId: String
     let milestoneKind: String
+    var beltStartBrainPower: Int?
     var shownAt: String?
 
     var milestone: Milestone {

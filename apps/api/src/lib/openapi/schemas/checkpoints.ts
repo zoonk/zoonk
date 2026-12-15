@@ -102,6 +102,11 @@ export const checkpointResponseSchema = z
     result: checkpointResultSchema
       .extend({
         answers: z.array(checkpointReviewAnswerSchema).optional(),
+        brainPower: z
+          .int()
+          .nonnegative()
+          .optional()
+          .meta({ description: "Brain Power earned on this attempt, including any win prize" }),
         wins: z
           .number()
           .int()
