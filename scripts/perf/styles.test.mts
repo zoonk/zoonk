@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { headAssets } from "./styles-built.mts";
-import { budgetProblems, sourceProblems } from "./styles.mts";
+import { budgetProblems, scopedSheetProblems, sourceProblems } from "./styles.mts";
 
 describe(headAssets, () => {
   it("counts a resource once across the document and HTTP preload hints", () => {
@@ -27,16 +27,29 @@ describe(headAssets, () => {
 });
 
 describe(budgetProblems, () => {
-  it("allows the public frame's CSS only on Main documents that render it", () => {
-    const page = { app: "main", css: 80_000, fonts: [], where: "en.html" };
+  it("holds a Main page in the public frame to its own sheet's size, and the app to its own", () => {
+    const page = { app: "main", css: 56_000, fonts: [], where: "en.html" };
     const html = '<div data-slot="public-page"></div>';
+    const over = { ...page, css: 56_001 };
 
     assert.deepEqual(budgetProblems({ ...page, html }), []);
-    assert.deepEqual(budgetProblems({ ...page, where: "_not-found.html" }), []);
-    assert.deepEqual(budgetProblems({ ...page, where: "en/plan-link/[planId].html" }), []);
-    assert.equal(budgetProblems({ ...page, css: 85_001, html }).length, 1);
-    assert.equal(budgetProblems({ ...page, html: "<main/>", where: "en/today.html" }).length, 1);
-    assert.equal(budgetProblems({ ...page, where: "apps/main/src/app/globals.css" }).length, 1);
+
+    assert.match(
+      budgetProblems({ ...over, html, sheets: "base.css 10000 + site.css 46001" })[0] ?? "",
+      /en\.html blocks on 56001 bytes of gzipped CSS \(maximum 56000\): base\.css 10000 \+ site\.css 46001\./u,
+    );
+
+    assert.equal(budgetProblems({ ...over, where: "_not-found.html" }).length, 1);
+    assert.equal(budgetProblems({ ...over, where: "en/plan-link/[planId].html" }).length, 1);
+
+    assert.equal(
+      budgetProblems({ ...over, where: "apps/main/src/components/public/public-site.css" }).length,
+      1,
+    );
+
+    assert.deepEqual(budgetProblems({ ...over, html: "<main/>", where: "en/today.html" }), []);
+    assert.deepEqual(budgetProblems({ ...over, where: "apps/main/src/app/utilities.css" }), []);
+    assert.equal(budgetProblems({ ...page, css: 75_001, where: "en/today.html" }).length, 1);
   });
 
   it("rejects extra font preloads even if both files are small", () => {
@@ -69,5 +82,46 @@ describe(sourceProblems, () => {
       sourceProblems({ entry: false, text: '@source "../../../main/src";', where }).length,
       1,
     );
+  });
+});
+
+const SHEETS = { fullName: "utilities.css", scopedName: "site.css" };
+const FORCED = String.raw`.pr-0\! { padding-right: 0 !important }`;
+
+const FULL = String.raw`
+  @property --tw-ring { syntax: "*"; inherits: false }
+  @layer utilities {
+    .flex { display: flex }
+    .mt-2 { margin-top: 0.5rem }
+    .pr-0\! { padding-right: 0 !important }
+    .\!hidden { display: none !important }
+    .sm\:mt-4 { @media (width >= 40rem) { margin-top: 1rem } }
+  }`;
+
+function scopedSheet(rules: string) {
+  return `.st { color: red } @layer site { ${rules} }`;
+}
+
+function countProblems(rules: string, full = FULL) {
+  return scopedSheetProblems({ full, scoped: scopedSheet(rules), ...SHEETS }).length;
+}
+
+describe(scopedSheetProblems, () => {
+  it("accepts a scoped sheet whose rules are some of the app's, in its order", () => {
+    const rules = String.raw`.mt-2 { margin-top: 0.5rem } ${FORCED} .\!inline { display: inline !important }
+      .sm\:mt-4 { @media (width >= 40rem) { margin-top: 1rem } }`;
+
+    assert.equal(countProblems(rules), 0);
+  });
+
+  it("rejects what would draw a page differently once both sheets are loaded", () => {
+    // A rule the app's sheet can't take over, a pair in the other order, and a missing important class.
+    const unknown = `.mt-3 { margin-top: 0.75rem } ${FORCED}`;
+    const swapped = `.mt-2 { margin-top: 0.5rem } .flex { display: flex } ${FORCED}`;
+
+    assert.equal(countProblems(unknown), 1);
+    assert.equal(countProblems(swapped), 1);
+    assert.equal(countProblems(".mt-2 { margin-top: 0.5rem }"), 1);
+    assert.equal(countProblems(FORCED, `${FULL} .shimmer { animation: none }`), 1);
   });
 });

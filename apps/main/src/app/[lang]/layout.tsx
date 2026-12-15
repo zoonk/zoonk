@@ -28,7 +28,7 @@ import { LearnerSummarySync } from "./learner-summary-sync";
 import { PaletteRequestReset } from "./palette-request-reset";
 import { SignedInHintScript } from "./signed-in-hint-script";
 import { UsageNoticeScript } from "./usage-notice-script";
-import "../globals.css";
+import "../base.css";
 
 export const ensureStatic = "shell";
 

@@ -1,11 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { globSync, readFileSync } from "node:fs";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
+import { writeSiteSheetSources } from "../../apps/main/site-sheet.ts";
 import { builtDocumentProblems } from "./styles-built.mts";
-import { budgetProblems, sourceProblems } from "./styles.mts";
+import { budgetProblems, scopedSheetProblems, sourceProblems } from "./styles.mts";
 
 const { values } = parseArgs({ options: { built: { type: "string" }, dist: { type: "string" } } });
 
@@ -16,34 +17,97 @@ const cli = join(
   "dist/index.mjs",
 );
 
+/** Room for the app's whole utilities unminified, which pass the default megabyte. */
+const COMPILED_BYTES = 64_000_000;
+
+function compile({ minify, sheet }: { minify: boolean; sheet: string }) {
+  return execFileSync(process.execPath, [cli, "-i", sheet, ...(minify ? ["--minify"] : [])], {
+    cwd: dirname(sheet),
+    maxBuffer: COMPILED_BYTES,
+  });
+}
+
+function importsTheme(text: string) {
+  return text.includes("@zoonk/ui/styles/globals.css");
+}
+
+function scans(text: string) {
+  return /@source\s/u.test(text);
+}
+
+function gzippedBytes(where: string) {
+  return gzipSync(compile({ minify: true, sheet: join(root, where) })).length;
+}
+
+/** A sheet's text with the sheets beside it that it imports, where a generated `@source` list lives. */
+function readSheet(sheet: string) {
+  const text = readFileSync(sheet, "utf8").replaceAll(/\/\*[\s\S]*?\*\//gu, "");
+
+  const imported = [...text.matchAll(/@import\s+"(?<path>\.\/[^"]+\.css)"/gu)].map((match) =>
+    readFileSync(join(dirname(sheet), match.groups?.path ?? ""), "utf8"),
+  );
+
+  return [text, ...imported].join("\n");
+}
+
+/** Main's public pages block on their own sheet and not on the app's utilities; both must agree. */
+function checkSiteSheet() {
+  const { full, sheet, unscanned, unstyled } = writeSiteSheetSources();
+
+  return [
+    ...unstyled.map(
+      (document) =>
+        `apps/main/src/app/${document} draws with no utilities. Import "@/app/utilities.css" in its layout, or public-site.css for a page in the public frame.`,
+    ),
+    ...unscanned.map(
+      (name) =>
+        `A public page draws ${name}, whose classes utilities.css scans from node_modules and public-site.css doesn't. Give public-site.css the same @source.`,
+    ),
+    ...scopedSheetProblems({
+      full: compile({ minify: false, sheet: full }).toString(),
+      fullName: relative(root, full),
+      scoped: compile({ minify: false, sheet }).toString(),
+      scopedName: relative(root, sheet),
+    }),
+  ];
+}
+
 function checkSources() {
   const problems = [];
   const theme = readFileSync(join(root, "packages/ui/src/styles/globals.css"), "utf8");
 
-  if (theme.includes("@source") || !theme.includes('@import "tailwindcss" source(none)')) {
+  if (theme.includes("@source") || !theme.includes("source(none)")) {
     problems.push(
       "The shared theme must use source(none). Each app declares its own Tailwind sources.",
     );
   }
 
-  const apps = new Set<string>();
+  problems.push(...checkSiteSheet());
 
-  for (const where of globSync(["apps/*/src/**/*.css", "packages/*/src/**/*.css"], { cwd: root })) {
-    const sheet = join(root, where);
-    const text = readFileSync(sheet, "utf8").replaceAll(/\/\*[\s\S]*?\*\//gu, "");
+  const apps = new Set<string>();
+  const sheets = globSync(["apps/*/src/**/*.css", "packages/*/src/**/*.css"], { cwd: root });
+
+  // The theme with nothing to scan generates no classes: the sheet every page of an app blocks on, beside the one that holds its classes.
+  const bases = sheets.filter((where) => {
+    const text = readSheet(join(root, where));
+    return importsTheme(text) && !scans(text);
+  });
+
+  for (const where of sheets) {
+    const text = readSheet(join(root, where));
     const [folder, app] = where.split(sep);
-    const entry = text.includes("@zoonk/ui/styles/globals.css");
+
+    const entry = scans(text) && (importsTheme(text) || /@tailwind\s+utilities/u.test(text));
+
     problems.push(...sourceProblems({ entry, text, where }));
 
     if (entry && folder === "apps" && app) {
       apps.add(app);
 
-      const css = execFileSync(process.execPath, [cli, "-i", sheet, "--minify"], {
-        cwd: dirname(sheet),
-      });
-
-      const bytes = gzipSync(css).length;
-      process.stdout.write(`${where} — ${bytes} bytes gzipped\n`);
+      const beside = bases.filter((base) => base.startsWith(join(folder, app) + sep));
+      const bytes = [where, ...beside].reduce((sum, sheet) => sum + gzippedBytes(sheet), 0);
+      const withBase = beside.length > 0 ? ` with ${beside.join(", ")}` : "";
+      process.stdout.write(`${where} — ${bytes} bytes gzipped${withBase}\n`);
       problems.push(...budgetProblems({ app, css: bytes, fonts: [], where }));
     }
   }

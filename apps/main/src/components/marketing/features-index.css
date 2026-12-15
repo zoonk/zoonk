@@ -1,4 +1,4 @@
-@reference "../../app/globals.css";
+@reference "../../app/theme.css";
 
 /* The Features tree: each node a group, its features listed under it. */
 .st-tree-group {

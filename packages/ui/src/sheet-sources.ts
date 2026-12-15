@@ -1,0 +1,290 @@
+import { globSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, sep } from "node:path";
+import { parseSync } from "oxc-parser";
+import { ResolverFactory } from "oxc-resolver";
+
+const CODE = /\.(?:[cm]?[jt]sx?)$/u;
+const SCANNED = /\.(?:[cm]?[jt]sx?|mdx)$/u;
+const SEGMENT_FILES = ["layout", "template", "loading", "error", "not-found"];
+const DOCUMENTS = ["page", "not-found", "global-not-found", "global-error"];
+const NEGATED = /(?<=["'`\s])![a-z][a-z\d-]*(?=["'`\s])/gu;
+const FORCED = /(?<=["'`\s])[a-z@*[][^\s"'`{}\\,]*[\w\])%]!(?=["'`\s])/gu;
+const PACKAGE = /^(?:@[^/]+\/)?[^/]+/u;
+const INSTALLED = /node_modules\/(?<name>(?:@[^/]+\/)?[^/]+)\//u;
+
+type Imports = { always: string[]; lazy: string[]; packages: string[] };
+
+type AstNode = { [key: string]: unknown; operator?: string; start?: number; type?: string };
+
+function isNode(value: unknown): value is AstNode {
+  return typeof value === "object" && value !== null;
+}
+
+/** Where a file loads code only to have it ready (`void preload(() => import(...))`), which draws nothing. */
+function findWarmedImports(node: unknown, warmed: boolean, found: Set<number>) {
+  if (Array.isArray(node)) {
+    node.forEach((child) => findWarmedImports(child, warmed, found));
+    return;
+  }
+
+  if (!isNode(node)) {
+    return;
+  }
+
+  if (node.type === "ImportExpression" && warmed && typeof node.start === "number") {
+    found.add(node.start);
+  }
+
+  const inside = warmed || (node.type === "UnaryExpression" && node.operator === "void");
+  Object.values(node).forEach((child) => findWarmedImports(child, inside, found));
+}
+
+function readImports(file: string) {
+  const text = readFileSync(file, "utf8");
+  const { module, program } = parseSync(file, text);
+
+  const imported = module.staticImports
+    .filter(({ entries }) => entries.length === 0 || entries.some((entry) => !entry.isType))
+    .map(({ moduleRequest }) => moduleRequest.value);
+
+  const exported = module.staticExports.flatMap(({ entries }) =>
+    entries.flatMap((entry) =>
+      entry.moduleRequest && !entry.isType ? [entry.moduleRequest.value] : [],
+    ),
+  );
+
+  const warmed = new Set<number>();
+
+  if (module.dynamicImports.length > 0 && text.includes("void ")) {
+    findWarmedImports(program, false, warmed);
+  }
+
+  const lazy = module.dynamicImports.flatMap(({ moduleRequest, start }) => {
+    const specifier = /^["'`](?<path>[^"'`$]+)["'`]$/u.exec(
+      text.slice(moduleRequest.start, moduleRequest.end),
+    )?.groups?.path;
+
+    return specifier && !warmed.has(start) ? [specifier] : [];
+  });
+
+  return { always: [...imported, ...exported], lazy };
+}
+
+function createGraph(source: string) {
+  const resolver = new ResolverFactory({
+    alias: { "@": [source] },
+    conditionNames: ["import", "default"],
+    extensions: [".tsx", ".ts", ".mts", ".js", ".jsx", ".mjs", ".mdx", ".css", ".json"],
+  });
+
+  const known = new Map<string, Imports>();
+
+  function resolve(file: string, specifier: string) {
+    const { path } = resolver.sync(dirname(file), specifier);
+    return path && !path.includes(`${sep}node_modules${sep}`) ? path : null;
+  }
+
+  function importsOf(file: string): Imports {
+    const cached = known.get(file);
+
+    if (cached) {
+      return cached;
+    }
+
+    const read = CODE.test(file) ? readImports(file) : { always: [], lazy: [] };
+    const files = (specifiers: string[]) => specifiers.flatMap((item) => resolve(file, item) ?? []);
+
+    const imports = {
+      always: files(read.always),
+      lazy: files(read.lazy),
+      packages: [...read.always, ...read.lazy]
+        .filter((item) => !/^[.@]\/|^\.\.\//u.test(item) && !resolve(file, item))
+        .flatMap((item) => PACKAGE.exec(item)?.[0] ?? []),
+    };
+
+    known.set(file, imports);
+    return imports;
+  }
+
+  function reach(from: string[], { lazy }: { lazy: boolean }) {
+    const seen = new Set<string>();
+    const queue = [...from];
+
+    for (let file = queue.pop(); file; file = queue.pop()) {
+      if (!seen.has(file)) {
+        seen.add(file);
+        const imports = importsOf(file);
+        queue.push(...imports.always, ...(lazy ? imports.lazy : []));
+      }
+    }
+
+    return seen;
+  }
+
+  /** The sheets a sheet imports, itself included. */
+  function sheetsOf(sheet: string): string[] {
+    const imported = [...readFileSync(sheet, "utf8").matchAll(/@import\s+"(?<path>[^"]+)"/gu)]
+      .flatMap((match) => resolve(sheet, match.groups?.path ?? "") ?? [])
+      .filter((path) => path.endsWith(".css"));
+
+    return [sheet, ...imported.flatMap((path) => sheetsOf(path))];
+  }
+
+  return { importsOf, reach, sheetsOf };
+}
+
+function isNamed(file: string, names: string[]) {
+  return names.includes(basename(file).split(".")[0] ?? "");
+}
+
+/** A document and what Next.js draws around it: the layouts, templates and boundaries of every folder above it. */
+function documentChains(app: string) {
+  const files = globSync("**/*.{js,jsx,ts,tsx,mdx}", { cwd: app });
+  const around = files.filter((file) => isNamed(file, SEGMENT_FILES));
+
+  return files
+    .filter((file) => isNamed(file, DOCUMENTS))
+    .map((document) => {
+      const above = around.filter((file) => {
+        const folder = dirname(file);
+        return folder === "." || `${dirname(document)}${sep}`.startsWith(`${folder}${sep}`);
+      });
+
+      return { chain: [document, ...above].map((file) => join(app, file)), document };
+    });
+}
+
+function isBalanced(word: string) {
+  const count = (mark: string) => word.split(mark).length;
+  return count("[") === count("]") && count("(") === count(")");
+}
+
+/** What a sheet scans, from its own `@source` lines: `folders` of our code and installed `packages`. */
+function readScans(sheets: string[]) {
+  const paths = sheets.flatMap((sheet) =>
+    [...readFileSync(sheet, "utf8").matchAll(/@source\s+"(?<path>[^"]+)"/gu)].map((match) =>
+      join(dirname(sheet), match.groups?.path ?? ""),
+    ),
+  );
+
+  return {
+    folders: paths.filter((path) => !INSTALLED.test(path)),
+    packages: new Set(paths.flatMap((path) => INSTALLED.exec(path)?.groups?.name ?? [])),
+  };
+}
+
+/**
+ * Every class marked important (`x!`) in the app's code, and every `!x` Tailwind reads as one. A
+ * layer's important declarations beat a later layer's, so `sheet` generates all of them: with only
+ * its own, one of them would beat another screen's important utility once both sheets are loaded.
+ */
+function findImportantClasses(folders: string[]) {
+  const classes = new Set<string>();
+
+  for (const folder of folders) {
+    for (const file of globSync("**/*.{js,jsx,ts,tsx,mdx}", { cwd: folder })) {
+      const text = readFileSync(join(folder, file), "utf8");
+
+      for (const [word] of [...text.matchAll(NEGATED), ...text.matchAll(FORCED)]) {
+        if (isBalanced(word)) {
+          classes.add(word);
+        }
+      }
+    }
+  }
+
+  return [...classes].toSorted();
+}
+
+/**
+ * The files a route's stylesheet has to scan, and which documents block on which sheet.
+ *
+ * A page that imports `sheet` without importing `full` (the app's whole utilities) can only be
+ * styled by what `sheet` generates, so `sheet` scans every file such a page can draw: all it
+ * imports, lazy imports too. Code a page only warms for the next one (`void … import()`) draws
+ * nothing there, and that page brings `full`.
+ */
+export function findSheetSources(paths: {
+  /** The app's `src/app` folder. */
+  app: string;
+  full: string;
+  sheet: string;
+}) {
+  // Imports resolve to real paths, which a checkout reached through a link wouldn't match.
+  const app = realpathSync(paths.app);
+  const full = realpathSync(paths.full);
+  const sheet = realpathSync(paths.sheet);
+  const { importsOf, reach, sheetsOf } = createGraph(dirname(app));
+  const sources = new Set<string>();
+  const scoped: string[] = [];
+  const unstyled: string[] = [];
+
+  for (const { chain, document } of documentChains(app)) {
+    const blocking = reach(chain, { lazy: false });
+    // A document drawn whole inside a lazy frame (the 404, the global error) gets a sheet with that frame's code.
+    const framed = reach([join(app, document)], { lazy: true });
+
+    if (!blocking.has(full) && (blocking.has(sheet) || framed.has(sheet))) {
+      scoped.push(document);
+      reach(chain, { lazy: true }).forEach((file) => sources.add(file));
+    } else if (!blocking.has(full) && !framed.has(full)) {
+      unstyled.push(document);
+    }
+  }
+
+  const everywhere = readScans(sheetsOf(full));
+  const here = readScans(sheetsOf(sheet));
+  const drawn = new Set([...sources].flatMap((file) => importsOf(file).packages));
+
+  return {
+    important: findImportantClasses(everywhere.folders),
+    scoped: scoped.toSorted(),
+    sources: [...sources].filter((file) => SCANNED.test(file)).toSorted(),
+    /** Packages whose own classes `full` scans, which a page of `sheet` draws and `sheet` doesn't scan. */
+    unscanned: [...everywhere.packages]
+      .filter((name) => drawn.has(name) && !here.packages.has(name))
+      .toSorted(),
+    unstyled: unstyled.toSorted(),
+  };
+}
+
+function readText(file: string) {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Writes `findSheetSources` as the `@source` list `sheet` imports, before the app's CSS is
+ * compiled. With `everything` the list is all `full` scans (the sheet `scans` holds its sources).
+ */
+export function writeSheetSources({
+  everything,
+  scans,
+  to,
+  ...paths
+}: {
+  app: string;
+  everything?: boolean;
+  full: string;
+  scans: string;
+  sheet: string;
+  to: string;
+}) {
+  const here = (file: string) => relative(dirname(to), file).split(sep).join("/");
+  const found = findSheetSources(paths);
+  const sources = found.sources.map((file) => `@source "${here(file)}";\n`).join("");
+
+  const text = everything
+    ? `@import "./${here(scans)}";\n`
+    : `${sources}@source inline("${found.important.join(" ")}");\n`;
+
+  // An unchanged list keeps its file, so a running `next dev` doesn't compile its CSS again.
+  if (readText(to) !== text) {
+    writeFileSync(to, text);
+  }
+
+  return found;
+}

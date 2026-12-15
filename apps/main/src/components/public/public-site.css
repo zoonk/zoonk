@@ -1,4 +1,14 @@
-@reference "../../app/globals.css";
+@import "../../app/theme.css";
+@import "./public-site.sources.css";
+
+/*
+ * The classes a public page can draw, and no other screen's, so its first paint doesn't wait for
+ * the app's sheet. `public-site.sources.css` lists the files to scan and is written before each
+ * build (`apps/main/site-sheet.ts`). They sit under the app's own classes (`app/base.css`).
+ */
+@layer site {
+  @tailwind utilities source(none);
+}
 
 /*
  * The public site: home, the indexes and every page in the public frame (`PublicPage`). Its own
