@@ -248,8 +248,8 @@ internal fun MockResult(
                         ?.takeIf { current?.id == PLAN && position == shown.lastIndex }
                 val heading = remember { FocusRequester() }
                 var announced by rememberSaveable { mutableStateOf(current?.id) }
-                // The earned screens count their own steps.
-                val goOn = { page.next?.invoke(0) ?: onContinue() }
+                // The earned screens count on from the report's steps, as Main's do.
+                val goOn = { page.next?.invoke(shown.size) ?: onContinue() }
 
                 LaunchedEffect(continuing, view.settling) {
                     if (!continuing || view.settling) return@LaunchedEffect
