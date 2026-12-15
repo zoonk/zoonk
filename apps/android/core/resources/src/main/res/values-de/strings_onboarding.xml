@@ -93,7 +93,7 @@
   "onboarding_intent_understand_description": "3bc7fc66bf7562d0fd242f3053bf13ad9ce227a1b0092909f9bec079ad0cf06f",
   "onboarding_join_waitlist": "7043456c8c8058459dedb3fabba19b0c4eb6a32598fb2f772c6b2807f0ec3306",
   "onboarding_language_test_audio_on_its_way": "4741bd5444b373b4a88d7084b4327c3f476fc57f8cc7b3778992fa8e0664003f",
-  "onboarding_language_test_cant_listen": "bd5bd146ebd6cbb86c30dbb4c0c27f6d8703f7395634b74db8ffa1047b5bd91c",
+  "onboarding_language_test_cant_listen": "98f9b8f8919719acfd38a57ad366f091a6a3da512e3c125b02d644fb53a33d1d",
   "onboarding_language_test_did_not_understand": "b77eac29dbc5fe50bdcd331c6ac9736738b455bb0796ceb515d05dd8e9bd6764",
   "onboarding_language_test_listening": "e4861e8df917772e5c4de09179cc87317baf0aaff513cbc1b44c542bbc5745ac",
   "onboarding_language_test_play": "bb71f558bdeb475de4ac51cf5eb90b0bae272d616116297bbe907340cb092cb1",
@@ -548,7 +548,7 @@
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">Nicht verstanden</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">Hören in diesem Test überspringen</string>
+    <string name="onboarding_language_test_cant_listen">Hören überspringen</string>
     <string name="onboarding_language_test_audio_on_its_way">Wir erstellen die Sprachnachricht…</string>
     <string name="onboarding_language_test_play">Nachricht abspielen</string>
     <string name="onboarding_language_test_play_again">Nachricht noch einmal abspielen</string>

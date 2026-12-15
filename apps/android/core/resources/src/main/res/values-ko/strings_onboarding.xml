@@ -93,7 +93,7 @@
   "onboarding_intent_understand_description": "a64abcb75caa8de8cd27ededdc67e504239f867f3b62fb6a5a4003d43066ba0c",
   "onboarding_join_waitlist": "0b5a1aa15cbbca275a296590483e5b83b2db28c34d9ff2e675a31d7a62a963bd",
   "onboarding_language_test_audio_on_its_way": "771d7cd0225f216dca44894a1a3b6071545fa27b037e5d4be020c107e2ca8026",
-  "onboarding_language_test_cant_listen": "0d63903a2582a060ab368825719c4378f5610e64b78d11d06ead2b8f5ffe7905",
+  "onboarding_language_test_cant_listen": "ed181a7f83824a30330766a00bff59845c167a291c3461772a2d793c78bdbb1a",
   "onboarding_language_test_did_not_understand": "5bef30c995ed5f7f421e8cc094f30a05fe94f302c6f4361e7284115ca624fea7",
   "onboarding_language_test_listening": "334df400ad8b13f5194b4e71f872b39e52135bdbacd431dd6216be712e4f58a3",
   "onboarding_language_test_play": "a0fd584629595bcf5406c748717f15d45d9b94465c9f318b5f722331c87a4ebb",
@@ -546,7 +546,7 @@
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">이해하지 못했어요</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">이 테스트에서 듣기 건너뛰기</string>
+    <string name="onboarding_language_test_cant_listen">듣기 건너뛰기</string>
     <string name="onboarding_language_test_audio_on_its_way">음성 메시지를 준비하고 있어요…</string>
     <string name="onboarding_language_test_play">메시지 듣기</string>
     <string name="onboarding_language_test_play_again">메시지 다시 듣기</string>

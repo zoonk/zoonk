@@ -93,7 +93,7 @@
   "onboarding_intent_understand_description": "410fc2d5e135f9e5c165b484451e8d42e9346b29b1d06eda7aaf856491e22ffc",
   "onboarding_join_waitlist": "6fcd5cf0822e5153a5f5b6c48ce19d946c4f799e5d853c21889645ea0555cc63",
   "onboarding_language_test_audio_on_its_way": "58f54848abc7b0b8534acb9c101b9fa0a2e3f1b37686568c08569907c5b1cfb3",
-  "onboarding_language_test_cant_listen": "b2ce8d68dd100c161edc1f065f8e6c5ee20ca9cc711e252c56c294dd0be103fd",
+  "onboarding_language_test_cant_listen": "a91081166042f8fb9e70aeec714f38961999e35c637d4500f7943700e0ac81d2",
   "onboarding_language_test_did_not_understand": "0c345840d39a264c7fbe668957c5e30ec399e81aa2562b59d042d040f852e9bd",
   "onboarding_language_test_listening": "51a8f4d5c09a3ae2bc1e7400f08c7de2675e5270168d48fdc941d068bcfc228e",
   "onboarding_language_test_play": "a5f557ba5a236ddae87c6e709ff753830d7c362ae7bd6eb1e216d149f86a7a59",
@@ -548,7 +548,7 @@
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">Anlamadım</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">Bu testte dinleme bölümünü atla</string>
+    <string name="onboarding_language_test_cant_listen">Dinlemeyi atla</string>
     <string name="onboarding_language_test_audio_on_its_way">Sesli mesajı hazırlıyoruz…</string>
     <string name="onboarding_language_test_play">Mesajı dinle</string>
     <string name="onboarding_language_test_play_again">Mesajı tekrar dinle</string>

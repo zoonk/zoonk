@@ -74,7 +74,7 @@ function useListeningOuts(): Record<ListeningOut, string> {
     cantListen: t({
       description:
         "Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.",
-      message: "Skip listening for this test",
+      message: "Skip listening",
     }),
     notUnderstood: t({
       description:

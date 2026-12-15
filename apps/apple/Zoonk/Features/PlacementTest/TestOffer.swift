@@ -228,7 +228,7 @@ enum TestCopy {
     "Up next", table: "Onboarding", comment: "Over the lesson the plan goes on with")
 
   static let cantListen = LocalizedStringResource(
-    "Skip listening for this test", table: "Onboarding",
+    "Skip listening", table: "Onboarding",
     comment:
       "Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test."
   )

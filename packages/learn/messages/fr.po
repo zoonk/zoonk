@@ -6734,9 +6734,9 @@ msgstr "Ça prend une ou deux minutes."
 
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
-msgctxt "hSdkNE"
-msgid "Skip listening for this test"
-msgstr "Sauter l’écoute pour ce test"
+msgctxt "rO0aqI"
+msgid "Skip listening"
+msgstr "Sauter l’écoute"
 
 #. Button on a listening question, after the learner played the message: they heard it and didn't understand it.
 #: src/language/level-test/level-test-questions.tsx

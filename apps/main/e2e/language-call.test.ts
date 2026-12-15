@@ -1,3 +1,4 @@
+import { type Page } from "@playwright/test";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { prisma } from "@zoonk/db";
@@ -482,7 +483,7 @@ test.describe("Language practice in the plan", () => {
 
     await expect(testQuestion(page, 5, 12)).toBeVisible();
     await expect(leave).toHaveAttribute("aria-haspopup", "dialog");
-    await expect(page.getByRole("button", { name: "Skip listening for this test" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip listening" })).toBeVisible();
 
     // A message that doesn't play leaves one way to try it again: the button that plays it.
     const requests: string[] = [];
@@ -514,7 +515,7 @@ test.describe("Language practice in the plan", () => {
 
     await expect(testQuestion(page, 6, 12)).toBeVisible();
 
-    // "Skip listening for this test" silences a message that is still playing, before its answer is saved.
+    // "Skip listening" silences a message that is still playing, before its answer is saved.
     await page.route(CLIP_URL, (route) =>
       route.fulfill({ body: clipAudio(LONG_CLIP_SAMPLES), contentType: "audio/wav" }),
     );
@@ -525,7 +526,7 @@ test.describe("Language practice in the plan", () => {
     await expect(stopAudio).toBeVisible();
 
     await holdActionAnswer(page, `/start/${goal.id}`, {
-      start: () => page.getByRole("button", { name: "Skip listening for this test" }).click(),
+      start: () => page.getByRole("button", { name: "Skip listening" }).click(),
       whileHeld: () => expect(stopAudio).toBeHidden(),
     });
 
@@ -624,9 +625,7 @@ test.describe("Language practice in the plan", () => {
     await holdActionAnswer(page, `/start/${goal.id}`, {
       start: () => stopTest(page),
       whileHeld: async () => {
-        await expect(
-          page.getByRole("button", { name: "Skip listening for this test" }),
-        ).toBeDisabled();
+        await expect(page.getByRole("button", { name: "Skip listening" })).toBeDisabled();
 
         await expect(page.getByRole("radio", { name: /^Right [ABC][12]$/u })).toBeDisabled();
       },

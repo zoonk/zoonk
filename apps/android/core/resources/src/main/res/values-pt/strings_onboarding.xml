@@ -93,7 +93,7 @@
   "onboarding_intent_understand_description": "13df91bffe8fd7af97b704ab66d5d6212d1809448535af14e6c1bc0ab3b82325",
   "onboarding_join_waitlist": "362b7b93649a67f4b5ed41a2b425da61781cc80922f5eff90cd8d8e85c35c6cb",
   "onboarding_language_test_audio_on_its_way": "632c7cb8a2539eb855ff8a7bc866f5587de31ce212643660c655df678e91b2af",
-  "onboarding_language_test_cant_listen": "a6af450586675a23e00691dd320f0eab611f3614b84d9ca00227101f22d09932",
+  "onboarding_language_test_cant_listen": "0106288c63caeb2f6006746d118aac541f83c0f7834b907088b8039a4efbd64a",
   "onboarding_language_test_did_not_understand": "b3dfec69bcaad63e084465bb6c4de5e8303fcff12ef25542f7be208790e67714",
   "onboarding_language_test_listening": "f9c0fcc1aa03c44e60442e90bb35512daba2d9e13d78972643a5700b2da34d60",
   "onboarding_language_test_play": "3562f3b1b22cca205864c2c14ddac6a3fdc612f556c82220f9dc5bb73ebe688d",
@@ -550,7 +550,7 @@
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">Não entendi</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">Pular a escuta neste teste</string>
+    <string name="onboarding_language_test_cant_listen">Pular a escuta</string>
     <string name="onboarding_language_test_audio_on_its_way">A mensagem de voz está chegando…</string>
     <string name="onboarding_language_test_play">Ouvir a mensagem</string>
     <string name="onboarding_language_test_play_again">Ouvir a mensagem de novo</string>

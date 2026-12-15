@@ -14513,61 +14513,61 @@
         }
       }
     },
-    "Skip listening for this test" : {
+    "Skip listening" : {
       "comment" : "Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hören in diesem Test überspringen"
+            "value" : "Hören überspringen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saltar la escucha en esta prueba"
+            "value" : "Saltar la escucha"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sauter l’écoute pour ce test"
+            "value" : "Sauter l’écoute"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salta l’ascolto per questo test"
+            "value" : "Salta l’ascolto"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このテストのリスニングをスキップ"
+            "value" : "リスニングをスキップ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 테스트에서 듣기 건너뛰기"
+            "value" : "듣기 건너뛰기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomiń słuchanie w tym teście"
+            "value" : "Pomiń słuchanie"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pular a escuta neste teste"
+            "value" : "Pular a escuta"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu testte dinleme bölümünü atla"
+            "value" : "Dinlemeyi atla"
           }
         }
       }
