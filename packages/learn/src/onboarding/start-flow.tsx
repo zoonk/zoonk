@@ -77,7 +77,7 @@ function useFollowSubmission({
   }, [draft]);
 
   const followHandedOff = useEffectEvent(async (signal: AbortSignal) => {
-    const handedOff = takes ? getHandedOffGoal() : null;
+    const handedOff = getHandedOffGoal();
 
     if (!handedOff) {
       return;
@@ -91,10 +91,22 @@ function useFollowSubmission({
   });
 
   useEffect(() => {
+    if (!takes) {
+      return;
+    }
+
     const controller = new AbortController();
     void followHandedOff(controller.signal);
     return () => controller.abort();
-  }, []);
+  }, [takes]);
+
+  return () => {
+    const handoff = takes ? getHandedOffGoal() : null;
+
+    if (handoff) {
+      forgetHandedOffGoal(handoff);
+    }
+  };
 }
 
 function openSetup(navigation: OnboardingNavigation, draft: OnboardingDraftView) {
@@ -202,6 +214,7 @@ function GoalStartFlow({
   const showEntry = ({ error = null, words }: { error?: GoalError | null; words: string }) => {
     draftActions.cancel();
     submission.cancel();
+    cancelHandoff();
     navigation.showDraft(null);
     creation.clearError();
     setState({ error, kind: "entry", words });
@@ -227,17 +240,17 @@ function GoalStartFlow({
       material.markMissing(sourceIds);
       showEntry({ words });
     },
-    onSending: ({ attemptId, goal, sentAt }) => {
+    onSending: ({ attemptId, goal, sentAt, words }) => {
       draftActions.cancel();
-      setState({ attemptId, goal, kind: "sending", sentAt });
+      setState({ attemptId, goal, kind: "sending", sentAt, words });
     },
     understanding: actions.understanding,
   });
 
-  useFollowSubmission({
+  const cancelHandoff = useFollowSubmission({
     draft: card.draft,
     submission,
-    takes: takesHandedOffGoal && initialDraft === null,
+    takes: takesHandedOffGoal && initialDraft === null && state.kind === "sending",
   });
 
   const goalSend = useSubmitGoal({

@@ -21,6 +21,7 @@ import {
   courseIconWorkflow,
   getCourseDetailsToken,
 } from "./course-details-workflow";
+import { getCourseOutlineToken } from "./outline-tokens";
 import { replanWaitingGoals } from "./replan-waiting-goals";
 import {
   type CourseOutlineStreamStep,
@@ -283,7 +284,7 @@ export async function courseOutlineWorkflow(
   let handedOn = false;
 
   try {
-    const { conflict } = await claimRunToken(`course-outline:${input.courseId}`);
+    const { conflict } = await claimRunToken(getCourseOutlineToken(input.courseId));
 
     await courseOutlineProgressStep(
       conflict

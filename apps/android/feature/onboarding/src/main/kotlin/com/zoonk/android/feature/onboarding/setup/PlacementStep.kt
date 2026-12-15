@@ -145,14 +145,7 @@ internal fun ColumnScope.PlacementWaiting(
         },
     ) { share ->
         GenerationWait(kind, shown, onRetry, share = share, focusRetry = startFailed) {
-            OnboardingHeading(
-                title,
-                when {
-                    hold.holding || shown.status == GenerationRun.Status.Failed -> null
-                    READS_MATERIAL_STEP in run.steps -> stringResource(R.string.onboarding_placement_waiting_material)
-                    else -> stringResource(R.string.onboarding_placement_waiting_time)
-                },
-            )
+            OnboardingHeading(title)
         }
     }
 }
@@ -326,5 +319,3 @@ internal fun FinishFailed(
 }
 
 internal fun String.labelCase() = replaceFirstChar { it.uppercase() }
-
-private const val READS_MATERIAL_STEP = "readExamNotice"

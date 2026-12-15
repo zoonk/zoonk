@@ -65,6 +65,7 @@ sealed interface StartScreen {
     @Serializable
     data class Sending(
         val goal: String,
+        val words: String = goal,
     ) : StartScreen
 
     @Serializable
@@ -242,8 +243,6 @@ class StartGoalViewModel(
 
     val failedEdit get() = editFailure.value
 
-    private var isSending = false
-
     /** The session this flow's words, material and answers belong to. */
     private var sessionKey: String? = saved.owner
     private var sessionHasAccount = saved.owner != null
@@ -267,7 +266,7 @@ class StartGoalViewModel(
 
     val words =
         handle.saveable(key = "goalWords", saver = TextFieldState.Saver) {
-            TextFieldState((saved.screen as? StartScreen.Sending)?.goal ?: goal.orEmpty())
+            TextFieldState((saved.screen as? StartScreen.Sending)?.words ?: goal.orEmpty())
         }
 
     /** Material a screenshot or a test puts in the box, as a draft brings it back. */
@@ -491,7 +490,7 @@ class StartGoalViewModel(
         words: String = goal,
         intent: MaterialIntent? = null,
     ) {
-        if (isSending) return
+        if (flow.screen is StartScreen.Sending) return
         val card = (flow.screen as? StartScreen.Draft)?.takeIf { confirmed != null }
         val sourceIds = composer.sourceIds.map(UUID::fromString).ifEmpty { null }
         val materialIntent =
@@ -513,7 +512,6 @@ class StartGoalViewModel(
             showDraft(original, submittedMaterial)
             return
         }
-        isSending = true
         val sentBy = sessionKey
         val editor = flow.takeIf { it.editingMaterial }
         val attempt = AnalyticsEvent.GoalTyped(hasAttachment = sourceIds != null)
@@ -521,7 +519,7 @@ class StartGoalViewModel(
         entryError = null
         update {
             it.copy(
-                screen = StartScreen.Sending(goal),
+                screen = StartScreen.Sending(goal, words),
                 editingMaterial = false,
                 waitStartedAt = attempt.submittedAt,
                 attemptId = attempt.attemptId,
@@ -533,12 +531,21 @@ class StartGoalViewModel(
         viewModelScope.launch {
             val replacement = replacing?.let { SetupReplacement(UUID.fromString(it.draftId), it.goalIds.map(UUID::fromString)) }
             val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent, replacement)
+
+            fun isCurrentAttempt() =
+                flow.screen is StartScreen.Sending && flow.attemptId == attempt.attemptId && (sentBy == null || sessionKey == sentBy)
+
+            if (!isCurrentAttempt()) {
+                if (outcome is WriteOutcome.Done) store.forgetSent(outcome.value.id.toString())
+                return@launch
+            }
             if (replacing != null && confirmed == replacing && outcome !is WriteOutcome.Done) {
-                if (outcome is WriteOutcome.Failed) verifyConfirmation(replacing)
+                if (outcome is WriteOutcome.Failed) {
+                    verifyConfirmation(replacing)
+                    if (!isCurrentAttempt()) return@launch
+                }
                 savedCard = confirmed
             }
-            isSending = false
-            if (sentBy != null && sessionKey != sentBy) return@launch
             if (card != null && outcome !is WriteOutcome.Done && outcome !is WriteOutcome.Obsolete &&
                 (outcome as? WriteOutcome.Refused)?.refusal !is Refusal.MaterialUnavailable
             ) {
