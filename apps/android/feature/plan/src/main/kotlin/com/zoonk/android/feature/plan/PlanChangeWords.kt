@@ -89,7 +89,15 @@ fun audienceQuestion(practitioner: Boolean): String =
 @Composable
 fun planChangeOfficialDateLine(change: PlanChange): String? {
     val official = change.officialDate?.takeIf { change.status == PlanChange.Status.PROPOSED } ?: return null
-    return stringResource(R.string.plan_change_official_date, longDate(official.date.toJavaLocalDate()))
+    val day = official.date.toJavaLocalDate()
+    val target =
+        change.operations
+            .map { it.op }
+            .filterIsInstance<PlanOp.TargetDate>()
+            .lastOrNull()
+            ?.date
+    val line = if (target != null && target > day) R.string.plan_change_after_official_date else R.string.plan_change_official_date
+    return stringResource(line, longDate(day))
 }
 
 private const val OWN_LEVEL_SOURCE = "ownLevel"

@@ -506,15 +506,9 @@ msgid "Courses"
 msgstr "Corsi"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, livello {level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Livello {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "Livello account {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 msgctxt "zF7Cth"
@@ -1736,6 +1730,11 @@ msgid "Your belt, Energy, days studied, right answers and when you do best."
 msgstr "La tua cintura, l’Energia, i giorni di studio, le risposte corrette e i momenti in cui rendi meglio."
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Livello {level}"
+
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "Giorni di studio"
@@ -2437,6 +2436,11 @@ msgstr "Cosa comprende"
 msgctxt "TRZ5tN"
 msgid "{held} of {total}"
 msgstr "{held} su {total}"
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "4nd7tj"
+msgid "That's as many goals as you can study at once. Pause one to start this one."
+msgstr "Hai raggiunto il limite di obiettivi che puoi seguire insieme. Mettine uno in pausa per iniziare questo."
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"

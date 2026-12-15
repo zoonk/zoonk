@@ -21,6 +21,7 @@ import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown
 import { SIDEBAR_ACCOUNT_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
 import { LearnSidebarLink } from "./learn-sidebar-links";
@@ -166,13 +167,15 @@ function AccountTrigger({
 }) {
   return (
     <SidebarTooltip label={name}>
-      <DropdownMenuTrigger className={SIDEBAR_ACCOUNT_CLASS}>
+      <DropdownMenuTrigger className={cn(SIDEBAR_ACCOUNT_CLASS, "h-auto min-h-11")}>
         <span aria-hidden="true" className="flex size-6 shrink-0 overflow-hidden rounded-full">
           <LearnerAvatar />
         </span>
-        <span className="min-w-0 flex-1 truncate">{name}</span>
-        <span className="sr-only">{`, ${said.join(", ")}`}</span>
-        {children}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate">{name}</span>
+          <span className="sr-only">{`, ${said.join(", ")}`}</span>
+          {children}
+        </span>
       </DropdownMenuTrigger>
     </SidebarTooltip>
   );
@@ -189,12 +192,13 @@ function AccountTriggerWithLevel({
   const belt = useBeltLabel(level.color);
   const levelNumber = String(level.level);
 
-  const said = [t("{belt}, level {level}", { belt, level: levelNumber }), t("User menu")];
+  const accountLevel = t("Account level {level}", { level: levelNumber });
+  const said = [belt, accountLevel, t("User menu")];
 
   return (
     <AccountTrigger name={name} said={said}>
-      <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs font-normal tabular-nums">
-        <BeltLevel color={level.color} level={t("Level {level}", { level: levelNumber })} />
+      <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-normal tabular-nums">
+        <BeltLevel color={level.color} level={accountLevel} />
       </span>
     </AccountTrigger>
   );

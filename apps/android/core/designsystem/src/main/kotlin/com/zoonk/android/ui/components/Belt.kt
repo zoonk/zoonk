@@ -132,8 +132,7 @@ fun BeltMark(
 }
 
 /**
- * Read as "Yellow belt, Level 3"; the button around it says where it goes (`onClickLabel`). [inWords] says "Level 3"
- * beside the belt where there's room for it, as main's sidebar does; a phone's bar keeps the number.
+ * The compact label shows only the belt color and number. TalkBack also names the account level.
  */
 @Composable
 fun BeltLevel(
@@ -144,7 +143,8 @@ fun BeltLevel(
 ) {
     val name = stringResource(belt.label)
     val number = formatNumber(level.toDouble(), currentLocale())
-    val description = stringResource(R.string.belt_level_description, name, number)
+    val accountLevel = stringResource(R.string.account_level, number)
+    val description = "$name, $accountLevel"
 
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
@@ -155,7 +155,7 @@ fun BeltLevel(
         Column {
             Text(stringResource(belt.shortLabel), style = MaterialTheme.typography.labelSmall, maxLines = 1)
             Text(
-                text = if (inWords) stringResource(R.string.belt_level_words, number) else number,
+                text = if (inWords) accountLevel else number,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
