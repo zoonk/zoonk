@@ -43,7 +43,6 @@ import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.SavedLesson
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -89,7 +88,15 @@ internal fun SavedLessons(
 
             itemsIndexed(shown, key = { _, lesson -> lesson.lessonId }, contentType = { _, _ -> "lesson" }) { index, lesson ->
                 val saved = states.isSaved(lesson.lessonId, true)
-                Divided(index > 0) { SavedLessonRow(lesson, saved, onToggle = { saves.set(lesson.lessonId, !saved) }, onOpen) }
+                Divided(index > 0) {
+                    LessonListRow(
+                        title = lesson.title,
+                        detail = lesson.chapterTitle,
+                        saved = saved,
+                        onToggle = { saves.set(lesson.lessonId, !saved) },
+                        onOpen = { onOpen(lesson.lessonId) },
+                    )
+                }
             }
 
             if (shown.size < opens.size) {
@@ -125,20 +132,33 @@ internal fun SavedLessons(
 }
 
 @Composable
-private fun SavedLessonRow(
-    lesson: SavedLesson,
+internal fun LessonListRow(
+    title: String,
+    detail: String?,
     saved: Boolean,
     onToggle: () -> Unit,
-    onOpen: (UUID) -> Unit,
+    onOpen: () -> Unit,
+    leading: (@Composable () -> Unit)? = null,
+    available: Boolean = true,
 ) {
+    if (!available) {
+        ListRow(
+            headline = { Text(title) },
+            supporting = listRowDescription(detail),
+            leading = leading,
+            trailing = { LessonRowBookmarkSpace() },
+        )
+        return
+    }
     LessonSaveRow(saved, onToggle) { longPressLabel, onLongPress ->
         ListRow(
-            headline = { Text(lesson.title) },
-            supporting = listRowDescription(lesson.chapterTitle),
-            onClick = { onOpen(lesson.lessonId) },
+            headline = { Text(title) },
+            supporting = listRowDescription(detail),
+            leading = leading,
+            onClick = onOpen,
             onLongClickLabel = longPressLabel,
             onLongClick = onLongPress,
-            trailing = { LessonRowBookmark(lesson.title, saved, onToggle) },
+            trailing = { LessonRowBookmark(title, saved, onToggle) },
         )
     }
 }

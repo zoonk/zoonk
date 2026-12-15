@@ -63,11 +63,6 @@ export function useLimitLabels() {
         "[quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.",
       message: "Call time",
     }),
-    earlyLessons: t({
-      description:
-        "On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back.",
-      message: "Early lessons",
-    }),
     explanations: t({
       description:
         "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.",

@@ -8,7 +8,7 @@ import { CHIP_CLASS } from "./chip";
  */
 const STAGE_ALIGN = {
   center:
-    "grid-rows-[1fr_auto_auto_auto_minmax(6.25rem,auto)_1fr] justify-items-center px-6 text-center lg:grid-rows-[1fr_auto_auto_auto_minmax(7.5rem,auto)_1fr] [@media(height<36em)]:grid-rows-[1fr_auto_auto_auto_auto_1fr]",
+    "grid-rows-[1fr_auto_auto_auto_minmax(6.25rem,auto)_1fr] justify-items-center px-[min(6vw,1.5rem)] text-center lg:grid-rows-[1fr_auto_auto_auto_minmax(7.5rem,auto)_1fr] [@media(height<36em)]:grid-rows-[1fr_auto_auto_auto_auto_1fr]",
   start:
     "grid-rows-[clamp(2rem,14dvh,9rem)_auto_auto_auto_auto_1fr] px-4 text-left [@media(height<36em)]:grid-rows-[0.5rem_auto_auto_auto_auto_1fr]",
 } as const;
@@ -31,7 +31,7 @@ export function Stage({
   return (
     <div
       className={cn(
-        "max-w-column mx-auto grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] overflow-y-auto pb-16 [@media(height<36em)]:pb-4",
+        "max-w-column @container/stage mx-auto grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] overflow-y-auto pb-16 [@media(height<36em)]:pb-4",
         STAGE_ALIGN[align],
         className,
       )}
@@ -51,7 +51,7 @@ export function StageObject({ className, ...props }: React.ComponentProps<"div">
   return (
     <div
       className={cn(
-        "relative row-start-2 flex h-64 w-full items-end justify-center pb-2 in-data-[align=start]:h-40 in-data-[align=start]:items-center in-data-[align=start]:pb-0 lg:h-80 lg:in-data-[align=start]:h-48 [@media(height<36em)]:h-auto [@media(height<36em)]:pt-2 [@media(height<36em)]:in-data-[align=start]:h-24",
+        "relative row-start-2 flex h-64 w-full items-end justify-center pb-2 in-data-[align=start]:h-40 in-data-[align=start]:items-center in-data-[align=start]:pb-0 lg:h-80 lg:in-data-[align=start]:h-48 @max-[18rem]/stage:h-auto @max-[18rem]/stage:pt-3 [@media(height<36em)]:h-auto [@media(height<36em)]:pt-2 [@media(height<36em)]:in-data-[align=start]:h-24",
         className,
       )}
       data-slot="stage-object"
@@ -73,7 +73,7 @@ export function StageTitle({
   return (
     <Heading
       className={cn(
-        "row-start-4 mt-6 outline-none lg:mt-10 [@media(height<36em)]:mt-3 [[data-slot=stage-kicker]~&]:mt-3",
+        "row-start-4 mt-6 max-w-full wrap-anywhere outline-none lg:mt-10 [@media(height<36em)]:mt-3 [[data-slot=stage-kicker]~&]:mt-3",
         Heading === "h1"
           ? "text-title lg:text-5xl lg:leading-[1.1] lg:tracking-[-0.03em]"
           : "text-section text-balance",
@@ -154,7 +154,7 @@ export function StageReadouts({ className, ...props }: React.ComponentProps<"div
   return (
     <div
       className={cn(
-        "row-start-5 mt-8 flex w-full flex-wrap items-start justify-center gap-x-10 gap-y-4 self-start max-lg:has-[>:nth-child(3)]:gap-x-6 max-lg:has-[>:nth-child(3)]:[--readout-size:2.25rem] lg:gap-x-14 lg:[--readout-size:3.5rem] [@media(height<36em)]:mt-4",
+        "row-start-5 mt-8 flex w-full flex-wrap items-start justify-center gap-x-10 gap-y-4 self-start max-lg:has-[>:nth-child(3)]:gap-x-6 max-lg:has-[>:nth-child(3)]:[--readout-size:2.25rem] lg:gap-x-14 lg:[--readout-size:3.5rem] @max-[18rem]/stage:gap-4 @max-[18rem]/stage:[--readout-size:2rem] [@media(height<36em)]:mt-4",
         className,
       )}
       data-slot="stage-readouts"

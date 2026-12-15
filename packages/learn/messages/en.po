@@ -578,6 +578,7 @@ msgstr "In your plan"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
+#: src/checkpoints/checkpoint-duel-view.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
@@ -697,12 +698,6 @@ msgstr "Back on {date}"
 msgctxt "limits.6klpOH"
 msgid "Call time"
 msgstr "Call time"
-
-#. On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back.
-#: src/_components/limit-row-words.ts
-msgctxt "limits.7v5QiH"
-msgid "Early lessons"
-msgstr "Early lessons"
 
 #. On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
@@ -1160,9 +1155,7 @@ msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Subscribe"
 
-#. Opens the certificate the learner just earned.
 #: src/_components/suggestion.tsx
-#: src/session/story/story-bar.tsx
 msgctxt "FgydNe"
 msgid "View"
 msgstr "View"
@@ -1658,14 +1651,6 @@ msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "Build my plan"
 
-#: src/buddies/buddy-header.tsx
-#: src/buddies/buddy-menu.tsx
-#: src/collection/collection-screen.tsx
-#: src/collection/collection-skeleton.tsx
-msgctxt "phAZoj"
-msgid "Collection"
-msgstr "Collection"
-
 #. How many pairs of glasses the buddy owns, read out on the collection's button.
 #: src/buddies/buddy-header.tsx
 msgctxt "L2Iv9q"
@@ -1677,6 +1662,14 @@ msgstr "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
 msgctxt "D1qh8f"
 msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
 msgstr "{count, plural, one {# challenge win} other {# challenge wins}}"
+
+#: src/buddies/buddy-header.tsx
+#: src/buddies/buddy-menu.tsx
+#: src/collection/collection-screen.tsx
+#: src/collection/collection-skeleton.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "Collection"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -2041,10 +2034,12 @@ msgctxt "FuC-da"
 msgid "A new belt!"
 msgstr "A new belt!"
 
+#. Under a new level's title: the Brain Power the learner has now reached.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "0IcLDc"
-msgid "You reached {points} Brain Power by learning."
-msgstr "You reached {points} Brain Power by learning."
+#: src/session/story/story-screens.tsx
+msgctxt "2Zh-AP"
+msgid "{points} Brain Power"
+msgstr "{points} Brain Power"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "8chScl"
@@ -2505,9 +2500,9 @@ msgid "{count, plural, one {# goal} other {# goals}}"
 msgstr "{count, plural, one {# goal} other {# goals}}"
 
 #: src/challenge/challenge-call-intro.tsx
-msgctxt "u4uS38"
-msgid "{count} to win"
-msgstr "{count} to win"
+msgctxt "OyjFg8"
+msgid "{count, plural, one {# goal to win} other {# goals to win}}"
+msgstr "{count, plural, one {# goal to win} other {# goals to win}}"
 
 #. The learner passed this challenge, not just finished it.
 #: src/challenge/challenge-call-intro.tsx
@@ -2616,6 +2611,7 @@ msgid "You beat the Trickster!"
 msgstr "You beat the Trickster!"
 
 #: src/challenge/duel-intro.tsx
+#: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
 msgid "Beat the Trickster"
@@ -2707,18 +2703,23 @@ msgstr "You hadn't answered any yet, so this challenge isn't scored. Nothing is 
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
-#: src/journey/journey-phase-events.tsx
-#: src/session/use-block-copy.ts
-msgctxt "2yz8Wb"
-msgid "The Trickster"
-msgstr "The Trickster"
-
-#: src/checkpoints/checkpoint-labels.tsx
-#: src/collection/collection-labels.tsx
 #: src/session/use-block-copy.ts
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Challenge"
+
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/checkpoints/duel-aside.tsx
+msgctxt "N6ZXzw"
+msgid "You won"
+msgstr "You won"
+
+#. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/checkpoints/duel-aside.tsx
+msgctxt "Uq2vNC"
+msgid "The Trickster won"
+msgstr "The Trickster won"
 
 #: src/checkpoints/checkpoint-result-view.tsx
 msgctxt "fPy6TJ"
@@ -2767,19 +2768,6 @@ msgctxt "ooL306"
 msgid "The Trickster's shield"
 msgstr "The Trickster's shield"
 
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/trickster-shield.tsx
-msgctxt "N6ZXzw"
-msgid "You won"
-msgstr "You won"
-
-#. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/trickster-shield.tsx
-msgctxt "Uq2vNC"
-msgid "The Trickster won"
-msgstr "The Trickster won"
-
 #. Right answers the learner still needs to beat the Trickster.
 #: src/checkpoints/duel-aside.tsx
 #: src/checkpoints/duel-band.tsx
@@ -2797,18 +2785,6 @@ msgstr "{count, plural, =0 {No questions left} one {# question left} other {# qu
 msgctxt "qqqXC2"
 msgid "{count, plural, one {# right to win} other {# right to win}}"
 msgstr "{count, plural, one {# right to win} other {# right to win}}"
-
-#. In a quiz duel against a character called the Trickster: the learner's last right answer just broke its shield, so the learner won.
-#: src/checkpoints/duel-band.tsx
-msgctxt "Ai-Jfj"
-msgid "Shield broken"
-msgstr "Shield broken"
-
-#. In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it.
-#: src/checkpoints/duel-band.tsx
-msgctxt "OETw0W"
-msgid "Its shield held"
-msgstr "Its shield held"
 
 #. In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call it by the name the rest of the app gives it. The number is drawn large wherever your language puts it.
 #: src/checkpoints/duel-band.tsx
@@ -2963,6 +2939,13 @@ msgstr "Open mind maps"
 msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "Practice mistakes"
+
+#: src/collection/collection-labels.tsx
+#: src/journey/journey-phase-events.tsx
+#: src/session/use-block-copy.ts
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "The Trickster"
 
 #. The plan's last and biggest challenge, a fight with the Trickster.
 #: src/collection/collection-labels.tsx
@@ -4981,6 +4964,7 @@ msgid "View certificates"
 msgstr "View certificates"
 
 #: src/journey/course-certificate.tsx
+#: src/session/story/story-bar.tsx
 msgctxt "koWpue"
 msgid "View certificate"
 msgstr "View certificate"
@@ -11016,6 +11000,11 @@ msgid "Your plan changed."
 msgstr "Your plan changed."
 
 #: src/plan/use-change-sentence.ts
+msgctxt "Bu8FA-"
+msgid "That's after the official exam date, {date}."
+msgstr "That's after the official exam date, {date}."
+
+#: src/plan/use-change-sentence.ts
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "The official exam date is {date}."
@@ -12200,9 +12189,9 @@ msgid "Your question is ready"
 msgstr "Your question is ready"
 
 #: src/session/next-stop-words.tsx
-msgctxt "aJ73B5"
-msgid "This lesson didn't finish writing."
-msgstr "This lesson didn't finish writing."
+msgctxt "_LfrbS"
+msgid "We couldn't get this lesson ready"
+msgstr "We couldn't get this lesson ready"
 
 #: src/session/next-stop-words.tsx
 msgctxt "z-nS8k"
@@ -12425,12 +12414,6 @@ msgstr "Aim for {level}"
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Level {level}"
-
-#. Under a new level's title: the Brain Power the learner has now reached.
-#: src/session/story/story-screens.tsx
-msgctxt "2Zh-AP"
-msgid "{points} Brain Power"
-msgstr "{points} Brain Power"
 
 #: src/session/story/story-screens.tsx
 msgctxt "cVpmV7"
@@ -12670,11 +12653,10 @@ msgctxt "xmcVZ0"
 msgid "Search"
 msgstr "Search"
 
-#. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
-msgctxt "xjYKLD"
-msgid "{belt}, Level {level}"
-msgstr "{belt}, Level {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "Account level {level}"
 
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.tFFMkF"

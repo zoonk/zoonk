@@ -23,6 +23,10 @@ export type CheckpointResult =
   | { status: "unauthorized" };
 
 async function findCheckpointBlock({ blockId, userId }: { blockId: string; userId: string }) {
+  if (!isUuid(blockId)) {
+    return null;
+  }
+
   return prisma.studySessionBlock.findFirst({
     where: { id: blockId, kind: "checkpoint", session: { userId } },
   });
@@ -55,6 +59,12 @@ async function loadPlanFacts(goalId: string | null): Promise<CheckpointPhase[]> 
   const plan = await prisma.plan.findUnique({ select: { phases: true }, where: { goalId } });
 
   return parsePlanPhases(plan?.phases).map((phase, index) => ({ index, name: phase.name }));
+}
+
+function savedDuel(payload: BlockPayload) {
+  const opening = payload.storyFacts?.opening ?? payload.story?.beats[0];
+
+  return opening?.kind === "duelOutcome" ? opening : null;
 }
 
 async function getResult({
@@ -95,7 +105,14 @@ async function getResult({
     ? undefined
     : getCheckpointReview({ attempts: storedAnswers, blockId: detail.block.id, items, payload });
 
-  return { answers, correct, passed, total, ...(wins !== undefined && { wins }) };
+  return {
+    answers,
+    brainPower: detail.block.brainPower,
+    correct,
+    passed,
+    total,
+    ...(wins !== undefined && { wins }),
+  };
 }
 
 function getWonReward(
@@ -131,7 +148,7 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
   }
 
   const userId = session.user.id;
-  const checkpointBlock = isUuid(blockId) ? await findCheckpointBlock({ blockId, userId }) : null;
+  const checkpointBlock = await findCheckpointBlock({ blockId, userId });
 
   if (!checkpointBlock) {
     return { status: "notFound" };
@@ -176,8 +193,8 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
   const { detail } = loaded;
   const result = await getResult({ loaded, payload, savedScore, userId });
   const reward = getCheckpointReward({ ...checkpoint, owned: glasses });
-  const won = result?.passed && isTricksterDuel(checkpoint);
   const canRetry = isTricksterDuel(checkpoint);
+  const won = canRetry && result?.passed;
 
   return {
     checkpoint: {
@@ -191,7 +208,9 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
         phase && checkpoint.kind !== "weekly"
           ? (phases.find((next) => next.index === phase.index + 1) ?? null)
           : null,
-      passMark: getAskablePassMark({ payload, questions: detail.block.questions }),
+      passMark:
+        savedDuel(payload)?.passMark ??
+        getAskablePassMark({ payload, questions: detail.block.questions }),
       phase,
       planItemId,
       questions: detail.questions,

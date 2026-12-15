@@ -262,7 +262,7 @@ struct UpNextScreen: View {
     comment: "A lesson written while the learner waited, offered with Start")
 
   private static let unfinished = String(
-    localized: "This lesson didn't finish writing.", table: "Session",
+    localized: "We couldn't get this lesson ready", table: "Session",
     comment: "A lesson whose writing failed, offered again with Try again")
 
   private static let setAsideTitle = String(

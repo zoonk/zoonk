@@ -578,6 +578,7 @@ msgstr "学習計画に含まれる"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
+#: src/checkpoints/checkpoint-duel-view.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
@@ -697,12 +698,6 @@ msgstr "{date}にまた使える"
 msgctxt "limits.6klpOH"
 msgid "Call time"
 msgstr "会話時間"
-
-#. On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back.
-#: src/_components/limit-row-words.ts
-msgctxt "limits.7v5QiH"
-msgid "Early lessons"
-msgstr "先行レッスン"
 
 #. On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
@@ -1160,9 +1155,7 @@ msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
 
-#. Opens the certificate the learner just earned.
 #: src/_components/suggestion.tsx
-#: src/session/story/story-bar.tsx
 msgctxt "FgydNe"
 msgid "View"
 msgstr "見る"
@@ -1658,14 +1651,6 @@ msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "学習計画を作る"
 
-#: src/buddies/buddy-header.tsx
-#: src/buddies/buddy-menu.tsx
-#: src/collection/collection-screen.tsx
-#: src/collection/collection-skeleton.tsx
-msgctxt "phAZoj"
-msgid "Collection"
-msgstr "コレクション"
-
 #. How many pairs of glasses the buddy owns, read out on the collection's button.
 #: src/buddies/buddy-header.tsx
 msgctxt "L2Iv9q"
@@ -1677,6 +1662,14 @@ msgstr "{count, plural, other {メガネ#個}}"
 msgctxt "D1qh8f"
 msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
 msgstr "{count, plural, other {チャレンジに#回勝利}}"
+
+#: src/buddies/buddy-header.tsx
+#: src/buddies/buddy-menu.tsx
+#: src/collection/collection-screen.tsx
+#: src/collection/collection-skeleton.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "コレクション"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -2041,10 +2034,12 @@ msgctxt "FuC-da"
 msgid "A new belt!"
 msgstr "新しい帯！"
 
+#. Under a new level's title: the Brain Power the learner has now reached.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "0IcLDc"
-msgid "You reached {points} Brain Power by learning."
-msgstr "学習を重ねて、脳力が{points}に達しました。"
+#: src/session/story/story-screens.tsx
+msgctxt "2Zh-AP"
+msgid "{points} Brain Power"
+msgstr "{points}脳力"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "8chScl"
@@ -2505,9 +2500,9 @@ msgid "{count, plural, one {# goal} other {# goals}}"
 msgstr "{count, plural, other {#個の目標}}"
 
 #: src/challenge/challenge-call-intro.tsx
-msgctxt "u4uS38"
-msgid "{count} to win"
-msgstr "目標を{count}個達成で勝利"
+msgctxt "OyjFg8"
+msgid "{count, plural, one {# goal to win} other {# goals to win}}"
+msgstr "{count, plural, other {勝利に必要な#個の目標}}"
 
 #. The learner passed this challenge, not just finished it.
 #: src/challenge/challenge-call-intro.tsx
@@ -2616,6 +2611,7 @@ msgid "You beat the Trickster!"
 msgstr "トリックスターに勝ちました！"
 
 #: src/challenge/duel-intro.tsx
+#: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
 msgid "Beat the Trickster"
@@ -2707,18 +2703,23 @@ msgstr "まだどの問題にも答えていなかったため、このチャレ
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
-#: src/journey/journey-phase-events.tsx
-#: src/session/use-block-copy.ts
-msgctxt "2yz8Wb"
-msgid "The Trickster"
-msgstr "トリックスター"
-
-#: src/checkpoints/checkpoint-labels.tsx
-#: src/collection/collection-labels.tsx
 #: src/session/use-block-copy.ts
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "チャレンジ"
+
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/checkpoints/duel-aside.tsx
+msgctxt "N6ZXzw"
+msgid "You won"
+msgstr "勝ちました"
+
+#. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/checkpoints/duel-aside.tsx
+msgctxt "Uq2vNC"
+msgid "The Trickster won"
+msgstr "トリックスターが勝ちました"
 
 #: src/checkpoints/checkpoint-result-view.tsx
 msgctxt "fPy6TJ"
@@ -2767,19 +2768,6 @@ msgctxt "ooL306"
 msgid "The Trickster's shield"
 msgstr "トリックスターの盾"
 
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/trickster-shield.tsx
-msgctxt "N6ZXzw"
-msgid "You won"
-msgstr "勝ちました"
-
-#. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/trickster-shield.tsx
-msgctxt "Uq2vNC"
-msgid "The Trickster won"
-msgstr "トリックスターが勝ちました"
-
 #. Right answers the learner still needs to beat the Trickster.
 #: src/checkpoints/duel-aside.tsx
 #: src/checkpoints/duel-band.tsx
@@ -2797,18 +2785,6 @@ msgstr "{count, plural, =0 {残りの問題はありません} other {残り#問
 msgctxt "qqqXC2"
 msgid "{count, plural, one {# right to win} other {# right to win}}"
 msgstr "{count, plural, other {#問正解で勝利}}"
-
-#. In a quiz duel against a character called the Trickster: the learner's last right answer just broke its shield, so the learner won.
-#: src/checkpoints/duel-band.tsx
-msgctxt "Ai-Jfj"
-msgid "Shield broken"
-msgstr "シールドを破壊！"
-
-#. In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it.
-#: src/checkpoints/duel-band.tsx
-msgctxt "OETw0W"
-msgid "Its shield held"
-msgstr "シールドが耐えた"
 
 #. In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call it by the name the rest of the app gives it. The number is drawn large wherever your language puts it.
 #: src/checkpoints/duel-band.tsx
@@ -2963,6 +2939,13 @@ msgstr "マインドマップを開く"
 msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "間違えたところの練習"
+
+#: src/collection/collection-labels.tsx
+#: src/journey/journey-phase-events.tsx
+#: src/session/use-block-copy.ts
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "トリックスター"
 
 #. The plan's last and biggest challenge, a fight with the Trickster.
 #: src/collection/collection-labels.tsx
@@ -4981,6 +4964,7 @@ msgid "View certificates"
 msgstr "証明書を見る"
 
 #: src/journey/course-certificate.tsx
+#: src/session/story/story-bar.tsx
 msgctxt "koWpue"
 msgid "View certificate"
 msgstr "証明書を見る"
@@ -11016,6 +11000,11 @@ msgid "Your plan changed."
 msgstr "学習計画が変わりました。"
 
 #: src/plan/use-change-sentence.ts
+msgctxt "Bu8FA-"
+msgid "That's after the official exam date, {date}."
+msgstr "本番の日は{date}なので、その日より後になります。"
+
+#: src/plan/use-change-sentence.ts
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "正式な試験日は{date}です。"
@@ -12200,9 +12189,9 @@ msgid "Your question is ready"
 msgstr "問題の準備ができました"
 
 #: src/session/next-stop-words.tsx
-msgctxt "aJ73B5"
-msgid "This lesson didn't finish writing."
-msgstr "このレッスンの作成が完了しませんでした。"
+msgctxt "_LfrbS"
+msgid "We couldn't get this lesson ready"
+msgstr "このレッスンを準備できませんでした"
 
 #: src/session/next-stop-words.tsx
 msgctxt "z-nS8k"
@@ -12425,12 +12414,6 @@ msgstr "目指すレベル：{level}"
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "レベル{level}"
-
-#. Under a new level's title: the Brain Power the learner has now reached.
-#: src/session/story/story-screens.tsx
-msgctxt "2Zh-AP"
-msgid "{points} Brain Power"
-msgstr "{points}脳力"
 
 #: src/session/story/story-screens.tsx
 msgctxt "cVpmV7"
@@ -12670,11 +12653,10 @@ msgctxt "xmcVZ0"
 msgid "Search"
 msgstr "検索"
 
-#. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
-msgctxt "xjYKLD"
-msgid "{belt}, Level {level}"
-msgstr "{belt}、レベル{level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "アカウントレベル{level}"
 
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.tFFMkF"

@@ -165,7 +165,7 @@ export function useLines() {
   return { ready, subscribe, wait };
 }
 
-function useLineFor() {
+function useLineFor(mentionSubscription = true) {
   const dayLine = useDayLine();
   const { ready, subscribe, wait } = useLines();
 
@@ -174,7 +174,7 @@ function useLineFor() {
       return undefined;
     }
 
-    const lines = subscribingLifts(limit) ? subscribe : wait;
+    const lines = mentionSubscription && subscribingLifts(limit) ? subscribe : wait;
 
     if (!isRollingCap(limit)) {
       return lines.tomorrow();
@@ -189,8 +189,8 @@ function useLineFor() {
  * the day its oldest use turns 30 days old, from the server's `availableAt`; a day's cap comes back
  * tomorrow. A free learner can also subscribe; a guest's way on is the button, so theirs has no line.
  */
-export function useComesBackLine(limit: HelpLimit): LimitWords {
-  const lineFor = useLineFor();
+export function useComesBackLine(limit: HelpLimit, mentionSubscription = true): LimitWords {
+  const lineFor = useLineFor(mentionSubscription);
   const known = useIsMounted();
 
   const opensOn = useOpeningDay(

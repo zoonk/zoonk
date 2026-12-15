@@ -24,8 +24,6 @@
   "checkpoint_right_of": "1925416a5be12008e4b683da952e3d7eb1af1a547ac5416695653b0724b77055",
   "checkpoint_right_to_win": "ee78f573c02e42832cd2d0f94ec21dd7b05cf36e15885c897c558f6ccb63bc9f",
   "checkpoint_shield": "fa668e1d67a0c52e1233cc2a6d9ad4c0b9adb434bae1f9f0b336c25ce571703b",
-  "checkpoint_shield_broken": "168c90baa125ab812d6d520212a02f986d38b92a83f89224928c1830eca7b333",
-  "checkpoint_shield_held": "ccb84dea97a6ef3a7ed633f7895a70979e8057e458995da92cb80df2db39a98d",
   "checkpoint_shield_value": "de5845308e54b44557b1eb44a522e03d984ba1fd777b2577bd635578f9702e41",
   "checkpoint_trickster": "b6f51078d5e510551856ed3161e2674793c3b7c4fc19e84184c346a074d8d662",
   "checkpoint_weekly": "8954bb0f0e9199db11ddde54ef602c1ef4d1863aacdfe629eacfc29ad8369a10",
@@ -90,10 +88,6 @@
         <item quantity="many">Jeszcze %d błędów i Spryciarz wygra</item>
         <item quantity="other">Jeszcze %d błędu i Spryciarz wygra</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
-    <string name="checkpoint_shield_broken">Tarcza rozbita</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it. -->
-    <string name="checkpoint_shield_held">Tarcza wytrzymała</string>
     <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
     <string name="checkpoint_misses">Pomyłki</string>
     <!-- The misses so far (%1$d), out of the number that loses the duel (%2$d). -->

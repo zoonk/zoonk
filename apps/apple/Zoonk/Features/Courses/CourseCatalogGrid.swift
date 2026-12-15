@@ -106,7 +106,7 @@ struct CourseCatalogGrid: View {
   private func link(_ course: CourseSummary, isColumn: Bool) -> some View {
     let destination = CourseDestination.course(CourseReference(course))
     let cell = CourseCell(
-      course: course, isColumn: isColumn, showsSubject: course.subject != category)
+      course: course, isColumn: isColumn, showsSubject: category == nil)
 
     // The grid is one list row, and a row fires its links together, so each cell is a plain
     // button, which takes only its own taps.

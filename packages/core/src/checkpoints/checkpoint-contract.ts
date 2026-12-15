@@ -57,6 +57,7 @@ export type CheckpointView = Pick<
   reinforcementLessons: number;
   result: {
     answers?: CheckpointReviewAnswer[];
+    brainPower?: number;
     correct: number;
     passed: boolean;
     total: number;

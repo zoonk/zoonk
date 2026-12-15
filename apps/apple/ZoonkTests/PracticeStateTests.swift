@@ -214,14 +214,27 @@ final class CheckpointDuelTests: XCTestCase {
   func testAReopenedWonDuelKeepsTheMedalTierItsWinsReached() throws {
     let load = try makeCheckpoint(
       passMark: 2, answered: ["a": true, "b": true, "c": true], status: "completed",
-      result: #"{"correct":3,"passed":true,"total":3,"wins":25}"#)
+      result: #"{"correct":3,"passed":true,"total":3,"wins":25,"brainPower":530}"#)
     let state = CheckpointDuelState(load: load)
 
     guard case .duelOutcome(let duel) = state.resultBeats(for: load.checkpoint, moment: nil).first
     else { return XCTFail("a won duel reopens on its showdown") }
 
+    XCTAssertEqual(duel.brainPower, 530)
     XCTAssertEqual(duel.wins, 25)
     XCTAssertEqual(MedalTier(wins: duel.wins ?? 1), .gold)
+  }
+
+  func testReopeningALossRetainsItsAnswerEarnings() throws {
+    let load = try makeCheckpoint(
+      passMark: 2, answered: ["a": true, "b": false, "c": false], status: "completed",
+      result: #"{"correct":1,"passed":false,"total":3,"brainPower":2}"#)
+    let state = CheckpointDuelState(load: load)
+    guard case .duelOutcome(let duel) = state.resultBeats(for: load.checkpoint, moment: nil).first
+    else { return XCTFail("a lost duel reopens on its showdown") }
+
+    XCTAssertFalse(duel.won)
+    XCTAssertEqual(duel.brainPower, 2)
   }
 
   func testCoreSuppliedDoneAndEarnedBeatsKeepTheirOrder() throws {

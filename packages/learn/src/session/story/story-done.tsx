@@ -17,7 +17,7 @@ import { type StoryBeat } from "./story-beats";
 type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;
 
 export const STORY_BUDDY_CLASS =
-  "[--buddy-height:--spacing(60)] lg:[--buddy-height:--spacing(72)] [@media(height<36em)]:[--buddy-height:--spacing(28)]";
+  "[--buddy-height:min(65cqw,15rem)] lg:[--buddy-height:--spacing(72)] [@media(height<36em)]:[--buddy-height:--spacing(28)]";
 
 type DoneFacts = {
   brainPower: number;
