@@ -77,7 +77,7 @@ test.describe("Placement and the plan", () => {
 
     // Misses with no right answer send the test down to the first topic, where one more ends it.
     const next = page.getByRole("button", { exact: true, name: "Continue" });
-    const asking = page.getByRole("progressbar", { name: /^Question \d+ of \d+$/u });
+    const asking = page.getByRole("progressbar", { name: /^Question \d+ of up to \d+$/u });
 
     for (let asked = 2; asked <= 8; asked += 1) {
       // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.

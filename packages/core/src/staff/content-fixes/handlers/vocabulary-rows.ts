@@ -84,6 +84,17 @@ type SetProposed<Model extends VocabularyModel> = {
   set: Record<string, unknown>;
 };
 
+function changesReading(
+  row: { romanization: string | null; text: string },
+  text: string | undefined,
+  romanization: string | null | undefined,
+) {
+  return (
+    (romanization !== undefined && romanization !== row.romanization) ||
+    (text !== undefined && text.toLowerCase() !== row.text.toLowerCase())
+  );
+}
+
 async function resolveSet<Model extends VocabularyModel>(
   db: TransactionClient,
   { id, keepClip, model, restoredClip, set }: SetProposed<Model>,
@@ -131,6 +142,12 @@ async function resolveSet<Model extends VocabularyModel>(
     return refuse(`${model} ${id} already has these values.`);
   }
 
+  if (row.readingKey && changesReading(row, text, checked.romanization)) {
+    return refuse(
+      "Declare the new reading in the lesson’s setScreens words so it gets its own recording.",
+    );
+  }
+
   const changesText = text !== undefined && text !== row.text;
   const collision = changesText ? await textProblem(db, { id, model, row, text }) : null;
 
@@ -153,6 +170,7 @@ async function resolveSet<Model extends VocabularyModel>(
           language: row.targetLanguage,
           model,
           orgSlug: row.organization.slug,
+          reading: row.reading,
           text,
         })
       : [];
@@ -201,7 +219,7 @@ function clipData({
     };
   }
 
-  return readFixClip(context, { language: row.targetLanguage, model, text });
+  return readFixClip(context, { language: row.targetLanguage, model, reading: row.reading, text });
 }
 
 async function applySet(

@@ -1,5 +1,9 @@
 import SwiftUI
 
+extension EnvironmentValues {
+  @Entry var sidebarHasFeedback = false
+}
+
 private enum AccountDestination: Hashable {
   case aboutYou
   case aboutYouQuestion(ProfileQuestion)
@@ -66,6 +70,7 @@ struct AccountSheet: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @State private var isFeedbackPresented = false
+  @State private var isPlainFeedbackPresented = false
   @State private var path = [AccountDestination]()
   @State private var isBeside = false
   @State private var opensAt: AccountPage?
@@ -131,6 +136,9 @@ struct AccountSheet: View {
     .presentationDragIndicator(requiresProfileSetup ? .hidden : .visible)
     .presentationSizing(AccountSheetSizing(showsHub: isShowingHub))
     .helpSheet(isPresented: $isFeedbackPresented)
+    .feedbackSheet(
+      isPresented: $isPlainFeedbackPresented, context: FeedbackContext(screen: "account-menu")
+    )
     .task {
       await session.reconcileSynchronizedCredential()
     }
@@ -173,7 +181,7 @@ struct AccountSheet: View {
       default: true
       }
 
-    return self.destination(destination)
+    return self.destination(destination, isBeside: isBeside)
       // Inline like the hub: a page the sheet opens at can't take it from a hub shown before it.
       .toolbarTitleDisplayMode(.inline)
       .navigationBarBackButtonHidden(isBeside && isSection)
@@ -187,7 +195,7 @@ struct AccountSheet: View {
   }
 
   @ViewBuilder
-  private func destination(_ destination: AccountDestination) -> some View {
+  private func destination(_ destination: AccountDestination, isBeside: Bool) -> some View {
     switch destination {
     case .aboutYou:
       AboutYouView {
@@ -236,8 +244,11 @@ struct AccountSheet: View {
       PlusStatusView(subscription: subscription)
         .subscriptionPageTitle()
     case .subscription(let appAccountToken):
-      SubscriptionView(appAccountToken: appAccountToken)
-        .subscriptionPageTitle()
+      SubscriptionView(
+        appAccountToken: appAccountToken,
+        restorePlacement: isBeside ? .topBarLeading : .topBarTrailing
+      )
+      .subscriptionPageTitle()
     }
   }
 
@@ -297,7 +308,8 @@ struct AccountSheet: View {
         SettingsHubView(
           account: account,
           sectionOpen: sectionOpen,
-          sendFeedback: { isFeedbackPresented = true }
+          showHelp: { isFeedbackPresented = true },
+          sendFeedback: { isPlainFeedbackPresented = true }
         )
         .navigationTitle(
           Text("Settings", tableName: "Account", comment: "Title of the settings hub")
@@ -305,32 +317,9 @@ struct AccountSheet: View {
         .toolbarTitleDisplayMode(.inline)
       }
     case .unavailable:
-      StateMessage {
-        Label {
-          Text(
-            "Account unavailable",
-            tableName: "Account",
-            comment: "Title shown when the saved account cannot be loaded")
-        } icon: {
-          Image(systemName: "wifi.exclamationmark")
-        }
-      } description: {
-        Text(
-          "You're still logged in. Check your connection and try again.",
-          tableName: "Account",
-          comment: "Explains that a temporary account load failure did not remove the session")
-      } actions: {
-        BusyButton(isBusy: session.isWorking) {
-          Task {
-            await session.retryRestore()
-          }
-        } label: {
-          Text("Try again", tableName: "Account", comment: "Retries loading the saved account")
-        }
-        .buttonStyle(.mainAction)
-      }
-      .navigationTitle(accountTitle)
-      .toolbarTitleDisplayMode(.inline)
+      AccountUnavailable()
+        .navigationTitle(accountTitle)
+        .toolbarTitleDisplayMode(.inline)
     }
   }
 
@@ -365,8 +354,40 @@ struct AccountSheet: View {
 
 }
 
+struct AccountUnavailable: View {
+  @Environment(SessionStore.self) private var session
+
+  var body: some View {
+    GateScreen(
+      title: Text(
+        "Account unavailable",
+        tableName: "Account",
+        comment: "Title shown when the saved account cannot be loaded"),
+      symbol: "wifi.exclamationmark"
+    ) {
+      Text(
+        "You're still logged in. Check your connection and try again.",
+        tableName: "Account",
+        comment: "Explains that a temporary account load failure did not remove the session")
+    }
+    .headsPage()
+    .lonePage()
+    .bottomBar {
+      BusyButton(isBusy: session.isWorking) {
+        Task {
+          await session.retryRestore()
+        }
+      } label: {
+        Text("Try again", tableName: "Account", comment: "Retries loading the saved account")
+      }
+      .buttonStyle(.mainAction)
+    }
+  }
+}
+
 /// A guest gets "Create a free account" instead of logging out, which would lose their plan.
 private struct SettingsHubView: View {
+  @Environment(\.sidebarHasFeedback) private var sidebarHasFeedback
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
@@ -377,6 +398,7 @@ private struct SettingsHubView: View {
 
   let account: CurrentAccount
   let sectionOpen: AccountSectionOpen?
+  let showHelp: () -> Void
   let sendFeedback: () -> Void
 
   var body: some View {
@@ -505,19 +527,17 @@ private struct SettingsHubView: View {
           appAccountToken: UUID(uuidString: account.user.id),
           sectionOpen: sectionOpen)
 
-        Button(action: sendFeedback) {
-          ListRow(
-            LocalizedStringResource(
-              "Help", table: "Account",
-              comment: "[support] Settings row that opens the form to write to Zoonk")
-          ) {
-            RowSymbol("lifepreserver")
-          } trailing: {
-            EmptyView()
-          }
-          .disclosureChevron()
+        contactRow(
+          LocalizedStringResource(
+            "Help", table: "Account",
+            comment: "[support] Settings row that opens the form to write to Zoonk"),
+          symbol: "lifepreserver", action: showHelp)
+
+        if !sidebarHasFeedback {
+          contactRow(
+            LocalizedStringResource("Send feedback", table: "Feedback"),
+            symbol: "bubble.left", action: sendFeedback)
         }
-        .foregroundStyle(.primary)
       }
 
       Section {
@@ -555,6 +575,20 @@ private struct SettingsHubView: View {
     .loads(reminders.reminder, refreshable: false)
     .loads(settings.profileQuestions, refreshable: false)
     .loads(settings.memory, refreshable: false)
+  }
+
+  private func contactRow(
+    _ title: LocalizedStringResource, symbol: String, action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      ListRow(title) {
+        RowSymbol(symbol)
+      } trailing: {
+        EmptyView()
+      }
+      .disclosureChevron()
+    }
+    .foregroundStyle(.primary)
   }
 
   private var isGuest: Bool {

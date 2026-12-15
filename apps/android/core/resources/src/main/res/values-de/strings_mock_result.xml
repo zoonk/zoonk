@@ -92,8 +92,8 @@
   "mock_result_timing": "777a30942dca7105ee772b207f5b8cf16e69d854fcb8c19a42c1f7b2140fe814",
   "mock_result_timing_area": "1544a7cc6b150c9392ad7fc24c21be7f25cff310563845b9b29a661c92ce46e6",
   "mock_result_to_pass": "d980a49d7525bc326ffac981f1636abc3bc06a217ebc9545f6a3fa4679b34194",
-  "mock_result_typed_estimate": "9fc78ef40aedce61d35ffe3aa3c9a4f8c55596d134540916766d037c57b3f53b",
-  "mock_result_typed_no_estimate": "323380b2c2c9492aa595e7aeea5bd6baf8ff0e93fab9320313d249cf58662178",
+  "mock_result_typed_estimate": "3b7b112a9c45f138d19953021513e5950841767bd4b51c322848b53d3b2d7bc4",
+  "mock_result_typed_no_estimate": "eb296c31a7e6694514e9b937f05de1151c1e90b9986ba797eb69e1f7a3f5ffa3",
   "mock_result_unjudged_percent": "664be052d784e39e95b55e4f4897ce17ac7b9eef7ea5baa1a8b9b0895f7b89c1",
   "mock_result_unjudged_points": "16905c7a1901c91d80907feb47d75d2eddb28ab0a850209c26d430c276d16608",
   "mock_result_unjudged_points_decimal": "c2af22158803f5cbfdecbe1dc34eaa289779c3a1dfcae897974cbf818e9de411",
@@ -278,9 +278,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Geschätzter Score, von 0 bis %1$s</string>
     <string name="mock_result_not_every_task">Nicht alle Aufgaben wurden bearbeitet, deshalb gibt es für diesen Prüfungsteil keine Schätzung.</string>
-    <string name="mock_result_typed_no_estimate">Du hast bei mindestens einer Aufgabe getippt. Dabei lässt sich nicht beurteilen, wie du sprichst. Deshalb gibt es für den Prüfungsteil Sprechen keine Schätzung. Sprich beim nächsten Mal bei jeder Aufgabe, um eine Schätzung zu erhalten.</string>
+    <string name="mock_result_typed_no_estimate">Anhand getippter Antworten konnten wir weder deine Aussprache noch deinen Redefluss bewerten. Sprich bei jeder Aufgabe, um eine Einschätzung zu bekommen.</string>
     <string name="mock_result_task_not_graded">Eine Aufgabe konnte nicht bewertet werden, deshalb gibt es für den Prüfungsteil Sprechen keine Schätzung.</string>
-    <string name="mock_result_typed_estimate">Du hast bei mindestens einer Aufgabe getippt. Die Schätzung berücksichtigt deshalb nicht, wie du bei dieser Aufgabe gesprochen hast.</string>
+    <string name="mock_result_typed_estimate">Bei Aufgaben, bei denen du nur getippt hast, haben wir deine Aussprache nicht bewertet.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">Für diesen Prüfungsteil und Hören zusammen sind mindestens %1$s von %2$s Punkten nötig.</string>
     <string name="mock_result_pass_paper">Für diesen Prüfungsteil sind mindestens %1$s Punkte nötig.</string>

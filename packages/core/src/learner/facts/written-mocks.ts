@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../../cache/tags";
+import { handedInSql } from "../../exams/mocks/_utils/handed-in-mock";
 import { mockWrittenPartsSchema } from "../../exams/mocks/mock-points-contract";
 
 export async function readLatestWrittenMocks({
@@ -22,7 +23,7 @@ export async function readLatestWrittenMocks({
       FROM mock_exams mock
       CROSS JOIN LATERAL jsonb_array_elements(mock.conditions->'writtenParts') part
       WHERE mock.goal_id = ${goalId}::uuid AND mock.user_id = ${userId}::uuid
-        AND mock.status = 'finished' AND mock.finished_at IS NOT NULL
+        AND ${handedInSql} AND mock.finished_at IS NOT NULL
         AND jsonb_typeof(mock.conditions->'writtenParts') = 'array'
       ORDER BY part->>'name', mock.finished_at DESC, mock.id DESC
     ) latest

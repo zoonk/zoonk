@@ -69,7 +69,7 @@ function DuelCount({ isCorrect }: { isCorrect: boolean }) {
  */
 function BattleBand({ isCorrect }: { isCorrect: boolean }) {
   const t = useExtracted();
-  const { broken, plates, streak } = useDuelCount();
+  const { broken, decision, plates, streak } = useDuelCount();
 
   return (
     <VerdictBar tone={isCorrect ? "right" : "wrong"}>
@@ -82,7 +82,8 @@ function BattleBand({ isCorrect }: { isCorrect: boolean }) {
           <TricksterArt
             className="size-32 sm:size-32 [@media(height<36em)]:size-16"
             cracks={getShieldCracks({ broken, segments: plates })}
-            reaction={{ act: getAnswerBeat(isCorrect).act }}
+            outcome={decision ?? undefined}
+            reaction={decision ? undefined : { act: getAnswerBeat(isCorrect).act }}
           />
         </span>
 

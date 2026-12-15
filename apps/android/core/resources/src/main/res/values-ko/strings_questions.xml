@@ -9,7 +9,7 @@
   "questions_drill_open_lesson": "3f349b3fec1344e5d428e02e746f8de27a32171022dd43da11846b952e5409a1",
   "questions_drill_redo": "8c0f30ec390190944b93ba80399da8eb13806ad6583f6f652c5439fd341ab23a",
   "questions_drill_spot_the_trap": "2520fe40f1723d8a10988d2fd70023d676ebcc2598f9d8f46f160778d38ff2e9",
-  "questions_drill_start": "c4eb2dd5aa0dc21f9a14d81db8ddc6858db5fbd988deec0e9fa39bfa1b4a4310",
+  "questions_drill_start": "eb92776805e01824f5ad8924dc027b58a0d1c107774279a4e77ae25bab039025",
   "questions_drill_trap": "34b791d073480a2ddd7bc01990049a1b302f35985000e9200dd3b676acdf4ba6",
   "questions_entry_decimals": "4d1caf9dfdf61abb330ad1727bad976de75b90cbf93fa4c471bda1183d874364",
   "questions_entry_fraction": "e389f2e91d1c24cc1414487db559f7bdc6bdccfb921419b1b66711fbc8febb7e",
@@ -28,7 +28,6 @@
   "questions_match_paired": "90ae5a90c39491a62ea8e575b0d77d692cf82a30f034e0ef5b6951fab582797e",
   "questions_match_unpaired": "e4a00c8c5987993c85159beb51853187c43e14f48e2cd626a812fb8746f1bfb7",
   "questions_matched_with": "0dcac052fc7beeb98be796b8eb1830291bcd02c7fac53396bf6a3c27f014202a",
-  "questions_mistakes_fixed": "acb3820d35f1709094fe89227d421638143166c71949d72a02490b46c601fd1d",
   "questions_not_quite": "419e640cf09838368ef1d5708a66e8295a21e7bcac5d3ae060ff43f89e60a49e",
   "questions_pick_all": "5e40865407ecf31cbfc49eac61c494a52e310ca3cd145cc89ca351ab251a8c02",
   "questions_pick_count": "8c1ed8704c4aeb379ded3c51dcdd981221aa00471fa00b31a6258888d5f50e9a",
@@ -93,10 +92,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_dont_know_yet">아직 모르겠어요</string>
     <string name="questions_right_answer">정답: %1$s</string>
     <string name="questions_result">결과</string>
-    <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
-    <plurals name="questions_mistakes_fixed">
-        <item quantity="other">오답 %d개를 고쳤어요. 오답 노트에서 사라져요.</item>
-    </plurals>
     <string name="questions_show_less">접기</string>
     <string name="questions_read_again">전체 다시 읽기</string>
     <string name="questions_set_place_audio">이 녹음에 관한 %1$d번째 문제(총 %2$d문제)</string>
@@ -107,7 +102,8 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">기출문제 · %1$s</string>
     <string name="questions_drill_spot_the_trap">여기에 함정이 숨어 있어요. 답하기 전에 찾아보세요.</string>
     <string name="questions_drill_no_guessing">확신이 있을 때만 답하세요. 잘 모르겠다고 해도 괜찮아요.</string>
-    <string name="questions_drill_start">문제 풀기</string>
+    <!-- [start-button] Starts the practice questions. -->
+    <string name="questions_drill_start">시작</string>
     <string name="questions_drill_not_sure_praise">좋은 판단이에요. 찍기보다는 잘 모르겠다고 말하는 게 나아요.</string>
     <string name="questions_drill_trap">함정:</string>
     <string name="questions_drill_not_sure">잘 모르겠어요</string>

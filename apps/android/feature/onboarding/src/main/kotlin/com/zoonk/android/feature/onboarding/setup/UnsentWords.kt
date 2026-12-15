@@ -63,24 +63,31 @@ internal class UnsentWords(
         kept = values
     }
 
-    internal fun restore(saved: List<String>) {
-        if (values.all(String::isEmpty)) fields.zip(saved).forEach { (field, value) -> field.setTextAndPlaceCursorAtEnd(value) }
+    /** Unsent words win over the answer the fields opened on, unless the learner has typed since. */
+    internal fun restore(
+        unsent: List<String>,
+        opened: List<String>,
+    ) {
+        if (values == opened) fields.zip(unsent).forEach { (field, value) -> field.setTextAndPlaceCursorAtEnd(value) }
     }
 }
 
 /**
  * A step's [count] fields, kept across a closed app and Finish later until its answer saves, when
- * the setup's ViewModel removes them.
+ * the setup's ViewModel removes them. Without unsent words they open on [answered], the learner's
+ * last answer to the step.
  */
 @Composable
 internal fun rememberUnsentWords(
     goalId: String,
     step: String,
     count: Int,
+    answered: List<String> = emptyList(),
 ): UnsentWords {
     val drafts = LocalSetupDrafts.current
     val draft = remember(drafts, goalId, step) { drafts?.words(goalId, step) }
-    val fields = key(goalId, step, count) { List(count) { rememberTextFieldState() } }
+    val opened = List(count) { answered.getOrElse(it) { "" } }
+    val fields = key(goalId, step, count) { opened.map { rememberTextFieldState(it) } }
     val words = remember(draft, fields) { UnsentWords(fields, draft) }
     val scope = rememberCoroutineScope()
 
@@ -89,7 +96,7 @@ internal fun rememberUnsentWords(
             ?.value
             ?.first()
             ?.takeIf { it.size == count }
-            ?.let(words::restore)
+            ?.let { words.restore(it, opened) }
     }
     LaunchedEffect(words) {
         snapshotFlow { words.values }.collect(words::keep)

@@ -106,7 +106,7 @@ fun LessonExplain(
         }
 
         result.shownKeyPoints()?.let { KeyPoints(it) }
-        result.feedback?.takeIf { result.checked }?.let { RichText(it, style = reading) }
+        result.feedback?.takeIf { result.checked || result.answerText == null }?.let { RichText(it, style = reading) }
         shown.rightReason()?.let { RichText(it, style = reading) }
 
         boardMisses?.invoke()

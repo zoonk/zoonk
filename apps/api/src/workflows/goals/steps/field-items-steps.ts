@@ -1,10 +1,8 @@
-import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
-import { createItems } from "@zoonk/core/library/items/create-items";
 import {
   type FieldItemTarget,
   listGoalFieldItemTargets,
@@ -21,6 +19,7 @@ import { startPictureChecks } from "../../images/start-picture-checks";
 import { writeItemsWithDrawings } from "../item-drawings";
 import { readItemGuideline } from "../read-item-guideline";
 import { checkItemKeysStep } from "./item-keys-step";
+import { loadSkillDataTablesStep, saveItems } from "./store-items";
 
 async function resolveGoalFieldStep({
   analytics,
@@ -82,12 +81,10 @@ async function storeFieldItemsStep({
   items: KeyCheckedItem[];
   provenance: WrittenItems["provenance"];
 }): Promise<number> {
-  "use step";
-
   const { field, skill } = target;
   const context = toContentAnalytics({ analytics, scope: skill, workflowRunId });
 
-  const { created, unchecked } = await createItems({
+  const { count, unchecked } = await saveItems({
     analytics: context,
     field,
     format: "multipleChoice",
@@ -96,12 +93,12 @@ async function storeFieldItemsStep({
     provenance,
     skillId: skill.id,
     source: guideline?.source,
-    tables: await loadSkillDataTables([skill.id]),
+    tables: await loadSkillDataTablesStep([skill.id]),
   });
 
   await startPictureChecks({ analytics: context, assetIds: unchecked });
 
-  return created.length;
+  return count;
 }
 
 /** With `guideline`, the questions are written from what the caller read instead. */

@@ -2,7 +2,6 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanSteering
@@ -44,7 +44,7 @@ internal fun PlanActivities(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_what_you_practice))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SelectionChips {
             planActivities.forEach { activity ->
                 val isOn = activity !in skipped
                 val selected = askedOn(asked, activity.value) ?: isOn

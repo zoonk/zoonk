@@ -866,7 +866,7 @@ describe(buildSyllabus, () => {
         chapterTitles: new Map(),
         items: [
           known,
-          { ...known, skillId: "s-chart" },
+          { ...known, coverageOnly: true, skillId: "s-chart" },
           lesson({ chapterId: "ch-pct", lessonId: "pct-2", skillId: "s-pct" }),
         ],
         knownSkillIds: new Set(),
@@ -899,14 +899,16 @@ describe(buildSyllabus, () => {
       apart.subjects.map((subject) => [subject.lessonsKnown, subject.lessonsTotal]),
     ).toStrictEqual([
       [1, 2],
-      [1, 1],
+      [0, 0],
     ]);
+
+    expect(apart.subjects[1]?.notPlannedReason).toBeNull();
   });
 
   it("counts tested-out lessons apart from studied ones, so taking them back never lowers what was done", () => {
     expect(ethicsProgress("testedOut")).toStrictEqual([[1, 24, 25]]);
     expect(ethicsProgress("todo")).toStrictEqual([[1, 0, 25]]);
-    expect(ethicsProgress("skipped")).toStrictEqual([[1, 0, 25]]);
+    expect(ethicsProgress("skipped")).toStrictEqual([[1, 0, 1]]);
   });
 
   it("marks a chapter done only by lessons the learner showed they know as known", () => {

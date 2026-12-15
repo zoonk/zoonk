@@ -1077,6 +1077,9 @@ importers:
       ai:
         specifier: 'catalog:'
         version: 7.1.5(zod@4.6.7)
+      mediabunny:
+        specifier: 1.66.7
+        version: 1.66.7
       server-only:
         specifier: 'catalog:'
         version: 0.0.1

@@ -4,6 +4,7 @@ import { cache } from "react";
 
 export type BuddyPageRead = {
   conversationId?: string;
+  missing?: React.ReactNode;
   /** The learner's own conversation, of a goal that isn't the active one. */
   ofAnotherGoal?: boolean;
   thread?: Pick<LessonQuestionThreadResource, "hasMore" | "nextCursor" | "questions"> | null;

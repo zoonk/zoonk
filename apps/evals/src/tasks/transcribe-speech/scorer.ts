@@ -82,12 +82,30 @@ export const scoreSpeechTranscript: TaskScorer<SpeechClipExpected> = ({ output, 
 
   const flagged = match.words.filter((word) => word.status !== "correct").map((word) => word.text);
 
-  const { classification, score } = scoreFlaggedWords({
-    expected: testCase.expected.flaggedWords,
-    flagged,
+  const expected = testCase.expected.flaggedWords;
+
+  const reference = matchSpokenAnswer({
+    expected: input.targetText,
+    heard: input.spokenText,
+    language: input.language,
   });
 
-  const conclusion = `The clip says "${input.spokenText}" and we heard "${text}". Expected flagged words ${JSON.stringify(testCase.expected.flaggedWords)}; flagged ${JSON.stringify(flagged)}.`;
+  const preserved = match.normalizedHeard === reference.normalizedHeard;
+  const exactFlags = sameWords(flagged, expected);
 
-  return { ...createFixedScore({ conclusion, score }), classification };
+  const score = getScore({
+    verdictMatches: (expected.length === 0) === (flagged.length === 0),
+    wordsMatch: preserved && exactFlags,
+  });
+
+  const conclusion = `The clip says "${input.spokenText}" and we heard "${text}". Expected flagged words ${JSON.stringify(expected)}; flagged ${JSON.stringify(flagged)}.`;
+
+  return {
+    ...createFixedScore({ conclusion, score }),
+    classification: {
+      expected: "spoken words",
+      predicted: preserved ? "spoken words" : "changed words",
+    },
+    codeCheck: { passed: Number(exactFlags), problems: exactFlags ? [] : [conclusion], total: 1 },
+  };
 };

@@ -136,6 +136,7 @@ const slotSchema = z.object({
   durationMs: z.number().nonnegative(),
   hash: digest,
   mediaType: z.literal("image/webp").optional(),
+  reasoning: text.optional(),
   systemPromptHash: digest.optional(),
   userPromptHash: digest,
 });
@@ -156,7 +157,7 @@ export const selectionSchema = z.object({
   id: identifier,
   latencyBudget: z.object({ p50: z.number(), p95: z.number() }).nullable(),
   priorities: prioritiesSchema,
-  protocols: z.object({ reader: text, verifier: text }),
+  protocols: z.object({ checkQuotes: z.literal(true).optional(), reader: text, verifier: text }),
   question: text,
   readers: z.array(readerSchema),
   requiresAnswerKeyCheck: z.literal(true).optional(),

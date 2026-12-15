@@ -1,36 +1,39 @@
 import { Prisma } from "./generated/prisma/client";
 
-export function isPrismaUniqueConstraintError(error: unknown) {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-}
-
-export function isPrismaForeignKeyError(error: unknown) {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003";
-}
-
-/** A transaction conflict rolls back every write and may be retried from its beginning. */
-export function isPrismaTransactionConflictError(error: unknown): boolean {
-  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
-    return false;
-  }
-
-  if (error.code === "P2034") {
-    return true;
-  }
-
+/** Raw queries in the pg adapter carry PostgreSQL's own error code inside P2010. */
+function getRawQueryCode(error: Prisma.PrismaClientKnownRequestError): unknown {
   const adapterError = error.meta?.driverAdapterError;
 
   if (error.code !== "P2010" || !(adapterError instanceof Error)) {
-    return false;
+    return null;
   }
 
   const cause = adapterError.cause;
 
-  /** Raw queries in the pg adapter carry the PostgreSQL conflict code inside P2010. */
+  return typeof cause === "object" && cause !== null && "originalCode" in cause
+    ? cause.originalCode
+    : null;
+}
+
+function hasErrorCode(error: unknown, { postgres, prisma }: { postgres: string; prisma: string }) {
   return (
-    typeof cause === "object" &&
-    cause !== null &&
-    "originalCode" in cause &&
-    (cause.originalCode === "40P01" || cause.originalCode === "40001")
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    (error.code === prisma || getRawQueryCode(error) === postgres)
+  );
+}
+
+export function isPrismaUniqueConstraintError(error: unknown) {
+  return hasErrorCode(error, { postgres: "23505", prisma: "P2002" });
+}
+
+export function isPrismaForeignKeyError(error: unknown) {
+  return hasErrorCode(error, { postgres: "23503", prisma: "P2003" });
+}
+
+/** A transaction conflict rolls back every write and may be retried from its beginning. */
+export function isPrismaTransactionConflictError(error: unknown): boolean {
+  return (
+    hasErrorCode(error, { postgres: "40P01", prisma: "P2034" }) ||
+    hasErrorCode(error, { postgres: "40001", prisma: "P2034" })
   );
 }

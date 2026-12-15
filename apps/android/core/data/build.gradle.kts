@@ -99,10 +99,12 @@ val nativeProfileFixtures = rootDir.file("../../packages/core/src/profile/questi
 val goalNextFixtures = rootDir.file("../../packages/core/fixtures/goal-next.json").asFile
 val todayFixtures = rootDir.file("../../packages/core/fixtures/today.json").asFile
 val codeRunEvents = rootDir.file("../../packages/core/src/library/activities/programs/code-run-events.json").asFile
+val apiContract = rootDir.file("api/openapi.json").asFile
 
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.profileFixtures", nativeProfileFixtures)
     fixturePath("zoonk.codeRunEvents", codeRunEvents)
     fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
     fixturePath("zoonk.todayFixtures", todayFixtures)
+    fixturePath("zoonk.apiContract", apiContract)
 }

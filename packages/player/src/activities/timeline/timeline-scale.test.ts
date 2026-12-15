@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { placedOrder, snapYear, yearsBetween } from "./timeline-scale";
+import { moveYear, snapYear, yearTicks, yearsBetween } from "./timeline-scale";
 
 describe(snapYear, () => {
-  it("lands on a step from the start and stays on the axis", () => {
-    expect(snapYear(-37, { end: 2000, start: -3000 })).toBe(-50);
-    expect(snapYear(2400, { end: 2000, start: -3000 })).toBe(2000);
-    expect(snapYear(1917.4, { end: 1920, start: 1910 })).toBe(1917);
+  it("can reach the whole axis in either direction, skipping zero", () => {
+    const axis = { end: 2000, start: -3000 };
+
+    expect(snapYear({ axis, share: 0.59 })).toBe(-50);
+    expect(snapYear({ axis, share: 1 })).toBe(2000);
+    expect(moveYear({ axis, by: 1, year: -1 })).toBe(1);
+    expect(moveYear({ axis, by: -1, year: 1 })).toBe(-1);
+    expect(yearTicks(-1, 1)).toStrictEqual([-1, 1]);
   });
 });
 
@@ -14,17 +18,5 @@ describe(yearsBetween, () => {
     expect(yearsBetween(-1, 1)).toBe(1);
     expect(yearsBetween(1969, -30)).toBe(1998);
     expect(yearsBetween(1914, 1918)).toBe(4);
-  });
-});
-
-describe(placedOrder, () => {
-  it("orders by year, then by when the learner placed them", () => {
-    expect(
-      placedOrder([
-        { id: "moon", year: 1969 },
-        { id: "cleo", year: -50 },
-        { id: "pyramid", year: -50 },
-      ]),
-    ).toStrictEqual(["cleo", "pyramid", "moon"]);
   });
 });
