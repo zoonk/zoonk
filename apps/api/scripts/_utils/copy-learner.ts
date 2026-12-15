@@ -245,10 +245,22 @@ export async function writeLearnerCopy({
 }): Promise<string> {
   const ids = await mapIds(learner);
   const copy = { ids, shift, timeZone };
+  const deckLinks: CopiedRow[] = [];
 
-  const inserts = learner.flatMap((table) =>
-    toInserts({ name: table.name, rows: copyTable({ account, copy, table }) }),
-  );
+  const inserts = learner.flatMap((table) => {
+    const rows = copyTable({ account, copy, table });
+
+    if (table.name === "goals") {
+      for (const row of rows) {
+        if (row.warm_up_id) {
+          deckLinks.push({ id: row.id, warm_up_id: row.warm_up_id });
+          row.warm_up_id = null;
+        }
+      }
+    }
+
+    return toInserts({ name: table.name, rows });
+  });
 
   await prisma.$transaction(
     async (tx) => {
@@ -258,6 +270,14 @@ export async function writeLearnerCopy({
           `INSERT INTO ${quoteName(name)} SELECT * FROM json_populate_recordset(NULL::${quoteName(name)}, $1::json)`,
           JSON.stringify(rows),
         );
+      }
+
+      if (deckLinks.length > 0) {
+        await tx.$executeRaw`
+          UPDATE goals SET warm_up_id = link.warm_up_id
+          FROM json_populate_recordset(NULL::goals, ${JSON.stringify(deckLinks)}::json) link
+          WHERE goals.id = link.id
+        `;
       }
     },
     { timeout: COPY_TIMEOUT_MS },

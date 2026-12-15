@@ -5,6 +5,7 @@ import { waitForRunToken } from "../_shared/run-token";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { prepareGoalWarmUp } from "../goals/goal-warm-up";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
+import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
   askToCancelSecondStorePlusStep,
@@ -12,13 +13,14 @@ import {
   checkMistakePatternStep,
   claimDailyInsightStep,
   endWebPlusBesideStoreStep,
+  gradeMockEssayStep,
   proposeOnboardingMemoryStep,
   resolveMistakeCauseStep,
   saveDailyInsightStep,
-  settleSessionDayStep,
   updateLessonsShowingStep,
   writeDailyInsightStep,
 } from "./steps/background-task-steps";
+import { endFollowUpStep } from "./steps/follow-up-steps";
 import {
   finishProfileToolSuggestionsStep,
   writeProfileToolSuggestionsStep,
@@ -45,6 +47,7 @@ export type BackgroundTask = Exclude<
       | "researchGoal"
       | "catchUpMockReplan"
       | "refreshPath"
+      | "settleSessionDay"
       | "settleTestOutPlans"
       | "reviewAlphabetLesson"
       | "writeLesson"
@@ -91,10 +94,37 @@ async function voiceWord({ userId, wordId }: { userId: string; wordId: string })
   await voiceSilentAudio({ analytics: { distinctId: userId }, item: { id: wordId, kind: "word" } });
 }
 
+async function gradeMockEssays(task: Extract<BackgroundTask, { kind: "gradeMockEssays" }>) {
+  const { goalId, itemIds, mockId, timeZone } = task.input;
+
+  try {
+    if (goalId) {
+      await ensureGoalExamWordsStep(goalId, task.userId);
+    }
+
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Wait for every grade before offering retry, then rethrow the first failure.
+    const results = await Promise.allSettled(
+      itemIds.map((itemId) =>
+        gradeMockEssayStep({ itemId, mockId, timeZone, userId: task.userId }),
+      ),
+    );
+
+    const failed = results.find((result) => result.status === "rejected");
+
+    if (failed) {
+      throw failed.reason;
+    }
+  } finally {
+    await endFollowUpStep({ id: task.id, revision: task.revision });
+  }
+}
+
 async function runTask(task: BackgroundTask): Promise<void> {
   const { userId } = task;
 
   switch (task.kind) {
+    case "gradeMockEssays":
+      return gradeMockEssays(task);
     case "classifyMistakeCause":
       return resolveMistakeCauseStep({ ...task.input, userId });
     case "judgeGoalAudience":
@@ -109,8 +139,6 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return checkDailyInsight(task);
     case "checkFactSensitivity":
       return checkFactSensitivityStep(task.input);
-    case "settleSessionDay":
-      return settleSessionDayStep({ ...task.input, userId });
     case "voiceWord":
       return voiceWord({ ...task.input, userId });
     case "updateLessonsShowing":

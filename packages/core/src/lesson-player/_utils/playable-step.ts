@@ -1,11 +1,5 @@
 import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
-import {
-  type MediaAsset,
-  type Source,
-  type Step,
-  type StepKind,
-  type StepOptionPicture,
-} from "@zoonk/db";
+import { type Source, type Step, type StepKind } from "@zoonk/db";
 import { getActivityAnswerRules } from "../../library/activities/activity-answers";
 import { getExploreExpected } from "../../library/activities/activity-expected";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
@@ -32,9 +26,10 @@ import { reportUnplayableStep } from "./report-unplayable-step";
 import { getScreenPictures } from "./screen-pictures";
 import { getStepCitation, markExplanationsNotInMaterial } from "./step-citation";
 
-export type PlayableStepRow = Step & {
-  mediaAsset: MediaAsset | null;
-  optionPictures?: (StepOptionPicture & { mediaAsset: MediaAsset })[];
+export type ScreenRow = Omit<Step, "marks" | "stagedItem"> &
+  Parameters<typeof getScreenPictures>[0]["row"];
+
+export type PlayableStepRow = ScreenRow & {
   source: Pick<
     Source,
     "fetchedAt" | "kind" | "mimeType" | "publisher" | "structure" | "title" | "url" | "visibility"
@@ -60,14 +55,11 @@ const TEACHING_KINDS = new Set<StepKind>([
 const WORD_EXERCISE_KINDS = new Set<StepKind>(["translation", "vocabulary"]);
 const SENTENCE_EXERCISE_KINDS = new Set<StepKind>(["listening", "reading"]);
 
-function isTeachingKind(kind: StepKind): kind is TeachingStepKind {
+export function isTeachingKind(kind: StepKind): kind is TeachingStepKind {
   return TEACHING_KINDS.has(kind);
 }
 
-function buildTeachingStep<TKind extends TeachingStepKind>(
-  kind: TKind,
-  row: PlayableStepRow,
-): PlayableTeachingStepOf<TKind> | null {
+export function readTeachingScreen<TKind extends TeachingStepKind>(kind: TKind, row: ScreenRow) {
   const parsed = safeParseStepContent(kind, row.content);
 
   if (!parsed.success) {
@@ -75,24 +67,32 @@ function buildTeachingStep<TKind extends TeachingStepKind>(
     return null;
   }
 
-  const { content, image, imagePending, optionPictures, pictureWaitStartedAt } = getScreenPictures({
-    content: parsed.data,
-    kind,
-    row,
-  });
+  const screen = getScreenPictures({ content: parsed.data, kind, row });
 
-  if (!content) {
+  if (!screen.content) {
     reportUnplayableStep({ defect: "pictureMissing", row });
     return null;
   }
 
+  return { ...screen, content: screen.content };
+}
+
+function buildTeachingStep<TKind extends TeachingStepKind>(
+  kind: TKind,
+  row: PlayableStepRow,
+): PlayableTeachingStepOf<TKind> | null {
+  const screen = readTeachingScreen(kind, row);
+
+  if (!screen) {
+    return null;
+  }
+
+  const { optionPictures, ...pictures } = screen;
+
   return {
+    ...pictures,
     citation: getStepCitation(row),
-    content,
     id: row.id,
-    image,
-    imagePending,
-    pictureWaitStartedAt,
     ...(Object.keys(optionPictures).length > 0 ? { optionPictures } : {}),
     kind,
     marks: null,
@@ -200,15 +200,19 @@ function showsOwnAnswer({ kind, sameLanguage, sentence, word }: ExerciseText): b
   }
 }
 
-type ExerciseRow = PlayableStepRow & { kind: ExerciseKind };
+export function isExerciseRow<TRow extends ScreenRow>(
+  row: TRow,
+): row is TRow & { kind: ExerciseKind } {
+  return isExerciseKind(row.kind);
+}
 
-function toExerciseInput({
+export function toExerciseInput({
   resources,
   row,
   sameLanguage,
 }: {
   resources: ExerciseResources;
-  row: ExerciseRow;
+  row: ScreenRow & { kind: ExerciseKind };
   sameLanguage: boolean;
 }) {
   const word = resources.lessonWords.find((item) => item.id === row.wordId) ?? null;
@@ -245,7 +249,7 @@ function toExerciseSteps({
   rows: PlayableStepRow[];
   sameLanguage: boolean;
 }): Map<string, PlayableLanguageStep> {
-  const exerciseRows = rows.filter((row): row is ExerciseRow => isExerciseKind(row.kind));
+  const exerciseRows = rows.filter((row) => isExerciseRow(row));
   const inputs = exerciseRows.flatMap((row) => toExerciseInput({ resources, row, sameLanguage }));
   const serialized = serializeExerciseSteps({ languages, resources, steps: inputs });
   const rowsById = new Map(exerciseRows.map((row) => [row.id, row]));

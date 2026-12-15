@@ -40,6 +40,7 @@ struct TodayView: Decodable, Equatable, Sendable {
   struct ExamChoice: OmittableAPIContent, Equatable, Sendable {
     let group: String
     let options: [GoalPlan.ExamChoice.Option]
+    var unavailable: [String]?
     let take: Int
   }
 

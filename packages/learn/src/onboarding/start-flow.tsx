@@ -111,6 +111,7 @@ type GoalStartFlowProps = {
   buddy?: LearnBuddy | null;
   canAttach?: boolean;
   defaultGoal?: string;
+  entryNotice?: React.ReactNode;
   fromSharedPlan?: boolean;
   goalLimit?: GoalLimit | null;
   initialDraft?: OnboardingDraftView | null;
@@ -157,6 +158,7 @@ function GoalStartFlow({
   buddy,
   canAttach = false,
   defaultGoal = "",
+  entryNotice,
   fromSharedPlan = false,
   goalLimit = null,
   initialDraft = null,
@@ -256,7 +258,10 @@ function GoalStartFlow({
 
   return (
     <OnboardingRailProvider rail={rail}>
-      <OnboardingFrame bar={{ ...bar, backLabel: t("What's your goal?") }}>
+      <OnboardingFrame
+        bar={{ ...bar, backLabel: t("What's your goal?") }}
+        notice={state.kind === "entry" && entryNotice}
+      >
         {state.kind === "entry" && (
           <GoalStartEntry
             atGoalLimit={atGoalLimit}

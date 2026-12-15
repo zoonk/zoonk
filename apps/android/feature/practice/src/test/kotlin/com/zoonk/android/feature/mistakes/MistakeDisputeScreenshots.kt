@@ -89,7 +89,7 @@ class MistakeDisputeScreenshots {
         ApiJson
             .parseToJsonElement(
                 """
-                {"cause":"gap","drill":{"kind":"retry","lesson":null},"mistakeId":"$FIRST_MISTAKE","questions":[],
+                {"cause":"gap","ideasFirst":false,"drill":{"kind":"retry","lesson":null},"mistakeId":"$FIRST_MISTAKE","questions":[],
                  "showing":"${showing(FIRST_MISTAKE)}",
                  "snapshot":{"answer":"Is the apartment steel available?","question":"${if (language == "pt") "Fale em voz alta" else "Say it out loud"}\n\n$target"},
                  "tutorAvailable":true,

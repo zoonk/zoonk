@@ -10,7 +10,7 @@ struct ChapterCells: View {
   var body: some View {
     let done = cells.filter { $0 == .done || $0 == .known }.count
 
-    HStack(spacing: 3) {
+    FlowLayout(spacing: 3) {
       ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
         let shape = RoundedRectangle(cornerRadius: 2, style: .continuous)
 

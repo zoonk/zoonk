@@ -190,7 +190,6 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
         description:
           "Ler hemoglobina, ferritina e saturação de transferrina numa pessoa com insuficiência cardíaca, sabendo o que a doença muda em cada resultado.",
         key: "interpretar-exames-anemia-insuficiencia-cardiaca",
-        level: "intermediate",
         name: "Interpretar exames de anemia na insuficiência cardíaca",
       },
       goal: "Investigação da anemia em pacientes com insuficiência cardíaca",

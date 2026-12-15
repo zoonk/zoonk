@@ -5,13 +5,14 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { loadLessonPlanSkillIds } from "../learner/_utils/lesson-plan-skills";
+import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findOptionalStepIds, loadCompletionSteps } from "./_utils/completion-steps";
 import { announceFinishedRun, finishLessonRun } from "./_utils/finish-lesson-run";
 import { isOwnExplanation } from "./_utils/lesson-rows";
-import { findLessonRun, toSittings } from "./_utils/lesson-runs";
+import { findLessonRun, getRunStudySessionId, toSittings } from "./_utils/lesson-runs";
 import {
   type LessonProgress,
   type RunCompletion,
@@ -26,7 +27,7 @@ import { tallyLessonRun } from "./lesson-run";
 
 export type LibraryLessonCompletionOutcome =
   | { completion: LibraryLessonCompletion; status: "completed" }
-  | { status: "invalid" }
+  | { missingTimeline?: { sessionId: string | null }; status: "invalid" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
@@ -82,17 +83,28 @@ async function prepareCompletion({
   run: LearningEvent;
   userId: string;
 }) {
-  // The last spoken take may still be held: finishing the lesson moves past it. A finished run's
-  // completion sent again replays it.
-  await countLessonTakesMovedPast({ lessonId, receivedAt, replayed: run.endedAt !== null, userId });
+  if (run.endedAt) {
+    const lesson = await prisma.lesson.findFirst({
+      select: { targetLanguage: true },
+      where: { id: lessonId, ...libraryRowsVisibleTo(userId) },
+    });
 
-  if (input.dismissPlacementOffer) {
-    if (!run.endedAt) {
-      return { status: "invalid" as const };
+    if (!lesson) {
+      return { status: "notFound" as const };
     }
 
-    await dismissOffer({ runId: run.id, userId });
+    if (input.dismissPlacementOffer) {
+      await dismissOffer({ runId: run.id, userId });
+    }
+
+    return { lesson, status: "saved" as const };
   }
+
+  if (input.dismissPlacementOffer) {
+    return { status: "invalid" as const };
+  }
+
+  await countLessonTakesMovedPast({ lessonId, receivedAt, replayed: false, userId });
 
   const { lesson, sittings, skippedWritingStepIds } = await loadPlayedLesson({
     lessonId,
@@ -117,6 +129,28 @@ async function prepareCompletion({
   return completionSteps
     ? { completionSteps, lesson, sittings, skippedWritingStepIds, status: "ready" as const }
     : { status: "invalid" as const };
+}
+
+function tallyCompletion({
+  attempts,
+  completionSteps,
+}: {
+  attempts: Awaited<ReturnType<typeof loadLessonAttempts>>;
+  completionSteps: NonNullable<Awaited<ReturnType<typeof loadCompletionSteps>>>;
+}) {
+  const optionalStepIds = findOptionalStepIds({ answers: attempts, completionSteps });
+  const tally = tallyLessonRun({ attempts, optionalStepIds, steps: completionSteps.steps });
+
+  const missingTimeline =
+    !tally.isComplete &&
+    completionSteps.steps.some(
+      (step) =>
+        step.isInteractiveTimeline &&
+        !optionalStepIds.has(step.id) &&
+        !attempts.some((attempt) => attempt.stepId === step.id),
+    );
+
+  return { missingTimeline, tally };
 }
 
 /** Requires all answerable screens completed or a valid skip; late numbered-picture screens are optional. Retries return the saved outcome without recounting. */
@@ -147,22 +181,25 @@ export async function completeLibraryLesson({
     return { status: "notFound" };
   }
 
-  const ready = await prepareCompletion({ input, lessonId, receivedAt, run, userId });
+  const [ready, timeZone] = await Promise.all([
+    prepareCompletion({ input, lessonId, receivedAt, run, userId }),
+    getLearnerTimeZone({ timeZone: input.timeZone, userId }),
+  ]);
 
-  if (ready.status !== "ready") {
+  if (ready.status === "notFound" || ready.status === "invalid") {
     return ready;
   }
 
-  const { completionSteps, lesson, sittings, skippedWritingStepIds } = ready;
-  const timeZone = await getLearnerTimeZone({ timeZone: input.timeZone, userId });
+  const { lesson } = ready;
 
   const settle = async (
+    closedRun: LearningEvent,
     completion: RunCompletion,
     progress?: LessonProgress,
     placementOffer?: LibraryLessonCompletion["placementOffer"],
   ): Promise<LibraryLessonCompletion> => {
     const [settled, planReveal] = await Promise.all([
-      withStudyBlock({ completion, progress, runId: run.id, timeZone, userId }),
+      withStudyBlock({ completion, progress, run: closedRun, timeZone, userId }),
       findOwedPlanReveal({ lessonId, userId }),
     ]);
 
@@ -172,9 +209,10 @@ export async function completeLibraryLesson({
     );
   };
 
-  if (run.endedAt) {
+  if (ready.status === "saved") {
     return {
       completion: await settle(
+        run,
         await readFinishedRun({ run, userId }),
         undefined,
         input.dismissPlacementOffer ? undefined : readOffer(run),
@@ -183,63 +221,48 @@ export async function completeLibraryLesson({
     };
   }
 
+  const { completionSteps, sittings, skippedWritingStepIds } = ready;
   const attempts = await loadLessonAttempts({ sittings, steps: completionSteps.steps, userId });
 
-  const tally = tallyLessonRun({
-    attempts,
-    optionalStepIds: findOptionalStepIds({ answers: attempts, completionSteps }),
-    steps: completionSteps.steps,
-  });
+  const { missingTimeline, tally } = tallyCompletion({ attempts, completionSteps });
 
   if (!tally.isComplete) {
-    return { status: "invalid" };
+    return missingTimeline
+      ? { missingTimeline: { sessionId: getRunStudySessionId(run) }, status: "invalid" }
+      : { status: "invalid" };
   }
 
-  const { brainPower: answerPoints } = await scoreLessonAnswers({
-    answers: attempts,
-    sittings: toSittings(sittings),
-    userId,
-  });
-
-  // Resolve membership before taking progress/run locks; the transaction uses only its own client.
-  const heldSkillIds = isOwnExplanation(lesson)
-    ? new Map<string, string[]>()
-    : await loadLessonPlanSkillIds({ lessonIds: [lessonId], userId });
+  const [{ brainPower: answerPoints }, heldSkillIds] = await Promise.all([
+    scoreLessonAnswers({ answers: attempts, sittings: toSittings(sittings), userId }),
+    isOwnExplanation(ready.lesson)
+      ? new Map<string, string[]>()
+      : loadLessonPlanSkillIds({ lessonIds: [lessonId], userId }),
+  ]);
 
   const finished = await finishLessonRun({
     answerPoints,
     answers: attempts,
-    identityKey: lesson.identityKey,
+    identityKey: ready.lesson.identityKey,
     lessonId,
     planSkillIds: heldSkillIds.get(lessonId) ?? [],
     run,
     skippedWritingStepIds,
     tally,
-    teachingSkillIds: lesson.skills.map(({ skillId }) => skillId),
+    teachingSkillIds: ready.lesson.skills.map(({ skillId }) => skillId),
     timeZone,
     userId,
   });
 
   announceFinishedRun({ finished, lessonId, run, userId });
 
-  if (!finished) {
-    const closedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
-
-    return {
-      completion: await settle(
-        await readFinishedRun({ run: closedRun, userId }),
-        undefined,
-        readOffer(closedRun),
-      ),
-      status: "completed",
-    };
-  }
+  const closedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
 
   return {
     completion: await settle(
-      finished.completion,
-      finished.progress,
-      finished.placementOffer ?? undefined,
+      closedRun,
+      finished?.completion ?? (await readFinishedRun({ run: closedRun, userId })),
+      finished?.progress,
+      finished ? finished.placementOffer : readOffer(closedRun),
     ),
     status: "completed",
   };

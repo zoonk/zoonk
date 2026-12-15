@@ -37,11 +37,19 @@ Disputed recordings
                                            A learner's voice: never save the output.
 
 Release repairs
+  staff repair-warm-up <goalId> [--apply]  Check whether a first lesson needs a warm-up. With
+                                           --apply, queue the missing deck for that goal.
   staff repair-language-plan-sizes [--apply]
                                            List the language plans whose situations their sizing
                                            stretched past the skill graph's lessons; with --apply,
-                                           put them back and lay out each path again. Running it
+                                           put them back and lay out each path again, and lay out
+                                           again any other path out of date ("relaid"). Running it
                                            again finds nothing left.
+  staff repair-language-plan-sizes <planId> --graph <languageSkillGraphId> [--apply]
+                                           The same for one plan it lists as unverified, whose own
+                                           skill graph a goal with the same answers replaced:
+                                           size it from the graph you name, the one that replaced
+                                           it. A graph sharing no situation leaves it unverified.
 
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>

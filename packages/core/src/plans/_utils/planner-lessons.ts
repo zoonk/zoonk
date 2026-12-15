@@ -18,6 +18,7 @@ import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-id
 import { type PlanGraph } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
 import { withCourseLessonOrder } from "./course-lesson-order";
+import { resolveMixedLessons } from "./mixed-chapter";
 import { goalUsesTools } from "./plan-tools";
 import { type SkillCourses, getSkillCourses, pickSkillPlaces } from "./skill-courses";
 
@@ -229,7 +230,13 @@ export async function loadGoalPlannerLessons({
     userId,
   });
 
-  const lessons = await loadSkillLessons({ db, goal, skillCourses, skillIds, userId });
+  const linked = await loadSkillLessons({ db, goal, skillCourses, skillIds, userId });
+
+  const lessons =
+    goal.kind === "exam"
+      ? await resolveMixedLessons({ db, graph, lessons: linked, skillCourses, userId })
+      : linked;
+
   const start = readCourseStart(isJsonObject(goal.details) ? goal.details : {});
 
   const source = graph.courseOutline;

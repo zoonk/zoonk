@@ -8,6 +8,15 @@ const quotes = z.object({ example: z.string().nullable(), underline: z.string().
 const clipIdentity = z.object({
   language: z.string(),
   model: z.enum(["AlphabetCard", "Sentence", "Word"]),
+  reading: z
+    .object({
+      ipa: z.string().optional(),
+      learnerLanguage: z.string(),
+      pronunciation: z.string().nullable(),
+      romanization: z.string().nullable(),
+      translation: z.string(),
+    })
+    .optional(),
   text: z.string(),
 });
 
@@ -38,8 +47,15 @@ export function stepMarksKey(stepId: string): string {
   return `marks:${stepId}`;
 }
 
-export function clipMediaKey({ language, model, text }: z.infer<typeof clipIdentity>): string {
-  return `${model}:${language}:${text}`;
+export function clipMediaKey({
+  language,
+  model,
+  reading,
+  text,
+}: z.infer<typeof clipIdentity>): string {
+  return reading
+    ? JSON.stringify([model, language, text, reading.ipa, reading.romanization])
+    : `${model}:${language}:${text}`;
 }
 
 const needSchema = z.discriminatedUnion("kind", [

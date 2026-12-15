@@ -111,7 +111,10 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("refreshPath") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("researchGoal") }),
-  z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("prepareGoalWarmUp") }),
+  z.object({
+    input: z.object({ goalId: uuidSchema(), repair: z.literal(true).optional() }),
+    kind: z.literal("prepareGoalWarmUp"),
+  }),
   z.object({
     input: z.object({
       goalId: uuidSchema(),
@@ -176,6 +179,15 @@ export const followUpSchema = z.discriminatedUnion("kind", [
       paper: z.string().optional(),
     }),
     kind: z.literal("prepareMockSupply"),
+  }),
+  z.object({
+    input: z.object({
+      goalId: uuidSchema().nullable(),
+      itemIds: z.array(uuidSchema()).min(1),
+      mockId: uuidSchema(),
+      timeZone: z.string(),
+    }),
+    kind: z.literal("gradeMockEssays"),
   }),
   z.object({ input: z.object({ mockId: uuidSchema() }), kind: z.literal("writeSpeakingPaper") }),
   z.object({

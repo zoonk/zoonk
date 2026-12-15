@@ -235,6 +235,10 @@ async function writeReadingSheet({ inputs, sheet }: { inputs: string[]; sheet: s
     "",
     "What the learner came to read or answer (a lesson's text, a question and its options, a passage, a chat's messages, a marketing page's copy) is content: no free line, and no V2 or V3 finding. A sheet, a dialog or a menu open over a page is the screen. A finding needs the picture to show it: a doubt is none. Where the brief gives a screen's sketch, the builder drew it before building: what the built screen added to it or lost from it is a finding.",
     "",
+    "## Then, is this a screen a learner gets?",
+    "",
+    "The PR shows each picture as what ships, so check the whole frame, unchanged parts and a video's opening frame included: could a learner reach exactly this on the route it names, with these panes and these actions together? Two screens side by side that never share a window, an action shown twice, or a layout only a preview or a test harness puts together is a finding, even when the before shows it too and the change itself is right: the pair is retaken from the real route or dropped. Offline or seeded data in the real screen is fine.",
+    "",
     "## Then the craft pass",
     "",
     "For each picture, look at the whole screen, then every tile at original size, and write down what is off before you look at any numbers: edges that don't line up, uneven gaps, room left empty, text cut off or crowded, two filled buttons on one surface, words someone new to Zoonk wouldn't know. Crop at 3× only for a small doubt, and keep an unmarked copy beside any overlay.",
@@ -258,7 +262,7 @@ async function writeReadingSheet({ inputs, sheet }: { inputs: string[]; sheet: s
     "",
     "## Report",
     "",
-    "For each phone picture, your scan answer: what the eye lands on first, second and third, and each free line's words. Then each finding: the picture, what is off, the rule it breaks (V1 to V3, a craft rule, or none), whether the before shows it, and whether it misleads a learner. A retake you were asked to check: say whether each earlier finding is gone, and whether anything else got worse.",
+    "For each phone picture, your scan answer: what the eye lands on first, second and third, and each free line's words. Then any picture no learner would get, and why. Then each finding: the picture, what is off, the rule it breaks (V1 to V3, a craft rule, or none), whether the before shows it, and whether it misleads a learner. A retake you were asked to check: say whether each earlier finding is gone, and whether anything else got worse.",
     "",
   ].join("\n");
 

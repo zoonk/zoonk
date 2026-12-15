@@ -1,8 +1,9 @@
-import { formatLocalizedNumber, getNumberFormatter } from "./localized-number";
+import { MAX_FRACTION_DIGITS, formatLocalizedNumber, getNumberFormatter } from "./localized-number";
+import { countDecimalPlaces, isRoundedAnswer } from "./rounded-answer";
 
-const MAX_FRACTION_DIGITS = 2;
-const SMALL_VALUE_SIGNIFICANT_DIGITS = 2;
-const SMALL_VALUE = 0.01;
+const EXACT_DECIMALS = 6;
+const DRAW_PRECISION = 12;
+const ROUND_TRIP_DIGITS = 17;
 
 const MINUS_SIGN = "−";
 const MONEY_FRACTION_DIGITS = 2;
@@ -48,6 +49,10 @@ export function splitMoneyUnit(unit?: string | null): { currency: string; rest: 
 }
 
 function isWhole(value: number, digits: number): boolean {
+  if (Number.isInteger(value)) {
+    return true;
+  }
+
   const scale = 10 ** digits;
   return Math.round(value * scale) % scale === 0;
 }
@@ -194,21 +199,27 @@ function currencyLayout({
   return { gap, position: "prefix" };
 }
 
-function formatNumber({ language, value }: { language: string; value: number }): string {
-  const magnitude = Math.abs(value);
+/** Preserve short exact amounts. A longer calculation can show a rounded answer the learner can enter. */
+function mathValue(value: number): number {
+  if (Number.isInteger(value)) {
+    return value;
+  }
 
-  const options: Intl.NumberFormatOptions =
-    magnitude > 0 && magnitude < SMALL_VALUE
-      ? { maximumSignificantDigits: SMALL_VALUE_SIGNIFICANT_DIGITS }
-      : { maximumFractionDigits: MAX_FRACTION_DIGITS };
+  const leadingZeros = Math.max(0, -Math.floor(Math.log10(Math.abs(value))) - 1);
 
-  return getNumberFormatter(language, options).format(value);
+  if (countDecimalPlaces(value) <= leadingZeros + EXACT_DECIMALS) {
+    return value;
+  }
+
+  const places = Math.min(MAX_FRACTION_DIGITS, leadingZeros + MONEY_FRACTION_DIGITS);
+
+  const rounded = Number(value.toFixed(places));
+
+  return isRoundedAnswer({ expected: value, value: rounded })
+    ? rounded
+    : Number(value.toPrecision(DRAW_PRECISION));
 }
 
-/**
- * `maximumFractionDigits` keeps a finer answer exact where two decimals would make a near miss read
- * like the answer (`exactFractionDigitsFor`).
- */
 export function formatMathAnswer({
   language,
   maximumFractionDigits,
@@ -220,21 +231,29 @@ export function formatMathAnswer({
   unit: string | null;
   value: number;
 }): string {
-  const currency = currencyFor(unit);
+  const amount = maximumFractionDigits === undefined ? mathValue(value) : value;
+  const money = splitMoneyUnit(unit);
 
-  if (currency) {
-    return formatMoney({
-      currency,
+  if (money) {
+    const cents = Number.isInteger(amount) ? 0 : MONEY_FRACTION_DIGITS;
+
+    const formatted = formatMoney({
+      currency: money.currency,
       locale: language,
-      maximumFractionDigits: maximumFractionDigits ?? MONEY_FRACTION_DIGITS,
-      value,
+      maximumFractionDigits: maximumFractionDigits ?? MAX_FRACTION_DIGITS,
+      minimumFractionDigits: maximumFractionDigits === undefined ? cents : undefined,
+      value: amount,
     });
+
+    return money.rest ? `${formatted} ${money.rest}` : formatted;
   }
 
-  const number =
-    maximumFractionDigits === undefined
-      ? formatNumber({ language, value })
-      : getNumberFormatter(language, { maximumFractionDigits }).format(value);
+  const number = getNumberFormatter(
+    language,
+    maximumFractionDigits === undefined || maximumFractionDigits === MAX_FRACTION_DIGITS
+      ? { maximumSignificantDigits: ROUND_TRIP_DIGITS }
+      : { maximumFractionDigits },
+  ).format(amount);
 
   return withUnit(number, unit);
 }

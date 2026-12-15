@@ -15,6 +15,7 @@ import {
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useState } from "react";
@@ -95,24 +96,34 @@ export function AskBox({
 
   const explain = async ({ sourceIds, words }: { sourceIds: string[]; words: string }) => {
     const question = words || thisPage;
-    const guest = await ensureGuestSession().catch(() => null);
+    const guest = await untilNavigation(ensureGuestSession()).catch(() => null);
 
-    const outcome: CreateGoalsOutcome =
+    if (guest === LEFT) {
+      return;
+    }
+
+    const outcome: CreateGoalsOutcome | typeof LEFT =
       guest?.status === "ready"
-        ? await createOnboardingGoalsAction({
-            goals: [
-              {
-                details: { question },
-                kind: "explain",
-                language: locale,
-                prompt: question,
-                title: getPastedTitle(question),
-              },
-            ],
-            sourceIds,
-            timeZone: getLocalTimeZone(),
-          }).catch((): CreateGoalsOutcome => ({ status: "failed" }))
+        ? await untilNavigation(
+            createOnboardingGoalsAction({
+              goals: [
+                {
+                  details: { question },
+                  kind: "explain",
+                  language: locale,
+                  prompt: question,
+                  title: getPastedTitle(question),
+                },
+              ],
+              sourceIds,
+              timeZone: getLocalTimeZone(),
+            }),
+          ).catch((): CreateGoalsOutcome => ({ status: "failed" }))
         : { status: "failed" };
+
+    if (outcome === LEFT) {
+      return;
+    }
 
     if (outcome.status === "created") {
       router.push(`/explain/${outcome.goalId}`);

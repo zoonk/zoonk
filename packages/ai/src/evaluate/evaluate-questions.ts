@@ -1,5 +1,4 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { Experimental_DecisionLanguageModel } from "@ai-sdk/provider-utils/experimental-decision";
 import { isBlockedTestCall } from "@zoonk/utils/blocked-test-call";
 import { safeAsync } from "@zoonk/utils/error";
@@ -20,7 +19,7 @@ import { type AiGenerationContext } from "../provenance/ai-generation-event";
 import { captureAiGeneration } from "../provenance/ai-generation-sink";
 import { billedCallMiddleware } from "../provenance/billed-calls";
 import { readGatewayMetadata } from "../provenance/gateway-metadata";
-import { logBilledCallsWhenFailed } from "../provenance/run-task-generation";
+import { startTaskRun } from "../provenance/run-task-generation";
 import { toEvaluationRunRecord } from "./evaluation-event";
 import { fitsTokenLimit } from "./evaluation-limits";
 import {
@@ -107,30 +106,35 @@ async function runModel<QUESTIONS extends EvaluationQuestions>({
 }) {
   const deadline = AbortSignal.timeout(TIMEOUT_MS);
 
-  const result = await logBilledCallsWhenFailed(
-    { analytics, systemPrompt: JSON.stringify(questions), task },
-    () =>
-      experimental_decide({
-        abortSignal: deadline,
-        model: getEvaluationModel(model),
-        providerOptions: { gateway: NO_PROMPT_TRAINING },
-        questions,
-        state,
-      }),
-  ).catch((error: unknown) => {
-    if (deadline.aborted) {
-      throw new EvaluationTimeoutError(`${model} didn't answer within ${TIMEOUT_MS} ms.`, {
-        cause: error,
-      });
-    }
+  const taskRun = startTaskRun({ analytics, systemPrompt: JSON.stringify(questions), task });
 
-    throw error;
-  });
+  const result = await taskRun
+    .attempt(
+      () =>
+        experimental_decide({
+          abortSignal: deadline,
+          model: getEvaluationModel(model),
+          providerOptions: { gateway: NO_PROMPT_TRAINING },
+          questions,
+          state,
+        }),
+      model,
+    )
+    .catch((error: unknown) => {
+      if (deadline.aborted) {
+        throw new EvaluationTimeoutError(`${model} didn't answer within ${TIMEOUT_MS} ms.`, {
+          cause: error,
+        });
+      }
+
+      throw error;
+    });
 
   return {
     answers: result.answers,
     model,
     providerMetadata: result.providerMetadata,
+    runId: taskRun.runId,
     usage: result.usage,
   };
 }
@@ -142,6 +146,7 @@ async function logEvaluation({
   providerMetadata,
   questions,
   run,
+  runId,
   task,
 }: {
   analytics?: AiGenerationContext;
@@ -149,6 +154,7 @@ async function logEvaluation({
   keepInput: boolean;
   providerMetadata: Readonly<Record<string, unknown>> | undefined;
   questions: EvaluationQuestions;
+  runId: string;
   run: EvaluationRunDetails & { answers: Readonly<Record<string, EvaluationRunAnswer>> };
   task: string;
 }): Promise<void> {
@@ -169,7 +175,7 @@ async function logEvaluation({
     promptVersion: getPromptVersion({ systemPrompt: JSON.stringify(questions) }),
     provider: gateway.servedProvider ?? getModelFamily(run.model),
     requestedModel: run.requestedModel,
-    runId: randomUUID(),
+    runId,
     serviceTier: gateway.serviceTier,
     usage: run.usage,
   };
@@ -232,7 +238,7 @@ export async function evaluateQuestions<const QUESTIONS extends EvaluationQuesti
   if (primary.error) {
     logWarning(
       `Evaluation with ${primaryModel} failed; retrying with ${fallbackModel}.`,
-      primary.error,
+      primary.error.name,
     );
   }
 
@@ -259,6 +265,7 @@ export async function evaluateQuestions<const QUESTIONS extends EvaluationQuesti
     providerMetadata: result.providerMetadata,
     questions,
     run,
+    runId: result.runId,
     task,
   });
 

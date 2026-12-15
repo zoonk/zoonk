@@ -12,7 +12,7 @@ import androidx.navigation3.runtime.NavKey
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.PageLoading
 
 /**
  * Every entry behind [ShellGate], so a screen can assume what its route requires and no lane
@@ -49,17 +49,18 @@ fun ShellGate(
             }
 
             LearnerAccess.Unavailable -> {
-                LoadFailedMessage(
-                    onRetry = app::retrySessionRestore,
-                    modifier = Modifier.padding(padding),
-                )
+                AccountUnavailable(app, Modifier.padding(padding))
             }
 
             is LearnerAccess.Learner -> {
                 StartGoalGate(navigator, padding)
             }
 
-            LearnerAccess.Restoring, LearnerAccess.SignedIn -> {}
+            LearnerAccess.Restoring -> {
+                PageLoading(Modifier.padding(padding))
+            }
+
+            LearnerAccess.SignedIn -> {}
         }
     }
 }

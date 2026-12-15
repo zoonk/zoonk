@@ -1,7 +1,7 @@
 import { readDatasetImage } from "@/lib/image-files";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import { type ImageCheckVerdict, checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { type ImageCheckCaseInput, type ImageCheckExpected, TEST_CASES } from "./test-cases";
 
@@ -41,7 +41,17 @@ async function generate({
 }: ImageCheckCaseInput & { model: string; reasoning?: Reasoning; useFallback?: boolean }) {
   const data = await readDatasetImage({ fileName: imageFile, taskId: TASK_ID });
   const image = { data, mediaType: "image/webp" };
-  return checkLessonImage({ alt, image, language, model, reasoning, scene, useFallback });
+
+  return checkLessonImage({
+    alt,
+    image,
+    language,
+    model,
+    reasoning,
+    scene,
+    serviceTier: taskServiceTier(TASK_ID),
+    useFallback,
+  });
 }
 
 export const imageCheckTask: Task<ImageCheckCaseInput, ImageCheckVerdict, ImageCheckExpected> = {

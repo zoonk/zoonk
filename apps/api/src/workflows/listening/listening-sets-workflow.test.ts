@@ -78,7 +78,7 @@ describe(listeningSetsWorkflow, () => {
       }));
   });
 
-  it("makes one recording per part at the flex tier, and the exam's next learner pays for none", async () => {
+  it("writes each part on flex, records it without a speech tier and reuses it for the next learner", async () => {
     const exam = await listeningExamFixture();
     const [first, second] = [await examGoal(exam), await examGoal(exam)];
 
@@ -94,10 +94,8 @@ describe(listeningSetsWorkflow, () => {
     }
 
     for (const [params] of vi.mocked(generateSpeech).mock.calls) {
-      expect(params).toMatchObject({
-        instructions: expect.stringContaining("English"),
-        providerOptions: { gateway: { serviceTier: "flex" } },
-      });
+      expect(params.instructions).toContain("English");
+      expect(params.providerOptions?.gateway).toStrictEqual({ disallowPromptTraining: true });
     }
 
     const sets = await prisma.itemSet.findMany({

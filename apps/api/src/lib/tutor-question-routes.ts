@@ -7,7 +7,6 @@ import {
   createLessonQuestionInputSchema,
   getLessonQuestionThreadInputSchema,
 } from "@zoonk/core/lesson-questions/contract";
-import { createLessonQuestion } from "@zoonk/core/lesson-questions/create-lesson-question";
 import { getLessonQuestionThread } from "@zoonk/core/lesson-questions/get-lesson-question-thread";
 import { wordTutorSuggestion } from "@zoonk/player/questions/tutor-suggestion-words";
 import { type NextRequest, NextResponse } from "next/server";
@@ -44,9 +43,10 @@ export function tutorQuestionRoutes<TPath>({
 
   /** Saved before generation, so a disconnect can't lose the learner's turn; a question the allowance refuses isn't saved. */
   async function postQuestion(request: NextRequest, context: QuestionsRouteContext) {
-    const [body, path] = await Promise.all([
+    const [body, path, { createLessonQuestion }] = await Promise.all([
       readBody(request, createLessonQuestionInputSchema),
       readPathParams(context, pathSchema),
+      import("@zoonk/core/lesson-questions/create-lesson-question"),
     ]);
 
     const result = await createLessonQuestion({

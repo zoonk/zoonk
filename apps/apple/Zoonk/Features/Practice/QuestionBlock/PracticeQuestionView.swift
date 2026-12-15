@@ -159,7 +159,7 @@ struct QuestionTitle: View {
   var body: some View {
     LessonTextBlocks(text, wordTraits: isHeading ? .isHeader : [])
       .typeStyle(.section)
-      .foregroundStyle(isMuted ? .mutedForeground : .primary)
+      .foregroundStyle(isMuted ? .mutedForeground : Color(.foreground))
   }
 }
 
@@ -232,8 +232,7 @@ enum PracticeVerdict: Equatable {
       LocalizedStringResource(
         "Left blank", table: "Practice")
     case .notSure:
-      LocalizedStringResource(
-        "I don't know yet", table: "Practice")
+      LocalizedStringResource("Here's a good answer", table: "Player")
     }
   }
 
@@ -347,10 +346,10 @@ enum PracticeAnswerText {
       }
       return joined(pairs, separator: "; ")
     case .number(let number):
-      let value = number.formatted(.number.locale(.appLanguage))
-      guard let unit = question.unit else { return plain(value) }
       return plain(
-        unit.position == .prefix ? "\(unit.symbol) \(value)" : "\(value) \(unit.symbol)")
+        ActivityNumberFormat.format(
+          number, unit: question.unit?.symbol, digits: 15,
+          locale: question.entry?.numberLocale ?? .appLanguage))
     case .dontKnow, .partial, .pairing, .typing:
       return nil
     }

@@ -921,7 +921,12 @@ private struct MatchColumnsView: View {
   private var rightItems: [String] { exercise.matchColumnsRightItems }
   private var mistakes: Int { min(50, misses.count) }
 
+  private var solution: [LessonAnswer.Pair] {
+    pairs.map { LessonAnswer.Pair(left: $0.left, right: $0.right) }
+  }
+
   private var matched: [LessonAnswer.Pair] {
+    if context.result?.isSampleAnswer == true { return solution }
     if case .matchColumns(let pairs, _) = context.answer {
       return pairs
     }
@@ -931,7 +936,7 @@ private struct MatchColumnsView: View {
 
   private var board: MatchColumnsBoard {
     MatchColumnsBoard(
-      pairs: pairs.map { LessonAnswer.Pair(left: $0.left, right: $0.right) },
+      pairs: solution,
       rightItems: rightItems, matched: matched)
   }
 
@@ -968,6 +973,7 @@ private struct MatchColumnsView: View {
   }
 
   private func state(of ref: MatchCardRef, places: [Int?]) -> MatchEntryState {
+    if context.result?.isSampleAnswer == true { return .idle }
     if let owner = owner(of: ref, places: places) {
       return isSolved
         ? .solved(missed: misses.contains { $0.left == owner })

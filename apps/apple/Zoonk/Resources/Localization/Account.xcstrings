@@ -166,7 +166,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -224,7 +224,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3–30 znaków. Tylko litery a–z, cyfry i podkreślenia."
+            "value" : "3–30 znaków. Tylko litery a–z, cyfry i podkreślenia."
           }
         },
         "pt" : {
@@ -400,7 +400,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tobie"
+            "value" : "O tobie"
           }
         },
         "pt" : {
@@ -583,7 +583,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontynuując, akceptujesz nasze zasady: %1$@ i %2$@."
+            "value" : "Kontynuując, akceptujesz nasze zasady: %1$@ i %2$@."
           }
         },
         "pt" : {
@@ -819,7 +819,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź dane i spróbuj ponownie."
+            "value" : "Sprawdź dane i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -877,7 +877,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -994,7 +994,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kod z wiadomości e-mail"
+            "value" : "Kod z wiadomości e-mail"
           }
         },
         "pt" : {
@@ -1171,7 +1171,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontynuuj z Google"
+            "value" : "Kontynuuj z Google"
           }
         },
         "pt" : {
@@ -1406,7 +1406,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunięcie konta nie anuluje subskrypcji Plus w Google Play. Anuluj ją w Google Play."
+            "value" : "Usunięcie konta nie anuluje subskrypcji Plus w Google Play. Anuluj ją w Google Play."
           }
         },
         "pt" : {
@@ -1465,7 +1465,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunięcie konta nie anuluje subskrypcji Plus w App Store. Anuluj ją w App Store."
+            "value" : "Usunięcie konta nie anuluje subskrypcji Plus w App Store. Anuluj ją w App Store."
           }
         },
         "pt" : {
@@ -1818,7 +1818,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dla bezpieczeństwa zaloguj się ponownie, a potem usuń konto."
+            "value" : "Dla bezpieczeństwa zaloguj się ponownie, a potem usuń konto."
           }
         },
         "pt" : {
@@ -2113,7 +2113,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zarządzaj subskrypcją w App Store"
+            "value" : "Zarządzaj subskrypcją w App Store"
           }
         },
         "pt" : {
@@ -2231,7 +2231,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zarządzanie w Google Play"
+            "value" : "Zarządzanie w Google Play"
           }
         },
         "pt" : {
@@ -3417,7 +3417,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby dokończyć, usuń Zoonk z usługi Sign in with Apple."
+            "value" : "Aby dokończyć, usuń Zoonk z usługi Sign in with Apple."
           }
         },
         "pt" : {
@@ -3476,7 +3476,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zbyt wiele prób. Poczekaj minutę i spróbuj ponownie."
+            "value" : "Zbyt wiele prób. Poczekaj minutę i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -3889,7 +3889,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potwierdź i usuń"
+            "value" : "Potwierdź i usuń"
           }
         },
         "pt" : {
@@ -4189,7 +4189,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja sesja nadal jest aktywna. Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Twoja sesja nadal jest aktywna. Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -4422,7 +4422,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje cele, plany, postępy, zapamiętane informacje i przesłane pliki zostaną usunięte na zawsze. Nie można tego cofnąć."
+            "value" : "Twoje cele, plany, postępy, zapamiętane informacje i przesłane pliki zostaną usunięte na zawsze. Nie można tego cofnąć."
           }
         },
         "pt" : {
@@ -4481,7 +4481,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje imię i nazwisko"
+            "value" : "Twoje imię i nazwisko"
           }
         },
         "pt" : {

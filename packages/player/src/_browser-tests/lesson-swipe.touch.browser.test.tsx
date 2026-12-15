@@ -41,15 +41,6 @@ function previewScreen(id: string) {
   return entry.screen("answering");
 }
 
-const CONTROLS = [
-  {
-    control: () => page.getByRole("slider"),
-    kind: "a slider",
-    screen: "activity-numberLine",
-    text: () => page.getByText("By noon it's 8 degrees warmer."),
-  },
-] as const;
-
 function sidewaysScroller(element: Element): Element | null {
   for (let node: Element | null = element; node; node = node.parentElement) {
     const { overflowX } = getComputedStyle(node);
@@ -151,24 +142,35 @@ describe("turning lesson screens with a finger", () => {
     await expect.element(heading(OCCIPITAL.title)).not.toBeInTheDocument();
   });
 
-  it.each(CONTROLS)(
-    "leaves a swipe that starts on $kind to it",
-    async ({ control, screen, text }) => {
-      renderLessonPlayer({ lesson: buildLesson([pictured(FRONTAL), previewScreen(screen)]) });
+  it.each([
+    { from: "dot", x: 0, y: 0 },
+    { from: "axis at the dot's slide-in position", x: 32, y: 0 },
+    { from: "track beside the dot", x: 60, y: -12 },
+  ])(
+    "moves the answer without turning the lesson when dragging from the $from",
+    async ({ x, y }) => {
+      renderLessonPlayer({
+        lesson: buildLesson([pictured(FRONTAL), previewScreen("activity-numberLine")]),
+      });
+
       await swipeFrom(page.getByText("It plans what you do next."), { x: -SWIPE_PX });
 
+      const slider = page.getByRole("slider");
+      const prompt = page.getByText("By noon it's 8 degrees warmer.");
+
+      await expect.element(slider).toHaveAttribute("aria-valuenow", "-3");
+
       await expect
-        .poll(
-          () => control().element().closest('[data-slot="lesson-screen"]')?.getAnimations().length,
-        )
+        .poll(() => slider.element().closest('[data-slot="lesson-screen"]')?.getAnimations().length)
         .toBe(0);
 
-      await swipeFrom(control(), { x: SWIPE_PX });
+      await swipeFrom(slider, { offset: { x, y }, x: SWIPE_PX - x });
 
-      await expect.element(text()).toBeVisible();
-      await expect.element(heading(FRONTAL.title)).not.toBeInTheDocument();
+      await expect.element(prompt).toBeVisible();
+      await expect.element(slider).toHaveAttribute("aria-valuenow", "4");
+      await expect.element(page.getByRole("textbox")).toHaveValue("4");
 
-      await swipeFrom(text(), { x: SWIPE_PX });
+      await swipeFrom(slider, { offset: { x: -SWIPE_PX, y: -56 }, x: SWIPE_PX });
 
       await expect.element(heading(FRONTAL.title)).toBeVisible();
     },

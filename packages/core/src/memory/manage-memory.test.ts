@@ -264,6 +264,7 @@ describe(updateMemoryFact, () => {
     await checkFactSensitivity({ factId: fact.id, statement: "Has diabetes" });
 
     expect(gateMemoryFact).toHaveBeenCalledExactlyOnceWith({
+      analytics: { contentScope: "personal", distinctId: user.id },
       candidate: { category: "background", evidence: "Has diabetes", statement: "Has diabetes" },
     });
 

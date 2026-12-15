@@ -93,6 +93,15 @@ internal class FakePlayBilling : PlayBilling {
     }
 
     override suspend fun unacknowledgedPurchases(): List<String> = unlinked
+
+    var changeOutcome = PlusChangeOutcome.Closed
+
+    override suspend fun plusChange(accountId: String): PlusChange? = null
+
+    override suspend fun change(
+        host: suspend () -> Activity,
+        change: PlusChange,
+    ) = changeOutcome
 }
 
 internal class FakeSubscriptionApi : SubscriptionApi {
@@ -178,6 +187,43 @@ class SubscriptionStoreTest {
                     ?.account
                     ?.subscription,
             )
+        }
+
+    @Test
+    fun whateverPlaysClosedDialogSaysTheServerReadsTheChangeFromGoogle() =
+        runTest {
+            val (sessions, store) = store(ana)
+            val cancel = PlusChange("purchase-1", PlusChangeKind.Cancel)
+
+            billing.changeOutcome = PlusChangeOutcome.Unavailable
+            assertEquals(PlusChangeOutcome.Unavailable, store.change({ activity }, cancel))
+            assertEquals(emptyList<Pair<String, String>>(), api.linked)
+
+            billing.changeOutcome = PlusChangeOutcome.Closed
+            assertEquals(PlusChangeOutcome.Closed, store.change({ activity }, cancel))
+            assertEquals(listOf("token-a" to "purchase-1"), api.linked)
+            assertNotNull((sessions.state.value as SessionState.SignedIn).account.account.subscription)
+        }
+
+    @Test
+    fun aClosedPlayDialogRereadsThePlanEvenWhenTheServerCantBeReached() =
+        runTest {
+            val (_, store) = store(ana)
+            var reads = 0
+            api.accountRead = {
+                reads++
+                account(it.accountId)
+            }
+            store.account.load()
+            advanceUntilIdle()
+            api.failure = ApiException(ApiError.Network)
+
+            billing.changeOutcome = PlusChangeOutcome.Closed
+            store.change({ activity }, PlusChange("purchase-1", PlusChangeKind.Cancel))
+            store.account.load()
+            advanceUntilIdle()
+
+            assertEquals(2, reads)
         }
 
     @Test

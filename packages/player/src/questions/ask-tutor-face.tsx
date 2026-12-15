@@ -15,7 +15,10 @@ export function AskTutorFace({
   offers?: boolean;
 }) {
   return (
-    <span aria-hidden="true" className="flex size-6 items-center justify-center *:size-6!">
+    <span
+      aria-hidden="true"
+      className="flex size-[min(1.5rem,36px)] items-center justify-center *:size-full!"
+    >
       {offers && identity.buddy ? (
         <BuddyArt buddy={identity.buddy} reaction={OFFER} view="face" />
       ) : (

@@ -64,11 +64,12 @@ struct BarLinesLayout: Layout {
       }
 
       let used = line.reduce(0) { $0 + $1.1 } + spacing * CGFloat(line.count - 1)
-      // A bar that holds only the buddy keeps it at the bar's end, where it is on every bar.
-      let endsAlone = line.allSatisfy { subviews[$0.0][BarAskKey.self] }
-      var x = Self.onGrid(isWide || endsAlone ? bounds.maxX - used : bounds.minX, scale: scale)
+      var x = Self.onGrid(isWide ? bounds.maxX - used : bounds.minX, scale: scale)
 
       for (index, width) in line {
+        if subviews[index][BarAskKey.self] {
+          x = Self.onGrid(bounds.maxX - width, scale: scale)
+        }
         place(subviews[index], x: x, y: y + height / 2, width)
         x += width + spacing
       }
@@ -138,15 +139,21 @@ struct BarLinesLayout: Layout {
     let stacksEach = (stacks || stacksFooter) && !keepsIcons && !hasWayBack
     let splits = !isWide && (slots.count > 2 || keepsIcons)
 
+    let above =
+      splits ? slots.indices.filter { !slots[$0].isMain && !slots[$0].isGlyph } : []
+
     if keepsIcons, let main = slots.firstIndex(where: \.isMain) {
-      let available = width - glyphs.reduce(0) { $0 + $1.oneLine + gap }
+      let iconsWidth = glyphs.reduce(-gap) { $0 + $1.oneLine + gap }
+      let available = width - iconsWidth - gap
+      if stacks, glyphs.count > 1, iconsWidth <= width, available < slots[main].oneLine {
+        let icons = slots.indices.filter { slots[$0].isGlyph }.map { ($0, slots[$0].oneLine) }
+        return above.map { [($0, width)] } + [icons, [(main, width)]]
+      }
       if available >= 44 {
         slots[main].oneLine = min(slots[main].oneLine, available)
       }
     }
 
-    let above =
-      splits ? slots.indices.filter { !slots[$0].isMain && !slots[$0].isGlyph } : []
     var lines = above.map { [$0] }
     var row: [[Int]] = []
 

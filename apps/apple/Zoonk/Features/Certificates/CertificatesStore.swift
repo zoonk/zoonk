@@ -6,9 +6,6 @@ import Observation
 final class CertificatesStore {
   /// Newest first. Subscribing issues the locked ones, and a rename draws the pictures again.
   let list: Resource<[OwnedCertificate]>
-  /// Only the empty page reads it, as main's does.
-  let upNext: Resource<[CertificateUpNext]>
-
   @ObservationIgnored private let api: any CertificatesAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let saves: LearnerSaves
@@ -26,16 +23,6 @@ final class CertificatesStore {
       }
 
       return try await api.list(token: session.bearerToken)
-    }
-    upNext = cache.resource(
-      audience: .signedIn, domains: [.goals, .learningProfile, .userProgress],
-      isEmpty: \.isEmpty
-    ) { session in
-      guard let session else {
-        return nil
-      }
-
-      return try await api.upNext(token: session.bearerToken)
     }
   }
 

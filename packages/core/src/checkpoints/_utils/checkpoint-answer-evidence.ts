@@ -12,6 +12,10 @@ export function restoreCheckpointAnswers<T extends { id: string; itemId: string 
     payload.checkpointAnswers.map(({ attemptId, itemId }) => [attemptId, itemId]),
   );
 
+  if (payload.wordBoard) {
+    saved.set(payload.wordBoard.id, payload.wordBoard.id);
+  }
+
   return answers.map((answer) => ({
     ...answer,
     itemId: answer.itemId ?? saved.get(answer.id) ?? null,
@@ -30,10 +34,28 @@ export function getCheckpointQuestionCount({
 }
 
 export function getSessionAttemptTarget(payload: BlockPayload, itemId: string) {
+  if (payload.wordBoard?.id === itemId) {
+    return { id: itemId };
+  }
+
   if (payload.checkpoint?.weeklyActivity !== "trickster") {
     return { itemId };
   }
 
   const stored = payload.checkpointAnswers.find((answer) => answer.itemId === itemId);
   return { id: { in: stored ? [stored.attemptId] : [] } };
+}
+
+export function getAnswerTargets(payload: BlockPayload, itemIds: string[]) {
+  const ids = payload.checkpointAnswers.map((answer) => answer.attemptId);
+
+  if (payload.wordBoard) {
+    ids.push(payload.wordBoard.id);
+  }
+
+  const stored = { id: { in: ids } };
+
+  return payload.checkpoint?.weeklyActivity === "trickster"
+    ? [stored]
+    : [{ itemId: { in: itemIds } }, stored];
 }

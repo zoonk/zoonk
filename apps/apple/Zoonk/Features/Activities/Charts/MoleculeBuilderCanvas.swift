@@ -236,8 +236,7 @@ struct MoleculeBuilderCanvas: View {
     switch context.check {
     case .numeric:
       context.setAnswer(
-        state.build.bonds.isEmpty
-          ? nil : .numeric(Double(state.build.bonds.reduce(0) { $0 + $1.order })))
+        state.build.bonds.isEmpty ? nil : .numeric(Double(state.build.bondTotal)))
     case .interaction:
       context.setAnswer(
         state.build.atoms.isEmpty ? nil : try? ActivityAnswer(encoding: state.build))
@@ -332,17 +331,29 @@ private struct MoleculeDrawing: View {
   let selectedId: String?
   let atomLabel: (MoleculeBuild.Atom, MoleculeBuild) -> String
   let onPress: ((String) -> Void)?
+  var fitsStructure = false
 
   private static let radius = 23.0
 
+  private var viewBox: CGRect {
+    guard fitsStructure, !layout.isEmpty else {
+      return CGRect(x: 0, y: 0, width: MoleculeModel.size.width, height: MoleculeModel.size.height)
+    }
+
+    let padding = Self.radius + 14
+    return layout.values.reduce(CGRect.null) { bounds, point in
+      bounds.union(
+        CGRect(x: point.x - padding, y: point.y - padding, width: 2 * padding, height: 2 * padding))
+    }
+  }
+
   var body: some View {
+    let box = viewBox
     GeometryReader { geometry in
-      let scale = min(
-        geometry.size.width / MoleculeModel.size.width,
-        geometry.size.height / MoleculeModel.size.height)
+      let scale = min(geometry.size.width / box.width, geometry.size.height / box.height)
       let offset = CGPoint(
-        x: (geometry.size.width - MoleculeModel.size.width * scale) / 2,
-        y: (geometry.size.height - MoleculeModel.size.height * scale) / 2)
+        x: geometry.size.width / 2 - box.midX * scale,
+        y: geometry.size.height / 2 - box.midY * scale)
       let at = { (id: String) -> CGPoint? in
         layout[id].map { CGPoint(x: offset.x + $0.x * scale, y: offset.y + $0.y * scale) }
       }
@@ -373,8 +384,8 @@ private struct MoleculeDrawing: View {
       }
     }
     .chartsPlotText()
-    .aspectRatio(MoleculeModel.size.width / MoleculeModel.size.height, contentMode: .fit)
-    .frame(maxWidth: 480)
+    .aspectRatio(box.width / box.height, contentMode: .fit)
+    .frame(maxWidth: fitsStructure ? 260 : 480)
     .frame(maxWidth: .infinity)
   }
 
@@ -496,6 +507,27 @@ enum MoleculeWords {
     }
   }
 
+  static func bondCaption(_ build: MoleculeBuild) -> String {
+    var sentences = [
+      String(
+        localized: "\(build.bondTotal) bonds in all.", table: "ActivitiesCharts",
+        comment: "How many bonds a complete molecule has")
+    ]
+    if build.bonds.contains(where: { $0.order == 2 }) {
+      sentences.append(
+        String(
+          localized: "A double bond counts as two.", table: "ActivitiesCharts",
+          comment: "How to count the double bonds in the drawing"))
+    }
+    if build.bonds.contains(where: { $0.order == 3 }) {
+      sentences.append(
+        String(
+          localized: "A triple bond counts as three.", table: "ActivitiesCharts",
+          comment: "How to count the triple bonds in the drawing"))
+    }
+    return sentences.joinedSentences()
+  }
+
   static func describe(_ build: MoleculeBuild) -> String {
     let named = { (id: String) in build.atoms.first { $0.id == id }.map(name) ?? id }
     let bonds = build.bonds.map { bondText(named($0.from), named($0.to), $0.order) }
@@ -530,14 +562,11 @@ struct MoleculeExample: View {
 
         MoleculeDrawing(
           build: structure, layout: MoleculeModel.layout(structure), selectedId: nil,
-          atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: nil)
+          atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: nil, fitsStructure: true)
 
-        Text(
-          "\(MoleculeModel.bondCount(target)) bonds in all, counting a double bond as two.",
-          tableName: "ActivitiesCharts", comment: "How many bonds a complete molecule has"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
+        Text(verbatim: MoleculeWords.bondCaption(structure))
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
       }
       .accessibilityElement(children: .combine)
       .accessibilityValue(Text(verbatim: MoleculeWords.describe(structure)))

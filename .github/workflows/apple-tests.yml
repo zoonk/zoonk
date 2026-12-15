@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 env:
@@ -19,8 +20,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # Restores main's Swift packages. Main saves no simulator build, and a branch saves none so
-      # its entries don't evict main's, so this compiles the app from scratch.
+      # The on-demand simulator build shares main's packages and generated client.
       - name: Restore the last build
         uses: ./.github/actions/apple-last-build
         with:

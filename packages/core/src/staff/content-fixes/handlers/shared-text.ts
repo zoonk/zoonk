@@ -3,7 +3,7 @@ import {
   isPlayableWarmUpCard,
   warmUpCardSchema,
 } from "@zoonk/ai/tasks/warm-up/warm-up-cards";
-import { sql } from "@zoonk/db";
+import { CourseLevel, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { conversationScenarioSchema } from "../../../language/conversations/conversation-contract";
@@ -11,7 +11,13 @@ import { PRIVATE_CONTENT, toJson } from "../_utils/resolved-change";
 import { sharedRowHandler } from "./shared-row";
 
 const text = z.string().trim().min(1);
-const skillFields = { description: text, example: text.nullable(), name: text };
+
+const skillFields = {
+  description: text,
+  example: text.nullable(),
+  level: z.enum(CourseLevel).nullable(),
+  name: text,
+};
 
 export const skillSet = sharedRowHandler({
   fields: skillFields,
@@ -24,13 +30,19 @@ export const skillSet = sharedRowHandler({
           (row.ownerId || row.visibility !== "public" ? PRIVATE_CONTENT : undefined) ||
           (row.mergedIntoId ? `Use surviving Skill ${row.mergedIntoId}.` : undefined),
         roots: { skillIds: [id] },
-        row: { description: row.description, example: row.example, name: row.name },
+        row: {
+          description: row.description,
+          example: row.example,
+          level: row.level,
+          name: row.name,
+        },
         unit: { id, kind: "skill" },
       }
     );
   },
   model: "Skill",
-  rules: "Public unmerged skills with no owner. Identity stays; plans refresh on their next write.",
+  rules:
+    "Public unmerged skills with no owner. Identity stays; plans refresh on their next write. A new level is the band the skill is taught in from then on; its chapters in other bands keep it until a Chapter and Lesson setSkills fix takes it off them.",
   table: sql`skills`,
   write: (tx, id, values) => {
     const data = z.object(skillFields).partial().parse(values);
@@ -45,7 +57,7 @@ export const skillSet = sharedRowHandler({
 export const warmUpSet = sharedRowHandler({
   fields: { cards: z.array(warmUpCardSchema).min(2).max(WARM_UP_DECK_SIZE.max) },
   load: async (db, id) => {
-    const row = await db.warmUp.findUnique({ where: { id } });
+    const row = await db.warmUp.findUnique({ where: { id, privateGoalId: null } });
 
     return (
       row && {
