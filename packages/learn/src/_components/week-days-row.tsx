@@ -17,7 +17,7 @@ function WeekRings({ days, today }: Week) {
       data-slot="week-rings"
     >
       {days.map((day) => (
-        <span className="relative flex min-w-0" key={day.date}>
+        <span className="relative flex min-w-0 justify-center py-1.75" key={day.date}>
           <WeekDayRing
             className="aspect-square h-auto max-w-full"
             isToday={day.date === today}
@@ -26,7 +26,7 @@ function WeekRings({ days, today }: Week) {
           />
           {day.date === today && (
             <span
-              className="bg-foreground absolute top-full left-1/2 mt-0.75 size-0.75 -translate-x-1/2 rounded-full"
+              className="bg-foreground absolute bottom-0 size-1 rounded-full"
               data-slot="week-rings-today"
             />
           )}

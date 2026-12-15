@@ -7,7 +7,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../../_components/question-actions";
-import { QuestionTitle } from "../../_components/question-title";
+import { QuestionLead } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
@@ -17,11 +17,15 @@ import {
   DrillNote,
   DrillStartButton,
 } from "../../mistakes/drill/drill-intro";
-import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
+import {
+  type Drill,
+  type LessonHref,
+  isIdeaFirst,
+  offersNotSure,
+} from "../../mistakes/drill/drill-types";
 import { focusQuestion } from "../../questions/focus-question";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
-import { ItemSupport } from "../../questions/item-text";
 import { useSpokenText } from "../../rich-text/use-spoken-text";
 import {
   type StudyAnswerFeedback,
@@ -30,7 +34,7 @@ import {
   type StudyQuestionAnswer,
 } from "../session-types";
 import { type QuestionBlockPhase } from "./question-block-state";
-import { QuestionView, drawsOwnTitle } from "./question-view";
+import { QuestionView, drawsOwnTitle, isNetScoredQuestion } from "./question-view";
 import { QuotedSource } from "./quoted-source";
 import { type useQuestionBlock } from "./use-question-block";
 
@@ -143,26 +147,6 @@ function hasTextStimulus(question: StudyQuestion): boolean {
   return Boolean(question.set) && !question.set?.listening;
 }
 
-function QuestionMaterial({
-  continued,
-  question,
-}: {
-  continued: boolean;
-  question: StudyQuestion;
-}) {
-  return (
-    <>
-      {question.set && hasTextStimulus(question) && (
-        <TaskAsideContent className="flex flex-col gap-4" key={question.itemId}>
-          <ItemSetStimulus continued={continued} set={question.set} />
-        </TaskAsideContent>
-      )}
-
-      <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-    </>
-  );
-}
-
 function QuestionText({
   continued,
   graded,
@@ -175,8 +159,16 @@ function QuestionText({
   return (
     <>
       <QuotedSource question={question} />
-      <QuestionMaterial continued={continued} question={question} />
-      {!drawsOwnTitle(question.format) && <QuestionTitle muted={graded} text={question.question} />}
+      {question.set && hasTextStimulus(question) && (
+        <TaskAsideContent className="flex flex-col gap-4" key={question.itemId}>
+          <ItemSetStimulus continued={continued} set={question.set} />
+        </TaskAsideContent>
+      )}
+      <QuestionLead
+        graded={graded}
+        question={question}
+        withTitle={!drawsOwnTitle(question.format)}
+      />
     </>
   );
 }
@@ -250,6 +242,7 @@ export function BlockQuestion({
 
 type BlockActionsProps = {
   blockDrill: BlockDrill;
+  detail: StudyBlockDetail;
   draft: DraftAnswer;
   lessonHref: LessonHref | null;
   question: StudyQuestion;
@@ -303,8 +296,8 @@ export function BlockQuestionActions({
   const asking = phase.kind === "answering" || checking || phase.kind === "answerFailed";
   const noGuessing = drill?.kind === "noGuessing";
 
-  const notSureFits =
-    noGuessing || props.question.format === "typed" || Boolean(props.question.key);
+  const netScored = isNetScoredQuestion(props);
+  const notSureFits = offersNotSure({ drill, netScored, question: props.question });
 
   return (
     <QuestionActions
@@ -317,7 +310,7 @@ export function BlockQuestionActions({
             disabled={checking}
             onPress={() => void props.run.submit(NOT_SURE, { sender: "notSure" })}
           >
-            {noGuessing && t("I'm not sure")}
+            {noGuessing ? t("I'm not sure") : netScored && t("Leave blank")}
           </QuestionDontKnow>
         )
       }

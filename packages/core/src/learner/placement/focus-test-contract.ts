@@ -97,6 +97,7 @@ export type FocusRow = z.infer<typeof focusRowSchema>;
 
 const focusTestFocusSchema = z
   .object({
+    currentSubjects: z.array(z.string()).optional(),
     proposal: planChangeSchema
       .nullable()
       .meta({ description: "For `proposed`: the change to apply or decline, with its effect" }),
@@ -112,6 +113,7 @@ const focusTestFocusSchema = z
         description:
           "Read from the plan's focus and the test's own plan changes. `proposed`: `proposal` waits for the learner's answer. `current`: the plan's focus areas match these subjects. `handPicked`: the plan has a focus the learner chose. `declined`: the learner dismissed a proposal of these subjects with Not now or Undo, and the plan has no focus of their own; the test never proposes them again. `suggested`: the rows alone, with no claim about the plan",
       }),
+    suggestionChanged: z.boolean().optional(),
   })
   .meta({ id: "FocusTestFocus" });
 

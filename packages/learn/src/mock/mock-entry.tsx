@@ -22,8 +22,21 @@ export function useMockEntryDescription({ bySubject }: { bySubject: boolean }): 
   return bySubject ? t("The full exam or one subject") : t("The full exam");
 }
 
-export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: MockOptionsView }) {
+function useMockEntryLabel() {
   const t = useExtracted();
+
+  return (resume: boolean) =>
+    resume
+      ? t({
+          description:
+            'An action, like "Take a mock exam" beside it: goes back into the mock exam already started.',
+          message: "Continue your mock exam",
+        })
+      : t("Take a mock exam");
+}
+
+export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: MockOptionsView }) {
+  const label = useMockEntryLabel();
   const target = getMockEntryTarget({ hrefs, view });
 
   if (!target) {
@@ -38,15 +51,7 @@ export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: Moc
         </ListRowIcon>
       </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle>
-          {target.resume
-            ? t({
-                description:
-                  'An action, like "Take a mock exam" beside it: goes back into the mock exam already started.',
-                message: "Continue your mock exam",
-              })
-            : t("Take a mock exam")}
-        </ListRowTitle>
+        <ListRowTitle>{label(target.resume)}</ListRowTitle>
       </ListRowContent>
     </ListRowLink>
   );
@@ -62,7 +67,7 @@ export function MockEntryButton({
   runningId?: string | null;
   view: MockOptionsView;
 }) {
-  const t = useExtracted();
+  const label = useMockEntryLabel();
   const target = getMockEntryTarget({ hrefs, runningId, view });
 
   if (!target) {
@@ -71,7 +76,7 @@ export function MockEntryButton({
 
   return (
     <EnterLink className={DETAIL_PRIMARY_CLASS} href={target.href} size="lg">
-      {target.resume ? t("Continue") : t("Take a mock exam")}
+      {label(target.resume)}
     </EnterLink>
   );
 }

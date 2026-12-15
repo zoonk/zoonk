@@ -16,8 +16,10 @@ final class PracticeStore {
     saves = LearnerSaves(cache: cache)
   }
 
-  func mistakes(goalId: String?, fixed: Bool) -> Resource<Components.Schemas.MistakeList> {
-    let key = "\(goalId ?? "-"):\(fixed)"
+  func mistakes(goalId: String?, status: MistakeListStatus) -> Resource<
+    Components.Schemas.MistakeList
+  > {
+    let key = "\(goalId ?? "-"):\(status.rawValue)"
 
     if let list = mistakeLists[key] {
       return list
@@ -29,7 +31,7 @@ final class PracticeStore {
     ) { session in
       guard let session else { return nil }
       return try await api.mistakes(
-        token: session.bearerToken, goalId: goalId, fixed: fixed, cursor: nil)
+        token: session.bearerToken, goalId: goalId, status: status, cursor: nil)
     }
 
     mistakeLists[key] = list
@@ -113,6 +115,7 @@ extension PracticeChange {
   var domains: Set<DataDomain> {
     switch self {
     case .answered: [.learnerModel, .userProgress, .userSession]
+    case .notebookChanged: [.learnerModel]
     case .patternDone: [.learnerModel, .userProgress, .userSession]
     case .finished: [.goals, .learnerModel, .userProgress, .userSession]
     case .planChanged: [.goals, .learnerModel, .userSession]

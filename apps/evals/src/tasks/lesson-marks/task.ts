@@ -1,5 +1,6 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import { type LessonMarksParams, tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { LESSON_MARKS_CRITERIA } from "./criteria";
@@ -12,7 +13,7 @@ type MarksCaseInput = Pick<LessonMarksParams, "ideas" | "language" | "lessonTitl
 async function generateLessonMarks(
   input: MarksCaseInput & Pick<LessonMarksParams, "model" | "reasoning" | "useFallback">,
 ) {
-  const result = await tagLesson(input);
+  const result = await tagLesson({ ...input, wait: TASK_WAITS["lesson-marks"] });
   const data: LessonMarksEvalOutput = { marks: result.data, raw: result.output };
   return { ...result, data };
 }
@@ -41,7 +42,7 @@ export const lessonMarksTask: Task<MarksCaseInput, LessonMarksEvalOutput> = {
     first: "cost",
     reads: "A learner sees the about lines, marks and icons on the lesson",
     reason: "Shared marks; the cheapest at minimal reasoning that also gave least away",
-    waits: "Set by the caller, in lesson marking",
+    waits: "A learner opening the lesson can wait for screen markings",
   },
   score: scoreLessonMarks,
   testCases: TEST_CASES,

@@ -1,20 +1,15 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getSubjectPoints } from "../../library/exams/subject-points";
-import { getSubjectQuestions } from "../../library/exams/subject-questions";
-import { sumKnown } from "../_utils/sum-known";
-import { findExamQuestions } from "../mocks/mock-structure";
+import { getGroupLabel } from "../../library/exams/group-label";
 import {
   type ChoiceGroup,
   findChosenOptions,
   findFixedPick,
   isRequiredChoice,
   listChoiceGroups,
-  listCountedSubjects,
-  listFirstPick,
 } from "./choice-groups";
 import { type ExamChoiceView } from "./exam-choice-contract";
-import { type ExamPicks, toChosenStructure } from "./exam-choices";
-import { scopeExamStructure } from "./exam-scope";
+import { type ExamPicks } from "./exam-choices";
+import { resolveExamSubjects, scopeExamStructure } from "./exam-scope";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -23,7 +18,7 @@ function isTiedTo({ group, subject }: { group: ChoiceGroup<Subject>; subject: Su
 }
 
 /** The options' own test, when they make it up and nothing outside it waits for the pick too. */
-function findOptionsTest({
+export function findOptionsTest({
   group,
   structure,
 }: {
@@ -44,92 +39,8 @@ function findOptionsTest({
   return isWhole ? test : null;
 }
 
-function statesPoints(structure: ExamStructure): boolean {
-  const scoring = structure.mock?.scoring;
-
-  return (
-    (scoring?.marking?.length ?? 0) > 0 ||
-    (scoring?.parts ?? []).some((part) => part.maxPoints !== null) ||
-    structure.subjects.some((subject) =>
-      subject.partNumbers?.some((part) => part.maxPoints !== null),
-    )
-  );
-}
-
-function sumPoints({
-  structure,
-  subjects = listCountedSubjects(structure),
-}: {
-  structure: ExamStructure;
-  subjects?: readonly Subject[];
-}): number | null {
-  const points = sumKnown(
-    subjects.map((subject) => getSubjectPoints({ countedOnly: true, structure, subject })),
-  );
-
-  return points === null ? null : Math.round(points);
-}
-
-function listStatedCounts({
-  structure,
-  subjects,
-}: {
-  structure: ExamStructure;
-  subjects: readonly Subject[];
-}): number[] {
-  return subjects.flatMap((subject) => {
-    const count = getSubjectQuestions({ structure, subject });
-    return count === null ? [] : [count];
-  });
-}
-
-/**
- * Counted as a learner who picked the first options takes it, with the subjects only those options
- * sit: every option that combines is the same size.
- */
-function describeLeftOut({
-  examSubjects = [],
-  group,
-  structure,
-}: {
-  examSubjects?: readonly string[];
-  group: ChoiceGroup<Subject>;
-  structure: ExamStructure;
-}): ExamChoiceView["leftOut"] {
-  const pick = listFirstPick(group);
-  const first = pick.map((option) => option.name);
-  const isFixed = Boolean(first[0] && findFixedPick({ group, name: first[0] }));
-
-  const taken = toChosenStructure({
-    picks: { examChoices: [{ group: group.name, subjects: first }], examSubjects },
-    structure,
-  });
-
-  const tied = taken.subjects.filter((subject) =>
-    subject.onlyFor?.some((name) => first.includes(name)),
-  );
-
-  const options = taken.subjects.filter((subject) => first.includes(subject.name));
-  const take = options.length > 0 ? pick.length : 0;
-
-  const combined = group.options.filter((option) => !findFixedPick({ group, name: option.name }));
-  const stated = listStatedCounts({ structure, subjects: isFixed ? pick : combined });
-  const counts = stated.slice(0, take);
-  const tiedCounts = listStatedCounts({ structure, subjects: tied });
-
-  const counted = statesPoints(structure);
-
-  return {
-    examPoints: counted ? sumPoints({ structure: taken }) : null,
-    examQuestions:
-      findExamQuestions({ noticeQuestions: null, structure: taken })?.questions ?? null,
-    name: findOptionsTest({ group, structure }) ?? group.name,
-    points: counted ? sumPoints({ structure: taken, subjects: [...options, ...tied] }) : null,
-    questions:
-      counts.length === take && tiedCounts.length === tied.length
-        ? [...counts, ...tiedCounts].reduce((sum, count) => sum + count, 0)
-        : null,
-  };
+function legacyLeftOut(name: string): ExamChoiceView["leftOut"] {
+  return { examPoints: null, examQuestions: null, name, points: null, questions: null };
 }
 
 export type UnpickedChoices = {
@@ -148,7 +59,9 @@ export function findUnpickedChoices(views: readonly ExamChoiceView[]): UnpickedC
 }
 
 /** A short name that two options share can't tell them apart, so both show their full names. */
-function listOptions(group: ChoiceGroup<Subject>): ExamChoiceView["options"] {
+function listOptions(
+  group: Pick<ChoiceGroup<Subject>, "fixedPicks" | "options">,
+): ExamChoiceView["options"] {
   const shorts = group.options.map((option) => option.shortName);
   const shared = new Set(shorts.filter((short, index) => short && shorts.indexOf(short) !== index));
 
@@ -167,7 +80,7 @@ export function listExamChoiceViews({
   structure: ExamStructure;
 }): ExamChoiceView[] {
   const structure = scopeExamStructure({ examSubjects: picks.examSubjects, structure: whole });
-  const own = listChoiceGroups(structure);
+  const own = listChoiceGroups(structure, structure === whole ? picks.examChoices : []);
 
   // A learner who studies only part of the exam still picks a choice that decides which of its subjects they sit.
   const tying = listChoiceGroups(whole).filter(
@@ -181,11 +94,21 @@ export function listExamChoiceViews({
     const choice = picks.examChoices.find((item) => item.group === group.name);
     const chosen = choice ? findChosenOptions({ choice, structure: exam }) : null;
 
+    const removed = choice?.subjects.filter(
+      (name) => !group.options.some((option) => option.name === name),
+    );
+
+    const headings = new Set(
+      group.options.map((subject) => getGroupLabel({ structure: exam, subject })),
+    );
+
+    const [section] = headings;
+
     return {
       group: group.name,
-      leftOut: isOwn
-        ? describeLeftOut({ group, structure })
-        : describeLeftOut({ examSubjects: picks.examSubjects, group, structure: whole }),
+      ...(section && headings.size === 1 && { section }),
+      ...(choice && !chosen && { unavailable: removed?.length ? removed : choice.subjects }),
+      leftOut: legacyLeftOut(findOptionsTest({ group, structure: exam }) ?? group.name),
       options: listOptions(group),
       required: isRequiredChoice({ group, structure }),
       subjects: (chosen ?? []).map((option) => option.name),
@@ -193,7 +116,28 @@ export function listExamChoiceViews({
     };
   };
 
+  const { missing, named } = resolveExamSubjects({
+    examSubjects: picks.examSubjects,
+    structure: whole,
+  });
+
+  const options = whole.subjects.filter((subject) => !named.has(subject.name));
+
+  const replacements =
+    options.length > 0
+      ? missing.map((group) => ({
+          group,
+          leftOut: legacyLeftOut(group),
+          options: listOptions({ fixedPicks: [], options }),
+          required: true,
+          subjects: [],
+          take: 1,
+          unavailable: [group],
+        }))
+      : [];
+
   return [
+    ...replacements,
     ...own.map((group) => toView(group, true)),
     ...tying.map((group) => toView(group, false)),
   ];

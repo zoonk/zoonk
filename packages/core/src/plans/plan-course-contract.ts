@@ -1,6 +1,27 @@
-import { CourseLevel } from "@zoonk/db";
+import { CourseLevel } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+
+export const courseReleaseSchema = z
+  .object({
+    isPinned: z
+      .boolean()
+      .meta({ description: "The course stays on this release when new versions come out" }),
+    name: z.string().meta({ description: "The release the course teaches" }),
+  })
+  .meta({ id: "CourseRelease" });
+
+export const planProductCourseSchema = z
+  .object({
+    chapters: z
+      .array(
+        z.object({ chapterId: uuidSchema(), title: z.string() }).meta({ id: "ReleaseChapter" }),
+      )
+      .meta({ description: "Release chapters outside this plan, newest first" }),
+    courseId: uuidSchema(),
+    release: courseReleaseSchema,
+  })
+  .meta({ id: "PlanProductCourse" });
 
 const planCourseLevelSchema = z
   .object({

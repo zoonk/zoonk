@@ -65,7 +65,7 @@ private struct ProcessOrderCanvas: View {
     let byId = Dictionary(fields.steps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let isChecked = if case .checked = context.phase { true } else { false }
     let results = Dictionary(
-      ProcessOrder.results(expected: fields.steps.map(\.id), order: order).map {
+      ProcessOrder.results(expected: fields.steps.map(\.id), order: context.answer?.ids ?? []).map {
         ($0.id, OrderStepCheck(position: $0.position, had: $0.learnerPosition))
       }, uniquingKeysWith: { first, _ in first })
 

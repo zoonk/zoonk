@@ -21,7 +21,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberTooltipState
@@ -53,6 +52,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SuggestionSaveError
+import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -153,7 +153,7 @@ internal fun NoticeDatesCard(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (noticeDay != null) {
                     Text(
-                        noticeDayText(noticeDay.date.toJavaLocalDate(), noticeDay.estimated),
+                        noticeDayText(noticeDay.date.toJavaLocalDate(), noticeDay.estimated, noticeDay.dayNumber?.toInt()),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     OutlinedButton(
@@ -161,7 +161,13 @@ internal fun NoticeDatesCard(
                         busy = pending,
                         leadingIcon = { ButtonIcon(R.drawable.ic_event_available) },
                     ) {
-                        Text(stringResource(R.string.exam_use_this_date))
+                        Text(
+                            if (noticeDay.dayNumber == null) {
+                                stringResource(R.string.exam_use_this_date)
+                            } else {
+                                stringResource(R.string.exam_use_date, formatDate(noticeDay.date.toJavaLocalDate(), locale, DateStyle.Long))
+                            },
+                        )
                     }
                 } else if (noSitting != null) {
                     val month = formatDate(noSitting.month.toJavaLocalDate(), locale, DateStyle.Month)

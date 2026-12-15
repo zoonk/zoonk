@@ -72,6 +72,35 @@ async function loadChoices(planId: string) {
 }
 
 describe("onboarding an exam with a choice", () => {
+  it("replaces a subject the notice no longer names before showing which subjects to prepare", async () => {
+    const { goal, plan } = await setup();
+
+    await prisma.plan.update({
+      data: { settings: { examSubjects: ["Física"] } },
+      where: { id: plan.id },
+    });
+
+    const before = await loadOnboarding(goal.id);
+
+    expect(before.examChoices).toMatchObject([
+      { group: "Física", required: true, unavailable: ["Física"] },
+    ]);
+
+    expect(before.examSubjects).toStrictEqual([]);
+
+    await expect(
+      answerPathOnboardingQuestion({
+        goalId: goal.id,
+        input: { choices: [{ group: "Física", subjects: [MATH] }], question: "examChoice" },
+      }),
+    ).resolves.toMatchObject({ status: "saved" });
+
+    const after = await loadOnboarding(goal.id);
+
+    expect(after.examSubjects.map((subject) => subject.name)).toStrictEqual([MATH]);
+    expect(after.steps).not.toContain("examChoice");
+  });
+
   it("asks which option the learner takes, and counts neither before they pick", async () => {
     const { goal } = await setup();
     const onboarding = await loadOnboarding(goal.id);
@@ -82,7 +111,13 @@ describe("onboarding an exam with a choice", () => {
     expect(onboarding.examChoices).toStrictEqual([
       {
         group: FOREIGN,
-        leftOut: { examPoints: null, examQuestions: 90, name: FOREIGN, points: null, questions: 5 },
+        leftOut: {
+          examPoints: null,
+          examQuestions: null,
+          name: FOREIGN,
+          points: null,
+          questions: null,
+        },
         options: [
           { fixedPick: null, name: ENGLISH, shortName: "Inglês" },
           { fixedPick: null, name: SPANISH, shortName: "Espanhol" },

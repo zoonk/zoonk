@@ -1,15 +1,8 @@
 import { AuthGatePage, GatedPage } from "@/components/auth-gate";
 import { getSession } from "@zoonk/core/users/get-session";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { StopsLine } from "@zoonk/learn/_components/stops-line";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@zoonk/ui/components/empty";
-import { TargetIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /** Someone without a session may have a goal in their account, so they're asked to log in first. */
@@ -39,22 +32,24 @@ export async function LearnNoGoal({
   return (
     <>
       {bar}
-      <GatedPage description={description} title={title}>
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <TargetIcon aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>
-              <h2>{t("Start with a goal")}</h2>
-            </EmptyTitle>
-            <EmptyDescription>
-              {t(
-                "Tell us what you want to learn, and we'll plan your lessons until you get there.",
-              )}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+      <GatedPage
+        description={t(
+          "Tell us what you want to learn, and we'll plan your lessons until you get there.",
+        )}
+        title={title}
+      >
+        <div className="@container/preview w-full max-w-md">
+          <StopsLine
+            className="p-2 @max-[14rem]/preview:zoom-[0.5]"
+            label={t("Start with a goal")}
+            stops={[
+              { kind: "lesson", state: "next" },
+              { kind: "practice", state: "later" },
+              { kind: "review", state: "later" },
+              { kind: "challenge", state: "later" },
+            ]}
+          />
+        </div>
 
         <BottomBar>
           <BottomBarActions>

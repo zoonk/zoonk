@@ -27,9 +27,9 @@ import {
   shownOptionTexts,
 } from "../_test-utils/shown-choice";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
+import { recordLearnerAnswer } from "../learner/_test-utils/record-answer";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
-import { recordLearnerAnswer } from "../learner/record-learner-answer";
 import { QUESTION_CAP } from "../sessions/question-cap";
 import { answerMistakePractice } from "./answer-mistake-practice";
 import { getMistakePractice } from "./get-mistake-practice";

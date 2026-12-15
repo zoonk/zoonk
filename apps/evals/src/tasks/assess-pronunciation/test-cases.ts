@@ -230,7 +230,10 @@ export const PRONUNCIATION_CLIP_CASES: PronunciationTestCase[] = [
 
 export const TEST_CASES: PronunciationTestCase[] = [
   ...SPEECH_TEST_CASES.map((testCase) => ({
-    expected: { flaggedWords: testCase.expected?.flaggedWords ?? [], stressWords: [] },
+    expected: {
+      flaggedWords: testCase.expected?.pronunciationFlags ?? testCase.expected?.flaggedWords ?? [],
+      stressWords: [],
+    },
     id: testCase.id,
     userInput: {
       ...testCase.userInput,

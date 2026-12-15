@@ -6,7 +6,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, chooseServiceTier } from "../../provider-options";
+import { buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getCountryName } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./suggest-profile-tools.prompt.md";
@@ -82,7 +82,7 @@ export async function suggestProfileTools({
   const providerOptions = buildProviderOptions({
     fallbackModels,
     model,
-    serviceTier: chooseServiceTier({ wait: "soon" }),
+    serviceTier: taskServiceTier("suggest-profile-tools"),
     useFallback,
   });
 

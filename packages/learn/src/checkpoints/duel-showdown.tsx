@@ -6,7 +6,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { ChallengeMedal } from "@zoonk/ui/components/challenge-medal";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, RotateCcwIcon } from "lucide-react";
+import { CheckIcon, SwordsIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { Readout } from "../_components/finish-readout";
 import { StageObject, StageReadouts, StageTitle } from "../_components/stage";
@@ -24,7 +24,7 @@ export type DuelRematch = { href: string | null; title: string };
 export type DuelShowdownFacts = {
   answered: number;
   badge: boolean;
-  /** What the learner earned: the prize on a win, their own answers' Brain Power on a loss. */
+  /** What the learner earned: their answers' Brain Power plus the prize on a win. */
   brainPower: number;
   correct: number;
   outcome: DuelDecision;
@@ -35,7 +35,7 @@ export type DuelShowdownFacts = {
 };
 
 const BUDDY_CLASS =
-  "[--buddy-height:--spacing(24)] lg:[--buddy-height:--spacing(28)] [@media(height<36em)]:[--buddy-height:--spacing(14)]";
+  "[--buddy-height:min(41cqw,8rem)] lg:[--buddy-height:--spacing(40)] [@media(height<36em)]:[--buddy-height:--spacing(22)]";
 
 /** A win that reaches a new rim, which lands as this readout's beat. */
 function reachesRim(wins: number): boolean {
@@ -80,7 +80,7 @@ function Rematch({ rematch }: { rematch: DuelRematch }) {
   return (
     <span className="flex basis-full justify-center" data-slot="duel-rematch">
       <LearnLink className={buttonVariants({ size: "sm", variant: "outline" })} href={rematch.href}>
-        <RotateCcwIcon aria-hidden="true" data-icon="inline-start" />
+        <SwordsIcon aria-hidden="true" data-icon="inline-start" />
         {rematch.title}
       </LearnLink>
     </span>
@@ -115,6 +115,7 @@ function Won({
         />
         <TricksterArt
           size="stage"
+          className="size-[min(41cqw,8rem)] lg:size-40 [@media(height<36em)]:size-22"
           cracks={2}
           outcome="won"
           reaction={arrives ? { act: getEndingBeat(true).act } : undefined}

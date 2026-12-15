@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/library/activities/activity-answers";
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
+import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -138,6 +139,13 @@ function displayedAnswer(
   return { ...answer, value: parseLocalizedNumber({ locale, text }) ?? answer.value };
 }
 
+const CHART_PARTS = [
+  "h2",
+  '[data-slot="activity-badge"]',
+  '[data-slot="activity-output-readouts"]',
+  '[data-slot="activity-plot"] :is(p, text)',
+].join(", ");
+
 export function ActivityStep({
   answer,
   content,
@@ -248,6 +256,11 @@ export function ActivityStep({
           />
         </QuestionKeys>
       )}
+      {arrives &&
+        phase === "checked" &&
+        (content.template === "lineCrossing" || content.template === "formulaModel") && (
+          <RevealWhenShown keepWhole={CHART_PARTS} />
+        )}
     </InteractiveStepLayout>
   );
 }

@@ -115,7 +115,7 @@ export function GuestKeep({ signUp }: { signUp: string }) {
 
   return (
     <p className="text-muted-foreground text-sm">
-      <LearnLink className="text-foreground font-medium underline underline-offset-4" href={signUp}>
+      <LearnLink className="text-foreground soft-link font-medium" href={signUp}>
         {t("Create a free account")}
       </LearnLink>{" "}
       {t({

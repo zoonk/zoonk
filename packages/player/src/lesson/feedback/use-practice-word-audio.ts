@@ -5,7 +5,7 @@ import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { useCallback, useRef } from "react";
 import { useWordAudio } from "../../use-word-audio";
 
-type PracticeSound = { audioUrl: string | null; text: string };
+type PracticeSound = { audioUrl: string | null; respelling: string | null; text: string };
 
 export function usePracticeWordAudio({
   audioUrls,
@@ -30,8 +30,11 @@ export function usePracticeWordAudio({
   });
 
   const speak = useCallback(
-    (word: PracticeSound, rate: number, onDone?: () => void) =>
-      speech.speak({ onDone, rate, segments: [word.text] }),
+    (word: PracticeSound, rate: number, onDone?: () => void) => {
+      if (!word.respelling) {
+        speech.speak({ onDone, rate, segments: [word.text] });
+      }
+    },
     [speech],
   );
 
@@ -47,6 +50,7 @@ export function usePracticeWordAudio({
       const rate = slow ? SLOW_RATE : 1;
       slowNextRef.current = null;
       speech.cancel();
+      recording.pause();
 
       if (!word.audioUrl) {
         speak(word, rate);
@@ -59,13 +63,15 @@ export function usePracticeWordAudio({
         }
       });
     },
-    [playRecording, speak, speech],
+    [playRecording, recording, speak, speech],
   );
 
   const playBoth = useCallback(
     (word: PracticeSound) => {
       const readBoth = () => speak(word, 1, () => speak(word, SLOW_RATE));
+      slowNextRef.current = null;
       speech.cancel();
+      recording.pause();
 
       if (!word.audioUrl) {
         readBoth();
@@ -81,7 +87,7 @@ export function usePracticeWordAudio({
         }
       });
     },
-    [playRecording, speak, speech],
+    [playRecording, recording, speak, speech],
   );
 
   return { play, playBoth };

@@ -39,6 +39,16 @@ describe(getPhaseProgress, () => {
     expect(result.activeMs).toBeNull();
   });
 
+  it("keeps the wait open when the last step finished but its result is not ready", () => {
+    const steps = { readGoal: "completed" } as const;
+
+    expect(progressOf("understanding", { steps }).progress).toBeLessThan(100);
+
+    expect(
+      progressOf("understanding", { steps: { ...steps, understandingReady: "started" } }).progress,
+    ).toBe(100);
+  });
+
   it("marks where a failed run stopped", () => {
     expect(
       statusesOf("explanation", {

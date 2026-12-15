@@ -48,7 +48,12 @@ export function Trait({
   const isDominant = isDominantPhenotype(value);
 
   return (
-    <span className={cn("text-muted-foreground flex items-center gap-1 text-xs", className)}>
+    <span
+      className={cn(
+        "text-muted-foreground flex max-w-full flex-wrap items-center justify-center gap-1 text-xs wrap-anywhere",
+        className,
+      )}
+    >
       <span
         aria-hidden="true"
         className={cn(

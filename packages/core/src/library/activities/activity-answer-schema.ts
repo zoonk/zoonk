@@ -77,10 +77,21 @@ export const activityAnswerSchema = z.discriminatedUnion("kind", [
     .object({
       columns: answerIdsSchema,
       kind: z.literal("rows"),
+      query: programTextSchema
+        .optional()
+        .meta({ description: "The SQL that returned these rows, when saved with the attempt." }),
       rows: z.array(z.array(cellSchema).max(MAX_ANSWER_ITEMS)).max(MAX_QUERY_ROWS),
     })
     .strict(),
   z.object({ ids: answerIdsSchema, kind: z.literal("selection") }).strict(),
+  z
+    .object({
+      kind: z.literal("timeline"),
+      placements: z
+        .array(z.object({ id: answerTextSchema, year: z.number().int() }).strict())
+        .max(MAX_ANSWER_ITEMS),
+    })
+    .strict(),
 ]);
 
 export type ActivityAnswer = z.infer<typeof activityAnswerSchema>;

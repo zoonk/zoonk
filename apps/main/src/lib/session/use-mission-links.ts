@@ -2,13 +2,12 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
-import { type GoalNext } from "@zoonk/core/sets/set-contract";
 import { type MissionLinks, type MissionStop } from "@zoonk/learn/missions/mission-links";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useMemo } from "react";
 import { openBlockStopAction } from "./study-session-actions";
 import { answerHere, openingHere } from "./tap-answer";
-import { useGoToStudyDestination, useOpenSession } from "./use-study-navigation";
+import { useGoToStudyDestination } from "./use-study-navigation";
 
 /**
  * Opens the stop that holds a block, from a link in a buddy's answer. Resolves like
@@ -46,15 +45,11 @@ export function useOpenMissionBlock() {
 
 export function useMissionLinks({
   goalId,
-  next,
   openStop,
 }: {
   goalId: string;
-  next: GoalNext;
   openStop: (stop: MissionStop) => Promise<boolean>;
 }): MissionLinks {
-  const session = useOpenSession();
-
   return useMemo(
     () => ({
       hrefs: {
@@ -64,20 +59,8 @@ export function useMissionLinks({
         mockChooser: "/mock/new",
         pronunciation: `/pronunciation?goal=${goalId}`,
       },
-      openStop: (stop: MissionStop) => {
-        if (
-          next.status === "set" &&
-          next.set.stops.some(
-            (row) => row.key === stop.stopKey && row.kind === "mock" && row.status === "todo",
-          )
-        ) {
-          session({ goalId, limit: null, stopKey: stop.stopKey });
-          return Promise.resolve(true);
-        }
-
-        return openStop(stop);
-      },
+      openStop,
     }),
-    [goalId, next, openStop, session],
+    [goalId, openStop],
   );
 }

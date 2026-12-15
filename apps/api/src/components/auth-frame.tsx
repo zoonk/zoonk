@@ -25,7 +25,6 @@ async function AuthBackLink({
         message: "Back to Zoonk",
       })}
       href={href}
-      tone="foreground"
     >
       {BRAND_NAME}
     </BackLink>

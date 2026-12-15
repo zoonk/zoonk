@@ -14,7 +14,6 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
-import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
 import { QuestionComposer } from "./lesson-question-composer";
 import {
   type LessonQuestionNavigation,
@@ -97,10 +96,6 @@ function LessonQuestionPanelHeader({
   );
 }
 
-function getFinalFocus(): HTMLElement | true {
-  return getLessonFocusTarget() ?? true;
-}
-
 function keepThreadInView(body: HTMLDivElement | null) {
   if (!body) {
     return;
@@ -128,11 +123,13 @@ const FOOT_CLASS = cn(
 );
 
 export function LessonQuestionDrawer({
+  finalFocus,
   identity,
   navigation,
   open,
   quote,
 }: {
+  finalFocus?: () => HTMLElement | true;
   identity: TutorIdentity;
   navigation: LessonQuestionNavigation;
   open: boolean;
@@ -148,7 +145,7 @@ export function LessonQuestionDrawer({
         <DrawerPopup
           className="h-[max(70dvh,27rem)] max-h-[calc(100dvh-1rem)] outline-none sm:max-h-[calc(100dvh-2rem)]"
           data-slot="lesson-question-drawer"
-          finalFocus={getFinalFocus}
+          finalFocus={finalFocus}
           opensOnField={false}
         >
           {/* When the sheet is short (landscape, large text, a keyboard), the header scrolls away instead of leaving the thread no room. */}

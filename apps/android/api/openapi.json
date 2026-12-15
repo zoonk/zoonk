@@ -8343,7 +8343,7 @@
     },
     "/library/lessons/{lessonId}/clock": {
       "post": {
-        "description": "Pauses focused lesson time on hide, background or exit, and resumes it on return. Initial activation is part of Start. Use the runId and clockId returned by this player's latest lesson start, with a strictly increasing sequence starting at 1 for each visibility change. Retries reuse the same sequence. Replayed or out-of-order transitions, completed runs and clocks replaced by a later start or another block are ignored. No client timestamps or durations are accepted. A lesson outside an active study block has no clockId. Completion while paused counts only time already accrued.",
+        "description": "Pauses focused lesson time on hide, background or exit, and resumes it on return. Initial activation is part of Start. Use the runId and clockId returned by this player's latest lesson start, with a strictly increasing sequence starting at 1 for each visibility change. Retries reuse the same sequence. Replayed or out-of-order transitions, completed runs and clocks replaced by a later start or another block are ignored. No client timestamps or durations are accepted. Standalone lessons use the same clock transitions as session lessons. Completion while paused counts only time already accrued.",
         "operationId": "updateLibraryLessonClock",
         "security": [
           {
@@ -8614,9 +8614,103 @@
         }
       }
     },
+    "/library/lessons/{lessonId}/place": {
+      "post": {
+        "description": "Saves the furthest screen and confirmed unscored choices on an unfinished run. Repeated writes merge without moving progress backward. This never grades an answer or finishes a lesson.",
+        "operationId": "updateLibraryLessonPlace",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Save a place in a lesson",
+        "tags": [
+          "Library lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lessonId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Lesson ID"
+            },
+            "required": true,
+            "description": "Lesson ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonPlaceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated: progress saved; ignored: unchanged or incompatible with the current screens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonPlaceResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/library/lessons/{lessonId}/progress": {
       "get": {
-        "description": "Whether the learner or guest has started the lesson, for its public page's \"Continue the lesson\" in place of its first question. Starting it (POST /library/lessons/{lessonId}/starts) resumes that sitting with its `answers`. Without a session, nothing is started.",
+        "description": "Whether the learner or guest has started the lesson, for its public page's \"Continue the lesson\" in place of its first question. Starting it (POST /library/lessons/{lessonId}/starts) returns saved answers and the last unfinished `place`, if present. Without a session, nothing is started.",
         "operationId": "getLibraryLessonProgress",
         "security": [
           {},
@@ -8681,7 +8775,7 @@
     },
     "/library/lessons/{lessonId}/starts": {
       "post": {
-        "description": "Starts a run of the lesson for the learner or guest. A new lesson counts toward the allowance once; restarting it is free, and a second start within half an hour resumes the same run with its `answers`, where the learner left off. A refused start is `SLOW_DOWN` (429, try again after `Retry-After`) or `USAGE_LIMIT_REACHED` with `details.limit`: 403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later.",
+        "description": "Starts a run of the lesson for the learner or guest. A new lesson counts toward the allowance once; restarting it is free, and a second start within half an hour resumes the same run. Use `place` with `answers` to reopen the furthest screen reached, stopping at any earlier unanswered question. A refused start is `SLOW_DOWN` (429, try again after `Retry-After`) or `USAGE_LIMIT_REACHED` with `details.limit`: 403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later.",
         "operationId": "createLibraryLessonStart",
         "security": [
           {
@@ -16480,6 +16574,103 @@
         }
       }
     },
+    "/goals/{goalId}/plan/chapter-lessons": {
+      "post": {
+        "description": "Applies the lessonChange quote from a goal chapter or language unit. Adds its omitted lessons in order or undoes that selection. Finished lessons keep their progress. A stale quote returns 409.",
+        "operationId": "changeChapterLessons",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add or undo a chapter’s lessons",
+        "tags": [
+          "Plans"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeChapterLessons"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The plan changed"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PLAN_CHANGE_CONFLICT when other writes to the plan won while this was planned, such as a new goal's plan filling in with its lessons: nothing changed, and the same request can apply once they settle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/goals/{goalId}/plan/own-level": {
       "post": {
         "description": "Changes the learner's own level (nothing yet, basic, intermediate or advanced) from the plan. Past work is never undone: known skills and passed test-outs stay. A lower level adds the foundations the plan left out, right before the skills they prepare for, as a change with an undo. A higher level skips nothing: it returns test-outs for the chapters the new level covers. Placement starts from the new level. An `audience` sets whom the lessons are written for, as the learner's own choice: a new one writes the lessons ahead again while the current ones stay playable, and finished lessons stay done. The server prepares the next lessons; ask for nothing after it.",
@@ -20372,7 +20563,7 @@
     },
     "/me/mistake-practice": {
       "get": {
-        "description": "Open, replayable mistakes, with misses from earlier learner-local days before today's. A notebook run has up to 50 original questions. A block scope keeps the remaining entries from that block's frozen list in order. A mock scope includes only a finished mock's mistakes.",
+        "description": "The round's recorded progress in answer order and its remaining original questions. A new notebook round starts with earlier learner-local days before today's misses. A block scope keeps the remaining entries from that block's frozen list in order. A mock scope includes only a finished mock's mistakes.",
         "operationId": "getCurrentUserMistakePractice",
         "security": [
           {
@@ -20597,6 +20788,78 @@
         }
       }
     },
+    "/me/mistake-practice/ideas": {
+      "post": {
+        "operationId": "acknowledgeMistakeIdeas",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Record a lesson recap during mistake practice",
+        "tags": [
+          "Mistakes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MistakeIdeasInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The lesson recap was seen"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/mistakes": {
       "get": {
         "description": "The mistakes notebook, newest first, filterable by goal, skill, cause and status, with counts for the filters and shared practice availability. Each entry preserves the original question, answers, context, picture, visual and shared passage or recording. Open mistakes with usable practice material are available as soon as they are saved.",
@@ -20666,7 +20929,8 @@
               "type": "string",
               "enum": [
                 "open",
-                "fixed"
+                "fixed",
+                "unavailable"
               ],
               "x-zoonk-closed-enum": true
             }
@@ -21528,7 +21792,7 @@
     },
     "/mocks/{blockId}/finishes": {
       "post": {
-        "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out), and it's graded, recorded in the learner model and settled (in its session, for the plan's).",
+        "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank. It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
         "operationId": "finishMock",
         "security": [
           {
@@ -22044,7 +22308,7 @@
     },
     "/mocks/{blockId}/sections/{section}/submissions": {
       "post": {
-        "description": "Hands in the running section, by the learner or when its time runs out: the next section's clock starts (an adaptive exam's next module is picked from how the last one went), and handing in the last section ends and grades the mock.",
+        "description": "Hands in the running section, by the learner or when its time runs out: the next section's clock starts (an adaptive exam's next module is picked from how the last one went), and handing in the last section ends and grades the mock. It answers with the mock as the step left it; what a finished mock earned is recorded in the background (`settling`).",
         "operationId": "submitMockSection",
         "security": [
           {
@@ -22399,6 +22663,16 @@
               }
             }
           },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "description": "`MATERIAL_UNAVAILABLE`: ids in `sourceIds` name none of the learner's uploads, listed in `details.sourceIds`. Nothing is saved or charged",
             "content": {
@@ -22721,6 +22995,123 @@
           },
           "404": {
             "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goal-understandings/{understandingId}/release": {
+      "post": {
+        "description": "Reopens a confirmed draft for corrections. Archives all its goals together only if the supplied IDs still match the entire active setup, no plan was revealed and the learner can start a replacement. Past usage still counts.",
+        "operationId": "releaseConfirmedSetup",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Reopen a confirmed goal for editing",
+        "tags": [
+          "Onboarding"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "understandingId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal understanding ID: the typed goal's draft"
+            },
+            "required": true,
+            "description": "Goal understanding ID: the typed goal's draft"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseConfirmedSetupInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The draft can be edited again"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Subscription required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -25103,7 +25494,7 @@
     },
     "/warm-ups/{warmUpId}": {
       "get": {
-        "description": "A shared deck of quick guessing cards for a signed-in learner or guest. Includes the answers and reveals so every card works without another request. Only ready decks are served; a missing deck or one still being written or failed returns 404.",
+        "description": "A deck of quick guessing cards for a signed-in learner or guest. A private deck is available only to the learner whose goal currently links it. Includes the answers and reveals so every card works without another request. Only ready decks are served; a missing, inaccessible, unfinished or failed deck returns 404.",
         "operationId": "getWarmUp",
         "security": [
           {
@@ -25942,6 +26333,16 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skillId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "studySessionId": {
             "description": "Today's study session, if any",
             "type": "string",
@@ -26529,6 +26930,176 @@
           "runId"
         ],
         "additionalProperties": false
+      },
+      "LessonPlaceInput": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/LessonPlace"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "place",
+          "runId"
+        ],
+        "additionalProperties": false
+      },
+      "LessonPlace": {
+        "type": "object",
+        "properties": {
+          "atMap": {
+            "type": "boolean",
+            "description": "Whether the learner reached the lesson map"
+          },
+          "challenges": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonPlaceChallenge"
+            }
+          },
+          "examples": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonPlaceExample"
+            }
+          },
+          "guesses": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonPlaceGuess"
+            }
+          },
+          "missing": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonPlaceMissing"
+            }
+          },
+          "samples": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Writing screens where the learner requested a sample instead of submitting an answer"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The furthest screen reached in the lesson"
+          }
+        },
+        "required": [
+          "atMap",
+          "challenges",
+          "examples",
+          "guesses",
+          "missing",
+          "samples",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "Unscored progress across unfinished sittings this week. Saved answers take precedence."
+      },
+      "LessonPlaceChallenge": {
+        "type": "object",
+        "properties": {
+          "choiceIds": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "choiceIds",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "Confirmed decisions in order, empty after the introduction"
+      },
+      "LessonPlaceExample": {
+        "type": "object",
+        "properties": {
+          "shown": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "shown",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "How many lines of the worked example the learner has seen"
+      },
+      "LessonPlaceGuess": {
+        "type": "object",
+        "properties": {
+          "optionId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "optionId",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "A revealed guess. A null option means the learner asked for the answer."
+      },
+      "LessonPlaceMissing": {
+        "type": "object",
+        "properties": {
+          "pictureReady": {
+            "type": "boolean"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "pictureReady",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "A question needed after an incomplete finish. The picture arrived late if pictureReady is true. Otherwise the answer did not save."
       },
       "LibraryLessonStartInput": {
         "type": "object",
@@ -27893,6 +28464,26 @@
         "maxLength": 64,
         "description": "Names the numbers `effect` shows, and changes whenever they do. Send it back as it came when accepting"
       },
+      "ChangeChapterLessons": {
+        "type": "object",
+        "properties": {
+          "chapterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "chapterId",
+          "quote"
+        ],
+        "additionalProperties": false
+      },
       "OwnLevelChangeInput": {
         "type": "object",
         "properties": {
@@ -28256,6 +28847,11 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "skillId": {
             "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
             "type": "string",
@@ -28279,6 +28875,54 @@
         },
         "required": [
           "answerIds"
+        ],
+        "additionalProperties": false
+      },
+      "MistakeIdeasInput": {
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "description": "The day block with frozen mistake IDs",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "goalId": {
+            "description": "Only mistakes on this goal's skills",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "mockId": {
+            "description": "An owned finished mock. Its saved goal scopes the run.",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skillId": {
+            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "timeZone": {
+            "description": "The device's IANA time zone, used to determine the local study day",
+            "type": "string"
+          },
+          "mistakeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "mistakeId",
+          "roundId"
         ],
         "additionalProperties": false
       },
@@ -28543,6 +29187,13 @@
             ],
             "x-zoonk-closed-enum": true
           },
+          "replacing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SetupReplacement"
+              }
+            ]
+          },
           "sourceIds": {
             "description": "Material the learner attached (`POST /v1/uploads`), in the order they added it. The goal is read together with it, and the draft's main goal is created with it, so POST /goals needs no `sourceIds` for this draft. An id `POST /v1/uploads` returned keeps working after the upload is merged into a shared copy. When an id names none of the learner's uploads, the start is refused with 422 `MATERIAL_UNAVAILABLE` before anything is charged; a repeated id counts once",
             "maxItems": 5,
@@ -28563,6 +29214,30 @@
           "language"
         ],
         "additionalProperties": false
+      },
+      "SetupReplacement": {
+        "type": "object",
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "goalIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "draftId",
+          "goalIds"
+        ],
+        "description": "The confirmed draft and its complete set of goals to archive only if this reading is admitted."
       },
       "PathOnboardingDraftEdit": {
         "oneOf": [
@@ -28589,6 +29264,23 @@
           }
         ],
         "type": "object"
+      },
+      "ReleaseConfirmedSetupInput": {
+        "type": "object",
+        "properties": {
+          "goalIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "goalIds"
+        ]
       },
       "PathOnboardingAnswerInput": {
         "oneOf": [
@@ -31669,6 +32361,14 @@
             "maximum": 9007199254740991,
             "description": "About how long the level question's quick test (\"Not sure\") takes when starting this course: the level test of the language goal it starts, or another goal's placement"
           },
+          "release": {
+            "description": "The release taught by this product course, when known",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourseRelease"
+              }
+            ]
+          },
           "slug": {
             "type": "string"
           },
@@ -31829,6 +32529,24 @@
           "audience",
           "outcomes",
           "valueProposition"
+        ],
+        "additionalProperties": false
+      },
+      "CourseRelease": {
+        "type": "object",
+        "properties": {
+          "isPinned": {
+            "type": "boolean",
+            "description": "The course stays on this release when new versions come out"
+          },
+          "name": {
+            "type": "string",
+            "description": "The release the course teaches"
+          }
+        },
+        "required": [
+          "isPinned",
+          "name"
         ],
         "additionalProperties": false
       },
@@ -32692,6 +33410,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
+                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -32779,7 +33498,8 @@
                 "itemId": {
                   "type": "string",
                   "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,
@@ -32937,6 +33657,18 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
+              "answers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CheckpointReviewAnswer"
+                }
+              },
+              "brainPower": {
+                "description": "Brain Power earned on this attempt, including any win prize",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "wins": {
                 "description": "Lifetime challenge wins reached when this duel earned its win receipt",
                 "type": "integer",
@@ -33089,6 +33821,10 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 4
+          },
+          "locale": {
+            "description": "The number format locale of this question.",
+            "type": "string"
           }
         },
         "required": [
@@ -33334,6 +34070,81 @@
           }
         ],
         "description": "A thematic map, category chart, numeric plot, or timeline of dated events, drawn from its data"
+      },
+      "CheckpointReviewAnswer": {
+        "type": "object",
+        "properties": {
+          "correctAnswer": {
+            "$ref": "#/components/schemas/StudyQuestionAnswer"
+          },
+          "explanation": {
+            "nullable": true,
+            "type": "string"
+          },
+          "formattedAnswer": {
+            "description": "The correct numeric answer with its unit, in the notation of the question.",
+            "type": "string"
+          },
+          "givenAnswer": {
+            "description": "The learner's recorded answer in this block's question order. Absent for a blank or unavailable answer.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyQuestionAnswer"
+              }
+            ]
+          },
+          "isCorrect": {
+            "type": "boolean"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "workedSteps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "A math question's worked steps with the numbers it showed"
+          }
+        },
+        "required": [
+          "correctAnswer",
+          "explanation",
+          "isCorrect",
+          "itemId",
+          "workedSteps"
+        ],
+        "additionalProperties": false
+      },
+      "StudyQuestionAnswer": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerSelectedIndex"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerSelectedIndexes"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerIsTrue"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerDontKnow"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerMatches"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerNumber"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerText"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerOrder"
+          }
+        ]
       },
       "TrueFalseLabels": {
         "type": "string",
@@ -34877,6 +35688,12 @@
                 "maximum": 9007199254740991,
                 "description": "Lessons studied or already known"
               },
+              "lessonsKnown": {
+                "description": "Of the lessons done, those the learner tested out of",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "lessonsTotal": {
                 "type": "integer",
                 "minimum": 0,
@@ -35477,6 +36294,13 @@
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
                 "description": "Learner-local calendar date"
               },
+              "dayNumber": {
+                "description": "One-based day of this sitting when the exam spans several days",
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
               "estimated": {
                 "type": "boolean",
                 "description": "The likely day, while the edition's notice isn't out"
@@ -35548,10 +36372,9 @@
                   "type": "string",
                   "enum": [
                     "planned",
-                    "practice",
-                    "placement"
+                    "practice"
                   ],
-                  "description": "The plan's mock, one taken any time, or placement"
+                  "description": "The plan's mock or one taken any time"
                 },
                 "questions": {
                   "type": "integer",
@@ -36301,10 +37124,9 @@
             "type": "string",
             "enum": [
               "planned",
-              "practice",
-              "placement"
+              "practice"
             ],
-            "description": "The plan's mock, one taken any time, or placement"
+            "description": "The plan's mock or one taken any time"
           },
           "scoring": {
             "type": "string",
@@ -36434,8 +37256,7 @@
                   "type": "string",
                   "enum": [
                     "planned",
-                    "practice",
-                    "placement"
+                    "practice"
                   ]
                 },
                 "shape": {
@@ -37111,6 +37932,12 @@
             "nullable": true,
             "type": "string"
           },
+          "skippedLessons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "source": {
             "type": "string"
           },
@@ -37531,6 +38358,10 @@
             },
             "description": "Every notebook entry fixed by this answer; deduplicate these for the run correction count"
           },
+          "formattedAnswer": {
+            "description": "The correct numeric answer with its unit, in the notation of the question.",
+            "type": "string"
+          },
           "isCorrect": {
             "type": "boolean"
           },
@@ -37644,7 +38475,7 @@
         "properties": {
           "checked": {
             "type": "boolean",
-            "description": "False when the answer wasn't checked: it was neither right nor wrong. It isn't recorded and saves no mistake. Two cases: a typed answer past a few graded answers to the same screen a day (code still recognizes an accepted answer, and anything else comes with the sample answer in `correctAnswer`), and an answer that isn't right to a screen of any kind whose content, version, word or sentence a staff fix changed after the run started, since the learner may still be looking at the old screen (`correctAnswer` is null). True otherwise."
+            "description": "False when no answer was graded. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded."
           },
           "correctAnswer": {
             "nullable": true,
@@ -37839,6 +38670,9 @@
           },
           {
             "$ref": "#/components/schemas/ActivityExpectedSelection"
+          },
+          {
+            "$ref": "#/components/schemas/ActivityExpectedTimeline"
           },
           {
             "$ref": "#/components/schemas/ActivityExpectedAnswerUnknown"
@@ -38247,6 +39081,60 @@
         "required": [
           "ids",
           "kind"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityExpectedTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineTarget"
+            },
+            "description": "Each event's real year and inclusive range of accepted guesses. Negative years are BCE. There is no year zero."
+          }
+        },
+        "required": [
+          "kind",
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "TimelineTarget": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "min": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "year": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "max",
+          "min",
+          "year"
         ],
         "additionalProperties": false
       },
@@ -38915,6 +39803,24 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "startLevel": {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2"
+                ]
+              },
+              "startingSkill": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "listening"
+                ]
               }
             },
             "required": [
@@ -39036,6 +39942,13 @@
               ],
               "additionalProperties": false
             }
+          },
+          "lessonChange": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChapterLessonChange"
+              }
+            ]
           },
           "lessons": {
             "type": "array",
@@ -39398,6 +40311,44 @@
           "minutes",
           "paused",
           "plusMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "ChapterLessonChange": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Lessons joining or leaving the plan, including finished lessons"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "add",
+              "undo"
+            ]
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "chapter",
+              "plan"
+            ],
+            "description": "The end of this chapter or unit, or the end of the plan for a new unit"
+          },
+          "quote": {
+            "type": "string",
+            "description": "Identifies this exact selection and plan revision"
+          }
+        },
+        "required": [
+          "count",
+          "kind",
+          "placement",
+          "quote"
         ],
         "additionalProperties": false
       },
@@ -42855,7 +43806,7 @@
           "test",
           "review"
         ],
-        "description": "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
+        "description": "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
       },
       "LearnerSummaryWaitingGoal": {
         "type": "object",
@@ -43222,7 +44173,7 @@
         "properties": {
           "checked": {
             "type": "boolean",
-            "description": "False when the answer wasn't checked: it was neither right nor wrong. It isn't recorded and saves no mistake. Two cases: a typed answer past a few graded answers to the same screen a day (code still recognizes an accepted answer, and anything else comes with the sample answer in `correctAnswer`), and an answer that isn't right to a screen of any kind whose content, version, word or sentence a staff fix changed after the run started, since the learner may still be looking at the old screen (`correctAnswer` is null). True otherwise."
+            "description": "False when no answer was graded. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded."
           },
           "correctAnswer": {
             "nullable": true,
@@ -43727,6 +44678,14 @@
       "NextLevelOfferLevel": {
         "type": "object",
         "properties": {
+          "field": {
+            "description": "The published course covering the wider subject of a bounded learning goal",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextLevelCourse"
+              }
+            ]
+          },
           "goalId": {
             "type": "string",
             "format": "uuid",
@@ -43769,6 +44728,33 @@
         ],
         "additionalProperties": false,
         "description": "A new goal at the next level of the plan's course: `continueGoalAtNextLevel`"
+      },
+      "NextLevelCourse": {
+        "type": "object",
+        "properties": {
+          "brandSlug": {
+            "type": "string",
+            "description": "With `courseSlug`, the course's public page"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "courseSlug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "brandSlug",
+          "courseId",
+          "courseSlug",
+          "title"
+        ],
+        "additionalProperties": false
       },
       "NextLevelOfferAim": {
         "type": "object",
@@ -43847,33 +44833,6 @@
         "additionalProperties": false,
         "description": "Public courses the plan drew from, where the goal has no next level"
       },
-      "NextLevelCourse": {
-        "type": "object",
-        "properties": {
-          "brandSlug": {
-            "type": "string",
-            "description": "With `courseSlug`, the course's public page"
-          },
-          "courseId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "courseSlug": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "brandSlug",
-          "courseId",
-          "courseSlug",
-          "title"
-        ],
-        "additionalProperties": false
-      },
       "StudyBlockCompletion": {
         "type": "object",
         "properties": {
@@ -43917,39 +44876,7 @@
               "answers": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "correctAnswer": {
-                      "$ref": "#/components/schemas/StudyQuestionAnswer"
-                    },
-                    "explanation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "isCorrect": {
-                      "type": "boolean"
-                    },
-                    "itemId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "workedSteps": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "description": "A math question's worked steps with the numbers it showed"
-                    }
-                  },
-                  "required": [
-                    "correctAnswer",
-                    "explanation",
-                    "isCorrect",
-                    "itemId",
-                    "workedSteps"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/CheckpointReviewAnswer"
                 }
               },
               "correct": {
@@ -44170,34 +45097,6 @@
           "total"
         ],
         "additionalProperties": false
-      },
-      "StudyQuestionAnswer": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerSelectedIndex"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerSelectedIndexes"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerIsTrue"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerDontKnow"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerMatches"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerNumber"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerText"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerOrder"
-          }
-        ]
       },
       "GoalNext": {
         "oneOf": [
@@ -44909,6 +45808,22 @@
         "additionalProperties": false,
         "description": "Where a public lesson fits, for the end of a guest's lesson: its chapter and place in it, and the course \"Build my plan\" starts"
       },
+      "LessonPlaceResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "updated",
+              "ignored"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
       "LibraryLessonProgress": {
         "type": "object",
         "properties": {
@@ -44930,10 +45845,10 @@
             "items": {
               "$ref": "#/components/schemas/LibraryLessonRunAnswer"
             },
-            "description": "The lesson's answers so far, oldest first: this run's and those of earlier sittings the learner left unfinished in the last week (since they last finished the lesson). The lesson continues after the screens they answered, each counting with its first answer, and a check missed once comes back at the end. Hyperdrive replays only this run's answers (`answeredAt` at or after `startedAt`) on top of `hyperdrive`"
+            "description": "The lesson's answers so far, oldest first: this run's and those of earlier sittings the learner left unfinished in the last week (since they last finished the lesson). Each screen counts with its first answer. A check missed once comes back at the end. Saved answers take precedence over unscored choices in `place`. Hyperdrive replays only this run's answers (`answeredAt` at or after `startedAt`) on top of `hyperdrive`"
           },
           "clockId": {
-            "description": "This player's lesson clock interval. Send visibility transitions to POST /library/lessons/{lessonId}/clock with an increasing sequence. A new start replaces it; null outside an active study block.",
+            "description": "This player's lesson clock interval. Send visibility transitions to POST /library/lessons/{lessonId}/clock with an increasing sequence. A new start replaces it. Null when no clock is available.",
             "nullable": true,
             "type": "string",
             "format": "uuid",
@@ -44973,6 +45888,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          "place": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LessonPlace"
+              }
+            ]
           },
           "replay": {
             "type": "boolean",
@@ -45364,6 +46286,12 @@
           "reason": {
             "nullable": true,
             "type": "string"
+          },
+          "skippedLessons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "source": {
             "type": "string"
@@ -46505,6 +47433,16 @@
                         "afternoon",
                         "evening"
                       ]
+                    },
+                    "best": {
+                      "type": "boolean",
+                      "description": "True for every qualifying group tied at the highest whole percent when the verdict is best"
+                    },
+                    "percent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "description": "Share correct rounded to the nearest whole percent, zero when there are no answers"
                     }
                   },
                   "required": [
@@ -46512,7 +47450,9 @@
                     "incorrectAnswers",
                     "score",
                     "totalAnswers",
-                    "period"
+                    "period",
+                    "best",
+                    "percent"
                   ],
                   "additionalProperties": false
                 }
@@ -46577,6 +47517,16 @@
                         "friday",
                         "saturday"
                       ]
+                    },
+                    "best": {
+                      "type": "boolean",
+                      "description": "True for every qualifying group tied at the highest whole percent when the verdict is best"
+                    },
+                    "percent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "description": "Share correct rounded to the nearest whole percent, zero when there are no answers"
                     }
                   },
                   "required": [
@@ -46584,7 +47534,9 @@
                     "incorrectAnswers",
                     "score",
                     "totalAnswers",
-                    "dayOfWeek"
+                    "dayOfWeek",
+                    "best",
+                    "percent"
                   ],
                   "additionalProperties": false
                 }
@@ -46618,7 +47570,7 @@
               "even",
               "notEnough"
             ],
-            "description": "best: the strongest group (strongestWeekday for dayVerdict, strongestTime for timeVerdict) stands out from the others that count; even: the groups that count score a few points apart, so any of them works; notEnough: fewer than two groups count"
+            "description": "best: one or more groups stand out at the highest whole percent; even: the groups that count score a few points apart, so any of them works; notEnough: fewer than two groups count"
           },
           "points": {
             "nullable": true,
@@ -48059,6 +49011,12 @@
       "FocusTestFocus": {
         "type": "object",
         "properties": {
+          "currentSubjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "proposal": {
             "nullable": true,
             "description": "For `proposed`: the change to apply or decline, with its effect",
@@ -48085,6 +49043,9 @@
               "suggested"
             ],
             "description": "Read from the plan's focus and the test's own plan changes. `proposed`: `proposal` waits for the learner's answer. `current`: the plan's focus areas match these subjects. `handPicked`: the plan has a focus the learner chose. `declined`: the learner dismissed a proposal of these subjects with Not now or Undo, and the plan has no focus of their own; the test never proposes them again. `suggested`: the rows alone, with no claim about the plan"
+          },
+          "suggestionChanged": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -49372,6 +50333,13 @@
             ],
             "additionalProperties": false
           },
+          "lessonChange": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChapterLessonChange"
+              }
+            ]
+          },
           "lessons": {
             "type": "array",
             "items": {
@@ -50221,7 +51189,7 @@
               "total"
             ],
             "additionalProperties": false,
-            "description": "The lessons of the subjects in the plan (`notPlannedReason` null), added up: a goal that isn't an exam reads its progress as `done` of `total`, the same as its subjects' bars, so it reads 100% once every lesson of the plan is studied or known (with its phases' challenges won, the plan's status is then `finished`)"
+            "description": "Every lesson on the path once, including finished work retained after a change of subjects. Lesson progress is `done` of `total`. Finishing the plan also requires its mandatory challenges"
           },
           "noticeUrl": {
             "nullable": true,
@@ -50611,6 +51579,13 @@
             "description": "Done only because the learner showed they know it: every lesson tested out, none studied, so it was skipped, not studied"
           },
           "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Studied or known"
+          },
+          "lessonsKnown": {
+            "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -51653,6 +52628,13 @@
               "$ref": "#/components/schemas/PathPhase"
             }
           },
+          "productCourses": {
+            "description": "Product courses this plan follows, when their taught releases are known",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanProductCourse"
+            }
+          },
           "state": {
             "nullable": true,
             "type": "string",
@@ -52101,6 +53083,13 @@
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
                 "description": "Learner-local calendar date"
               },
+              "dayNumber": {
+                "description": "One-based day of this sitting when the exam spans several days",
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
               "estimated": {
                 "type": "boolean",
                 "description": "The likely day, while the edition's notice isn't out"
@@ -52115,6 +53104,12 @@
           "over": {
             "type": "boolean",
             "description": "The learner's local date is past the confirmed exam date"
+          },
+          "overAt": {
+            "description": "Start of the learner's local day after the last confirmed exam day. Absent without a confirmed sitting or once it is over",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
         "required": [
@@ -52365,6 +53360,12 @@
             "maximum": 9007199254740991,
             "description": "Studied or known"
           },
+          "lessonsKnown": {
+            "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "lessonsTotal": {
             "type": "integer",
             "minimum": 0,
@@ -52500,6 +53501,50 @@
         ],
         "additionalProperties": false
       },
+      "PlanProductCourse": {
+        "type": "object",
+        "properties": {
+          "chapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseChapter"
+            },
+            "description": "Release chapters outside this plan, newest first"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "release": {
+            "$ref": "#/components/schemas/CourseRelease"
+          }
+        },
+        "required": [
+          "chapters",
+          "courseId",
+          "release"
+        ],
+        "additionalProperties": false
+      },
+      "ReleaseChapter": {
+        "type": "object",
+        "properties": {
+          "chapterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chapterId",
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "ExamChoice": {
         "type": "object",
         "properties": {
@@ -52545,7 +53590,7 @@
               "questions"
             ],
             "additionalProperties": false,
-            "description": "What the plan and mocks leave out while nothing is picked: `name` is the test the options make up (a specialty's own test), or the choice itself. `points` and `questions` are what the options a candidate takes are worth and how many questions they have, the subjects only those options sit included; `examPoints` and `examQuestions` the whole exam's with them. Each is null when the notice doesn't say"
+            "description": "Kept for installed clients. Only the name of the test or choice is populated. The counts are always null."
           },
           "options": {
             "type": "array",
@@ -52580,6 +53625,10 @@
             "type": "boolean",
             "description": "True when the options make up the whole exam (each a whole version candidates sit one of), so the plan has nothing to study until one is picked; false when the rest of the exam can be studied while it waits"
           },
+          "section": {
+            "description": "The exam heading shared by all the options, when there is one.",
+            "type": "string"
+          },
           "subjects": {
             "type": "array",
             "items": {
@@ -52592,6 +53641,13 @@
             "minimum": 1,
             "maximum": 9007199254740991,
             "description": "How many of the options each candidate takes; a pick has one to this many, or is one option's whole `fixedPick`"
+          },
+          "unavailable": {
+            "description": "Previously selected options or a stated subject that could not be matched to the current exam. A subject replacement uses the original subject as the group.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -52951,7 +54007,7 @@
         "properties": {
           "changed": {
             "type": "boolean",
-            "description": "True when something watched was written after the time asked about (or up to two seconds before it), or the learner's ask for lessons has gone stale since: read the plan or Today again. False: what the screen shows is still current, so ask again in a few seconds while lessons are being written"
+            "description": "True when something watched was written after the time asked about (or up to two seconds before it), or when Today is waiting on the next topic and nothing is preparing it anymore"
           }
         },
         "required": [
@@ -55266,6 +56322,10 @@
                 "drill": {
                   "$ref": "#/components/schemas/MistakeDrill"
                 },
+                "ideasFirst": {
+                  "type": "boolean",
+                  "description": "The first recap of this lesson in this round"
+                },
                 "lesson": {
                   "nullable": true,
                   "type": "object",
@@ -55350,7 +56410,8 @@
                       "itemId": {
                         "type": "string",
                         "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
                       },
                       "key": {
                         "nullable": true,
@@ -55479,6 +56540,7 @@
               "required": [
                 "cause",
                 "drill",
+                "ideasFirst",
                 "lesson",
                 "mistakeId",
                 "questions",
@@ -55488,6 +56550,17 @@
               ],
               "additionalProperties": false
             }
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MistakePracticeProgress"
+            }
+          },
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "trueFalseLabels": {
             "description": "How true-or-false statements are answered: the goal's exam's with `goalId`, `trueFalse` without one",
@@ -55500,6 +56573,8 @@
         },
         "required": [
           "practice",
+          "progress",
+          "roundId",
           "trueFalseLabels"
         ],
         "additionalProperties": false
@@ -55588,6 +56663,40 @@
         "required": [
           "answer",
           "question"
+        ],
+        "additionalProperties": false
+      },
+      "MistakePracticeProgress": {
+        "type": "object",
+        "properties": {
+          "answerId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "disputed": {
+            "type": "boolean"
+          },
+          "fixed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "read",
+              "right",
+              "wrong"
+            ]
+          }
+        },
+        "required": [
+          "answerId",
+          "disputed",
+          "fixed",
+          "verdict"
         ],
         "additionalProperties": false
       },
@@ -55738,10 +56847,15 @@
                 "minimum": 0,
                 "maximum": 9007199254740991,
                 "description": "Open mistakes with practice material"
+              },
+              "resume": {
+                "type": "boolean",
+                "description": "An unfinished practice round exists in this scope"
               }
             },
             "required": [
-              "ready"
+              "ready",
+              "resume"
             ],
             "additionalProperties": false
           },
@@ -55801,12 +56915,18 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "unavailable": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [
               "byCause",
               "fixed",
-              "open"
+              "open",
+              "unavailable"
             ],
             "additionalProperties": false
           },
@@ -56074,10 +57194,9 @@
                 "type": "string",
                 "enum": [
                   "planned",
-                  "practice",
-                  "placement"
+                  "practice"
                 ],
-                "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement"
+                "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time"
               },
               "shape": {
                 "nullable": true,
@@ -56749,6 +57868,12 @@
                           "$ref": "#/components/schemas/WritingPromptOutput"
                         }
                       ]
+                    },
+                    "wrongPenalty": {
+                      "description": "In a net score, the fraction of a right answer lost for getting this question wrong. Zero means no penalty.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
                     }
                   },
                   "required": [
@@ -56932,10 +58057,9 @@
             "type": "string",
             "enum": [
               "planned",
-              "practice",
-              "placement"
+              "practice"
             ],
-            "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement"
+            "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time"
           },
           "questions": {
             "type": "integer",
@@ -57282,6 +58406,10 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "settling": {
+            "type": "boolean",
+            "description": "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false, and `adapt` can be applied only then. Read the mock again until then"
+          },
           "shape": {
             "nullable": true,
             "description": "What a mock taken any time sits; null for the plan's own",
@@ -57313,10 +58441,11 @@
             "enum": [
               "ready",
               "running",
+              "handedIn",
               "finished",
               "expired"
             ],
-            "description": "`expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires"
+            "description": "`handedIn`: handed in, with a typed answer still being graded, so it has no `result` yet; read the mock again until it's `finished`. `expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands"
           },
           "timeZone": {
             "nullable": true,
@@ -57374,6 +58503,7 @@
           "scoringNote",
           "sections",
           "sessionId",
+          "settling",
           "shape",
           "sizeSource",
           "speaking",
@@ -57387,7 +58517,7 @@
       },
       "MockAdapt": {
         "nullable": true,
-        "description": "What the finished mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes); null when it offers nothing, before it's over and for a placement mock",
+        "description": "What the handed-in mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes, accepted once `settling` is false); null when it offers nothing and before it's handed in",
         "type": "object",
         "properties": {
           "skip": {
@@ -57437,6 +58567,10 @@
               }
             ]
           },
+          "grading": {
+            "description": "True while automatic grading of a submitted answer is pending or running",
+            "type": "boolean"
+          },
           "itemId": {
             "type": "string",
             "format": "uuid",
@@ -57452,7 +58586,7 @@
               "graded",
               "pending"
             ],
-            "description": "`pending`: written and not graded yet: POST /v1/mocks/{blockId}/essay-grades right after hand-in, while the objective result already shows. `blank`: left blank"
+            "description": "`pending`: submitted without a grade yet. Hand-in starts grading automatically. When grading stops without a grade, POST /v1/mocks/{blockId}/essay-grades retries the missing answers. `blank`: left blank"
           },
           "text": {
             "nullable": true,
@@ -58394,6 +59528,14 @@
       "MockStep": {
         "type": "object",
         "properties": {
+          "mock": {
+            "description": "The mock as the step left it, the same as GET /v1/mocks/{blockId}",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MockExam"
+              }
+            ]
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -58401,10 +59543,11 @@
               "finished",
               "expired"
             ],
-            "description": "`expired`: its time ran out while the learner was away, so nothing was handed in or graded (GET the mock to show it)"
+            "description": "`expired`: its time ran out while the learner was away, so nothing was handed in or graded"
           }
         },
         "required": [
+          "mock",
           "status"
         ],
         "additionalProperties": false
@@ -59040,6 +60183,24 @@
                 ],
                 "additionalProperties": false
               },
+              "picked": {
+                "nullable": true,
+                "description": "The country explicitly chosen for this course or exam, null after Skip or without a selection",
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
               "suggested": {
                 "maxItems": 8,
                 "type": "array",
@@ -59071,6 +60232,7 @@
             },
             "required": [
               "defaultCountry",
+              "picked",
               "suggested"
             ],
             "additionalProperties": false
@@ -59508,6 +60670,9 @@
               "direct",
               "resume"
             ]
+          },
+          "resultReady": {
+            "type": "boolean"
           },
           "test": {
             "oneOf": [
@@ -60053,6 +61218,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
+                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -60140,7 +61306,8 @@
                 "itemId": {
                   "type": "string",
                   "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,
@@ -60381,6 +61548,10 @@
           },
           "explanation": {
             "nullable": true,
+            "type": "string"
+          },
+          "formattedAnswer": {
+            "description": "The correct numeric answer with its unit, in the notation of the question.",
             "type": "string"
           },
           "hyperdrive": {
@@ -62441,6 +63612,9 @@
               },
               {
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerSelection"
+              },
+              {
+                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerTimeline"
               }
             ],
             "type": "object"
@@ -62833,6 +64007,11 @@
             ],
             "x-zoonk-closed-enum": true
           },
+          "query": {
+            "description": "The SQL that returned these rows, when saved with the attempt.",
+            "type": "string",
+            "maxLength": 10000
+          },
           "rows": {
             "maxItems": 200,
             "type": "array",
@@ -62890,6 +64069,46 @@
         "required": [
           "ids",
           "kind"
+        ],
+        "additionalProperties": false
+      },
+      "LessonStepAnswerActivityAnswerTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "placements": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "placements"
         ],
         "additionalProperties": false
       },
@@ -63844,6 +65063,17 @@
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "roundId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "skillId": {
+                "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               }
             },
             "required": [
@@ -63908,6 +65138,17 @@
               },
               "mockId": {
                 "description": "An owned finished mock. Its saved goal scopes the run.",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "roundId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "skillId": {
+                "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -66706,6 +67947,122 @@
         ],
         "type": "object"
       },
+      "StudyQuestionAnswerSelectedIndex": {
+        "type": "object",
+        "properties": {
+          "selectedIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "selectedIndex"
+        ],
+        "additionalProperties": false
+      },
+      "StudyQuestionAnswerSelectedIndexes": {
+        "type": "object",
+        "properties": {
+          "selectedIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "selectedIndexes"
+        ],
+        "additionalProperties": false
+      },
+      "StudyQuestionAnswerIsTrue": {
+        "type": "object",
+        "properties": {
+          "isTrue": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isTrue"
+        ],
+        "additionalProperties": false
+      },
+      "StudyQuestionAnswerDontKnow": {
+        "type": "object",
+        "properties": {
+          "dontKnow": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "dontKnow"
+        ],
+        "additionalProperties": false
+      },
+      "StudyQuestionAnswerMatches": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "additionalProperties": false
+      },
+      "StudyQuestionAnswerNumber": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "number"
+        ],
+        "additionalProperties": false
+      },
+      "StudyQuestionAnswerText": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "StudyQuestionAnswerOrder": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
       "LanguageCheckpointCallUnknown": {
         "properties": {
           "status": {
@@ -67711,6 +69068,7 @@
               "rhythm",
               "rows",
               "selection",
+              "timeline",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
@@ -67841,6 +69199,24 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "startLevel": {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2"
+                ]
+              },
+              "startingSkill": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "listening"
+                ]
               }
             },
             "required": [
@@ -68019,6 +69395,24 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "startLevel": {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2"
+                ]
+              },
+              "startingSkill": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "listening"
+                ]
               }
             },
             "required": [
@@ -68149,7 +69543,7 @@
             "properties": {
               "audio": {
                 "nullable": true,
-                "description": "For listening, the message's recording; null while it's being made (audioPending) or when it couldn't be: then ask for it with POST /speech-clips when the learner plays it",
+                "description": "The bank's listening recording. Null while pending or unavailable. A missing recording can be skipped without affecting the score and is never generated through /speech-clips",
                 "type": "object",
                 "properties": {
                   "checking": {
@@ -68188,7 +69582,7 @@
               },
               "audioPending": {
                 "type": "boolean",
-                "description": "The listening message's recording is still being made: read the test again in a few seconds"
+                "description": "The bank still owes this recording. A later read of the test can return the clip"
               },
               "id": {
                 "type": "string"
@@ -68212,7 +69606,7 @@
               },
               "passage": {
                 "type": "string",
-                "description": "For listening, the message the app reads aloud"
+                "description": "For listening, the transcript of the bank recording"
               },
               "question": {
                 "type": "string"
@@ -68259,7 +69653,7 @@
             "properties": {
               "audio": {
                 "nullable": true,
-                "description": "For listening, the message's recording; null while it's being made (audioPending) or when it couldn't be: then ask for it with POST /speech-clips when the learner plays it",
+                "description": "The bank's listening recording. Null while pending or unavailable. A missing recording can be skipped without affecting the score and is never generated through /speech-clips",
                 "type": "object",
                 "properties": {
                   "checking": {
@@ -68298,7 +69692,7 @@
               },
               "audioPending": {
                 "type": "boolean",
-                "description": "The listening message's recording is still being made: read the test again in a few seconds"
+                "description": "The bank still owes this recording. A later read of the test can return the clip"
               },
               "id": {
                 "type": "string"
@@ -68322,7 +69716,7 @@
               },
               "passage": {
                 "type": "string",
-                "description": "For listening, the message the app reads aloud"
+                "description": "For listening, the transcript of the bank recording"
               },
               "question": {
                 "type": "string"
@@ -68762,6 +70156,13 @@
               "scriptChoices"
             ],
             "additionalProperties": false
+          },
+          "place": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LessonPlace"
+              }
+            ]
           },
           "resume": {
             "description": "Saved answers from unfinished sittings, oldest first.",
@@ -87907,7 +89308,8 @@
               "enum": [
                 "right",
                 "wrong",
-                "partial"
+                "partial",
+                "skipped"
               ]
             }
           },
@@ -88067,6 +89469,22 @@
           "id": {
             "type": "string"
           },
+          "change": {
+            "type": "object",
+            "properties": {
+              "after": {
+                "type": "number"
+              },
+              "before": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "after",
+              "before"
+            ],
+            "additionalProperties": false
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -88152,6 +89570,12 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "beltStartBrainPower": {
+            "description": "Brain Power required for this belt when it was earned, not an additional award.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "key": {
             "type": "string"
@@ -88465,122 +89889,6 @@
           "kind"
         ],
         "type": "object"
-      },
-      "StudyQuestionAnswerSelectedIndex": {
-        "type": "object",
-        "properties": {
-          "selectedIndex": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "selectedIndex"
-        ],
-        "additionalProperties": false
-      },
-      "StudyQuestionAnswerSelectedIndexes": {
-        "type": "object",
-        "properties": {
-          "selectedIndexes": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
-          }
-        },
-        "required": [
-          "selectedIndexes"
-        ],
-        "additionalProperties": false
-      },
-      "StudyQuestionAnswerIsTrue": {
-        "type": "object",
-        "properties": {
-          "isTrue": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "isTrue"
-        ],
-        "additionalProperties": false
-      },
-      "StudyQuestionAnswerDontKnow": {
-        "type": "object",
-        "properties": {
-          "dontKnow": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          }
-        },
-        "required": [
-          "dontKnow"
-        ],
-        "additionalProperties": false
-      },
-      "StudyQuestionAnswerMatches": {
-        "type": "object",
-        "properties": {
-          "matches": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
-          }
-        },
-        "required": [
-          "matches"
-        ],
-        "additionalProperties": false
-      },
-      "StudyQuestionAnswerNumber": {
-        "type": "object",
-        "properties": {
-          "number": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "number"
-        ],
-        "additionalProperties": false
-      },
-      "StudyQuestionAnswerText": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "text"
-        ],
-        "additionalProperties": false
-      },
-      "StudyQuestionAnswerOrder": {
-        "type": "object",
-        "properties": {
-          "order": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
-          }
-        },
-        "required": [
-          "order"
-        ],
-        "additionalProperties": false
       },
       "GoalNextUnknown": {
         "properties": {
@@ -90343,6 +91651,24 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "startLevel": {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2"
+                ]
+              },
+              "startingSkill": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "listening"
+                ]
               }
             },
             "required": [
@@ -91350,8 +92676,17 @@
               "unclear",
               "unsafe"
             ],
-            "description": "Too vague to plan (ask for more), or a goal the app declines",
+            "description": "Too vague to plan, or a goal the app declines",
             "x-zoonk-closed-enum": true
+          },
+          "unclearReason": {
+            "description": "Why a goal is unclear. An exam lacks a name or subject, a task asks for work to be done, or the goal is vague. Absent on older readings and declined goals.",
+            "type": "string",
+            "enum": [
+              "exam",
+              "task",
+              "vague"
+            ]
           }
         },
         "required": [
@@ -92145,6 +93480,9 @@
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerSelection"
               },
               {
+                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerTimeline"
+              },
+              {
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerUnknown"
               }
             ],
@@ -92538,6 +93876,11 @@
             ],
             "x-zoonk-closed-enum": true
           },
+          "query": {
+            "description": "The SQL that returned these rows, when saved with the attempt.",
+            "type": "string",
+            "maxLength": 10000
+          },
           "rows": {
             "maxItems": 200,
             "type": "array",
@@ -92597,6 +93940,46 @@
         ],
         "additionalProperties": false
       },
+      "LessonStepAnswerOutputActivityAnswerTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "placements": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "placements"
+        ],
+        "additionalProperties": false
+      },
       "LessonStepAnswerOutputActivityAnswerUnknown": {
         "properties": {
           "kind": {
@@ -92615,6 +93998,7 @@
               "rhythm",
               "rows",
               "selection",
+              "timeline",
               "__unknown_api_union_tag__"
             ],
             "type": "string",

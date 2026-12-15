@@ -74,7 +74,7 @@ struct CorrectionLine: View {
 }
 
 /// One chip per line where a run wraps, never under the space at a line's end.
-private struct ChangedChipsRenderer: TextRenderer {
+struct ChangedChipsRenderer: TextRenderer {
   let changed: [[Range<Int>]]
   let tint: Color
 
