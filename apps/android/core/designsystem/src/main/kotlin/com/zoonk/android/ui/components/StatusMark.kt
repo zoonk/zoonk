@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import kotlin.math.roundToInt
 
@@ -130,6 +131,9 @@ fun DoneMark(modifier: Modifier = Modifier) {
         tint = MaterialTheme.colorScheme.tertiary,
     )
 }
+
+@Composable
+fun textIconSize(size: Dp): Dp = with(LocalDensity.current) { size.value.sp.toDp() }
 
 /** One line of body text, so marks grow with the font and rows' words start in one place. */
 @Composable

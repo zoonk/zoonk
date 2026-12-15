@@ -53,8 +53,10 @@ import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
+import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.warmup.ReadyHold
 import com.zoonk.android.feature.warmup.rememberReadyHold
@@ -143,14 +145,7 @@ internal fun ColumnScope.PlacementWaiting(
         },
     ) { share ->
         GenerationWait(kind, shown, onRetry, share = share, focusRetry = startFailed) {
-            OnboardingHeading(
-                title,
-                when {
-                    hold.holding || shown.status == GenerationRun.Status.Failed -> null
-                    READS_MATERIAL_STEP in run.steps -> stringResource(R.string.onboarding_placement_waiting_material)
-                    else -> stringResource(R.string.onboarding_placement_waiting_time)
-                },
-            )
+            OnboardingHeading(title)
         }
     }
 }
@@ -189,11 +184,12 @@ internal fun ColumnScope.PlacementQuestion(
     val answer = draftJson?.let { Json.decodeFromString(Answer.serializer(), it) } ?: item.initialAnswer
     val setAnswer = { picked: Answer? -> draftJson = picked?.let { Json.encodeToString(Answer.serializer(), it) } }
     var sender by rememberSaveable { mutableStateOf<PlacementSender?>(null) }
-    val shownAt = remember { SystemClock.elapsedRealtime() }
+    val clock = remember(item.itemId) { QuestionClock(SystemClock::elapsedRealtime) }
+    TrackQuestionTime(clock)
     val send = { chosen: Answer, pressed: PlacementSender ->
         if (!pending) {
             sender = pressed
-            onAnswer(chosen, SystemClock.elapsedRealtime() - shownAt)
+            onAnswer(chosen, clock.durationMs())
         }
     }
     val confirm: () -> Unit = { answer?.let { send(it, PlacementSender.Confirm) } }
@@ -323,5 +319,3 @@ internal fun FinishFailed(
 }
 
 internal fun String.labelCase() = replaceFirstChar { it.uppercase() }
-
-private const val READS_MATERIAL_STEP = "readExamNotice"

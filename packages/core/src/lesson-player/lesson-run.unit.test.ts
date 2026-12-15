@@ -23,11 +23,17 @@ describe(tallyLessonRun, () => {
         { isCorrect: true, stepId: "typed" },
         { isCorrect: true, stepId: "check-2" },
         { isCorrect: true, stepId: "check-1" },
+        { isCorrect: true, stepId: "check-1" },
       ],
       steps: lesson,
     });
 
-    expect(tally).toStrictEqual({ correctCount: 2, incorrectCount: 1, isComplete: true });
+    expect(tally).toStrictEqual({
+      correctCount: 2,
+      incorrectCount: 1,
+      isComplete: true,
+      mistakesFixed: 1,
+    });
   });
 
   it("isn't complete while a screen is unanswered", () => {
@@ -51,7 +57,12 @@ describe(tallyLessonRun, () => {
       steps: lesson,
     });
 
-    expect(tally).toStrictEqual({ correctCount: 2, incorrectCount: 0, isComplete: true });
+    expect(tally).toStrictEqual({
+      correctCount: 2,
+      incorrectCount: 0,
+      isComplete: true,
+      mistakesFixed: 0,
+    });
   });
 
   it("ignores answers to screens outside the lesson and answers without a screen", () => {
@@ -64,7 +75,12 @@ describe(tallyLessonRun, () => {
       steps: lesson,
     });
 
-    expect(tally).toStrictEqual({ correctCount: 0, incorrectCount: 0, isComplete: false });
+    expect(tally).toStrictEqual({
+      correctCount: 0,
+      incorrectCount: 0,
+      isComplete: false,
+      mistakesFixed: 0,
+    });
   });
 
   it("never waits on an optional screen, and counts it when it's answered", () => {
@@ -87,8 +103,19 @@ describe(tallyLessonRun, () => {
       steps: lesson,
     });
 
-    expect(skipped).toStrictEqual({ correctCount: 2, incorrectCount: 0, isComplete: true });
-    expect(answered).toStrictEqual({ correctCount: 2, incorrectCount: 1, isComplete: true });
+    expect(skipped).toStrictEqual({
+      correctCount: 2,
+      incorrectCount: 0,
+      isComplete: true,
+      mistakesFixed: 0,
+    });
+
+    expect(answered).toStrictEqual({
+      correctCount: 2,
+      incorrectCount: 1,
+      isComplete: true,
+      mistakesFixed: 0,
+    });
   });
 
   it("completes a lesson with nothing to answer", () => {
@@ -97,6 +124,11 @@ describe(tallyLessonRun, () => {
       steps: [step("idea", "explanation"), step("summary", "summary")],
     });
 
-    expect(tally).toStrictEqual({ correctCount: 0, incorrectCount: 0, isComplete: true });
+    expect(tally).toStrictEqual({
+      correctCount: 0,
+      incorrectCount: 0,
+      isComplete: true,
+      mistakesFixed: 0,
+    });
   });
 });

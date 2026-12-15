@@ -75,6 +75,7 @@ export type {
   MindMap,
   Milestone,
   Mistake,
+  MistakePracticeRound,
   MockExam,
   MockExamAnswer,
   OnboardingDraft,

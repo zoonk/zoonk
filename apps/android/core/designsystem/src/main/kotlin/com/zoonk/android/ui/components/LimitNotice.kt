@@ -147,7 +147,7 @@ private fun LimitRow(
             } else {
                 buildAnnotatedString {
                     words.title?.let { withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(it) } }
-                    if (words.title != null && words.line != null) append(" ")
+                    if (words.title != null && words.line != null) append("\n")
                     words.line?.let { line ->
                         withStyle(
                             SpanStyle(
@@ -246,10 +246,13 @@ private val Limit.Reached.freeLessons: Boolean
  * or when the API gave no day (never a guessed one).
  */
 @Composable
-fun comesBackLine(limit: Limit.Reached): String? {
+fun comesBackLine(
+    limit: Limit.Reached,
+    mentionSubscription: Boolean = true,
+): String? {
     val daily = limit.period == null || limit.period == LimitPeriod.Day
     val day = if (daily) OpeningDay.Tomorrow else rememberOpeningDay(limit.availableAt.takeIf { limit.rolling })
-    val free = limit.subscribing
+    val free = mentionSubscription && limit.subscribing
     return when {
         limit.tier == LimitTier.Guest || day == null -> {
             null
@@ -393,7 +396,7 @@ fun limitWords(
                 }
 
                 else -> {
-                    val line = comesBackLine(limit)
+                    val line = comesBackLine(limit, mentionSubscription = subject != LimitSubject.Outlines)
                     if (limitLifted(limit)) {
                         LimitWords(title = null, line = line, opened = true)
                     } else {
@@ -517,7 +520,7 @@ private fun rowLabel(subject: LimitSubject): Int? =
         LimitSubject.Lessons -> R.string.limit_label_new_lessons
         LimitSubject.MapLessons -> null
         LimitSubject.MindMaps -> R.string.limit_label_maps
-        LimitSubject.Outlines -> R.string.limit_label_early_lessons
+        LimitSubject.Outlines -> null
         LimitSubject.Calls -> R.string.limit_label_call_time
         LimitSubject.Uploads -> R.string.limit_label_uploads
         LimitSubject.Questions -> R.string.limit_label_questions

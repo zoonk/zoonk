@@ -199,26 +199,23 @@ private func makeScorePatterns(
     return nil
   }
 
-  let strongestDaypart = try patterns.strongestTime.map(makeStrongestDaypartScorePattern)
-  let strongestWeekday = try patterns.strongestWeekday.map(makeStrongestWeekdayScorePattern)
-
   return ScorePatterns(
     dayparts: try patterns.times.map(makeDaypartScorePattern),
-    dayVerdict: makePatternVerdict(patterns.dayVerdict, strongest: strongestWeekday),
+    dayVerdict: try makePatternVerdict(
+      patterns.dayVerdict, best: patterns.weekdays.filter(\.best).map(makeWeekdayScorePattern)),
     minimumAnswers: patterns.minimumAnswers,
-    strongestDaypart: strongestDaypart,
-    strongestWeekday: strongestWeekday,
-    timeVerdict: makePatternVerdict(patterns.timeVerdict, strongest: strongestDaypart),
+    timeVerdict: try makePatternVerdict(
+      patterns.timeVerdict, best: patterns.times.filter(\.best).map(makeDaypartScorePattern)),
     weekdays: try patterns.weekdays.map(makeWeekdayScorePattern))
 }
 
 private func makePatternVerdict<Pattern>(
-  _ verdict: Components.Schemas.ScorePatternVerdict, strongest: Pattern?
+  _ verdict: Components.Schemas.ScorePatternVerdict, best: [Pattern]
 ) -> PatternVerdict<Pattern> {
-  switch (verdict.kind, strongest, verdict.points) {
-  case (.best, let strongest?, _):
-    .best(strongest)
-  case (.even, _, let points?):
+  switch (verdict.kind, verdict.points) {
+  case (.best, _) where !best.isEmpty:
+    .best(best)
+  case (.even, let points?):
     .even(points: points)
   default:
     .notEnough
@@ -237,34 +234,8 @@ private func makeDaypartScorePattern(
       .init(
         correctAnswers: payload.correctAnswers,
         incorrectAnswers: payload.incorrectAnswers,
-        score: payload.score,
+        score: Double(payload.percent),
         totalAnswers: payload.totalAnswers)))
-}
-
-private func makeStrongestDaypartScorePattern(
-  _ payload: GeneratedScorePatterns.StrongestTimePayload
-) throws -> DaypartScorePattern {
-  DaypartScorePattern(
-    daypart: try makeDomainValue(payload.period),
-    performance: makeScorePerformance(
-      .init(
-        correctAnswers: payload.correctAnswers,
-        incorrectAnswers: payload.incorrectAnswers,
-        score: payload.score,
-        totalAnswers: payload.totalAnswers)))
-}
-
-private func makeStrongestWeekdayScorePattern(
-  _ payload: GeneratedScorePatterns.StrongestWeekdayPayload
-) throws -> WeekdayScorePattern {
-  WeekdayScorePattern(
-    performance: makeScorePerformance(
-      .init(
-        correctAnswers: payload.correctAnswers,
-        incorrectAnswers: payload.incorrectAnswers,
-        score: payload.score,
-        totalAnswers: payload.totalAnswers)),
-    weekday: try makeDomainValue(payload.dayOfWeek))
 }
 
 private func makeWeekdayScorePattern(
@@ -275,7 +246,7 @@ private func makeWeekdayScorePattern(
       .init(
         correctAnswers: payload.correctAnswers,
         incorrectAnswers: payload.incorrectAnswers,
-        score: payload.score,
+        score: Double(payload.percent),
         totalAnswers: payload.totalAnswers)),
     weekday: try makeDomainValue(payload.dayOfWeek))
 }

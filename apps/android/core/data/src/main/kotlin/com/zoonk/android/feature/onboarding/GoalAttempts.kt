@@ -4,6 +4,7 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.EventTracker
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.SetupReplacement
 import java.util.UUID
 
 /** Main's `sendGoal`: reading the learner's words is one [attempt], counted from the tap and linked to the draft it saved. */
@@ -14,9 +15,10 @@ suspend fun OnboardingStore.sendAttempt(
     language: String,
     sourceIds: List<UUID>? = null,
     materialIntent: GoalUnderstandingInput.MaterialIntent? = null,
+    replacement: SetupReplacement? = null,
 ): WriteOutcome<PathOnboardingDraft> {
     analytics.track(attempt)
-    return sendGoal(goal, language, sourceIds, materialIntent).also { outcome ->
+    return sendGoal(goal, language, sourceIds, materialIntent, replacement).also { outcome ->
         if (outcome is WriteOutcome.Done) {
             analytics.track(
                 AnalyticsEvent.OnboardingProgressed(

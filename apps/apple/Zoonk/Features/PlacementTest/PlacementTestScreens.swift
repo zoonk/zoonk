@@ -50,7 +50,7 @@ struct PlacementTestResultView: View {
       if let onRetake {
         Button(action: onRetake) {
           Text(PlacementTestCopy.takeTestAgain)
-            .underline()
+            .softLink()
         }
         .resultLinkRow()
         .disabled(isSaving)
@@ -134,7 +134,7 @@ extension View {
   func resultLinkRow() -> some View {
     buttonStyle(.borderless)
       .listRowSeparator(.hidden)
-      .listRowInsets(.top, 0)
+      .rowInsets(.top, 0)
   }
 }
 
@@ -178,7 +178,7 @@ struct PlacementResultUndo {
       BusyButton(isBusy: request.isRunning, icon: .undo) {
         request.run(action)
       } label: {
-        Text("Undo", tableName: "Onboarding")
+        Text("Restore lessons", tableName: "Onboarding")
       }
       .buttonStyle(.outline)
       .disabled(disabled && !request.isRunning)

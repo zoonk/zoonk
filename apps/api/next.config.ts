@@ -113,7 +113,7 @@ const nextConfig: NextConfig = {
     prerenderEarlyExit: false,
     requestInsights: true,
     turbopackChunking: { minServerChunkSize: 8000 },
-    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
+    turbopackFileSystemCacheForBuild: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },

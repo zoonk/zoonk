@@ -173,6 +173,13 @@ export async function linkVocabularyMedia(
                 ...data,
                 ...provenance,
                 id: word.id,
+                ...(link.readingKey
+                  ? {
+                      meaning: word.translation,
+                      readingKey: link.readingKey,
+                      readingLanguage: link.readingLanguage,
+                    }
+                  : {}),
                 organizationId: word.organizationId,
                 romanization: word.romanization,
                 targetLanguage: link.language,
@@ -185,6 +192,7 @@ export async function linkVocabularyMedia(
               where: {
                 ...where,
                 organizationId: word.organizationId,
+                readingKey: link.readingKey ?? "",
                 romanization: word.romanization,
                 word: word.word,
               },

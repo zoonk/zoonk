@@ -2,6 +2,7 @@ import { answerKeyEvidence } from "@/lib/answer-key-evidence";
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import {
+  type LessonScreen,
   type LessonScreenKind,
   type LessonSpec,
   getDeepeningTitleProblem,
@@ -34,6 +35,10 @@ function parseLessons(output: string): LessonSpec[] {
   }
 }
 
+function showsPicture(screen: LessonScreen) {
+  return Boolean(screen.visual?.trim()) || screen.activityTemplate === "labeledDiagram";
+}
+
 function getPictureProblem({
   expected,
   lessons,
@@ -41,7 +46,9 @@ function getPictureProblem({
   expected: LessonSpecExpected | undefined;
   lessons: LessonSpec[];
 }): string | null {
-  const pictures = lessons.flatMap((lesson) => lesson.screens).filter((screen) => screen.visual);
+  const pictures = lessons
+    .flatMap((lesson) => lesson.screens)
+    .filter((screen) => showsPicture(screen));
 
   if (expected?.pictures === "some" && pictures.length === 0) {
     return "No screen plans a picture, though the learner would have to imagine what the lesson shows.";
@@ -127,11 +134,93 @@ const QUESTION_KINDS: ReadonlySet<LessonScreenKind> = new Set([
 function getQuestionPictureProblem(lessons: LessonSpec[]): string | null {
   const shown = lessons
     .flatMap((lesson) => lesson.screens)
-    .some((screen) => QUESTION_KINDS.has(screen.kind) && screen.visual);
+    .some((screen) => QUESTION_KINDS.has(screen.kind) && showsPicture(screen));
 
   return shown
     ? null
     : "No question shows a picture, so the learner never answers by looking at what the lesson teaches them to recognize.";
+}
+
+function lobeLabels(screen: LessonScreen) {
+  if (screen.activityTemplate === "labeledDiagram") {
+    return screen.brief;
+  }
+
+  const picture = screen.visual ?? "";
+  const marked = /\b(?:highlighted|highlight|numbered|number|marked)\b/iu.test(picture);
+  return marked ? `${picture} ${screen.brief}` : picture;
+}
+
+function getExplanationProblem({
+  explanation,
+  screens,
+}: {
+  explanation: NonNullable<LessonSpecExpected["explanation"]>;
+  screens: LessonScreen[];
+}): string | null {
+  const explanations = screens.filter((screen) => screen.kind === "explanation");
+
+  if (explanation === "brainLobes") {
+    const labels = new Set(
+      explanations.flatMap((screen) =>
+        lobeLabels(screen)
+          .toLowerCase()
+          .split(/[^a-z]+/u),
+      ),
+    );
+
+    const missing = ["frontal", "parietal", "temporal", "occipital"].filter(
+      (name) => !labels.has(name),
+    );
+
+    return missing.length > 0
+      ? `No explanation diagram identifies these lobes: ${missing.join(", ")}.`
+      : null;
+  }
+
+  const models = explanations.filter(
+    (screen) => showsPicture(screen) || screen.activityTemplate === "moleculeBuilder",
+  );
+
+  if (models.length === 0) {
+    return "No explanation shows the atoms sharing electrons.";
+  }
+
+  const teachesWater = explanations.some(
+    ({ brief }) => /água|H[₂2]O/iu.test(brief) && /ligaç|ligado|modelo|estrutura/iu.test(brief),
+  );
+
+  const showsWater = models.some(({ visual, brief }) =>
+    /água|H[₂2]O|H\s*[-–—]\s*O\s*[-–—]\s*H|oxigênio.*hidrogênio|hidrogênio.*oxigênio/iu.test(
+      visual ?? brief,
+    ),
+  );
+
+  return teachesWater && !showsWater
+    ? "No explanation shows the model of water whose bonds it describes."
+    : null;
+}
+
+function getDisplayProblem({
+  display,
+  screens,
+}: {
+  display: NonNullable<LessonSpecExpected["display"]>;
+  screens: LessonScreen[];
+}) {
+  const shown = screens.some(
+    ({ visualKind, activityTemplate, brief }) =>
+      display.includes(visualKind) ||
+      (display.includes("timeline") && activityTemplate === "timeline") ||
+      (display.includes("annualBalance") &&
+        activityTemplate === "formulaModel" &&
+        /\banos?\b/iu.test(brief) &&
+        /saldo|montante/iu.test(brief)),
+  );
+
+  return shown
+    ? null
+    : `No screen plans the required ${display.map((kind) => (kind === "annualBalance" ? "yearly balance plot" : kind)).join(" or ")}.`;
 }
 
 function checkExpected({
@@ -141,7 +230,12 @@ function checkExpected({
   expected: LessonSpecExpected | undefined;
   lessons: LessonSpec[];
 }): { count: number; problems: string[] } {
+  const screens = lessons.flatMap((lesson) => lesson.screens);
+  const { display, explanation } = expected ?? {};
+
   const results = [
+    display && getDisplayProblem({ display, screens }),
+    explanation && getExplanationProblem({ explanation, screens }),
     expected?.pictures === "some" || expected?.pictures === "none"
       ? getPictureProblem({ expected, lessons })
       : undefined,
@@ -219,10 +313,21 @@ function checkLessonSpecs({
 export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ output, testCase }) =>
   checkLessonSpecs({ expected: testCase.expected, output });
 
-export const scoreLessonSpec: TaskScorer<LessonSpecExpected> = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLessonSpecOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });
+export const scoreLessonSpec: TaskScorer<LessonSpecExpected> = async ({
+  criteria,
+  output,
+  testCase,
+}) => {
+  const checks = await checkLessonSpecOutput({ output, testCase });
+  const result = await scoreWithCodeChecks({ check: () => checks, criteria, output, testCase });
+
+  if (
+    testCase.expected?.pictures &&
+    checks.criteria?.includes("activitiesAndVisuals") &&
+    result.score !== null
+  ) {
+    return { ...result, score: Math.min(6, result.score) };
+  }
+
+  return result;
+};

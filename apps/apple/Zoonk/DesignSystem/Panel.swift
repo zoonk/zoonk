@@ -1,6 +1,10 @@
 import SwiftUI
 
 extension View {
+  func noticeCard() -> some View {
+    padding(16).panel()
+  }
+
   /// Main's `Surface`: one self-contained thing on the page, on `card` with a hairline and no
   /// shadow. Never inside another panel.
   func panel(
@@ -76,12 +80,10 @@ struct PanelGroupBoxStyle: GroupBoxStyle {
       configuration.content
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, 14)
-    .padding(.vertical, 12)
     if isActivityBox {
-      content.activityBox()
+      content.padding(.horizontal, 14).padding(.vertical, 12).activityBox()
     } else {
-      content.panel()
+      content.noticeCard()
     }
   }
 }

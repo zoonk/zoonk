@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { redirect } from "@/i18n/navigation";
 import { getSpeakingPaper } from "@zoonk/core/language/exam-speaking/get-speaking-paper";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
@@ -53,11 +52,7 @@ async function SpeakingContent() {
   }
 
   if (result.status !== "ready" || !result.paper) {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   return <SpeakingClient goalId={result.goalId} paper={result.paper} />;

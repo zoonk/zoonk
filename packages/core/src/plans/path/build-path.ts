@@ -1,5 +1,6 @@
 import { type PlanItem } from "@zoonk/db";
 import { readUnitCallFact } from "../_utils/unit-call-fact";
+import { isWorkFinished } from "../_utils/work-progress";
 import { getKeptBaseChoices, withBaseChoices } from "../path/chosen-bases";
 import { type PlanBase } from "../path/plan-bases";
 import { LEARN_KINDS } from "../path/plan-item-rules";
@@ -8,6 +9,7 @@ import { type PlanGraph } from "../path/plan-state";
 import { type QueueUnit, getBossKey } from "../path/plan-units";
 import { withoutRepeatedTitles } from "../path/repeated-titles";
 import { orderExamLessons } from "./exam-order";
+import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey } from "./path-item";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
@@ -50,13 +52,13 @@ function readSavedItems(input: BuildPathInput): BuiltPathItem[] {
     const identity = { chapterId, id, kind, lessonId, phase, skillId };
     const held = lessonId !== null && input.heldLessonIds?.has(lessonId);
     const saved = item.status === "skipped" ? "todo" : item.status;
-    const status = held ? "skipped" : saved;
+    const status = held && !isWorkFinished(saved) ? "skipped" : saved;
 
     return [
       {
         ...identity,
         completedAt,
-        facts: unitCall ? { unitCall } : null,
+        facts: unitCall ? { unitCall } : (item.facts ?? null),
         key: getItemKey(identity),
         lessons: item.lessons ?? null,
         status,
@@ -66,19 +68,29 @@ function readSavedItems(input: BuildPathInput): BuiltPathItem[] {
   });
 }
 
-function toItem(unit: QueueUnit, saved: ReadonlyMap<string, BuiltPathItem>): BuiltPathItem {
+function toItem({
+  unit,
+  saved,
+  subjects,
+}: {
+  unit: QueueUnit;
+  saved: ReadonlyMap<string, BuiltPathItem>;
+  subjects: ReadonlyMap<string, LessonSubject>;
+}): BuiltPathItem {
   const { chapterId, key, kind, lessonId, phase, skillId, title } = unit;
   const previous = saved.get(key);
+  const subject = skillId ? subjects.get(skillId) : undefined;
+  const finished = previous && isWorkFinished(previous.status);
 
   return {
     chapterId,
     completedAt: previous?.completedAt ?? null,
-    facts: null,
+    facts: (finished && previous.facts) || (subject ? { subject } : null),
     id: previous?.id ?? null,
     key,
     kind,
     lessonId,
-    lessons: unit.lessons ?? null,
+    lessons: finished ? previous.lessons : (unit.lessons ?? null),
     phase,
     skillId,
     status: previous?.status ?? "todo",
@@ -188,7 +200,25 @@ function keepOpenItems({
 function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): BuiltPathItem[] {
   const isExam = input.goal.kind === "exam";
   const selected = withBaseChoices({ choices: getKeptBaseChoices(input), input });
-  const finished = saved.filter((item) => item.status === "done" || item.status === "testedOut");
+  const choices = input.settings.chapterLessons ?? [];
+  const included = new Set(choices.flatMap((choice) => (choice.included ? choice.lessonIds : [])));
+
+  const excluded = new Map(
+    choices
+      .filter((choice) => !choice.included)
+      .map((choice) => [choice.chapterId, new Set(choice.lessonIds)]),
+  );
+
+  const additions = saved.filter(
+    (item) => item.lessonId && item.status !== "skipped" && included.has(item.lessonId),
+  );
+
+  const chosenKeys = new Set(additions.map((item) => item.key));
+
+  const finished = saved.filter(
+    (item) => !chosenKeys.has(item.key) && (item.status === "done" || item.status === "testedOut"),
+  );
+
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);
   const previous = new Map(saved.map((item) => [item.key, item]));
 
@@ -213,12 +243,32 @@ function buildTeaching(input: BuildPathInput, saved: readonly BuiltPathItem[]): 
     ? orderExamLessons({ graph: input.graph, prerequisites, skills: ordered, units: unique })
     : unique;
 
-  const teach = lessons.map((unit) => toItem(unit, previous));
+  const subjects = subjectsBySkill(input.graph);
 
-  const used = new Set(teach.map((item) => item.key));
-  const retained = finished.filter((item) => LEARN_KINDS.has(item.kind) && !used.has(item.key));
+  const teach = lessons
+    .filter(
+      (unit) =>
+        !chosenKeys.has(unit.key) &&
+        !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
+    )
+    .map((unit) => toItem({ saved: previous, subjects, unit }));
 
-  return [...retained, ...teach].toSorted((a, b) => a.phase - b.phase);
+  const used = new Set(teach.map((item) => item.id));
+  const retained = finished.filter((item) => LEARN_KINDS.has(item.kind) && !used.has(item.id));
+
+  const orderedItems = [...retained, ...teach].toSorted((a, b) => a.phase - b.phase);
+
+  for (const item of additions) {
+    const index = orderedItems.findLastIndex((row) => row.chapterId === item.chapterId);
+    const anchor = orderedItems[index];
+
+    orderedItems.splice(anchor ? index + 1 : orderedItems.length, 0, {
+      ...item,
+      phase: anchor?.phase ?? orderedItems.at(-1)?.phase ?? 0,
+    });
+  }
+
+  return orderedItems;
 }
 
 export function buildPath(input: BuildPathInput): BuiltPath {

@@ -160,6 +160,10 @@ export async function loadWrittenPracticeView({
     ? toChosenStructure({ includePendingWriting: true, picks: settings, structure })
     : null;
 
+  if (settings.examSubjects.length > 0 && !chosen?.subjects.length) {
+    return null;
+  }
+
   const { keepsTask } = planWritingScope({
     graph,
     skippedAreas: settings.skippedAreas,

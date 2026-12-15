@@ -5,6 +5,7 @@ import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { TimerOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { PendingMeter, PendingReadout } from "../_components/pending-readout";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { TaskActions } from "../_components/task-layout";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
@@ -14,6 +15,7 @@ import { useRefreshPastMockDeadline } from "./mock-clock";
 import { type MockActions, type MockHrefs, MockProvider, useMockScreen } from "./mock-context";
 import { MockExpired } from "./mock-expired";
 import { MockEyebrow, MockFrame } from "./mock-frame";
+import { useMockTitle } from "./mock-labels";
 import { MockResultView } from "./mock-result-view";
 import { MockRunnerView } from "./mock-runner-view";
 import { MockSpeakingView } from "./mock-speaking";
@@ -26,7 +28,8 @@ export type {
   MockPlayOutcome,
 } from "./mock-context";
 
-function MockGrading() {
+/** Every section is done, but the hand-in didn't go through. */
+function MockHandInAgain() {
   const t = useExtracted();
   const { runner } = useMockScreen();
 
@@ -48,6 +51,35 @@ function MockGrading() {
         <StepHeader>
           <StepTitle>{t("Mock exam handed in")}</StepTitle>
           <StepDetail>{t("Your answers are saved.")}</StepDetail>
+        </StepHeader>
+      </StepCard>
+    </MockFrame>
+  );
+}
+
+/** The report while a typed answer is still graded: its score's place held, so it lands there. */
+function MockScorePending() {
+  const t = useExtracted();
+  const title = useMockTitle();
+  const { runner } = useMockScreen();
+
+  return (
+    <MockFrame
+      footer={
+        <TaskActions>
+          <TaskMainButton disabled onClick={() => void runner.finish()}>
+            {t("Continue")}
+          </TaskMainButton>
+        </TaskActions>
+      }
+      headerTitle={title(runner.view)}
+    >
+      <StepCard>
+        <StepHeader aria-busy="true" className="w-full gap-3">
+          <StepTitle className="w-full">
+            <PendingReadout>{t("Checking your answers")}</PendingReadout>
+          </StepTitle>
+          <PendingMeter />
         </StepHeader>
       </StepCard>
     </MockFrame>
@@ -102,6 +134,11 @@ function MockStage() {
     return <MockResultView />;
   }
 
+  // Handed in with a typed answer still being graded: its score follows on its own.
+  if (view.status === "handedIn") {
+    return <MockScorePending />;
+  }
+
   if (view.breakUntil && !view.current) {
     return <MockBreak until={view.breakUntil} />;
   }
@@ -114,7 +151,7 @@ function MockStage() {
     return <MockSpeakingView />;
   }
 
-  return view.current ? <MockRunnerView /> : <MockGrading />;
+  return view.current ? <MockRunnerView /> : <MockHandInAgain />;
 }
 
 export function MockScreen({
@@ -131,7 +168,8 @@ export function MockScreen({
   mock: MockView;
 }) {
   const runner = useMockRunner({ actions, initial: mock });
-  const openedFinished = useFirstValue(mock.status === "finished");
+  // A result still settling when opened plays what it earned once it settles.
+  const openedFinished = useFirstValue(mock.status === "finished" && !mock.settling);
 
   return (
     <MockProvider value={{ actions, ask, buddy, hrefs, runner }}>

@@ -20,8 +20,9 @@ class MistakePracticeApiTest {
                     MockResponse
                         .Builder()
                         .addHeader("Content-Type", "application/json")
-                        .body("""{"practice":[],"trueFalseLabels":"trueFalse"}""")
-                        .build(),
+                        .body(
+                            """{"progress":[],"roundId":"7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b","practice":[],"trueFalseLabels":"trueFalse"}""",
+                        ).build(),
                 )
                 val api = LiveMistakesApi(ApiClients(server.url("/v1/"), apiHttpClient()), UnreachableBaseMaps)
                 api.practice(AuthenticatedSession("ana", "token", "local"), PracticeKey(null, null), "UTC")

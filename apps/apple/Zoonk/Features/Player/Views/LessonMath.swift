@@ -9,7 +9,15 @@ enum LessonMath {
     // Structured AI output can over-escape a command (`\\rightarrow`); main accepts it, so this does too.
     let source = latex.replacing(/\\\\[A-Za-z]+/) { $0.output.dropFirst() }
     var parser = Parser(source: Array(source))
-    let piece = parser.parse(until: nil, style: .normal)
+    var piece = parser.parse(until: nil, style: .normal)
+
+    // Keep short terms together between natural breaks in prose or before ±, even in a compound formula.
+    let terms = piece.text.characters.split(separator: " ")
+    if terms.allSatisfy({ $0.count <= 20 }) {
+      while let gap = piece.text.range(of: "\u{2005}", options: .literal) {
+        piece.text.replaceSubrange(gap, with: AttributedString("\u{00A0}"))
+      }
+    }
 
     return RichInline(
       text: piece.text,
@@ -122,16 +130,19 @@ enum LessonMath {
       let text = String(piece.text.characters)
       let isBinary = Self.binaryOperators.contains(text)
 
-      guard style == .normal, isBinary || Self.relations.contains(text) else {
+      let canWrapBefore = text == "±" || text == "∓"
+      guard style == .normal || canWrapBefore, isBinary || Self.relations.contains(text) else {
         return piece
       }
 
-      if isBinary, result.text.characters.last.map({ "\u{2005}([{,".contains($0) }) ?? true {
+      if isBinary, result.text.characters.last.map({ "\u{00A0}([{,".contains($0) }) ?? true {
         return piece
       }
 
-      let gap = Piece(text: run("\u{2005}", style: style, italic: false).text, spoken: " ")
-      return gap + piece + gap
+      let gap = Piece(text: run("\u{00A0}", style: style, italic: false).text, spoken: " ")
+      let space = canWrapBefore ? " " : "\u{2005}"
+      let before = Piece(text: run(space, style: style, italic: false).text, spoken: " ")
+      return before + piece + gap
     }
 
     private mutating func script(style: Style) -> Piece {

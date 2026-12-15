@@ -2,6 +2,7 @@
 
 import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { useReducer, useRef, useState } from "react";
+import { useLiveLimit } from "../../_components/help-limit-notice";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding-actions";
 import { useShownUploads } from "./attach-notices";
 import { type StartAttachment } from "./material-goal";
@@ -51,7 +52,8 @@ export function useAttachMaterial({
   maxSources: number;
   onAdded: (source: AttachedSource) => void;
 }) {
-  const [failure, setFailure] = useReducer(attachmentFailure, null);
+  const [refusal, setFailure] = useReducer(attachmentFailure, null);
+  const failure = useLiveLimit(refusal);
   const uploads = useShownUploads();
   const capped = canAttach && (Boolean(uploads?.limit) || failure?.status === "limitReached");
   const [asksAccount, setAsksAccount] = useState(false);

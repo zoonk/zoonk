@@ -1,7 +1,9 @@
 GRADLEW := $(if $(CI),,node ../../scripts/dev/queue.mts) ./gradlew
 GRADLE_ARGUMENTS ?= --console=plain
 LOCAL_GRADLE_WORKERS := $(if $(CI),,$(if $(findstring --max-workers,$(GRADLE_ARGUMENTS)),,--max-workers=4))
-GRADLE_FLAGS := $(GRADLE_ARGUMENTS) $(LOCAL_GRADLE_WORKERS)
+# A deprecated Gradle API, ours or a plugin's, fails the build, so a dependency update can't bring one in unnoticed.
+# It stays out of gradle.properties so an IDE sync isn't failed by the IDE's own scripts.
+GRADLE_FLAGS := $(GRADLE_ARGUMENTS) --warning-mode=fail $(LOCAL_GRADLE_WORKERS)
 DEFAULT_ANDROID_SDK := $(firstword $(wildcard $(HOME)/Library/Android/sdk $(HOME)/Android/Sdk))
 ANDROID_HOME ?= $(DEFAULT_ANDROID_SDK)
 export ANDROID_HOME

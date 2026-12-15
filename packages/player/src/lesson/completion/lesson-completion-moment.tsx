@@ -110,7 +110,6 @@ function EndBar({
  */
 function LessonEnd({
   children,
-  menu,
   planReveal,
   story,
   ...props
@@ -126,7 +125,6 @@ function LessonEnd({
       bar={<EndBar {...props} back={story.back} planReveal={planReveal} />}
       dots={story.dots}
       exitHref={routes.exit}
-      headerEnd={menu}
       hosted
       link={LinkComponent}
     >
@@ -207,7 +205,6 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
         goalId: (block?.finishedChapter ?? result.finishedChapter)?.goalId ?? null,
         testedOut: completion.testedOut,
       }}
-      headerEnd={props.menu}
       hosted
       lastActions={<NextLessonLink />}
       lastSecondAction={<ChapterLink />}
