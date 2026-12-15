@@ -1,18 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- A badge on an activity where the learner places a dot along a number line. -->
-    <string name="activities_math_badge_place_it">Place it</string>
     <!-- A badge on an activity whose sliders change a model's results. -->
-    <string name="activities_math_badge_try_it">Try it</string>
     <!-- A short badge on an activity where the learner takes blocks off a balance scale by hand. -->
-    <string name="activities_math_badge_hands_on">Hands on</string>
     <!-- A short badge on an activity where the learner drags handles along a distribution's curve; one word where the language allows. -->
-    <string name="activities_math_badge_explore">Explore</string>
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
-    <string name="activities_math_badge_split_it">Split it</string>
     <string name="activities_math_badge_predict_first">Predict first</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <string name="activities_math_badge_simulate">Simulate</string>
 
     <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
     <string name="activities_math_number_line_label">%1$s in %2$s</string>

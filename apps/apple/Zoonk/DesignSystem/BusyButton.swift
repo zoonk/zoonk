@@ -93,6 +93,7 @@ enum ActionIcon: String {
   case explain = "lightbulb"
   /// Next, continue, see the result: it moves on. A chevron, never an arrow (main's rule 6).
   case forward = "chevron.forward"
+  case lesson = "book"
   case mindMap = "point.3.connected.trianglepath.dotted"
   case notSure = "questionmark.circle"
   case notify = "bell"

@@ -262,6 +262,7 @@ export async function answerPronunciationReview({
       const answer: PronunciationAnswer = {
         answeredAt: receivedAt.toISOString(),
         durationMs: fields.durationMs,
+        goalId: fields.goalId,
         isCorrect: take.graded.isCorrect,
         roundId: fields.roundId,
         score: take.graded.score,

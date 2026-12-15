@@ -10,11 +10,12 @@ import {
   PendingLinkScript,
 } from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
+import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
-import { TimeZoneCookieScript } from "@zoonk/ui/components/time-zone-cookie-script";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { getBaseUrl } from "@zoonk/utils/origin";
+import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata, type Viewport } from "next";
 import { lang } from "next/root-params";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
@@ -28,7 +29,7 @@ import { LearnerSummarySync } from "./learner-summary-sync";
 import { PaletteRequestReset } from "./palette-request-reset";
 import { SignedInHintScript } from "./signed-in-hint-script";
 import { UsageNoticeScript } from "./usage-notice-script";
-import "../globals.css";
+import "../base.css";
 
 export const ensureStatic = "shell";
 
@@ -92,6 +93,7 @@ export const instant = {
         period: null,
         plan: null,
         ref: null,
+        review: null,
         session: null,
         skill: null,
         status: null,
@@ -140,7 +142,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
       <head>
         <SignedInHintScript />
-        <TimeZoneCookieScript />
+        <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
         <UsageNoticeScript />
         <SidebarStateScript />
         <KeepTypingScript />

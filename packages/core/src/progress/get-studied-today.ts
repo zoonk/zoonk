@@ -5,12 +5,12 @@ import { getProgressSession } from "./_utils/progress-cache";
 import { getRequestProgressDateContext } from "./get-request-date-context";
 import { isLearningDay } from "./progress-metrics";
 
-export async function getStudiedToday(): Promise<boolean> {
+export async function getStudiedToday(timeZone?: string): Promise<boolean> {
   "use cache: private";
 
   const [session, dateContext] = await Promise.all([
     getProgressSession(),
-    getRequestProgressDateContext(),
+    getRequestProgressDateContext(timeZone),
   ]);
 
   if (!session) {

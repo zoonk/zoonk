@@ -1,0 +1,60 @@
+import "server-only";
+import { type Goal, type TransactionClient } from "@zoonk/db";
+import { getActivityDay } from "../../learner/_utils/activity-day";
+import { studyGoalAt } from "../../learner/_utils/goal-time-zone";
+import { findOwnedGoal } from "../../learner/_utils/owned-goal";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { loadGoalNext } from "./load-goal-next";
+import { type SetFacts } from "./set-facts";
+
+/** Recheck the preview after waiting for the plan and learner. Only a successful start moves the goal. */
+export function writeStop<T extends { status: string }>(
+  { facts, goal, timeZone }: { facts: SetFacts; goal: Goal; timeZone?: string },
+  write: (tx: TransactionClient) => Promise<T>,
+) {
+  const { userId } = goal;
+
+  return writeLearnerChange<T, { status: "stale" }>(
+    { lockPlanIds: [facts.planId], userId },
+    async (tx) => {
+      const current = await tx.goal.findFirst({ where: { id: goal.id, status: "active", userId } });
+
+      if (!current) {
+        return unchanged({ status: "stale" });
+      }
+
+      const now = new Date();
+      const locked = await studyGoalAt({ client: tx, goal: current, now, timeZone });
+      const today = getActivityDay({ finishedAt: now, goal: locked });
+
+      if (locked.timezone !== goal.timezone || today.getTime() !== facts.today.getTime()) {
+        return unchanged({ status: "stale" });
+      }
+
+      const result = await write(tx);
+
+      if (result.status === "started" && locked.timezone !== current.timezone) {
+        await tx.goal.update({ data: { timezone: locked.timezone }, where: { id: goal.id } });
+      }
+
+      return result;
+    },
+  );
+}
+
+export async function changedStop({ goalId, timeZone }: { goalId: string; timeZone?: string }) {
+  const owned = await findOwnedGoal(goalId);
+
+  if (owned.status !== "ready") {
+    return owned;
+  }
+
+  if (owned.goal.status !== "active") {
+    return { status: "goalNotActive" as const };
+  }
+
+  const now = new Date();
+  const goal = await studyGoalAt({ goal: owned.goal, now, timeZone });
+  const next = await loadGoalNext({ goal, now });
+  return next ? { next, status: "changed" as const } : { status: "notFound" as const };
+}

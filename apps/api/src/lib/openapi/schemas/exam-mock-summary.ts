@@ -33,9 +33,7 @@ export const examMockSummarySchema = z
       .number()
       .meta({ description: "The IRT score, the net score or the percent right, by scoring" }),
     number: z.number().int().min(1),
-    purpose: z
-      .enum(MOCK_PURPOSES)
-      .meta({ description: "The plan's mock, one taken any time, or placement" }),
+    purpose: z.enum(MOCK_PURPOSES).meta({ description: "The plan's mock or one taken any time" }),
     scoring: z.enum(MOCK_SCORINGS),
     shape: mockShapeSchema
       .nullable()

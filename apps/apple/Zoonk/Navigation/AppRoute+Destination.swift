@@ -23,6 +23,8 @@ extension AppRoute {
       LocalizedStringResource("Your exam", table: "Exam", comment: "Exam page title")
     case .mockChooser:
       LocalizedStringResource("An extra mock exam", table: "Mock")
+    case .lessons:
+      AppTab.lessons.title
     case .speaking:
       LocalizedStringResource(
         "Speaking practice", table: "Voice")
@@ -126,10 +128,11 @@ extension AppRoute {
     case .collection:
       CollectionScreen()
     case .lesson(
-      let lessonId, let sessionId, let fromCatalog, let activated, let blockId, let stop):
+      let lessonId, let sessionId, let fromCatalog, let activated, let blockId, let stop,
+      let firstAnswer):
       LessonPlayerScreen(
         lessonId: lessonId, sessionId: sessionId, fromCatalog: fromCatalog,
-        activated: activated, blockId: blockId, stop: stop)
+        activated: activated, blockId: blockId, stop: stop, firstAnswer: firstAnswer)
     case .questionBlock(let sessionId, let blockId):
       QuestionBlockScreen(sessionId: sessionId, blockId: blockId)
     case .mistakePractice(let scope):
@@ -191,7 +194,7 @@ extension AppTab {
       TodayScreen()
     case .plan:
       ShellGate(
-        requirement: .goal, title: title, description: AppRoute.planDescription,
+        requirement: .followedGoal, title: title, description: AppRoute.planDescription,
         startsGoalHere: true
       ) {
         PlanScreen()

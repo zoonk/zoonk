@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
-import { storeSpeechClip } from "./_utils/speech-clips";
 import { normalizeSpeechText } from "./speech-clip-contract";
 import { getSpeechClipKey } from "./speech-clip-key";
 import { type ClipCandidate } from "./voice-clip";
@@ -40,6 +39,8 @@ export async function storeSharedSpeechClip({
   language: string;
   text: string;
 }): Promise<void> {
+  const { storeSpeechClip } = await import("./_utils/speech-clips");
+
   await storeSpeechClip({
     candidate,
     language,

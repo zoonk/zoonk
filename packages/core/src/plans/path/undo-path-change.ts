@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanChange } from "@zoonk/db";
+import { type PlanChange, prisma } from "@zoonk/db";
 import { type TestEventContext } from "../../analytics/test-event-catalog";
 import { testEventContext, trackTestEvents } from "../../analytics/test-events";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
@@ -7,10 +7,12 @@ import { forgetAssumedSkills, loadPlanItemSkillIds } from "../../learner/_utils/
 import { findOldTestFocus, keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
 import { FOCUS_TEST_SOURCE } from "../../plans/plan-change-sources";
+import { replacePreparedSet } from "../../sets/_utils/open-set";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
 import { type ContextPlanItem, type PlanContext } from "../_utils/plan-context";
 import { type PlanSnapshot } from "../_utils/plan-snapshot";
 import { canRestore, loadPlanSnapshot } from "../_utils/restore-plan";
+import { findLessonFinishes } from "../_utils/save-plan-items";
 import { undoTestOutResult } from "../_utils/undo-test-out-result";
 import { toUndone } from "../_utils/undone-change-state";
 import { PlanConflictError } from "../plan-conflict";
@@ -51,7 +53,7 @@ function restorePathStatuses({
   );
 }
 
-function restoreTestedOutItems({
+async function restoreTestedOutItems({
   context,
   itemIds,
   snapshot,
@@ -59,16 +61,24 @@ function restoreTestedOutItems({
   context: PlanContext;
   itemIds: readonly string[];
   snapshot: PlanSnapshot;
-}): ContextPlanItem[] {
+}): Promise<ContextPlanItem[]> {
   const restored = new Map(context.items.map((item) => [item.id, item]));
   const prior = new Map(snapshot.items.map((item) => [item.id, item]));
 
-  for (const id of itemIds) {
+  const skipped = itemIds.flatMap((id) => {
     const item = restored.get(id) ?? prior.get(id);
+    return item?.status === "testedOut" ? [item] : [];
+  });
 
-    if (item?.status === "testedOut") {
-      restored.set(id, { ...item, completedAt: null, status: "todo" });
-    }
+  const finished = await findLessonFinishes({
+    lessonIds: skipped.flatMap((item) => item.lessonId ?? []),
+    planId: context.plan.id,
+    tx: prisma,
+  });
+
+  for (const item of skipped) {
+    const completedAt = finished.get(item.lessonId ?? "") ?? null;
+    restored.set(item.id, { ...item, completedAt, status: completedAt ? "done" : "todo" });
   }
 
   return [...restored.values()];
@@ -93,7 +103,7 @@ export async function undoPathChange({
   const testedOut = change.kind === "testedOut";
 
   const items = testedOut
-    ? restoreTestedOutItems({ context, itemIds: payload.planItemIds, snapshot })
+    ? await restoreTestedOutItems({ context, itemIds: payload.planItemIds, snapshot })
     : restorePathStatuses({ context, payload, snapshot });
 
   const [computed, skillIds] = await Promise.all([
@@ -129,6 +139,18 @@ export async function undoPathChange({
 
       if (count === 0) {
         throw new PlanConflictError();
+      }
+
+      const first = computed.built.items.find(
+        (item) => item.kind === "lesson" && item.status === "todo",
+      );
+
+      if (testedOut && first?.id && payload.planItemIds.includes(first.id)) {
+        await replacePreparedSet(tx, {
+          goalId: context.goal.id,
+          now: new Date(),
+          restoredKey: first.key,
+        });
       }
 
       if (skillIds.length > 0) {

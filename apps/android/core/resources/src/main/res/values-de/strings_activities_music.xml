@@ -3,8 +3,6 @@
 {
   "activities_music_answer_on_guitar": "94a931d79b8139e7a7082b44e827d74261f101aa8c68d11d3afe90fce3ff8e05",
   "activities_music_badge_ear_training": "75267010554dcecc84c5966a9e2d540be622054fd7130c4286af916ba99819d4",
-  "activities_music_badge_play_it": "7b1a3a50efb6bd6044fe71c8229607c8ab10eed24fec92a267a3def7193167bc",
-  "activities_music_badge_read_listen": "09432bfadcf2c5d9a4c7b121fd32e64008f693426f460880794dabe445e1f45f",
   "activities_music_badge_tap_along": "9c8c819401607f312618c0bdffdef15f100da8f34fd577af8f71cd93f6f5d450",
   "activities_music_bar_notes": "03444888b423595632c486e913b211068ca4c1af9d39528d426ed091776e8116",
   "activities_music_bar_of": "a96133244b254b02156ad61b9452ea4539973bc934cb20cf027cf51a12af1bb1",
@@ -86,10 +84,8 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="activities_music_badge_play_it">Spiel es</string>
     <string name="activities_music_badge_ear_training">Gehörbildung</string>
     <!-- Reading music while it plays. -->
-    <string name="activities_music_badge_read_listen">Lesen und hören</string>
     <string name="activities_music_badge_tap_along">Mittippen</string>
     <string name="activities_music_note_sharp">%1$sis</string>
     <string name="activities_music_note_flat">%1$s erniedrigt</string>

@@ -2,9 +2,11 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { followedCourseIds } from "../library/products/learner-releases";
 import { isNextOutlinePending } from "../lookahead/_utils/next-outline";
 import { readSkillCourses } from "../lookahead/plan-outline-needs";
 import { LEARN_KINDS } from "./path/plan-item-rules";
+import { parsePlanGraph } from "./path/plan-state";
 import { type PlanWatch } from "./plan-changed-since-contract";
 
 /** Lessons are written on another server, whose clock can run a little behind this one. */
@@ -39,33 +41,24 @@ async function hasOutlineChanged({
     where: { goalId: goal.id },
   });
 
-  if (!plan) {
-    return false;
-  }
-
-  const courses = readSkillCourses({ graph: plan.graph, primaryCourseId: goal.primaryCourseId });
-  const courseIds = new Set(courses.values());
-
-  if (goal.primaryCourseId) {
-    courseIds.add(goal.primaryCourseId);
-  }
+  const courseIds = followedCourseIds({ goal, graph: parsePlanGraph(plan?.graph ?? null) });
 
   if (
-    courseIds.size > 0 &&
-    (await prisma.course.count({ where: { id: { in: [...courseIds] }, updatedAt: after } }))
+    courseIds.length > 0 &&
+    (await prisma.course.count({ where: { id: { in: courseIds }, updatedAt: after } }))
   ) {
     return true;
   }
 
   // Today polls while the next topic is being outlined. A cancelled run may leave every row untouched.
-  const next = plan.items?.[0];
+  const next = plan?.items?.[0];
 
-  if (next?.lessonId !== null) {
+  if (!plan || next?.lessonId !== null) {
     return false;
   }
 
   return !(await isNextOutlinePending({
-    courses,
+    courses: readSkillCourses({ graph: plan.graph, primaryCourseId: goal.primaryCourseId }),
     goal,
     lessonsAskedAt: plan.lessonsAskedAt,
     skillId: next.skillId,

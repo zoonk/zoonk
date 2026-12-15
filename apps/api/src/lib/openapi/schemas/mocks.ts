@@ -125,6 +125,16 @@ export const mockPlanOfferResultSchema = z
   })
   .meta({ id: "MockPlanOfferResult" });
 
+export const mockWritingQuerySchema = z.object({
+  source: z
+    .enum(["latest", "plan"])
+    .optional()
+    .meta({
+      description:
+        "The planned mock when set to `plan`, otherwise the latest mock the learner requested.",
+    }),
+});
+
 export const mockWritingSchema = z
   .object({
     generationId: z
@@ -147,7 +157,7 @@ export const mockWritingSchema = z
       .enum(["writing", "starting", "none"])
       .meta({
         description:
-          "`writing`: the paper has a generation ID and stream namespace. `starting`: its run starts in a few seconds; ask again. `none`: nothing is writing it now (the mock is ready, or what was written fell short and the daily preparation goes on with it)",
+          "`writing`: the paper has a generation ID and stream namespace. `starting`: its run is queued or its writer cannot be reached yet. `none`: nothing is writing it now (the mock is ready, or what was written fell short and the daily preparation goes on with it)",
       }),
   })
   .meta({ id: "MockWriting" });

@@ -2,6 +2,10 @@ import SwiftUI
 
 struct AppView: View {
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.timeZone) private var timeZone
+  @Environment(BuddyStore.self) private var buddy
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(TodayStore.self) private var today
   @Environment(PushNotifications.self) private var notifications
   @Environment(SessionStore.self) private var session
   @Environment(StudyRemindersStore.self) private var reminders
@@ -39,6 +43,11 @@ struct AppView: View {
         if session.authenticatedSession != nil {
           await reminders.refreshPhoneToken()
         }
+      }
+      .onChange(of: timeZone.identifier) {
+        today.today.invalidate()
+        learner.summary.invalidate()
+        buddy.status.invalidate()
       }
       .onChange(of: scenePhase, initial: true) { _, scenePhase in
         reconcileSessionOnReturn(scenePhase)

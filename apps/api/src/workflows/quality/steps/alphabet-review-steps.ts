@@ -1,6 +1,6 @@
-import { type FixAlphabetLessonParams } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import {
   type AlphabetFix,
+  type AlphabetReview,
   publishAlphabetFix,
   reviewAlphabetLesson,
   writeAlphabetFix,
@@ -8,7 +8,7 @@ import {
 
 export async function reviewAlphabetLessonStep(
   input: Parameters<typeof reviewAlphabetLesson>[0],
-): Promise<FixAlphabetLessonParams["problems"] | null> {
+): Promise<AlphabetReview | null> {
   "use step";
 
   return reviewAlphabetLesson(input);

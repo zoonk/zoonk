@@ -179,7 +179,7 @@ describe(listBlueprintFacts, () => {
     ).toBe(`Timed part of the exam "${first.name}" on exam day 1 lasts ${first.minutes} minutes`);
   });
 
-  it("names a day's date and the dates it counts, since no passage says which day it is", () => {
+  it("claims a day as its date, since no passage says which day it is", () => {
     const extraction = blueprintExtraction();
     const [day1, , ...rest] = extraction.dates;
     const day2 = { ...day1!, date: "2026-11-15", label: "2º dia" };
@@ -197,12 +197,75 @@ describe(listBlueprintFacts, () => {
     );
 
     expect(statements["mock.sections.1.day"]).toBe(
-      'Timed part of the exam "Matemática" is on exam day 2: it takes place on 2026-11-15, and the exam takes place on these dates, in order: 2026-11-08, 2026-11-15',
+      'Timed part of the exam "Matemática" takes place on 2026-11-15',
     );
 
     expect(statements["mock.sections.1.minutes"]).toBe(
       'Timed part of the exam "Matemática" on 2026-11-15 lasts 300 minutes',
     );
+  });
+
+  it("checks an exam day and its start time in the lines of the parts sat that day", () => {
+    const firstDay = "No primeiro dia, as provas terão início às 13h30.";
+    const secondDay = "No segundo dia, as provas terão início às 9h.";
+    const extraction = blueprintExtraction();
+    const [day1] = extraction.dates;
+    const day2 = { ...day1!, date: "2026-11-15", label: "2º dia", startTime: "09:00" };
+    const [first, second] = extraction.mock!.sections;
+
+    const facts = listBlueprintFacts({
+      documents: [{ sourceId: "notice", text: [NOTICE, firstDay, secondDay].join("\n") }],
+      extraction: {
+        ...extraction,
+        dates: [day1!, day2],
+        mock: {
+          ...extraction.mock!,
+          sections: [
+            { ...first!, passages: [{ document: 1, passage: firstDay }] },
+            { ...second!, passages: [{ document: 1, passage: secondDay }] },
+          ],
+        },
+      },
+    });
+
+    const cited = toCitedFacts(facts).filter((fact) => fact.id.startsWith("dates.1"));
+
+    expect(cited.map((fact) => fact.id)).toStrictEqual(["dates.1", "dates.1.startTime"]);
+
+    for (const fact of cited) {
+      expect(fact.passage).toContain(secondDay);
+      expect(fact.passage).not.toContain(firstDay);
+    }
+  });
+
+  it("never claims a date for a day when the dates are alternatives or a part has no day", () => {
+    const extraction = blueprintExtraction();
+    const [day1] = extraction.dates;
+    const day2 = { ...day1!, date: "2026-11-15", label: "2º dia" };
+    const [first, second] = extraction.mock!.sections;
+
+    const dayClaim = (overrides: Partial<typeof extraction>) =>
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: { ...extraction, dates: [day1!, day2], ...overrides },
+      }).find((fact) => fact.id === "mock.sections.1.day")?.statement;
+
+    expect(dayClaim({ edition: { ...extraction.edition, oneDatePerCandidate: true } })).toBe(
+      'Part of the exam "Matemática" takes place on exam day 2',
+    );
+
+    expect(
+      dayClaim({
+        mock: {
+          ...extraction.mock!,
+          sections: [
+            { ...first!, day: null },
+            { ...second!, day: 1 },
+            { ...second!, day: 2 },
+          ],
+        },
+      }),
+    ).toBe('Part of the exam "Matemática" takes place on exam day 1');
   });
 
   it("keeps a day's number alone when the days don't count the dates from 1", () => {
@@ -229,7 +292,7 @@ describe(listBlueprintFacts, () => {
     );
 
     expect(statements["mock.sections.1.day"]).toBe(
-      'Timed part of the exam "Matemática" is on exam day 3',
+      'Timed part of the exam "Matemática" takes place on exam day 3',
     );
 
     expect(statements["mock.sections.1.minutes"]).toBe(
@@ -295,7 +358,11 @@ describe("written task facts", () => {
 
   const documents = [{ sourceId: "notice", text: `${NOTICE}\n${TASK_LINE}\n${FORMAT_LINE}` }];
 
-  function writtenFacts(task: { description: string; subjects?: string[] }) {
+  function writtenFacts(task: {
+    description: string;
+    officialIdentifier?: string;
+    subjects?: string[];
+  }) {
     const extraction = blueprintExtraction();
     const objective = extraction.mock!.sections[0]!;
 
@@ -325,7 +392,7 @@ describe("written task facts", () => {
                   description: task.description,
                   handwritten: null,
                   lines: 20,
-                  officialIdentifier: null,
+                  officialIdentifier: task.officialIdentifier ?? null,
                   passages: [{ document: 1, passage: TASK_LINE }],
                   plays: null,
                   points: 15,
@@ -355,6 +422,27 @@ describe("written task facts", () => {
     expect(task?.statement).toBe(
       'Timed part of the exam "Prova discursiva" asks for 2 answers like this: Duas questões discursivas',
     );
+  });
+
+  it("names a task by the label its own line starts with, never by an invented one or another cell", () => {
+    const quoted = findTaskFact(
+      writtenFacts({ description: "questões discursivas", officialIdentifier: "b" }),
+      "",
+    );
+
+    const invented = findTaskFact(
+      writtenFacts({ description: "questões discursivas", officialIdentifier: "Questão 1" }),
+      "",
+    );
+
+    const cell = findTaskFact(
+      writtenFacts({ description: "questões discursivas", officialIdentifier: "20" }),
+      "",
+    );
+
+    expect(quoted?.statement).toContain('like this (task "b"): questões discursivas');
+    expect(invented?.statement).toContain("like this: questões discursivas");
+    expect(cell?.statement).toContain("like this: questões discursivas");
   });
 
   it("cites the format's whole line when the task's own line stops before its points", () => {

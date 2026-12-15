@@ -106,6 +106,26 @@ const activityExpectedAnswerSchema = z
         kind: z.literal("selection"),
       })
       .meta({ id: "ActivityExpectedSelection" }),
+    z
+      .object({
+        kind: z.literal("timeline"),
+        targets: z
+          .array(
+            z
+              .object({
+                id: z.string(),
+                max: z.number().int(),
+                min: z.number().int(),
+                year: z.number().int(),
+              })
+              .meta({ id: "TimelineTarget" }),
+          )
+          .meta({
+            description:
+              "Each event's real year and inclusive range of accepted guesses. Negative years are BCE. There is no year zero.",
+          }),
+      })
+      .meta({ id: "ActivityExpectedTimeline" }),
   ])
   .meta({ id: "ActivityExpectedAnswer" });
 

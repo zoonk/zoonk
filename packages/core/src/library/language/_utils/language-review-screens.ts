@@ -10,7 +10,7 @@ type Sentence = LanguageLessonContent["sentences"][number];
 
 /** A word as a published lesson stores it, without the writer's respelling or sound tip. */
 type ReviewWord = Pick<Word, "distractors" | "note" | "romanization" | "translation" | "word"> &
-  Partial<Pick<Word, "pronunciation" | "tip">>;
+  Partial<Pick<Word, "pronunciation" | "readingIpa" | "tip">>;
 
 type ReviewSentence = Pick<
   Sentence,
@@ -38,7 +38,15 @@ function toWordScreen({ kind, word }: { kind: string; word: ReviewWord }): Langu
   const { note, pronunciation, romanization, tip, translation } = word;
 
   return {
-    content: { note, pronunciation, romanization, tip, translation, word: word.word },
+    content: {
+      note,
+      pronunciation,
+      ...(word.readingIpa === undefined ? {} : { readingIpa: word.readingIpa }),
+      romanization,
+      tip,
+      translation,
+      word: word.word,
+    },
     kind,
   };
 }

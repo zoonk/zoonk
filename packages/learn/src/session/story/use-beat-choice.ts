@@ -1,5 +1,6 @@
 "use client";
 
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useStillMounted } from "../../_utils/use-still-mounted";
 import { toBuddyGlasses } from "../../ceremonies/use-ceremony-copy";
@@ -93,14 +94,18 @@ export function useBeatChoice({
 
   const save = useSessionAction({
     action: async () => {
-      const taken = Boolean(offer && (await offer.take().catch(() => false)));
+      const taken = offer && (await untilNavigation(offer.take()).catch(() => false));
+
+      if (taken === LEFT) {
+        return true;
+      }
 
       if (taken && !offer?.leaves && stillMounted()) {
         onAnswer?.(true);
         onNext();
       }
 
-      return taken;
+      return Boolean(taken);
     },
   });
 

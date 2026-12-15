@@ -83,6 +83,7 @@ import { createItems } from "./items/create-items";
 import { savePastQuestions } from "./items/past-questions";
 import { getAlphabetIdentityKey } from "./language/alphabet/alphabet-identity";
 import { publishAlphabetLesson } from "./language/alphabet/write-alphabet-lesson";
+import { readLessonRepairBase } from "./lessons/_utils/lesson-repair-base";
 import {
   type LessonScreenToSave,
   publishStagedLessonVersion,
@@ -539,6 +540,14 @@ const REGISTRY: Record<string, Registration[]> = {
       verdict: "excluded",
       why: "a skill's level within its band, read by views and certificates, not the planner",
       writes: ["raw:skills", "skill.updateMany"],
+    },
+  ],
+  "library/sources/read-public-pdf.ts": [
+    {
+      fields: ["sourceHash"],
+      verdict: "excluded",
+      why: "only the hash identifying the same notice changes, including a set-aside reading",
+      writes: ["raw:exam_blueprints"],
     },
   ],
   "library/tools/find-or-create-setup-lesson.ts": [
@@ -1115,7 +1124,12 @@ async function setAsideCase(): Promise<WriterCase> {
     inputMarks: 1,
     plan,
     root: lessonRoot(lesson.id),
-    write: () => setAsidePublishedLesson({ lessonId: lesson.id, version: 1 }),
+    write: async () =>
+      setAsidePublishedLesson({
+        lessonId: lesson.id,
+        repairBase: (await readLessonRepairBase({ lessonId: lesson.id, version: 1 })) ?? "",
+        version: 1,
+      }),
   };
 }
 

@@ -2,6 +2,7 @@
 // it imports may come from node_modules.
 import { realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { syncCachedApiClient } from "../../apps/apple/scripts/api-client.mts";
 import { startLoadRecorder } from "../dev/load-record.mts";
 import { generatePrismaClient } from "../dev/prisma-generate.mts";
 import { getPnpmCommand } from "../dev/process.mts";
@@ -83,6 +84,28 @@ async function setUpGitLfs(): Promise<void> {
   );
 }
 
+function setGitConfig(key: string, value: string): Promise<string> {
+  const args = ["config", "--local", "--replace-all", key, value];
+  return run({ args, command: "git", cwd: worktree });
+}
+
+/**
+ * A hook in Git's config runs beside Git LFS's own pre-push file (Git before 2.54 ignores it). Every
+ * worktree shares that config, so one on a commit without the script skips it.
+ */
+async function setUpPushHook(): Promise<void> {
+  const script = "scripts/worktree/one-branch-per-push.sh";
+
+  try {
+    await setGitConfig("hook.one-branch-per-push.command", `[ ! -f ${script} ] || sh ${script}`);
+    await setGitConfig("hook.one-branch-per-push.event", "pre-push");
+  } catch (error) {
+    log(
+      `Git couldn't set up the check for pushes of several branches: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
 async function cleanUpRemovedWorktrees(source: URL): Promise<void> {
   const stopped = await listRemovedWorktrees(source)
     .then(stopProcessesInRemovedDirectories)
@@ -159,11 +182,19 @@ async function main(): Promise<void> {
   const primary = realpathSync(dirname(commonDirectory));
   copyEnvironment({ primary, worktree });
   await setUpGitLfs();
+  await setUpPushHook();
   configureAndroidDebugSigning(worktree);
   const sdkLocation = writeAndroidSdkLocation({ worktree });
 
   if (sdkLocation) {
     log(`Wrote the Android SDK location to ${sdkLocation}.`);
+  }
+
+  if (
+    process.platform === "darwin" &&
+    syncCachedApiClient({ appleRoot: join(worktree, "apps", "apple") })
+  ) {
+    log("Synced the cached Apple API client.");
   }
 
   const source = process.env.CI ? null : localSource(primary);

@@ -1,6 +1,6 @@
 import "server-only";
 
-/** Shared GET reference instant; derive each local day using that goal's stored zone. */
+/** One instant per request, including when the request spans midnight. */
 export async function getRequestInstant(): Promise<Date> {
   "use cache: private";
 

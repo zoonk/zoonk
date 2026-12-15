@@ -21,7 +21,10 @@ dependencies {
     testImplementation(testFixtures(project(":feature:plan")))
 }
 
-val writingLineCases = rootProject.file("../../packages/core/src/exams/essays/_test-utils/writing-lines.json")
+val writingLineCases =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/core/src/exams/essays/_test-utils/writing-lines.json")
+        .asFile
 
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.writingLines", writingLineCases)

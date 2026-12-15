@@ -1,8 +1,5 @@
 import "server-only";
-import {
-  type TypedAnswerCorrection,
-  gradeTypedAnswer,
-} from "@zoonk/ai/tasks/grading/grade-typed-answer";
+import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { inReadingScript } from "@zoonk/utils/reading-script";
@@ -30,6 +27,7 @@ export type LessonAnswerVerdict = Pick<GradedStepAnswer, "expected"> & {
 type LessonLanguage = { language: string; targetLanguage: string | null };
 
 type OpenAnswerGrade = {
+  savedIsCorrect?: boolean;
   answer: LessonStepAnswer;
   lesson: LessonLanguage;
   step: PlayableLibraryStep;
@@ -94,6 +92,8 @@ async function gradeTypedStep({
   if (!useModel) {
     return gradeTypedByCode({ answer: answer.text, content, lesson });
   }
+
+  const { gradeTypedAnswer } = await import("@zoonk/ai/tasks/grading/grade-typed-answer");
 
   const { data } = await gradeTypedAnswer({
     acceptedAnswers: content.acceptedAnswers,
@@ -188,6 +188,7 @@ export async function gradeLessonAnswer(
   const graded = gradeStepAnswer({
     answer: input.answer,
     language: input.lesson.language,
+    savedIsCorrect: input.savedIsCorrect,
     step: input.step,
   });
 

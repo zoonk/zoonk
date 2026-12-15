@@ -196,6 +196,15 @@ struct GeometryBoardCanvas: View {
     }
   }
 
+  static func softColor(_ tone: GeometryBoardModel.Tone) -> Color {
+    switch tone {
+    case .accent: .vizAccentSoft
+    case .highlight: .vizHighlightSoft
+    case .secondary: .vizSecondarySoft
+    case .neutral: .mutedForeground.opacity(0.18)
+    }
+  }
+
   /// The color a part of the sum has on the board, so the numbers match the marks.
   private func partColor(_ index: Int, reading: GeometryBoardModel.Reading) -> Color {
     switch fields.measure {
@@ -234,8 +243,9 @@ struct GeometryBoardCanvas: View {
           path.addLines(square.map { transform.point($0.x, $0.y) })
           path.closeSubpath()
         }
-        let color = Self.color(GeometryBoardModel.squareTone(index, totalIndex: reading.totalIndex))
-        canvas.fill(path, with: .style(color.opacity(0.15)))
+        let tone = GeometryBoardModel.squareTone(index, totalIndex: reading.totalIndex)
+        let color = Self.color(tone)
+        canvas.fill(path, with: .style(Self.softColor(tone).opacity(0.7)))
         canvas.stroke(path, with: .style(color), lineWidth: 1.5)
 
         let center = square.reduce((0.0, 0.0)) { ($0.0 + $1.x / 4, $0.1 + $1.y / 4) }
@@ -257,7 +267,9 @@ struct GeometryBoardCanvas: View {
       path.addLines(points.map { transform.point($0.x, $0.y) })
       path.closeSubpath()
     }
-    canvas.fill(shape, with: .style(Color.vizAccent.opacity(fields.measure == .area ? 0.25 : 0.12)))
+    canvas.fill(
+      shape,
+      with: .style(fields.measure == .area ? Color.vizAccentSoft : Color.vizAccent.opacity(0.12)))
     canvas.stroke(shape, with: .style(.primary), lineWidth: 2)
 
     let angles = GeometryBoardModel.interiorAngles(points)
@@ -297,7 +309,8 @@ struct GeometryBoardCanvas: View {
         let wedge = GeometryBoardModel.cornerWedge(
           angle: angles[index], corner: at, next: next, previous: previous,
           radius: max(min(26, shortest * 0.35), 12))
-        let color = partColor(index, reading: reading)
+        let tone = GeometryBoardModel.cornerTone(index, count: reading.parts.count)
+        let color = Self.color(tone)
         let path = Path { path in
           path.move(to: at)
           for point in wedge.points {
@@ -305,11 +318,11 @@ struct GeometryBoardCanvas: View {
           }
           path.closeSubpath()
         }
-        canvas.fill(path, with: .style(color.opacity(0.18)))
+        canvas.fill(path, with: .style(Self.softColor(tone)))
         canvas.stroke(path, with: .style(color), lineWidth: 1.5)
         canvas.drawChartsLabel(
           Text(verbatim: ActivityNumberFormat.format(reading.parts[index], unit: "°"))
-            .font(TypeStyle.small.weight(.semibold).monospaced().font(in: canvas.environment))
+            .font(TypeStyle.small.weight(.semibold).monospacedDigit().font(in: canvas.environment))
             .foregroundStyle(color),
           at: wedge.label)
       }
@@ -319,7 +332,7 @@ struct GeometryBoardCanvas: View {
         let middle = transform.point((point.x + next.x) / 2, (point.y + next.y) / 2)
         canvas.drawChartsLabel(
           Text(verbatim: ActivityNumberFormat.format(reading.parts[index]))
-            .font(TypeStyle.small.weight(.semibold).monospaced().font(in: canvas.environment))
+            .font(TypeStyle.small.weight(.semibold).monospacedDigit().font(in: canvas.environment))
             .foregroundStyle(.vizSecondary),
           at: middle)
       }
@@ -349,7 +362,9 @@ struct GeometryBoardCanvas: View {
         if fields.measure == .angleSum && reading.parts.count <= 4 {
           AngleFan(
             angles: reading.parts,
-            colors: reading.parts.indices.map { partColor($0, reading: reading) }
+            tones: reading.parts.indices.map {
+              GeometryBoardModel.cornerTone($0, count: reading.parts.count)
+            }
           )
           .opacity(hidesTotal ? 0 : 1)
           .accessibilityHidden(hidesTotal)
@@ -438,7 +453,7 @@ private struct BoardTransform {
 /// It shows why the angles' sum never changes.
 private struct AngleFan: View {
   let angles: [Double]
-  let colors: [Color]
+  let tones: [GeometryBoardModel.Tone]
 
   private var isTriangle: Bool { angles.count == 3 }
 
@@ -468,9 +483,9 @@ private struct AngleFan: View {
               }
               path.closeSubpath()
             }
-            let color = colors.indices.contains(index) ? colors[index] : .mutedForeground
-            canvas.fill(path, with: .style(color.opacity(0.18)))
-            canvas.stroke(path, with: .style(color), lineWidth: 1.5)
+            let tone = tones.indices.contains(index) ? tones[index] : .neutral
+            canvas.fill(path, with: .style(GeometryBoardCanvas.softColor(tone)))
+            canvas.stroke(path, with: .style(GeometryBoardCanvas.color(tone)), lineWidth: 1.5)
             start += sweep
           }
 

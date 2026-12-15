@@ -36,7 +36,7 @@ struct LevelCheckOfferCard: View {
         .foregroundStyle(.mutedForeground)
       }
 
-      HStack(spacing: 8) {
+      FlowLayout(spacing: 8) {
         Button(action: onCheck) {
           if let level = offer.level {
             Text(verbatim: PlacementTestCopy.testOut(level))

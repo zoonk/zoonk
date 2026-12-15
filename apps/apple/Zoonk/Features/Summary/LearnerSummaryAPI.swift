@@ -176,12 +176,14 @@ struct LearnerSummaryAPI: LearnerSummaryAPIClient {
 
   func getSummary(token: String) async throws -> LearnerSummary {
     try await clients.perform(token: token) { client in
-      switch try await client.getCurrentUserSummary() {
+      switch try await client.getCurrentUserSummary(
+        query: .init(timeZone: TimeZone.current.identifier))
+      {
       case .ok(let response):
         return makeLearnerSummary(try response.body.json.summary)
       case .unauthorized:
         throw APIError.unauthorized
-      case .internalServerError, .undocumented:
+      case .badRequest, .internalServerError, .undocumented:
         throw APIError.unavailable
       }
     }

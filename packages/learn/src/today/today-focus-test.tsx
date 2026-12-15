@@ -2,9 +2,10 @@
 
 import { type TodayFocusTest as FocusTestOffer } from "@zoonk/core/learner/placement/focus-test-contract";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CrosshairIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   Suggestion,
   SuggestionAction,
@@ -41,6 +42,8 @@ function FocusTestNotice({
   const busy = isPending || starting;
   const result = state === "dismissed" ? t("Noted. You can take the test from your plan.") : null;
 
+  useEffect(() => () => setStarting(false), []);
+
   const start = () => {
     setStarting(true);
 
@@ -55,7 +58,12 @@ function FocusTestNotice({
     onDismiss(offer);
 
     startTransition(async () => {
-      const { data: saved } = await safeAsync(() => actions.dismissFocusTest());
+      const { data: saved } = await safeAsync(() => untilNavigation(actions.dismissFocusTest()));
+
+      if (saved === LEFT) {
+        return;
+      }
+
       setState(saved ? "dismissed" : "failed");
 
       if (!saved) {

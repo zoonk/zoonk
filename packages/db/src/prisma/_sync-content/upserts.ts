@@ -278,8 +278,16 @@ export async function upsertVocabulary({
   organizationId: string;
 }): Promise<{ sentenceIds: IdMap; wordIds: IdMap }> {
   const wordIds = await upsertRows({
-    conflict: ["organization_id", "target_language", "word"],
-    data: withOrganization({ data: catalog.words, organizationId }),
+    conflict: ["organization_id", "target_language", "word", "reading_key"],
+    data: withOrganization({
+      data: catalog.words.columns.includes("reading_key")
+        ? catalog.words
+        : {
+            columns: [...catalog.words.columns, "reading_key"],
+            rows: catalog.words.rows.map((row) => ({ ...row, reading_key: "" })),
+          },
+      organizationId,
+    }),
     destination,
     keep: ["created_at"],
     table: "words",

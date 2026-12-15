@@ -53,19 +53,3 @@ export function getDuelResultBeats({
 
   return [toDuelBeat({ blockId, facts }), ...told.filter((beat) => beat.kind !== "done")];
 }
-
-export function getEarnedBrainPower({
-  completion,
-  savedBrainPower,
-  won,
-}: {
-  completion: { brainPower: number } | null;
-  savedBrainPower: number;
-  won: boolean;
-}): number {
-  if (completion) {
-    return completion.brainPower;
-  }
-
-  return won ? savedBrainPower : 0;
-}

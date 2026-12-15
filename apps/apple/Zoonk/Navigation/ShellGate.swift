@@ -2,28 +2,37 @@ import SwiftUI
 
 enum LearnerAccess {
   case restoring
+  case unavailable
   case visitor
   case sessionEnded
-  /// Summary not read yet: screens load as for a learner with a goal.
-  case signedIn
+  case loadingGoal
   case noGoal
-  case learner
+  case allowed
 
   @MainActor
-  init(session: SessionStore, summary: LearnerSummary?) {
+  init(session: SessionStore, summary: LearnerSummary?, requirement: AppRoute.Requirement) {
+    guard requirement != .none else {
+      self = .allowed
+      return
+    }
+
     switch session.state {
     case .restoring where session.authenticatedSession == nil:
       self = .restoring
+    case .unavailable:
+      self = .unavailable
+    case .signedOut where requirement == .resolvedSession:
+      self = .allowed
     case .signedOut(let sessionEnded):
       self = sessionEnded ? .sessionEnded : .visitor
     // A restored token reads as signed in while launch validates it.
-    case .restoring, .signedIn, .unavailable:
+    case .restoring, .signedIn:
       guard let summary else {
-        self = .signedIn
+        self = requirement == .activeGoal ? .loadingGoal : .allowed
         return
       }
 
-      self = summary.followedGoals.isEmpty ? .noGoal : .learner
+      self = requirement.isMet(by: summary) ? .allowed : .noGoal
     }
   }
 }
@@ -42,44 +51,68 @@ struct ShellGate<Content: View>: View {
   @ViewBuilder let content: Content
 
   var body: some View {
-    let access = LearnerAccess(session: session, summary: learner.summary.value)
+    let access = LearnerAccess(
+      session: session, summary: learner.summary.value, requirement: requirement)
 
-    switch (requirement, access) {
-    case (.none, _), (_, .signedIn), (_, .learner), (.account, .noGoal):
+    switch access {
+    case .loadingGoal:
+      GoalLoading()
+    case .allowed:
       content
-    case (_, .restoring):
+    case .unavailable where requirement == .resolvedSession:
+      NavigationStack {
+        AccountUnavailable().closesTask()
+      }
+    case .unavailable:
+      AccountUnavailable()
+        .barTitleAfterHero(String(localized: title))
+    case .restoring where requirement == .resolvedSession:
+      ProgressView()
+    case .restoring:
       Color.clear
         .barTitleAfterHero(String(localized: title))
-    case (_, .visitor), (_, .sessionEnded):
+    case .visitor, .sessionEnded:
       SignInGate(sessionEnded: access == .sessionEnded)
         .described(by: description)
         .lonePage()
         .barTitleAfterHero(String(localized: title))
-    case (.goal, .noGoal) where startsGoalHere:
+    case .noGoal where startsGoalHere:
       goalBox
         .barTitleAfterHero(String(localized: title))
-    case (.goal, .noGoal):
+    case .noGoal:
       startGoalGate
-        .described(by: description)
         .lonePage()
         .barTitleAfterHero(String(localized: title))
     }
   }
 
+  private var goalDescription: Text {
+    Text(
+      "Tell us what you want to learn, and we'll plan your lessons until you get there.",
+      tableName: "Navigation",
+      comment: "Explains what starting a goal does, on a page that needs one")
+  }
+
   private var startGoalGate: some View {
-    StateMessage {
-      Label {
-        Text(
-          "Start with a goal", tableName: "Navigation",
-          comment: "Title shown instead of a page that needs a goal, to a learner without one")
-      } icon: {
-        Image(systemName: "target")
+    ZoonkList {
+      Section {
+        PageHeader(title, supporting: goalDescription)
       }
-    } description: {
-      Text(
-        "Tell us what you want to learn, and we'll plan your lessons until you get there.",
-        tableName: "Navigation",
-        comment: "Explains what starting a goal does, on a page that needs one")
+      Section {
+        StopsLine(
+          stops: [
+            .init(.later), .init(.later, kind: .practice), .init(.later, kind: .review),
+            .init(.later, kind: .challenge),
+          ],
+          next: 0,
+          label: Text(
+            "Start with a goal", tableName: "Navigation",
+            comment: "Title shown instead of a page that needs a goal, to a learner without one")
+        )
+        .padding(8)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+      }
     }
     // Main's: the way on is the page's main action, in its bar.
     .bottomBar {
@@ -104,12 +137,7 @@ struct ShellGate<Content: View>: View {
     } content: { _ in
       ZoonkList {
         Section {
-          PageHeader(
-            title,
-            supporting: Text(
-              "Tell us what you want to learn, and we'll plan your lessons until you get there.",
-              tableName: "Navigation",
-              comment: "Explains what starting a goal does, on a page that needs one"))
+          PageHeader(title, supporting: goalDescription)
         }
 
         GoalStartEntry(part: .box, goal: $goal)
@@ -130,7 +158,17 @@ struct ShownGoalPage<Content: View>: View {
     if let goal = learner.summary.value?.shownGoal {
       content(goal)
         .id(goal.id)
-    } else if case .failed = learner.summary.state {
+    } else {
+      GoalLoading()
+    }
+  }
+}
+
+private struct GoalLoading: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+
+  var body: some View {
+    if case .failed = learner.summary.state {
       PageLoadFailure {
         Label {
           Text(
@@ -144,9 +182,7 @@ struct ShownGoalPage<Content: View>: View {
         await learner.summary.refresh()
       }
     } else {
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .lonePage()
+      PageLoading()
     }
   }
 }

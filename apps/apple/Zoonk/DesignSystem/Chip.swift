@@ -71,7 +71,7 @@ extension View {
     wraps: Bool = false, filled: Bool = false, fill: Color = .muted,
     foreground: Color = .mutedForeground
   ) -> some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
 
     return typeStyle(.chip)
       .foregroundStyle(foreground)

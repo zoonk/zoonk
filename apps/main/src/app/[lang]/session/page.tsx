@@ -5,6 +5,7 @@ import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
+import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
 import { LESSON_LIMIT_PARAM, readLessonLimitParam } from "@/lib/session/lesson-limit-param";
@@ -27,7 +28,6 @@ import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
 import { getSession } from "@zoonk/core/users/get-session";
 import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { SessionShell } from "@zoonk/learn/session/session-shell";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
 import { safeAsync } from "@zoonk/utils/error";
@@ -39,6 +39,7 @@ import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-stop-les
 import { SessionBlockClient, SessionNextClient } from "./session-client";
 import { SESSION_EXIT_HREF } from "./session-exit";
 import { MapReviewView } from "./session-map-review";
+import { SessionSkeleton } from "./session-skeleton";
 
 type Props = PageProps<"/[lang]/session">;
 
@@ -138,7 +139,9 @@ async function NextView({
 
   const [facts, told, buddy] = await Promise.all([
     loadLessonFacts({ search, stop }),
-    finished ? getStudyBlockStory(finished) : null,
+    finished
+      ? getStudyTimeZone().then((timeZone) => getStudyBlockStory({ ...finished, timeZone }))
+      : null,
     getLearnerBuddy(),
   ]);
 
@@ -238,7 +241,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
     return null;
   }
 
-  const result = await getGoalNext({ goalId });
+  const result = await getGoalNext({ goalId, timeZone: await getStudyTimeZone() });
   const next = result.status === "ready" ? result.next : null;
   const named = findNamedBlock({ next, search });
   const block = named ? await getStudyBlock(named) : null;
@@ -282,7 +285,7 @@ export default function SessionPage({ searchParams }: Props) {
         <Suspense
           fallback={
             <SessionMain>
-              <SessionShell exitHref={SESSION_EXIT_HREF} />
+              <SessionSkeleton />
             </SessionMain>
           }
         >

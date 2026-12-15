@@ -1,8 +1,11 @@
 package com.zoonk.android.feature.activities
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,6 +28,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -186,7 +190,8 @@ class Plot internal constructor(
 /**
  * Main's `ActivityPlot`: a dashed grid with its values on the left, the x values under it, and
  * what [draw] adds in an [area] as tall as main's. Its labels grow with the font size, so the
- * margins measure them and the plot grows with them.
+ * margins measure them and the plot grows with them. [yTitle] names the values over the plot's
+ * start and [xTitle] names the axis under its end, as main's axis titles do.
  */
 @Composable
 fun ActivityPlot(
@@ -200,6 +205,8 @@ fun ActivityPlot(
     allowTickLabelOverhang: Boolean = false,
     xFallbackTicks: List<List<Double>>? = null,
     area: Dp = 148.dp,
+    xTitle: String? = null,
+    yTitle: String? = null,
     draw: Plot.() -> Unit,
 ) {
     val measurer = rememberTextMeasurer()
@@ -214,28 +221,40 @@ fun ActivityPlot(
                 .toDp()
         }
     val start = if (yTicks.isEmpty()) PLOT_RIGHT else plotStart(yTicks.map(formatY))
-    val topRoom = if (yTicks.isEmpty()) TOP else labelHeight + MARK_GAP
+    // Under a title, the plot starts as close as main's: room for half the top value's label.
+    val topRoom =
+        when {
+            yTicks.isEmpty() -> TOP
+            yTitle != null -> maxOf(TOP, labelHeight / 2)
+            else -> labelHeight + MARK_GAP
+        }
     val height = topRoom + area + maxOf(MIN_BOTTOM, labelHeight + LABEL_GAP)
 
-    Canvas(modifier.fillMaxWidth().height(height).clearAndSetSemantics {}) {
-        val yLabels = yTicks.map { measurer.measure(formatY(it), style.copy(color = muted)) }
-        val gap = LABEL_GAP.toPx()
-        val left = start.toPx()
-        val right = size.width - PLOT_RIGHT.toPx()
-        val top = topRoom.toPx()
-        val bottom = size.height - max(MIN_BOTTOM.toPx(), labelHeight.toPx() + gap)
-        val x = LinearScale(xDomain, left to right)
-        val y = LinearScale(yDomain, bottom to top)
-        val xStyle = style.copy(color = muted)
-        val bounds = if (allowTickLabelOverhang) 0f to size.width else x.range
-        val xLabels =
-            xTicks?.let { ticks ->
-                val labels = mutableMapOf<Double, TextLayoutResult>()
-                val label = { tick: Double -> labels.getOrPut(tick) { measurer.measure(formatX(tick), xStyle) } }
-                x.fittedTicks(ticks, xFallbackTicks, TICK_LABEL_GAP.toPx(), bounds) { label(it).size.width }.map { it to label(it) }
-            } ?: measurer.fittedPlotTicks(x, xStyle, TICK_LABEL_GAP.toPx(), formatX)
-        drawPlotAxes(x, y, xLabels, yTicks.zip(yLabels), gridColor, bounds)
-        Plot(this, x, y, top, bottom, measurer, style).draw()
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TITLE_GAP)) {
+        yTitle?.let { ActivityCanvasLabel(it, Modifier.padding(start = start, end = PLOT_RIGHT)) }
+        Canvas(Modifier.fillMaxWidth().height(height).clearAndSetSemantics {}) {
+            val yLabels = yTicks.map { measurer.measure(formatY(it), style.copy(color = muted)) }
+            val gap = LABEL_GAP.toPx()
+            val left = start.toPx()
+            val right = size.width - PLOT_RIGHT.toPx()
+            val top = topRoom.toPx()
+            val bottom = size.height - max(MIN_BOTTOM.toPx(), labelHeight.toPx() + gap)
+            val x = LinearScale(xDomain, left to right)
+            val y = LinearScale(yDomain, bottom to top)
+            val xStyle = style.copy(color = muted)
+            val bounds = if (allowTickLabelOverhang) 0f to size.width else x.range
+            val xLabels =
+                xTicks?.let { ticks ->
+                    val labels = mutableMapOf<Double, TextLayoutResult>()
+                    val label = { tick: Double -> labels.getOrPut(tick) { measurer.measure(formatX(tick), xStyle) } }
+                    x.fittedTicks(ticks, xFallbackTicks, TICK_LABEL_GAP.toPx(), bounds) { label(it).size.width }.map { it to label(it) }
+                } ?: measurer.fittedPlotTicks(x, xStyle, TICK_LABEL_GAP.toPx(), formatX)
+            drawPlotAxes(x, y, xLabels, yTicks.zip(yLabels), gridColor, bounds)
+            Plot(this, x, y, top, bottom, measurer, style).draw()
+        }
+        xTitle?.let {
+            ActivityCanvasLabel(it, Modifier.fillMaxWidth().padding(start = start, end = PLOT_RIGHT), textAlign = TextAlign.End)
+        }
     }
 }
 
@@ -262,6 +281,7 @@ internal fun plotStart(labels: List<String>): Dp {
 private val MIN_LEFT = 44.dp
 internal val PLOT_RIGHT = 12.dp
 private val TOP = 12.dp
+private val TITLE_GAP = 4.dp
 private val MARK_GAP = 8.dp
 private val MIN_BOTTOM = 24.dp
 private val LABEL_GAP = 12.dp

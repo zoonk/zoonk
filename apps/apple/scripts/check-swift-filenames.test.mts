@@ -57,10 +57,27 @@ describe("the Apple Swift filename check", () => {
     expect(result.stderr).toContain("No Swift files");
   });
 
-  it("passes when sources have unique basenames", () => {
-    const result = checkAppleFormatting(["Zoonk/First/Example.swift", "Zoonk/Second/Other.swift"]);
+  it("passes when sources have unique basenames and allows multiple Package.swift manifests", () => {
+    const result = checkAppleFormatting([
+      "Zoonk/First/Example.swift",
+      "Zoonk/Second/Other.swift",
+      "ZoonkAPI/Package.swift",
+      "ZoonkAPIGenerator/Package.swift",
+      "ZoonkCore/Package.swift",
+    ]);
 
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
+  });
+
+  it("fails when ZoonkCore shares a non-manifest basename with Zoonk", () => {
+    const result = checkAppleFormatting([
+      "Zoonk/Feature/Example.swift",
+      "ZoonkCore/Sources/ZoonkCore/Example.swift",
+    ]);
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("Zoonk/Feature/Example.swift");
+    expect(result.stderr).toContain("ZoonkCore/Sources/ZoonkCore/Example.swift");
   });
 });

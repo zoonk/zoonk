@@ -97,6 +97,7 @@ interface GoalStopApi {
     suspend fun blockStory(
         session: AuthenticatedSession,
         block: CompletedStudyBlock,
+        timeZone: String,
     ): StudyCompletionStory
 
     /** Opening a written stop is its start: its essay opens past it ([com.zoonk.android.feature.essay.startRoute]). */
@@ -138,7 +139,8 @@ class LiveGoalStopApi(
     override suspend fun blockStory(
         session: AuthenticatedSession,
         block: CompletedStudyBlock,
-    ) = perform { api.clients(session).studySessions.getStudyBlockStory(block.sessionId, block.blockId) }
+        timeZone: String,
+    ) = perform { api.clients(session).studySessions.getStudyBlockStory(block.sessionId, block.blockId, timeZone) }
 
     override suspend fun startWriting(
         session: AuthenticatedSession,
@@ -186,7 +188,7 @@ class GoalStopStore(
 
     val blockStories: KeyedResources<CompletedStudyBlock, StudyCompletionStory> =
         cache.keyed(Audience.SignedIn, setOf(DataDomain.UserProgress, DataDomain.UserSession)) { session, block ->
-            session?.let { api.blockStory(it, block) }
+            session?.let { api.blockStory(it, block, timeZone()) }
         }
 
     private val refusals = mutableMapOf<Pair<UUID, String>, LessonWriting>()

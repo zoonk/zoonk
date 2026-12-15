@@ -199,23 +199,20 @@ export async function finishTestOut(input: {
 
   const { goal, userId } = owned;
 
-  const recorded = await writeLearnerChange(
-    { goalIds: [goal.id], planInputs: true, userId },
-    async (tx) => {
-      const sitting = await findOwnSitting({ ...input, tx, userId });
+  const recorded = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
+    const sitting = await findOwnSitting({ ...input, tx, userId });
 
-      if (!sitting || readQuestionRefs(sitting).length === 0) {
-        return unchanged(null);
-      }
+    if (!sitting || readQuestionRefs(sitting).length === 0) {
+      return unchanged(null);
+    }
 
-      if (sitting.finishedAt) {
-        return unchanged({ event: null, events: [], progress: null, resumed: sitting.id });
-      }
+    if (sitting.finishedAt) {
+      return unchanged({ event: null, events: [], progress: null, resumed: sitting.id });
+    }
 
-      const answers = await loadSittingAnswers({ testOutId: sitting.id, tx, userId });
-      return { ...(await recordFinish({ answers, goal, sitting, tx })), resumed: null };
-    },
-  );
+    const answers = await loadSittingAnswers({ testOutId: sitting.id, tx, userId });
+    return { ...(await recordFinish({ answers, goal, sitting, tx })), resumed: null };
+  });
 
   if (!recorded) {
     return { status: "notFound" };

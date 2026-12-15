@@ -1,5 +1,15 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getHourInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
+
+export function getNextMidnight({
+  localDate,
+  timeZone,
+}: {
+  localDate: Date;
+  timeZone: string;
+}): Date {
+  return getStartOfLocalDay({ localDate: new Date(localDate.getTime() + MS_PER_DAY), timeZone });
+}
 
 export function getLearnerLocalTime({ date, timeZone }: { date: Date; timeZone: string }) {
   const localDate = getDateInTimeZone({ date, timeZone });

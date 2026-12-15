@@ -1,0 +1,309 @@
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { setTimeout as sleep } from "node:timers/promises";
+import { type AndroidToolchain, readCommand, tryReadCommand } from "./android-toolchain.mts";
+import { startConsolePortListener } from "./console-port-listener.mts";
+import {
+  emulatorLaunchArguments,
+  getEmulatorId,
+  isProcessRunning,
+  parseConnectedEmulator,
+} from "./emulators.mts";
+import { androidDirectory } from "./gradle-command.mts";
+
+export type RunningEmulator = { avdId: string | undefined; avdName: string; serial: string };
+
+const BOOT_TIMEOUT_MS = 180_000;
+const COMMAND_TIMEOUT_MS = 10_000;
+const POLL_INTERVAL_MS = 2000;
+const MAX_STDERR_BYTES = 4096;
+
+export function listInstalledAvds({
+  emulatorPath,
+  environment,
+}: Pick<AndroidToolchain, "emulatorPath" | "environment">): string[] {
+  const output = readCommand({
+    arguments: ["-list-avds"],
+    command: emulatorPath,
+    environment,
+    workingDirectory: androidDirectory,
+  });
+
+  const avdNames = output
+    .split(/\r?\n/u)
+    .map((avdName) => avdName.trim())
+    .filter(Boolean)
+    .toSorted((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+
+  if (avdNames.length === 0) {
+    throw new Error(
+      "No Android Virtual Devices are installed. Create a phone or tablet AVD in Android Studio's Device Manager, then try again.",
+    );
+  }
+
+  return avdNames;
+}
+
+function listConnectedEmulators({
+  adbPath,
+  environment,
+}: Pick<AndroidToolchain, "adbPath" | "environment">): { serial: string }[] {
+  const output = readCommand({
+    arguments: ["devices"],
+    command: adbPath,
+    environment,
+    timeoutMs: COMMAND_TIMEOUT_MS,
+    workingDirectory: androidDirectory,
+  });
+
+  return output.split(/\r?\n/u).flatMap((line) => parseConnectedEmulator(line));
+}
+
+export function countConnectedEmulators(
+  options: Pick<AndroidToolchain, "adbPath" | "environment">,
+): number {
+  return listConnectedEmulators(options).length;
+}
+
+export function listRunningEmulators({
+  adbPath,
+  environment,
+}: Pick<AndroidToolchain, "adbPath" | "environment">): RunningEmulator[] {
+  return listConnectedEmulators({ adbPath, environment }).flatMap(({ serial }) => {
+    const nameOutput = tryReadCommand({
+      arguments: ["-s", serial, "emu", "avd", "name"],
+      command: adbPath,
+      environment,
+      timeoutMs: COMMAND_TIMEOUT_MS,
+      workingDirectory: androidDirectory,
+    });
+
+    const avdName = nameOutput
+      ?.split(/\r?\n/u)
+      .map((line) => line.trim())
+      .find((line) => line.length > 0 && line !== "OK" && !line.startsWith("KO:"));
+
+    return avdName ? [{ avdId: getEmulatorId({ adb: adbPath, serial }), avdName, serial }] : [];
+  });
+}
+
+export async function spawnEmulator({
+  avdName,
+  detached,
+  emulatorPath,
+  environment,
+  headless,
+  id,
+  onSpawn,
+  signal,
+}: Pick<AndroidToolchain, "emulatorPath" | "environment"> & {
+  avdName: string;
+  detached: boolean;
+  headless: boolean;
+  id?: string;
+  onSpawn?: (pid: number) => void;
+  signal?: AbortSignal;
+}): Promise<{ emulatorProcess: ChildProcess; serial: string }> {
+  const listener = await startConsolePortListener();
+
+  const args = emulatorLaunchArguments({
+    avdName,
+    environment,
+    headless,
+    id,
+    reportConsolePort: listener.port,
+  });
+
+  const emulatorProcess = spawn(emulatorPath, args, {
+    cwd: androidDirectory,
+    detached,
+    env: environment,
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+
+  if (emulatorProcess.pid !== undefined) {
+    onSpawn?.(emulatorProcess.pid);
+  }
+
+  let stderrTail = "";
+
+  emulatorProcess.stderr?.on("data", (chunk: Buffer) => {
+    stderrTail = `${stderrTail}${chunk.toString("utf8")}`.slice(-MAX_STDERR_BYTES);
+  });
+
+  try {
+    const serial = await listener.waitForSerial(emulatorProcess, signal);
+    emulatorProcess.stderr?.resume();
+
+    if (detached) {
+      emulatorProcess.stderr?.destroy();
+      emulatorProcess.unref();
+    }
+
+    return { emulatorProcess, serial };
+  } catch (error) {
+    listener.close();
+
+    if (emulatorProcess.exitCode === null && !emulatorProcess.killed) {
+      emulatorProcess.kill("SIGTERM");
+    }
+
+    const details = stderrTail.trim();
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(details ? `${message}\n${details}` : message, { cause: error });
+  }
+}
+
+function assertEmulatorAlive(
+  emulatorProcess: ChildProcess | undefined,
+  avdName: string,
+  serial: string,
+): void {
+  if (!emulatorProcess) {
+    return;
+  }
+
+  if (emulatorProcess.exitCode !== null || emulatorProcess.signalCode !== null) {
+    const detail = emulatorProcess.signalCode
+      ? `signal ${emulatorProcess.signalCode}`
+      : `status ${emulatorProcess.exitCode ?? 1}`;
+
+    throw new Error(`Android Emulator "${avdName}" (${serial}) exited with ${detail}.`);
+  }
+}
+
+export function assertEmulatorMatchesId({
+  adbPath,
+  emulatorProcess,
+  expectedId,
+  serial,
+}: {
+  adbPath: string;
+  emulatorProcess?: ChildProcess;
+  expectedId: string;
+  serial: string;
+}): void {
+  assertEmulatorAlive(emulatorProcess, expectedId, serial);
+  const actualId = getEmulatorId({ adb: adbPath, serial });
+
+  if (actualId !== expectedId) {
+    throw new Error(
+      `Emulator ${serial} is no longer owned by this run (expected id "${expectedId}", got "${actualId ?? "none"}").`,
+    );
+  }
+}
+
+export async function waitForBoot({
+  adbPath,
+  avdName,
+  emulatorProcess,
+  environment,
+  expectedId,
+  serial,
+  signal,
+}: Pick<AndroidToolchain, "adbPath" | "environment"> & {
+  avdName: string;
+  emulatorProcess?: ChildProcess;
+  expectedId?: string;
+  serial: string;
+  signal?: AbortSignal;
+}): Promise<void> {
+  const deadline = Date.now() + BOOT_TIMEOUT_MS;
+
+  while (Date.now() < deadline) {
+    if (signal?.aborted) {
+      throw new Error(`Cancelled while waiting for AVD "${avdName}" (${serial}) to boot.`);
+    }
+
+    assertEmulatorAlive(emulatorProcess, avdName, serial);
+
+    const deviceState = tryReadCommand({
+      arguments: ["-s", serial, "get-state"],
+      command: adbPath,
+      environment,
+      timeoutMs: COMMAND_TIMEOUT_MS,
+      workingDirectory: androidDirectory,
+    });
+
+    const bootCompleted = tryReadCommand({
+      arguments: ["-s", serial, "shell", "getprop", "sys.boot_completed"],
+      command: adbPath,
+      environment,
+      timeoutMs: COMMAND_TIMEOUT_MS,
+      workingDirectory: androidDirectory,
+    });
+
+    if (deviceState === "device" && bootCompleted === "1") {
+      if (expectedId) {
+        assertEmulatorMatchesId({ adbPath, emulatorProcess, expectedId, serial });
+      }
+
+      return;
+    }
+
+    try {
+      // oxlint-disable-next-line no-await-in-loop -- polls until Android finishes booting
+      await sleep(POLL_INTERVAL_MS, null, { signal });
+    } catch {
+      if (signal?.aborted) {
+        throw new Error(`Cancelled while waiting for AVD "${avdName}" (${serial}) to boot.`);
+      }
+    }
+  }
+
+  throw new Error(
+    `Timed out after ${BOOT_TIMEOUT_MS / 1000} seconds waiting for AVD "${avdName}" (${serial}) to finish booting.`,
+  );
+}
+
+export function uninstallPackages({
+  adbPath,
+  environment,
+  packages,
+  serial,
+}: Pick<AndroidToolchain, "adbPath" | "environment"> & {
+  packages: readonly string[];
+  serial: string;
+}): void {
+  for (const pkg of packages) {
+    spawnSync(adbPath, ["-s", serial, "uninstall", pkg], {
+      cwd: androidDirectory,
+      encoding: "utf8",
+      env: environment,
+      stdio: "ignore",
+      timeout: COMMAND_TIMEOUT_MS,
+    });
+  }
+}
+
+export function stopEmulator({
+  adbPath,
+  emulatorPid,
+  environment,
+  expectedId,
+  serial,
+}: Pick<AndroidToolchain, "adbPath" | "environment"> & {
+  emulatorPid?: number;
+  expectedId?: string;
+  serial?: string;
+}): void {
+  const canKillSerial =
+    serial !== undefined && (!expectedId || getEmulatorId({ adb: adbPath, serial }) === expectedId);
+
+  if (canKillSerial) {
+    spawnSync(adbPath, ["-s", serial, "emu", "kill"], {
+      cwd: androidDirectory,
+      encoding: "utf8",
+      env: environment,
+      stdio: "ignore",
+      timeout: COMMAND_TIMEOUT_MS,
+    });
+  }
+
+  if (emulatorPid && isProcessRunning(emulatorPid)) {
+    try {
+      process.kill(emulatorPid, "SIGTERM");
+    } catch {
+      // Process exited between the liveness check and signal delivery.
+    }
+  }
+}

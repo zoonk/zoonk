@@ -74,6 +74,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.QUICK_EXPLANATION_MINUTES
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.taskBarColumn
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
@@ -390,7 +391,7 @@ private fun GoFurtherRow(
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = onClick,
         leading = { MarkIcon(icon) },
-        supporting = { Text(description) },
+        supporting = listRowDescription(description),
     )
 }
 

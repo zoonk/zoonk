@@ -13,6 +13,7 @@ import {
   anytimeMockResponseSchema,
   mockOptionsResponseSchema,
   mockPlanOfferResultSchema,
+  mockWritingQuerySchema,
   mockWritingSchema,
 } from "../schemas/mocks";
 import { goalPathParamsSchema, mockPathParamsSchema } from "../schemas/paths";
@@ -40,9 +41,9 @@ export const mockPaths = {
   "/goals/{goalId}/mock-writing": {
     get: {
       description:
-        "The run writing the paper of a mock that is being prepared, for the wait on the mock chooser and on a mock stop: the mock the learner last asked to start. A supply run can write several papers. Each paper has its own stream namespace, whether supply started in the background or after a learner asked to start. Ask again every few seconds while `status` is `starting`. Only reads: it never starts a run. Uncached.",
+        "The run writing a requested mock paper. A planned mock keeps its own stream when a learner chooses another paper. A supply run can write several papers. Each paper has its own stream namespace, whether supply started in the background or after a learner asked to start. Ask again every few seconds while `status` is `starting`. Only reads: it never starts a run. Uncached.",
       operationId: "getMockWriting",
-      requestParams: { path: goalPathParamsSchema },
+      requestParams: { path: goalPathParamsSchema, query: mockWritingQuerySchema },
       responses: {
         "200": {
           content: { "application/json": { schema: mockWritingSchema } },
@@ -175,7 +176,7 @@ export const mockPaths = {
   "/mocks/{blockId}/finishes": {
     post: {
       description:
-        "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out), and it's graded, recorded in the learner model and settled (in its session, for the plan's).",
+        "Ends the mock now, like leaving the exam early: unanswered questions count as blank. It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
       operationId: "finishMock",
       requestBody: {
         content: { "application/json": { schema: mockTimeZoneInputSchema } },

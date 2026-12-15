@@ -1,19 +1,5 @@
 import SwiftUI
 
-/// Main's `TaskSegment`: one screen or question of a task.
-enum TaskSegment: Equatable {
-  case ahead
-  case almost
-  case returns
-  case current
-  /// Answered, in a test that never says right or wrong.
-  case done
-  /// Read, or not graded right or wrong (a placement question, a statement left blank).
-  case read
-  case right
-  case wrong
-}
-
 /// Main's `TaskHeaderSegments`: a task's progress under its bar, one segment per screen.
 struct TaskSegments: View {
   let segments: [TaskSegment]
@@ -59,6 +45,8 @@ struct TaskSegments: View {
     case .almost: shape.fill(.warning)
     case .returns: shape.strokeBorder(Color.destructive.opacity(0.6), lineWidth: 1)
     case .read: shape.fill(Color(.foreground).opacity(0.25))
+    case .current where segments.count == 1:
+      shape.strokeBorder(Color.success.opacity(0.6), lineWidth: 1)
     case .current: shape.fill(Color.success.opacity(0.4))
     case .ahead: shape.fill(Color.surface3)
     }
@@ -92,6 +80,9 @@ private struct TaskProgressBar<Progress: View>: ViewModifier {
             .lonePage()
             .scenePadding(.horizontal)
             .padding(.bottom, 4)
+            .frame(maxWidth: .infinity)
+            .background(Color(.background))
+            .overlay(alignment: .bottom) { Divider() }
         }
       }
   }

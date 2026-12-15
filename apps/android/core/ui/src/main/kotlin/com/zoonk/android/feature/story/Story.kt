@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.story
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
@@ -17,19 +16,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -65,6 +58,9 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.TaskBarKeys
+import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.focusReadingAction
+import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
 import kotlinx.coroutines.launch
@@ -380,7 +376,6 @@ internal class BeatChoice(
     val onAccept: () -> Unit,
     val note: (@Composable () -> Unit)? = null,
     val failed: Boolean? = null,
-    val keepsBack: Boolean = false,
     val then: (() -> Unit)? = null,
 )
 
@@ -405,7 +400,6 @@ private fun beatChoice(
                 busy = model.busy,
                 onAccept = { model.accept(glasses) },
                 failed = model.failure.value != null,
-                keepsBack = true,
             )
         }
 
@@ -457,8 +451,9 @@ private fun BeatBar(
             Box(if (failed && open != null) Modifier else Modifier.clearAndSetSemantics {}.drawWithContent {}) { SuggestionSaveError() }
         }
         TaskActions(
-            back = if (open == null || open.keepsBack) ({ StepBackButton(onClick = onBack, enabled = canGoBack) }) else null,
-        ) { main ->
+            back = if (canGoBack && open == null) ({ StepBackButton(onClick = onBack) }) else null,
+        ) { width ->
+            val main = if (chosen) width.focusOnShow() else width.focusReadingAction()
             if (open != null) {
                 OutlinedButton(
                     onClick = {
@@ -470,7 +465,7 @@ private fun BeatBar(
             }
             second?.invoke(beat)
             if (beat is StoryBeat.Certificate) {
-                OutlinedButton(onClick = { onView(beat.code) }) { Text(stringResource(R.string.story_view)) }
+                OutlinedButton(onClick = { onView(beat.code) }) { Text(stringResource(R.string.certificates_view)) }
             }
             when {
                 open != null -> {
@@ -519,42 +514,20 @@ private class StoryChoiceViewModel<T>(
     }
 }
 
-/**
- * The story holds the keyboard as the lesson player does: Enter presses the main button of whichever screen's bar shows, its
- * opening's, a beat's or its ending's ([TaskBarKeys.mainButtons]), and Escape closes, as main's story does.
- */
 @Composable
 private fun StoryKeys(
     onClose: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val keys = remember { TaskBarKeys(mainButtons = true) }
-    val focus = remember { FocusRequester() }
-    val close by rememberUpdatedState(onClose)
-    LaunchedEffect(focus) { focus.requestFocus() }
-
     Box(
-        Modifier
-            .focusRequester(focus)
-            .focusable()
-            .onKeyEvent { event ->
-                event.type == KeyEventType.KeyDown &&
-                    event.nativeKeyEvent.repeatCount == 0 &&
-                    when (event.key) {
-                        Key.Enter, Key.NumPadEnter -> {
-                            keys.press(TaskBarKey.Main)
-                        }
-
-                        Key.Escape -> {
-                            close()
-                            true
-                        }
-
-                        else -> {
-                            false
-                        }
-                    }
-            },
+        Modifier.screenKeys { event ->
+            when (event.key) {
+                Key.Enter, Key.NumPadEnter -> keys.press(TaskBarKey.Main)
+                Key.Escape -> true.also { onClose() }
+                else -> false
+            }
+        },
     ) {
         CompositionLocalProvider(LocalTaskBarKeys provides keys) { content() }
     }

@@ -7,7 +7,6 @@ import {
   getReaderScript,
   loadReadingScripts,
 } from "../language/reading-script/_utils/reader-script";
-import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
@@ -195,11 +194,10 @@ export async function startLibraryLesson({
 
   const opened = await openLessonRun({
     askedRedoBlockId: askedRedo ? askedRedo.id : null,
-    bindSession: studySessionId !== null,
     lesson,
     now,
     studySessionId,
-    timeZone: await getLearnerTimeZone({ timeZone: input.timeZone, userId }),
+    timeZone: input.timeZone,
     userId,
   });
 

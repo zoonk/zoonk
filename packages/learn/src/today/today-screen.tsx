@@ -33,7 +33,7 @@ export type { TodayHostNotices } from "./today-context";
 
 const WRITING_REFRESH_MS = 5000;
 
-const NO_MISTAKES: MistakeAvailability = { ready: 0 };
+const NO_MISTAKES: MistakeAvailability = { ready: 0, resume: false };
 
 const NOTICE_CLASS = "max-[72rem]:-mt-4";
 

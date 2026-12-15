@@ -11,11 +11,6 @@ func localizedCourseCategories(locale: Locale = .current) -> [CourseCategory] {
   }
 }
 
-func catalogText(_ value: String?) -> String? {
-  let normalizedValue = value?.trimmingCharacters(in: .whitespacesAndNewlines)
-  return normalizedValue?.isEmpty == false ? normalizedValue : nil
-}
-
 extension CourseCategory {
   var localizedTitle: LocalizedStringResource {
     switch self {

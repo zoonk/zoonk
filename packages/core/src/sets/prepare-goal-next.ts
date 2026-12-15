@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { reuseLessonsAsk } from "../lookahead/_utils/lessons-asked";
 import { getSession } from "../users/get-session";
@@ -25,7 +26,9 @@ export async function prepareGoalNext(input: PrepareGoalNextInput): Promise<Prep
     return { status: "goalNotActive" };
   }
 
-  const next = await loadGoalNext({ goal, now: new Date(), timeZone: input.timeZone });
+  const now = new Date();
+  const preview = await studyGoalAt({ goal, now, timeZone: input.timeZone });
+  const next = await loadGoalNext({ goal: preview, now });
 
   if (!next) {
     return { status: "planNotReady" };

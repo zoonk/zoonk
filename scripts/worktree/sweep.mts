@@ -19,6 +19,11 @@ import {
 import { homedir, userInfo } from "node:os";
 import path from "node:path";
 import { shutDownIdleEmulators } from "../../apps/android/scripts/emulators.mts";
+import {
+  API_CLIENT_READY_FILE,
+  apiClientToolDirectory,
+} from "../../apps/apple/scripts/api-client-tool.mts";
+import { apiClientCacheDirectory } from "../../apps/apple/scripts/api-client.mts";
 import { READY_FILE, swiftPackagesDirectory } from "../../apps/apple/scripts/swift-packages.mts";
 import {
   reclaimOrphanedTestSimulators,
@@ -51,6 +56,13 @@ const logPath = path.join(cacheDirectory, "sweep.log");
 
 // Leads keep their notes, reports and evidence here, and copied builds pile up beside them.
 const reviewDirectory = path.join(homedir(), "zoonk-review");
+
+const SHARED_CACHES = [
+  { baseDirectory: swiftPackagesDirectory, readyFile: READY_FILE },
+  { baseDirectory: xcodeCasDirectory, readyFile: CAS_LAST_USED_FILE },
+  { baseDirectory: apiClientCacheDirectory, readyFile: API_CLIENT_READY_FILE },
+  { baseDirectory: apiClientToolDirectory, readyFile: API_CLIENT_READY_FILE },
+];
 
 const GRADLE_SCRIPTS = [
   "build.gradle.kts",
@@ -241,52 +253,27 @@ function moveToTrash(target: string): void {
   }
 }
 
-function removeUnusedSwiftPackages({
+function removeUnusedCacheEntries({
+  baseDirectory,
   now,
+  readyFile,
   remove,
 }: {
+  baseDirectory: string;
   now: number;
+  readyFile: string;
   remove: (target: string) => void;
 }): void {
   const isUnused = (directory: string) =>
-    now - lastChange(path.join(directory, READY_FILE), 0) >= UNUSED_SWIFT_PACKAGES_MS;
+    now - lastChange(path.join(directory, readyFile), 0) >= UNUSED_SWIFT_PACKAGES_MS;
 
-  const unused = readEntries(swiftPackagesDirectory)
+  const unused = readEntries(baseDirectory)
     .filter((entry) => entry.isDirectory())
-    .map(({ name }) => path.join(swiftPackagesDirectory, name))
+    .map(({ name }) => path.join(baseDirectory, name))
     .filter((directory) => isUnused(directory));
 
   for (const directory of unused) {
-    // A build holds the lock while it downloads the folder.
-    const lock = tryExclusiveLock(`${directory}.lock`);
-
-    if (lock !== undefined) {
-      if (isUnused(directory)) {
-        remove(directory);
-      }
-
-      closeSync(lock);
-    }
-  }
-}
-
-function removeUnusedXcodeCas({
-  now,
-  remove,
-}: {
-  now: number;
-  remove: (target: string) => void;
-}): void {
-  const isUnused = (directory: string) =>
-    now - lastChange(path.join(directory, CAS_LAST_USED_FILE), 0) >= UNUSED_SWIFT_PACKAGES_MS;
-
-  const unused = readEntries(xcodeCasDirectory)
-    .filter((entry) => entry.isDirectory())
-    .map(({ name }) => path.join(xcodeCasDirectory, name))
-    .filter((directory) => isUnused(directory));
-
-  for (const directory of unused) {
-    // A build holds the lock while preparing or refreshing `.last-used`.
+    // A build holds the lock while populating or refreshing the ready stamp.
     const lock = tryExclusiveLock(`${directory}.lock`);
 
     if (lock !== undefined) {
@@ -351,8 +338,10 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
   }
 
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
-  removeUnusedSwiftPackages({ now, remove });
-  removeUnusedXcodeCas({ now, remove });
+
+  for (const cache of SHARED_CACHES) {
+    removeUnusedCacheEntries({ ...cache, now, remove });
+  }
 
   if (process.platform === "darwin") {
     reclaimOrphanedTestSimulators({ dryRun, report });

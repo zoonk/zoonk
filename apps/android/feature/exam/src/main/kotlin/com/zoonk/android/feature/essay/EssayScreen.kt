@@ -889,7 +889,7 @@ internal fun WritingRefused(
                 if (returnsOn?.isAfter(LocalDate.now().plusDays(1)) == true) {
                     gradingReturnsLine(returnsOn)
                 } else {
-                    stringResource(R.string.essay_more_tomorrow)
+                    stringResource(R.string.essay_write_tomorrow)
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge,

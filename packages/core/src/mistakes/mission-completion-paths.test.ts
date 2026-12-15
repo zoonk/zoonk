@@ -76,7 +76,7 @@ async function missionDay({
     userId,
   });
 
-  await studySessionBlockFixture({ sessionId: day.id });
+  await studySessionBlockFixture({ sessionId: day.id, startedAt: NOW });
   return day;
 }
 
@@ -204,7 +204,7 @@ describe("missions completed outside a study block", () => {
       userId: user.id,
     });
 
-    await studySessionBlockFixture({ sessionId: day.id });
+    await studySessionBlockFixture({ sessionId: day.id, startedAt: NOW });
 
     const thread = await prisma.lessonQuestionThread.create({
       data: { goalId: goal.id, kind: "plan", userId: user.id },

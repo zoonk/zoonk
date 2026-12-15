@@ -3,6 +3,8 @@ import SwiftUI
 /// Main's `TutorPlanChange`: the question, one consequence, "All changes" and the two answers;
 /// once answered, what it did and Undo while the plan is still as the change left it.
 struct TutorPlanChangeCard: View {
+  @Environment(\.tutorPrimaryAction) private var primaryAction
+
   let change: Components.Schemas.PlanChange
   let turnID: String
   let conversation: TutorConversation
@@ -60,12 +62,15 @@ struct TutorPlanChangeCard: View {
           PlanEffectDiff(effect: facts?.effect, repriced: repriced, summary: facts?.deepen == nil)
 
           if let date = facts?.officialDate?.date {
-            Text(
-              "The official exam date is \(PlanDate.format(date, .sentence, today: PlanDate.today())).",
-              tableName: "Tutor",
-              comment:
-                "Under a change that moves the exam off its official date; the argument is a day like \"May 5\""
-            )
+            let target = facts?.operations.last { $0.kind == "setTargetDate" }?.targetDate
+            let day = PlanDate.format(date, .sentence, today: PlanDate.today())
+            Group {
+              if let target, target > date {
+                Text("That's after the official exam date, \(day).", tableName: "Tutor")
+              } else {
+                Text("The official exam date is \(day).", tableName: "Tutor")
+              }
+            }
             .typeStyle(.note.weight(.medium))
           }
         }
@@ -109,7 +114,7 @@ struct TutorPlanChangeCard: View {
               : Text(
                 "Change my plan", tableName: "Tutor")
           }
-          .buttonStyle(.mainAction)
+          .buttonStyle(primaryAction?.changeStyle ?? .mainAction)
           .buttonSizing(.flexible)
         }
 
@@ -273,20 +278,20 @@ private struct TutorDeepenRows: View {
 
     VStack(alignment: .leading, spacing: 0) {
       ForEach(titled.indices, id: \.self) { index in
-        if index > 0 { Divider() }
+        if index > 0 { RowDivider() }
         incoming(titled[index], count: 1)
       }
 
       if writing > 0 {
-        if !titled.isEmpty { Divider() }
+        if !titled.isEmpty { RowDivider() }
         incoming(.init(kind: .new, title: nil), count: writing)
       }
 
       if !deepen.donors.isEmpty {
-        Divider().padding(.top, 8)
+        RowDivider().padding(.top, 8)
 
         ForEach(deepen.donors, id: \.area) { donor in
-          if donor.area != deepen.donors.first?.area { Divider() }
+          if donor.area != deepen.donors.first?.area { RowDivider() }
           donorRow(donor)
         }
       }

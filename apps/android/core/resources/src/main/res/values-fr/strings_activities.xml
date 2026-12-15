@@ -3,17 +3,12 @@
 {
   "activities_badge_before_after": "28857ae805e3b8f6a3380199edc3d554b6db7666fc50972a939e577c4790de45",
   "activities_badge_estimate_first": "e3aa26f0069e7bddd19742c12f619249e851e232b61c602478b70b677761e181",
-  "activities_badge_find_error": "d01dede584ea84496f01997658a3d7db719e65950868fdb0e94dc321b56ef872",
-  "activities_badge_read_chart": "2f948a408d2075da25f0ca9b9e3c937f877d64d57c306dcb5f4844dfe0a60819",
-  "activities_badge_reply": "5b74c9b826ccc16d155c83ba5c9b20d573261ad449fe6503790b287a572a32a3",
-  "activities_badge_spot_pattern": "ce3e31dc9268dc703657e2a5b0920426c0f14205b25ab6cd0fbb17513a4a0578",
   "activities_badge_step_by_step": "1dc11755e93eebc35ed6e69f901f2c96f7626626668505099b7ca637edf00631",
   "activities_before_after_less": "fc51f7c0a58695f65f9863d1f2937da607a8a2d5065f0ea248dca610b1ed4a10",
   "activities_before_after_more": "d27c122578ceaeb105236003ff7070721651d9ffe9550f3ecf779f4150356d19",
   "activities_before_after_no_change": "966aac4b88580ce642e65e7f2cf16c1b9a1f4d23a6e801efe0ae59502ee0ca08",
   "activities_before_after_show": "8048ce0421b438bd9c4b6c29d8d712af94f85b23c488c230aa68e55cc22a14ae",
   "activities_chart_description": "810740cad97dc770b78367ff32d92d3ece215d9b145896f80d66cc855512b5a6",
-  "activities_chart_rate": "ac58a1c60aee4a9e88d26c9d18e032ce5dff3762ff7796d70497866507699552",
   "activities_chart_span": "6d8c3041758d4a403867fe019b7403230330967f96c85cbd3595a6350a115c22",
   "activities_chart_spans": "717de437001a9221bd3d5e17d9724c3f1b67d06342c532ea68e14d45c2183d72",
   "activities_correct_answer": "2e0ea4f348f32fcca2348c8069764db6cb64f6f4d98b960c8b127be6f78b3b72",
@@ -64,12 +59,8 @@
 <resources>
     <!-- A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count. -->
     <string name="activities_badge_estimate_first">Ton estimation compte</string>
-    <string name="activities_badge_read_chart">Lis le graphique</string>
     <string name="activities_badge_before_after">Avant et après</string>
-    <string name="activities_badge_find_error">Trouve l’erreur</string>
     <string name="activities_badge_step_by_step">Pas à pas</string>
-    <string name="activities_badge_spot_pattern">Repère la régularité</string>
-    <string name="activities_badge_reply">Réponds</string>
     <string name="activities_guess_scale">Une échelle de %1$s à %2$s.</string>
     <string name="activities_guess_scale_revealed">Une échelle de %1$s à %2$s. La valeur réelle est %3$s.</string>
     <string name="activities_guess_real_value">Valeur réelle : %1$s</string>
@@ -90,7 +81,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s : %2$s.</string>
     <string name="activities_chart_spans">Parties du graphique à mesurer</string>
-    <string name="activities_chart_rate">%1$s par %2$s</string>
     <string name="activities_find_error_ai_asked">Quelqu’un a posé une question à un assistant IA</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Problème</string>

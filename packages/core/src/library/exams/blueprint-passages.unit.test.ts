@@ -5,7 +5,7 @@ const PAGE = [
   "The exam has a compulsory paper and two optional papers.",
   "Choose your optional papers:",
   "• Geography",
-  "• Music",
+  "• History",
   "Compulsory paper: 40 questions.",
 ].join("\n");
 
@@ -20,23 +20,32 @@ function quote(passage: string) {
 
 describe(toClaimSource, () => {
   it("cites a quoted list item with the line that introduces its list", () => {
-    expect(quote("• Music")).toStrictEqual(["• Music", "Choose your optional papers:"]);
+    expect(quote("• History")).toStrictEqual(["• History", "Choose your optional papers:"]);
   });
 
   it("cites a list item the page lists twice as it is, since its list is unclear", () => {
-    const text = `${PAGE}\nPapers withdrawn this year:\n• Music`;
+    const text = `${PAGE}\nPapers withdrawn this year:\n• History`;
 
     expect(
       toClaimSource({
         documents: [{ sourceId: "notice", text }],
-        passages: [{ document: 1, passage: "• Music" }],
+        passages: [{ document: 1, passage: "• History" }],
       }).citations.map((citation) => citation.passage),
-    ).toStrictEqual(["• Music"]);
+    ).toStrictEqual(["• History"]);
   });
 
-  it("cites a quote that isn't a list item as it is", () => {
-    expect(quote("Compulsory paper: 40 questions.")).toStrictEqual([
-      "Compulsory paper: 40 questions.",
-    ]);
+  it("omits missing documents and unmatched quotes from the evidence for a count", () => {
+    const passage = "Compulsory paper: 40 questions.";
+
+    expect(
+      toClaimSource({
+        documents: DOCUMENTS,
+        passages: [
+          { document: 2, passage },
+          { document: 1, passage: "Compulsory paper: 50 questions." },
+          { document: 1, passage },
+        ],
+      }),
+    ).toStrictEqual({ citations: [{ passage, sourceId: "notice" }], found: true });
   });
 });

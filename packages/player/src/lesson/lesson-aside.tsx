@@ -281,7 +281,11 @@ function ScreenAside({ step }: { step: PlayableLibraryStep }) {
       }
     >
       {recap && <LessonRecap mark={mark} step={recap.step} />}
-      {showsOutline && <LessonOutline />}
+      {showsOutline && (
+        <TaskAsideContent className="with-aside:group-data-aside/task:pt-0">
+          <LessonOutline />
+        </TaskAsideContent>
+      )}
       <TutorDock />
     </TaskAside>
   );
@@ -304,7 +308,7 @@ export function LessonAside() {
 
   if (state.phase === "completed" && lesson.summary) {
     return (
-      <TaskAside label={t("Lesson map")} scrollsByKeyboard title={t("Lesson map")}>
+      <TaskAside label={t("Lesson map")} title={t("Lesson map")}>
         <LessonMap map={lesson.summary} title={lesson.title} />
       </TaskAside>
     );

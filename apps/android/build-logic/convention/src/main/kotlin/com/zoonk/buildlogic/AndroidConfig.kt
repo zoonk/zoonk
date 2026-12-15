@@ -5,6 +5,7 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
@@ -13,11 +14,17 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 /** What every Android module shares: SDKs, Kotlin, Compose, lint and the JVM unit tests. */
 internal fun Project.configureAndroid(android: CommonExtension) {
     pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
-    val runsTests = runsTestsInShard()
-    // Each module's tests boot Robolectric in a JVM of their own, and one per core starves the machine.
+    // Each module's tests boot Robolectric in a JVM of their own, and one per core starves a machine
+    // that is also compiling. CI passes `-Pzoonk.testJvms` once it has restored main's last build,
+    // where compiling takes seconds and the cores are free for tests.
     val testJvms =
         gradle.sharedServices.registerIfAbsent("unitTestJvms", TestJvms::class.java) {
-            maxParallelUsages.set((Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1))
+            maxParallelUsages.set(
+                providers
+                    .gradleProperty("zoonk.testJvms")
+                    .map(String::toInt)
+                    .orElse((Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 2)),
+            )
         }
 
     android.apply {
@@ -32,8 +39,14 @@ internal fun Project.configureAndroid(android: CommonExtension) {
 
         lint.apply {
             abortOnError = true
-            lintConfig = rootProject.file("lint.xml")
+            lintConfig =
+                isolated.rootProject.projectDirectory
+                    .file("lint.xml")
+                    .asFile
             warningsAsErrors = true
+            // Lint skips test sources, and test fixtures are test code too. Each analysis loads the
+            // whole classpath before it reads a file, so a fixture's costs as much as a small module's.
+            ignoreTestFixturesSources = true
             // With warnings as errors, these newer-version checks would fail an unchanged tree whenever a release ships.
             disable +=
                 setOf(
@@ -66,7 +79,8 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 // C2 compilation costs more than it saves there, and C1 alone would shrink the code cache to 48 MB.
                 test.jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=240m")
                 test.maxHeapSize = "2g"
-                test.enabled = runsTests
+                // Gradle's short format drops an assertion's message, so a failure in CI would say only its line.
+                test.testLogging.exceptionFormat = TestExceptionFormat.FULL
                 val shots = providers.gradleProperty("zoonk.shots").getOrElse("")
                 val drawOnly = providers.gradleProperty("zoonk.drawOnly").getOrElse("false")
                 // Name review render classes *Screenshots or *Shots and run them with -Pzoonk.shots=<folder>.
@@ -78,7 +92,9 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 // Core's base-map drawings, which `FixtureBaseMaps` reads as the API serves them.
                 test.fixturePath(
                     "zoonk.baseMaps",
-                    rootProject.file("../../packages/core/src/library/activities/base-maps/generated"),
+                    isolated.rootProject.projectDirectory
+                        .file("../../packages/core/src/library/activities/base-maps/generated")
+                        .asFile,
                 )
             }
         }
@@ -87,20 +103,10 @@ internal fun Project.configureAndroid(android: CommonExtension) {
     extensions.configure<KotlinAndroidProjectExtension> { configureKotlin(this, compilerOptions) }
 
     extensions.configure<ComposeCompilerGradlePluginExtension> {
-        stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
+        stabilityConfigurationFiles.add(isolated.rootProject.projectDirectory.file("compose-stability.conf"))
     }
 
     dependencies { "lintChecks"(project(":lint-checks")) }
-}
-
-/** CI spreads the modules' tests over several machines: `-Pzoonk.testShard=<n>/<count>` runs every count-th module's. */
-private fun Project.runsTestsInShard(): Boolean {
-    val shard = providers.gradleProperty("zoonk.testShard").orNull ?: return true
-    val (index, count) = shard.split("/").map(String::toInt)
-    return rootProject.subprojects
-        .map { it.path }
-        .sorted()
-        .indexOf(path) % count == index - 1
 }
 
 private const val COMPILE_SDK = 37

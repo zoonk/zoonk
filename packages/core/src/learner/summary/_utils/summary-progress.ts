@@ -1,17 +1,14 @@
 import { type Subscription, type UserLearningProfile } from "@zoonk/db";
 import { calculateBeltLevel } from "@zoonk/utils/belt-level";
-import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getUsageResets } from "../../../entitlements/_utils/usage-periods";
 import { resolveProfileBuddy } from "../../../profile/default-buddy";
 import { projectPersistedEnergy } from "../../../progress/energy";
+import { isLearningDay } from "../../../progress/progress-metrics";
 import { hasUserLearningProgress } from "../../../progress/user-progress";
+import { getNextMidnight } from "../../_utils/local-time";
 import { type LearnerSummary } from "../learner-summary-contract";
-import { type LearnerFacts, type StudyDay } from "./load-learner-facts";
-
-function toLocalDate(day: StudyDay): number {
-  return new Date(`${day.date}T00:00:00.000Z`).getTime();
-}
+import { type LearnerFacts } from "./load-learner-facts";
 
 export function getSummaryProgress({
   facts,
@@ -34,11 +31,7 @@ export function getSummaryProgress({
 
   const learned = hasUserLearningProgress(progress) ? progress : null;
   const belt = learned ? calculateBeltLevel(Number(learned.totalBrainPower)) : null;
-  const today = localDate.getTime();
-
-  const studiedToday = facts.recentStudyDays.some(
-    (day) => toLocalDate(day) === today && day.timeSpentSeconds > 0,
-  );
+  const studiedToday = isLearningDay(facts);
 
   const energy = learned
     ? projectPersistedEnergy({ persistedEnergy: learned, targetDate: localDate, timeZone })
@@ -61,10 +54,6 @@ function getSubscriptionChanges(subscription: Subscription | null): Date[] {
   return [subscription.trialEnd, subscription.periodEnd, subscription.cancelAt].filter(
     (date): date is Date => date !== null,
   );
-}
-
-function getNextMidnight({ localDate, timeZone }: { localDate: Date; timeZone: string }): Date {
-  return getStartOfLocalDay({ localDate: new Date(localDate.getTime() + MS_PER_DAY), timeZone });
 }
 
 export function getNextChangeAt({

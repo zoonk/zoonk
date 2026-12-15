@@ -1,6 +1,7 @@
 package com.zoonk.android.ui.theme
 
-import androidx.annotation.FontRes
+import android.content.Context
+import android.graphics.Typeface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
@@ -9,8 +10,10 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.AndroidFont
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontLoadingStrategy
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
@@ -20,7 +23,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.zoonk.android.R
 
 /*
  * Main's type roles (`text-*` in globals.css, measured at 390px), the same numbers as the Apple app's
@@ -28,21 +30,46 @@ import com.zoonk.android.R
  * every weight before Compose picks a font (API 31+), so each family carries the heavier weights too.
  */
 
-private fun variable(
-    @FontRes font: Int,
-): FontFamily =
+private class GeistFont(
+    val path: String,
+    override val weight: FontWeight,
+) : AndroidFont(FontLoadingStrategy.Blocking, Loader, FontVariation.Settings()) {
+    override val style = FontStyle.Normal
+
+    private object Loader : TypefaceLoader {
+        override fun loadBlocking(
+            context: Context,
+            font: AndroidFont,
+        ): Typeface? {
+            val face = font as GeistFont
+            val weight = face.weight.weight
+            // The axis shapes Geist. Android matches missing scripts by the face's separate weight,
+            // and needs at least 600 to select bold when the system has only regular and bold.
+            val fallback = if (weight > FontWeight.Normal.weight) maxOf(weight, FontWeight.SemiBold.weight) else weight
+            return Typeface
+                .Builder(context.assets, face.path)
+                .setFontVariationSettings("'wght' $weight")
+                .setWeight(fallback)
+                .build()
+        }
+
+        override suspend fun awaitLoad(
+            context: Context,
+            font: AndroidFont,
+        ): Typeface? = loadBlocking(context, font)
+    }
+}
+
+private fun variable(path: String): FontFamily =
     FontFamily(
-        // Geist's `wght` axis runs from 100 to 900; the roles use 550, 620 and 640 too, and Bold Text's 850 and up.
-        ((100..900 step 50) + listOf(620, 640)).map {
-            Font(font, FontWeight(it), variationSettings = FontVariation.Settings(FontVariation.weight(it)))
-        },
+        ((100..900 step 50) + listOf(620, 640)).map { GeistFont(path, FontWeight(it)) },
     )
 
 /** Main's `font-sans`. Scripts it lacks (Japanese, Korean, Arabic) fall back to the system's, as on main. */
-val Geist = variable(R.font.geist)
+val Geist = variable("fonts/geist.ttf")
 
 /** Main's `font-mono`: data that lines up (minutes, counts, dates), the eyebrow and code. Fixed width, so its figures are tabular. */
-val GeistMono = variable(R.font.geist_mono)
+val GeistMono = variable("fonts/geist_mono.ttf")
 
 /** Main's `body`: every role but the readouts and titles keeps its slight tightening. */
 private const val BODY_TRACKING = -0.006f
@@ -60,17 +87,20 @@ private fun TextStyle.role(
         fontWeight = FontWeight(weight),
         lineHeight = lineHeight.sp,
         letterSpacing = tracking.em,
+        lineBreak = LineBreak.Paragraph,
         // Text without letters ("+50", "−3", "<1%") reads left to right in every language, even in a mirrored screen.
         textDirection = TextDirection.ContentOrLtr,
     )
 
 /**
- * Main's titles and questions balance their lines (`text-balance`), so a wrapped one never leaves a word alone, by the
- * normal rules: Compose's `LineBreak.Heading` also loosens them, which lets a Japanese line start with 々 in any app
- * language. Where a line may break between words is the theme's ([wrappedFor]), so this keeps it.
+ * Balance lines without loosening Japanese punctuation rules as `LineBreak.Heading` does.
+ * Keep the theme's phrase boundaries ([wrappedFor]) and never start a line with 々.
  */
 fun TextStyle.balanced(): TextStyle =
     copy(lineBreak = lineBreak.copy(strategy = LineBreak.Strategy.Balanced, strictness = LineBreak.Strictness.Normal))
+
+/** Appending to a draft must not move words between earlier lines. Keep the language's word boundaries. */
+internal fun TextStyle.forEditing(): TextStyle = copy(lineBreak = lineBreak.copy(strategy = LineBreak.Strategy.Simple))
 
 /** This look on a short label or control, which wraps as the theme's [label] does: balanced, and between phrases in Japanese and Korean. */
 fun TextStyle.wrappedAs(label: TextStyle): TextStyle = copy(lineBreak = label.lineBreak, localeList = label.localeList)
@@ -152,9 +182,9 @@ internal val ZoonkTypeRoles =
     with(material) {
         ZoonkTypography(
             sectionTitle = titleSmall.role(14f, 600, 20f, -0.01f).balanced(),
-            data = labelMedium.role(12f, 400, 16f, family = GeistMono),
-            eyebrow = labelSmall.role(11.5f, 400, 16f, family = GeistMono),
-            label = labelSmall.role(11.5f, 550, 16f, 0.04f),
+            data = labelMedium.role(12f, 400, 16f, family = GeistMono).balanced(),
+            eyebrow = labelSmall.role(11.5f, 400, 16f, family = GeistMono).balanced(),
+            label = labelSmall.role(11.5f, 550, 16f, 0.04f).balanced(),
             lead = bodyLarge.role(17f, 400, 26f, -0.01f),
             lessonText = bodyLarge.role(18f, 400, 29.25f),
             context = bodyLarge.role(16f, 400, 26f),
@@ -162,9 +192,9 @@ internal val ZoonkTypeRoles =
             sheetTitle = titleMedium.role(18f, 600, 22.5f).balanced(),
             sheetText = bodyLarge.role(15f, 400, 22.5f),
             compact = bodyMedium.role(13f, 400, 18f),
-            verdictLabel = labelLarge.role(14f, 500, 20f),
-            tag = labelSmall.role(11.5f, 550, 16f),
-            key = labelSmall.role(11.5f, 500, 16f, 0f, family = GeistMono).copy(fontFeatureSettings = "ss09"),
+            verdictLabel = labelLarge.role(14f, 500, 20f).balanced(),
+            tag = labelSmall.role(11.5f, 550, 16f).balanced(),
+            key = labelSmall.role(11.5f, 500, 16f, 0f, family = GeistMono).copy(fontFeatureSettings = "ss09").balanced(),
             message = bodyLarge.role(15f, 400, 23.25f),
             // Code wraps as an editor does: each row as full as it gets, never balanced.
             code = bodyMedium.role(14f, 400, 24f, 0f, family = GeistMono).copy(lineBreak = LineBreak.Simple),
@@ -222,31 +252,30 @@ internal fun Typography.wrappedFor(language: String): Typography =
         }
     }
 
-internal fun ZoonkTypography.wrappedFor(language: String): ZoonkTypography =
-    when (language) {
-        "ko" -> {
-            val phrase = phraseLocale(language)
-            copy(
-                sectionTitle = sectionTitle.byPhrase(phrase),
-                lead = lead.byPhrase(phrase),
-                lessonText = lessonText.byPhrase(phrase),
-                context = context.byPhrase(phrase),
-                question = question.byPhrase(phrase),
-                sheetTitle = sheetTitle.byPhrase(phrase),
-                sheetText = sheetText.byPhrase(phrase),
-                compact = compact.byPhrase(phrase),
-            )
-        }
-
-        "ja" -> {
-            val phrase = phraseLocale(language)
-            copy(label = label.byPhrase(phrase), tag = tag.byPhrase(phrase))
-        }
-
-        else -> {
-            this
-        }
-    }
+internal fun ZoonkTypography.wrappedFor(language: String): ZoonkTypography {
+    if (language != "ja" && language != "ko") return this
+    val phrase = phraseLocale(language)
+    val labels =
+        copy(
+            label = label.byPhrase(phrase),
+            tag = tag.byPhrase(phrase),
+            verdictLabel = verdictLabel.byPhrase(phrase),
+            eyebrow = eyebrow.byPhrase(phrase),
+            data = data.byPhrase(phrase),
+        )
+    if (language == "ja") return labels
+    return labels.copy(
+        sectionTitle = sectionTitle.byPhrase(phrase),
+        lead = lead.byPhrase(phrase),
+        lessonText = lessonText.byPhrase(phrase),
+        context = context.byPhrase(phrase),
+        question = question.byPhrase(phrase),
+        sheetTitle = sheetTitle.byPhrase(phrase),
+        sheetText = sheetText.byPhrase(phrase),
+        compact = compact.byPhrase(phrase),
+        message = message.byPhrase(phrase),
+    )
+}
 
 private fun phraseLocale(language: String) = LocaleList("$language-u-lw-phrase")
 

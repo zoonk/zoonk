@@ -1,8 +1,8 @@
 "use client";
 
-import { charactersLeftNearLimit } from "@zoonk/ui/lib/characters-left";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ComponentProps, Suspense, createContext, use, useId, useState } from "react";
+import { charactersLeftNearLimit } from "../lib/characters-left";
 
 type CharactersLeftWords = React.ComponentType<{ count: number }>;
 
@@ -185,8 +185,13 @@ export function useCharactersLeft<T extends Field>(
     style: {
       ...style,
       "--characters-left-room": roomFor({ blockEnd, inlineEnd, lines }),
+      "--count-row": left !== null && lines === "many" ? COUNT_ROW : undefined,
       anchorName: anchor,
-      ...(left !== null && heldHeight !== null && { maxHeight: heldHeight }),
+      ...(left !== null &&
+        heldHeight !== null && {
+          "--held-height": `${heldHeight}px`,
+          maxHeight: "var(--whole-lines, var(--held-height))",
+        }),
     },
   };
 

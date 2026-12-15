@@ -9,6 +9,7 @@ import {
   runForegroundCommand,
 } from "../../../scripts/dev/process.mts";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
+import { ensureApiClient } from "./api-client.mts";
 import { assertDeviceUnclaimed, deviceClaims } from "./device-claims.mts";
 import { type Lease, leaseSimulator, releaseLease } from "./leases.mts";
 import {
@@ -87,6 +88,7 @@ async function buildForTesting({
   derivedDataPath: string;
   testProductsPath: string;
 }): Promise<CommandResult> {
+  ensureApiClient();
   const turn = await waitForTurn();
 
   try {
@@ -107,7 +109,7 @@ async function buildForTesting({
       ],
       command,
       currentDirectory: process.cwd(),
-      environment: { ...process.env, ...turn?.environment },
+      environment: { ...process.env, ZOONK_API_CLIENT_READY: "1", ...turn?.environment },
       stdio: ["inherit", "inherit", "inherit"],
     });
   } finally {
@@ -188,7 +190,7 @@ async function test({
         ],
         command,
         currentDirectory: process.cwd(),
-        environment: { ...process.env, ...turn?.environment },
+        environment: { ...process.env, ZOONK_API_CLIENT_READY: "1", ...turn?.environment },
         // xcodebuild holds the lease too, so it stays taken while tests run even if this script dies.
         stdio: ["inherit", "inherit", "inherit", lease.descriptor],
       });

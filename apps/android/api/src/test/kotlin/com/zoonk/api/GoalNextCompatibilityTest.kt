@@ -13,7 +13,7 @@ import java.io.File
 class GoalNextCompatibilityTest {
     @Test
     fun readsWhatComesNext() {
-        val fixtures = File("../../../packages/core/fixtures/goal-next.json")
+        val fixtures = File(System.getProperty("zoonk.goalNextFixtures").orEmpty())
         ApiJson.parseToJsonElement(fixtures.readText()).jsonObject.forEach { (name, response) ->
             when (val next = ApiJson.decodeFromJsonElement<GoalNext>(response)) {
                 is GoalNext.GoalNextSetValue -> {

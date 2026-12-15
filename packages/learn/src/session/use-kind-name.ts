@@ -3,7 +3,7 @@
 import { useExtracted } from "next-intl";
 import { type LearnKind } from "../_components/kind-tile";
 
-/** A kind of study step in a word or two, for the chip over the next stop's title. */
+/** A kind of study step in a word or two, for the spoken name of the next mark. */
 export function useKindName() {
   const t = useExtracted("stepKinds");
 

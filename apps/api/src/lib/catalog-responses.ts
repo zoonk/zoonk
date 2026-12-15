@@ -95,6 +95,7 @@ export function toCourseResource(course: CourseResource) {
     levels: course.levels,
     organization: toCourseOrganization(course.organization),
     quickTestMinutes: course.quickTestMinutes,
+    release: course.release,
     slug: course.slug,
     supportsEditions: supportsCourseEditions(course),
     targetLanguage: course.targetLanguage,

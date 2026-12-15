@@ -19,7 +19,10 @@ dependencies {
     testImplementation(testFixtures(project(":feature:plan")))
 }
 
-val goalNextFixtures = rootProject.file("../../packages/core/fixtures/goal-next.json")
+val goalNextFixtures =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/core/fixtures/goal-next.json")
+        .asFile
 
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.goalNextFixtures", goalNextFixtures)

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { prisma } from "@zoonk/db";
 import { type Page, expect, test } from "./fixtures";
-import { openAs, playStudyLesson } from "./study-flow";
+import { goOnTo, openAs, playStudyLesson } from "./study-flow";
 import { createStudySet, findTodayStart } from "./study-set";
 
 /** `startedLessonId` is a lesson the learner started elsewhere, such as the Library, with one of them. */
@@ -26,7 +26,7 @@ async function expectUsedUp(page: Page) {
 }
 
 test.describe("A free learner out of lessons", () => {
-  test("reads it on the next lesson before any tap, and Start on Today leads there", async ({
+  test("offers Subscribe on Today and explains the limit on the locked lesson", async ({
     browser,
   }) => {
     const { goal, user } = await createStudySet();
@@ -36,8 +36,18 @@ test.describe("A free learner out of lessons", () => {
     await page.goto("/session");
     await expectUsedUp(page);
 
-    await page.goto("/today");
-    await findTodayStart(page).click();
+    await page.getByRole("link", { name: "Leave" }).click();
+
+    await expect(page).toHaveURL((url) => url.pathname === "/today");
+
+    await expect(page.getByRole("link", { name: /^Subscribe/u })).toHaveAttribute(
+      "href",
+      /\/subscription$/u,
+    );
+
+    await expect(findTodayStart(page)).toHaveCount(0);
+
+    await page.getByRole("link", { name: /^Discounts in your head/u }).click();
 
     await expect(page).toHaveURL((url) => url.pathname === "/session");
 
@@ -60,6 +70,15 @@ test.describe("A free learner out of lessons", () => {
     await page.goto("/today");
     await findTodayStart(page).click();
     await playStudyLesson(page);
+    await goOnTo(page, "You've used your free lessons");
+    await page.getByRole("button", { name: "More options for Finding the new price" }).click();
+    await page.getByRole("menuitem", { name: "Skip this lesson" }).click();
+
+    await expect(
+      page.getByRole("button", { name: "More options for Comparing discounts" }),
+    ).toBeVisible();
+
+    await expectUsedUp(page);
 
     await page.context().close();
   });

@@ -20,7 +20,7 @@ struct MatchTry: Hashable, Sendable, Codable {
   let right: Int
 
   /// Core keeps the earliest of a board's misses up to this many.
-  static let maxMisses = 32
+  static let maxMisses = MatchPairs.maxMisses
 }
 
 /// Main's match hook: the tap rule every match board shares. A card on either side, then one on the
@@ -388,6 +388,7 @@ struct MatchBoard<Card: View>: View {
     MatchBoardLayout(rows: rows) {
       ForEach(cards, id: \.self) { ref in
         card(ref)
+          .practiceFocus(ref == .left(0) ? .answer : nil)
           .layoutValue(key: MatchCardPlace.self, value: ref)
           .accessibilitySortPriority(Double(sortPriority(ref)))
       }

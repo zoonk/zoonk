@@ -86,7 +86,7 @@ private typealias BalanceFields = PlayableLibraryStepActivityContentBalanceField
 
 val balanceRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_math_badge_hands_on, R.drawable.ic_back_hand) },
+        badge = { null },
         canvas = { BalanceActivity(it) },
         explain = ActivityExplain { BalanceExplain(it) },
     )

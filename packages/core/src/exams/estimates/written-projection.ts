@@ -1,6 +1,6 @@
 import "server-only";
-import { readLatestWrittenMocks } from "../../learner/facts/written-mocks";
-import { type WrittenSample, readWrittenSamples } from "../../learner/facts/written-samples";
+import { type readLatestWrittenMocks } from "../../learner/facts/written-mocks";
+import { type WrittenSample } from "../../learner/facts/written-samples";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPartMaxPoints } from "../../library/exams/part-points";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
@@ -14,6 +14,7 @@ import {
   calibratedAnswerBounds,
   getCalibratedWritingGrade,
 } from "../scoring/calibrated-written-standing";
+import { IRT_SCORE_BOUNDS } from "../scoring/irt";
 import {
   type WritingRange,
   type WrittenTask,
@@ -271,7 +272,39 @@ function combine({
   return { combined: scaleWritingRange(range, max), max };
 }
 
-/** @internal */
+type ObjectiveEstimate = EstimatedScore & {
+  source: NonNullable<WrittenProjection["objectiveSource"]>;
+};
+
+function objectiveScore(
+  objective: ObjectiveEstimate | null,
+  objectives: readonly { maxPoints: number | null }[],
+) {
+  const objectiveMax =
+    objectives.length > 0 && objectives.every((part) => part.maxPoints !== null)
+      ? objectives.reduce((sum, part) => sum + (part.maxPoints ?? 0), 0)
+      : null;
+
+  if (!objective) {
+    return { objective: null, objectiveMax };
+  }
+
+  const objectiveRange =
+    objective.scale === "percent" && objectiveMax !== null
+      ? scaleWritingRange(objective, objectiveMax / 100)
+      : { high: objective.high, low: objective.low };
+
+  const scaleMax = objective.scale === "irt" ? IRT_SCORE_BOUNDS.max : null;
+  const max = objective.scale === "percent" ? objectiveMax : scaleMax;
+
+  return {
+    objective: objectiveRange,
+    objectiveMax: max,
+    ...(max === null && { objectiveScale: objective.scale }),
+    objectiveSource: objective.source,
+  };
+}
+
 export function projectWritten({
   mocks = [],
   objective,
@@ -279,7 +312,7 @@ export function projectWritten({
   structure,
 }: {
   mocks?: Awaited<ReturnType<typeof readLatestWrittenMocks>>;
-  objective: EstimatedScore | null;
+  objective: ObjectiveEstimate | null;
   samples: readonly WrittenSample[];
   structure: ExamStructure;
 }): WrittenProjection | null {
@@ -307,57 +340,18 @@ export function projectWritten({
       maxPoints: getPartMaxPoints({ marking: scoring?.marking ?? [], part }),
     }));
 
-  const objectiveMax =
-    objectives.length > 0 && objectives.every((part) => part.maxPoints !== null)
-      ? objectives.reduce((sum, part) => sum + (part.maxPoints ?? 0), 0)
-      : null;
-
-  const objectiveRange =
-    objective?.scale === "percent" && objectiveMax !== null
-      ? scaleWritingRange(objective, objectiveMax / 100)
-      : objective && { high: objective.high, low: objective.low };
+  const shown = objectiveScore(objective, objectives);
 
   const overall =
     objective !== null && objective.scale !== "percent"
       ? { combined: null, max: null }
       : combine({
-          objective: objectiveMax === null ? null : objectiveRange,
+          objective:
+            shown.objectiveMax !== null && objective?.source === "full" ? shown.objective : null,
           objectives: objectives.map((part) => ({ max: part.maxPoints, name: part.name })),
           parts: nameForScoring({ names: scoringNames.shares, parts, structure }),
           structure,
         });
 
-  return {
-    ...overall,
-    objective: objectiveRange,
-    objectiveMax: objective?.scale === "percent" || objective === null ? objectiveMax : null,
-    parts,
-  };
-}
-
-export async function loadWrittenProjection({
-  goalId,
-  objective,
-  structure,
-  userId,
-}: {
-  goalId: string;
-  objective: EstimatedScore | null;
-  structure: ExamStructure | null;
-  userId: string;
-}): Promise<WrittenProjection | null> {
-  const tasks = listWrittenTasks({ structure });
-
-  if (!structure || tasks.length === 0) {
-    return null;
-  }
-
-  const [samples, mocks] = await Promise.all([
-    readWrittenSamples({ goalId, userId }),
-    tasks.some((task) => canCalibrateWritingTask(task))
-      ? readLatestWrittenMocks({ goalId, userId })
-      : [],
-  ]);
-
-  return projectWritten({ mocks, objective, samples, structure });
+  return { ...overall, ...shown, parts };
 }

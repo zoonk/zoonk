@@ -19,17 +19,60 @@ export const xcodeCasDirectory = path.join(homedir(), ".cache", "zoonk", "xcode-
 /** Its mtime is when a local build last used this Xcode build's CAS, so the sweep prunes old ones. */
 export const CAS_LAST_USED_FILE = ".last-used";
 
+const MACOS_PRIVATE_SYMLINKS = ["/private/tmp", "/private/var", "/private/etc"];
+
 let cachedXcodeBuild: string | undefined;
 
-function canonicalPath(target: string): string {
+function resolveRealPath(target: string): string {
+  const resolved = path.resolve(target);
+
   try {
-    return realpathSync(target);
+    return realpathSync(resolved);
   } catch {
-    return path.resolve(target);
+    const parent = path.dirname(resolved);
+
+    return parent === resolved
+      ? resolved
+      : path.join(resolveRealPath(parent), path.basename(resolved));
   }
 }
 
-function readXcodeBuildVersion(): string | undefined {
+function macosPrivateAlias(canonical: string): string | undefined {
+  for (const root of MACOS_PRIVATE_SYMLINKS) {
+    if (canonical === root || canonical.startsWith(`${root}/`)) {
+      return canonical.slice("/private".length);
+    }
+  }
+
+  return undefined;
+}
+
+function prefixMappingEntries({ alias, target }: { alias: string; target: string }): string[] {
+  const logical = path.resolve(target);
+  const real = resolveRealPath(logical);
+  const privateAlias = macosPrivateAlias(real);
+
+  // Emit canonical realpath first and logical/symlinked aliases after: swiftc and clang accept
+  // multiple mappings for the same prefix, while compilation-prefix-map.json keeps the last value
+  // per key, matching the logical path xcodebuild passes under symlinked directories such as /tmp.
+  const uniquePaths = [
+    ...new Set([real, privateAlias, logical].filter((value): value is string => Boolean(value))),
+  ];
+
+  return uniquePaths.map((prefix) => `${prefix}=${alias}`);
+}
+
+function logicalWorkingDirectory(environment: Record<string, string | undefined>): string {
+  const pwd = environment.PWD;
+
+  if (pwd && path.isAbsolute(pwd) && resolveRealPath(pwd) === resolveRealPath(process.cwd())) {
+    return path.resolve(pwd);
+  }
+
+  return process.cwd();
+}
+
+export function readXcodeBuildVersion(): string | undefined {
   if (cachedXcodeBuild !== undefined) {
     return cachedXcodeBuild || undefined;
   }
@@ -156,13 +199,10 @@ export function xcodebuildLocalArguments({
   const packagesDirIndex = resolvedPackages.indexOf("-clonedSourcePackagesDirPath");
   const packagesDir = packagesDirIndex === -1 ? undefined : resolvedPackages[packagesDirIndex + 1];
 
-  const derivedReal = canonicalPath(derivedDataPath);
-  const projectReal = canonicalPath(projectDirectory);
-
   const mappings = [
-    `${derivedReal}=/^dd`,
-    `${projectReal}=/^apple`,
-    ...(packagesDir ? [`${canonicalPath(packagesDir)}=/^packages`] : []),
+    ...prefixMappingEntries({ alias: "/^dd", target: derivedDataPath }),
+    ...prefixMappingEntries({ alias: "/^apple", target: projectDirectory }),
+    ...(packagesDir ? prefixMappingEntries({ alias: "/^packages", target: packagesDir }) : []),
   ].join(" ");
 
   return [
@@ -267,7 +307,7 @@ function classifyTestArg({
  */
 export function splitXcodebuildTestArgs({
   args,
-  cwd = process.cwd(),
+  cwd = logicalWorkingDirectory(process.env),
 }: {
   args: string[];
   cwd?: string;
@@ -289,21 +329,21 @@ export function splitXcodebuildTestArgs({
   return state;
 }
 
-function parseWrapperArgs(argv: string[]): {
+function parseWrapperArgs({ argv, cwd }: { argv: string[]; cwd: string }): {
   command?: string;
   commandArgs: string[];
   configuration: string;
   derivedDataPath: string;
 } {
   let configuration = "Debug";
-  let derivedDataPath = path.join(appleDirectory, "DerivedData", "Make");
+  let derivedDataPath = path.join(cwd, "DerivedData", "Make");
   let index = 0;
 
   while (index < argv.length) {
     const arg = argv[index];
 
     if (arg === "--derived-data" && argv[index + 1]) {
-      derivedDataPath = path.resolve(argv[index + 1] ?? derivedDataPath);
+      derivedDataPath = path.resolve(cwd, argv[index + 1] ?? derivedDataPath);
       index += 2;
     } else if (arg === "--configuration" && argv[index + 1]) {
       configuration = argv[index + 1] ?? configuration;
@@ -319,11 +359,17 @@ function parseWrapperArgs(argv: string[]): {
 
 // With a command, injects local flags into xcodebuild; alone, prints them.
 if (import.meta.main) {
-  const { command, commandArgs, configuration, derivedDataPath } = parseWrapperArgs(
-    process.argv.slice(2),
-  );
+  const cwd = logicalWorkingDirectory(process.env);
 
-  const localArgs = xcodebuildLocalArguments({ configuration, derivedDataPath });
+  const { command, commandArgs, configuration, derivedDataPath } = parseWrapperArgs({
+    argv: process.argv.slice(2),
+    cwd,
+  });
+
+  const projectDirectory =
+    resolveRealPath(cwd) === resolveRealPath(appleDirectory) ? cwd : appleDirectory;
+
+  const localArgs = xcodebuildLocalArguments({ configuration, derivedDataPath, projectDirectory });
 
   if (command) {
     applyCommandExit(

@@ -3,17 +3,12 @@
 {
   "activities_badge_before_after": "277f387b07f32ba78b2d2f35f7adcf70f4eb93dff98b3c108f392e61f932b499",
   "activities_badge_estimate_first": "62c09062d79ceedf839d558898956604684c26fda839bc738ab732e425d58690",
-  "activities_badge_find_error": "f3358b0149ff4c750ea1646b2eb418e18d0d8d705d36aa636e31f8881e604f59",
-  "activities_badge_read_chart": "0a2e4bcb5cec9819352d898dffc79a9157622d52a3b597889c86ea167d7e0c33",
-  "activities_badge_reply": "56bff0481244c980555d9118ea22a85aaf02a738d164ad384a991f94332ce4cd",
-  "activities_badge_spot_pattern": "5f65e4434742838cd79f0426638d873cdb96c2bf4fc81bb68208dc03bdf6ada0",
   "activities_badge_step_by_step": "88b740ca0a5ee5d02e822e0090187b42965458516a76260b1c8cc6cd389765ac",
   "activities_before_after_less": "af16586c710e441dfe8cc863c33b89ff68c531c933bea00cf9e949dd1f216e0a",
   "activities_before_after_more": "987e55914de0bf4cea938b5e136e8e1c1567719e6804dc325203bf8d7c69946b",
   "activities_before_after_no_change": "e7fe901889389c7ff47c2881db3c3c34d2ad37b58eeefe99bcb49f403b96521c",
   "activities_before_after_show": "61fd5fd5122984b221ff183a5ec756435b4f0ea0e5d14894ca753012d51b638d",
   "activities_chart_description": "e6625f57b4b30cdc935df269b6199b75aeac8e7515e27010c3462ece4566ac3a",
-  "activities_chart_rate": "6ea40bcca75f5ee9a17a3ff1a83d7f59693ab412a8ef00d07cec4e24e132e093",
   "activities_chart_span": "aa95b0e70935e69e896fd06557b7b7647c3a0ccd39264a70e1ed3bc1317222d5",
   "activities_chart_spans": "2d429195fb6118b93334efe0c9653784ba6b49d1edf0c0c5babc71ef2ce33391",
   "activities_correct_answer": "68e6e9cccd3e409b90c0290d49fc2eda2486839394384002d8d062165a9730a1",
@@ -64,12 +59,8 @@
 <resources>
     <!-- A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count. -->
     <string name="activities_badge_estimate_first">예상도 점수에 반영</string>
-    <string name="activities_badge_read_chart">차트 읽기</string>
     <string name="activities_badge_before_after">전후 비교</string>
-    <string name="activities_badge_find_error">오류 찾기</string>
     <string name="activities_badge_step_by_step">단계별로 풀기</string>
-    <string name="activities_badge_spot_pattern">규칙 찾기</string>
-    <string name="activities_badge_reply">대답하기</string>
     <string name="activities_guess_scale">%1$s부터 %2$s까지의 눈금이에요.</string>
     <string name="activities_guess_scale_revealed">%1$s부터 %2$s까지의 눈금이에요. 실제 값은 %3$s에 해당해요.</string>
     <string name="activities_guess_real_value">실제 값: %1$s</string>
@@ -90,7 +81,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_spans">차트에서 측정할 부분</string>
-    <string name="activities_chart_rate">%1$s (%2$s당)</string>
     <string name="activities_find_error_ai_asked">누군가 AI 도우미에게 물었어요</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">문제</string>

@@ -3,11 +3,6 @@ import { prisma, sql } from "@zoonk/db";
 import { completedLessonRuns } from "../../../completed-lessons/_utils/completed-lesson-runs";
 import { savedLessonsForGoal } from "../../../saved-lessons/_utils/saved-lessons-for-goal";
 
-const RECENT_STUDY_DAYS = 4;
-
-/** A day the learner studied: its `YYYY-MM-DD` date and the time spent in it. */
-export type StudyDay = { date: string; timeSpentSeconds: number };
-
 export type LearnerFacts = {
   /** The blueprint each goal names, by goal id. */
   blueprintNames: Record<string, string>;
@@ -16,13 +11,13 @@ export type LearnerFacts = {
   lastActiveAt: Date | null;
   /** The goals with a completed or a saved lesson to list. */
   lessonGoalIds: string[];
-  recentStudyDays: StudyDay[];
+  lessonsCompleted: number;
   /** The learner's speaking score, by language. */
   speakingScores: Record<string, number>;
   totalBrainPower: bigint | null;
 };
 
-export async function loadLearnerFacts(userId: string): Promise<LearnerFacts> {
+export async function loadLearnerFacts(userId: string, localDate: string): Promise<LearnerFacts> {
   const rows = await prisma.$queryRaw<LearnerFacts[]>`
     SELECT
       up.current_energy AS "currentEnergy",
@@ -47,21 +42,9 @@ export async function loadLearnerFacts(userId: string): Promise<LearnerFacts> {
         SELECT coalesce(json_object_agg(l.language, l.score), '{}'::json)
         FROM language_skill_levels l WHERE l.user_id = u.id AND l.skill = 'speaking'
       ) AS "speakingScores",
-      (
-        SELECT coalesce(
-          json_agg(json_build_object('date', d.date, 'timeSpentSeconds', d.time_spent_seconds)),
-          '[]'::json
-        )
-        FROM (
-          SELECT date, time_spent_seconds FROM daily_progress
-          WHERE user_id = u.id
-            AND (time_spent_seconds > 0 OR correct_answers > 0 OR incorrect_answers > 0
-              OR lessons_completed > 0)
-          ORDER BY date DESC
-          LIMIT ${RECENT_STUDY_DAYS}
-        ) d
-      ) AS "recentStudyDays"
+      coalesce(d.lessons_completed, 0) AS "lessonsCompleted"
     FROM (SELECT ${userId}::uuid AS id) u
+    LEFT JOIN daily_progress d ON d.user_id = u.id AND d.date = ${localDate}::date
     LEFT JOIN user_progress up ON up.user_id = u.id`;
 
   const [row] = rows;

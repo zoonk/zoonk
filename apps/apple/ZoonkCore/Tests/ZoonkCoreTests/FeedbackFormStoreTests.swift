@@ -1,0 +1,72 @@
+import XCTest
+
+@testable import ZoonkCore
+
+@MainActor
+final class FeedbackFormStoreTests: XCTestCase {
+  func testFailedSaveReportKeepsTheDraftAndCanRetry() async {
+    let api = FeedbackAPISpy(result: .failure(FeedbackFailure.unavailable))
+    let store = FeedbackFormStore(
+      api: api, context: FeedbackContext(screen: "placement-question", reportType: .saveFailure))
+    store.message = "These answers won't save."
+
+    await store.submit()
+    await store.submit()
+
+    XCTAssertEqual(store.state, .failed(.unavailable))
+    XCTAssertEqual(store.message, "These answers won't save.")
+    XCTAssertTrue(store.email.isEmpty)
+    let submissions = await api.submissions()
+    XCTAssertEqual(submissions.count, 2)
+  }
+
+  func testSubmitNormalizesFieldsAndPublishesSuccess() async {
+    let api = FeedbackAPISpy(result: .success(()))
+    let context = FeedbackContext(contentID: CourseChapter.testFixture.id, contentKind: .chapter)
+    let store = FeedbackFormStore(
+      api: api,
+      context: context,
+      defaultEmail: "  LEARNER@zoonk.test ",
+      token: "learner-session")
+    store.message = "  Please clarify the first chapter. \n"
+
+    await store.submit()
+
+    let submissions = await api.submissions()
+
+    XCTAssertEqual(store.state, .sent)
+    XCTAssertEqual(
+      submissions,
+      [
+        FeedbackSubmissionRecord(
+          submission: FeedbackSubmission(
+            context: context,
+            email: "learner@zoonk.test",
+            message: "Please clarify the first chapter."),
+          token: "learner-session")
+      ])
+  }
+}
+
+private struct FeedbackSubmissionRecord: Equatable {
+  let submission: FeedbackSubmission
+  let token: String?
+}
+
+private actor FeedbackAPISpy: FeedbackAPIClient {
+  private var recordedSubmissions = [FeedbackSubmissionRecord]()
+  private let result: Result<Void, Error>
+
+  init(result: Result<Void, Error>) {
+    self.result = result
+  }
+
+  func submit(_ submission: FeedbackSubmission, token: String?) async throws {
+    recordedSubmissions.append(FeedbackSubmissionRecord(submission: submission, token: token))
+    try result.get()
+  }
+
+  func submissions() -> [FeedbackSubmissionRecord] {
+    recordedSubmissions
+  }
+}

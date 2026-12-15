@@ -36,6 +36,10 @@ export const weekSchema = z
 
 /** The fields core owns; the API adds the ones whose instants it serializes. */
 export const todayViewSchema = z.object({
+  dayEndsAt: z
+    .int()
+    .optional()
+    .meta({ description: "The start of the next study day, in milliseconds since the epoch" }),
   examChoice: examChoiceViewSchema
     .nullable()
     .meta({

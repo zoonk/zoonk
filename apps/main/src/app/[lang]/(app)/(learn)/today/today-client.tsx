@@ -15,7 +15,6 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
-import { useFollowTimeZone } from "@/lib/goals/use-follow-time-zone";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { getMenu } from "@/lib/menu";
@@ -36,6 +35,7 @@ import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { useCallback, useState } from "react";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
@@ -176,8 +176,6 @@ export function TodayClient({
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
 
-  useFollowTimeZone(goalId);
-
   useReportTabMissions({
     day: { goalId, localDate: today.week.today },
     missions: today.missions,
@@ -196,9 +194,10 @@ export function TodayClient({
           acceptNextLevel,
           answerInsight: answerMemoryInsightAction,
           archiveGoal: async () => {
+            const here = currentVisit();
             const outcome = await setGoalStatusAction(goalId, "archived");
 
-            if (outcome === "saved") {
+            if (outcome === "saved" && here()) {
               refresh();
             }
 
@@ -208,11 +207,13 @@ export function TodayClient({
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {
+            const here = currentVisit();
+
             const reply = await changePlanAction(goalId, [
               { fullCourse: true, kind: "setFullCourse" },
             ]);
 
-            if (reply?.status === "applied") {
+            if (reply?.status === "applied" && here()) {
               refresh();
             }
 

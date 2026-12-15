@@ -1,4 +1,3 @@
-import { captureMessage } from "@sentry/nextjs";
 import { type TransactionClient, prisma, sql } from "@zoonk/db";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "../limits";
 import { getUsagePeriodStarts } from "./usage-periods";
@@ -71,6 +70,8 @@ export async function claimGuestSpend({
   }
 
   if (crossesGuestAlert({ costMicros, spentMicros: spent.spentMicros })) {
+    const { captureMessage } = await import("@sentry/nextjs");
+
     captureMessage("Guests passed the alert line of today's AI budget", {
       extra: { budgetMicros: GUEST_DAILY_SPEND_BUDGET_MICROS, spentMicros: spent.spentMicros },
       level: "warning",

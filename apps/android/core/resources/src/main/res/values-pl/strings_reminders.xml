@@ -4,7 +4,7 @@
   "reminders_cancel": "5ff37cc610377ae44ad985835cfafeaa50447d6fd5e76ab7e0c04c46838623ad",
   "reminders_change": "9ac2e192d1ddace437ce6e8688da52807f78997ffaa1530c3f0ee785debc121e",
   "reminders_channel_description": "ec24aeaa4cbf57295ab8d6d03c91d305ae200e0eebd8835e38b9f2814b686418",
-  "reminders_channel_name": "525fe6bbae6157ea13b6972d0e7d4799a7318ac09c8397fed09bc3accd3e1294",
+  "reminders_channel_name": "7c617796793b76f7bb4809a239f371713eb58716db951c0cd697541810f5b2c2",
   "reminders_email": "1d8701b36db2e65d70493b45e1975d32114dcdfe34c46b47abf765d32d08b0f7",
   "reminders_email_needs_account": "88c24e680c2c87c01a433b87bbe9df432cbf942f6f0f2050bf46d5e65130abd5",
   "reminders_every_day": "a60ae63457dbfab3666425f1b48a7c3cec5f5fec4a7e3aa1d22bf106eccbe042",
@@ -28,7 +28,7 @@
 -->
 <resources>
     <!-- The name of the app's notification channel in Android's settings. -->
-    <string name="reminders_channel_name">Przypomnienia o nauce</string>
+    <string name="reminders_channel_name">Przypomnienia o nauce</string>
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">Jedno przypomnienie dziennie, jeśli jeszcze dziś nie było nauki.</string>
     <string name="reminders_remind_me">Przypomnij mi</string>

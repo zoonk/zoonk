@@ -1,13 +1,5 @@
 import SwiftUI
 
-/// `checked` is read-only, with the expected end state next to the learner's. `explore` is a template
-/// on an explanation screen: nothing is asked or graded.
-enum ActivityPhase: Hashable, Sendable {
-  case answering
-  case checked(isCorrect: Bool)
-  case explore
-}
-
 /// The answer lives in the player's state, never in the canvas: the canvas shows `answer` and
 /// reports changes with `setAnswer`.
 struct ActivityCanvasContext {

@@ -1,6 +1,7 @@
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { voiceAlphabetClips } from "../language/alphabet-lesson";
+import { discardUnsavedAlphabetClipsStep } from "../language/steps/alphabet-lesson-steps";
 import {
   publishAlphabetFixStep,
   reviewAlphabetLessonStep,
@@ -27,20 +28,21 @@ export async function alphabetReviewWorkflow({
 
   const { workflowRunId } = getWorkflowMetadata();
   const context = { analytics, lessonId, version, workflowRunId };
-  const problems = await reviewAlphabetLessonStep(context);
+  const review = await reviewAlphabetLessonStep(context);
 
-  if (!problems) {
+  if (!review) {
     return "replaced";
   }
 
-  if (problems.length === 0) {
+  if (review.problems.length === 0) {
     return "passed";
   }
 
-  const fix = await writeAlphabetFixStep({ ...context, problems });
+  const { repairBase } = review;
+  const fix = await writeAlphabetFixStep({ ...context, ...review });
 
   if (fix.status === "unfixed") {
-    const setAside = await setAsidePublishedLessonStep({ lessonId, version });
+    const setAside = await setAsidePublishedLessonStep({ lessonId, repairBase, version });
     return setAside ? "setAside" : "replaced";
   }
 
@@ -54,13 +56,15 @@ export async function alphabetReviewWorkflow({
     return "replaced";
   }
 
-  if (remaining.length > 0) {
-    const setAside = await setAsidePublishedLessonStep({ lessonId, version });
+  if (remaining.problems.length > 0) {
+    const setAside = await setAsidePublishedLessonStep({ lessonId, repairBase, version });
     return setAside ? "setAside" : "replaced";
   }
 
+  let audioUrls: Record<string, string> = {};
+
   try {
-    const audioUrls = await voiceAlphabetClips({
+    audioUrls = await voiceAlphabetClips({
       ...(analytics ? { analytics } : {}),
       clips: fix.clips,
       targetLanguage: fix.targetLanguage,
@@ -71,12 +75,19 @@ export async function alphabetReviewWorkflow({
       lesson: fix.lesson,
       lessonId,
       provenance: fix.provenance,
+      repairBase,
       replaces: version,
     });
 
     return published === null ? "replaced" : "republished";
   } catch (error) {
-    await setAsidePublishedLessonStep({ lessonId, version });
+    await setAsidePublishedLessonStep({ lessonId, repairBase, version });
     throw error;
+  } finally {
+    const urls = Object.values(audioUrls);
+
+    if (urls.length > 0) {
+      await discardUnsavedAlphabetClipsStep({ lessonId, urls });
+    }
   }
 }

@@ -43,15 +43,11 @@ export const itemAnswerInputSchema = z
   .strict()
   .meta({ id: "ItemAnswerInput" });
 
-/** The request zone is used only when the goal has no stored zone. */
 export const answerTimeZoneSchema = z
   .string()
   .refine(isValidTimeZone, { error: "Invalid timezone" })
   .optional()
-  .meta({
-    description:
-      "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
-  });
+  .meta({ description: "The device's IANA time zone, used to determine the local study day" });
 
 const skillListInputSchema = z
   .object({

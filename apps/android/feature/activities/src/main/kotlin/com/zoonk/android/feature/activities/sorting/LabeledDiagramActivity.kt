@@ -80,7 +80,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val labeledDiagramRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_sorting_badge_label_it, R.drawable.ic_sell) },
+        badge = { null },
         canvas = { LabeledDiagramActivity(it) },
         explain = ActivityExplain({ diagramMixUps(it).isNotEmpty() }) { LabeledDiagramExplain(it) },
     )
@@ -309,7 +309,7 @@ private fun SlotButton(
             .clip(shape)
             .background(
                 when {
-                    isActive -> accent.copy(alpha = SOFT)
+                    isActive || isOver -> MaterialTheme.zoonk.vizAccentSoft.copy(alpha = ACTIVE_FILL)
                     name != null -> colors.surface
                     else -> Color.Transparent
                 },
@@ -518,7 +518,7 @@ private fun SpotNumber(
     }
 }
 
-private const val SOFT = 0.16f
+private const val ACTIVE_FILL = 0.4f
 
 /** Half of a name chip's handle, its gaps and its end padding, so a name left over keeps its chip's width. */
 private val LEFT_OVER_PADDING = 23.dp

@@ -1,7 +1,7 @@
 import { type Attempt, prisma } from "@zoonk/db";
 import "server-only";
 import { findSavedAttempt } from "../../learner/_utils/answer-once";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -9,6 +9,7 @@ import { claimEssayGrades, releaseEssayGradeClaims } from "./_utils/essay-grade-
 import {
   type EssayGradeConditions,
   gradeWriting,
+  loadPromptTask,
   recordEssayGrade,
 } from "./_utils/grade-essay-answer";
 import { findOwnedEssay } from "./_utils/owned-essay";
@@ -58,7 +59,7 @@ export async function submitEssay({
     return { status: "blockNotActive" };
   }
 
-  const timeZone = getAnswerTimeZone({ goal, timeZone: input.timeZone });
+  const timeZone = await getStudyTimeZone({ goal, timeZone: input.timeZone });
 
   const rewrite = admissionId !== getWritingAdmissionId({ blockId: block.id });
   const completedRewrite = rewrite && block.status === "completed";
@@ -132,6 +133,7 @@ async function gradeAdmittedEssay({
   );
 
   const text = input.text;
+  const task = await loadPromptTask(item, content.writing.taskKey);
 
   const grade = await gradeWriting({
     analytics: { contentScope: "personal", distinctId: userId, goalId: owned.goal?.id },
@@ -148,6 +150,7 @@ async function gradeAdmittedEssay({
     grade,
     item,
     studySessionId: sessionId,
+    task,
     text,
     timeZone,
     userId,

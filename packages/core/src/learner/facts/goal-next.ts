@@ -18,6 +18,7 @@ import { loadGoalMissionPicks, toGoalMissions } from "../../sessions/missions/go
 import { completeGoalNext, loadSetAgenda, sizeSetAgenda } from "../../sets/_utils/load-goal-next";
 import { loadMockPaper } from "../../sets/_utils/long-task-size";
 import { loadSetFacts } from "../../sets/_utils/set-facts";
+import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
 import { readClaimEvents } from "./claim-events";
@@ -38,6 +39,14 @@ function tagGoalDay(userId: string) {
   );
 }
 
+export async function readStudyZone(userId: string, goalId: string, timeZone?: string) {
+  "use cache: private";
+
+  tagGoalDay(userId);
+  const [goal, now] = await Promise.all([readOwnedGoal(userId, goalId), getRequestInstant()]);
+  return getStudyTimeZone({ goal, now, timeZone });
+}
+
 function readGoalBlueprint({
   examBlueprintId,
   language,
@@ -52,15 +61,17 @@ async function readGoalSetContext(userId: string, goalId: string, timeZone: stri
 
   tagGoalDay(userId);
 
-  const [goal, now, plan] = await Promise.all([
+  const [saved, now, plan] = await Promise.all([
     readOwnedGoal(userId, goalId),
     getRequestInstant(),
     readSavedPlan(userId, goalId),
   ]);
 
-  if (goal?.status !== "active" || !plan?.items.length) {
+  if (saved?.status !== "active" || !plan?.items.length) {
     return null;
   }
+
+  const goal = { ...saved, timezone: timeZone };
 
   const [path, subscription] = await Promise.all([
     readPathItems(userId, goalId),
@@ -164,7 +175,7 @@ export async function readGoalMissionPicks(userId: string, goalId: string, timeZ
   }
 
   return loadGoalMissionPicks({
-    goal,
+    goal: { ...goal, timezone: timeZone },
     next: readGoalStops(userId, goalId, timeZone),
     now,
     readItems: () => readPathItems(userId, goalId),

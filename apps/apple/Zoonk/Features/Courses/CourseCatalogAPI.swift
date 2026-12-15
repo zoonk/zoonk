@@ -1,17 +1,6 @@
 import Foundation
 import OpenAPIRuntime
 
-protocol CourseCatalogAPIClient: Sendable {
-  func countCourses(language: String) async throws -> CourseCategoryCounts
-  func listCourses(query: CourseCatalogQuery) async throws -> CourseCatalogPage
-  func getCourse(id: String) async throws -> Course
-  func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter
-  func listCourseChapters(courseID: String) async throws -> [CourseChapter]
-  func listChapterLessons(_ key: CatalogChapterKey) async throws -> [CourseLesson]
-  func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson
-  func searchCatalog(query: CatalogSearchQuery) async throws -> CatalogSearchResults
-}
-
 struct CourseCatalogAPI: CourseCatalogAPIClient, @unchecked Sendable {
   private let clients: APIClientFactory
 
@@ -83,6 +72,15 @@ struct CourseCatalogAPI: CourseCatalogAPIClient, @unchecked Sendable {
       {
       case .ok(let response): return try PracticeJSON.recode(try response.body.json)
       case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func lessonStarted(lessonID: String, token: String) async throws -> Bool {
+    try await clients.perform(token: token) { client in
+      switch try await client.getLibraryLessonProgress(path: .init(lessonId: lessonID)) {
+      case .ok(let response): return try response.body.json.started
       default: throw APIError.unavailable
       }
     }
@@ -204,6 +202,15 @@ private func makeCourseSummary(
     title: payload.title)
 }
 
+private func makeTryLesson(_ lesson: Components.Schemas.CatalogTryLesson) -> CatalogTryLesson {
+  let screen = lesson.screen
+  return CatalogTryLesson(
+    chapterTitle: lesson.chapterTitle, lessonId: lesson.lessonId, number: lesson.number,
+    screen: .init(
+      context: screen.context, guess: screen.guess,
+      options: screen.options.map { .init(id: $0.id, text: $0.text) }, question: screen.question))
+}
+
 private func makeCourse(
   _ payload: Components.Schemas.CourseResource
 ) -> Course {
@@ -233,10 +240,13 @@ private func makeCourse(
     levels: payload.levels.map { makeCourseLevel($0.level) },
     organization: payload.organization.map { makeCourseOrganization($0.value1) },
     quickTestMinutes: payload.quickTestMinutes,
+    release: payload.release.map {
+      CourseRelease(isPinned: $0.value1.isPinned, name: $0.value1.name)
+    },
     slug: payload.slug,
     targetLanguage: payload.targetLanguage,
     title: payload.title,
-    tryLessonID: payload.tryLesson?.value1.lessonId)
+    tryLesson: payload.tryLesson.map { makeTryLesson($0.value1) })
 }
 
 /// Generation states share one set of values across resources. A value the app doesn't know yet
@@ -293,7 +303,7 @@ private func makeCourseChapter(
     position: payload.position,
     slug: payload.slug,
     title: payload.title,
-    tryLessonID: payload.tryLesson?.value1.lessonId)
+    tryLesson: payload.tryLesson.map { makeTryLesson($0.value1) })
 }
 
 private func makeCourseLesson(

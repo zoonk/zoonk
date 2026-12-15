@@ -1,9 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
-import { io } from "next/cache";
 import { getRequestPlatform } from "../../analytics/request-platform";
-import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { getLocalDaysBetween } from "../../learner/_utils/local-time";
 import { type StoryBeat } from "../../sessions/completion-story-contract";
 import { roundToQuarterHour } from "./quarter-hour";
@@ -35,20 +33,20 @@ function getWallClock({ date, timeZone }: { date: Date; timeZone: string }): str
  */
 export async function findReminderAsk({
   finishedAt,
+  now,
+  timeZone,
   userId,
 }: {
   finishedAt: Date;
+  now: Date;
+  timeZone: string;
   userId: string;
 }): Promise<ReminderAsk> {
-  await io();
-  const now = new Date();
-
-  const [reminder, timeZone, platform] = await Promise.all([
+  const [reminder, platform] = await Promise.all([
     prisma.studyReminder.findUnique({
       include: { pushSession: { select: { expiresAt: true } } },
       where: { userId },
     }),
-    getLearnerTimeZone({ userId }),
     getRequestPlatform(),
   ]);
 

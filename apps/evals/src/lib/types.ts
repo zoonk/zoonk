@@ -1,6 +1,6 @@
 import { type GatewayCharge } from "@zoonk/ai/pricing/call-cost";
 import { type BilledCall } from "@zoonk/ai/provenance/billed-calls";
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, type TaskId } from "@zoonk/ai/provider-options";
 import z from "zod";
 import { type RequiredLanguage } from "./case-languages";
 import { type TaskPriorities } from "./comparisons/schemas";
@@ -102,6 +102,8 @@ export function toTokenUsage(usage: TaskUsage): TokenUsage {
 
 type TaskResult<T = unknown> = {
   data: T;
+  /** Attach verification evidence once the task's measured work is complete. */
+  withEvidence?: () => Promise<T>;
   usage: TaskUsage;
   userPrompt: string;
   systemPrompt: string;
@@ -111,9 +113,15 @@ type TaskResult<T = unknown> = {
   replyLatencyMs?: (number | null)[];
 };
 
-export type ClassificationOutcome = { expected: string; predicted: string | null };
+export type ClassificationOutcome = {
+  expected: string;
+  predicted: string | null;
+  labelOnly?: true;
+};
 
 export type ModelCall = {
+  batchItem?: string;
+  costUsd?: number | null;
   gatewayCharge?: GatewayCharge;
   modelId: string;
   serviceTier?: string;
@@ -211,9 +219,10 @@ export type EvalResult = TokenUsage & {
 };
 
 export type TaskEvalResults = {
-  taskId: string;
+  taskId: TaskId;
   modelId: string;
   results: EvalResult[];
+  scoringCalls?: ModelCall[];
   outputs: OutputEntry[];
   failedRuns?: FailedRun[];
 };
@@ -225,18 +234,21 @@ export type OptionalCountry<T extends { country: string | null }> = Omit<T, "cou
 
 /** Execute registry tasks only with their paired test case; the default input type intentionally forbids arbitrary input. */
 export type Task<TInput = never, TOutput = unknown, TExpected = unknown> = {
-  id: string;
+  id: TaskId;
   name: string;
   description: string;
   testCases: TestCase<TExpected, TInput>[];
   generate: (input: TaskGenerateInput<TInput>) => Promise<TaskResult<TOutput>>;
   evaluate?: (input: TaskGenerateInput<TInput>) => Promise<TaskResult<TOutput>>;
+  /** The evaluation route answers only part of the generation task. */
+  evaluationLabel?: string;
   score?: TaskScorer<TExpected>;
   codeChecks?: TaskCodeChecks<TExpected>;
+  readerOutput?: (params: { input: Record<string, unknown>; output: string }) => string;
   requiresAnswerKeyCheck?: true;
   scoreCategories?: ScoreCategory[];
   criteria?: Criterion[];
-  priorities?: TaskPriorities;
+  priorities: TaskPriorities;
   latencyBudget?: LatencyBudget;
   output?: "image" | "realtime" | "speech" | "transcription";
   skippedLanguages?: Partial<Record<RequiredLanguage, string>>;
@@ -254,7 +266,12 @@ export type RegisteredTask = Omit<
 
 export type OutputEntry = TokenUsage & {
   caseInputHash?: string;
-  generation?: { model: string; reasoning: Reasoning; sourceHash?: string };
+  generation?: {
+    inherited?: boolean;
+    model: string;
+    reasoning: Reasoning | "unknown" | "mixed";
+    sourceHash?: string;
+  };
   initialPromptHashes?: { system: string; user: string };
   testCaseId: string;
   output: string;
@@ -290,6 +307,7 @@ export type ScoredResult = {
   /** Unset on results saved before scores were saved; their score comes from `steps`. */
   score?: number;
   steps?: Score["steps"];
+  gradingHash?: string;
   outputHash?: string;
   categoryScores?: CategoryScore[];
   classification?: ClassificationOutcome;
@@ -302,4 +320,9 @@ export type ScoredResult = {
   problems?: JudgeProblem[];
 };
 
-export type ScoredTaskResults = { taskId: string; modelId: string; results: ScoredResult[] };
+export type ScoredTaskResults = {
+  taskId: string;
+  modelId: string;
+  results: ScoredResult[];
+  scoringCalls?: { testCaseId: string; calls: ModelCall[] }[];
+};

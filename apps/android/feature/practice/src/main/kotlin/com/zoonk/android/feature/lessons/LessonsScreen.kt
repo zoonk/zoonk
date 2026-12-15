@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -71,15 +70,11 @@ fun LessonsScreen(
                 goalId != null -> {
                     // `finishedOn` is the goal's local day, and the summary is read again at its midnight.
                     val today = LocalDate.now(read.timeZone?.let(ZoneId::of) ?: ZoneId.systemDefault())
-                    Lessons(goalId, today, opensOnSaved, app) { navigator.open(AppRoute.Lesson(it.toString())) }
+                    Lessons(goalId, today, opensOnSaved, app, navigator)
                 }
 
                 summary is LoadState.Failed -> {
                     LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } })
-                }
-
-                read != null -> {
-                    LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
                 }
 
                 else -> {
@@ -97,9 +92,10 @@ private fun Lessons(
     today: LocalDate,
     opensOnSaved: Boolean,
     app: AppContainer,
-    onOpen: (UUID) -> Unit,
+    navigator: AppNavigator,
 ) {
     var saved by rememberSaveable(goalId) { mutableStateOf(opensOnSaved) }
+    val onOpen = { id: UUID -> navigator.open(AppRoute.Lesson(id.toString())) }
     val saves = rememberLessonSaves(app.savedLessons, goalId, app.snackbars)
     val listState = rememberLazyListState()
     val header = @Composable { LessonsHeader(saved) { saved = it } }
@@ -107,7 +103,7 @@ private fun Lessons(
     if (saved) {
         SavedLessons(goalId, app.savedLessons, app.completedLessons, saves, header, onOpen)
     } else {
-        CompletedLessons(goalId, today, app.completedLessons, saves, listState, header, onOpen)
+        CompletedLessons(goalId, today, app.completedLessons, saves, listState, header, { navigator.showRoot(AppTab.Today) }, onOpen)
     }
 }
 
