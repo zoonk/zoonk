@@ -14,6 +14,7 @@ import { useRefreshPastMockDeadline } from "./mock-clock";
 import { type MockActions, type MockHrefs, MockProvider, useMockScreen } from "./mock-context";
 import { MockExpired } from "./mock-expired";
 import { MockEyebrow, MockFrame } from "./mock-frame";
+import { useMockTitle } from "./mock-labels";
 import { MockResultView } from "./mock-result-view";
 import { MockRunnerView } from "./mock-runner-view";
 import { MockSpeakingView } from "./mock-speaking";
@@ -28,10 +29,12 @@ export type {
 
 function MockGrading() {
   const t = useExtracted();
+  const title = useMockTitle();
   const { runner } = useMockScreen();
 
   return (
     <MockFrame
+      headerTitle={title(runner.view)}
       footer={
         <TaskActions>
           <TaskMainButton

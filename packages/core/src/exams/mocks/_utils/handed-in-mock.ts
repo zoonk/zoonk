@@ -9,6 +9,8 @@ export const HANDED_IN: { in: MockExam["status"][] } = { in: ["handedIn", "finis
 
 export const handedInSql = sql`status IN ('handedIn', 'finished')`;
 
-export function isHandedIn<T extends { status: string }>(mock: T | null): mock is T {
+export function isHandedIn<T extends { status: string }>(
+  mock: T | null,
+): mock is T & { status: "finished" | "handedIn" } {
   return mock?.status === "handedIn" || mock?.status === "finished";
 }
