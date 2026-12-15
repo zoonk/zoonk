@@ -85,6 +85,7 @@ export async function replanPathAfterMock({
         mockId,
         now,
       });
+
       const restored = await selectPathRelearning({ context, skillIds, state });
 
       return restored ?? { state };
