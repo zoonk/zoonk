@@ -68,23 +68,27 @@ struct OrderSteps<ID: Hashable & LosslessStringConvertible>: View {
     .buttonStyle(ActivityTileStyle(mark: mark))
     .disabled(true)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      !check.isRevealed
-        ? Text(
-          "\(check.position). \(LessonRichText.spoken(label))", tableName: "Activities",
-          comment:
-            "[numbered-label] VoiceOver: a step's place in the learner's order, then the step")
-        : check.isRight
-          ? Text(
-            "Step \(check.position), where you had it: \(LessonRichText.spoken(label))",
-            tableName: "Activities",
-            comment: "VoiceOver: a checked step of a process the learner put in its right place")
-          : Text(
-            "Step \(check.position), you had it at \(check.had ?? 0): \(LessonRichText.spoken(label))",
-            tableName: "Activities",
-            comment:
-              "VoiceOver: a checked step of a process that had to move, with the place the learner gave it"
-          ))
+    .accessibilityLabel(checkedLabel(check, label: label))
+  }
+
+  private func checkedLabel(_ check: OrderStepCheck, label: String) -> Text {
+    let spoken = LessonRichText.spoken(label)
+    guard check.isRevealed, let had = check.had else {
+      return Text(
+        "\(check.position). \(spoken)", tableName: "Activities",
+        comment: "[numbered-label] VoiceOver: a step's place in the learner's order, then the step")
+    }
+    if check.isRight {
+      return Text(
+        "Step \(check.position), where you had it: \(spoken)", tableName: "Activities",
+        comment: "VoiceOver: a checked step of a process the learner put in its right place")
+    }
+    return Text(
+      "Step \(check.position), you had it at \(had): \(spoken)",
+      tableName: "Activities",
+      comment:
+        "VoiceOver: a checked step of a process that had to move, with the place the learner gave it"
+    )
   }
 
   private func row(_ id: ID, label: String, index: Int) -> some View {

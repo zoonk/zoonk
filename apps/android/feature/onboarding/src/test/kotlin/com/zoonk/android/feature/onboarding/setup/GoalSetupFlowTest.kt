@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.onboarding.setup
 
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -10,7 +11,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -21,8 +25,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
@@ -48,6 +55,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingContentCountryPicked
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +69,9 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowSystemClock
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 
 @RunWith(AndroidJUnit4::class)
@@ -115,6 +126,159 @@ class GoalSetupFlowTest {
         }
     }
 
+    private fun openSavedCountry(kind: String) {
+        val view =
+            setupView(
+                listOf("level", "plan"),
+                kind = kind,
+                details = """{"answered":["contentCountry"]}""",
+                decidesWhatFollows = if (kind == "exam") listOf("contentCountry") else emptyList(),
+            )
+        api.setup = { view.copy(contentCountry = view.contentCountry.copy(picked = PathOnboardingContentCountryPicked("BR", "Brazil"))) }
+        api.reply = { _, answer ->
+            val code = (answer as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue).value.country
+            view.copy(
+                contentCountry = view.contentCountry.copy(picked = code?.let { PathOnboardingContentCountryPicked(it, "United States") }),
+            )
+        }
+        show()
+        rule.runOnIdle {
+            navigator.open(AppRoute.StartGoal())
+            navigator.open(AppRoute.GoalSetup(GOAL_ID))
+        }
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("Brazil").assertIsSelected()
+    }
+
+    @Test
+    fun aStudyCountryFromTheFullListCanChangeAndComesBackWhileSaving() {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
+        openSavedCountry("learn")
+        rule.onNodeWithText("United States").performClick()
+        rule.onNodeWithText("United States").assertIsSelected()
+        rule.runOnIdle { assertEquals(0, api.answers.size) }
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("United States").assertIsSelected()
+        save.complete(Unit)
+        rule.waitForIdle()
+        val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue
+        assertEquals("US", sent.value.country)
+    }
+
+    @Test
+    fun skippingWhileAnotherCountryIsSavedClearsTheSelectionOnBack() {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
+        openSavedCountry("learn")
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("Brazil").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
+        save.complete(Unit)
+        rule.waitForIdle()
+        val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue
+        assertEquals(null, sent.value.country)
+    }
+
+    @Test
+    fun anExamCountryCanChangeAndHoldsBackUntilSavedThenReturnsToTheCard() {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
+        openSavedCountry("exam")
+        rule.onNodeWithText("United States").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText("United States").assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_country_other)).assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsNotEnabled()
+
+        save.complete(Unit)
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("United States").assertIsSelected()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.StartGoal(), navigator.currentRoute) }
+        val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue
+        assertEquals("US", sent.value.country)
+    }
+
+    @Test
+    fun skippingOneFollowUpKeepsTheOtherUnderItsOwnQuestionOnBack() {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
+        val questions = listOf("Which instrument do you play?", "What music do you want to play?")
+        api.setup = { setupView(listOf("followUps", "level", "plan")).copy(followUps = questions) }
+        api.reply = { _, _ -> setupView(listOf("level", "plan")).copy(followUps = questions) }
+        show()
+
+        val back = rule.onNodeWithContentDescription(appString(R.string.navigation_back))
+        val next = rule.onNodeWithText(appString(R.string.onboarding_continue))
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 1, 4)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(questions.first()).performTextInput("Flute")
+        next.performClick()
+        next.assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 2, 4)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(questions.last()).performTextInput("Jazz")
+        back.performClick()
+        rule.onNode(hasSetTextAction() and hasText("Flute")).assertIsDisplayed()
+        rule.runOnIdle { assertEquals(0, api.answers.size) }
+
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 2, 4)).assertIsDisplayed()
+        rule.onNode(hasSetTextAction() and hasText("Jazz")).assertIsDisplayed()
+        next.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitUntil(5_000) { api.answers.size == 1 }
+        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 3, 4)).assertIsDisplayed()
+        val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputFollowUpsValue
+        assertEquals(listOf(null, "Jazz"), sent.value.answers)
+        save.complete(Unit)
+        rule.waitForIdle()
+
+        back.performClick()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 2, 4)).assertIsDisplayed()
+        rule.onNode(hasSetTextAction() and hasText("Jazz")).assertIsDisplayed()
+        back.performClick()
+        next.assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 1, 4)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(questions.first()).assertIsDisplayed()
+    }
+
+    @Test
+    fun backReopensASavedPurposeWithItsPick() {
+        api.setup = { setupView(listOf("purpose", "level", "plan")) }
+        api.reply = { _, _ -> setupView(listOf("level", "plan")) }
+        show()
+
+        rule.onNodeWithText(appString(R.string.onboarding_purpose_deep)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+        rule.runOnIdle { assertEquals(1, api.answers.size) }
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+
+        rule.onNodeWithText(appString(R.string.onboarding_purpose_deep)).assertIsSelected()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled()
+    }
+
+    @Test
+    fun wordsTypedUnderSomethingElseReopenAsTypedThoughTheyNameAReason() {
+        api.setup = {
+            setupView(
+                listOf("level", "plan"),
+                kind = "language",
+                details = """{"answered":["reason"],"reason":"work","reasonChoice":"other"}""",
+            )
+        }
+        show()
+
+        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+
+        rule.onNodeWithText(appString(R.string.onboarding_purpose_other)).assertIsSelected()
+        rule.onNode(hasSetTextAction() and hasText("work")).assertIsDisplayed()
+    }
+
     @Test
     fun finishLaterWaitsForBothQueuedAnswers() {
         val first = CompletableDeferred<Unit>()
@@ -143,9 +307,10 @@ class GoalSetupFlowTest {
         var fails = true
         queueTwoAnswers(first, second) { if (fails) throw ApiException(ApiError.Network) }
 
-        repeat(3) { rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick() }
+        repeat(2) { rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick() }
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
         rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
-        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).assertIsNotEnabled()
 
         first.complete(Unit)
         second.complete(Unit)
@@ -159,7 +324,7 @@ class GoalSetupFlowTest {
             assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)
         }
 
-        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
         rule.runOnIdle { assertEquals(AppRoute.Today, navigator.currentRoute) }
     }
 
@@ -191,8 +356,9 @@ class GoalSetupFlowTest {
         rule.runOnIdle { assertEquals(1, api.answers.size) }
     }
 
-    @Test
-    fun aReasonThatNamesAnExamMovesTheSetupToTheExamGoalAndItsRun() {
+    private fun openExamReason(): CompletableDeferred<Unit> {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
         api.setup = { setupView(listOf("reason", "plan"), kind = "language", decidesWhatFollows = listOf("reason")) }
         api.reply = { _, _ -> setupView(listOf("targetDate", "plan"), goalId = EXAM_GOAL_ID, kind = "exam") }
         api.generationId = { goalId -> "run-of-$goalId".takeIf { goalId == GOAL_ID } }
@@ -200,17 +366,50 @@ class GoalSetupFlowTest {
 
         rule.onNodeWithText(appString(R.string.onboarding_reason_title)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.onboarding_reason_certificate)).performScrollTo().performClick()
+        return save
+    }
+
+    private fun tapUnknownExamDate() {
+        api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
+        val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_date_dont_know))
+        rule.onNode(unknown).performTouchInput { click() }
+    }
+
+    @Test
+    fun keyboardDoneSendsOneNamedExamAndLeavesTheNextQuestionReadyForATap() {
+        val save = openExamReason()
+        rule.onNode(hasSetTextAction()).performScrollTo().performClick()
+        rule.onNode(hasSetTextAction()).performImeAction()
+        rule.runOnIdle { assertEquals(0, api.answers.size) }
+        rule.onNode(hasSetTextAction()).performTextInput("DELE B2 in May")
+        rule.onNode(hasSetTextAction()).performImeAction()
+        rule.runOnIdle { assertEquals(listOf(GOAL_ID), api.answers.map { it.first }) }
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
+        save.complete(Unit)
+
+        rule.onNodeWithText(appString(R.string.onboarding_date_title_booked)).assertIsDisplayed()
+        tapUnknownExamDate()
+        rule.runOnIdle { assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID), api.answers.map { it.first }) }
+    }
+
+    @Test
+    fun aReasonThatNamesAnExamMovesTheSetupToTheExamGoalAndItsRun() {
+        val save = openExamReason()
         rule.onNode(hasSetTextAction()).performTextInput("DELE B2 in May")
         api.generationReads.clear()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performTouchInput { click() }
+        rule.mainClock.advanceTimeBy(1_000)
+        // Compose stamps the injected touches on its own clock. Bring Android uptime to the same instant.
+        ShadowSystemClock.advanceBy(rule.mainClock.currentTime - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
+        save.complete(Unit)
 
         rule.onNodeWithText(appString(R.string.onboarding_date_title_booked)).assertIsDisplayed()
         assertEquals(listOf(EXAM_GOAL_ID), api.generationReads.distinct())
-        api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
-        // A reply comes back in about a second, past the moment a second tap is taken for the first.
-        rule.mainClock.advanceTimeBy(1_000)
-        val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_date_dont_know))
-        rule.onNode(unknown).performClick()
+        tapUnknownExamDate()
+        rule.runOnIdle { assertEquals(listOf(GOAL_ID), api.answers.map { it.first }) }
+        rule.mainClock.advanceTimeBy(500)
+        tapUnknownExamDate()
         rule.waitForIdle()
 
         assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID), api.answers.map { it.first })
@@ -234,6 +433,40 @@ class GoalSetupFlowTest {
         rule.waitForIdle()
         assertEquals(listOf(GOAL_ID), api.answers.map { it.first })
         rule.waitUntil(5_000) { saved.value == null }
+    }
+
+    @Test
+    fun wordsTypedAfterBackWhileTheEarlierAnswerSavesAreKept() {
+        val saved = SetupDrafts(draftStore(), ana, session).also { drafts = it }.reason()
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
+        api.setup = { setupView(listOf("reason", "level", "plan"), kind = "language") }
+        api.reply = { _, _ -> setupView(listOf("level", "plan"), kind = "language") }
+        show()
+        rule.runOnIdle { navigator.open(AppRoute.GoalSetup(GOAL_ID)) }
+
+        rule.onNodeWithText(appString(R.string.onboarding_reason_certificate)).performScrollTo().performClick()
+        rule.onNode(hasSetTextAction()).performTextInput("DELE")
+        rule.waitUntil(5_000) { saved.value == listOf("certificate", "DELE") }
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNode(hasSetTextAction()).performTextInput(" B2")
+        rule.waitUntil(5_000) { saved.value == listOf("certificate", "DELE B2") }
+
+        // Finish later leaves once the earlier answer saved, after its unsent words were cleared.
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_more)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_finish_later)).performClick()
+        save.complete(Unit)
+        // The disk answers on its own thread, in real time rather than on the test's clock.
+        val deadline = System.currentTimeMillis() + 5_000
+        while (navigator.currentRoute != AppRoute.Today && System.currentTimeMillis() < deadline) {
+            ShadowLooper.idleMainLooper()
+            Thread.sleep(10)
+        }
+        rule.runOnIdle { assertEquals(AppRoute.Today, navigator.currentRoute) }
+
+        assertEquals(listOf("certificate", "DELE B2"), saved.value)
     }
 
     @Test

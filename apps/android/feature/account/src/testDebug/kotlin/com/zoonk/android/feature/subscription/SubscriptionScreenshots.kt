@@ -29,6 +29,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -115,7 +116,17 @@ class SubscriptionScreenshots {
         val states =
             listOf<Pair<String, @Composable () -> Unit>>(
                 "website" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.RENEWING)) },
+                "website-unpaid" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.UNPAID)) },
                 "website-ending" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.ENDING)) },
+                "google-and-website-unpaid" to {
+                    AccountPlans(
+                        subscription = googlePlus(renewal),
+                        website = LoadState.Loaded(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.UNPAID)),
+                        navigator = rememberAppNavigator(),
+                        onRetryWebsite = {},
+                        offer = {},
+                    )
+                },
                 "google" to { CurrentPlan(googlePlus(renewal), rememberAppNavigator()) },
                 "google-cancel" to {
                     CurrentPlan(googlePlus(renewal), rememberAppNavigator(), playChange(PlusChangeKind.Cancel))
@@ -138,7 +149,10 @@ class SubscriptionScreenshots {
                 CompositionLocalProvider(LocalClock provides clock) {
                     SubscriptionPage(onBack = {}, bottomBar = bars[states[shown].first]) {
                         key(shown) {
-                            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) { states[shown].second() }
+                            Column(
+                                Modifier.verticalScroll(rememberScrollState()).padding(pagePadding()),
+                                verticalArrangement = Arrangement.spacedBy(24.dp),
+                            ) { states[shown].second() }
                         }
                     }
                 }
@@ -153,10 +167,19 @@ class SubscriptionScreenshots {
         }
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h1300dp-xxhdpi")
+    fun playUnavailable() = captureAll("play-unavailable", offers = LoadState.Empty)
+
+    @Test
+    @Config(qualifiers = "w360dp-h1700dp-xxhdpi", fontScale = 2f)
+    fun playYearly() = captureAll("play-yearly", offers = LoadState.Loaded(PlusOffers(null, OFFERS.yearly, product = Unit)))
+
     private fun captureAll(
         prefix: String,
         dark: Boolean = false,
         moreContrast: Boolean = false,
+        offers: LoadState<PlusOffers> = LoadState.Loaded(OFFERS),
     ) {
         var shown by mutableIntStateOf(0)
 
@@ -167,7 +190,7 @@ class SubscriptionScreenshots {
                     key(viewer) {
                         PlanOffer(
                             viewer = viewer,
-                            offers = LoadState.Loaded(OFFERS),
+                            offers = offers,
                             freePlan = LoadState.Loaded(LIMITS),
                             purchase = PurchaseState.Idle,
                             navigator = rememberAppNavigator(),
@@ -184,7 +207,7 @@ class SubscriptionScreenshots {
         PlanViewer.entries.forEachIndexed { index, viewer ->
             shown = index
             compose.waitForIdle()
-            val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
+            val bitmap = compose.onRoot().captureRender(showsFailure = offers == LoadState.Empty).asAndroidBitmap()
             val file = File(folder, "$prefix-${viewer.name.lowercase()}.png").apply { parentFile?.mkdirs() }
             writeRender(file, bitmap)
         }

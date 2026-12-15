@@ -16,6 +16,7 @@
   "session_block_what_you_know": "18d36f3a50e7473f4c70af5421894bcbfb67dca65c339b5c45b9356c462d1822",
   "session_day_done_caption": "09d26039d5b9f95265d634343794ecd7b633daa5ea33f1c518ab12ee3d1b5844",
   "session_next_continue": "e0fabce12834cc2bd85645092b456a1fcd3fa2de57648fd60bbc4081578ee889",
+  "session_next_lesson_failed": "ba08a05dce5e52b2233971bfea85b653b40181469fd082c93346a68701d70e67",
   "session_next_lesson_ready": "0ecf5ee001d9b58732bd7036ec908c85cc61f538ce88c7369dae8f16b5842869",
   "session_next_review_now": "02f94ccb03efccbd4109434d250e7054717982adf080f9f56b3edf62c592b924",
   "session_next_start": "021d5fd57401310be35ac9615815d1764c7aad1e820a00b8ec16cea93b5d414b",
@@ -73,6 +74,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">始める</string>
     <string name="session_next_continue">続ける</string>
+    <string name="session_next_lesson_failed">このレッスンの作成が完了しませんでした。</string>
     <string name="session_review_intro_title">復習のしくみ</string>
     <string name="session_review_intro_forget_title">忘れる直前に</string>
     <string name="session_review_intro_forget">学んだポイントは、忘れ始める直前にもう一度出てきます。</string>

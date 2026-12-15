@@ -7,6 +7,7 @@ import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { TASK_COLUMN_CLASS } from "../_components/task-layout";
 import { useAppLocale } from "../_utils/locale";
+import { useDuelDecisionLabel } from "./checkpoint-labels";
 
 /** What the answer just checked did to the duel: its one beat plays where it landed. */
 export type DuelBeat = "block" | "hit";
@@ -64,7 +65,7 @@ export function TricksterShieldPlates({
       {Array.from({ length: segments }, (_, index) => (
         <span
           aria-hidden="true"
-          className="bg-surface-3 rounded-meter flex min-w-0 flex-1"
+          className="ring-muted-foreground/50 rounded-meter flex min-w-0 flex-1 ring-1 ring-inset"
           key={index}
         >
           {index < cracked && (
@@ -166,7 +167,7 @@ export function TricksterShield({
   segments: number;
   value: number;
 }) {
-  const t = useExtracted();
+  const decision = useDuelDecisionLabel();
   const locale = useAppLocale();
   const won = broken >= segments;
   const lost = !won && held;
@@ -187,17 +188,7 @@ export function TricksterShield({
       <TricksterShieldPlates beat={beat} broken={broken} className="flex-1" segments={segments} />
       <TricksterShieldRings beat={beat} chances={chances} misses={misses} />
 
-      {(won || lost) && (
-        <span className="sr-only">
-          {won
-            ? t("You won")
-            : t({
-                description:
-                  "Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.",
-                message: "The Trickster won",
-              })}
-        </span>
-      )}
+      {(won || lost) && <span className="sr-only">{decision(won ? "won" : "lost")}</span>}
     </div>
   );
 }

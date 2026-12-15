@@ -1,4 +1,5 @@
 import { setGoalStatusAction } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
+import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
 import { Link } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getMenu } from "@/lib/menu";
@@ -67,7 +68,11 @@ export async function TodayGoalPaused({ banner }: { banner: React.ReactNode }) {
       )}
 
       {goal ? (
-        <ResumeGoalBar key={goal.id} onResume={setGoalStatusAction.bind(null, goal.id, "active")}>
+        <ResumeGoalBar
+          activeGoals={<LearnGoalMenu activeOnly />}
+          key={goal.id}
+          onResume={setGoalStatusAction.bind(null, goal.id, "active")}
+        >
           <Link className={buttonVariants({ size: "xl", variant: "outline" })} href="/start">
             {t("New goal")}
           </Link>

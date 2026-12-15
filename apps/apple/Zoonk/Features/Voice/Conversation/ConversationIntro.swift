@@ -112,7 +112,6 @@ struct ConversationIntro<Footer: View>: View {
         Text(intro.speakingTask?.card.summary ?? intro.situation)
           .foregroundStyle(.mutedForeground)
       }
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }
 
@@ -206,7 +205,6 @@ struct ConversationIntro<Footer: View>: View {
           .foregroundStyle(.mutedForeground)
       }
       .accessibilityElement(children: .combine)
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }
   }

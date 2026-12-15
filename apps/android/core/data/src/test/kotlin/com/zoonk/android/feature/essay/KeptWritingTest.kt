@@ -24,9 +24,8 @@ class KeptWritingTest {
     fun theFieldsCapIsTheOneTheApiSavesAndGrades() {
         val schemas =
             Json
-                .parseToJsonElement(
-                    File("../../api/openapi.json").readText(),
-                ).jsonObject["components"]!!
+                .parseToJsonElement(File(System.getProperty("zoonk.apiContract").orEmpty()).readText())
+                .jsonObject["components"]!!
                 .jsonObject["schemas"]!!
                 .jsonObject
         listOf("SaveWritingDraft", "EssaySubmissionInput").forEach { schema ->

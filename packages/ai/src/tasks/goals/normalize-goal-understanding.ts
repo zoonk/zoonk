@@ -297,6 +297,7 @@ export function normalizeGoalUnderstanding({
     case "goals":
       return normalizeGoals({ materialIntent, raw, today });
     case "unclear":
+      return { route: "unclear", unclearReason: raw.unclearReason ?? "vague" };
     case "unsafe":
       return { route: raw.route };
     default:

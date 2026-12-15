@@ -2,11 +2,17 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { PageHeader, PageHeaderContent, PageTitle } from "../_components/page";
+import { PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
 import { TITLE_ROW_CLASS } from "../_components/title-row";
 import { PLAN_TITLE_ID } from "../plan/plan-context";
 
-export function PlanHeader({ children }: { children: React.ReactNode }) {
+export function PlanHeader({
+  children,
+  subtitle,
+}: {
+  children: React.ReactNode;
+  subtitle?: React.ReactNode;
+}) {
   const t = useExtracted();
 
   return (
@@ -19,6 +25,7 @@ export function PlanHeader({ children }: { children: React.ReactNode }) {
 
           <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{children}</div>
         </div>
+        {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
       </PageHeaderContent>
     </PageHeader>
   );

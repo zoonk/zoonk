@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -98,6 +99,7 @@ import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.feature.feedback.rememberSendFeedback
 import com.zoonk.android.feature.maps.LocalBaseMaps
+import com.zoonk.android.feature.search.LocalAppSearch
 import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.search.TabSearchBar
 import com.zoonk.android.feature.search.rememberTabSearchScroll
@@ -120,18 +122,26 @@ import com.zoonk.android.navigation.rememberStoryHost
 import com.zoonk.android.navigation.screen
 import com.zoonk.android.navigation.section
 import com.zoonk.android.ui.characters.BuddyKind
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
+import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.code.LocalCodeLanguages
+import com.zoonk.android.ui.components.Belt
+import com.zoonk.android.ui.components.BeltMark
 import com.zoonk.android.ui.components.LayoutPart
+import com.zoonk.android.ui.components.LocalNotFoundSearch
 import com.zoonk.android.ui.components.LocalPrivatePictures
+import com.zoonk.android.ui.components.NotFoundSearch
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
+import com.zoonk.android.ui.components.layoutAppFrame
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.LocalBackTargetVisible
 import com.zoonk.android.ui.scaffold.LocalShownOnTop
 import com.zoonk.android.ui.scaffold.LocalTabRootBar
 import com.zoonk.android.ui.scaffold.PageSpan
@@ -275,12 +285,22 @@ fun AppShell(
         )
     val navigationSuiteType = navigationSuiteType(windowAdaptiveInfo(), navigator)
 
+    val search = LocalAppSearch.current
+    val buddy = summary?.buddy
+    val notFoundSearch =
+        remember(search, buddy, navigationSuiteType) {
+            search?.let {
+                NotFoundSearch(buddy?.look() ?: BuddyLook(), navigationSuiteType != NavigationSuiteType.None, it::open)
+            }
+        }
+
     CompositionLocalProvider(
         LocalSnackbarHostState provides snackbarHostState,
         LocalSnackbarAnchors provides snackbarAnchors,
         LocalNavigationSuiteType provides navigationSuiteType,
+        LocalNotFoundSearch provides notFoundSearch,
     ) {
-        Surface(modifier = modifier) {
+        Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
                 navigationSuite = { AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback) },
                 navigationSuiteType = navigationSuiteType,
@@ -292,18 +312,22 @@ fun AppShell(
                         .consumeWindowInsets(navigationSuiteInsets(navigationSuiteType))
                         .onGloballyPositioned { contentBottom = it.boundsInRoot().bottom },
                 ) {
-                    NavDisplay(
-                        entries = entries,
-                        // A list and its detail split as a page and its aside do, so they meet at an unfolded book's fold.
-                        sceneStrategies = listOf(listLed(rememberListDetailSceneStrategy(directive = pageDirective(maxWidth)))),
-                        transitionSpec = {
-                            if (navigator.isSwitchingTabs) NO_TRANSITION else defaultTransitionSpec<NavKey>()(this)
-                        },
-                        popTransitionSpec = {
-                            if (navigator.isSwitchingTabs) NO_TRANSITION else defaultPopTransitionSpec<NavKey>()(this)
-                        },
-                        onBack = { navigator.back() },
-                    )
+                    val directive = pageDirective(maxWidth)
+                    val beside = directive.maxHorizontalPartitions > 1 && entries.hasLeadingList()
+                    CompositionLocalProvider(LocalBackTargetVisible provides beside) {
+                        NavDisplay(
+                            entries = entries,
+                            // A list and its detail split as a page and its aside do, so they meet at an unfolded book's fold.
+                            sceneStrategies = listOf(listLed(rememberListDetailSceneStrategy(directive = directive))),
+                            transitionSpec = {
+                                if (navigator.isSwitchingTabs) NO_TRANSITION else defaultTransitionSpec<NavKey>()(this)
+                            },
+                            popTransitionSpec = {
+                                if (navigator.isSwitchingTabs) NO_TRANSITION else defaultPopTransitionSpec<NavKey>()(this)
+                            },
+                            onBack = { navigator.back() },
+                        )
+                    }
 
                     // A task's scaffold shows them over its action bar instead.
                     if (!navigator.isTaskOpen) {
@@ -342,9 +366,11 @@ private fun ShellSnackbarHost(
  */
 private fun <T : Any> listLed(listDetail: SceneStrategy<T>): SceneStrategy<T> =
     SceneStrategy { entries ->
-        val panes = entries.takeLastWhile { PANE_ROLE in it.metadata }
-        if (panes.any { it.metadata[PANE_ROLE]?.javaClass == LIST_ROLE }) with(listDetail) { calculateScene(entries) } else null
+        if (entries.hasLeadingList()) with(listDetail) { calculateScene(entries) } else null
     }
+
+private fun List<NavEntry<*>>.hasLeadingList(): Boolean =
+    takeLastWhile { PANE_ROLE in it.metadata }.any { it.metadata[PANE_ROLE]?.javaClass == LIST_ROLE }
 
 /**
  * A list or its detail shown on its own, where only one pane fits (as with large text) or for a
@@ -363,10 +389,21 @@ private fun NavEntry<NavKey>.onItsOwn(
 
     return NavEntry(key, contentKey, metadata) {
         if (hub == null) {
-            BeforeFold { beforeFold -> Box(beforeFold.fillMaxSize()) { entry.Content() } }
+            CompositionLocalProvider(LocalBackTargetVisible provides false) {
+                BeforeFold { beforeFold -> Box(beforeFold.fillMaxSize()) { entry.Content() } }
+            }
         } else {
             val list = remember { entryProvider(hub) }
-            BesideItsListAtFold(list = { CompositionLocalProvider(LocalShownOnTop provides false) { list.Content() } }) { entry.Content() }
+            BesideItsListAtFold(
+                list = {
+                    CompositionLocalProvider(LocalShownOnTop provides false, LocalBackTargetVisible provides false) { list.Content() }
+                },
+            ) { beside ->
+                val listIsParent = key !is AppRoute.ProfileQuestionEdit
+                CompositionLocalProvider(LocalBackTargetVisible provides (listIsParent && (beside || LocalBackTargetVisible.current))) {
+                    entry.Content()
+                }
+            }
         }
     }
 }
@@ -387,7 +424,7 @@ private fun NavEntry<NavKey>.onTop(
 @Composable
 private fun BesideItsListAtFold(
     list: @Composable () -> Unit,
-    detail: @Composable () -> Unit,
+    detail: @Composable (beside: Boolean) -> Unit,
 ) {
     var span by remember { mutableStateOf<PageSpan?>(null) }
 
@@ -403,7 +440,7 @@ private fun BesideItsListAtFold(
                     tertiary = PaneAdaptedValue.Hidden,
                 ),
             listPane = { AnimatedPane { list() } },
-            detailPane = { AnimatedPane { detail() } },
+            detailPane = { AnimatedPane { detail(directive.maxHorizontalPartitions > 1) } },
         )
     }
 }
@@ -564,7 +601,13 @@ private fun DrawerLearnerPlaces(
     StatsPage.entries.drop(1).forEach { page ->
         val isSelected = page.route == navigator.currentRoute
 
-        DrawerItem(stringResource(page.label), { NavigationIcon(page.icon.drawable(isSelected)) }, isSelected, null) {
+        val belt = summary?.level?.takeIf { page == StatsPage.Level }?.let { Belt.fromKey(it.color.value) }
+        DrawerItem(
+            stringResource(page.label),
+            { if (belt != null) BeltMark(belt, Modifier.width(24.dp)) else NavigationIcon(page.icon.drawable(isSelected)) },
+            isSelected,
+            null,
+        ) {
             navigator.open(page.route)
         }
     }

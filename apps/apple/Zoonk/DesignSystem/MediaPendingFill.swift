@@ -12,7 +12,7 @@ struct MediaPendingFill: View {
 
     if pulses, !reduceMotion {
       shape.phaseAnimator([false, true]) { content, isDim in
-        content.opacity(isDim ? 0.4 : 1)
+        content.opacity(isDim ? 0.5 : 1)
       } animation: { _ in
         .easeInOut(duration: 1)
       }

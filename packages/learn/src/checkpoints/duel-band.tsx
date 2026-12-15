@@ -10,6 +10,7 @@ import {
   VerdictBarVerdict,
   VerdictBarWord,
 } from "../_components/verdict-bar";
+import { useDuelDecisionLabel } from "./checkpoint-labels";
 import { getAnswerBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
 import { useDuelCount, useIsDuel } from "./use-duel-count";
@@ -17,19 +18,8 @@ import { useDuelCount, useIsDuel } from "./use-duel-count";
 const STREAK_FROM = 2;
 
 export function DuelDecisionLine({ decision }: { decision: DuelDecision }) {
-  const t = useExtracted();
-
-  return decision === "won"
-    ? t({
-        description:
-          "In a quiz duel against a character called the Trickster: the learner's last right answer just broke its shield, so the learner won.",
-        message: "Shield broken",
-      })
-    : t({
-        description:
-          "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it.",
-        message: "Its shield held",
-      });
+  const label = useDuelDecisionLabel();
+  return label(decision);
 }
 
 function DuelCount({ isCorrect }: { isCorrect: boolean }) {
@@ -69,7 +59,7 @@ function DuelCount({ isCorrect }: { isCorrect: boolean }) {
  */
 function BattleBand({ isCorrect }: { isCorrect: boolean }) {
   const t = useExtracted();
-  const { broken, plates, streak } = useDuelCount();
+  const { broken, decision, plates, streak } = useDuelCount();
 
   return (
     <VerdictBar tone={isCorrect ? "right" : "wrong"}>
@@ -82,7 +72,8 @@ function BattleBand({ isCorrect }: { isCorrect: boolean }) {
           <TricksterArt
             className="size-32 sm:size-32 [@media(height<36em)]:size-16"
             cracks={getShieldCracks({ broken, segments: plates })}
-            reaction={{ act: getAnswerBeat(isCorrect).act }}
+            outcome={decision ?? undefined}
+            reaction={decision ? undefined : { act: getAnswerBeat(isCorrect).act }}
           />
         </span>
 

@@ -16,9 +16,10 @@ import { type MockAnswer } from "./mock-answer-contract";
 type MockQuestionFormat = "multipleChoice" | "numeric" | "trueFalse" | "typed";
 
 export type MockQuestion = {
+  wrongPenalty?: number;
   area: string | null;
   context: string | null;
-  entry: NumericEntry | null;
+  entry: (NumericEntry & { locale?: string }) | null;
   format: MockQuestionFormat | "essay";
   image: ItemImage | null;
   itemId: string;
@@ -95,6 +96,7 @@ export type MockEssayView = {
   area: string | null;
   context: string | null;
   grade: z.infer<typeof writtenAnswerSchema>["grade"] | null;
+  grading?: boolean;
   itemId: string;
   question: string;
   status: "blank" | "graded" | "pending";

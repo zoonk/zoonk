@@ -33,8 +33,4 @@
     <string name="speaking_mock_failed">The mock didn\'t start. Try again in a moment.</string>
     <string name="speaking_writing_mock">Writing your mock</string>
     <string name="speaking_writing_mock_phase">Writing the examiner\'s script</string>
-    <string name="speaking_writing_mock_line_1">Choosing your examiner…</string>
-    <string name="speaking_writing_mock_line_2">Writing the examiner\'s questions…</string>
-    <string name="speaking_writing_mock_line_3">Fitting the parts into about five minutes…</string>
-    <string name="speaking_writing_mock_line_4">Adding phrases you can lean on…</string>
 </resources>

@@ -1,5 +1,6 @@
 import "server-only";
 import { type Milestone, type TransactionClient } from "@zoonk/db";
+import { BELT_COLORS_ORDER, getBeltStartBrainPower } from "@zoonk/utils/belt-level";
 import { CERTIFICATE_FACTS_INCLUDE } from "../../certificates/_utils/certificate-facts";
 import { type OwnedCertificateFacts } from "../../certificates/certificate-contract";
 import { type BrainPowerReward } from "../../milestones/milestone-reward";
@@ -14,9 +15,20 @@ type MilestoneBeat = Extract<StoryBeat, { kind: "milestone" }>;
 type CertificateBeat = Extract<StoryBeat, { kind: "certificate" }>;
 
 export function milestoneBeat({ id, key, kind }: Milestone): MilestoneBeat | null {
-  return kind === "badge"
-    ? null
-    : { id: `milestone:${id}`, key, kind: "milestone", milestoneId: id, milestoneKind: kind };
+  if (kind === "badge") {
+    return null;
+  }
+
+  const belt = kind === "belt" && BELT_COLORS_ORDER.find((color) => color === key);
+
+  return {
+    ...(belt && { beltStartBrainPower: getBeltStartBrainPower(belt) }),
+    id: `milestone:${id}`,
+    key,
+    kind: "milestone",
+    milestoneId: id,
+    milestoneKind: kind,
+  };
 }
 
 export function certificateBeat(certificate: OwnedCertificateFacts): CertificateBeat {

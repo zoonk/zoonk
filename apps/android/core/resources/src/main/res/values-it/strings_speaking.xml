@@ -25,10 +25,6 @@
   "speaking_tasks": "28b87c7e93372b788188c2a3f598a390ad6b46ce7145e1023ea97ac325bfc9f4",
   "speaking_title": "1d242ed575f14c85489d133b0628a5d8cec057e576842b2bd8e34ccd5c2acc03",
   "speaking_writing_mock": "5bb5c27d6d8f37fd64d9ed5fe8727a1d3d8648b28e305e33935e36af27b488e3",
-  "speaking_writing_mock_line_1": "2e0152111cdf5d005e026bc9bac6ab891794091ef21cdb37d682b9b5989d5f04",
-  "speaking_writing_mock_line_2": "2f3b6ae2dcd234629046a556c712578900519532a62c0afa248e96ad5d2e6411",
-  "speaking_writing_mock_line_3": "f48a6b40dc58cd374d2206cc33f5d6cb689cd42afbbae47f34a2a0c0c0a94e2f",
-  "speaking_writing_mock_line_4": "f99122bb59187fab4fdb2ec55579a16e29c0e8ec8906a114832d96272d3742c9",
   "speaking_writing_mock_phase": "090138b27c8d32f0a934eaba872973113c0a713a09b3716568b2f1aef2a5bdc7"
 }
 -->
@@ -67,8 +63,4 @@
     <string name="speaking_mock_failed">La simulazione non è iniziata. Riprova tra un momento.</string>
     <string name="speaking_writing_mock">Stiamo preparando la tua simulazione</string>
     <string name="speaking_writing_mock_phase">Stiamo preparando il copione dell’esaminatore</string>
-    <string name="speaking_writing_mock_line_1">Stiamo scegliendo chi ti esaminerà…</string>
-    <string name="speaking_writing_mock_line_2">Stiamo preparando le domande dell’esaminatore…</string>
-    <string name="speaking_writing_mock_line_3">Stiamo organizzando le parti per una durata totale di circa cinque minuti…</string>
-    <string name="speaking_writing_mock_line_4">Stiamo aggiungendo frasi per aiutarti…</string>
 </resources>

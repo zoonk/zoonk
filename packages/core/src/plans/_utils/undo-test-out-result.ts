@@ -15,9 +15,13 @@ import { readPlacementAttempt } from "../../learner/placement/_utils/placement-a
 import { levelTestReceipt } from "./test-out-receipt";
 
 function clearResult(result: LevelTestResult | undefined, receipt: string) {
-  return result && levelTestReceipt(result.attemptId) === receipt
-    ? { ...result, changeId: null, lessonsSkipped: 0, levelsSkipped: [] }
-    : result;
+  if (!result || levelTestReceipt(result.attemptId) !== receipt) {
+    return result;
+  }
+
+  const { startLevel: _startLevel, startingSkill: _startingSkill, ...assessment } = result;
+
+  return { ...assessment, changeId: null, lessonsSkipped: 0, levelsSkipped: [] };
 }
 
 function restoreLevelTest(details: Goal["details"], receipt: string) {

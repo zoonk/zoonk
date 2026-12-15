@@ -1,7 +1,7 @@
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult } from "../lesson-player-types";
 
-function fromSampleAnswer(sampleAnswer: string): LessonStepResult {
+export function fromSampleAnswer(sampleAnswer: string): LessonStepResult {
   return {
     answerText: null,
     checked: false,

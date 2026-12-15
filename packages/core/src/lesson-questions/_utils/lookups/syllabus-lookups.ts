@@ -3,16 +3,16 @@ import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-loo
 import { type Goal, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
-import { openVisibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
+import { loadPracticeMistakes } from "../../../mistakes/mistake-practice-eligibility";
 import { buildSyllabus } from "../../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../../view-models/syllabus/_utils/load-syllabus";
-import { type SyllabusInput } from "../../../view-models/syllabus/_utils/syllabus-input";
 import {
   type SyllabusChapter,
   type SyllabusSubject,
   type SyllabusTopic,
 } from "../../../view-models/syllabus/syllabus-contract";
 import { matchesArea, matchesQuery } from "./lookup-text";
+import { matchingSkills } from "./matching-skills";
 
 const MAX_SUBJECT_TOPICS = 80;
 const MAX_TOPICS_EACH = 25;
@@ -144,36 +144,12 @@ function loadAnswers({
   });
 }
 
-function loadOpenMistakes({ skillIds, userId }: { skillIds: string[]; userId: string }) {
-  return prisma.mistake.groupBy({
-    _count: { id: true },
-    by: ["skillId"],
-    where: { ...openVisibleMistakeWhere, skillId: { in: skillIds }, userId },
-  });
-}
-
-/** Answers and mistakes are recorded on the finer lesson skills too. */
-function getSubjectSkillIds({
-  input,
-  members,
-  subject,
-}: {
-  input: SyllabusInput;
-  members: ReadonlyMap<string, readonly string[]>;
-  subject: SyllabusSubject;
-}): Set<string> {
-  return new Set(
-    input.skills
-      .filter((skill) => subject.areas.includes(skill.area))
-      .flatMap((skill) => members.get(skill.skillId) ?? [skill.skillId]),
-  );
-}
-
 function toChapter(chapter: SyllabusChapter) {
   return {
-    lessonsDone: chapter.lessonsDone,
+    lessonsStudied: chapter.lessonsDone - (chapter.lessonsKnown ?? 0),
+    lessonsTestedOut: chapter.lessonsKnown ?? 0,
     lessonsTotal: chapter.lessonsTotal,
-    state: chapter.state,
+    state: chapter.known ? "testedOut" : chapter.state,
     title: chapter.title,
   };
 }
@@ -214,7 +190,11 @@ export async function lookUpSubjectProgress({
   );
 
   const bySubject = picked.map((subject) => ({
-    skillIds: getSubjectSkillIds({ input, members, subject }),
+    skillIds: new Set(
+      matchingSkills(input, (name) => subject.areas.includes(name)).flatMap(
+        (id) => members.get(id) ?? [id],
+      ),
+    ),
     subject,
   }));
 
@@ -223,7 +203,7 @@ export async function lookUpSubjectProgress({
 
   const [answers, mistakes] = await Promise.all([
     loadAnswers({ since, skillIds, userId: goal.userId }),
-    loadOpenMistakes({
+    loadPracticeMistakes({
       skillIds: getMistakeSkillIds(plan.skills).filter((id) => skillIds.includes(id)),
       userId: goal.userId,
     }),
@@ -242,15 +222,15 @@ export async function lookUpSubjectProgress({
     return {
       answers: total > 0 ? { right, total } : null,
       chapters,
-      // Done includes tested-out lessons, which are also named separately.
-      lessonsDone: subject.lessonsDone + subject.lessonsKnown,
+      lessonsStudied: subject.lessonsDone,
       lessonsTestedOut: subject.lessonsKnown,
       lessonsTotal: subject.lessonsTotal,
       moreChapters: more,
       name: subject.name,
-      openMistakes: mistakes
-        .filter((group) => group.skillId && ids.has(group.skillId))
-        .reduce((sum, group) => sum + group._count.id, 0),
+      openMistakes:
+        subject.notPlannedReason === "skipped"
+          ? 0
+          : mistakes.filter((mistake) => mistake.skillId && ids.has(mistake.skillId)).length,
       topics: subject.topics.length,
       topicsStudied: subject.topicsStudied,
     };

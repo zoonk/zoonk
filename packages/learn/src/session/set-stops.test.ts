@@ -58,6 +58,23 @@ describe(getSetMeterParts, () => {
     ]);
   });
 
+  it("points past a held lesson to the one a learner can continue after Review", () => {
+    const next = read("lesson-held");
+    const review = read("review-next");
+    const [started, ...held] = next.set.stops;
+
+    if (!started) {
+      throw new Error("Expected a lesson already started");
+    }
+
+    const parts = getSetMeterParts({
+      nextKey: review.nextKey,
+      set: { ...next.set, stops: [...held, started] },
+    });
+
+    expect(parts.find((part) => part.state === "current")?.id).toBe(started.key);
+  });
+
   it("leaves a skipped stop out of the meter and its count", () => {
     const next = withSkippedLast(read("review-next"));
 
