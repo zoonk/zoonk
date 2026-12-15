@@ -99,7 +99,7 @@ export function ChallengeMessageView({
 }) {
   const slot = slots.find((item) => item.id === message.from);
   const name = names.names[message.from] ?? message.from;
-  const role = slot && !slot.ai ? names.fill(slot.role) : null;
+  const role = slot && !slot.ai && name !== slot.role ? names.fill(slot.role) : null;
 
   return (
     <li className="flex gap-3" data-slot="challenge-message">

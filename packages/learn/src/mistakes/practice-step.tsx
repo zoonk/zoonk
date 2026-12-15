@@ -3,6 +3,7 @@
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
+import { LessonSummaryIdeas } from "../_components/lesson-summary-ideas";
 import { MainActionSlot, usePlacedSound } from "../_components/main-action-slot";
 import { checksEachPair } from "../_components/match-board-state";
 import {
@@ -27,7 +28,7 @@ import { type SpokenDispute, type SpokenTakeRequests } from "../speech/spoken-di
 import { BankPracticeQuestion } from "./bank-practice-question";
 import { DrillAnswerNotes, hasDrillAnswerNotes } from "./drill/drill-answer-notes";
 import { DrillIdeas, DrillLessonLink, DrillNote, DrillStartButton } from "./drill/drill-intro";
-import { type Drill, type LessonHref, isIdeaFirst } from "./drill/drill-types";
+import { type Drill, type LessonHref, isIdeaFirst, offersNotSure } from "./drill/drill-types";
 import {
   type MistakePracticeFeedback,
   type PracticeAnswer,
@@ -107,7 +108,11 @@ export function PracticeStepActions({
 }) {
   const t = useExtracted();
   const { phase } = run.state;
-  const answering = phase.kind !== "feedback";
+
+  const answering =
+    phase.kind !== "feedback" &&
+    offersNotSure({ drill: step.entry.drill, question: step.question, step: step.lesson?.step });
+
   const sender = phase.kind === "checking" ? phase.sender : null;
   const checking = sender !== null;
   const sound = usePlacedSound();
@@ -136,11 +141,9 @@ export function PracticeStepActions({
     >
       {sound}
 
-      {(step.lesson?.step.kind !== "challenge" || phase.kind === "feedback") && (
-        <MainActionSlot>
-          <QuestionMainAction {...getMainAction(run, step)} />
-        </MainActionSlot>
-      )}
+      <MainActionSlot>
+        <QuestionMainAction {...getMainAction(run, step)} />
+      </MainActionSlot>
     </QuestionActions>
   );
 }
@@ -149,7 +152,6 @@ type Graded = Extract<Run["state"]["phase"], { kind: "feedback" }>;
 
 const EXPLAIN_MAIN_ACTION_ID = "practice-explain-main-action";
 
-/** A fixed entry leaves the notebook, which the verdict's line says with its mark. */
 function getVerdictEnd({ feedback }: Graded): React.ReactNode {
   return feedback.fixedMistakeIds.length > 0 ? <VerdictBarSave save="fixed" /> : null;
 }
@@ -166,12 +168,7 @@ function NotebookNote({ feedback }: { feedback: NonNullable<MistakePracticeFeedb
   if (count > 1) {
     return (
       <p className="text-muted-foreground text-sm">
-        {t({
-          description: '"Your notebook" is the learner\'s Mistakes notebook.',
-          message:
-            "{count, plural, =0 {No mistakes fixed} one {Mistake fixed. It leaves your notebook.} other {# mistakes fixed. They leave your notebook.}}",
-          values: { count },
-        })}
+        {t("{count, plural, one {# mistake fixed} other {# mistakes fixed}}", { count })}
       </p>
     );
   }
@@ -195,7 +192,9 @@ function NotebookNote({ feedback }: { feedback: NonNullable<MistakePracticeFeedb
 function getNotes({ drill, graded }: { drill: Drill; graded: Graded }): React.ReactNode {
   const answer = { drill, notSure: "dontKnow" in graded.answer, trap: graded.feedback.trap };
 
-  if (!hasDrillAnswerNotes(answer) && !hasNotebookNote(graded)) {
+  const lesson = isIdeaFirst(drill) ? drill.lesson : null;
+
+  if (!lesson && !hasDrillAnswerNotes(answer) && !hasNotebookNote(graded)) {
     return null;
   }
 
@@ -203,6 +202,12 @@ function getNotes({ drill, graded }: { drill: Drill; graded: Graded }): React.Re
     <>
       <DrillAnswerNotes {...answer} />
       <NotebookNote feedback={graded.feedback} />
+      {lesson && (
+        <section>
+          <h3 className="text-sm font-medium">{lesson.title}</h3>
+          <LessonSummaryIdeas ideas={lesson.ideas} />
+        </section>
+      )}
     </>
   );
 }
@@ -319,7 +324,7 @@ export function PracticeStepView({
   return (
     <>
       {step.firstOfEntry && !isIdeaFirst(drill) && (
-        <DrillNote answered={graded !== null} drill={drill} lessonHref={lessonHref} />
+        <DrillNote drill={drill} lessonHref={lessonHref} />
       )}
 
       <ReplayQuestion ask={ask} run={run} step={step} renderLesson={renderLesson} />

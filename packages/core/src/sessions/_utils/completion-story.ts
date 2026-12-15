@@ -100,7 +100,10 @@ export async function assembleStory(
     .map((brainPower) => getReached({ brainPower, energy: { after: 0, before: 0 } }).level)
     .findLast((reached) => reached !== null);
 
-  const energy = Math.max(0, ...progress.map((crossing) => getReached(crossing).energy ?? 0));
+  const energy = progress
+    .map((crossing) => ({ change: crossing.energy, reached: getReached(crossing).energy ?? 0 }))
+    .filter(({ reached }) => reached > 0)
+    .toSorted((left, right) => right.reached - left.reached)[0];
 
   const receipt = milestones.find(({ kind }) => kind === "badge");
   const opening = await resolveStoryOpening(tx, { opening: facts.opening, receipt, userId });
@@ -120,7 +123,7 @@ export async function assembleStory(
     opening,
     week,
     level && { ...level, id: `level:${completionId}`, kind: "level" },
-    energy > 0 ? { id: `energy:${completionId}`, kind: "energy", reached: energy } : null,
+    energy && { ...energy, id: `energy:${completionId}`, kind: "energy" },
     missions && missions.completed.length > 0
       ? { ...missions, id: `missions:${completionId}`, kind: "missions" }
       : null,

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { DbNull, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
@@ -12,11 +12,19 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { mergeSkills } from "../../_test-utils/merge-skills";
 import { mockSession } from "../../_test-utils/mock-session";
 import { CGU } from "../../exams/mocks/_test-utils/cgu-written";
+import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { placementItemBank } from "../../learner/_test-utils/placement-tap-items";
 import { EGE_ROW, EGE_WORDS } from "../../library/exams/words/_test-utils/ege-exam";
+import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
+import { changeGoalPath } from "../../plans/change-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
+import { getGoalPath } from "../../plans/get-goal-plan";
+import { decidePathChange } from "../../plans/path/decide-path-change";
 import { parsePlanGraph } from "../../plans/path/plan-state";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { getPathSyllabusView } from "./get-syllabus-view";
 
@@ -188,6 +196,71 @@ async function readTopicStatus(name: string) {
 }
 
 describe(getPathSyllabusView, () => {
+  it("keeps a pending language out of ungrouped study even when both options still have lessons", async () => {
+    const group = "Segunda Fase";
+    const choiceGroup = "Idioma adicional";
+    const areas = ["Geografia", "Língua Espanhola", "Língua Francesa"];
+    const user = await userFixture();
+
+    const blueprint = await examBlueprintFixture({
+      language: "pt",
+      name: "CACD",
+      structure: {
+        formats: [],
+        mock: null,
+        rules: [],
+        subjects: areas.map((name, index) => ({
+          ...(index > 0 && { choiceGroup }),
+          citation,
+          group,
+          name,
+          questions: null,
+          topics: [],
+          weight: null,
+        })),
+      },
+    });
+
+    const goal = await goalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      language: "pt",
+      userId: user.id,
+    });
+
+    const skills = await Promise.all(
+      areas.map(async (area) => oneLessonSkill(await skillFixture({ name: area }), area)),
+    );
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: { phases: [{ name: group }], skills },
+      inputsKey: "path:fixture",
+    });
+
+    mockSession(user.id);
+
+    async function subjects() {
+      const result = await getPathSyllabusView({ goalId: goal.id });
+
+      return result.status === "ready"
+        ? result.syllabus.subjects.map((subject) => [subject.group, subject.name])
+        : null;
+    }
+
+    await expect(subjects()).resolves.toStrictEqual([[group, "Geografia"]]);
+
+    await prisma.plan.update({
+      data: { settings: { examChoices: [{ group: choiceGroup, subjects: ["Língua Espanhola"] }] } },
+      where: { id: plan.id },
+    });
+
+    await expect(subjects()).resolves.toStrictEqual([
+      [group, "Geografia"],
+      [group, "Língua Espanhola"],
+    ]);
+  });
+
   it("links a syllabus subject to the written section named by its notice group", async () => {
     const [user, blueprint, writing] = await Promise.all([
       userFixture(),
@@ -474,7 +547,7 @@ describe(getPathSyllabusView, () => {
     ]);
   });
 
-  it("counts a tested-out lesson for every skill its chapter teaches, so none reads as left out", async () => {
+  it("credits every skill a test covered but counts the lesson only in its original subject", async () => {
     const user = await userFixture();
 
     const [membrane, osmosis, chapter, lesson] = await Promise.all([
@@ -528,7 +601,7 @@ describe(getPathSyllabusView, () => {
         subject.lessonsKnown,
       ]),
     ).toStrictEqual([
-      ["Explicar a membrana", null, 0, 1],
+      ["Explicar a membrana", null, 0, 0],
       ["Responder sobre osmose", null, 0, 1],
     ]);
   });
@@ -892,4 +965,94 @@ describe(getPathSyllabusView, () => {
       total: 3,
     });
   });
+
+  it.each(["outside", "across"])(
+    "keeps each subject's studied and known lessons after staff merge %s the subject",
+    async (target) => {
+      const user = await userFixture();
+      const { goal } = await unplannedGoalFixture({ userId: user.id });
+
+      const { graph, skills, lessons } = await planLibraryFixture({
+        chapterPerSkill: true,
+        skills: [
+          { area: "Alpha", lessons: 1 },
+          { area: "Alpha", lessons: 1 },
+          { area: "Beta", lessons: 1 },
+          { area: "Beta", lessons: 1 },
+        ],
+      });
+
+      await createGoalPath({ goalId: goal.id, graph });
+
+      await prisma.planItem.updateMany({
+        data: { completedAt: new Date(), status: "done" },
+        where: { lessonId: lessons[0]?.id ?? "" },
+      });
+
+      await prisma.planItem.updateMany({
+        data: { completedAt: new Date(), status: "testedOut" },
+        where: { lessonId: { in: lessons.slice(1, 3).map((lesson) => lesson.id) } },
+      });
+
+      const check = async () => {
+        mockSession(user.id);
+
+        await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+          goals: [{ plan: { lessonsDone: 3, lessonsTotal: 4 } }],
+        });
+
+        await expect(getGoalPath(goal.id)).resolves.toMatchObject({
+          plan: { numbers: { known: 2, studied: 1, total: 4 } },
+        });
+
+        await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+          syllabus: {
+            lessons: { done: 3, known: 2, total: 4 },
+            subjects: [
+              { lessonsDone: 1, lessonsKnown: 1, lessonsTotal: 2, name: "Alpha" },
+              { lessonsDone: 0, lessonsKnown: 1, lessonsTotal: 2, name: "Beta" },
+            ],
+          },
+        });
+      };
+
+      if (target === "across") {
+        await prisma.planItem.updateMany({
+          data: { facts: DbNull },
+          where: { lessonId: lessons[0]?.id ?? "" },
+        });
+      }
+
+      await check();
+      const survivor = target === "outside" ? await skillFixture() : skills[2];
+      await mergeSkills({ duplicateId: skills[0]?.id ?? "", survivorId: survivor?.id ?? "" });
+      await check();
+      await refreshGoalPath({ goalId: goal.id });
+      await check();
+
+      const changed = await changeGoalPath({
+        goalId: goal.id,
+        input: { operations: [{ areas: ["Alpha"], kind: "skipAreas" }] },
+      });
+
+      if (changed.status !== "applied") {
+        throw new Error(changed.status);
+      }
+
+      await check();
+
+      await expect(
+        decidePathChange({
+          changeId: changed.changeId,
+          decision: { status: "undone" },
+          goalId: goal.id,
+        }),
+      ).resolves.toMatchObject({ status: "updated" });
+
+      await check();
+
+      await prisma.lesson.delete({ where: { id: lessons[0]?.id ?? "" } });
+      await check();
+    },
+  );
 });

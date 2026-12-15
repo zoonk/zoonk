@@ -10,7 +10,7 @@
   "mock_break_time_left": "d70678f380db1785ea5d06114df142d294b954482f360b6028fb824a6c6ec7bb",
   "mock_cell_answered": "852f5756e5ba7f72ae947e20be16ca933aa43f36c9239f6067f1b19adc5d06d6",
   "mock_cell_unsure": "ad2d8913b825513ef80c8ffae202522696db8f3f37dd100c2011c2acba7cdd0c",
-  "mock_continue": "8fdb544d63b79b7e2a2f57ba5eea4d52a5cef2beb4d7be5087cc15fb4b292bcf",
+  "mock_checking_answers": "120565a3c0ea17689f4d59c8d0a24d57eacd7518a4a49c5c6dd78dcb3eded1ea",
   "mock_continue_section": "cf11cdc71796562873e389f24c5481314e6c36f67fe4e12ea687f8a8ff434516",
   "mock_every_answered": "c4788f16535d88c9c6c67f38c38719f498b9a64b761fb908ed17f8696fb034ed",
   "mock_expired_detail": "0a0230db31ea0662565caba3391119316c8152cb237965880501dfde7e6df46b",
@@ -60,8 +60,6 @@
   "mock_result_minimum": "1da3fd5b9ee4c6c7568f6fcc53e5f7cc2067304adf2b129cf2a7532d827fb4a7",
   "mock_right_answers": "98da9eb58249471cd7cea4a0c5c3f1b8c0ff0a4b7173473687c8d44fa208142b",
   "mock_row_detail": "50887ae08dbdabecdd7b9ff1e9271bc86f9176c3c87ce9b00575fd36f00ef95c",
-  "mock_save_retry": "f4e88479f8b573b8c8bfc8216a1dfc89adb129668edd94e278835a97b1b72b98",
-  "mock_section_answered_of": "6e6c7fed8ee94360011781b25418bea4d37603f229401de1381c86497da79502",
   "mock_section_number": "23ad9a2147d82cfa7f660ec8513be7d00a7a82f25f4692ac276d79f5bffd8eb1",
   "mock_sections": "2d5ec46cb70d362c9095495248d94d14c7d016bc20dfeb44f8d84b11691daa37",
   "mock_see_result": "cd3edb73b5abd96134249f7a068cd46f68712a1996c0d9d589cf35d7bdfcdee6",
@@ -72,17 +70,12 @@
   "mock_speaking_hand_in_done": "4dcb8edc623a9ff8478d616af68bba531c24de7636e6a1272ba0e295d1a61cd7",
   "mock_speaking_hand_in_left": "54bd597728d018feae641a20fdf048cb6eae4a54aa75953faaa8fdc24f02b149",
   "mock_speaking_intro": "f7154c47a2c74ed693c63ebad4fd8f181b69f6231f620abdb9dbf597f5d40a0a",
-  "mock_speaking_left": "569580c878295c86ba39b9c5a295dae5fd897a194ae60e253a3596c053695504",
   "mock_speaking_paper_opens": "8f3a1c6a124aad7468bc653384c67adc15aaa34a561acae4ed1e2fec27ed9bee",
   "mock_speaking_start": "3ab931d2f7a35df9f897400815390e122b842a5a9ca977eb6a72c849081c67e0",
   "mock_speaking_start_task": "ac528f9b96bd1808ac43e742180b5a7af96c1d058b2cdff0337b3294c31aaf66",
   "mock_speaking_start_task_number": "face7ffeccb4dafc3e6544b4c4813b72de69c63e761763d7fa4dd3584ca710d7",
   "mock_speaking_task": "9a4c5906d038430ccbdd4a669056659cbbb55176e89cc5d33871fe3c1771b0c3",
   "mock_speaking_writing_paper": "c5ce0c1ec2e9852876f854cf47bf68e21014ad9d4d612c545ac2f4ff29ac6cca",
-  "mock_speaking_writing_paper_line_1": "424c70052ae5a5a40bba9c8447c93047cdb5a4d55bbf67fbc0b15b38cda1a48a",
-  "mock_speaking_writing_paper_line_2": "e3285a8bb0376570cd3d9f8a13e23212ec95b357da1f7252272a17b56c395278",
-  "mock_speaking_writing_paper_line_3": "30db7741741b3216fb69bec31236b38742da07d41ae51d441b6460f3323c0fee",
-  "mock_speaking_writing_paper_line_4": "081253abbb8baba0303eab232cd3fae90382468be76fe70fd43f14976ec98b65",
   "mock_speaking_writing_paper_phase": "4f98f8ddaf747441318bcf5dc53a1b5eaac8d195ba40c8aabc7568eb48c0fb48",
   "mock_start_now": "3ac184aa7221fdf8b26e233652bdc8cf1cade7884506475d3903db61ab0a1b24",
   "mock_step_failed": "3f3cb82cd4609e7a226025bf7d249f544179c9ec12145a15a1f40c05b8320806",
@@ -131,7 +124,6 @@
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Nouvel examen blanc</string>
     <string name="mock_take_exam">Passer un examen blanc</string>
-    <string name="mock_continue">Continuer</string>
     <string name="mock_label">Examen blanc</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->
     <string name="mock_label_shape">Examen blanc · %1$s</string>
@@ -238,8 +230,6 @@
     <string name="mock_section_number">Partie %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Rendue</string>
-    <string name="mock_section_answered_of">%1$s sur %2$s</string>
-    <string name="mock_save_retry">Réessaie avant de continuer</string>
     <string name="mock_try_again">Réessayer</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">Une réponse n’a pas été enregistrée.</string>
@@ -247,6 +237,8 @@
     <string name="mock_step_failed">Ça n’a pas marché. Réessaie dans un instant.</string>
     <string name="mock_step_slow">On est toujours en train de rendre ta copie. Ça prend plus de temps que d’habitude.</string>
     <string name="mock_handed_in_title">Examen blanc rendu</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">Vérification de tes réponses</string>
     <string name="mock_see_result">Voir le résultat</string>
     <string name="mock_continue_section">Continuer</string>
     <string name="mock_time_up">Temps écoulé</string>
@@ -273,12 +265,6 @@
     <string name="mock_speaking_paper_opens">Ton épreuve d’expression orale s’ouvrira dès qu’elle sera prête.</string>
     <string name="mock_speaking_writing_paper">Préparation de ton épreuve d’expression orale</string>
     <string name="mock_speaking_writing_paper_phase">Préparation d’une fiche pour chaque tâche</string>
-    <string name="mock_speaking_writing_paper_line_1">Choix d’un sujet pour chaque tâche…</string>
-    <string name="mock_speaking_writing_paper_line_2">Préparation des consignes de chaque fiche…</string>
-    <string name="mock_speaking_writing_paper_line_3">Préparation de ce que dira l’examinateur…</string>
-    <string name="mock_speaking_writing_paper_line_4">Ajout de phrases pour t’aider…</string>
-    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Fais les tâches dans l’ordre. Pour chacune, tu échanges à l’oral avec l’examinateur.</string>
     <string name="mock_speaking_all_done">Toutes les tâches sont terminées. Rends cette partie pour continuer.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Tâche %1$d · %2$s</string>

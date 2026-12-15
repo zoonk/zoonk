@@ -53,7 +53,7 @@ export function DetailsDrawer({
         <SheetHeader>
           <DrawerTitle>{title}</DrawerTitle>
         </SheetHeader>
-        <DrawerContent className="pt-2">{children}</DrawerContent>
+        <DrawerContent className="pt-4">{children}</DrawerContent>
         {footer && <DrawerFooter>{footer}</DrawerFooter>}
       </DrawerPopup>
     </Drawer>

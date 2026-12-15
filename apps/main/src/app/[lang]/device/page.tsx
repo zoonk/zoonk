@@ -24,12 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The terminal that asked, an arrow, the account it asks for: the code in both is what to match. */
 function LoginDiagram({ account, code }: { account: React.ReactNode; code?: string }) {
   return (
-    <div aria-hidden="true" className="flex items-center gap-4">
+    <div aria-hidden="true" className="flex items-center gap-4 @max-[17rem]:flex-col">
       <div className="bg-foreground text-background flex min-h-16 flex-col justify-center rounded-xl px-4 py-2.5 font-mono text-xs leading-relaxed">
         <span>{`$ ${LOGIN_COMMAND}`}</span>
         {code && <span className="opacity-60">{code}</span>}
       </div>
-      <ArrowRightIcon className="text-muted-foreground size-5 shrink-0" />
+      <ArrowRightIcon className="text-muted-foreground size-5 shrink-0 @max-[17rem]:rotate-90" />
       <span className="size-16 shrink-0">{account}</span>
     </div>
   );
@@ -47,7 +47,7 @@ async function LoginHeader({
   const t = await getExtracted();
 
   return (
-    <header className="flex flex-col items-center gap-5 text-center">
+    <header className="@container flex flex-col items-center gap-5 text-center">
       <LoginDiagram account={account} code={code} />
       <div className="flex flex-col gap-2">
         <h1 className="text-title">{t("Log in to the Zoonk CLI")}</h1>
@@ -121,19 +121,23 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
     );
   }
 
+  const { email, image, name } = session.user;
+  const at = email.lastIndexOf("@");
+
   return (
     <>
       <LoginHeader
-        account={
-          <AccountAvatar
-            image={session.user.image}
-            name={session.user.name || session.user.email}
-          />
-        }
+        account={<AccountAvatar image={image} name={name || email} />}
         code={userCode}
-        email={<p className="break-all">{session.user.email}</p>}
+        email={
+          <p className="wrap-anywhere">
+            {email.slice(0, at)}
+            <wbr />
+            {email.slice(at)}
+          </p>
+        }
       />
-      <CliLoginForm email={session.user.email} userCode={userCode} />
+      <CliLoginForm email={email} userCode={userCode} />
     </>
   );
 }
@@ -141,7 +145,7 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
 /** Where `pnpm zoonk login` sends staff to approve the login it started; the provider names this page. */
 export default function CliLoginPage({ searchParams }: Props) {
   return (
-    <ColumnScreen className="gap-8">
+    <ColumnScreen className="gap-8 [--page-gutter:16px]">
       <Suspense fallback={<CliLoginSkeleton />}>
         <CliLoginBody searchParams={searchParams} />
       </Suspense>

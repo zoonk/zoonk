@@ -9,7 +9,7 @@ import {
 /** Web catalogs hold ICU, but Apple and Android hold a string without arguments as plain text, where ICU quotes would show. */
 const ICU_QUOTE = /'[{}'#]/u;
 
-function tryParse({ message, ignoreTag }: { message: string; ignoreTag: boolean }) {
+export function tryParse({ message, ignoreTag }: { message: string; ignoreTag: boolean }) {
   try {
     return parse(message, { captureLocation: true, ignoreTag });
   } catch {

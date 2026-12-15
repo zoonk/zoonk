@@ -77,11 +77,6 @@ function MainPlace({
   return lastActions ?? <QuestionMainAction action="continue" busy={busy} onPress={onNext} />;
 }
 
-/** A question of its own ("Same time tomorrow?", the next level) is its two answers, with no way back between them. */
-function isQuestion(beat: StoryBeat): boolean {
-  return beat.kind === "nextLevel" || beat.kind === "week";
-}
-
 /** An earned screen's bar: Back, the screen's own second action, then Continue or the story's last links. */
 export function BeatBar({
   answer,
@@ -126,11 +121,7 @@ export function BeatBar({
   return (
     <TaskActionBar note={barNote({ choiceFailed: choice?.failed, failed, lastNote })}>
       <QuestionActions
-        back={
-          choice && isQuestion(beat) ? undefined : (
-            <QuestionBack disabled={!canGoBack || choice?.isPending} onClick={onBack} />
-          )
-        }
+        back={canGoBack && !choice ? <QuestionBack onClick={onBack} /> : undefined}
         secondary={
           <>
             {choice && (
@@ -143,10 +134,7 @@ export function BeatBar({
 
             {beat.kind === "certificate" && host && (
               <Link className={SECOND_LINK_CLASS} href={host.certificatePath(beat.code)}>
-                {t({
-                  description: "Opens the certificate the learner just earned.",
-                  message: "View",
-                })}
+                {t("View certificate")}
               </Link>
             )}
 

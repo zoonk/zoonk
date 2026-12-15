@@ -96,17 +96,19 @@ struct ButtonRow<Content: View>: View {
 
   var spacing: CGFloat?
   var wraps = false
+  /// Wrapped buttons share each row's width, as main's panel actions do.
+  var fills = false
   @ViewBuilder let content: Content
 
   var body: some View {
     Group {
       if wraps && !isStacked {
-        FlowLayout(spacing: spacing ?? 8) { content }
+        FlowLayout(spacing: spacing ?? 8, fills: fills) { content }
       } else {
         AccessibilityStack(spacing: spacing) { content }
       }
     }
-    .buttonSizing(isStacked ? .flexible : .automatic)
+    .buttonSizing(isStacked || fills ? .flexible : .automatic)
     .buttonBorderShape(isStacked ? .roundedRectangle : .automatic)
     .controlSize(isStacked && controlSize < .regular ? .regular : controlSize)
     // In a list row a stacked button otherwise gets one line's height and truncates its label.

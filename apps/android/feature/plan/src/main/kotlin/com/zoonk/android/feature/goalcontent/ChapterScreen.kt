@@ -41,6 +41,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.feedback.FeedbackTarget
@@ -56,6 +57,8 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -71,6 +74,7 @@ import com.zoonk.android.ui.components.ListedLesson
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SectionLabel
@@ -86,6 +90,7 @@ import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ChapterLessonChange
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MapSkill
@@ -186,6 +191,7 @@ internal fun ChapterContent(
                     openLesson = { navigator.open(AppRoute.Lesson(it.toString())) },
                     testOut = { navigator.open(AppRoute.TestOut(chapterId = key.chapterId.toString())) },
                     practice = practice::practice,
+                    changeLessons = practice::changeLessons,
                     openChapter = { navigator.open(AppRoute.Chapter(it.toString())) },
                 ),
         )
@@ -198,11 +204,14 @@ internal data class ChapterActions(
     val testOut: () -> Unit,
     val practice: () -> Unit,
     val openChapter: (UUID) -> Unit = {},
+    val changeLessons: (String) -> Unit = {},
 )
 
 internal data class PracticeState(
     val running: Boolean = false,
     val outcome: PracticeOutcome? = null,
+    val changing: Boolean = false,
+    val changeFailed: Boolean = false,
 )
 
 internal class ChapterViewModel(
@@ -220,7 +229,21 @@ internal class ChapterViewModel(
     private var running by mutableStateOf(false)
 
     /** Running, or what the practice said on this visit (nothing to practice, or a failure). */
-    val state get() = PracticeState(running, said.value)
+    val state get() = PracticeState(running, said.value, changing, changeFailed.value == true)
+
+    private var changing by mutableStateOf(false)
+    private val changeFailed = visit.outcome<Boolean>()
+
+    fun changeLessons(quote: String) {
+        if (changing) return
+        changing = true
+        changeFailed.clear()
+        val started = visit.number
+        viewModelScope.launch {
+            if (store.changeLessons(key, quote) is MutationResult.Failed) changeFailed.send(started, true)
+            changing = false
+        }
+    }
 
     fun practice() {
         if (running) return
@@ -290,7 +313,10 @@ internal fun ChapterPage(
     ) { asideBeside ->
         if (lessons.isNotEmpty()) {
             item(key = "lessons", contentType = "lessons") {
-                LessonList(lessons, upNext = true, onOpen = actions.openLesson, modifier = Modifier.padding(top = SECTION_GAP))
+                Column(Modifier.padding(top = SECTION_GAP)) {
+                    LessonList(lessons, upNext = true, onOpen = actions.openLesson)
+                    chapter.lessonChange?.let { LessonPlanAction(it, false, practice, actions.changeLessons) }
+                }
             }
         }
 
@@ -506,3 +532,41 @@ private fun skillStateLabel(state: MapSkill.State): String {
 }
 
 private const val NEW_ALPHA = 0.4f
+
+@Composable
+internal fun LessonPlanAction(
+    change: ChapterLessonChange,
+    unit: Boolean,
+    state: PracticeState,
+    onChange: (String) -> Unit,
+) {
+    val undo = change.kind == ChapterLessonChange.Kind.UNDO
+    val placement =
+        when {
+            undo -> R.string.plan_lessons_added
+            change.placement == ChapterLessonChange.Placement.PLAN -> R.string.plan_end_of_plan
+            unit -> R.string.plan_end_of_unit
+            else -> R.string.plan_end_of_chapter
+        }
+    val count = change.count.toInt()
+    ListRow(
+        headline = { Text(pluralStringResource(R.plurals.plan_effect_lessons_added, count, count)) },
+        supporting = { Text(stringResource(placement)) },
+        trailing = {
+            OutlinedButton(
+                onClick = { onChange(change.quote) },
+                busy = state.changing,
+                size = ButtonSize.Small,
+                leadingIcon = { ButtonIcon(if (undo) R.drawable.ic_undo else R.drawable.ic_playlist_add) },
+            ) {
+                Text(stringResource(if (undo) R.string.plan_undo else R.string.plan_add_lessons))
+            }
+        },
+    )
+    if (state.changeFailed) {
+        com.zoonk.android.ui.components.InlineFailure(
+            stringResource(R.string.plan_save_failed),
+            Modifier.padding(horizontal = LIST_ITEM_INSET),
+        )
+    }
+}

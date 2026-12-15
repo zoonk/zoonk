@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mock_chooser_all_tests": "54424d0dfc6f237f922ab51d4e01471164a0e352cbd137558dd18fdd1e564c1d",
+  "mock_chooser_all_tests": "65573265cc77655d98622cbb0b8c988300d930294ebf348d8f211493f1fb8cc3",
   "mock_chooser_bar_title": "cbde98af84d046ef092833dcd8b324c5263e4091a0db76021beb34b99f501bc4",
   "mock_chooser_both_tests": "1e353c2ca3d96b9267b842a895e5d625735d7bbd2045e03c8c1624e104e4fafc",
   "mock_chooser_day": "d86c8ad1de5e1c4eb67b678975fbbd2de4662bb6744ea20eb796cea68f52fe4e",
@@ -34,10 +34,10 @@
     <string name="mock_chooser_both_tests">Oba testy</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
     <plurals name="mock_chooser_all_tests">
-        <item quantity="one">Komplet złożony z %1$d testu</item>
-        <item quantity="few">Komplet złożony z %1$d testów</item>
-        <item quantity="many">Komplet złożony z %1$d testów</item>
-        <item quantity="other">Komplet złożony z %1$d testu</item>
+        <item quantity="one">Komplet złożony z %1$d testu</item>
+        <item quantity="few">Komplet złożony z %1$d testów</item>
+        <item quantity="many">Komplet złożony z %1$d testów</item>
+        <item quantity="other">Komplet złożony z %1$d testu</item>
     </plurals>
     <!-- An option for one exam day, on an exam held over several days. -->
     <string name="mock_chooser_day">Dzień %1$d</string>

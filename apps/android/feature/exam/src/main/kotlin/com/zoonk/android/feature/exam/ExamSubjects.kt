@@ -22,6 +22,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.api.models.ExamMockSummary
 import com.zoonk.api.models.ExamView
 
 /** Drawn like the Plan's subject rows: a hue here would key nothing, since every bar is the same measure. */
@@ -32,7 +33,13 @@ internal fun ExamSubjects(exam: ExamView) {
     val locale = currentLocale()
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.exam_by_subject))
+        SectionHeader(
+            stringResource(R.string.exam_by_subject),
+            detail =
+                stringResource(R.string.exam_mocks_right_answers).takeIf {
+                    exam.mocks.isNotEmpty() && exam.mocks.all { it.scoring == ExamMockSummary.Scoring.NET }
+                },
+        )
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             trends.forEachIndexed { index, trend ->
                 if (index > 0) ListDivider()

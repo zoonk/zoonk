@@ -186,6 +186,7 @@ export type GradedSessionAnswer = {
   /** Credit available only in practice that checked each pair as it was made. */
   correction?: number;
   correctAnswer: QuestionAnswer;
+  formattedAnswer?: string;
   explanation: string | null;
   isCorrect: boolean;
   /** What the attempt stores: the answer, with the numbers a math problem was asked with. */

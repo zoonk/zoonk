@@ -195,6 +195,14 @@ export async function settleLockedPracticeRun(
 
 type SettledPracticeRun = Awaited<ReturnType<typeof settleLockedPracticeRun>>;
 
+function practiceMark({ answer, isCorrect }: PracticeAnswer) {
+  if (isJsonObject(answer) && answer.dontKnow === true) {
+    return "skipped" as const;
+  }
+
+  return isCorrect ? ("right" as const) : ("wrong" as const);
+}
+
 export function getPracticeStoryOpening({
   answers,
   completionId,
@@ -218,6 +226,7 @@ export function getPracticeStoryOpening({
       taskKind: "practice",
       total: practiced.length,
     }),
+    marks: practiced.map((answer) => practiceMark(answer)),
     mistakesFixed: new Set(practiced.flatMap(({ answer }) => readFixedMistakeIds(answer))).size,
   };
 }

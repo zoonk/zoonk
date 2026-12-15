@@ -5,11 +5,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { toPreparedSteps } from "../lessons/lesson-versions";
-import {
-  type ImageAnalytics,
-  type LibraryPicture,
-  drawLibraryImage,
-} from "./_utils/draw-library-image";
+import { type ImageAnalytics, type LibraryPicture } from "./_utils/draw-library-image";
 import {
   findStepsSharingPicture,
   getOptionPictureRequests,
@@ -134,39 +130,51 @@ function linkStepImage({ mediaAssetId, step }: { mediaAssetId: string; step: Ste
 }
 
 /** Internal workflow bridge, not an app authorization boundary. */
-export async function createStepImage({
+export async function planStepImage({
   analytics,
   stepId,
 }: {
   analytics?: ImageAnalytics;
   stepId: string;
-}): Promise<StepImageOutcome> {
+}) {
   const step = await findStepForImage(stepId);
 
   const request =
     step && !step.mediaAssetId && !step.pictureRemovedAt ? getStepImageRequest(step) : null;
 
   if (!step || !request) {
-    return { status: "none" };
+    return null;
   }
 
   const { lesson } = step;
 
-  const picture = await drawLibraryImage({
-    ...getLessonPictureScope(lesson),
-    alt: request.alt,
-    analytics,
-    numberedParts: request.parts,
-    request: request.prompt,
-    screenText: request.screenText,
-    textAllowed: lesson.targetLanguage === null,
-  });
+  return {
+    input: {
+      ...getLessonPictureScope(lesson),
+      alt: request.alt,
+      analytics,
+      numberedParts: request.parts,
+      request: request.prompt,
+      screenText: request.screenText,
+      textAllowed: lesson.targetLanguage === null,
+    },
+    numbered: Boolean(request.parts),
+    step,
+  };
+}
 
+export async function finishStepImage({
+  plan: { step, numbered },
+  picture,
+}: {
+  plan: NonNullable<Awaited<ReturnType<typeof planStepImage>>>;
+  picture: LibraryPicture | null;
+}): Promise<StepImageOutcome> {
   if (!picture) {
     return { status: "failed" };
   }
 
-  if (request.parts) {
+  if (numbered) {
     return { ...toOutcome(picture), heldForCheck: true };
   }
 
@@ -234,11 +242,11 @@ export async function listLessonOptionPictures({
 }
 
 /** Internal workflow bridge, not an app authorization boundary. */
-export async function createStepOptionPicture({
+export async function planStepOptionPicture({
   analytics,
   optionId,
   stepId,
-}: OptionPictureTarget & { analytics?: ImageAnalytics }): Promise<StepImageOutcome> {
+}: OptionPictureTarget & { analytics?: ImageAnalytics }) {
   const [step, existing] = await Promise.all([
     findStepForImage(stepId),
     prisma.stepOptionPicture.findUnique({
@@ -252,21 +260,34 @@ export async function createStepOptionPicture({
     : null;
 
   if (!step || !request || existing) {
-    return { status: "none" };
+    return null;
   }
 
   const { lesson } = step;
 
-  const picture = await drawLibraryImage({
-    ...getLessonPictureScope(lesson),
-    alt: request.alt,
-    analytics,
-    canvas: "square",
-    request: request.prompt,
-    screenText: request.screenText,
-    textAllowed: false,
-  });
+  return {
+    input: {
+      ...getLessonPictureScope(lesson),
+      alt: request.alt,
+      analytics,
+      canvas: "square" as const,
+      request: request.prompt,
+      screenText: request.screenText,
+      textAllowed: false,
+    },
+    lessonId: lesson.id,
+    optionId,
+    stepId,
+  };
+}
 
+export async function finishStepOptionPicture({
+  plan: { optionId, stepId, lessonId },
+  picture,
+}: {
+  plan: NonNullable<Awaited<ReturnType<typeof planStepOptionPicture>>>;
+  picture: LibraryPicture | null;
+}): Promise<StepImageOutcome> {
   if (!picture) {
     return { status: "failed" };
   }
@@ -283,7 +304,7 @@ export async function createStepOptionPicture({
     return { status: "failed" };
   }
 
-  revalidateCourseContent([getLibraryLessonCacheTag(lesson.id)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
 
   return toOutcome(picture);
 }

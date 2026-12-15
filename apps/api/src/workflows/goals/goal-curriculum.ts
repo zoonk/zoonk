@@ -36,6 +36,7 @@ import { type GoalRunContext, type SavedSlice } from "./goal-run-context";
 import { setUpPlan } from "./plan-setup";
 import {
   linkSkillPrerequisitesStep,
+  readSkillLevelsStep,
   saveExamSkillGraphStep,
   saveGoalSkillsStep,
 } from "./steps/goal-curriculum-steps";
@@ -140,9 +141,10 @@ async function createPlanAndOutlines({
 
   await goalProgressStep({ entityId: goalId, status: "completed", step: "createPlan" });
 
-  const [firstSkillId, preparation] = await Promise.all([
+  const [firstSkillId, preparation, levels] = await Promise.all([
     readPlanFirstSkillStep(goalId),
     listGoalPreparationStep({ goalId, userId: inputs.goal.userId }),
+    readSkillLevelsStep(Object.values(idsByKey)),
   ]);
 
   const near = keepNearCourseBands({
@@ -150,7 +152,7 @@ async function createPlanAndOutlines({
       ...preparation.standInSkillIds,
       ...(firstSkillId ? [firstSkillId] : []),
     ]),
-    needs: groupGoalCourseBands({ graph, idsByKey }),
+    needs: groupGoalCourseBands({ graph, idsByKey, levels }),
   });
 
   const courses = toGoalCourses({

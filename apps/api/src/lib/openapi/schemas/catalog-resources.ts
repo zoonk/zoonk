@@ -1,6 +1,7 @@
 import { coursePlanExampleSchema } from "@zoonk/core/catalog/course-plan-example-contract";
 import { goalContentCountrySchema } from "@zoonk/core/goals/country-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
+import { courseReleaseSchema } from "@zoonk/core/plans/plan-course-contract";
 import { ContentAudience, CourseFormat, CourseLevel } from "@zoonk/db";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -145,6 +146,9 @@ export const courseResourceSchema = z
         description:
           "About how long the level question's quick test (\"Not sure\") takes when starting this course: the level test of the language goal it starts, or another goal's placement",
       }),
+    release: courseReleaseSchema
+      .optional()
+      .meta({ description: "The release taught by this product course, when known" }),
     slug: z.string(),
     supportsEditions: z
       .boolean()

@@ -42,6 +42,7 @@ const LAW_SUBJECT = "Conhecimentos em Direito";
 export const TEST_CASES: TestCase<CoverageCheckExpected, CoverageCheckParams>[] = [
   {
     expected: {
+      examWeights: [],
       gaps: [
         "Geometria espacial: volumes de prismas, cilindros, cones e esferas",
         "Análise combinatória: princípio fundamental da contagem",
@@ -402,6 +403,7 @@ export const TEST_CASES: TestCase<CoverageCheckExpected, CoverageCheckParams>[] 
   },
   {
     expected: {
+      examWeights: [],
       gapLessons: [
         { max: 20, min: 6 },
         { max: 4, min: 1 },
@@ -628,6 +630,7 @@ export const TEST_CASES: TestCase<CoverageCheckExpected, CoverageCheckParams>[] 
   },
   {
     expected: {
+      examWeights: [],
       gaps: [],
       placements: [
         { area: "Prova discursiva", key: "resposta-curta", topics: [CGU_WRITTEN_TASKS[0] ?? ""] },
@@ -704,6 +707,7 @@ export const TEST_CASES: TestCase<CoverageCheckExpected, CoverageCheckParams>[] 
   },
   {
     expected: {
+      examWeights: [],
       gaps: [],
       placements: [
         { area: EGE_SUBJECTS.mechanics, key: "vectors", topics: [] },
