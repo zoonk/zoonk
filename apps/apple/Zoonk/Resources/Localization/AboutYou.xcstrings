@@ -185,7 +185,7 @@
       }
     },
     "%lld saved" : {
-      "comment" : "About you row value: how many conditions are saved",
+      "comment" : "About you row value: how many conditions are saved\nSettings row value: how many memories are saved",
       "localizations" : {
         "de" : {
           "variations" : {

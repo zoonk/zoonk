@@ -100,16 +100,11 @@ private struct PlanActivitiesSection: View {
         ForEach(planActivities, id: \.self) { activity in
           let isOn = !skipped.contains(activity)
 
-          ToggleChip(isOn: isOn) {
+          ToggleChip(Text(planActivityName(activity)), isOn: isOn) {
             editor.run {
               await editor.change([
                 isOn ? .skipActivities([activity]) : .restoreActivities([activity])
               ])
-            }
-          } label: {
-            HStack(spacing: 4) {
-              Image(systemName: "checkmark").opacity(isOn ? 1 : 0).accessibilityHidden(true)
-              Text(planActivityName(activity))
             }
           }
         }

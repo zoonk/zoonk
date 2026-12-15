@@ -5,13 +5,10 @@ struct Allowance: Equatable, Sendable {
   let left: Int
   let total: Int
 
-  fileprivate var used: Int { min(total, max(0, total - left)) }
+  fileprivate var filled: Int { min(total, max(0, left)) }
 }
 
-/// Main's `AllowanceCells`: a cell for each use, the used ones in ink (never progress blue) and the
-/// ones left pale. In a `row`, more than ten are a short meter instead, and one used up draws
-/// nothing: all ink reads as full, and the row's "Back on …" says it. On a `screen` they are rows of
-/// ten across the column.
+/// Ink counts what's left. A row omits a spent allowance and uses a meter above ten cells.
 struct AllowanceCells: View {
   enum Size {
     case row
@@ -28,7 +25,7 @@ struct AllowanceCells: View {
     let total = max(0, allowance.total)
 
     Group {
-      if total == 0 || (size == .row && allowance.used == total) {
+      if total == 0 || (size == .row && allowance.filled == 0) {
         EmptyView()
       } else if size == .screen {
         VStack(spacing: 4) {
@@ -36,17 +33,17 @@ struct AllowanceCells: View {
             AllowanceCellRow(
               count: min(Self.mostCells, total - start),
               slots: total > Self.mostCells ? Self.mostCells : nil,
-              used: max(0, allowance.used - start), height: 8
+              filled: max(0, allowance.filled - start), height: 8
             )
           }
         }
       } else if total > Self.mostCells {
         Meter(
-          value: Double(allowance.used), total: Double(total), fill: AllowanceCellRow.usedColor
+          value: Double(allowance.filled), total: Double(total), fill: AllowanceCellRow.filledColor
         )
         .frame(width: 48)
       } else {
-        AllowanceCellRow(count: total, used: allowance.used, height: 6, cellWidth: 14)
+        AllowanceCellRow(count: total, filled: allowance.filled, height: 6, cellWidth: 14)
       }
     }
     .accessibilityHidden(true)
@@ -55,11 +52,11 @@ struct AllowanceCells: View {
 
 /// One row of cells. `slots` keeps a short last row's cells the width of a full row's.
 private struct AllowanceCellRow: View {
-  static let usedColor = Color(.foreground).opacity(0.6)
+  static let filledColor = Color(.foreground).opacity(0.6)
 
   let count: Int
   var slots: Int?
-  let used: Int
+  let filled: Int
   let height: CGFloat
   var cellWidth: CGFloat?
 
@@ -67,7 +64,7 @@ private struct AllowanceCellRow: View {
     HStack(spacing: 2) {
       ForEach(0..<(slots ?? count), id: \.self) { index in
         RoundedRectangle(cornerRadius: height / 2, style: .continuous)
-          .fill(index < used ? Self.usedColor : .surface3)
+          .fill(index < filled ? Self.filledColor : .surface3)
           .frame(width: cellWidth, height: height)
           .frame(maxWidth: cellWidth == nil ? .infinity : nil)
           .opacity(index < count ? 1 : 0)
