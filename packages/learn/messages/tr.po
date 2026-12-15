@@ -3452,6 +3452,21 @@ msgctxt "4Ythsw"
 msgid "Search countries"
 msgstr "Ülke ara"
 
+#: src/course/course-release-label.tsx
+msgctxt "rczj9N"
+msgid "This version only"
+msgstr "Yalnızca bu sürüm"
+
+#: src/course/course-release-label.tsx
+msgctxt "MnGxGF"
+msgid "Stays on {release}"
+msgstr "{release} sürümünde kalır"
+
+#: src/course/course-release-label.tsx
+msgctxt "qrO5op"
+msgid "Written for {release}"
+msgstr "{release} için hazırlandı"
+
 #: src/course/use-level-name.ts
 msgctxt "9uOFF3"
 msgid "Overview"
@@ -5028,6 +5043,7 @@ msgid "Show fewer chapters"
 msgstr "Daha az ünite göster"
 
 #: src/journey/journey-chapters.tsx
+#: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"

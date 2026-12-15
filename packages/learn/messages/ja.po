@@ -3452,6 +3452,21 @@ msgctxt "4Ythsw"
 msgid "Search countries"
 msgstr "国を検索"
 
+#: src/course/course-release-label.tsx
+msgctxt "rczj9N"
+msgid "This version only"
+msgstr "このバージョンのみ"
+
+#: src/course/course-release-label.tsx
+msgctxt "MnGxGF"
+msgid "Stays on {release}"
+msgstr "{release} に固定"
+
+#: src/course/course-release-label.tsx
+msgctxt "qrO5op"
+msgid "Written for {release}"
+msgstr "{release} に対応"
+
 #: src/course/use-level-name.ts
 msgctxt "9uOFF3"
 msgid "Overview"
@@ -5028,6 +5043,7 @@ msgid "Show fewer chapters"
 msgstr "表示する章を減らす"
 
 #: src/journey/journey-chapters.tsx
+#: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"

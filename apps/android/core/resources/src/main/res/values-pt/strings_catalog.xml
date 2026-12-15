@@ -69,6 +69,8 @@
   "catalog_plan_line": "d14b1786c332c81613b452f052ebf337e6cd35c1592f4fc3b931b96be1c9d8b3",
   "catalog_plan_line_chapter": "bdb906f2b3c1f7f9533de2ae187b18da8964c47ef2f9aa51ae3f4aa91602faec",
   "catalog_quick_question": "162155b798c7c98922bc8dde9fb69f11de24e28409438a3e4ef5f26496af0742",
+  "catalog_release": "b6d93ef7d2b814668397784c74fbd65ff1705d2d0e4f68849f4a4c9a312298d7",
+  "catalog_release_pinned": "c80b9934da14a192507e862f4d2d9da87331cfe7ed38a3022241a1b2f4bd3f56",
   "catalog_show_fewer_chapters": "bd13e83a0e505e8b1b2b4c51ac04c8cd7c08754d6ba9e07c45d4e5353abc9875",
   "catalog_show_more_chapters": "8f5aa7192d3a5dd5329977539933753668329c8a3a93a458f51de2ba3c79ea91",
   "catalog_start_course": "848f3d542793953cc8a92a5dd8f0815ee56dfd7459f2d2ecdcd78c0bc4d46c74",
@@ -93,6 +95,7 @@
   "catalog_subject_tech": "ddb94d03f7a9e4b8c6d04258fc7af03e18d8b855f9bd49f3de2275a86c75e747",
   "catalog_subtitle": "4e650424ce79fec6c18c9279d139526677ca5c2530636b863cb987f2b025be30",
   "catalog_this_chapter": "d5b40bef141baa0611d2c7a00ae76dbebeec9583d9e22f157fa063d81a49af30",
+  "catalog_this_version_only": "8bb6e1df06931f49a2e9d80b8bee32434bdc5b6158bbf78f0fa3d6d9d3b7d183",
   "catalog_title": "646c3cddebb4767b2bb817e9329ca457db7918016854a0de3aef8c792439eeab",
   "catalog_try_free": "08e7a0e6860f8417cb58094bab033f117975b7e990e386afeb102791fafa464e",
   "catalog_try_lesson": "dc1d3c4302091c11f36def2e26fe67d36987b147a542b90b39f8d5193c55359b",
@@ -251,4 +254,7 @@
     <string name="catalog_for_professionals">Para profissionais</string>
     <!-- Marks lessons or a course written for anyone, which explain the field's terms, beside lessons for people who work in that field. -->
     <string name="catalog_for_everyone">Para todo mundo</string>
+    <string name="catalog_release">Feito para %1$s</string>
+    <string name="catalog_release_pinned">Continua na versão %1$s</string>
+    <string name="catalog_this_version_only">Só esta versão</string>
 </resources>

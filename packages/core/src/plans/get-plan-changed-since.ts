@@ -2,8 +2,9 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { followedCourseIds } from "../library/products/learner-releases";
 import { getOutlineStaleBefore } from "../lookahead/_utils/lessons-asked";
-import { readSkillCourses } from "../lookahead/plan-outline-needs";
+import { parsePlanGraph } from "./path/plan-state";
 import { type PlanWatch } from "./plan-changed-since-contract";
 
 /** Lessons are written on another server, whose clock can run a little behind this one. */
@@ -28,20 +29,11 @@ async function countCourseWrites({
     where: { goalId: goal.id },
   });
 
-  const courseIds = new Set(
-    readSkillCourses({
-      graph: plan?.graph ?? null,
-      primaryCourseId: goal.primaryCourseId,
-    }).values(),
-  );
+  const courseIds = followedCourseIds({ goal, graph: parsePlanGraph(plan?.graph ?? null) });
 
-  if (goal.primaryCourseId) {
-    courseIds.add(goal.primaryCourseId);
-  }
-
-  return courseIds.size === 0
+  return courseIds.length === 0
     ? 0
-    : prisma.course.count({ where: { id: { in: [...courseIds] }, updatedAt: after } });
+    : prisma.course.count({ where: { id: { in: courseIds }, updatedAt: after } });
 }
 
 /**

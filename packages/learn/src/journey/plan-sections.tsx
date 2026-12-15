@@ -2,7 +2,14 @@
 
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import { GraduationCapIcon, HistoryIcon, LibraryIcon, NetworkIcon, TimerIcon } from "lucide-react";
+import {
+  BookOpenIcon,
+  GraduationCapIcon,
+  HistoryIcon,
+  LibraryIcon,
+  NetworkIcon,
+  TimerIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   ListGroup,
@@ -13,8 +20,10 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
+import { QuietDisclosure } from "../_components/quiet-disclosure";
 import { type AlphabetLink, AlphabetRow } from "../language/units/alphabet-row";
 import { LearnLink } from "../learn-link";
+import { usePlanScreen } from "../plan/plan-context";
 import { type JourneyPathLinks } from "./journey-links";
 import { JourneyPathList } from "./journey-path-list";
 import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS } from "./journey-phase-events";
@@ -174,4 +183,47 @@ export function MoreSection({
       </ListGroup>
     </PageSection>
   );
+}
+
+export function ProductCourses({ links }: { links: JourneyPathLinks }) {
+  const t = useExtracted();
+  const { plan } = usePlanScreen();
+
+  return plan.productCourses?.map(({ chapters, courseId }) => {
+    const [latest, ...older] = chapters;
+
+    if (!latest) {
+      return null;
+    }
+
+    function chapterRow({ chapterId, title }: (typeof chapters)[number]) {
+      return (
+        <ListRowLink href={links.chapter(chapterId)} key={chapterId}>
+          <ListRowLeading>
+            <ListRowIcon>
+              <BookOpenIcon />
+            </ListRowIcon>
+          </ListRowLeading>
+          <ListRowContent>
+            <ListRowTitle>{title}</ListRowTitle>
+          </ListRowContent>
+        </ListRowLink>
+      );
+    }
+
+    return (
+      <PageSection key={courseId}>
+        {chapterRow(latest)}
+        {older.length > 0 && (
+          <QuietDisclosure
+            label={t("{count, plural, one {# more chapter} other {# more chapters}}", {
+              count: older.length,
+            })}
+          >
+            <ListGroup>{older.map((chapter) => chapterRow(chapter))}</ListGroup>
+          </QuietDisclosure>
+        )}
+      </PageSection>
+    );
+  });
 }

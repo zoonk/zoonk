@@ -31,6 +31,7 @@ import { parsePlanPhases } from "../../plans/path/plan-state";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { buildChapterLessons, buildChapterSummaries } from "../chapter/_utils/chapter-lessons";
 import { loadChapterContent } from "../chapter/_utils/load-chapter-content";
+import { releaseChapterLocation } from "../chapter/_utils/release-chapter";
 import { type MapSkill } from "./map-contract";
 import { type PathChapterView } from "./path-chapter-contract";
 
@@ -174,7 +175,8 @@ export async function getPathChapterView({
     phases: parsePlanPhases(saved?.phases).length,
   });
 
-  const location = locateChapter({ chapterId, items, phase: current, plan });
+  const planned = locateChapter({ chapterId, items, phase: current, plan });
+  const location = planned ?? (await releaseChapterLocation({ chapterId, goal, saved }));
 
   if (!location) {
     return { status: "notFound" };
@@ -237,13 +239,21 @@ export async function getPathChapterView({
         },
         counts: countSkillStates(mapSkills),
         goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
-        lessonChange: chapterSelection({ chapterId, goal, lessons, plan: saved })?.change,
+        lessonChange: chapterSelection({
+          chapterId,
+          goal,
+          includeNewChapter: !planned,
+          lessons,
+          plan: saved,
+        })?.change,
         lessons: lessonStates,
         mistakes: { open },
         nextChapterId: location.nextChapterId,
         skills: mapSkills,
         summaries: buildChapterSummaries({ lessons, states: lessonStates }),
-        testOut: { available: location.state !== "done" && !blocked.has(chapterId) },
+        testOut: {
+          available: Boolean(planned) && location.state !== "done" && !blocked.has(chapterId),
+        },
       },
       status: "ready" as const,
     },

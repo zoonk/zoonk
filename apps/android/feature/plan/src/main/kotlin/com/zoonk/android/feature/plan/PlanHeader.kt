@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.catalog.label
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.navigation.AppLink
@@ -74,6 +75,13 @@ internal fun PlanHeader(
                 ) { Text(stringResource(R.string.plan_adjust_plan)) }
             }
             PlanMenu(page, links, resume, isSaving, onSetStatus, rename, report, examInMenu)
+        }
+        page.plan.productCourses?.firstOrNull { it.courseId == page.plan.course?.courseId }?.let { product ->
+            Text(
+                product.release.label(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

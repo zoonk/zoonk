@@ -131,6 +131,24 @@ private struct EditionNotice: View {
   }
 }
 
+extension CourseRelease {
+  func label(title: String? = nil) -> String {
+    if isPinned && title == name {
+      return String(
+        localized: "This version only", table: "Courses",
+        comment: "The course teaches only the version named in its title.")
+    }
+    if isPinned {
+      return String(
+        localized: "Stays on \(name)", table: "Courses",
+        comment: "This course stays on a specific product version.")
+    }
+    return String(
+      localized: "Written for \(name)", table: "Courses",
+      comment: "The version of the product this course teaches.")
+  }
+}
+
 private struct CourseHeroSection: View {
 
   let detail: CourseDetail
@@ -138,7 +156,14 @@ private struct CourseHeroSection: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
-        CourseMark(detail.course)
+        HStack(spacing: 12) {
+          CourseMark(detail.course)
+          if let release = detail.course.release {
+            Text(release.label(title: detail.course.title))
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
 
         if let subject = detail.course.subject {
           CourseSubjectLabel(subject: subject)

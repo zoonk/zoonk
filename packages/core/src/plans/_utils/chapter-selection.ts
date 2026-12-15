@@ -9,6 +9,18 @@ type SelectionPlan = Pick<Plan, "id" | "version" | "inputsKey" | "settings"> & {
   items: readonly Pick<PlanItem, "chapterId" | "lessonId" | "kind">[];
 };
 
+export function canChooseChapterLessons({
+  goal,
+  inputsKey,
+  items,
+}: {
+  goal: Pick<Goal, "status"> | null;
+  inputsKey: string | null;
+  items: readonly Pick<PlanItem, "chapterId">[];
+}) {
+  return goal?.status === "active" && hasSavedPath(inputsKey) && items.length > 0;
+}
+
 export function chapterSelection({
   chapterId,
   goal,
@@ -22,13 +34,7 @@ export function chapterSelection({
   lessons: readonly { id: string; setAsideAt: Date | null }[];
   plan: SelectionPlan | null;
 }): { lessonIds: string[]; change: ChapterLessonChange } | null {
-  if (
-    !goal ||
-    goal.status !== "active" ||
-    !plan ||
-    !hasSavedPath(plan.inputsKey) ||
-    plan.items.length === 0
-  ) {
+  if (!plan || !canChooseChapterLessons({ goal, inputsKey: plan.inputsKey, items: plan.items })) {
     return null;
   }
 

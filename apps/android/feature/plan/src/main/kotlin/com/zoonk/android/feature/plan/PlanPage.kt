@@ -445,10 +445,13 @@ internal fun PlanContent(
                                 )
                             }
                         }
+                        if (!page.plan.pendingRedos.isNullOrEmpty()) {
+                            item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
+                        }
+                        page.plan.productCourses.orEmpty().filter { it.chapters.isNotEmpty() }.forEach { product ->
+                            item(key = "product-${product.courseId}", contentType = "product") { ProductCourseSection(product, links) }
+                        }
                         if (structure != null) {
-                            if (!page.plan.pendingRedos.isNullOrEmpty()) {
-                                item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
-                            }
                             item(key = "structure", contentType = "structure") {
                                 PlanSyllabusSection(
                                     structure,
@@ -458,9 +461,6 @@ internal fun PlanContent(
                                 )
                             }
                         } else {
-                            if (!page.plan.pendingRedos.isNullOrEmpty()) {
-                                item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
-                            }
                             item(key = "path", contentType = "path") {
                                 PathSection(page, links, alphabet = alphabet, course = page.libraryCourse)
                             }

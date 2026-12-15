@@ -138,31 +138,53 @@ describe(getPlanChangedSince, () => {
     ).resolves.toStrictEqual({ changed: true, status: "ready" });
   });
 
-  it("sees the plan's course finish an outline that wrote nothing for the plan", async () => {
-    const [user, course] = await Promise.all([
-      userFixture(),
-      courseFixture({ outlineStatus: "running" }),
-    ]);
+  it.each(["primary", "secondary"])(
+    "sees a %s course update even when the plan stayed unchanged",
+    async (kind) => {
+      const [user, course] = await Promise.all([
+        userFixture(),
+        courseFixture({ outlineStatus: "running" }),
+      ]);
 
-    const goal = await goalFixture({ primaryCourseId: course.id, userId: user.id });
-    await planFixture({ goalId: goal.id });
-    mockSession(user.id);
-    const readAt = Date.now() + AFTER_READ_MS;
+      const goal = await goalFixture({
+        primaryCourseId: kind === "primary" ? course.id : null,
+        userId: user.id,
+      });
 
-    vi.useFakeTimers({ toFake: ["Date"] });
-    afterRead(readAt);
+      await planFixture({
+        goalId: goal.id,
+        graph: {
+          phases: [{ name: "Basics" }],
+          skills: [
+            {
+              courseIds: kind === "secondary" ? [crypto.randomUUID(), course.id] : [],
+              lessons: 1,
+              name: "Export",
+              phase: 0,
+              skillId: crypto.randomUUID(),
+            },
+          ],
+        },
+      });
 
-    await prisma.course.updateMany({
-      data: { outlineStatus: "completed" },
-      where: { id: course.id },
-    });
+      mockSession(user.id);
+      const readAt = Date.now() + AFTER_READ_MS;
 
-    vi.useRealTimers();
+      vi.useFakeTimers({ toFake: ["Date"] });
+      afterRead(readAt);
 
-    await expect(
-      getPlanChangedSince({ goalId: goal.id, since: readAt, watch: "today" }),
-    ).resolves.toStrictEqual({ changed: true, status: "ready" });
-  });
+      await prisma.course.updateMany({
+        data: { outlineStatus: "completed" },
+        where: { id: course.id },
+      });
+
+      vi.useRealTimers();
+
+      await expect(
+        getPlanChangedSince({ goalId: goal.id, since: readAt, watch: "today" }),
+      ).resolves.toStrictEqual({ changed: true, status: "ready" });
+    },
+  );
 
   it("leaves today's session out when watching only the plan", async () => {
     const { goal, readAt, session } = await setup();

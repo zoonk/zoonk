@@ -230,12 +230,8 @@ private struct PlanContent: View {
           BlockGridSection(asideWidth: 300) {
             VStack(alignment: .leading, spacing: 32) {
               PageSection {
-                PageHeader(
-                  LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab")
-                ) {
-                  PlanHeaderActions(context: context)
-                }
-                .rowSeparatorHiddenBelow()
+                planTitle(context)
+                  .rowSeparatorHiddenBelow()
               } header: {
                 EmptyView()
               }
@@ -357,12 +353,21 @@ private struct PlanContent: View {
     }
   }
 
+  private func planTitle(_ context: PlanContext) -> some View {
+    let plan = context.plan
+    let product = plan.productCourses?.first { $0.courseId == plan.course?.courseId }
+    return PageHeader(
+      LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab"),
+      supporting: product.map { Text($0.release.label()) }
+    ) {
+      PlanHeaderActions(context: context)
+    }
+  }
+
   private func header(_ context: PlanContext) -> some View {
     Section {
-      PageHeader(LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab")) {
-        PlanHeaderActions(context: context)
-      }
-      .listRowSeparator(.hidden)
+      planTitle(context)
+        .listRowSeparator(.hidden)
       PlanSummary(context: context)
         .listRowSeparator(.hidden)
     }
@@ -397,16 +402,50 @@ private struct PlanContent: View {
 
   @ViewBuilder
   private func structureSections(context: PlanContext, structure: GoalSyllabus?) -> some View {
-    let redos = PlanPendingRedoSection(plan: context.plan)
+    PlanPendingRedoSection(plan: context.plan)
+
+    ForEach(context.plan.productCourses ?? [], id: \.courseId) { product in
+      OptionalChapters(chapters: product.chapters)
+    }
 
     if let structure {
-      redos
       PlanSyllabusSection(
         goalKind: goal.kind, syllabus: structure, choices: context.plan.examChoices)
     } else {
-      redos
-
       PlanPathSection(context: context, course: context.plan.libraryCourse)
+    }
+  }
+}
+
+private struct OptionalChapters: View {
+  let chapters: [GoalPlan.ProductCourse.Chapter]
+  @State private var showsAll = false
+
+  var body: some View {
+    if let first = chapters.first {
+      PageSection {
+        row(first)
+        if chapters.count > 1 {
+          QuietFoldButton(
+            label: Text("\(chapters.count - 1) more chapters", tableName: "Plan"),
+            isOpen: $showsAll)
+          if showsAll {
+            ForEach(chapters.dropFirst(), id: \.chapterId) { chapter in
+              row(chapter)
+            }
+          }
+        }
+      } header: {
+        EmptyView()
+      }
+    }
+  }
+
+  private func row(_ chapter: GoalPlan.ProductCourse.Chapter) -> some View {
+    PageLink(route: .chapter(chapterId: chapter.chapterId)) {
+      ListRow(chapter.title) {
+        Image(systemName: "book")
+      }
     }
   }
 }

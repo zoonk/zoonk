@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { findReleaseChapter } from "../library/products/learner-releases";
 import { replacePreparedSet } from "../sets/_utils/open-set";
 import { settleOpenSet } from "../sets/_utils/settle-stop";
 import { chapterSelection } from "./_utils/chapter-selection";
@@ -12,6 +13,7 @@ import { writePlanMetadata } from "./_utils/plan-metadata-write";
 import { revalidatePlanTags } from "./_utils/replan";
 import { type BuiltPathItem } from "./path/build-path";
 import { pathInputsKey } from "./path/compute-path";
+import { type LessonSubject, subjectsBySkill } from "./path/lesson-subject";
 import { getItemKey } from "./path/path-item";
 import { getLessonKey } from "./path/plan-units";
 import { savePathItems } from "./path/save-path-items";
@@ -21,10 +23,12 @@ function insertLessons({
   chapterId,
   items,
   lessons,
+  subject,
 }: {
   chapterId: string;
   items: BuiltPathItem[];
   lessons: readonly { id: string; title: string }[];
+  subject: LessonSubject | undefined;
 }) {
   const own = items.findLastIndex((item) => item.chapterId === chapterId && item.kind === "lesson");
 
@@ -38,7 +42,7 @@ function insertLessons({
   const additions = lessons.map((lesson): BuiltPathItem => ({
     chapterId,
     completedAt: null,
-    facts: null,
+    facts: subject ? { subject } : null,
     id: null,
     key: getLessonKey(lesson.id),
     kind: "lesson",
@@ -91,10 +95,17 @@ async function editLessons({
 
   const lessons = chapter.lessons.map((row) => row.lesson);
 
+  const { graph } = context.state;
+
+  const release =
+    goal.kind !== "language" && !context.items.some((item) => item.chapterId === chapterId)
+      ? await findReleaseChapter({ chapterId, db: tx, goal, graph })
+      : null;
+
   const selection = chapterSelection({
     chapterId,
     goal,
-    includeNewChapter: goal.kind === "language",
+    includeNewChapter: goal.kind === "language" || Boolean(release),
     lessons,
     plan: { ...plan, items: context.items, settings: context.state.settings },
   });
@@ -122,12 +133,18 @@ async function editLessons({
 
   const undo = selection.change.kind === "undo";
 
+  const courseSkill = release
+    ? (graph.skills.find((skill) => skill.courseIds?.includes(release.courseId)) ??
+      graph.skills.findLast((skill) => !skill.extra))
+    : null;
+
   const items = undo
     ? path.filter((item) => !item.lessonId || !selected.has(item.lessonId))
     : insertLessons({
         chapterId,
         items: path,
         lessons: lessons.filter((lesson) => selected.has(lesson.id)),
+        subject: courseSkill ? subjectsBySkill(graph).get(courseSkill.skillId) : undefined,
       });
 
   const settings = {
