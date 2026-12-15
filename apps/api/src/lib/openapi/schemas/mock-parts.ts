@@ -191,7 +191,7 @@ export const mockAdaptSchema = z
   .nullable()
   .meta({
     description:
-      "What the finished mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes); null when it offers nothing, before it's over and for a placement mock",
+      "What the handed-in mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes, accepted once `settling` is false); null when it offers nothing, before it's handed in and for a placement mock",
     id: "MockAdapt",
   });
 

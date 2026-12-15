@@ -182,12 +182,8 @@ test.describe("Exams API", () => {
 
     expect(step.status).toBe("finished");
 
-    const finished = await readBody({
-      response: await api.get(path),
-      schema: mockViewResponseSchema,
-    });
-
-    expect(finished).toMatchObject({
+    // The hand-in answers with the graded mock, so the app needs no second read to show it.
+    expect(step.mock).toMatchObject({
       result: {
         net: { blank: 1, net: questions.length - 1, right: questions.length - 1, wrong: 0 },
         scoring: "net",
@@ -294,9 +290,12 @@ test.describe("Exams API", () => {
       schema: mockStepResponseSchema,
     });
 
-    expect(finished).toStrictEqual({ status: "finished" });
+    expect(finished.status).toBe("finished");
 
     const view = await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
+
+    expect(view.result).toStrictEqual(finished.mock.result);
+
     const blank = (running.current?.questions.length ?? 0) - 2;
 
     expect(view).toMatchObject({
@@ -384,7 +383,17 @@ test.describe("Exams API", () => {
 
     await api.post(`${path}/sections/0/submissions`, { data: { timeZone: "UTC" } });
 
-    await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
+    // The plan's offer comes once what the mock earned is recorded, a moment after the hand-in.
+    async function isSettling() {
+      const view = await readBody({
+        response: await api.get(path),
+        schema: mockViewResponseSchema,
+      });
+
+      return view.settling;
+    }
+
+    await expect.poll(isSettling, { timeout: 30_000 }).toBe(false);
 
     const skipped = await readBody({
       response: await api.post(`${path}/plan-changes`, {

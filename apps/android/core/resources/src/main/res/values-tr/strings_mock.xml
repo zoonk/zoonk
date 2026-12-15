@@ -10,6 +10,7 @@
   "mock_break_time_left": "b130f4f76d1787e1c0806bb41ccd5b4caa8f56786adf15d477d21b4aa2b03376",
   "mock_cell_answered": "23ae19049484d4a490bb35bdb4a4ef2493e46d8cdb82c4797a64681f633e634a",
   "mock_cell_unsure": "03883e535d33c248349461c92bb6f7e784614ead98a611fc88c6b1c1bf1fcd6f",
+  "mock_checking_answers": "c049939e4d97a782337872a148e9f0c49c19cb6c86be7c24d5715f1a59d53ede",
   "mock_continue": "5965ef3b8dfb02a512bfb09c3f92a8f71d18c31a47f4aae5a481ce2f5e19d343",
   "mock_continue_section": "92d4bff9c631dc4d0d43288bce514ed7726014cedb42ce5e7a973e2ebf87b7a2",
   "mock_every_answered": "446f8b091b3e4dca2d3762c7062cbb8b8f0d2fc49100d5cba177f236dccfa631",
@@ -235,6 +236,8 @@
     <string name="mock_step_failed">İşlem tamamlanamadı. Birazdan tekrar dene.</string>
     <string name="mock_step_slow">Teslim işlemini henüz tamamlayamadık. Normalden uzun sürüyor.</string>
     <string name="mock_handed_in_title">Deneme sınavı teslim edildi</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">Cevaplarını kontrol ediyoruz</string>
     <string name="mock_see_result">Sonucu gör</string>
     <string name="mock_continue_section">Devam et</string>
     <string name="mock_time_up">Süre doldu</string>

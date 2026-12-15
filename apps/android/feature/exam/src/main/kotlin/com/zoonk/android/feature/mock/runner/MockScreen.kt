@@ -27,9 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -44,6 +46,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.mock.mockSubject
+import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.mock.result.MockResult
 import com.zoonk.android.navigation.AppNavigator
@@ -56,8 +59,11 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PendingReadout
+import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.taskColumn
@@ -169,7 +175,8 @@ private fun MockRunScreen(
         current != null && run.timeUp -> MockTimeUp(viewModel, run, leave)
         current?.kind == MockExamCurrent.Kind.SPEAKING -> MockSpeaking(viewModel, run, current, navigator, leave)
         current != null -> MockRunnerView(viewModel, run, current, MockAudio(app.speech, app.listeningPlays, app.sessions.current), leave)
-        else -> MockHandedIn(viewModel, run, leave)
+        view.status == MockExam.Status.HANDED_IN -> MockScorePending(viewModel, run, leave)
+        else -> MockHandInAgain(viewModel, run, leave)
     }
 }
 
@@ -400,14 +407,13 @@ private fun MockTimeUp(
     }
 }
 
-/** Handed in but not graded yet, as when grading didn't go through. */
+/** Every section is done, but the hand-in didn't go through. */
 @Composable
-private fun MockHandedIn(
+private fun MockHandInAgain(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     onClose: () -> Unit,
 ) {
-    val finishing = run.busy == MockStep.Finish
     MockStepFrame(
         viewModel,
         run,
@@ -416,7 +422,7 @@ private fun MockHandedIn(
             TaskActions { main ->
                 MockMainButton(
                     text = stringResource(R.string.mock_see_result),
-                    busy = finishing,
+                    busy = run.busy == MockStep.Finish,
                     enabled = !run.pending,
                     onClick = viewModel::finish,
                     modifier = main,
@@ -428,6 +434,42 @@ private fun MockHandedIn(
             StepTitle(stringResource(R.string.mock_handed_in_title))
             StepDetail(stringResource(R.string.mock_answers_saved))
         }
+    }
+}
+
+/** The report while a typed answer is still graded: its score's place held, so it lands there. */
+@Composable
+private fun MockScorePending(
+    viewModel: MockRunnerViewModel,
+    run: MockRun,
+    onClose: () -> Unit,
+) {
+    MockStepFrame(
+        viewModel,
+        run,
+        onClose,
+        title = { StepsTitle(mockTitle(run.view.number), count = 1, index = 0) },
+        actions = {
+            TaskActions { main ->
+                MockMainButton(
+                    text = stringResource(R.string.steps_continue),
+                    busy = false,
+                    enabled = false,
+                    onClick = {},
+                    modifier = main,
+                )
+            }
+        },
+    ) {
+        PendingReadout(
+            stringResource(R.string.mock_checking_answers),
+            Modifier.semantics(mergeDescendants = true) {
+                heading()
+                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+            },
+            MaterialTheme.typography.displayMedium,
+        )
+        MeterSkeleton()
     }
 }
 

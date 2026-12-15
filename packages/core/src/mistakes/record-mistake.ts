@@ -1,15 +1,15 @@
+import { randomUUIDv7 } from "node:crypto";
 import { type MistakeCauseInput } from "@zoonk/ai/tasks/mistakes/mistake-cause";
-import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
-import { z } from "zod";
-import { oweFollowUps } from "../follow-ups/owe-follow-ups";
-import { visibleMistakeWhere } from "./_utils/visible-mistake";
-import { type MistakeSignals, inferMistakeCause } from "./mistake-cause";
+import { type Mistake, type TransactionClient } from "@zoonk/db";
 import {
-  type MistakeReplay,
-  loadMistakeReplay,
-  loadMistakeReplays,
-  readMistakeReplay,
-} from "./mistake-replay";
+  type Notebook,
+  byStatus,
+  getReplayTargetId,
+  restoreReplays,
+  toSnapshotInput,
+} from "./_utils/answer-notebook";
+import { type MistakeSignals, inferMistakeCause } from "./mistake-cause";
+import { type MistakeReplay, readMistakeReplay } from "./mistake-replay";
 import { isSameMistakeQuestion } from "./mistake-replay-identity";
 import {
   type RecordedMistakeSnapshot as MistakeSnapshot,
@@ -19,60 +19,54 @@ import { matchesMistakeSource } from "./mistake-source-snapshot";
 
 type MistakeTarget = { itemId: string | null; stepId: string | null };
 
+function getReplayId(replay: MistakeReplay): string {
+  return replay.kind === "item" ? replay.item.id : replay.lesson.step.id;
+}
+
 async function findMatchingMistake({
   itemId,
-  stepId,
+  notebook,
   replay,
   snapshot,
+  stepId,
   transaction,
-  userId,
 }: MistakeTarget & {
+  notebook: Notebook;
   replay: MistakeReplay | null;
   snapshot: MistakeSnapshot;
   transaction: TransactionClient;
-  userId: string;
-}) {
-  const replayTarget = replay
-    ? {
-        snapshot: {
-          equals: replay.kind === "item" ? replay.item.id : replay.lesson.step.id,
-          path:
-            replay.kind === "item" ? ["replay", "item", "id"] : ["replay", "lesson", "step", "id"],
-        },
-      }
-    : null;
+}): Promise<Mistake | null> {
+  const replayTarget = replay ? getReplayId(replay) : null;
 
-  const targets = [itemId ? { itemId } : null, stepId ? { stepId } : null, replayTarget].filter(
-    (target) => target !== null,
-  );
-
-  if (targets.length === 0) {
+  if (!itemId && !stepId && !replayTarget) {
     return null;
   }
 
-  const matches = await transaction.mistake.findMany({
-    orderBy: { status: "asc" },
-    where: { AND: [visibleMistakeWhere, { OR: targets }], userId },
-  });
+  const matches = byStatus(
+    notebook.entries.filter(
+      (entry) =>
+        (itemId && entry.itemId === itemId) ||
+        (stepId && entry.stepId === stepId) ||
+        (replay && replayTarget && getReplayTargetId(entry.snapshot, replay.kind) === replayTarget),
+    ),
+  );
 
-  const legacyNumeric =
+  const restored =
     replay?.kind === "item" && replay.item.format === "numeric"
-      ? matches.filter((mistake) => !readMistakeReplay(mistake.snapshot))
-      : [];
-
-  const restored = await loadMistakeReplays({ mistakes: legacyNumeric, tx: transaction, userId });
+      ? await restoreReplays({ entries: matches, notebook, transaction })
+      : new Map<string, MistakeReplay | null>();
 
   return (
-    matches.find((mistake) => {
-      const saved = readMistakeReplay(mistake.snapshot) ?? restored.get(mistake.id);
+    matches.find((entry) => {
+      const saved = readMistakeReplay(entry.snapshot) ?? restored.get(entry.id);
 
       if (replay) {
         return saved
           ? isSameMistakeQuestion({ answered: replay, saved })
-          : matchesMistakeSource({ replay, snapshot: mistake.snapshot });
+          : matchesMistakeSource({ replay, snapshot: entry.snapshot });
       }
 
-      return readMistakeSnapshot(mistake.snapshot).question === snapshot.question;
+      return readMistakeSnapshot(entry.snapshot).question === snapshot.question;
     }) ?? null
   );
 }
@@ -122,109 +116,134 @@ async function getWritingPatternCause({
   return pattern ? "gap" : null;
 }
 
-/** Reuses an existing open entry, which waits a day again; an ambiguous cause owes its classification, in the same transaction. */
-export async function recordMistake(
-  {
-    attemptId,
-    itemId,
-    language,
-    missedAt,
-    practicedMistakeId,
-    signals,
-    skillId,
-    snapshot,
-    stepId,
-    targetLanguage,
-    userId,
-  }: MistakeTarget & {
-    attemptId: string;
-    language: string;
-    missedAt: Date;
-    practicedMistakeId?: string | null;
-    signals: MistakeSignals;
-    skillId: string | null;
-    snapshot: MistakeSnapshot;
-    targetLanguage?: string | null;
-    userId: string;
-  },
-  transaction: TransactionClient = prisma,
-): Promise<{ cause: Mistake["cause"]; mistake: Mistake; replayed: boolean }> {
+/** Waits a day again on the open entry the miss repeats, in the batch's notebook. */
+function reuseEntry({
+  existing,
+  missedAt,
+  notebook,
+  replay,
+  unknownGap,
+}: {
+  existing: Mistake;
+  missedAt: Date;
+  notebook: Notebook;
+  replay: MistakeReplay | null;
+  unknownGap: boolean;
+}): void {
+  const preserve =
+    !readMistakeReplay(existing.snapshot) &&
+    replay &&
+    matchesMistakeSource({ replay, snapshot: existing.snapshot });
+
+  existing.missedAt = new Date(Math.max(missedAt.getTime(), existing.missedAt.getTime()));
+
+  if (unknownGap) {
+    existing.cause = "gap";
+    existing.fixedAt = null;
+    existing.status = "open";
+  }
+
+  if (preserve) {
+    existing.snapshot = toSnapshotInput({ ...readMistakeSnapshot(existing.snapshot), replay });
+  }
+
+  notebook.reused.add(existing.id);
+}
+
+type MissedAnswer = MistakeTarget & {
+  attemptId: string;
+  language: string;
+  missedAt: Date;
+  notebook: Notebook;
+  practicedMistakeId?: string | null;
+  /** The answer's replay when its snapshot has none, rebuilt from its source. */
+  replay: MistakeReplay | null;
+  signals: MistakeSignals;
+  skillId: string | null;
+  snapshot: MistakeSnapshot;
+  targetLanguage?: string | null;
+  transaction: TransactionClient;
+  /** Whether later answers in the batch see the entry: a sitting's misses wait for it to finish. */
+  visible: boolean;
+};
+
+/**
+ * Reuses an existing open entry, which waits a day again; an ambiguous cause owes its
+ * classification. Changes the batch's notebook; `writeNotebook` saves them.
+ */
+export async function recordMistake({
+  attemptId,
+  itemId,
+  language,
+  missedAt,
+  notebook,
+  practicedMistakeId,
+  replay: loaded,
+  signals,
+  skillId,
+  snapshot,
+  stepId,
+  targetLanguage,
+  transaction,
+  visible,
+}: MissedAnswer): Promise<{ cause: Mistake["cause"]; mistake: Mistake; replayed: boolean }> {
+  const { userId } = notebook;
   /** Writing corrections establish the error, not whether the learner misread, guessed or forgot. */
   const writingLanguage = snapshot.format === "typedAnswer" ? targetLanguage : null;
   const cause = writingLanguage ? null : inferMistakeCause(signals);
-  const unknownGap = signals.dontKnow && cause === "gap";
+  const unknownGap = Boolean(signals.dontKnow) && cause === "gap";
 
   const target = practicedMistakeId
-    ? await transaction.mistake.findFirst({
-        where: { ...visibleMistakeWhere, id: practicedMistakeId, status: "open", userId },
-      })
+    ? (notebook.entries.find(
+        (entry) => entry.id === practicedMistakeId && entry.status === "open",
+      ) ?? null)
     : null;
 
-  const replay =
-    snapshot.replay ??
-    (await loadMistakeReplay({
-      mistake: { attemptId, itemId, snapshot, stepId },
-      tx: transaction,
-      userId,
-    }));
+  const replay = snapshot.replay ?? loaded;
 
   const existing =
     target ??
-    (await findMatchingMistake({ itemId, replay, snapshot, stepId, transaction, userId }));
+    (await findMatchingMistake({ itemId, notebook, replay, snapshot, stepId, transaction }));
 
   if (existing?.status === "open") {
-    const original = readMistakeSnapshot(existing.snapshot);
-
-    const preserve =
-      !readMistakeReplay(existing.snapshot) &&
-      replay &&
-      matchesMistakeSource({ replay, snapshot: existing.snapshot });
-
-    const originalJson = JSON.stringify({ ...original, ...(preserve ? { replay } : {}) });
-    const originalSnapshot: unknown = JSON.parse(originalJson);
-
-    const mistake = await transaction.mistake.update({
-      data: {
-        missedAt: new Date(Math.max(missedAt.getTime(), existing.missedAt.getTime())),
-        ...(unknownGap ? { cause: "gap", fixedAt: null, status: "open" } : {}),
-        ...(preserve ? { snapshot: z.record(z.string(), z.json()).parse(originalSnapshot) } : {}),
-      },
-      where: { id: existing.id },
-    });
+    const savedCause = existing.cause;
+    reuseEntry({ existing, missedAt, notebook, replay, unknownGap });
 
     const reusedCause = writingLanguage
       ? await getWritingPatternCause({ existing, transaction, userId, writingLanguage })
-      : (cause ?? existing.cause);
+      : (cause ?? savedCause);
 
-    return { cause: reusedCause, mistake, replayed: true };
+    return { cause: reusedCause, mistake: existing, replayed: true };
   }
 
-  const serialized = JSON.stringify(replay ? { ...snapshot, replay } : snapshot);
-  const preserved: unknown = JSON.parse(serialized);
+  const now = new Date();
 
-  const mistake = await transaction.mistake.create({
-    data: {
-      attemptId,
-      cause,
-      itemId,
-      missedAt,
-      skillId,
-      snapshot: z.record(z.string(), z.json()).parse(preserved),
-      stepId,
-      userId,
-    },
-  });
+  const mistake: Mistake = {
+    attemptId,
+    cause,
+    createdAt: now,
+    fixedAt: null,
+    id: randomUUIDv7(),
+    itemId,
+    missedAt,
+    skillId,
+    snapshot: toSnapshotInput(replay ? { ...snapshot, replay } : snapshot),
+    status: "open",
+    stepId,
+    updatedAt: now,
+    userId,
+  };
+
+  notebook.created.set(mistake.id, mistake);
+
+  if (visible) {
+    notebook.entries.push(mistake);
+  }
 
   if (!cause && !writingLanguage) {
-    await oweFollowUps({
-      db: transaction,
-      followUps: [
-        {
-          input: { cause: toCauseInput({ language, signals, snapshot }), mistakeId: mistake.id },
-          kind: "classifyMistakeCause",
-        },
-      ],
-      userId,
+    notebook.followUps.push({
+      input: { cause: toCauseInput({ language, signals, snapshot }), mistakeId: mistake.id },
+      kind: "classifyMistakeCause",
     });
   }
 

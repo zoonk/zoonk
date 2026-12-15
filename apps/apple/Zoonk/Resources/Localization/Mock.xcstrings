@@ -5578,6 +5578,65 @@
         }
       }
     },
+    "Checking your answers" : {
+      "comment" : "Where a handed-in mock's score will show, while a typed answer is still being graded",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir prüfen deine Antworten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando tus respuestas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de tes réponses"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stiamo controllando le tue risposte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "答え合わせをしています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답안을 확인하고 있어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzamy twoje odpowiedzi"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conferindo suas respostas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevaplarını kontrol ediyoruz"
+          }
+        }
+      }
+    },
     "Choose on Today" : {
       "localizations" : {
         "de" : {
@@ -5696,7 +5755,7 @@
       }
     },
     "Continue" : {
-      "comment" : "Hands in a section after its time\nLeaves a mock's result",
+      "comment" : "Goes on from a mock's report\nHands in a section after its time\nLeaves a mock's result",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15419,7 +15478,7 @@
       }
     },
     "Your answers are saved." : {
-      "comment" : "Under time's up, once every answer is stored",
+      "comment" : "Under a mock with no section left whose hand-in didn't go through\nUnder time's up, once every answer is stored",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -3,9 +3,10 @@ import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { finishMock } from "../exams/mocks/finish-mock";
+import { finishAndSettle } from "../exams/mocks/_test-utils/settle-handed-in";
 import { settleConversation } from "../language/conversations/_utils/settle-conversation";
 import { readOpenPathLessonStates } from "../plans/path/open-lesson-states";
+import { catchUpMockReplan } from "../plans/replan-after-mock";
 import { readBlockPayload } from "../sessions/block-payload";
 import { expectSet, playBlock, playLesson, readSetId, startedStop } from "./_test-utils/play-stop";
 import {
@@ -360,9 +361,15 @@ describe("a long task between two sets", () => {
     const { opening } = await startedStop({ goalId: goal.id, stopKey: "mock" });
     const blockId = opening.kind === "mock" ? opening.blockId : "";
 
-    await expect(finishMock({ blockId, input: { timeZone: SET_ZONE } })).resolves.toStrictEqual({
-      status: "finished",
+    await expect(
+      finishAndSettle({ blockId, input: { timeZone: SET_ZONE } }),
+    ).resolves.toMatchObject({ status: "finished" });
+
+    const owed = await prisma.followUp.findFirstOrThrow({
+      where: { kind: "catchUpMockReplan", userId: goal.userId },
     });
+
+    await catchUpMockReplan({ goalId: goal.id, timeZone: SET_ZONE, userId: owed.userId });
 
     const [mock, plan, sets] = await Promise.all([
       prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } }),

@@ -32,6 +32,11 @@ async function findLatestFinishedMock({
   });
 }
 
+/** The oldest finish whose misses still count. */
+export function getMockMissesSince(now: Date): Date {
+  return new Date(now.getTime() - MOCK_MISSES_DAYS * MS_PER_DAY);
+}
+
 export function findMockToFollow({
   db,
   goalId,
@@ -41,11 +46,7 @@ export function findMockToFollow({
   goalId: string;
   now: Date;
 }) {
-  return findLatestFinishedMock({
-    db,
-    goalId,
-    since: new Date(now.getTime() - MOCK_MISSES_DAYS * MS_PER_DAY),
-  });
+  return findLatestFinishedMock({ db, goalId, since: getMockMissesSince(now) });
 }
 
 /**

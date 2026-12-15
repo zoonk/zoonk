@@ -36,6 +36,7 @@ enum FollowUpKind {
   writeSentenceOrders        @map("write_sentence_orders")
   updateLessonsShowing       @map("update_lessons_showing")
   catchUpMockReplan          @map("catch_up_mock_replan")
+  settleMock                 @map("settle_mock")
   researchGoal               @map("research_goal")
   repairExamGraphPlans       @map("repair_exam_graph_plans")
 }

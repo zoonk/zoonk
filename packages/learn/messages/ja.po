@@ -5382,6 +5382,7 @@ msgid "Your {language} level"
 msgstr "{language}のレベル"
 
 #: src/journey/standing-sheet.tsx
+#: src/mock/mock-result-plan.tsx
 #: src/mock/mock-result-view.tsx
 msgctxt "BcEbrR"
 msgid "Your preparation"
@@ -8975,6 +8976,11 @@ msgstr "模試を提出しました"
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "回答は保存されています。"
+
+#: src/mock/mock-screen.tsx
+msgctxt "J4nOaT"
+msgid "Checking your answers"
+msgstr "答え合わせをしています…"
 
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"

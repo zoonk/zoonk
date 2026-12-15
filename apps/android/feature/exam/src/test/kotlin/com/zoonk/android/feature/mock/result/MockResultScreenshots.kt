@@ -121,6 +121,72 @@ class MockResultScreenshots {
         capture("result-phone-1-nothing-left-dark")
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneSettlingScore() {
+        show(settling())
+        capture("result-phone-settling-1-score")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneSettlingPlan() {
+        show(settling())
+        capture("result-phone-settling-2-plan", continues = 1)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneSettlingPlanDark() {
+        show(settling(), dark = true)
+        capture("result-phone-settling-2-plan-dark", continues = 1)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-xhdpi")
+    fun phoneSettlingPlanAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(settling())
+        capture("result-phone-settling-2-plan-font200", continues = 1)
+    }
+
+    /** Continue pressed on a last step with no offer before what the mock earned is recorded. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneSettlingContinue() {
+        show(settling(adapt = false))
+        capture("result-phone-settling-3-continue", continues = 2)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phonePlanUnchanged() {
+        show(enem(unchanged = true))
+        capture("result-phone-2-plan-unchanged", continues = 1)
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun expandedSettling() {
+        show(settling())
+        capture("result-expanded-settling")
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun expandedUnchanged() {
+        show(enem(unchanged = true))
+        capture("result-expanded-unchanged")
+    }
+
+    @Test
+    @Config(qualifiers = BOOK)
+    fun bookSettling() {
+        show(settling())
+        compose.unfoldBook(folds)
+        capture("result-book-settling")
+    }
+
     /** Opens every question to review, each row in place. */
     private fun openQuestions() {
         val rows =
@@ -515,17 +581,31 @@ class MockResultScreenshots {
     private fun speakingOnly() =
         finishedMock(result = result(extra = """"total":0,"correct":0,"areas":[],"topics":[]"""), extra = """"speaking":$SPEAKING""")
 
+    /** [enem] as the hand-in answers: the score and the plan offer are final, what it earned is still being recorded. */
+    private fun settling(adapt: Boolean = true) =
+        finishedMock(
+            result =
+                result(
+                    scoring = "irt",
+                    extra = """$IRT,"blank":1,"coherence":{"easyWrong":2,"hardRight":1,"isCoherent":false}""",
+                ),
+            extra =
+                """"settling":true,"review":[$MISSED,$BLANK_STATEMENT],${if (adapt) SKIP_OFFER else ""}
+                "scoreNotes":{"counts":"rightAnswers","noticeScoring":null,"relative":false,"scale":{"max":1000,"min":0,"name":"ENEM","passScore":null,"score":null}}""",
+        )
+
     private fun enem(
         moved: Boolean = false,
         preparation: Boolean = true,
         practiceAvailable: Boolean = true,
+        unchanged: Boolean = false,
     ) = finishedMock(
         result =
             result(
                 scoring = "irt",
                 extra =
                     """$IRT,"blank":1,"coherence":{"easyWrong":2,"hardRight":1,"isCoherent":false}""" +
-                        ""","preparation":{"after":0.48,"before":0.41}""".takeIf { preparation }.orEmpty() +
+                        ""","preparation":{"after":${if (unchanged) 0.41 else 0.48},"before":0.41}""".takeIf { preparation }.orEmpty() +
                         ""","movedTopics":["Percentages","Ratios and proportions","Probability"]""".takeIf { moved }.orEmpty(),
             ),
         extra =
@@ -647,6 +727,7 @@ class MockResultScreenshots {
 
     private companion object {
         const val BOOK = "w852dp-h883dp-xhdpi"
+        const val SKIP_OFFER = """"adapt":{"skip":{"lessons":2,"topics":["Addition","Fractions"]}},"""
         const val GALAXY = "w707dp-h823dp-xhdpi"
         const val MEDIUM = "w700dp-h840dp-xhdpi"
 

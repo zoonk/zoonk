@@ -102,7 +102,7 @@ export const mockSittingPaths = {
   "/mocks/{blockId}/sections/{section}/submissions": {
     post: {
       description:
-        "Hands in the running section, by the learner or when its time runs out: the next section's clock starts (an adaptive exam's next module is picked from how the last one went), and handing in the last section ends and grades the mock.",
+        "Hands in the running section, by the learner or when its time runs out: the next section's clock starts (an adaptive exam's next module is picked from how the last one went), and handing in the last section ends and grades the mock. It answers with the mock as the step left it; what a finished mock earned is recorded in the background (`settling`).",
       operationId: "submitMockSection",
       requestBody: {
         content: { "application/json": { schema: mockTimeZoneInputSchema } },

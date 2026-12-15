@@ -5382,6 +5382,7 @@ msgid "Your {language} level"
 msgstr "Il tuo livello di {language}"
 
 #: src/journey/standing-sheet.tsx
+#: src/mock/mock-result-plan.tsx
 #: src/mock/mock-result-view.tsx
 msgctxt "BcEbrR"
 msgid "Your preparation"
@@ -8975,6 +8976,11 @@ msgstr "Simulazione consegnata"
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "Le tue risposte sono state salvate."
+
+#: src/mock/mock-screen.tsx
+msgctxt "J4nOaT"
+msgid "Checking your answers"
+msgstr "Stiamo controllando le tue risposte"
 
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"

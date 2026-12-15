@@ -10,6 +10,7 @@
   "mock_break_time_left": "d0d583ef1f721ef6afe5cd51cc304dac780c65f961537e6a431ab24fc3e09616",
   "mock_cell_answered": "54c0769e569f82484ed0630821996817e51dea945cb8faa40ac1f4766a843f70",
   "mock_cell_unsure": "519cc892e500fd82654cbe44eacaf0d28c811639e34f367ee4571d51fb55b6f3",
+  "mock_checking_answers": "109f9c17c6962f8fd7ef9acc3b1af190d765398c9f08e66c3a8b2f30684af00c",
   "mock_continue": "8070e48e065069e0eea5e6091113ae8af12721bd7b3de437712a0c01fb68c95c",
   "mock_continue_section": "f4c54908fdc13388c7c72283863cdbbcc07d605292dda053a726bb0e1553a721",
   "mock_every_answered": "e1e118db165191d00883314a79ffda807dc90b8d8a260afbe54d625c3be2b254",
@@ -235,6 +236,8 @@
     <string name="mock_step_failed">Das hat nicht geklappt. Versuch es gleich noch einmal.</string>
     <string name="mock_step_slow">Wir geben noch ab. Das dauert länger als üblich.</string>
     <string name="mock_handed_in_title">Probeprüfung abgegeben</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">Wir prüfen deine Antworten</string>
     <string name="mock_see_result">Ergebnis ansehen</string>
     <string name="mock_continue_section">Weiter</string>
     <string name="mock_time_up">Die Zeit ist um</string>

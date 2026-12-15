@@ -5,7 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
-import { recordLearnerAnswer } from "../learner/record-learner-answer";
+import { recordLearnerAnswer } from "../learner/_test-utils/record-answer";
 import { gradeSessionAnswer, parseSessionItem } from "../sessions/_utils/session-items";
 import { getMistakePractice } from "./get-mistake-practice";
 import { readMistakeSnapshot } from "./mistake-snapshot";

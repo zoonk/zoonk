@@ -21497,7 +21497,7 @@
     },
     "/mocks/{blockId}/finishes": {
       "post": {
-        "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out), and it's graded, recorded in the learner model and settled (in its session, for the plan's).",
+        "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out). It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
         "operationId": "finishMock",
         "security": [
           {
@@ -22013,7 +22013,7 @@
     },
     "/mocks/{blockId}/sections/{section}/submissions": {
       "post": {
-        "description": "Hands in the running section, by the learner or when its time runs out: the next section's clock starts (an adaptive exam's next module is picked from how the last one went), and handing in the last section ends and grades the mock.",
+        "description": "Hands in the running section, by the learner or when its time runs out: the next section's clock starts (an adaptive exam's next module is picked from how the last one went), and handing in the last section ends and grades the mock. It answers with the mock as the step left it; what a finished mock earned is recorded in the background (`settling`).",
         "operationId": "submitMockSection",
         "security": [
           {
@@ -57426,6 +57426,10 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "settling": {
+            "type": "boolean",
+            "description": "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false, and `adapt` can be applied only then. Read the mock again until then"
+          },
           "shape": {
             "nullable": true,
             "description": "What a mock taken any time sits; null for the plan's own",
@@ -57457,10 +57461,11 @@
             "enum": [
               "ready",
               "running",
+              "handedIn",
               "finished",
               "expired"
             ],
-            "description": "`expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires"
+            "description": "`handedIn`: handed in, with a typed answer still being graded, so it has no `result` yet; read the mock again until it's `finished`. `expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires"
           },
           "timeZone": {
             "nullable": true,
@@ -57518,6 +57523,7 @@
           "scoringNote",
           "sections",
           "sessionId",
+          "settling",
           "shape",
           "sizeSource",
           "speaking",
@@ -57531,7 +57537,7 @@
       },
       "MockAdapt": {
         "nullable": true,
-        "description": "What the finished mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes); null when it offers nothing, before it's over and for a placement mock",
+        "description": "What the handed-in mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes, accepted once `settling` is false); null when it offers nothing, before it's handed in and for a placement mock",
         "type": "object",
         "properties": {
           "skip": {
@@ -58542,6 +58548,14 @@
       "MockStep": {
         "type": "object",
         "properties": {
+          "mock": {
+            "description": "The mock as the step left it, the same as GET /v1/mocks/{blockId}",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MockExam"
+              }
+            ]
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -58549,10 +58563,11 @@
               "finished",
               "expired"
             ],
-            "description": "`expired`: its time ran out while the learner was away, so nothing was handed in or graded (GET the mock to show it)"
+            "description": "`expired`: its time ran out while the learner was away, so nothing was handed in or graded"
           }
         },
         "required": [
+          "mock",
           "status"
         ],
         "additionalProperties": false

@@ -2,16 +2,26 @@ import { type TransactionClient } from "@zoonk/db";
 import { getActivityDay } from "../learner/_utils/activity-day";
 import { projectPersistedEnergy } from "../progress/energy";
 
-/** Call before other learner-row locks: owner then progress matches guest linking; capture completion time only after locking. */
+/**
+ * Call before other learner-row locks: owner then progress matches guest linking; capture completion
+ * time only after locking. `finishedAt` credits a hand-in settled later at the moment it happened.
+ */
 export async function getCompletionEnergyContext({
+  finishedAt,
   timeZone,
   transaction,
   userId,
 }: {
+  finishedAt?: Date;
   timeZone: string;
   transaction: TransactionClient;
   userId: string;
-}): Promise<{ completedAt: Date; completionDate: Date; currentEnergy: number }> {
+}): Promise<{
+  completedAt: Date;
+  completionDate: Date;
+  currentEnergy: number;
+  lastActiveAt: Date | null;
+}> {
   await transaction.$queryRaw`
     SELECT "id"
     FROM "users"
@@ -28,7 +38,7 @@ export async function getCompletionEnergyContext({
     FOR UPDATE
   `;
 
-  const completedAt = new Date();
+  const completedAt = finishedAt ?? new Date();
   const completionDate = getActivityDay({ finishedAt: completedAt, goal: null, timeZone });
   const progress = await transaction.userProgress.findUniqueOrThrow({ where: { userId } });
 
@@ -38,5 +48,10 @@ export async function getCompletionEnergyContext({
     timeZone,
   });
 
-  return { completedAt, completionDate, currentEnergy: projection.currentEnergy };
+  return {
+    completedAt,
+    completionDate,
+    currentEnergy: projection.currentEnergy,
+    lastActiveAt: progress.lastActiveAt,
+  };
 }

@@ -1,9 +1,13 @@
 package com.zoonk.android.ui.components
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -11,6 +15,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -51,6 +57,42 @@ fun Readout(
             }
         }
     Text(text = shown, modifier = modifier, style = readoutStyle(style))
+}
+
+/**
+ * A readout's line before its value is known: [text] in the readout's words type, on the baseline the number takes, in a
+ * line exactly as tall as the readout in [style] that replaces it, so nothing around it moves when the value lands.
+ */
+@Composable
+fun PendingReadout(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.headlineSmall,
+) {
+    val unit = unitStyle(style)
+    Row(modifier) {
+        Text(
+            "0",
+            Modifier
+                .width(0.dp)
+                .alpha(0f)
+                .alignByBaseline()
+                .clearAndSetSemantics {},
+            style = readoutStyle(style),
+        )
+        Text(
+            text,
+            Modifier.alignByBaseline(),
+            style =
+                style.copy(
+                    fontSize = unit.fontSize,
+                    letterSpacing = unit.letterSpacing,
+                    color = unit.color,
+                    fontWeight = FontWeight.Medium,
+                    lineHeight = TextUnit.Unspecified,
+                ),
+        )
+    }
 }
 
 /** A month as a readout (main's `MonthYear`): the month big and its [year] small, in the order [text] puts them. */

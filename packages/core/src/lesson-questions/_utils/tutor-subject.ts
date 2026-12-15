@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type LessonQuestionThread, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { HANDED_IN } from "../../exams/mocks/_utils/handed-in-mock";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type PathSyllabusView } from "../../view-models/syllabus/syllabus-contract";
@@ -107,7 +108,13 @@ async function findSyllabusSubject({
 async function isOnRunningCheckpoint({ itemId, userId }: { itemId: string; userId: string }) {
   const blocks = await prisma.studySessionBlock.findMany({
     select: { payload: true },
-    where: { kind: "checkpoint", session: { userId }, status: "active" },
+    // A plan's mock handed in keeps its block open until it settles, but nothing is being sat.
+    where: {
+      NOT: { mockExam: { status: "handedIn" } },
+      kind: "checkpoint",
+      session: { userId },
+      status: "active",
+    },
   });
 
   return blocks.some((block) => getBlockItemIds(readBlockPayload(block)).includes(itemId));
@@ -149,7 +156,7 @@ async function findMockSubject({
       examBlueprint: { select: { language: true } },
       goal: { select: { language: true } },
     },
-    where: { ...opened, status: "finished", userId },
+    where: { ...opened, status: HANDED_IN, userId },
   });
 
   const language = mock?.goal?.language ?? mock?.examBlueprint?.language;

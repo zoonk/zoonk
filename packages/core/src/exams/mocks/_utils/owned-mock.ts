@@ -81,6 +81,9 @@ export async function findMockSitting(
   );
 }
 
+const OWNED_GOAL_INCLUDE = { examBlueprint: true, plan: { select: { settings: true } } } as const;
+
+/** Its block, goal and sitting are read side by side: each nested read would be one more round trip. */
 export async function findPlanMock({
   id,
   userId,
@@ -88,17 +91,17 @@ export async function findPlanMock({
   id: string;
   userId: string;
 }): Promise<OwnedMock | null> {
-  const block = await prisma.studySessionBlock.findFirst({
-    include: {
-      mockExam: { include: { answers: true } },
-      session: {
-        include: {
-          goal: { include: { examBlueprint: true, plan: { select: { settings: true } } } },
-        },
-      },
-    },
-    where: { id, kind: "checkpoint", session: { userId } },
-  });
+  const [block, goal, mock] = await Promise.all([
+    prisma.studySessionBlock.findFirst({
+      include: { session: { select: { localDate: true } } },
+      where: { id, kind: "checkpoint", session: { userId } },
+    }),
+    prisma.goal.findFirst({
+      include: OWNED_GOAL_INCLUDE,
+      where: { studySessions: { some: { blocks: { some: { id } } } }, userId },
+    }),
+    prisma.mockExam.findFirst({ include: { answers: true }, where: { blockId: id, userId } }),
+  ]);
 
   const payload = block ? readBlockPayload(block) : null;
 
@@ -106,22 +109,19 @@ export async function findPlanMock({
     return null;
   }
 
-  const { mockExam, session: studySession, ...row } = block;
+  const { session: studySession, ...row } = block;
 
-  const blueprint = studySession.goal?.examBlueprint
-    ? await toLearnerBlueprint({
-        blueprint: studySession.goal.examBlueprint,
-        language: studySession.goal.language,
-      })
+  const blueprint = goal?.examBlueprint
+    ? await toLearnerBlueprint({ blueprint: goal.examBlueprint, language: goal.language })
     : null;
 
-  const picks = readExamPicks(studySession.goal?.plan?.settings);
+  const picks = readExamPicks(goal?.plan?.settings);
 
   return {
     block: row,
     blueprint,
-    goal: studySession.goal,
-    mock: toSitting(mockExam),
+    goal,
+    mock: toSitting(mock),
     payload,
     picks,
     sessionDate: studySession.localDate,
@@ -138,20 +138,22 @@ async function findAnytimeMock({
   id: string;
   userId: string;
 }): Promise<OwnedMock | null> {
-  const row = await prisma.mockExam.findFirst({
-    include: {
-      answers: true,
-      examBlueprint: true,
-      goal: { include: { plan: { select: { settings: true } } } },
-    },
-    where: { blockId: null, id, userId },
-  });
+  const [row, goal] = await Promise.all([
+    prisma.mockExam.findFirst({
+      include: { answers: true, examBlueprint: true },
+      where: { blockId: null, id, userId },
+    }),
+    prisma.goal.findFirst({
+      include: { plan: OWNED_GOAL_INCLUDE.plan },
+      where: { mockExams: { some: { blockId: null, id } }, userId },
+    }),
+  ]);
 
   if (!row) {
     return null;
   }
 
-  const { examBlueprint, goal, ...rest } = row;
+  const { examBlueprint, ...rest } = row;
   const mock = toSitting(rest);
 
   if (!mock) {
@@ -195,7 +197,12 @@ export async function findOwnedMock(id: string): Promise<OwnedMockResult> {
     return { status: "notFound" };
   }
 
-  const owned = (await findPlanMock({ id, userId })) ?? (await findAnytimeMock({ id, userId }));
+  const [plan, anytime] = await Promise.all([
+    findPlanMock({ id, userId }),
+    findAnytimeMock({ id, userId }),
+  ]);
+
+  const owned = plan ?? anytime;
 
   return owned ? { owned, status: "ready" } : { status: "notFound" };
 }
@@ -214,7 +221,7 @@ type SittingProgress = SittingClock & {
   status: MockSittingStatus;
 };
 
-function hasTimeRunOutAway({ mock, now }: { mock: SittingProgress; now: number }): boolean {
+export function hasTimeRunOutAway({ mock, now }: { mock: SittingProgress; now: number }): boolean {
   const { purpose, sections } = mock.conditions;
   const questions = sections.reduce((sum, section) => sum + section.questions, 0);
   const essays = sections.reduce((sum, section) => sum + section.essays.length, 0);

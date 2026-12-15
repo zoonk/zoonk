@@ -4,7 +4,7 @@ import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/l
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { recordLearnerAnswer } from "../learner/record-learner-answer";
+import { recordLearnerAnswer } from "../learner/_test-utils/record-answer";
 import { findPlayableStepRow } from "../lesson-player/_utils/lesson-rows";
 import { loadPlayableSteps } from "../lesson-player/_utils/load-playable-steps";
 import { type MistakeReplay } from "./mistake-replay";
