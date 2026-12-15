@@ -21,6 +21,7 @@ import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown
 import { SIDEBAR_ACCOUNT_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
 import { LearnSidebarLink } from "./learn-sidebar-links";
