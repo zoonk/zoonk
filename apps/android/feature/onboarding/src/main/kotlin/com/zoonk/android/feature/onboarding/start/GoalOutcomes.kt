@@ -254,9 +254,11 @@ internal fun ColumnScope.UnclearGoal(
             UnclearReason.TASK -> R.string.onboarding_unclear_task_title to R.string.onboarding_unclear_task_description
             else -> R.string.onboarding_unclear_title to R.string.onboarding_unclear_description
         }
-    val answer = rememberTextFieldState()
-    val canAnswer = answer.text.isNotBlank()
-    val send = { onAnswer("$goal\n${answer.text.trim()}") }
+    val editing = goal.length + 1 + MAX_ANSWER_LENGTH > MAX_GOAL_LENGTH
+    val answer = rememberTextFieldState(if (editing) goal else "")
+    val trimmed = answer.text.toString().trim()
+    val canAnswer = trimmed.isNotEmpty() && (!editing || trimmed != goal)
+    val send = { onAnswer(if (editing) trimmed else "$goal\n$trimmed") }
 
     StepForm(
         title = stringResource(title),
@@ -265,7 +267,7 @@ internal fun ColumnScope.UnclearGoal(
         canContinue = canAnswer,
         onContinue = send,
         lead = {
-            TypedGoal(goal)
+            if (!editing) TypedGoal(goal)
             OutcomeIcon(R.drawable.ic_contact_support)
         },
     ) {
@@ -274,14 +276,12 @@ internal fun ColumnScope.UnclearGoal(
             placeholder = stringResource(R.string.onboarding_your_answer),
             state = answer,
             hideLabel = true,
-            maxLength = answerRoom(goal),
+            maxLength = if (editing) MAX_GOAL_LENGTH else MAX_ANSWER_LENGTH,
+            multiline = editing,
             onDone = { if (canAnswer) send() },
         )
     }
 }
-
-/** An answer joins the goal on a line of its own, so together they still fit one goal's words. */
-private fun answerRoom(goal: String) = minOf(MAX_ANSWER_LENGTH, MAX_GOAL_LENGTH - goal.length - 1).coerceAtLeast(1)
 
 @Composable
 internal fun ColumnScope.InstrumentGoal(

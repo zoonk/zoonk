@@ -943,6 +943,7 @@ internal fun AnswerField(
     focusFirst: Boolean = true,
     hideLabel: Boolean = false,
     maxLength: Int = MAX_ANSWER_LENGTH,
+    multiline: Boolean = false,
     onDone: (() -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
@@ -952,7 +953,7 @@ internal fun AnswerField(
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { if (hideLabel) contentDescription = label },
         label = if (hideLabel) null else label,
         placeholder = placeholder?.let { { Text(it) } },
-        lineLimits = TextFieldLineLimits.SingleLine,
+        lineLimits = if (multiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
         keyboardOptions =
             KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,

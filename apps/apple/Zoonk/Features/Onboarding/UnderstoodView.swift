@@ -1178,7 +1178,11 @@ private struct UnclearOutcome: View {
   let reason: Components.Schemas.PathGoalUnderstandingStatus.UnclearReasonPayload?
   let onAnswer: (String) -> Void
 
-  @State private var answer = ""
+  @State private var answer: String?
+
+  private var editing: Bool {
+    goal.utf16.count + 1 + onboardingAnswerLimit > SentGoal.promptLimit
+  }
 
   private var clarification: (title: Text, description: Text) {
     switch reason {
@@ -1213,11 +1217,16 @@ private struct UnclearOutcome: View {
   }
 
   var body: some View {
-    let trimmed = answer.trimmingCharacters(in: .whitespacesAndNewlines)
+    let field = Binding(get: { answer ?? (editing ? goal : "") }, set: { answer = $0 })
+    let trimmed = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+    let words = editing ? trimmed : "\(goal)\n\(trimmed)"
+    let canContinue = !trimmed.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
 
     QuestionForm {
-      LearnerBubble(words: goal)
-        .listRowSeparator(.hidden)
+      if !editing {
+        LearnerBubble(words: goal)
+          .listRowSeparator(.hidden)
+      }
 
       OutcomeHeader(
         systemImage: "questionmark.bubble",
@@ -1228,17 +1237,17 @@ private struct UnclearOutcome: View {
           label: clarification.title,
           prompt: Text(
             "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
-          text: $answer,
-          limit: max(min(onboardingAnswerLimit, SentGoal.promptLimit - goal.count - 1), 1),
-          multiline: false, hideLabel: true
+          text: field,
+          limit: editing ? SentGoal.promptLimit : onboardingAnswerLimit,
+          multiline: editing, hideLabel: true
         )
         .onSubmit {
-          if !trimmed.isEmpty { onAnswer("\(goal)\n\(trimmed)") }
+          if canContinue && !editing { onAnswer(words) }
         }
       }
     } buttons: {
-      StepButtons(canContinue: !trimmed.isEmpty) {
-        onAnswer("\(goal)\n\(trimmed)")
+      StepButtons(canContinue: canContinue) {
+        onAnswer(words)
       }
     }
   }

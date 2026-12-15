@@ -2,6 +2,7 @@
 
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "@zoonk/core/view-models/onboarding/onboarding-limits";
+import { Textarea } from "@zoonk/ui/components/textarea";
 import { type UnclearReason } from "@zoonk/utils/goal-clarification";
 import { MessageCircleQuestionIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -11,15 +12,6 @@ import { TextField } from "../steps/text-field";
 import { OUTCOME_ICON_CLASS, TypedGoal } from "./goal-outcomes";
 import { useClarification } from "./use-clarification";
 
-/** An answer joins the goal on a line of its own, so together they still fit one goal's words. */
-function answerRoom(goal: string) {
-  return Math.max(
-    Math.min(MAX_ONBOARDING_ANSWER_LENGTH, MAX_GOAL_PROMPT_LENGTH - goal.length - 1),
-    1,
-  );
-}
-
-/** The learner answers here, and the answer is read with their goal as one more line of it. */
 export function UnclearGoal({
   goal,
   onAnswer,
@@ -31,33 +23,44 @@ export function UnclearGoal({
 }) {
   const { title, description } = useClarification(reason);
   const t = useExtracted();
-  const [answer, setAnswer] = useState("");
+  const editing = goal.length + 1 + MAX_ONBOARDING_ANSWER_LENGTH > MAX_GOAL_PROMPT_LENGTH;
+  const [answer, setAnswer] = useState(editing ? goal : "");
   const trimmed = answer.trim();
 
   return (
     <StepForm
-      canContinue={trimmed.length > 0}
+      canContinue={trimmed.length > 0 && (!editing || trimmed !== goal)}
       description={description}
       lead={
         <>
-          <TypedGoal goal={goal} />
+          {!editing && <TypedGoal goal={goal} />}
           <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
             <MessageCircleQuestionIcon />
           </span>
         </>
       }
-      onContinue={() => onAnswer(`${goal}\n${trimmed}`)}
+      onContinue={() => onAnswer(editing ? trimmed : `${goal}\n${trimmed}`)}
       pending={false}
       title={title}
     >
-      <TextField
-        hideLabel
-        label={title}
-        maxLength={answerRoom(goal)}
-        onChange={setAnswer}
-        placeholder={t("Your answer")}
-        value={answer}
-      />
+      {editing ? (
+        <Textarea
+          aria-label={title}
+          autoFocus
+          className="max-h-48"
+          maxLength={MAX_GOAL_PROMPT_LENGTH}
+          onChange={(event) => setAnswer(event.target.value)}
+          value={answer}
+        />
+      ) : (
+        <TextField
+          hideLabel
+          label={title}
+          onChange={setAnswer}
+          placeholder={t("Your answer")}
+          value={answer}
+        />
+      )}
     </StepForm>
   );
 }
