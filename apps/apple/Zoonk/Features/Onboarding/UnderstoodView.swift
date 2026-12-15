@@ -1230,7 +1230,11 @@ private struct UnclearOutcome: View {
             "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
           text: $answer,
           limit: max(min(onboardingAnswerLimit, SentGoal.promptLimit - goal.count - 1), 1),
-          hideLabel: true)
+          multiline: false, hideLabel: true
+        )
+        .onSubmit {
+          if !trimmed.isEmpty { onAnswer("\(goal)\n\(trimmed)") }
+        }
       }
     } buttons: {
       StepButtons(canContinue: !trimmed.isEmpty) {
