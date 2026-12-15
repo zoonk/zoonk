@@ -24,7 +24,7 @@ function ShownAnswer({
     <div
       className={cn(
         ANSWER_OPTION_CLASS,
-        "flex-wrap",
+        "wrap-anywhere",
         result === "right" ? ANSWER_TONE.right : ANSWER_TONE.wrong,
       )}
       data-result={result}

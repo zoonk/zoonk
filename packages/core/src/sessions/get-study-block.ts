@@ -95,7 +95,8 @@ export async function getStudyBlock({
     return owned;
   }
 
-  return { detail: await loadStudyBlock(owned), status: "ready" };
+  const { detail } = await loadStudyBlock(owned);
+  return { detail, status: "ready" };
 }
 
 /** The learner's own block, for a task's page addressed by the block alone. */
@@ -170,9 +171,7 @@ function coverSayItAnswers({
   }
 }
 
-export async function loadStudyBlock(
-  owned: Extract<OwnedStudyBlock, { status: "ready" }>,
-): Promise<StudyBlockDetail> {
+export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "ready" }>) {
   const blockId = owned.block.id;
   const sessionId = owned.session.id;
   const storedPayload = readBlockPayload(owned.block);
@@ -311,7 +310,7 @@ export async function loadStudyBlock(
       : [];
   });
 
-  return {
+  const detail: StudyBlockDetail = {
     ...(payload.checkpoint && {
       answeredQuestions: [...answered].map(([itemId, answer]) => ({
         isCorrect: answer.isCorrect,
@@ -338,4 +337,6 @@ export async function loadStudyBlock(
       structure ?? readNoticeFormats(owned.session.goal?.details),
     ),
   };
+
+  return { detail, items, storedAnswers };
 }
