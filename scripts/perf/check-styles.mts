@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
-import { writeSiteSheetSources } from "../../apps/main/site-sheet.ts";
+import { siteSheetList, writeSiteSheetSources } from "../../apps/main/site-sheet.ts";
 import { builtDocumentProblems } from "./styles-built.mts";
 import { budgetProblems, scopedSheetProblems, sourceProblems } from "./styles.mts";
 
@@ -52,7 +52,15 @@ function readSheet(sheet: string) {
 
 /** Main's public pages block on their own sheet and not on the app's utilities; both must agree. */
 function checkSiteSheet() {
+  const running = existsSync(siteSheetList) ? readFileSync(siteSheetList, "utf8") : "";
   const { full, sheet, unscanned, unstyled } = writeSiteSheetSources();
+
+  // A running `next dev` scans everything (one `@import`); it gets its list back after the check.
+  process.once("exit", () => {
+    if (running.startsWith("@import")) {
+      writeFileSync(siteSheetList, running);
+    }
+  });
 
   return [
     ...unstyled.map(

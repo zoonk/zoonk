@@ -4,6 +4,7 @@ import { writeSheetSources } from "@zoonk/ui/sheet-sources";
 const source = join(import.meta.dirname, "src");
 const full = join(source, "app/utilities.css");
 const sheet = join(source, "components/public/public-site.css");
+export const siteSheetList = join(source, "components/public/public-site.sources.css");
 
 /**
  * The public site's sheet (`public-site.css`) generates classes only from what its pages can draw,
@@ -18,7 +19,7 @@ export function writeSiteSheetSources({ everything = false }: { everything?: boo
     full,
     scans: join(source, "app/sources.css"),
     sheet,
-    to: join(source, "components/public/public-site.sources.css"),
+    to: siteSheetList,
   });
 
   return { ...found, full, sheet };

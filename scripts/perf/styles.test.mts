@@ -49,7 +49,8 @@ describe(budgetProblems, () => {
 
     assert.deepEqual(budgetProblems({ ...over, html: "<main/>", where: "en/today.html" }), []);
     assert.deepEqual(budgetProblems({ ...over, where: "apps/main/src/app/utilities.css" }), []);
-    assert.equal(budgetProblems({ ...page, css: 75_001, where: "en/today.html" }).length, 1);
+    assert.equal(budgetProblems({ ...page, css: 77_501, where: "en/today.html" }).length, 1);
+    assert.equal(budgetProblems({ ...page, app: "admin", css: 75_001 }).length, 1);
   });
 
   it("rejects extra font preloads even if both files are small", () => {

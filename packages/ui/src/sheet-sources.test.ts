@@ -6,31 +6,34 @@ import { describe, expect, it } from "vitest";
 import { findSheetSources } from "./sheet-sources";
 
 const PLANS = `
-  import { type Kind } from "@/kinds";
+  import { type Kind } from "@/screens/kinds";
+  import { prices } from "@/server/prices";
   import { Chart } from "charts/react";
-  const menu = () => import("@/menu");
-  export function warm() { void import("@/today"); }
+  const menu = () => import("@/screens/menu");
+  export function warm() { void import("@/screens/today"); }
   export function Plans() { return null; }`;
 
+// Names no stylesheet has, so the apps that scan this folder generate nothing from them.
 const TODAY = `
-  const fixed = !done && "absolute!";
-  export function Today() { return <p className="data-[held=checked]:bg-primary! pr-0!" />; }`;
+  const fixed = !done && "pinned!";
+  export function Today() { return <p className="data-[held=checked]:tinted! padded-0!" />; }`;
 
 const FILES = {
-  "app/layout.tsx": `import { Frame } from "@/frame"; export default Frame;`,
+  "app/layout.tsx": `import { Frame } from "@/screens/frame"; export default Frame;`,
   "app/lost/page.tsx": `export default function Lost() { return null; }`,
-  "app/not-found.tsx": `const Lost = lazy(() => import("@/lost")); export default Lost;`,
-  "app/pricing/page.tsx": `import "@/site.css"; import { Plans } from "@/plans"; export default Plans;`,
+  "app/not-found.tsx": `const Lost = lazy(() => import("@/screens/lost")); export default Lost;`,
+  "app/pricing/page.tsx": `import "@/site.css"; import { Plans } from "@/screens/plans"; export default Plans;`,
   "app/today/layout.tsx": `import "@/app/utilities.css"; export default function Layout() { return null; }`,
-  "app/today/page.tsx": `import { Today } from "@/today"; export default Today;`,
-  "app/utilities.css": `@source "../"; @source "../node_modules/charts/dist/*.js";`,
-  "frame.tsx": `export function Frame() { return null; }`,
-  "kinds.ts": `export type Kind = "free";`,
-  "lost.tsx": `import "@/site.css"; export default function Lost() { return <p className="mt-2" />; }`,
-  "menu.tsx": `export function Menu() { return null; }`,
-  "plans.tsx": PLANS,
+  "app/today/page.tsx": `import { Today } from "@/screens/today"; export default Today;`,
+  "app/utilities.css": `@source "./"; @source "../screens"; @source "../node_modules/charts/dist/*.js";`,
+  "screens/frame.tsx": `export function Frame() { return null; }`,
+  "screens/kinds.ts": `export type Kind = "free";`,
+  "screens/lost.tsx": `import "@/site.css"; export default function Lost() { return null; }`,
+  "screens/menu.tsx": `export function Menu() { return null; }`,
+  "screens/plans.tsx": PLANS,
+  "screens/today.tsx": TODAY,
+  "server/prices.ts": `export const prices = [];`,
   "site.css": "",
-  "today.tsx": TODAY,
 };
 
 function findInFixture() {
@@ -57,15 +60,16 @@ describe(findSheetSources, () => {
     expect(found.scoped).toStrictEqual(["not-found.tsx", "pricing/page.tsx"]);
     expect(found.unstyled).toStrictEqual(["lost/page.tsx"]);
 
-    // Its pages' layouts and lazy code, but neither types nor the next page's code it only warms.
+    // Its pages' layouts and lazy code, but no types, no code the app's sheet doesn't scan and no
+    // code of the next page that it only warms.
     expect(found.sources).toStrictEqual([
       "app/layout.tsx",
       "app/not-found.tsx",
       "app/pricing/page.tsx",
-      "frame.tsx",
-      "lost.tsx",
-      "menu.tsx",
-      "plans.tsx",
+      "screens/frame.tsx",
+      "screens/lost.tsx",
+      "screens/menu.tsx",
+      "screens/plans.tsx",
     ]);
 
     // A package the app scans for its own classes, which a scoped page draws too.
@@ -74,9 +78,9 @@ describe(findSheetSources, () => {
     // Every important class of the app, also from screens the scoped sheet doesn't scan.
     expect(found.important).toStrictEqual([
       "!done",
-      "absolute!",
-      "data-[held=checked]:bg-primary!",
-      "pr-0!",
+      "data-[held=checked]:tinted!",
+      "padded-0!",
+      "pinned!",
     ]);
   });
 });

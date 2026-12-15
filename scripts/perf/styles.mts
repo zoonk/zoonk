@@ -2,8 +2,13 @@ import { dirname, join, sep } from "node:path";
 import { AtRule, type ChildNode, type Declaration, type Node, Rule, parse } from "postcss";
 
 const LARGE_APP_CSS_BYTES = 75_000;
+// Main's app pages block on the base and the app's utilities as two files, which costs about
+// 2,300 bytes over one sheet: 73,435 on the heaviest (Subscription) when this was set, with the
+// room the single sheet had. The base keeps its address across releases, so a learner coming back
+// after one downloads only the utilities, about 7,000 bytes fewer than the whole sheet was.
+const MAIN_APP_CSS_BYTES = 77_500;
 // A public page blocks on Main's base and on `public-site.css`, whose utilities come only from
-// what public pages can draw: 55,457 bytes on the heaviest (Explore courses) when this was set,
+// what public pages can draw: 55,249 bytes on the heaviest (Explore courses) when this was set,
 // against 83,763 with the app's whole sheet. It grows with the code public pages import and no
 // longer with every screen of the app, so 8% of room is for the site's own growth.
 const PUBLIC_PAGE_CSS_BYTES = 60_000;
@@ -56,11 +61,11 @@ function cssLimit({ app, html, where }: { app: string; html?: string; where: str
     where.replaceAll(sep, "/").endsWith("/plan-link/[planId].html") ||
     where.endsWith(`${sep}public-site.css`);
 
-  if (app === "main" && publicPage) {
-    return PUBLIC_PAGE_CSS_BYTES;
+  if (app === "main") {
+    return publicPage ? PUBLIC_PAGE_CSS_BYTES : MAIN_APP_CSS_BYTES;
   }
 
-  return ["main", "admin", "playground"].includes(app) ? LARGE_APP_CSS_BYTES : DEFAULT_CSS_BYTES;
+  return ["admin", "playground"].includes(app) ? LARGE_APP_CSS_BYTES : DEFAULT_CSS_BYTES;
 }
 
 export function budgetProblems({

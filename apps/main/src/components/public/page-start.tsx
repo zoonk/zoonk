@@ -136,8 +136,15 @@ export function FloatingStartLink({
 }) {
   const destination = useSyncExternalStore(subscribe, readDestination, () => null);
 
+  const isShown = useSyncExternalStore(
+    subscribe,
+    () => position === "floating",
+    () => false,
+  );
+
+  // Hidden, it would have every visitor download the app's page and styles before they scroll.
   return (
-    <Link className={className} href={destination?.href ?? "/start"}>
+    <Link className={className} href={destination?.href ?? "/start"} prefetch={isShown}>
       {destination?.label ?? children}
     </Link>
   );

@@ -154,6 +154,10 @@ function documentChains(app: string) {
     });
 }
 
+function isInside(file: string, folder: string) {
+  return !relative(folder, file).startsWith("..");
+}
+
 function isBalanced(word: string) {
   const count = (mark: string) => word.split(mark).length;
   return count("[") === count("]") && count("(") === count(")");
@@ -239,7 +243,12 @@ export function findSheetSources(paths: {
   return {
     important: findImportantClasses(everywhere.folders),
     scoped: scoped.toSorted(),
-    sources: [...sources].filter((file) => SCANNED.test(file)).toSorted(),
+    // Only files `full` scans too, so `sheet` can never generate a class the app's sheet lacks.
+    sources: [...sources]
+      .filter(
+        (file) => SCANNED.test(file) && everywhere.folders.some((folder) => isInside(file, folder)),
+      )
+      .toSorted(),
     /** Packages whose own classes `full` scans, which a page of `sheet` draws and `sheet` doesn't scan. */
     unscanned: [...everywhere.packages]
       .filter((name) => drawn.has(name) && !here.packages.has(name))
