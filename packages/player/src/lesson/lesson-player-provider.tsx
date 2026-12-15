@@ -3,13 +3,10 @@
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
-import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { usePageVisit } from "@zoonk/learn/_utils/use-page-visit";
 import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
-import { safeAsync } from "@zoonk/utils/error";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
-import { useCallback, useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { showAttemptInView } from "./_utils/lesson-attempts";
@@ -38,6 +35,7 @@ import { useAbandonTracking } from "./use-abandon-tracking";
 import { useExampleLines } from "./use-example-lines";
 import { useFirstSceneClock } from "./use-first-scene-clock";
 import { useLessonPlayerActions } from "./use-lesson-player-actions";
+import { useLessonSounds } from "./use-lesson-sounds";
 import { usePageLifecycle } from "./use-page-lifecycle";
 import { usePreloadActivityCanvases } from "./use-preload-activity-canvases";
 import { CANT_WRITE_TODAY, isChosenToday } from "./use-today-choice";
@@ -245,34 +243,11 @@ export function LessonPlayerProvider({
   }, []);
 
   const buddy = tutor?.buddy;
-  const [sounds, setSounds] = useState(soundsEnabled);
-  const { saveSounds } = adapters;
-  const [savingSounds, setSavingSounds] = useState(false);
-  const saveFailed = useChangeSaveFailed();
-  const { isCurrent, visit } = usePageVisit();
 
-  const setSoundsEnabled = useCallback(
-    async (enabled: boolean) => {
-      setSounds(enabled);
-
-      if (!saveSounds) {
-        return;
-      }
-
-      setSavingSounds(true);
-      const { data: persisted } = await safeAsync(() => saveSounds(enabled));
-      setSavingSounds(false);
-
-      if (!persisted) {
-        setSounds(sounds);
-
-        if (isCurrent(visit)) {
-          saveFailed();
-        }
-      }
-    },
-    [isCurrent, saveFailed, saveSounds, sounds, visit],
-  );
+  const { savingSounds, setSoundsEnabled, sounds } = useLessonSounds({
+    saveSounds: adapters.saveSounds,
+    soundsEnabled,
+  });
 
   const config = useMemo(
     () => ({
