@@ -910,7 +910,7 @@ msgstr "Twoje imię i nazwisko"
 #: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Imię i nazwisko na certyfikatach"
+msgstr "Imię i nazwisko na certyfikatach"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
