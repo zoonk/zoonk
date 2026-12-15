@@ -1,11 +1,14 @@
 import { del, put } from "@vercel/blob";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
+import { checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { checkWordPronunciation } from "@zoonk/ai/tasks/language/check-word-pronunciation";
 import { writeWordIpa } from "@zoonk/ai/tasks/language/word-ipa";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { voiceClip } from "./voice-clip";
+
+vi.mock("@zoonk/ai/tasks/audio/check-clip-reading", () => ({ checkClipReading: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/language/word-ipa", () => ({ writeWordIpa: vi.fn() }));
 
@@ -122,6 +125,70 @@ describe(voiceClip, () => {
 
     endingsByDefault("none");
     listensByDefault(true);
+  });
+
+  it("discards the other native reading of a homograph before keeping the intended one", async () => {
+    const reading = {
+      learnerLanguage: "pt",
+      pronunciation: "léd",
+      romanization: null,
+      translation: "chumbo",
+    };
+
+    vi.mocked(checkClipReading)
+      .mockResolvedValueOnce({ data: { heard: "liːd", reading: "otherSounds" } } as never)
+      .mockResolvedValueOnce({ data: { heard: "lɛd", reading: "right" } } as never);
+
+    const result = await voiceClip({ ...openPhrase, language: "en", reading, text: "lead" });
+
+    expect(result).toMatchObject({ candidate: { url: uploads()[1]?.url }, status: "voiced" });
+    expect(del).toHaveBeenCalledExactlyOnceWith(uploads()[0]?.url);
+    expect(vi.mocked(voiceClipWithModel).mock.calls[0]?.[0].reading).toStrictEqual(reading);
+    expect(vi.mocked(checkClipReading).mock.calls[0]?.[0].reading).toStrictEqual(reading);
+  });
+
+  it("leaves the reading unvoiced when every clip says another meaning", async () => {
+    const reading = {
+      ipa: "ˈʌpdeɪt",
+      learnerLanguage: "pt",
+      pronunciation: "ÂP-deit",
+      romanization: null,
+      translation: "a atualização",
+    };
+
+    vi.mocked(checkClipReading).mockResolvedValue({
+      data: { heard: "ʌpˈdeɪt", reading: "otherSounds" },
+    } as never);
+
+    await expect(
+      voiceClip({ ...openPhrase, language: "en", reading, text: "update" }),
+    ).resolves.toStrictEqual({ status: "unvoiceable" });
+
+    expect(uploads().length).toBeGreaterThan(0);
+
+    expect(vi.mocked(del).mock.calls.map(([url]) => url)).toStrictEqual(
+      uploads().map(({ url }) => url),
+    );
+  });
+
+  it("leaves a reading owed when the only reachable voice gets just the spelling", async () => {
+    const reading = {
+      ipa: "ˈʌpdeɪt",
+      learnerLanguage: "pt",
+      pronunciation: "ÂP-deit",
+      romanization: null,
+      translation: "a atualização",
+    };
+
+    vi.mocked(voiceClipWithModel).mockImplementation(async ({ model }) =>
+      model === MAI_VOICE ? voiced(model) : { reason: "Unavailable", status: "unavailable" },
+    );
+
+    await expect(
+      voiceClip({ ...openPhrase, language: "en", reading, text: "update" }),
+    ).rejects.toThrow("No voice could be reached");
+
+    expect(put).not.toHaveBeenCalled();
   });
 
   it("gives up after each model's unusable clip once, never paying for its checks", async () => {

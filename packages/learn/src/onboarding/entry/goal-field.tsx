@@ -1,6 +1,7 @@
 "use client";
 
 import { useCharactersLeft } from "@zoonk/ui/components/characters-left";
+import { useTextareaScroll } from "@zoonk/ui/components/textarea";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -140,6 +141,7 @@ export function GoalFieldText({
 }) {
   const ownRef = useRef<HTMLTextAreaElement>(null);
   const fieldRef = ref ?? ownRef;
+  useTextareaScroll(fieldRef);
 
   const kept = useKeptTyping(props);
 
@@ -171,7 +173,7 @@ export function GoalFieldText({
         autoComplete="off"
         className={cn(
           GOAL_FIELD_TEXT_CLASS,
-          "placeholder:text-muted-foreground min-h-control field-sizing-content max-h-48 w-full min-w-0 resize-none bg-transparent outline-none",
+          "placeholder:text-muted-foreground min-h-control scroll-fade-y whole-lines field-sizing-content w-full min-w-0 resize-none bg-transparent outline-none [--field-limit:12rem] [--field-padding:calc((var(--control-height)-1.5rem)/2)]",
           className,
           charactersLeft.className,
         )}

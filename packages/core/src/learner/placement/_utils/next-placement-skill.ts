@@ -2,6 +2,7 @@ import { isLowGuessTap } from "../../_utils/placement-guess-rate";
 import { getTargetDifficulty } from "../placement-difficulty";
 import { type PlacementItemCandidate, pickPlacementItem } from "../placement-item-choice";
 import { type PlacementQuickFormat } from "../placement-quick-format";
+import { isOpen } from "../placement-status";
 import { chooseNextPlacementSkill } from "../placement-steps";
 
 type SkillChoice = Omit<Parameters<typeof chooseNextPlacementSkill>[0], "askableSkillIds">;
@@ -62,7 +63,7 @@ export function findNextQuestion({
   const confirmingSkillId =
     !firstSitting &&
     last?.outcome === "correct" &&
-    choice.statuses.get(last.skillId) !== "known" &&
+    isOpen(choice.statuses.get(last.skillId) ?? "unsure") &&
     skills.some((skill) => skill.id === last.skillId) &&
     unseen.some((item) => item.skillId === last.skillId && isLowGuessTap(item))
       ? last.skillId

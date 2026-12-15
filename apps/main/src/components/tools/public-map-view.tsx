@@ -2,6 +2,7 @@
 
 import { PageStartMark } from "@/components/public/page-start";
 import { MapMaker } from "@/components/tools/lazy-tool-boxes";
+import { usePathname } from "@/i18n/navigation";
 import { getFromBrowser, postFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { getSessionHint } from "@/lib/learner/session-hint";
@@ -154,13 +155,14 @@ function SaveMap({ save }: { save: MapSave }) {
 function ShareButton({ className }: { className?: string }) {
   const t = useExtracted("mindMapMaker");
   const { copy } = useClipboard();
+  const pathname = usePathname();
 
   return (
     <Button
       className={cn("min-w-0", className)}
       icon={<Share2Icon aria-hidden="true" />}
       onClick={() =>
-        void copy(globalThis.location.href).then(
+        void copy(`${globalThis.location.origin}${pathname}`).then(
           () => showSuccessToast(t("Link copied")),
           () => showErrorToast(t("We couldn't copy the link.")),
         )

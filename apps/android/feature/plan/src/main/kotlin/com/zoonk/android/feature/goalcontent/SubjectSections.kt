@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.goalcontent
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -33,7 +31,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -56,6 +53,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
@@ -106,7 +104,7 @@ internal fun SubjectReadouts(
         ) {
             Readout(
                 stringResource(
-                    if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_prepared,
+                    if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study,
                     formatProgressShare(bar.studied, locale),
                 ),
                 style = MaterialTheme.typography.displaySmall,
@@ -183,7 +181,7 @@ internal fun NotPlannedNotice(
         }
 
     OutlinedCard(Modifier.fillMaxWidth().padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 20.dp)) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(
                 painter = painterResource(R.drawable.ic_do_not_disturb_on),
                 contentDescription = null,
@@ -239,6 +237,9 @@ internal fun SubjectWrittenPractice(
     )
 }
 
+internal val PathSyllabusSubject.hasDetails: Boolean
+    get() = (questions ?: 0) > 0 || lessonsKnown > 0
+
 /** Main's subject aside, from 72rem: a written part's standing and the subject's details. */
 @Composable
 internal fun ColumnScope.SubjectAside(
@@ -252,8 +253,7 @@ internal fun ColumnScope.SubjectAside(
         WrittenStanding(written)
     }
 
-    // Details only when there's one to show: a written test has no question count, date or known lessons.
-    if (subject.questions?.let { it > 0 } == true || subject.lessonsKnown > 0) {
+    if (subject.hasDetails) {
         AsideSection(stringResource(R.string.goalcontent_details)) { SubjectDetails(syllabus, subject, today) }
     }
 }
@@ -389,8 +389,6 @@ internal fun SyllabusChapterRow(
             Text(
                 text = chapter.title,
                 color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
         },
         onClick = onClick,
@@ -661,31 +659,15 @@ internal fun TopicChapterLink(
         }
     val line = if (chapterId == null) writingLine(chapter.far, chapter.plannedLessons) else null
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick)),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_menu_book),
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = chapter.title,
-            modifier = Modifier.weight(1f).padding(vertical = 4.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (line != null) Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
-    }
+    ListRow(
+        headline = { Text(chapter.title, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        headlineStyle = MaterialTheme.typography.bodyMedium,
+        leading = { MarkIcon(R.drawable.ic_menu_book) },
+        supporting = line?.let { { Text(it) } },
+        onClick = onClick,
+        chevronSpace = true,
+    )
 }
 
 @Composable

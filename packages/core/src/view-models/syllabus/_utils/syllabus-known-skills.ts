@@ -4,7 +4,7 @@ import { getFoundationSkillIds, getSkillArea } from "../../../plans/path/graph-a
 import { type PlanGraph, type PlanSettings } from "../../../plans/path/plan-state";
 import { type SyllabusItem } from "./syllabus-input";
 
-/** Propagate test-out credit to every covered skill while retaining the same item id for once-only lesson counts. */
+/** Topic links can show what else the test covered without assigning the lesson to another subject. */
 export async function withTestedOutSkills({
   graphSkillIds,
   items,
@@ -37,7 +37,12 @@ export async function withTestedOutSkills({
       ...chapterRows.filter((row) => row.chapterId === item.chapterId),
     ]
       .filter((row) => graphSkillIds.has(row.skillId) && !own.has(row.skillId))
-      .map((row) => ({ ...item, skillId: row.skillId })),
+      .map((row) => ({
+        ...item,
+        coverageOnly: true as const,
+        skillId: row.skillId,
+        subject: undefined,
+      })),
   );
 
   const unique = covered.filter(

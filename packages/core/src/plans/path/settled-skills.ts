@@ -1,26 +1,16 @@
 import { type ExistingPlanItem } from "./plan-items";
 import { type PlannerLesson } from "./plan-units";
 
-function getTestedOutSkillIds({
-  skillId,
-  taught,
-}: {
-  skillId: string;
-  taught: readonly string[] | undefined;
-}): readonly string[] {
-  return !taught || taught.includes(skillId) ? [skillId] : taught;
-}
-
 export function getSettledSkillIds({
   items,
   lessons,
   missedSkillIds = new Set(),
 }: {
   items: readonly Pick<ExistingPlanItem, "kind" | "lessonId" | "skillId" | "status">[];
-  lessons: readonly Pick<PlannerLesson, "lessonId" | "skillIds">[];
+  lessons: readonly Pick<PlannerLesson, "lessonId" | "linkedSkillIds" | "skillIds">[];
   missedSkillIds?: ReadonlySet<string>;
 }): Set<string> {
-  const taughtBy = new Map(lessons.map((lesson) => [lesson.lessonId, lesson.skillIds]));
+  const taughtBy = new Map(lessons.map((lesson) => [lesson.lessonId, lesson]));
 
   return new Set(
     items.flatMap((item) => {
@@ -32,9 +22,15 @@ export function getSettledSkillIds({
         return item.status === "todo" || item.status === "skipped" ? [] : [item.skillId];
       }
 
-      return item.status === "testedOut"
-        ? getTestedOutSkillIds({ skillId: item.skillId, taught: taughtBy.get(item.lessonId) })
-        : [];
+      if (item.status !== "testedOut") {
+        return [];
+      }
+
+      const lesson = taughtBy.get(item.lessonId);
+
+      return !lesson || lesson.linkedSkillIds || lesson.skillIds.includes(item.skillId)
+        ? [item.skillId]
+        : lesson.skillIds;
     }),
   );
 }

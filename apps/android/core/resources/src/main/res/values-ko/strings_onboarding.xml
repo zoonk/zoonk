@@ -33,7 +33,6 @@
   "onboarding_country_other": "82fada3e67461075265881644845d7d848deebdc565b0590d6f82c94d3e2173a",
   "onboarding_country_title": "b20596ce456c0ad12463d7f23b239ac2a426b05d5bdef6fc61e68bd3e79fd8c8",
   "onboarding_country_title_exam": "fc6954affad21c11999ee9bdd89476fd23db582f5ca8d159030f67f190c19801",
-  "onboarding_course_build": "14763a5e1414c4f6f99e866e919fb8a2701b1aaa7a8a899fa4f4b7984a87edb4",
   "onboarding_course_chapter_description": "f60309414cbac10764505e1cc1c1429e045f292e21c7228d728a26a35dd9e843",
   "onboarding_course_chapters": "99fec4c02b107eca987853a6d63fa47d5754f5c17b2a066bd75c466a93c8edf0",
   "onboarding_course_failed": "3ebeaa0138a390e6bcfd12f1c99c0864c069a00fab4de163ad3d4bb148d14725",
@@ -100,7 +99,6 @@
   "onboarding_language_test_play": "a0fd584629595bcf5406c748717f15d45d9b94465c9f318b5f722331c87a4ebb",
   "onboarding_language_test_play_again": "be82aa1a60a6c687c61e6f89acc7f9cd3c30ae1a224e5f77dfa2891badcb5ea3",
   "onboarding_language_test_reading": "0051297ad6a930c747e8bc231b5885cefd451f8fbc285838064538af8eb81ac8",
-  "onboarding_language_test_skip_question": "caf9a3854a40eda2bb243df73064a4f7cb4fc9c883ded8bc22135ffecee19ee2",
   "onboarding_language_test_speaking": "92c8e90a4f78908d32c23dd286292b2f0269ba18df3d250d9cc413ec80366a1f",
   "onboarding_language_test_use_app_in": "4a015a54446312a995b62445b7ac4d001e2d9845036cdcd8a8b32da748118885",
   "onboarding_language_test_writing": "f185ba432a9f6408a54d323650f82fd4d639295900b20b4ee94d0b7a513a72ab",
@@ -108,7 +106,6 @@
   "onboarding_level_advanced_description": "d930d3f19ca567a6c9b385721c827bdd07c19ba3d21ec0a4ee773a522d19ec2c",
   "onboarding_level_basic": "a02d1533ae48c02d6eb1f0ff8c718191fe3c33d91206c7e65fa773c4001d7650",
   "onboarding_level_basic_description": "9871fe51baae9ea8ddcb832e621ae35ba78367fdfd45dcf6112b4902c020fda8",
-  "onboarding_level_description": "8902d67bd404aa59363fd289afa7d3cf904e149011b247f70d9f2edd217e5260",
   "onboarding_level_intermediate": "00ea6ff1b922b91f1dbe19f54746f440c8c76490277c4a44a9c3d57f0c0c9265",
   "onboarding_level_intermediate_description": "7ad375799978819db85016122054740760b49ef5554ede744194d3cc69abdadf",
   "onboarding_level_label": "5708f9712bb8b5f4d83c157c876615be78d3f30cfeeff1a6953bef4a32ca3635",
@@ -120,7 +117,7 @@
   "onboarding_library_course_fits": "e5d45e9b5472cbf9af1610660b4ca20f42df36bb8e2292f2dbc438a3f4dfc4f3",
   "onboarding_limit_daily_explanations": "82b805b6684f3a65db92abd634004a4b1ce0aa3aa170e39cb5d61074e815e4a5",
   "onboarding_limit_daily_goals": "b4e99cf3e9bc5a665415cfb7ba8f26872961893fd65e86a4124cd292788cfcc9",
-  "onboarding_limit_guest": "609a5efc12907487641bda0aa43648aa7d5a9990cc40d670983b83c6691fc49c",
+  "onboarding_limit_guest": "5c87ed3c0b14203ee54eb9afe6f173966bd0a9c0eec0bfdf44201a516d228e98",
   "onboarding_limit_sign_up_required": "7a9e8d014c9eccbc139be7847a4019fc8d6e191e44430b8a9a798490bbcb68bb",
   "onboarding_limit_slow_down": "ff8e6e2fd6460e4961207bf545e44a27e56ffa5b7148990548c8eb4ebcf90079",
   "onboarding_looks_right": "fdd4b3d16c64d6571a53ef6fca4ab6d870762dfb881d8b057c00a522d167a80c",
@@ -343,7 +340,7 @@
     <string name="onboarding_your_text">내 글</string>
     <string name="onboarding_limit_daily_explanations">오늘은 간단한 설명을 더 요청할 수 없어요. 내일 다시 요청하거나 구독해서 계속 이용할 수 있어요.</string>
     <string name="onboarding_limit_daily_goals">현재 요금제에서는 오늘 새 목표를 더 시작할 수 없어요. 내일 다시 시도해 보세요.</string>
-    <string name="onboarding_limit_guest">계정이 없으면 목표 하나만 진행할 수 있어요. 계속하려면 무료 계정을 만드세요.</string>
+    <string name="onboarding_limit_guest">계정이 없으면 목표 하나만 공부할 수 있어요. 다른 목표를 시작하려면 무료 계정을 만들어 보세요.</string>
     <string name="onboarding_limit_sign_up_required">계속 이용하려면 무료 계정을 만드세요.</string>
     <string name="onboarding_limit_slow_down">짧은 시간에 여러 목표를 시작했어요. 몇 분 후에 다시 시도해 보세요.</string>
     <string name="onboarding_read_limit_guest">계정이 없으면 하루에 새 목표를 몇 개만 보낼 수 있어요. 계속하려면 무료 계정을 만드세요.</string>
@@ -548,7 +545,6 @@
     <string name="onboarding_language_test_use_app_in">앱 언어를 %1$s(으)로 바꾸기</string>
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">이해하지 못했어요</string>
-    <string name="onboarding_language_test_skip_question">이 문제 건너뛰기</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
     <string name="onboarding_language_test_cant_listen">지금은 듣지 않기</string>
     <string name="onboarding_language_test_audio_on_its_way">음성 메시지를 준비하고 있어요…</string>
@@ -594,7 +590,6 @@
     <string name="onboarding_purpose_refresh_description">예전 실력을 되찾고 싶어요</string>
     <string name="onboarding_purpose_other">다른 이유가 있어요</string>
     <string name="onboarding_level_title">이미 어느 정도 알고 있나요?</string>
-    <string name="onboarding_level_description">계획의 시작 지점만 달라져요.</string>
     <string name="onboarding_level_label">내 수준</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
     <string name="onboarding_you_picked">%1$s 항목을 선택했어요</string>
@@ -613,8 +608,7 @@
     </plurals>
     <!-- Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence -->
     <string name="onboarding_course_language_note">이 코스는 %1$s로 진행돼요. 레슨은 %2$s로 진행돼요.</string>
-    <string name="onboarding_course_build">내 계획 만들기</string>
-    <!-- Read out while Build my plan starts the course. -->
+    <!-- Read out while Continue starts the course. -->
     <string name="onboarding_course_starting">계획을 준비하고 있어요…</string>
     <string name="onboarding_course_failed">이 코스를 시작하지 못했어요.</string>
     <string name="onboarding_course_start_free">계정 없이 무료로 시작해 보세요.</string>

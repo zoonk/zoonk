@@ -1,6 +1,7 @@
 import { type MockAnswer } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockDraft, type MockSectionView } from "@zoonk/core/exams/mocks/mock-view-contract";
+import { sameMockAnswer } from "./mock-answer-progress";
 
 export type SectionMoves = {
   canAdvance: boolean;
@@ -119,8 +120,7 @@ export function getChangedAfterAnswer({
     return null;
   }
 
-  const isChange =
-    moves.reviewing && position < reached && JSON.stringify(saved) !== JSON.stringify(answer);
+  const isChange = moves.reviewing && position < reached && !sameMockAnswer(saved, answer);
 
   return isChange && !changed.includes(position) ? [...changed, position] : changed;
 }

@@ -70,6 +70,10 @@ export async function loadMockEssayViews({
     return { grades: new Map(), numericBlankItems: new Set(), views: [] };
   }
 
+  const grading = await prisma.followUp.findUnique({
+    where: { userKindKey: { key: mock.id, kind: "gradeMockEssays", userId: mock.userId } },
+  });
+
   const attempts = await prisma.$queryRaw<{ answer: unknown }[]>`
     SELECT answer FROM attempts
     WHERE mock_exam_id = ${mock.id}::uuid AND user_id = ${mock.userId}::uuid
@@ -135,6 +139,7 @@ export async function loadMockEssayViews({
         area: areas.get(essay.item.skillId) ?? null,
         context: essay.content.context,
         grade: null,
+        ...(text && grading && { grading: true }),
         itemId,
         question: essay.content.question,
         status: text ? "pending" : "blank",

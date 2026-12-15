@@ -128,6 +128,42 @@
   }
 }
 
+/* Subtract just the hidden edges from the padding box, leaving the focus ring and border intact. */
+@utility scroll-fade-y {
+  &:is([data-more-above], [data-more-below]) {
+    mask-image:
+      linear-gradient(black),
+      linear-gradient(
+        to bottom,
+        black var(--hidden-top, 0px),
+        transparent var(--fade-top, 0px),
+        transparent calc(100% - var(--fade-bottom, 0px)),
+        black calc(100% - var(--hidden-bottom, 0px))
+      );
+    mask-origin: border-box, padding-box;
+    mask-clip: no-clip, padding-box;
+    mask-composite: exclude;
+    mask-repeat: repeat, no-repeat;
+  }
+
+  &[data-more-above] {
+    --hidden-top: var(--field-padding, 0px);
+    --fade-top: calc(var(--hidden-top) + min(1.5lh, 25%));
+  }
+
+  &[data-more-below] {
+    --hidden-bottom: calc(var(--field-padding, 0px) + var(--count-row, 0px));
+    --fade-bottom: calc(var(--hidden-bottom) + min(1.5lh, 25%));
+  }
+}
+
+@utility whole-lines {
+  --_insets: calc(2 * var(--field-padding) + var(--field-borders, 0px) + var(--count-row, 0px));
+  --_limit: min(var(--field-limit, 100%), var(--held-height, var(--field-limit, 100%)));
+  --whole-lines: calc(var(--_insets) + round(down, var(--_limit) - var(--_insets), 1lh));
+  max-height: var(--whole-lines);
+}
+
 @theme inline {
   @keyframes scroll-hairline-t {
     to {
@@ -147,25 +183,19 @@
   }
 }
 
-@theme inline {
-  @keyframes scroll-hairline-b {
-    from {
-      border-bottom-color: var(--border);
-    }
-  }
-}
+@utility scroll-footer-edge {
+  --drawer-fade: min(33%, calc(var(--spacing) * 10));
+  border-bottom: 1px solid transparent;
+  scroll-padding-bottom: var(--drawer-fade);
 
-/* `scroll-hairline-t`, plus a hairline under the scroller while more of its content waits below what follows it (a sheet's footer). */
-@utility scroll-hairline-y {
-  border-block: 1px solid transparent;
-
-  @supports (animation-timeline: scroll()) {
-    animation:
-      scroll-hairline-t 1ms linear both,
-      scroll-hairline-b 1ms linear both;
-    animation-timeline: scroll(self y), scroll(self y);
-    animation-range:
-      0 1px,
-      calc(100% - 1px) 100%;
+  &[data-more-below] {
+    border-bottom-color: var(--border);
+    /* Fade the last row and its divider, leaving the footer's own pixel solid. */
+    mask-image: linear-gradient(
+      to bottom,
+      black calc(100% - 1px - var(--drawer-fade)),
+      transparent calc(100% - 1px),
+      black calc(100% - 1px)
+    );
   }
 }

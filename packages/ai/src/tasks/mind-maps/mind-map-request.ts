@@ -3,7 +3,7 @@ import { Output, generateText } from "ai";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, chooseServiceTier } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { normalizeMindMapRequest, mindMapRequestSchema as schema } from "./mind-map-request-schema";
 import systemPrompt from "./mind-map-request.prompt.md";
@@ -42,7 +42,7 @@ export async function readMindMapRequest({
   const providerOptions = buildProviderOptions({
     fallbackModels,
     model,
-    serviceTier: chooseServiceTier({ wait: "learner" }),
+    serviceTier: taskServiceTier("mind-map-request"),
     useFallback,
   });
 

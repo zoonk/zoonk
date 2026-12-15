@@ -79,3 +79,9 @@ export const completedLessonFilterSchema = z
   .meta({ id: "CompletedLessonFilter" });
 
 export type CompletedLessonFilter = z.infer<typeof completedLessonFilterSchema>;
+
+export const completedLessonPageSchema = z.object({
+  data: z.array(completedLessonSchema),
+  filter: completedLessonFilterSchema.nullable(),
+  pagination: z.object({ nextCursor: z.string().nullable() }),
+});

@@ -28,7 +28,7 @@ function count({
 
 describe(countsTowardMockProgress, () => {
   it("stops counting a failed answer while keeping its draft", () => {
-    expect(count({ failed: { ...draft, flagged: true } })).toBe(false);
+    expect(count({ failed: { ...structuredClone(draft), flagged: true } })).toBe(false);
   });
 
   it("counts a new answer while an older version has failed", () => {
@@ -40,7 +40,7 @@ describe(countsTowardMockProgress, () => {
   it("keeps counting a saved answer if its flag or time fails to save", () => {
     const failed = { ...draft, flagged: true };
 
-    expect(count({ active: failed, failed, saved: draft })).toBe(true);
+    expect(count({ active: failed, failed, saved: structuredClone(draft) })).toBe(true);
   });
 
   it("leaves an empty answer blank", () => {

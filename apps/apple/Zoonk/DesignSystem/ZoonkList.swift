@@ -14,41 +14,69 @@ let listSectionGap: CGFloat = 24
 struct ZoonkList<Content: View>: View {
   @ViewBuilder let content: Content
 
-  @Environment(\.listRowMargin) private var rowMargin
+  @Environment(\.listRowGutter) private var rowMargin
   @Environment(\.isInSheet) private var isInSheet
 
   var body: some View {
     ScrollViewReader { scroll in
-      list.environment(\.listScroll, scroll)
+      Group(sections: content) { sections in
+        list(sections)
+      }
+      .environment(\.listScroll, scroll)
     }
-    // In a sheet the list stands on the page's surface, as main's drawer does: below full height
-    // the sheet is glass, and its rows' words would sit on the page under it.
     .scrollContentBackground(isInSheet ? .hidden : .automatic)
+    // A pushed list paints the elevated system color over the sheet's presentation background.
     .background {
       if isInSheet {
-        Color(.systemBackground).ignoresSafeArea()
+        Color(.background).ignoresSafeArea()
       }
     }
     // A sheet's title is small, so rows scrolled under its soft edge stay readable through it at
     // large text sizes; the hard edge keeps them out.
     .scrollEdgeEffectStyle(isInSheet ? .hard : .automatic, for: .top)
     .listStyle(.plain)
+    .contentMargins(.top, isInSheet ? 0 : nil, for: .scrollContent)
+    .transformEnvironment(\.defaultMinListHeaderHeight) { height in
+      if isInSheet { height = 0 }
+    }
     .environment(\.defaultMinListRowHeight, 44)
     .pageColumn()
     .headsPage()
   }
 
-  private var list: some View {
+  private func list(_ sections: SectionCollection) -> some View {
     let margin = rowMargin
+    // After a resize UIKit lays the separators of retained cells out from its 8pt margin,
+    // even with wider row insets. Keep the rest inside the row so its guides move with its text.
+    let cellInset: CGFloat = 8
     return List {
-      // Row and section traits reach a list's rows only from inside it. A separator tint set here
-      // would bring back the hairline a footer hides above itself, so hairlines keep the system's.
       // Main's 11pt sits outside a 20pt line, which centers Geist's own 18pt line at 14pt.
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
-      ForEach(sections: content) { section in
+      ForEach(sections) { section in
+        let spokenOnly = section.header.first?.containerValues.spokenHeadingOnly == true
+        let opensSheet = isInSheet && section.id == sections.first?.id
+
         Section {
+          // A plain list pins its header. Keep the title in the scrollable rows, with any
+          // actions in the title responding independently of the rest of the row.
+          if !section.header.isEmpty && !spokenOnly {
+            VStack(alignment: .leading, spacing: 0) {
+              section.header
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.borderless)
+            .layoutSectionText()
+            .listRowInsets(.horizontal, margin)
+            .listRowInsets(.top, opensSheet ? listSectionGap + 8 : 10)
+            .listRowInsets(.bottom, 10)
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+          }
+
           ForEach(subviews: section.content) { row in
+            let followsTitle =
+              isInSheet && !section.header.isEmpty && row.id == section.content.first?.id
             row
               .background {
                 #if DEBUG
@@ -58,24 +86,38 @@ struct ZoonkList<Content: View>: View {
                 #endif
               }
               .frame(maxWidth: .infinity, alignment: .leading)
+              .listRowInsets(followsTitle ? .top : [], 4)
               .listRowInsets(.vertical, 12)
-              .listRowInsets(.horizontal, margin)
+              .listRowInsets(.horizontal, cellInset)
               // The list's surface is the row's, so no row bands cross a sheet.
               .listRowBackground(Color.clear)
+              .modifier(RowSeparators())
               .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
-              .alignmentGuide(.listRowSeparatorTrailing) {
-                margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
-              }
+              .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
+              .padding(.horizontal, margin - cellInset)
               .rowLabelColumn()
           }
         } header: {
-          section.header
+          if spokenOnly { section.header }
         } footer: {
           section.footer
         }
         .sectionTraits(section.containerValues)
       }
     }
+  }
+}
+
+// SwiftUI keeps a row's own separator settings over the list's. Tint the top edge with them so
+// hiding the bottom edge before a footer still wins.
+struct RowSeparators: ViewModifier {
+  @Environment(\.colorSchemeContrast) private var contrast
+  var hidden: VerticalEdge.Set = []
+
+  func body(content: Content) -> some View {
+    content
+      .listRowSeparator(.hidden, edges: hidden)
+      .listRowSeparatorTint(contrast == .increased ? Color.border : nil, edges: .top)
   }
 }
 
@@ -92,6 +134,7 @@ private struct SectionSeparator {
 }
 
 extension ContainerValues {
+  @Entry var spokenHeadingOnly = false
   @Entry fileprivate var sectionSpacing: ListSectionSpacing?
   @Entry fileprivate var sectionMargins: SectionMargins?
   @Entry fileprivate var sectionSeparator: SectionSeparator?
@@ -258,7 +301,7 @@ private struct CurrentRow: ViewModifier {
           RowHighlight(fill: .muted, leadingIndent: rowIndent)
         }
       }
-      .listRowSeparator(hidesCurrentSeparators || hidesRowSeparators ? .hidden : .automatic)
+      .modifier(RowSeparators(hidden: hidesCurrentSeparators || hidesRowSeparators ? .all : []))
       .containerValue(\.hidesSeparatorsAround, hidesCurrentSeparators)
   }
 }
@@ -274,7 +317,7 @@ private struct HidesSeparators: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .listRowSeparator(isHidden ? .hidden : .automatic)
+      .modifier(RowSeparators(hidden: isHidden ? .all : []))
       .id(redraws)
       .containerValue(\.hidesSeparatorsAround, isHidden)
       .onChange(of: isHidden) { wasHidden, _ in

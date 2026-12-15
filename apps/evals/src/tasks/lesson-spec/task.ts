@@ -35,7 +35,7 @@ export const lessonSpecTask: Task<
     first: "quality",
     reads: "The lesson writer reads the plan",
     reason: "Every shared lesson is built from it",
-    waits: "Prepared ahead in a workflow, before a learner needs it",
+    waits: "A learner may be waiting for the lesson being planned",
   },
   requiresAnswerKeyCheck: true,
   score: scoreLessonSpec,

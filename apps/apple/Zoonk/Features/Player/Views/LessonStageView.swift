@@ -22,6 +22,8 @@ struct LessonStageView: View {
 
   private static let turnId = "turn"
   private static let screenId = "screen"
+  /// How long the bar takes to rise to a verdict.
+  private static let verdictRise = 250
 
   /// What a step has added under the rest, where the page may have run out of room: "Show the
   /// next step" adds a worked example's step, and each decision a challenge's replies and what
@@ -261,6 +263,18 @@ struct LessonStageView: View {
             .onChange(of: decisionVisual(step)) { _, visual in
               if spread == nil, visual != nil { showDecisionVisual(scroll) }
             }
+            // As main's `RevealWhenShown`, a checked answer scrolls into sight over the verdict
+            // under it, a screen come back to already checked included, once the bar has its
+            // new height.
+            .onChange(of: isChecked, initial: true) { _, isChecked in
+              guard isChecked else { return }
+              Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(Self.verdictRise))
+                withAnimation(reduceMotion ? nil : .default) {
+                  scroll.scrollTo(ActivityStepView.answerId)
+                }
+              }
+            }
             // Raising the keyboard reveals only a field's text; the learner's turn shows whole above
             // the action bar instead. Typing to Ask leaves the lesson where it is.
             .task {
@@ -279,6 +293,9 @@ struct LessonStageView: View {
             band: band(shown, step: step, explains: explains)
           ) {
             LessonActionBar(store: store, state: state, step: step, promptAudio: prompt.url)
+          }
+          .transformEnvironment(\.windowWidth) { width in
+            if isPanelBeside, let pages { width = pages.primary }
           }
           .environment(recordInBar)
           // The hinge is the trailing page's safe area, so its content and the action bar stay
@@ -573,16 +590,40 @@ struct LessonActionBar: View {
     step.flatMap(activityRenderers.grade(for:))
   }
 
-  private enum PrimaryKind {
+  enum PrimaryKind {
     case check, continueLesson, dontKnow, tryAgain
   }
 
   /// Main's `EnterButton`: Return presses it, so its label stands alone.
-  private struct PrimaryAction {
+  struct PrimaryAction {
     let action: PrimaryKind
     let title: LocalizedStringResource
     var isBusy = false
     var isDisabled = false
+
+    static func challenge(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
+      guard case .challenge(let content) = step.content else { return nil }
+      switch ChallengeProgress(
+        content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
+      {
+      case .intro:
+        return PrimaryAction(
+          action: .continueLesson,
+          title: LocalizedStringResource(
+            "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
+      case .ended:
+        return PrimaryAction(
+          action: .check,
+          title: LocalizedStringResource(
+            "See result", table: "Player"))
+      case .deciding(_, _, _, let pending):
+        return PrimaryAction(
+          action: .continueLesson,
+          title: LocalizedStringResource(
+            "Confirm", table: "Player"),
+          isDisabled: pending == nil)
+      }
+    }
   }
 
   private var primaryAction: PrimaryAction {
@@ -632,28 +673,7 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
-    if case .challenge(let content) = step.content {
-      switch ChallengeProgress(
-        content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
-      {
-      case .intro:
-        return PrimaryAction(
-          action: .continueLesson,
-          title: LocalizedStringResource(
-            "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
-      case .ended:
-        return PrimaryAction(
-          action: .check,
-          title: LocalizedStringResource(
-            "See result", table: "Player"))
-      case .deciding(_, _, _, let pending):
-        return PrimaryAction(
-          action: .continueLesson,
-          title: LocalizedStringResource(
-            "Confirm", table: "Player"),
-          isDisabled: pending == nil)
-      }
-    }
+    if let challenge = PrimaryAction.challenge(step, state: state) { return challenge }
 
     // The opening guess reveals with or without a pick, under one label. The reveal often points at
     // the picture, so it waits for one still being drawn, as the options do.

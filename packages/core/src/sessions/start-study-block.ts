@@ -102,7 +102,7 @@ export async function startStudyBlock({
       });
 
       if (result.status === "preparing" && session.goal) {
-        await oweMockPaper({ goal: session.goal, paper: result.paper, tx });
+        await oweMockPaper({ goal: session.goal, paper: result.paper, planned: true, tx });
       }
 
       return result;

@@ -79,6 +79,23 @@ export function listSettledAreaNames({
   );
 }
 
+export async function renameLessonSubjects(
+  tx: TransactionClient,
+  planId: string,
+  areas: ReadonlyMap<string, string>,
+) {
+  if (areas.size === 0) {
+    return;
+  }
+
+  await tx.$executeRaw`
+    UPDATE plan_items AS item
+    SET facts = jsonb_set(item.facts, '{subject,area}', to_jsonb(renamed.name)), updated_at = now()
+    FROM unnest(${[...areas.keys()]}::text[], ${[...areas.values()]}::text[]) AS renamed(old, name)
+    WHERE item.plan_id = ${planId}::uuid AND item.facts #>> '{subject,area}' = renamed.old AND renamed.old <> renamed.name
+  `;
+}
+
 export async function settleStoredAreas(
   tx: TransactionClient,
   {

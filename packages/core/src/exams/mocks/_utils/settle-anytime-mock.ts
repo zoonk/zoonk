@@ -3,11 +3,14 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { awardMilestones } from "../../../milestones/award-milestones";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../../sessions/brain-power";
+import { NOTHING_REACHED, type Reached, getReached } from "../../../sessions/reached";
+import { reachedSchema } from "../../../sessions/reached-schema";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
-import { type ProgressChange, creditActivity } from "../../../stats/credit-activity";
+import { creditActivity } from "../../../stats/credit-activity";
 import { type GradedMockAnswer } from "../mock-analysis";
 import { type MockSitting } from "./owned-mock";
 
+/** Saves what the credit reached with it, since a retried hand-in credits nothing and shows this. */
 export async function settleAnytimeMock({
   graded,
   mock,
@@ -16,7 +19,7 @@ export async function settleAnytimeMock({
   graded: readonly GradedMockAnswer[];
   mock: MockSitting;
   timeZone: string;
-}): Promise<{ brainPower: ProgressChange; energy: ProgressChange } | null> {
+}): Promise<Reached> {
   const correct = graded.filter((answer) => answer.outcome === "right").length;
   const incorrect = graded.length - correct;
 
@@ -34,7 +37,7 @@ export async function settleAnytimeMock({
     })),
   });
 
-  const progress = await writeLearnerChange({ userId: mock.userId }, async (tx) => {
+  const settlement = await writeLearnerChange({ userId: mock.userId }, async (tx) => {
     const lock = await getCompletionEnergyContext({
       timeZone,
       transaction: tx,
@@ -51,7 +54,15 @@ export async function settleAnytimeMock({
     });
 
     if (settled) {
-      return unchanged(null);
+      const { settledReached } = await tx.mockExam.findUniqueOrThrow({
+        select: { settledReached: true },
+        where: { id: mock.id },
+      });
+
+      return unchanged({
+        progress: null,
+        reached: reachedSchema.safeParse(settledReached).data ?? NOTHING_REACHED,
+      });
     }
 
     const credit = await creditActivity(tx, {
@@ -75,12 +86,16 @@ export async function settleAnytimeMock({
       userId: mock.userId,
     });
 
-    return credit.progress;
+    const reached = getReached(credit.progress);
+
+    await tx.mockExam.update({ data: { settledReached: reached }, where: { id: mock.id } });
+
+    return { progress: credit.progress, reached };
   });
 
-  if (progress) {
-    await awardMilestones({ brainPower: progress.brainPower, userId: mock.userId });
+  if (settlement.progress) {
+    await awardMilestones({ brainPower: settlement.progress.brainPower, userId: mock.userId });
   }
 
-  return progress;
+  return settlement.reached;
 }

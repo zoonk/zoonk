@@ -4,7 +4,6 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import { getWarmUpCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
-import { readReadyWarmUpId } from "./claim-warm-up";
 import { type WarmUpDeck, warmUpDeckSchema } from "./warm-up-contract";
 
 export type WarmUpResult =
@@ -19,13 +18,12 @@ async function readWarmUpCards(warmUpId: string): Promise<WarmUpDeck> {
 
   const deck = await prisma.warmUp.findUniqueOrThrow({
     select: { cards: true, id: true, language: true },
-    where: { id: warmUpId },
+    where: { id: warmUpId, privateGoalId: null },
   });
 
   return warmUpDeckSchema.parse(deck);
 }
 
-/** Shared content for any learner or guest; a deck still being written or failed isn't served. */
 export async function getWarmUp(warmUpId: string): Promise<WarmUpResult> {
   const session = await getSession();
 
@@ -37,11 +35,25 @@ export async function getWarmUp(warmUpId: string): Promise<WarmUpResult> {
     return { status: "notFound" };
   }
 
-  const readyId = await readReadyWarmUpId(warmUpId.toLowerCase());
+  const id = warmUpId.toLowerCase();
 
-  if (!readyId) {
+  const ready = await prisma.warmUp.findUnique({
+    select: { privateGoalId: true },
+    where: { id, status: "ready" },
+  });
+
+  if (!ready) {
     return { status: "notFound" };
   }
 
-  return { deck: await readWarmUpCards(readyId), status: "ready" };
+  if (!ready.privateGoalId) {
+    return { deck: await readWarmUpCards(id), status: "ready" };
+  }
+
+  const deck = await prisma.warmUp.findUnique({
+    select: { cards: true, id: true, language: true },
+    where: { id, privateGoal: { userId: session.user.id, warmUpId: id } },
+  });
+
+  return deck ? { deck: warmUpDeckSchema.parse(deck), status: "ready" } : { status: "notFound" };
 }

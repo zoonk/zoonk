@@ -20,7 +20,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -54,6 +56,7 @@ import com.zoonk.android.feature.practice.UndoButton
 import com.zoonk.android.feature.practice.UndoFailed
 import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
@@ -71,6 +74,7 @@ import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.rememberPressFocus
 import com.zoonk.android.ui.format.currentLocale
@@ -140,6 +144,7 @@ fun TestOutScreen(
                 createSavedStateHandle(),
             )
         }
+    TrackQuestionTime(viewModel.questionClock)
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     if (ui.nothingToSkip) {
@@ -166,7 +171,7 @@ internal fun TestOutNothingToSkip(onClose: () -> Unit) {
             icon = R.drawable.ic_check_circle,
             title = stringResource(R.string.testout_nothing_to_skip),
             description = stringResource(R.string.testout_already_skipped),
-            modifier = Modifier.padding(padding),
+            modifier = Modifier.padding(padding).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         ) {}
     }
 }
@@ -256,7 +261,7 @@ internal fun TestOutPreparing(
             },
         )
     val start = {
-        focus.press()
+        if (waiting) focus.pressInHolder() else focus.press()
         viewModel.start()
     }
     val retryWriting = {
@@ -277,8 +282,8 @@ internal fun TestOutPreparing(
         if (waiting) {
             GenerationWait(
                 kind = GenerationKind.TestOutQuestions,
-                run = if (ui.writing) run else GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted),
-                onRetry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start,
+                run = if (ui.startFailed) GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted) else run,
+                onRetry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start.takeIf { ui.startFailed },
             ) {
                 RunIntro(stringResource(R.string.testout_writing_title), titleFocus = focus.requester)
             }
@@ -313,7 +318,7 @@ private fun StartActions(
                 Button(
                     busy = ui.starting,
                     onClick = onStart,
-                    modifier = width.focusRequester(replacementFocus),
+                    modifier = width.focusMoveTarget(replacementFocus),
                 ) {
                     Text(stringResource(R.string.testout_start))
                 }

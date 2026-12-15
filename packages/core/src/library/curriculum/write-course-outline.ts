@@ -6,10 +6,6 @@ import {
   streamCourseOutline,
 } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { UnusableOutputError } from "@zoonk/ai/unusable-output";
-import {
-  type CourseContentWrite,
-  collectCourseContentTags,
-} from "../../cache/revalidate-course-content";
 import { toContentAnalytics } from "../generation/content-analytics";
 import { type WhatsNew } from "../products/release-advance";
 import { loadWhatsNewOutline } from "../products/whats-new-chapter";
@@ -28,7 +24,11 @@ import {
   relabelOutlineRun,
 } from "./early-outline-chapter";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
-import { type OutlineChapter, saveOutlineChapter } from "./save-outline-chapter";
+import {
+  type OutlineChapter,
+  type SavedOutlineChapter,
+  type saveOutlineChapter,
+} from "./save-outline-chapter";
 
 type BandDraft = { input: BandInput; serviceTier?: ServiceTier };
 
@@ -103,13 +103,15 @@ export async function outlineWhatsNewChapter({
   };
 }
 
-type DeliverContent = <T>(write: Promise<CourseContentWrite<T>>) => Promise<T>;
+type SaveEarly = (
+  input: Omit<Parameters<typeof saveOutlineChapter>[0], "keys">,
+) => Promise<SavedOutlineChapter>;
 
 export async function writeOutlineBand({
-  deliverCourseContent,
+  saveEarly,
   input: { background, waitedSkillId, ...input },
 }: {
-  deliverCourseContent: DeliverContent;
+  saveEarly: SaveEarly;
   input: BandInput & BandWait;
 }): Promise<BandOutline> {
   const waitedKey =
@@ -128,7 +130,7 @@ export async function writeOutlineBand({
     : null;
 
   if (waitedKey && !early) {
-    return streamWaitedBand({ deliverCourseContent, input, serviceTier, waitedKey });
+    return streamWaitedBand({ input, saveEarly, serviceTier, waitedKey });
   }
 
   const { chapters: kept, provenance } = await draftOutline({ input, serviceTier });
@@ -159,12 +161,12 @@ function withoutWaitedChapter({
 }
 
 async function streamWaitedBand({
-  deliverCourseContent,
+  saveEarly,
   input,
   serviceTier,
   waitedKey,
 }: {
-  deliverCourseContent: DeliverContent;
+  saveEarly: SaveEarly;
   input: BandInput;
   serviceTier?: ServiceTier;
   waitedKey: string;
@@ -178,21 +180,17 @@ async function streamWaitedBand({
       const kept = pickChapters({ outline: { chapters: before, uncoveredSkillKeys: [] }, plan });
       const position = plan.nextPosition + kept.length;
 
-      const saved = await deliverCourseContent(
-        collectCourseContentTags(() =>
-          saveOutlineChapter({
-            analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
-            chapter,
-            courseId,
-            goalSkills: plan.skills,
-            level: plan.level,
-            position,
-            provenance,
-            scope,
-            workflowRunId,
-          }),
-        ),
-      );
+      const saved = await saveEarly({
+        analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
+        chapter,
+        courseId,
+        goalSkills: plan.skills,
+        level: plan.level,
+        position,
+        provenance,
+        scope,
+        workflowRunId,
+      });
 
       const replanned = await replanGoalsWaitingOnSkills({
         goalIds: analytics?.goalId ? [analytics.goalId] : [],

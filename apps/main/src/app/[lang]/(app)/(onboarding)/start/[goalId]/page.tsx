@@ -1,5 +1,4 @@
 import { AuthGate } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
@@ -107,11 +106,7 @@ async function StepsContent({ params }: Props) {
   const { goalId, lang } = await params;
 
   if (!isUuid(goalId)) {
-    return (
-      <NotFoundPage>
-        <OnboardingNotFound />
-      </NotFoundPage>
-    );
+    return <OnboardingNotFound />;
   }
 
   const [result, session] = await Promise.all([loadOnboarding({ goalId, lang }), getSession()]);
@@ -121,11 +116,7 @@ async function StepsContent({ params }: Props) {
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <OnboardingNotFound />
-      </NotFoundPage>
-    );
+    return <OnboardingNotFound />;
   }
 
   if (result.onboarding.goal.kind === "explain") {

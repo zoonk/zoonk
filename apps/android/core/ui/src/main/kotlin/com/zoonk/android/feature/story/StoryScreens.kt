@@ -89,10 +89,15 @@ internal fun ColumnScope.DoneScreen(
         )
     }
     StageTitle(doneTitle(beat.task, testedOut))
-    val answers = beat.mistakesFixed > 0 || beat.netScore != null || beat.total > 0
-    StageReadouts(listOf(beat.brainPower > 0, answers).count { it }) {
+    val answers = beat.netScore != null || beat.total > 0
+    StageReadouts(listOf(beat.brainPower > 0, answers, beat.mistakesFixed > 0).count { it }) {
         if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
         AnswersReadout(beat)
+        if (beat.mistakesFixed > 0) {
+            StageReadout(pluralStringResource(R.plurals.story_mistakes_fixed, beat.mistakesFixed, beat.mistakesFixed)) {
+                FixedMarks(beat.mistakesFixed)
+            }
+        }
     }
 }
 
@@ -121,12 +126,6 @@ private fun AnswersReadout(beat: StoryBeat.Done) {
     val locale = currentLocale()
     val figure = stageFigure().withTabularFigures()
     when {
-        beat.mistakesFixed > 0 -> {
-            StageReadout(pluralStringResource(R.plurals.story_mistakes_fixed, beat.mistakesFixed, beat.mistakesFixed)) {
-                FixedMarks(beat.mistakesFixed)
-            }
-        }
-
         beat.netScore != null -> {
             StageReadout(stringResource(R.string.story_score)) {
                 Text(formatNumber(beat.netScore.toDouble(), locale), style = figure)

@@ -48,22 +48,6 @@ export type LessonStepCheckOutcome =
   | { status: "runEnded" }
   | { status: "unauthorized" };
 
-/** Model grading is allowed only for answers that can still be recorded and remain under the daily cap. */
-async function gradeRunAnswer({
-  answer,
-  isRecorded,
-  lesson,
-  step,
-  userId,
-}: Omit<Parameters<typeof gradeLessonAnswer>[0], "useModel"> & { isRecorded: boolean }) {
-  const useModel =
-    step.kind === "typedAnswer" &&
-    isRecorded &&
-    (await claimModelGrade({ question: { stepId: step.id }, userId }));
-
-  return gradeLessonAnswer({ answer, lesson, step, useModel, userId });
-}
-
 type PlayableStepRow = NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
 
 async function recordCheck({
@@ -301,7 +285,19 @@ async function checkRunStep({
       userId,
     })) === null;
 
-  const verdict = await gradeRunAnswer({ answer, isRecorded, lesson: row.lesson, step, userId });
+  const useModel =
+    step.kind === "typedAnswer" &&
+    isRecorded &&
+    (await claimModelGrade({ question: { stepId: step.id }, userId }));
+
+  const verdict = await gradeLessonAnswer({
+    answer,
+    lesson: row.lesson,
+    savedIsCorrect: saved?.isCorrect,
+    step,
+    useModel,
+    userId,
+  });
 
   const excused = saved ? null : await excuseFixedAnswer({ run, screen: row, verdict });
 

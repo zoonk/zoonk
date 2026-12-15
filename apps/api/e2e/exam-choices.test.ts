@@ -88,7 +88,13 @@ test.describe("Exam choices API", () => {
     expect(before.examChoices).toStrictEqual([
       {
         group: FOREIGN,
-        leftOut: { examPoints: null, examQuestions: 5, name: FOREIGN, points: null, questions: 5 },
+        leftOut: {
+          examPoints: null,
+          examQuestions: null,
+          name: FOREIGN,
+          points: null,
+          questions: null,
+        },
         options: [
           { fixedPick: null, name: "Língua Inglesa", shortName: "Inglês" },
           { fixedPick: null, name: SPANISH, shortName: "Espanhol" },
