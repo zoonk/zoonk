@@ -111,6 +111,16 @@ final class ResultStepsPictures: XCTestCase {
           MockResultView(run: run, view: view)
         }
       }
+
+      if settling {
+        for size in Size.allCases {
+          try await capture(
+            "mock-checking", size: size, walk: [], returns: false, dependencies: dependencies
+          ) {
+            MockScorePendingView(run: run)
+          }
+        }
+      }
     }
   }
 

@@ -5381,7 +5381,7 @@ msgid "Your {language} level"
 msgstr "Your {language} level"
 
 #: src/journey/standing-sheet.tsx
-#: src/mock/mock-result-preparation.tsx
+#: src/mock/mock-result-plan.tsx
 #: src/mock/mock-result-view.tsx
 msgctxt "BcEbrR"
 msgid "Your preparation"
@@ -8970,16 +8970,16 @@ msgid "Mock exam handed in"
 msgstr "Mock exam handed in"
 
 #: src/mock/mock-screen.tsx
-msgctxt "5ogdCD"
-msgid "Checking your answers. Your score appears here in a moment."
-msgstr "Checking your answers. Your score appears here in a moment."
-
-#: src/mock/mock-screen.tsx
 #: src/onboarding/steps/plan-building.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "Your answers are saved."
+
+#: src/mock/mock-screen.tsx
+msgctxt "J4nOaT"
+msgid "Checking your answers"
+msgstr "Checking your answers"
 
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"

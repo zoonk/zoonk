@@ -5578,61 +5578,61 @@
         }
       }
     },
-    "Checking your answers. Your score appears here in a moment." : {
-      "comment" : "Under a handed-in mock while a typed answer is graded; the score follows by itself",
+    "Checking your answers" : {
+      "comment" : "Where a handed-in mock's score will show, while a typed answer is still being graded",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir prüfen deine Antworten. Dein Score erscheint gleich hier."
+            "value" : "Wir prüfen deine Antworten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estamos comprobando tus respuestas. Tu puntaje aparecerá aquí en un momento."
+            "value" : "Comprobando tus respuestas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes réponses sont en cours de vérification. Ton Score s’affichera ici dans un instant."
+            "value" : "Vérification de tes réponses"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiamo controllando le tue risposte. Tra poco vedrai qui il tuo punteggio."
+            "value" : "Stiamo controllando le tue risposte"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "答え合わせをしています。まもなくここにスコアが表示されます。"
+            "value" : "答え合わせをしています…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "답안을 확인하고 있어요. 잠시 후 여기에 점수가 표시돼요."
+            "value" : "답안을 확인하고 있어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdzamy twoje odpowiedzi. Za chwilę pojawi się tu twój wynik."
+            "value" : "Sprawdzamy twoje odpowiedzi"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conferindo suas respostas. Sua pontuação vai aparecer aqui em instantes."
+            "value" : "Conferindo suas respostas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cevaplarını kontrol ediyoruz. Puanın birazdan burada görünecek."
+            "value" : "Cevaplarını kontrol ediyoruz"
           }
         }
       }
@@ -5755,7 +5755,7 @@
       }
     },
     "Continue" : {
-      "comment" : "Hands in a section after its time\nLeaves a mock's result",
+      "comment" : "Goes on from a mock's report\nHands in a section after its time\nLeaves a mock's result",
       "localizations" : {
         "de" : {
           "stringUnit" : {

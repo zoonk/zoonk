@@ -10,6 +10,7 @@
   "mock_break_time_left": "87c0aa23de3a18279b42beddc5d73f5c6486f8d3ddec8366b6f27e87d8d0a799",
   "mock_cell_answered": "f0ca2d3657366e5906ef6e99479b9bc46899b9a5dd9293d0650da985e685d48e",
   "mock_cell_unsure": "e85ecdb0ab668ee8936b2db59de60e3b1e5c320c6946e1ac85e5bf7965d03fde",
+  "mock_checking_answers": "fda84839bc7e747bb273235c6bbb3a536a546e9c45d24c6deff4c49cdcf03756",
   "mock_continue": "59ebca15fca625f1f00d1f8da2a052b22b6cc153ff607e777134a05e7f9f8c0f",
   "mock_continue_section": "973f7cae7364368a9e56e5ebf83629345fa5fee7b58d5fbc2da67b66307e2655",
   "mock_every_answered": "261a0d4189c141a69e2ed1e378a5b0a4e2ba190e10df9e3ec6895b732f95eb73",
@@ -21,7 +22,6 @@
   "mock_hand_in_section": "7c2c32c04a681268c2f4ed1fd20583fd3e4ad0b240c7410d348747b4aca472ae",
   "mock_hand_in_section_title": "5cd0ecd39995acf03848650f223bd4e4bf1c45c6c07c5f09ce0746dc81f4d9f8",
   "mock_handed_in": "613b34a425e763cca86e1622d139651e47b399fb8c0cdfabbee8b1b03a491915",
-  "mock_handed_in_checking": "50c8fa6a9939fd311206e1bc3fee132feba7b386606ea7d6747bfa7399a72c5f",
   "mock_handed_in_title": "e1e2e99dfcf1dbd0f37e76cf30ac39d798836a4d911afaa79e03f7f1df64762c",
   "mock_keep_answering": "ce9bac9f31a5c3be3277b6d9f2cf859731a0d26843e29469857c06da9bfbd3f1",
   "mock_keep_going": "5de3e8d8b2cff4243c9a63094a70f7cd24b2ffd90ce07053ffd6cb06f6940daa",
@@ -256,8 +256,8 @@
     <string name="mock_step_failed">Nie udało się. Spróbuj ponownie za chwilę.</string>
     <string name="mock_step_slow">Nadal oddajemy egzamin. Trwa to dłużej niż zwykle.</string>
     <string name="mock_handed_in_title">Egzamin próbny oddany</string>
-    <!-- Under "Mock exam handed in": a typed answer is still being graded, usually for a few seconds, and the score then shows on this screen. -->
-    <string name="mock_handed_in_checking">Sprawdzamy twoje odpowiedzi. Za chwilę pojawi się tu twój wynik.</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">Sprawdzamy twoje odpowiedzi</string>
     <string name="mock_see_result">Zobacz wynik</string>
     <string name="mock_continue_section">Kontynuuj</string>
     <string name="mock_time_up">Czas minął</string>

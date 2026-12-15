@@ -4,6 +4,7 @@ import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { PendingMeter } from "../_components/pending-readout";
 import { StepCard } from "../_components/step-card";
 import { Steps, type StepsItem } from "../_components/steps";
 import { TaskAsideSection } from "../_components/task-layout";
@@ -27,11 +28,7 @@ import {
   hasPlanChange,
   usePlanChange,
 } from "./mock-result-plan";
-import {
-  PreparationMeter,
-  PreparationMeterPending,
-  PreparationReadout,
-} from "./mock-result-preparation";
+import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
 import { ScoreHeading, ScoreTests } from "./mock-result-score";
 import { ResultSection } from "./mock-result-section";
 import { useSpeakingItems } from "./mock-result-speaking";
@@ -173,7 +170,7 @@ function useResultAside({
         {runner.view.settling && runner.view.goalId && (
           <TaskAsideSection title={t("Your preparation")}>
             <Skeleton className="h-9 w-1/2" />
-            <PreparationMeterPending />
+            <PendingMeter />
           </TaskAsideSection>
         )}
 

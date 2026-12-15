@@ -10,6 +10,7 @@
   "mock_break_time_left": "d70678f380db1785ea5d06114df142d294b954482f360b6028fb824a6c6ec7bb",
   "mock_cell_answered": "852f5756e5ba7f72ae947e20be16ca933aa43f36c9239f6067f1b19adc5d06d6",
   "mock_cell_unsure": "ad2d8913b825513ef80c8ffae202522696db8f3f37dd100c2011c2acba7cdd0c",
+  "mock_checking_answers": "120565a3c0ea17689f4d59c8d0a24d57eacd7518a4a49c5c6dd78dcb3eded1ea",
   "mock_continue": "8fdb544d63b79b7e2a2f57ba5eea4d52a5cef2beb4d7be5087cc15fb4b292bcf",
   "mock_continue_section": "cf11cdc71796562873e389f24c5481314e6c36f67fe4e12ea687f8a8ff434516",
   "mock_every_answered": "c4788f16535d88c9c6c67f38c38719f498b9a64b761fb908ed17f8696fb034ed",
@@ -21,7 +22,6 @@
   "mock_hand_in_section": "e5cd65625850846638b65118f936fdc7d131325eba7ab007d1b67dca7f74b35e",
   "mock_hand_in_section_title": "4d38ea699499f168c06df5f9dd7c9e8b8a6765ea81a691c0e20b304891300b78",
   "mock_handed_in": "12f5a0450b51e73cb2d8eac4c23a4321084aedbc1fd4ec0c35bcfe6e59dc90c2",
-  "mock_handed_in_checking": "be0d847cfbebffc177e6f54b854bbe138fd60b621ae178828b154e8a81909d90",
   "mock_handed_in_title": "58924d80565f883b6e54ff713fa565bc60ca0c39e747d1806530747e1719d673",
   "mock_keep_answering": "1f16f8f62d6de698c8bd10c69dacf0ec6fb868026285080f513e1e93f7c95341",
   "mock_keep_going": "2abd78aa40fd90c56ba69fdb28dc1356378f4d97956fdd80f2c337e7fd5e1074",
@@ -246,8 +246,8 @@
     <string name="mock_step_failed">Ça n’a pas marché. Réessaie dans un instant.</string>
     <string name="mock_step_slow">On est toujours en train de rendre ta copie. Ça prend plus de temps que d’habitude.</string>
     <string name="mock_handed_in_title">Examen blanc rendu</string>
-    <!-- Under "Mock exam handed in": a typed answer is still being graded, usually for a few seconds, and the score then shows on this screen. -->
-    <string name="mock_handed_in_checking">Tes réponses sont en cours de vérification. Ton Score s’affichera ici dans un instant.</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">Vérification de tes réponses</string>
     <string name="mock_see_result">Voir le résultat</string>
     <string name="mock_continue_section">Continuer</string>
     <string name="mock_time_up">Temps écoulé</string>

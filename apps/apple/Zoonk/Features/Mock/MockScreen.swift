@@ -119,7 +119,7 @@ private struct MockStage: View {
       MockExpiredView(view: view)
         .navigationTitle(MockLabels.title(number: view.number))
     } else if view.status == .handedIn {
-      MockGradingView(run: run, handedIn: true)
+      MockScorePendingView(run: run)
         .navigationTitle(MockLabels.title(number: view.number))
     } else if view.status == .finished {
       MockResultView(run: run, view: view)
@@ -133,7 +133,7 @@ private struct MockStage: View {
     } else if let current = view.current {
       MockRunnerView(run: run, view: view, current: current)
     } else {
-      MockGradingView(run: run, handedIn: false)
+      MockHandInAgainView(run: run)
         .navigationTitle(MockLabels.title(number: view.number))
     }
   }
@@ -320,28 +320,19 @@ private struct MockTimeUpView: View {
   }
 }
 
-/// A handed-in mock without its score: See result waits while a typed answer is graded, and the
-/// screen becomes the result once the score is in. A sitting with no section left whose hand-in
-/// didn't go through shows here too, with See result to hand it in again.
-private struct MockGradingView: View {
+/// Every section is done, but the hand-in didn't go through.
+private struct MockHandInAgainView: View {
   let run: MockRun
-  let handedIn: Bool
 
   var body: some View {
     MockStepCard(
       title: Text("Mock exam handed in", tableName: "Mock", comment: "A mock waiting to be graded"),
-      detail: handedIn
-        ? Text(
-          "Checking your answers. Your score appears here in a moment.", tableName: "Mock",
-          comment:
-            "Under a handed-in mock while a typed answer is graded; the score follows by itself"
-        )
-        : Text(
-          "Your answers are saved.", tableName: "Mock",
-          comment: "Under a mock with no section left whose hand-in didn't go through")
+      detail: Text(
+        "Your answers are saved.", tableName: "Mock",
+        comment: "Under a mock with no section left whose hand-in didn't go through")
     )
     .bottomBar(note: run.barNote) {
-      BusyButton(isBusy: run.busy == .finish || run.isFollowingSettlement) {
+      BusyButton(isBusy: run.busy == .finish) {
         run.start { await run.finish() }
       } label: {
         Text("See result", tableName: "Mock", comment: "Grades a handed-in mock")
@@ -349,6 +340,36 @@ private struct MockGradingView: View {
       .buttonStyle(.mainAction)
       .disabled(run.pending(besides: .finish))
       .keyboardShortcut(.defaultAction)
+    }
+    .lonePage()
+  }
+}
+
+/// The report while a typed answer is still graded: its score's place held, so it lands there.
+struct MockScorePendingView: View {
+  let run: MockRun
+
+  var body: some View {
+    ZoonkList {
+      Section {
+        MockReadoutPending(
+          title: LocalizedStringResource(
+            "Checking your answers", table: "Mock",
+            comment:
+              "Where a handed-in mock's score will show, while a typed answer is still being graded"
+          )
+        )
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+      }
+    }
+    .bottomBar(note: run.barNote) {
+      Button {
+      } label: {
+        Text("Continue", tableName: "Mock", comment: "Goes on from a mock's report")
+      }
+      .buttonStyle(.mainAction)
+      .disabled(true)
     }
     .lonePage()
   }

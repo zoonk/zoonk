@@ -10,6 +10,7 @@
   "mock_break_time_left": "c242660b660cd52ce630a0983d01149f104f45ee1ffaf62624ed12d07a9e0b81",
   "mock_cell_answered": "104bdd3ddf561f40b8299398f49ded7effef14828ed816aa146b7579fb9857d3",
   "mock_cell_unsure": "1d24ccb1bcb6ce992d7262c7e085fddad8b4c50f4cdcd43b75e9c7f7bd025760",
+  "mock_checking_answers": "42cc8d21e7a057bcc7ab91233af5818d7138894a4e5093603096044787a6abb9",
   "mock_continue": "d1eed4bd1214e1028b8fa6e5ca751d7782d93a8ff8c852df2f0960293f592731",
   "mock_continue_section": "b756f1009d5558f0fa38b9c2972ed8a7e14d8ad928bfcd6e9e1dd126af55be97",
   "mock_every_answered": "8bcdc71e7406b5b1b75248772891005be0b24493905662c5b70b7e268d89c2a1",
@@ -21,7 +22,6 @@
   "mock_hand_in_section": "ca7e3bb21faa6104f4b1150ac545cb0ed5b95c89abdc8702a92a43b5f88984e4",
   "mock_hand_in_section_title": "4a52e6f0cc67dc5d8ac4b7daa59f0af7bccf04f33206187ebb585b3e28eeefa7",
   "mock_handed_in": "0143cf80bc1c2a2d1e1f0782a445d3ec6257d6264d1ce1434465759dfb973c6b",
-  "mock_handed_in_checking": "42eb7687e5564c3eac726a1a2c00cc71821af19487ee62a2a55bab7a341259e5",
   "mock_handed_in_title": "96b815214d10fdf4ea2278ea71f013a2f6258baf8e83498c843f36f3b327b143",
   "mock_keep_answering": "f1f1cd8dbf93e7da3628a3716347b2229a47772afaf38b55a9151f30f0f08e37",
   "mock_keep_going": "b0cc0512ae16c92012710a2b6456dcfcd41ec79294144d13ac912bbbff81b856",
@@ -226,8 +226,8 @@
     <string name="mock_step_failed">うまくいきませんでした。少し待ってからもう一度試してください。</string>
     <string name="mock_step_slow">提出しています。いつもより時間がかかっています。</string>
     <string name="mock_handed_in_title">模試を提出しました</string>
-    <!-- Under "Mock exam handed in": a typed answer is still being graded, usually for a few seconds, and the score then shows on this screen. -->
-    <string name="mock_handed_in_checking">答え合わせをしています。まもなくここにスコアが表示されます。</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">答え合わせをしています…</string>
     <string name="mock_see_result">結果を見る</string>
     <string name="mock_continue_section">続ける</string>
     <string name="mock_time_up">時間切れ</string>

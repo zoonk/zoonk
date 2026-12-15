@@ -321,7 +321,7 @@ struct MockResultView: View {
       if settling || preparation != nil || moved != nil || skip != nil {
         Section {
           if settling {
-            MockPreparationPending(isTitled: false)
+            MockReadoutPending(title: MockPlanWords.preparationTitle)
           } else if let preparation {
             MockPreparationRow(preparation: preparation)
           }
@@ -345,7 +345,8 @@ struct MockResultView: View {
       if settling || preparation != nil {
         Section {
           if settling {
-            MockPreparationPending(isTitled: true, style: .readout)
+            MockReadoutPending(
+              title: MockPlanWords.preparationTitle, isTitled: true, style: .readout)
           } else if let preparation {
             MockPreparationRow(preparation: preparation, style: .readout)
           }
@@ -1323,9 +1324,12 @@ private struct MockSpeakingSection: View {
 }
 
 private enum MockPlanWords {
-  static var preparation: Text {
-    Text("Your preparation", tableName: "Mock", comment: "How preparation moved")
+  static var preparationTitle: LocalizedStringResource {
+    LocalizedStringResource(
+      "Your preparation", table: "Mock", comment: "How preparation moved")
   }
+
+  static var preparation: Text { Text(preparationTitle) }
 
   static var plan: Text {
     Text("Your plan", tableName: "Mock", comment: "What a mock changed in the plan")
@@ -1361,12 +1365,13 @@ private struct MockMovedTopics: View {
   }
 }
 
-/// The preparation readout's place while the mock's preparation is still being measured: a line as
-/// tall as the readout, then the meter's place, so nothing moves when they come in. On a phone the
-/// line says "Your preparation", the step's heading; beside the steps, under its section's own
-/// title, it's a muted bar. The shapes pulse unless motion is reduced.
-private struct MockPreparationPending: View {
-  let isTitled: Bool
+/// A readout's place while its number is still being worked out: a line as tall as the readout, then
+/// the meter's place, so nothing moves when they come in. The line says `title`, the step's
+/// heading; under a section that already says it (`isTitled`), it's a muted bar. The shapes pulse
+/// unless motion is reduced.
+struct MockReadoutPending: View {
+  let title: LocalizedStringResource
+  var isTitled = false
   var style = TypeStyle.momentReadout
 
   var body: some View {
@@ -1392,9 +1397,7 @@ private struct MockPreparationPending: View {
             .frame(width: 0, alignment: .leading)
 
           // The readout's own words, so the number arrives beside where they stand.
-          BigQuantity(
-            String(localized: "Your preparation", table: "Mock", comment: "How preparation moved"),
-            style: style)
+          BigQuantity(String(localized: title), style: style)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
@@ -1405,7 +1408,7 @@ private struct MockPreparationPending: View {
     }
     .padding(.vertical, 4)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(MockPlanWords.preparation)
+    .accessibilityLabel(Text(title))
     .accessibilityBusy(true)
     .accessibilityAddTraits(.updatesFrequently)
     .modifier(PendingHeading(isHeading: !isTitled))
@@ -1599,6 +1602,7 @@ private struct MockSkipRows: View {
           .typeStyle(.rowTitle.weight(.semibold))
           .accessibilityAddTraits(.isHeader)
           .layoutBlock(.heading, text: title)
+          .listRowSeparator(.hidden)
 
         ForEach(adapt.skip.topics, id: \.self) { topic in
           ListRow(Text(topic)) {
@@ -1620,6 +1624,7 @@ private struct MockSkipRows: View {
               run: run, inBar: false, settling: settling, answers: $answers)
           }
           .layoutCellControl("button")
+          .listRowSeparator(.hidden)
         }
       }
 

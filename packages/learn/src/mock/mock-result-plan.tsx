@@ -16,16 +16,12 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
+import { PendingMeter, PendingReadout } from "../_components/pending-readout";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { TaskMainButton } from "../shell/task-frame";
 import { type MockPlanOfferOutcome, useMockScreen } from "./mock-context";
-import {
-  PreparationMeter,
-  PreparationMeterPending,
-  PreparationReadout,
-  PreparationReadoutPending,
-} from "./mock-result-preparation";
+import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
 
 type Answer = { outcome: MockPlanOfferOutcome } | { declined: true } | { failed: true };
 
@@ -310,12 +306,12 @@ export function MockPlanStep({
           <p className="text-muted-foreground text-sm">{t("Your plan")}</p>
         )}
         <StepTitle className="w-full">
-          {pending && <PreparationReadoutPending />}
+          {pending && <PendingReadout>{t("Your preparation")}</PendingReadout>}
           {preparation && !pending && <PreparationReadout change={preparation} />}
           {movedIsTitle && movedTitle()}
           {!measured && !movedTopics && change.adapt && <OfferTitle adapt={change.adapt} />}
         </StepTitle>
-        {pending && <PreparationMeterPending />}
+        {pending && <PendingMeter />}
         {preparation && !pending && <PreparationMeter change={preparation} />}
       </StepHeader>
 

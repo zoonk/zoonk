@@ -5381,7 +5381,7 @@ msgid "Your {language} level"
 msgstr "{language}のレベル"
 
 #: src/journey/standing-sheet.tsx
-#: src/mock/mock-result-preparation.tsx
+#: src/mock/mock-result-plan.tsx
 #: src/mock/mock-result-view.tsx
 msgctxt "BcEbrR"
 msgid "Your preparation"
@@ -8970,16 +8970,16 @@ msgid "Mock exam handed in"
 msgstr "模試を提出しました"
 
 #: src/mock/mock-screen.tsx
-msgctxt "5ogdCD"
-msgid "Checking your answers. Your score appears here in a moment."
-msgstr "答え合わせをしています。まもなくここにスコアが表示されます。"
-
-#: src/mock/mock-screen.tsx
 #: src/onboarding/steps/plan-building.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "回答は保存されています。"
+
+#: src/mock/mock-screen.tsx
+msgctxt "J4nOaT"
+msgid "Checking your answers"
+msgstr "答え合わせをしています…"
 
 #: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
