@@ -2,11 +2,7 @@
 
 import { MainActionSlotProvider } from "@zoonk/learn/_components/main-action-slot";
 import { getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
-import {
-  type LessonSaves,
-  type SaveLesson,
-  useLessonSaves,
-} from "@zoonk/learn/saved-lessons/use-lesson-saves";
+import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -25,7 +21,7 @@ import {
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "./lesson-player-context";
-import { LessonHeaderEnd, LessonPlayerHeader } from "./lesson-player-header";
+import { LessonPlayerHeader } from "./lesson-player-header";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 import { LessonPrompt } from "./lesson-prompt";
 import { LessonSounds } from "./lesson-sounds";
@@ -42,7 +38,7 @@ const LessonCompletionMoment = lazy(() =>
   })),
 );
 
-function LessonCompletion({ saves }: { saves: LessonSaves | null }) {
+function LessonCompletion() {
   const { slots, soundsEnabled } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const props = useCompletionProps();
@@ -55,7 +51,7 @@ function LessonCompletion({ saves }: { saves: LessonSaves | null }) {
     return null;
   }
 
-  const end = { ...props, menu: <LessonHeaderEnd saves={saves} />, soundsEnabled };
+  const end = { ...props, soundsEnabled };
 
   if (slots.completion) {
     return slots.completion(end);
@@ -77,7 +73,7 @@ function useStoryHeader(): boolean {
   );
 }
 
-function LessonContent({ saves }: { saves: LessonSaves | null }) {
+function LessonContent() {
   const t = useExtracted();
   const { played, screen, state } = useLessonPlayer();
   const turn = useScreenTurn(state);
@@ -91,7 +87,7 @@ function LessonContent({ saves }: { saves: LessonSaves | null }) {
   if (state.phase === "completed") {
     return (
       <Suspense fallback={<PendingMoment action={t("Continue")} />}>
-        <LessonCompletion saves={saves} />
+        <LessonCompletion />
       </Suspense>
     );
   }
@@ -235,9 +231,10 @@ function LessonPlayerFrame() {
       <main
         aria-label={t("Lesson content")}
         className={cn(
-          "flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto outline-none",
+          "relative flex min-h-0 flex-1 scrollbar-gutter-stable flex-col overflow-x-hidden overflow-y-auto outline-none",
           dotPaper && "dot-paper",
         )}
+        data-slot="task-frame-body"
         id={LESSON_CONTENT_ID}
         // oxlint-disable-next-line zoonk/held-press-control -- Lesson controls replay their own early presses. The content landmark observes the resulting click.
         onClick={actions.engage}
@@ -253,7 +250,7 @@ function LessonPlayerFrame() {
         tabIndex={-1}
       >
         <div className="flex min-h-full flex-col">
-          <LessonContent saves={saves} />
+          <LessonContent />
         </div>
       </main>
 

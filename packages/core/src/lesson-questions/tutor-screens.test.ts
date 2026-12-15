@@ -209,7 +209,7 @@ describe("the tutor beyond lessons", () => {
         status: "notFound",
       });
 
-      await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
+      await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toMatchObject({
         status: "finished",
       });
 

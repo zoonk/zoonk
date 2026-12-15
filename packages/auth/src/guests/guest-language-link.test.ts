@@ -152,6 +152,15 @@ describe("guest language linking", () => {
     const guestWord = randomUUID();
     const accountWord = randomUUID();
 
+    const meaning = { dueOn: NEWER, meaning: "olá", userLanguage: "pt", wordId: sharedWord };
+
+    await prisma.wordMeaningReview.createMany({
+      data: [
+        { ...meaning, lastReviewedAt: NEWER, stage: 0, userId: guestId },
+        { ...meaning, lastReviewedAt: OLDER, stage: 1, userId: accountId },
+      ],
+    });
+
     await prisma.learnerWord.createMany({
       data: [
         { language: "en", learnedAt: OLDER, text: "hello", userId: accountId, wordId: sharedWord },
@@ -210,6 +219,10 @@ describe("guest language linking", () => {
     expect(levels).toContainEqual(expect.objectContaining({ language: "fr", score: 3 }));
 
     const words = await prisma.learnerWord.findMany({ where: { userId: accountId } });
+
+    await expect(
+      prisma.wordMeaningReview.findMany({ where: { userId: accountId } }),
+    ).resolves.toMatchObject([{ stage: 0, wordId: sharedWord }]);
 
     expect(words).toHaveLength(3);
 

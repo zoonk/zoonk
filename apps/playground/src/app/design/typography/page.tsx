@@ -12,7 +12,7 @@ export default function TypographyPage() {
     <>
       <DocHeader title="Typography">
         Geist for words and Geist Mono for data, one family with a steep ramp. Each role is one
-        class with one job; the sizes live in `globals.css` and Tailwind&apos;s scale.
+        class with one job; the sizes live in `theme.css` and Tailwind&apos;s scale.
       </DocHeader>
 
       <DocSection title="Rules">

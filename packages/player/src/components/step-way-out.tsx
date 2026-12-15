@@ -20,7 +20,7 @@ export function StepWayOut({
   return (
     <Button
       aria-label={label}
-      className="w-fit disabled:invisible"
+      className="min-h-control h-auto w-fit max-w-full py-2 whitespace-normal disabled:invisible"
       data-slot="step-way-out"
       disabled={disabled}
       onClick={onClick}

@@ -8,7 +8,7 @@ export const stopKindSchema = z
   .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review"])
   .meta({
     description:
-      "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review",
+      "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review",
     id: "GoalStopKind",
   });
 
@@ -124,10 +124,25 @@ const goalSetSchema = z
   })
   .meta({ id: "GoalSet" });
 
+const nextLevelCourseSchema = z
+  .object({
+    brandSlug: z.string().meta({ description: "With `courseSlug`, the course's public page" }),
+    courseId: uuidSchema(),
+    courseSlug: z.string(),
+    title: z.string(),
+  })
+  .meta({ id: "NextLevelCourse" });
+
 export const nextLevelOfferSchema = z
   .discriminatedUnion("kind", [
     z
       .object({
+        field: nextLevelCourseSchema
+          .optional()
+          .meta({
+            description:
+              "The published course covering the wider subject of a bounded learning goal",
+          }),
         goalId: uuidSchema(),
         kind: z.literal("level"),
         level: z.enum(CourseLevel),
@@ -153,18 +168,7 @@ export const nextLevelOfferSchema = z
       }),
     z
       .object({
-        courses: z.array(
-          z
-            .object({
-              brandSlug: z
-                .string()
-                .meta({ description: "With `courseSlug`, the course's public page" }),
-              courseId: uuidSchema(),
-              courseSlug: z.string(),
-              title: z.string(),
-            })
-            .meta({ id: "NextLevelCourse" }),
-        ),
+        courses: z.array(nextLevelCourseSchema),
         goalId: uuidSchema(),
         kind: z.literal("related"),
       })

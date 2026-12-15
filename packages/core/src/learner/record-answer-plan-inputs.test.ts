@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { isPrismaForeignKeyError, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -7,7 +7,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
-import { type LearnerAnswer, recordLearnerAnswer } from "./record-learner-answer";
+import { recordLearnerAnswer } from "./_test-utils/record-answer";
+import { type LearnerAnswer } from "./record-learner-answer";
 
 async function setup() {
   const [user, other, skill] = await Promise.all([userFixture(), userFixture(), skillFixture()]);
@@ -91,9 +92,9 @@ describe("answer input freshness", () => {
     const { input, other, user } = await setup();
     const before = await versions([user.id, other.id]);
 
-    await expect(recordLearnerAnswer({ ...input, itemId: randomUUID() })).rejects.toMatchObject({
-      code: "P2003",
-    });
+    await expect(recordLearnerAnswer({ ...input, itemId: randomUUID() })).rejects.toSatisfy(
+      isPrismaForeignKeyError,
+    );
 
     await expect(versions([user.id, other.id])).resolves.toStrictEqual(before);
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);

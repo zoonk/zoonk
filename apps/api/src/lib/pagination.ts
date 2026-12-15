@@ -1,10 +1,7 @@
+import { encodeCursor } from "@zoonk/utils/offset-cursor";
 import { z } from "zod";
 
 const cursorPayloadSchema = z.object({ offset: z.number().int().min(0) });
-
-function encodeCursor(offset: number): string {
-  return Buffer.from(JSON.stringify({ offset })).toString("base64url");
-}
 
 export function decodeCursor(cursor: string): number | null {
   try {

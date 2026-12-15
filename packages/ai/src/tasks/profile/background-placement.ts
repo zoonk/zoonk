@@ -4,7 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, chooseServiceTier } from "../../provider-options";
+import { buildProviderOptions, taskServiceTier } from "../../provider-options";
 import systemPrompt from "./background-placement.prompt.md";
 
 /**
@@ -66,7 +66,7 @@ export async function judgeBackgroundPlacement({
   const providerOptions = buildProviderOptions({
     fallbackModels,
     model,
-    serviceTier: chooseServiceTier({ wait: "learner" }),
+    serviceTier: taskServiceTier("background-placement"),
     useFallback,
   });
 

@@ -10,18 +10,19 @@ import { usePlayerInteractionState } from "../../player-context";
 import { ACTIVITY_BOX_CLASS, ACTIVITY_HELD_CLASS } from "../_components/activity-canvas";
 import { ActivityCheckQuestion } from "../_components/activity-check-question";
 import { useCanvasNumberKeys } from "../_utils/canvas-question";
+import { type GridCell, type GridFields } from "./grid-model";
 import { CellValue, type GridTraits, Trait } from "./grid-parts";
 
 export function GridPalette({
   activeCell,
-  isAllele,
+  rule,
   isLocked,
   onPick,
   options,
   traits,
 }: {
-  activeCell: number | null;
-  isAllele: boolean;
+  activeCell: GridCell | null;
+  rule: GridFields["rule"];
   /** Checked, the values stay where they were with nothing to press, so the page under them holds still. */
   isLocked: boolean;
   onPick: (value: string) => void;
@@ -30,6 +31,7 @@ export function GridPalette({
 }) {
   const t = useExtracted();
   const questionId = useId();
+  const isAllele = rule === "alleles";
   const isDisabled = isLocked || activeCell === null;
   const interaction = usePlayerInteractionState();
 
@@ -57,10 +59,21 @@ export function GridPalette({
           ? t("Every square is filled. Tap one to change it.")
           : t("What goes in the highlighted square?")}
       </ActivityCheckQuestion>
+      {activeCell && (
+        <div aria-live="polite" className={cn("text-base font-semibold", isLocked && "invisible")}>
+          {activeCell.row} {rule === "sum" ? "+" : "×"} {activeCell.column}
+        </div>
+      )}
 
       <div
         aria-labelledby={isLocked ? undefined : questionId}
-        className={cn("grid gap-2", isAllele ? "grid-cols-3" : "grid-cols-4")}
+        className={cn(
+          "grid gap-2",
+          activeCell === null && "hidden",
+          isAllele
+            ? "grid-cols-[repeat(auto-fit,minmax(min(100%,4.25rem),1fr))]"
+            : "grid-cols-[repeat(auto-fit,minmax(min(100%,3.5rem),1fr))]",
+        )}
         inert={isLocked}
         role="group"
       >
@@ -71,7 +84,7 @@ export function GridPalette({
             className={cn(
               ACTIVITY_BOX_CLASS,
               ACTIVITY_HELD_CLASS,
-              "focus-visible:ring-ring/50 relative flex min-h-14 flex-col items-center justify-center gap-0.5 outline-none select-none focus-visible:ring-[3px]",
+              "focus-visible:ring-ring/50 flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 py-1 outline-none select-none focus-visible:ring-[3px]",
               isDisabled ? "opacity-60" : "hover:bg-accent",
             )}
             key={option}
@@ -84,9 +97,11 @@ export function GridPalette({
           >
             <CellValue className="text-base" isAllele={isAllele} value={option} />
             <Trait traits={traits} value={option} />
-            {!isDisabled && (
-              <ShortcutKbd className="absolute inset-e-1 top-1" index={index} shortcut="pick" />
-            )}
+            <ShortcutKbd
+              className={cn("shrink-0", isDisabled && "invisible")}
+              index={index}
+              shortcut="pick"
+            />
           </button>
         ))}
       </div>

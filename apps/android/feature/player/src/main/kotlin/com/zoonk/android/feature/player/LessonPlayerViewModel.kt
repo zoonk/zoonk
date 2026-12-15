@@ -50,6 +50,7 @@ import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.engine.isServerGradedAnswer
 import com.zoonk.android.feature.player.engine.isWaitingForPicture
 import com.zoonk.android.feature.player.engine.playedSteps
+import com.zoonk.android.feature.player.engine.recordPlace
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
@@ -67,12 +68,14 @@ import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.model.writtenText
+import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
+import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
@@ -230,7 +233,7 @@ private sealed interface CompletionOutcome {
 class LessonPlayerViewModel(
     private val lessonId: String,
     private var studySessionId: String?,
-    private val firstAnswer: String?,
+    private var firstAnswer: String?,
     private val store: LessonPlayerStore,
     private val cache: AppCache,
     private val sessions: SessionSource,
@@ -244,6 +247,7 @@ class LessonPlayerViewModel(
     private val saved: SavedStateHandle,
     private val now: () -> Long = System::currentTimeMillis,
     tapped: Boolean = false,
+    private val openStop: (suspend () -> MutationResult<StopStart>)? = null,
     /** A host that plays the lesson its own way, as an explanation without its summary, keeps its copy. */
     private val hosted: Boolean = false,
     /** Called as the run's start is sent: what the run says of its save, or one the server took since. */
@@ -372,7 +376,11 @@ class LessonPlayerViewModel(
 
         work.cancel()
         work = openScope()
-        if (owner != session) activated = false
+        if (owner != session) {
+            activated = false
+            firstAnswer = null
+            forgetScreenWork()
+        }
         owner = session
         admittedRunId = null
         clock = null
@@ -406,7 +414,7 @@ class LessonPlayerViewModel(
         mutableState.value =
             LessonPlayerState
                 .initial(lesson.id, lesson.playedSteps, now = openedAt)
-                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt)
+                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, lesson.place)
                 .withFirstAnswer(openedAt)
     }
 
@@ -520,7 +528,6 @@ class LessonPlayerViewModel(
         }
     }
 
-    /** A Start runs a fresh clock on the server at sequence 0; a lesson outside a study block has none. */
     private fun runClock(run: LibraryLessonRun) {
         clock = run.clockId?.let { LessonClock(LessonClockInput(it, run.runId, 0, LessonClockInput.State.RUNNING)) }
         sendClock()
@@ -585,11 +592,21 @@ class LessonPlayerViewModel(
         if (action == LessonAction.Continue || action == LessonAction.GoBack) writeExampleLines()
         if (action == LessonAction.Continue) resendUnsaved()
         val before = mutableState.value
-        mutableState.update { state -> state?.let { reduce(it, action, now()) } }
+        mutableState.update { state ->
+            state?.let { reduce(it, action, now()).recordPlace(it, action) }
+        }
         val after = mutableState.value ?: return
+        if (after.localPlace != before?.localPlace) savePlace(after)
         heldTake?.let { held -> if (after.currentStep?.id != held.stepId || after.phase != LessonPhase.Feedback) heldTake = null }
         if (after.completion?.status == CompletionStatus.Saving && before?.completion?.status != CompletionStatus.Saving) saveCompletion()
         keepWork(after)
+    }
+
+    private fun savePlace(state: LessonPlayerState) {
+        val place = state.localPlace ?: return
+        val session = owner?.takeIf { it == sessions.current } ?: return
+        val runId = admittedRunId ?: return
+        store.places.save(drafts, session, lessonId, LessonPlaceInput(place = place, runId = runId))
     }
 
     /**
@@ -627,9 +644,22 @@ class LessonPlayerViewModel(
         dispatch(LessonAction.SelectAnswer(step.id, answer))
     }
 
+    var savingSounds by mutableStateOf(false)
+        private set
+
     fun setSoundsEnabled(enabled: Boolean) {
+        if (savingSounds) return
         val store = profile ?: return
-        viewModelScope.launch { store.setSoundsEnabled(enabled) }
+        val session = owner ?: return
+        val asked = visit.number
+        savingSounds = true
+        viewModelScope.launch {
+            try {
+                if (!store.setSoundsEnabled(enabled) && sessions.current == session) soundSaveFailed.send(asked, Unit)
+            } finally {
+                savingSounds = false
+            }
+        }
     }
 
     /** The script the menu's switch asked for, shown on it until the lesson comes back in it. */
@@ -878,7 +908,7 @@ class LessonPlayerViewModel(
                         usedHelp = step.id in state.helped,
                     )
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
-                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText)
+                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText.orEmpty())
             }
     }
 
@@ -960,12 +990,40 @@ class LessonPlayerViewModel(
         }
     }
 
+    private suspend fun admitStop(): Boolean {
+        if (openStop == null || studySessionId != null) return true
+        if (sessions.current != owner) return false
+        val started = visit.number
+        val result = openStop()
+        if (sessions.current != owner || visit.number != started) return false
+        when (result) {
+            is MutationResult.Done -> {
+                val route = (result.value as? StopStart.Open)?.route ?: AppRoute.Today
+                if (route is AppRoute.Lesson && route.lessonId == lessonId && route.sessionId != null) {
+                    studySessionId = route.sessionId
+                    return true
+                }
+                openElsewhere.send(started, route)
+            }
+
+            is MutationResult.Failed -> {
+                dispatch(LessonAction.RunRefused(LessonRefusal.Failed))
+            }
+
+            MutationResult.Obsolete -> {
+                return false
+            }
+        }
+        return false
+    }
+
     private fun startRun() {
         if (!activated) return
         val opened = lesson ?: return
         mutableState.update { state -> state?.takeUnless { it.run is LessonRun.Refused } ?: state?.copy(run = LessonRun.Idle) }
         starting =
             work.launch {
+                if (!admitStop()) return@launch
                 // The run keeps the screens it starts with, and the copy shown on opening may predate a plan change or
                 // a rewrite, so a stale one is read again first, as Apple's player does. Offline, the copy plays.
                 val read = store.lesson(lessonId)
@@ -983,6 +1041,7 @@ class LessonPlayerViewModel(
                     .filterNot { it.attemptId in queued }
                     .forEach { unsaved.getOrPut(it.stepId) { mutableListOf() } += it }
                 sendUnsent()
+                owner?.let { store.places.resend(drafts, it, lessonId) }
                 val shownSaved = runStarting(lessonId)
                 val outcome = start(runId = null)
                 if (outcome !is StartOutcome.Started) reading.cancel()
@@ -992,6 +1051,7 @@ class LessonPlayerViewModel(
                         runClock(outcome.run)
                         val runId = outcome.run.runId
                         admittedRunId = runId
+                        mutableState.value?.let(::savePlace)
                         val hasHeld = heldDeviceVerdicts.isNotEmpty()
                         heldDeviceVerdicts.forEach { held -> unsaved.getOrPut(held.stepId) { mutableListOf() } += held.inRun(runId) }
                         heldDeviceVerdicts.clear()
@@ -1054,6 +1114,7 @@ class LessonPlayerViewModel(
         run: LibraryLessonRun,
     ): LessonPlayerState {
         val started = openedAt
+        val cantWrite = owner?.let { choices.isChosen(it, TodayChoice.CantWrite) } == true
         var state =
             mutableState.value?.takeUnless {
                 it.run is LessonRun.Refused || it.steps.keys.toList() !=
@@ -1064,13 +1125,13 @@ class LessonPlayerViewModel(
                 ?: LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = started)
         val steps = lesson.steps.associateBy(LessonStep::id)
         val held = unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
-        state = reduce(state, run.toStartedAction(held, keepsScreen = acted).copy(workedStepIds = workedHere.toSet()), started)
+        val action = run.toStartedAction(held, keepsScreen = acted)
+        state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = run.place), started)
 
         openedAt = started
         state = reduce(state, LessonAction.PicturesRead(emptyList(), openedAt), started)
 
-        val session = owner
-        if (session != null && choices.isChosen(session, TodayChoice.CantWrite)) {
+        if (cantWrite) {
             state = reduce(state, LessonAction.SkipSkill(DaySkill.Writing, opening = true), started)
         }
 
@@ -1088,7 +1149,7 @@ class LessonPlayerViewModel(
                     ApiJson.decodeFromString(LessonAnswer.serializer(), json)
                 }.filterKeys { it !in workedHere }
         val resumed = state.withFirstAnswer(started)
-        val unanswered = { id: String -> id !in resumed.results }
+        val unanswered = { id: String -> id !in resumed.results && id in resumed.steps && id !in resumed.revealed }
         val edited = resumed.currentStep?.id?.let { it in answers && answers[it] != resumed.answers[it] } == true
         val runAnswered = resumed.results.keys - workedHere
         return resumed.copy(
@@ -1118,23 +1179,31 @@ class LessonPlayerViewModel(
         }
     }
 
-    /** A hook picked on the lesson's public page opens revealed. */
     private fun LessonPlayerState.withFirstAnswer(now: Long): LessonPlayerState {
+        val optionId = firstAnswer ?: return this
         val first = currentStep ?: return this
-        val guess = first.content as? StepContent.Guess ?: return this
-        val optionId = firstAnswer?.takeIf { id -> guess.content.options.any { it.id == id } } ?: return this
+        if (position != 0 || first.id != steps.keys.firstOrNull() || answers.isNotEmpty() || results.isNotEmpty() ||
+            first.id in workedHere
+        ) {
+            return this
+        }
 
-        if (position != 0 || first.id !in steps || first.id in results) return this
+        val check = first.content as? StepContent.Check
+        if (check != null) {
+            if (check.content.options.none { it.id == optionId }) return this
+            return reduce(this, LessonAction.SelectAnswer(first.id, LessonAnswer.Check(optionId)), now)
+        }
 
+        val result = revealGuess(first, optionId) ?: return this
         val picked = reduce(this, LessonAction.SelectAnswer(first.id, LessonAnswer.Hook(optionId)), now)
-        val result = revealGuess(first, optionId) ?: return picked
-        return reduce(picked, LessonAction.CheckResolved(first.id, result, counts = false), now)
+        val reveal = LessonAction.CheckResolved(first.id, result, counts = false)
+        return reduce(picked, reveal, now).recordPlace(picked, reveal)
     }
 
     private fun gradeOnServer(
         step: LessonStep,
         pending: PendingCheck,
-        answerText: String?,
+        answerText: String,
     ) {
         dispatch(LessonAction.CheckStarted(step.id))
         work.launch {
@@ -1264,6 +1333,8 @@ class LessonPlayerViewModel(
 
     /** This visit to the lesson: "Not now" on its end's offer that fails says so only on it. */
     val visit = Visit()
+    val openElsewhere = visit.outcome<AppRoute>()
+    val soundSaveFailed = visit.outcome<Unit>()
 
     private val offerFailure = visit.outcome<Unit>()
 
@@ -1375,6 +1446,7 @@ class LessonPlayerViewModel(
                 answers = run.answers.map(LibraryLessonRunAnswer::toRunAnswer),
                 optionalStepIds = run.optionalStepIds.orEmpty().map(UUID::toString),
                 pictures = pictures,
+                place = run.place,
             ),
         )
     }

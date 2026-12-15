@@ -109,7 +109,7 @@ class StatsScreenshots {
         captureAll(
             "stats-phone-even",
             pages = listOf(StatsPage.Overview, StatsPage.Patterns),
-            dayVerdict = """{"kind":"even","points":4}""",
+            evenWeek = true,
         )
 
     @Test
@@ -134,7 +134,7 @@ class StatsScreenshots {
         moreContrast: Boolean = false,
         open: Boolean = false,
         pages: List<StatsPage> = StatsPage.entries,
-        dayVerdict: String? = null,
+        evenWeek: Boolean = false,
         studied: Boolean = true,
     ) {
         var shown by mutableIntStateOf(0)
@@ -148,7 +148,7 @@ class StatsScreenshots {
                     val stats =
                         remember {
                             StatsStore(
-                                dayVerdict?.let { FakeStatsApi(studied, dayVerdict = it) } ?: FakeStatsApi(studied),
+                                FakeStatsApi(studied, evenWeek),
                                 AppCache(
                                     session,
                                     CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),

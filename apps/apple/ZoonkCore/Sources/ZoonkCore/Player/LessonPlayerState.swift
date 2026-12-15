@@ -414,6 +414,23 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     answers[stepId] = answer
   }
 
+  public mutating func pickFirst(_ optionId: String) {
+    guard phase == .playing, position == 0, let step = currentStep,
+      step.id == lessonOrder.first, answers.isEmpty, results.isEmpty
+    else { return }
+
+    switch step.content {
+    case .hook(let hook) where hook.variant == .guess:
+      let answer = LessonAnswer.hookGuess(optionId: optionId)
+      guard let grade = LessonGrading.gradeHook(hook, optionId: optionId) else { return }
+      select(answer, for: step.id)
+      resolve(step.id, result: LessonStepResult(grade), counts: false)
+    case .check(let check) where check.options.contains(where: { $0.id == optionId }):
+      select(.check(optionId: optionId), for: step.id)
+    default: break
+    }
+  }
+
   public mutating func tryAgain() {
     guard phase == .playing, isSelfCorrecting, let id = currentStep?.id else {
       return
@@ -508,7 +525,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
 
     switch step.content {
-    case .typedAnswer(let content):
+    case .typedAnswer(let content) where step.isWriting:
       checkFailed = false
       recovery?[stepId] = nil
       phase = .feedback
@@ -792,6 +809,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   public mutating func startRun(
     runId: String,
     answers runAnswers: [LessonRunAnswer],
+    place: LessonPlace? = nil,
     held: [LessonRunAnswer] = [],
     startedAt: Date = .distantPast,
     hyperdrive: LessonHyperdriveStart = .none,
@@ -814,14 +832,20 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     if keepsScreen {
       fillUntouched(from: known, workedStepIds: workedStepIds)
+      var protected = workedStepIds
+      if let currentStep { protected.insert(currentStep.id) }
+      restoreMarks(place, keeping: protected)
+      if notice == nil, let currentStep { notice = recovery?[currentStep.id] }
       return
     }
 
     // A skip made as the lesson opened is made again where the run places the learner, so "Turn
     // back on" still puts its screens back.
-    let skipped = known.isEmpty ? nil : takeBackSkip()
-    if !firstVerdicts.isEmpty || skipped != nil { resetForResume() }
-    resume(from: known)
+    let skipped = known.isEmpty && place == nil ? nil : takeBackSkip()
+    if position != 0 || !results.isEmpty || !revealed.isEmpty || skipped != nil || recovery != nil {
+      resetForResume()
+    }
+    resume(from: known, place: place)
 
     if let skipped {
       skipAhead(skipped.notice, opening: true, now: .now) { skipped.leftOut.contains($0.id) }
@@ -842,7 +866,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// left out on this device), the finish fails instead, or the learner would replay the lesson
   /// without end.
   public mutating func resync(
-    answers runAnswers: [LessonRunAnswer], optionalStepIds: [String] = [],
+    answers runAnswers: [LessonRunAnswer], place: LessonPlace? = nil,
+    optionalStepIds: [String] = [],
     lesson: [LessonStep] = [], now: Date = .now
   ) {
     guard phase == .completed else {
@@ -854,7 +879,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     let answered = Set(known.map(\.stepId))
     var recovered = restoringPictures(from: lesson, optionalStepIds: optionalStepIds)
     recovered.resetForResume()
-    recovered.resume(from: known)
+    recovered.resume(from: known, place: place)
+    if let last = lessonOrder.last {
+      recovered.restoreMarks(snapshot(stepId: last, atMap: false))
+    }
 
     for id in lessonOrder where recovered.answers[id] != answers[id] {
       recovered.rounds[id, default: 0] += 1
@@ -862,6 +890,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     let missing = recovered.queue.filter {
       steps[$0]?.isAnswerable == true && !answered.contains($0)
+        && recovered.results[$0]?.isSampleAnswer != true
     }
 
     guard let first = missing.first, let position = recovered.queue.firstIndex(of: first) else {
@@ -872,6 +901,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     recovered.recovery = Dictionary(
       missing.map { ($0, unavailableStepIds.contains($0) ? .pictureReady : .answerNotSaved) },
       uniquingKeysWith: { reason, _ in reason })
+    recovered.completion = nil
     recovered.enter(position, now: now)
     self = recovered
   }
@@ -1231,16 +1261,15 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     a == nil || b == nil || a == b
   }
 
-  /// The opening guess is never sent, so the one made here stays.
   private mutating func resetForResume() {
+    skippedWritingStepIds.removeAll { results[$0]?.isSampleAnswer == true }
     let leftOut = unavailableStepIds + skippedWritingStepIds
-    let steps = steps
-    let isGuess = { (id: String) in steps[id]?.kind == .hook }
     queue = lessonOrder.filter { !leftOut.contains($0) }
     position = 0
     phase = queue.isEmpty ? .completed : .playing
-    answers = answers.filter { isGuess($0.key) }
-    results = results.filter { isGuess($0.key) }
+    answers = [:]
+    results = [:]
+    recovery = nil
     firstVerdicts = [:]
     firstVerdictAttemptIds = [:]
     answerOrder = []
@@ -1254,7 +1283,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     skipRestore = nil
     notice = nil
     isSelfCorrecting = false
-    completion = nil
+    completion = queue.isEmpty ? Completion(status: .ready) : nil
     reviewing = false
   }
 
@@ -1267,9 +1296,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       firstVerdictAttemptIds[answer.stepId] = answer.result.attemptId
     }
     let inPlay = currentStep.flatMap { results[$0.id] == nil ? $0.id : nil }
-    let saved = known.filter {
-      $0.stepId != inPlay && !workedStepIds.contains($0.stepId) && answers[$0.stepId] == nil
-        && results[$0.stepId] == nil
+    let saved = known.filter { answer in
+      let id = answer.stepId
+      if results[id]?.isSampleAnswer == true { return true }
+      guard id != inPlay, !workedStepIds.contains(id) else { return false }
+      return steps[id]?.kind == .challenge || (answers[id] == nil && results[id] == nil)
     }
 
     guard !saved.isEmpty else {
@@ -1277,6 +1308,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
 
     let ids = saved.map(\.stepId)
+    skippedWritingStepIds.removeAll { ids.contains($0) }
     let firsts = saved.enumerated().filter { index, answer in
       ids.firstIndex(of: answer.stepId) == index
     }.map(\.element)
@@ -1305,6 +1337,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     retried.formUnion(owed)
 
     for answer in saved {
+      recovery?[answer.stepId] = nil
       results[answer.stepId] = answer.result
       answers[answer.stepId] = answer.answer
 
@@ -1316,10 +1349,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   /// A lesson the learner comes back to continues where they left off: each screen they answered
   /// shows their last answer and counts with their first, a check they missed once comes back at
-  /// the end, and the lesson opens at the first screen still to answer, after the reading that
-  /// leads to it.
-  public mutating func resume(from known: [LessonRunAnswer]) {
-    guard !known.isEmpty else {
+  /// the end, and the saved place never skips a question still to answer.
+  public mutating func resume(from known: [LessonRunAnswer], place: LessonPlace? = nil) {
+    let place = place.flatMap { steps[$0.stepId] != nil ? $0 : nil }
+    guard !queue.isEmpty, !known.isEmpty || place != nil else {
       return
     }
 
@@ -1360,6 +1393,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       }
     }
 
+    restoreMarks(place)
     if let last = known.last, last.counts, last.result.checked, !last.isCorrect,
       let answer = last.answer, steps[last.stepId]?.hasWordBank(answer: answer) == true,
       counted.count(where: { $0.stepId == last.stepId }) == 1,
@@ -1372,21 +1406,126 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return
     }
 
-    let answered = Set(ids)
-    let steps = steps
-    let isAnswerable = { (id: String) in steps[id]?.isAnswerable == true }
-    let open = queue.indices.first { index in
-      isAnswerable(queue[index]) && (index >= lessonLength || !answered.contains(queue[index]))
+    let open =
+      queue.indices.first { index in
+        let id = queue[index]
+        return steps[id]?.isAnswerable == true && (index >= lessonLength || results[id] == nil)
+      } ?? queue.count
+    let last = queue[..<open].lastIndex { steps[$0]?.isAnswerable == true }
+    let target: Int
+    if recovery != nil || (place?.atMap == true && hasMap) {
+      target = open
+    } else {
+      let reached = place.flatMap { queue.firstIndex(of: $0.stepId) } ?? 0
+      let afterScore =
+        last.map { index in
+          let id = queue[index]
+          let keepFeedback = steps[id]?.kind == .challenge || results[id]?.isSampleAnswer == true
+          return keepFeedback ? index : index + 1
+        } ?? 0
+      target = min(open, max(reached, afterScore))
     }
 
-    guard let open else {
+    if target < queue.count {
+      enter(target, now: .now)
+    } else {
       position = max(queue.count - 1, 0)
       end(.ready, now: .now)
-      return
     }
+  }
 
-    let readingBefore = queue[..<open].lastIndex { isAnswerable($0) }
-    enter(readingBefore.map { $0 + 1 } ?? 0, now: .now)
+  public func place(after previous: LessonPlace? = nil, workedStepIds: Set<String>? = nil)
+    -> LessonPlace?
+  {
+    guard quickCheck == nil, !isSecondTry, phase != .completed,
+      let id = phase == .map ? lessonOrder.last : currentStep?.id,
+      let index = lessonOrder.firstIndex(of: id)
+    else { return nil }
+
+    let prior = previous.flatMap { lessonOrder.firstIndex(of: $0.stepId) } ?? 0
+    return snapshot(
+      stepId: lessonOrder[max(index, prior)], atMap: phase == .map || previous?.atMap == true,
+      workedStepIds: workedStepIds)
+  }
+
+  private func snapshot(stepId: String, atMap: Bool, workedStepIds: Set<String>? = nil)
+    -> LessonPlace
+  {
+    var place = LessonPlace(atMap: atMap, stepId: stepId)
+    for id in lessonOrder {
+      if let reason = recovery?[id] {
+        place.missing.append(.init(pictureReady: reason == .pictureReady, stepId: id))
+      }
+      if let workedStepIds, !workedStepIds.contains(id) { continue }
+      switch steps[id]?.content {
+      case .hook(let hook) where hook.asksGuess && results[id] != nil:
+        let pick: String? = if case .hookGuess(let optionId) = answers[id] { optionId } else { nil }
+        place.guesses.append(.init(optionId: pick, stepId: id))
+      case .workedExample:
+        if let shown = revealed[id] ?? (currentStep?.id == id ? 1 : nil) {
+          place.examples.append(.init(shown: shown, stepId: id))
+        }
+      case .challenge:
+        if let shown = revealed[id], shown > 0 {
+          let confirmed = Array(challengePicks(id).prefix(shown - 1))
+          place.challenges.append(.init(choiceIds: confirmed, stepId: id))
+        }
+      case .typedAnswer where results[id]?.isSampleAnswer == true:
+        place.samples.append(id)
+      default: break
+      }
+    }
+    return place
+  }
+
+  private mutating func restoreMarks(_ place: LessonPlace?, keeping protected: Set<String> = []) {
+    guard let place, steps[place.stepId] != nil else { return }
+    for guess in place.guesses where !protected.contains(guess.stepId) {
+      let id = guess.stepId
+      guard let step = steps[id], case .hook(let hook) = step.content, hook.asksGuess,
+        results[id] == nil
+      else { continue }
+      let grade =
+        if let optionId = guess.optionId {
+          LessonGrading.gradeHook(hook, optionId: optionId)
+        } else {
+          LessonGrading.revealHook(hook)
+        }
+      if let grade {
+        answers[id] = guess.optionId.map { .hookGuess(optionId: $0) }
+        results[id] = LessonStepResult(grade)
+      }
+    }
+    for example in place.examples where !protected.contains(example.stepId) {
+      let id = example.stepId
+      guard case .workedExample(let content) = steps[id]?.content,
+        example.shown > 0
+      else { continue }
+      revealed[id] = max(revealed[id] ?? 1, min(example.shown, content.steps.count))
+    }
+    for branch in place.challenges where !protected.contains(branch.stepId) {
+      let id = branch.stepId
+      guard results[id] == nil, case .challenge(let content) = steps[id]?.content,
+        ChallengeWalk(content, choiceIds: branch.choiceIds) != .invalid
+      else { continue }
+      answers[id] = branch.choiceIds.isEmpty ? nil : .challenge(choiceIds: branch.choiceIds)
+      revealed[id] = branch.choiceIds.count + 1
+    }
+    for id in place.samples where !protected.contains(id) && results[id] == nil {
+      guard steps[id]?.isWriting == true, case .typedAnswer(let content) = steps[id]?.content else {
+        continue
+      }
+      results[id] = .sampleAnswer(content.sampleAnswer)
+      addSkippedWriting([id])
+    }
+    for missing in place.missing {
+      let id = missing.stepId
+      guard queue.contains(id), results[id] == nil, steps[id]?.isAnswerable == true else {
+        continue
+      }
+      if recovery == nil { recovery = [:] }
+      recovery?[id] = missing.pictureReady ? .pictureReady : .answerNotSaved
+    }
   }
 }
 

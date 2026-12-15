@@ -38,6 +38,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -76,8 +77,6 @@ import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.components.rememberMoveFocus
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.scaffold.BottomBarBand
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.api.models.WarmUpDeck
@@ -312,13 +311,14 @@ private fun WaitStrip(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val percent = formatPercent(if (ready) 1.0 else share.toDouble(), currentLocale())
+    val readyLabel = stringResource(R.string.warm_up_first_lesson_ready)
     Column(
         modifier
             .fillMaxWidth()
             .then(if (ready) Modifier else Modifier.clickable(onClick = onClick))
             .semantics(mergeDescendants = true) {
-                stateDescription = percent
+                liveRegion = LiveRegionMode.Polite
+                if (lessonReady && lessonLine != null && lessonLine != readyLabel) stateDescription = readyLabel
             }.padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -329,7 +329,7 @@ private fun WaitStrip(
                 } else {
                     CircularProgressIndicator(
                         progress = { share },
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(16.dp).clearAndSetSemantics {},
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.tertiary,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,

@@ -1,15 +1,26 @@
 import SwiftUI
 
 extension ScorePatterns {
-  /// An even week's word, where a best week names its day: Statistics' Best day value and the big
-  /// word of Patterns' "Same every day".
-  static var sameEveryDay: String {
+  static var similarScores: String {
     String(
-      localized: "Same", table: "Progress",
-      comment:
-        "When the learner scores about the same on every weekday: the Statistics overview's Best day value, and the big word of the Patterns page's “Same every day”. Keep it to one short word."
-    )
+      localized: "Similar scores", table: "Progress",
+      comment: "The weekdays with enough answers have similar scores.")
   }
+
+  var bestDays: [ProgressWeekday] {
+    Self.week.filter { weekday in dayVerdict.best.contains { $0.weekday == weekday } }
+  }
+
+  var bestDayTitle: Text {
+    bestDays.count > 1
+      ? Text(
+        "Best days", tableName: "Progress", comment: "Two or more weekdays share the highest score."
+      ) : Text("Best day", tableName: "Progress")
+  }
+
+  static let week: [ProgressWeekday] = [
+    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+  ]
 }
 
 struct PatternsStatsView: View {
@@ -20,19 +31,14 @@ struct PatternsStatsView: View {
       patterns in
       PatternsFinding(patterns: patterns)
 
-      VStack(alignment: .leading, spacing: 12) {
-        StatsColumns(minimumWidth: 760) {
+      StatsColumns(minimumWidth: 760) {
+        VStack(alignment: .leading, spacing: 12) {
           WeekPatterns(patterns: patterns)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-          TimeRings(
-            patterns: patterns, showsLegend: patterns.timesHaveDash && !patterns.weekHasDash
-          )
+          if patterns.weekHasDash { PatternLegend() }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        TimeRings(patterns: patterns, showsLegend: patterns.timesHaveDash)
           .frame(maxWidth: .infinity, alignment: .topLeading)
-        }
-
-        if patterns.weekHasDash {
-          PatternLegend()
-        }
       }
     }
     .loads(progress.patterns)
@@ -49,8 +55,6 @@ extension ScorePatterns {
   }
 }
 
-/// What a dash stands for: under both charts when a weekday has one, and under the times when only
-/// they do, so it never sits beside a chart without a dash.
 private struct PatternLegend: View {
   var body: some View {
     let notEnough = String(
@@ -279,10 +283,6 @@ private struct PatternColumnView: View {
 private struct WeekPatterns: View {
   let patterns: ScorePatterns
 
-  private static let week: [ProgressWeekday] = [
-    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
-  ]
-
   var body: some View {
     PatternChart(
       title: Text(
@@ -295,13 +295,13 @@ private struct WeekPatterns: View {
       bestLabel: String(
         localized: "Best day", table: "Progress",
         comment: "The day of the week the learner answers best"),
-      columns: Self.week.compactMap { weekday in
+      columns: ScorePatterns.week.compactMap { weekday in
         patterns.weekdays.first { $0.weekday == weekday }
       }.map { day in
         PatternColumn(
           id: day.weekday.rawValue, name: day.weekday.localizedTitle(),
           shortName: day.weekday.localizedShortTitle(), performance: day.performance,
-          isBest: day.weekday == patterns.dayVerdict.best?.weekday,
+          isBest: patterns.bestDays.contains(day.weekday),
           minimumAnswers: patterns.minimumAnswers)
       },
       minimumAnswers: patterns.minimumAnswers)
@@ -318,38 +318,30 @@ private struct PatternsFinding: View {
 
   var body: some View {
     switch patterns.dayVerdict {
-    case .best(let best):
-      let day = best.weekday.localizedTitle()
-
+    case .best:
       VStack(alignment: .leading, spacing: 0) {
-        HStack(spacing: Self.gap) {
-          Image(systemName: "crown")
-            .resizable()
-            .scaledToFit()
-            .frame(width: crown, height: crown)
-            .foregroundStyle(.success)
-            .accessibilityHidden(true)
+        ForEach(patterns.bestDays, id: \.self) { weekday in
+          let day = weekday.localizedTitle()
+          HStack(spacing: Self.gap) {
+            Image(systemName: "crown")
+              .resizable()
+              .scaledToFit()
+              .frame(width: crown, height: crown)
+              .foregroundStyle(.success)
+              .accessibilityHidden(true)
 
-          LeadReadout(text: day, lead: day, style: .findingReadout)
+            LeadReadout(text: day, lead: day, style: .findingReadout)
+          }
+
         }
-
-        Text(
-          "Best day", tableName: "Progress", comment: "The day of the week the learner answers best"
-        )
-        .typeStyle(.rowTitle)
-        .foregroundStyle(.mutedForeground)
-        .padding(.leading, crown + Self.gap)
+        patterns.bestDayTitle
+          .typeStyle(.rowTitle)
+          .foregroundStyle(.mutedForeground)
+          .padding(.leading, crown + Self.gap)
       }
       .accessibilityElement(children: .combine)
     case .even:
-      let same = ScorePatterns.sameEveryDay
-
-      LeadReadout(
-        text: String(
-          localized: "\(same) every day", table: "Progress",
-          comment:
-            "The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label."
-        ), lead: same, style: .findingReadout)
+      Text(verbatim: ScorePatterns.similarScores).typeStyle(.lead.weight(.medium))
     case .notEnough:
       Text("Answer more questions to see when you do best.", tableName: "Progress")
         .typeStyle(.lead.weight(.medium))
@@ -387,7 +379,7 @@ private struct TimeRings: View {
       PatternColumn(
         id: time.daypart.rawValue, name: String(localized: time.daypart.localizedTitle),
         hours: time.daypart.localizedTimeRange(), performance: time.performance,
-        isBest: time.daypart == patterns.timeVerdict.best?.daypart,
+        isBest: patterns.timeVerdict.best.contains { $0.daypart == time.daypart },
         minimumAnswers: patterns.minimumAnswers)
     }
   }

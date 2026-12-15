@@ -42,6 +42,7 @@ import com.zoonk.android.feature.saves.UnavailableSaveRow
 import com.zoonk.android.feature.subscription.ALLOWANCE_SHOWS_FROM
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.ui.components.AllowanceCells
+import com.zoonk.android.ui.components.BookmarkHint
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.HeldSlot
@@ -557,7 +558,10 @@ internal fun LazyListScope.savedTab(
         (actions.state.savedShown ?: mindMaps.saved).saveSections({ it.available }) { actions.saved(it.target, true) }
     if (opens.isEmpty() && gone.isEmpty()) {
         item(key = "saved-empty", contentType = "empty") {
-            TabEmpty(R.string.mindmaps_saved_empty)
+            Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+                TabEmpty(R.string.mindmaps_saved_empty)
+                BookmarkHint(map = true)
+            }
         }
         return
     }

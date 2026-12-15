@@ -47,7 +47,7 @@ private struct SpeakingPaperView: View {
   private var content: some View {
     switch paper.state {
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
     case .empty, .failed(.notFound):
       NotFoundView()
     case .failed:

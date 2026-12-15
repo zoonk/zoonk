@@ -1,4 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
+import { getNumberFormatter } from "@zoonk/utils/localized-number";
+import { formatMoney, splitMoneyUnit, withUnit } from "@zoonk/utils/math-answer";
 import { getStepQuestion } from "../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../lesson-player/_utils/step-sample-answer";
 import { gradeMistakeItem, toMistakeQuestion } from "./mistake-item";
@@ -25,11 +27,27 @@ function sameAnswers(left: string, right: string | null | undefined): boolean {
   return isDeepStrictEqual(answerParts(left), answerParts(right ?? ""));
 }
 
+type ItemReplay = Extract<MistakeReplay, { kind: "item" }>;
+
+function sameStimulus({
+  saved,
+  shown,
+}: {
+  saved: MistakeSnapshot;
+  shown: Pick<MistakeSnapshot, "context" | "image" | "set" | "visual">;
+}): boolean {
+  const fields = ["context", "image", "set", "visual"] as const;
+
+  return fields.every(
+    (name) => saved[name] === undefined || isDeepStrictEqual(saved[name], shown[name]),
+  );
+}
+
 function matchesItemSource({
   replay,
   saved,
 }: {
-  replay: Extract<MistakeReplay, { kind: "item" }>;
+  replay: ItemReplay;
   saved: MistakeSnapshot;
 }): boolean {
   const showing = replay.item.id;
@@ -43,11 +61,86 @@ function matchesItemSource({
     return false;
   }
 
-  const shown = toMistakeQuestion({ replay, showing });
-  const fields = ["context", "image", "set", "visual"] as const;
+  return sameStimulus({ saved, shown: toMistakeQuestion({ replay, showing }) });
+}
 
-  return fields.every(
-    (name) => saved[name] === undefined || isDeepStrictEqual(saved[name], shown[name]),
+const LEGACY_PLACES = 4;
+const CENT = 0.01;
+
+function legacyAnswer({
+  language,
+  unit,
+  value,
+}: {
+  language: string;
+  unit: string | null;
+  value: number;
+}) {
+  const money = splitMoneyUnit(unit);
+
+  if (money && !money.rest) {
+    return formatMoney({
+      currency: money.currency,
+      locale: language,
+      maximumFractionDigits: 2,
+      value,
+    });
+  }
+
+  const magnitude = Math.abs(value);
+
+  const options =
+    magnitude > 0 && magnitude < CENT
+      ? { maximumSignificantDigits: 2 }
+      : { maximumFractionDigits: 2 };
+
+  return withUnit(getNumberFormatter(language, options).format(value), unit);
+}
+
+/** Only the original attempt can disambiguate draws that rounded to the same saved text. */
+export function matchesRecordedMathSource({
+  replay,
+  snapshot,
+}: {
+  replay: ItemReplay;
+  snapshot: unknown;
+}): boolean {
+  const saved = readMistakeSnapshot(snapshot);
+  const { item, math } = replay;
+
+  if (!saved.question || !math || item.format !== "numeric") {
+    return false;
+  }
+
+  if (matchesItemSource({ replay, saved })) {
+    return true;
+  }
+
+  const { content, language } = item;
+
+  const formatter = getNumberFormatter(language, {
+    maximumFractionDigits: LEGACY_PLACES,
+    useGrouping: "min2",
+  });
+
+  const fill = (text: string) =>
+    Object.entries(math.values).reduce(
+      (result, [name, value]) => result.replaceAll(`{${name}}`, formatter.format(value)),
+      text,
+    );
+
+  const context = content.context ? fill(content.context) : null;
+  const question = fill(content.question);
+
+  const prompt =
+    saved.context === undefined ? [context, question].filter(Boolean).join(" ") : question;
+
+  const correct = legacyAnswer({ language, unit: content.math.unit, value: math.answer });
+
+  return (
+    sameText(saved.question, prompt) &&
+    (!saved.correctAnswer || sameText(saved.correctAnswer, correct)) &&
+    sameStimulus({ saved, shown: { ...toMistakeQuestion({ replay, showing: item.id }), context } })
   );
 }
 

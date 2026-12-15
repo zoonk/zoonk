@@ -28,7 +28,7 @@ export function DidntGetItButton() {
   return (
     <Button
       aria-haspopup={buddy.popup}
-      className="text-muted-foreground w-fit"
+      className="w-fit underline underline-offset-4"
       edge="start"
       data-slot="didnt-get-it"
       onClick={() => buddy.openAndAsk("simpler")}

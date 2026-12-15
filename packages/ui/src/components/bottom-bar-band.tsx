@@ -212,7 +212,7 @@ function useAnswerAboveBar() {
     const observer = new ResizeObserver(() => {
       const height = bar.offsetHeight;
 
-      if (height > last.height) {
+      if (height > last.height && band.current?.childElementCount) {
         keepAnswerVisible({ bar, growth: height - last.height });
       }
 

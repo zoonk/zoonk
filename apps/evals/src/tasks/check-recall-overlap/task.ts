@@ -62,6 +62,13 @@ export const checkRecallOverlapTask: Task<
   generate: checkRecallOverlap,
   id: "check-recall-overlap",
   name: "Check recall overlap",
+  priorities: {
+    distribution: "shared",
+    first: "quality",
+    reads: "The mock writer drops familiar questions",
+    reason: "A repeated case can inflate a mock score",
+    waits: "The mock is being prepared for a learner",
+  },
   score: scoreCheckRecallOverlap,
   testCases: TEST_CASES,
 };

@@ -14,8 +14,6 @@ const READ_KINDS = new Set<StepKind>([
   "workedExample",
 ]);
 
-const RETRY_KINDS = new Set<StepKind>(["activity", "check"]);
-
 const EXPLAINING_KINDS = new Set<StepKind>(["explanation", "workedExample"]);
 
 const QUESTION_KINDS = new Set<StepKind>(["activity", "check", "typedAnswer"]);
@@ -54,10 +52,6 @@ export function hasWordBank(step: PlayableLibraryStep): boolean {
 
 export function canSelfCorrect({ answer, step }: Answered): boolean {
   return hasWordBank(step) || givenSpokenMode({ answer, step }) === "listen";
-}
-
-export function isRetryStep(step: PlayableLibraryStep): boolean {
-  return RETRY_KINDS.has(step.kind);
 }
 
 export function isQuestionStep(step: PlayableLibraryStep): boolean {

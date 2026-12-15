@@ -3,6 +3,7 @@ import { parseSavedLanguageLesson } from "@/lib/saved-language-lesson";
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
+import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { type LanguageLessonFixExpected, type LanguageLessonFixInput } from "./test-cases";
 
 /** A fix changes the item a finding names and what quotes it, never the rest of the lesson. */
@@ -32,6 +33,12 @@ export const scoreLanguageLessonFix: TaskScorer<LanguageLessonFixExpected> = ({
 
   if (!expected || !fixed) {
     return createFixedScore({ conclusion: "The output isn't a lesson.", score: 0 });
+  }
+
+  const problems = findLessonTextProblems(fixed);
+
+  if (problems.length > 0) {
+    return createFixedScore({ conclusion: problems.join(" "), score: 0 });
   }
 
   const changed = countChangedItems(input.lesson, fixed);

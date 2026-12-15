@@ -26,6 +26,7 @@ export function getReasonDetails({
 
   return {
     reason: words ?? reason,
+    reasonChoice: reason,
     ...(aim && { targetScore: aim }),
     ...(cardFocus && { languageFocus: getReasonLanguageFocus({ cardFocus, reason }) }),
   };

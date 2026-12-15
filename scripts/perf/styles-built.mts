@@ -1,5 +1,5 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { z } from "zod";
 import { budgetProblems } from "./styles.mts";
@@ -90,6 +90,7 @@ export function builtDocumentProblems({ app, dist }: { app: string; dist: string
       ),
       fonts: fonts.map((href) => assetSize(href)),
       html,
+      sheets: styles.map((href) => `${basename(href)} ${assetSize(href)}`).join(" + "),
       where,
     });
   }

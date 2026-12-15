@@ -11,9 +11,11 @@ export type OwnMindMapResult =
 
 /**
  * The learner's own map: its waiting state and its result at one address. Another account's map,
- * private or not, isn't found, the same as an id that names nothing. Uncached: clients poll it.
+ * private or not, isn't found, the same as an id that names nothing.
  */
 export async function getOwnMindMap(id: string): Promise<OwnMindMapResult> {
+  "use cache: private";
+
   const session = await getSession();
 
   if (!session) {
@@ -40,6 +42,8 @@ export type OwnMindMapsResult =
 
 /** Each map once, as the learner's newest row for it; requests that made no map aren't listed. */
 export async function listOwnMindMaps(): Promise<OwnMindMapsResult> {
+  "use cache: private";
+
   const session = await getSession();
 
   if (!session) {

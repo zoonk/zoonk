@@ -47,7 +47,7 @@ export type LearnerLookUpFound =
         link: TutorLink | null;
         open: boolean;
         /** Null before the plan is built. */
-        plan: { lessonsDone: number; lessonsTotal: number } | null;
+        plan: { lessonsStudied: number; lessonsTestedOut: number; lessonsTotal: number } | null;
         /** `active`, `paused` or `completed`. */
         status: string;
         thisGoal: boolean;
@@ -151,7 +151,7 @@ export const LEARNER_LOOKUP_USES: Record<LearnerLookUp, string> = {
   courses:
     "the courses they study, most recent first, each with the lessons they finished and how far they are (`percentDone`), and whether it's the course this goal is built on. Narrow it with `query` (a course's title). For their courses outside this goal.",
   goals:
-    "every goal they have (not archived): its title, kind and status, the one the app has open (`open`) and the one this conversation is about (`thisGoal`), an exam's date, and its plan's lessons done of the total. For their other goals or how they compare.",
+    "every goal they have (not archived): its title, kind and status, the one the app has open (`open`) and the one this conversation is about (`thisGoal`), an exam's date, and its plan's studied, tested-out and total lesson counts. A test showed they already knew the tested-out lessons. Never say they studied or completed those. For their other goals or how they compare.",
   missions:
     "today's missions as Today shows them (done of total, status, each linked while still to do), and the Brain Power they earned today and in all. For what's left of today's missions or their Brain Power.",
   progress:

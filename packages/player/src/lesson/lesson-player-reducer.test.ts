@@ -27,7 +27,7 @@ import {
   type LessonRunAnswers,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
-import { toRunAnswer } from "./use-held-answers";
+import { toRunAnswers } from "./use-held-answers";
 
 const STARTED_AT = "2026-10-05T10:00:00.000Z";
 const ANSWERED_AT = "2026-10-05T10:01:00.000Z";
@@ -548,7 +548,7 @@ describe(lessonPlayerReducer, () => {
     );
 
     expect(getCurrentStep(halfway)?.id).toBe("case");
-    expect(getLessonScreen(halfway).primary).toMatchObject({ disabled: false, label: "check" });
+    expect(getLessonScreen(halfway).primary).toMatchObject({ disabled: false, label: "confirm" });
   });
 
   it("skips the rest of a skipped activity's screens and goes on from where the learner is", () => {
@@ -1108,6 +1108,45 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(retry).canExplainFirst).toBe(false);
   });
 
+  it("keeps a skipped guess and a worked example's revealed steps while an earlier required answer limits the saved place", () => {
+    const steps = [
+      hookGuessStep("hook"),
+      workedExampleStep("example"),
+      checkStep("q1"),
+      summaryStep("sum"),
+    ];
+
+    const before = play(steps, [
+      { counts: false, result: stepResult(false), stepId: "hook", type: "checkResolved" },
+      { type: "continue" },
+      { type: "continue" },
+    ]);
+
+    const run = runStarted({ answers: [], held: [] });
+    const opened = play(steps, [{ ...run, place: before.localPlace }]);
+
+    expect([getCurrentStep(opened)?.id, opened.revealed.example]).toStrictEqual(["example", 2]);
+
+    const guess = lessonPlayerReducer(opened, { direction: "prev", type: "navigate" });
+
+    expect([guess.phase, guess.results.hook?.correctAnswer, guess.answers.hook]).toStrictEqual([
+      "feedback",
+      "No",
+      undefined,
+    ]);
+
+    const reached = playOn(before, [
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("q1", true),
+      { type: "continue" },
+    ]);
+
+    const clamped = play(steps, [{ ...run, place: reached.localPlace }]);
+
+    expect([getCurrentStep(clamped)?.id, clamped.phase]).toStrictEqual(["q1", "playing"]);
+  });
+
   it("opens a run the learner comes back to at the first screen still to answer", () => {
     const steps = [
       hookGuessStep("hook"),
@@ -1254,6 +1293,18 @@ describe(lessonPlayerReducer, () => {
     expect(recovered).toMatchObject({ notice: "answerNotSaved", phase: "playing" });
     expect(recovered.queue).toStrictEqual(["e1", "q1", "e2", "pictured", "e3", "q3", "sum"]);
     expect(getCurrentStep(recovered)?.id).toBe("q1");
+
+    const reopened = play(steps, [
+      {
+        ...runStarted({ answers: [runAnswer("q1", true), runAnswer("q3", true)], held: [] }),
+        place: recovered.localPlace,
+      },
+    ]);
+
+    expect([getCurrentStep(reopened)?.id, reopened.notice]).toStrictEqual([
+      "pictured",
+      "pictureReady",
+    ]);
 
     const back = lessonPlayerReducer(recovered, { direction: "prev", type: "navigate" });
 
@@ -1905,7 +1956,7 @@ describe(lessonPlayerReducer, () => {
   it("shows an answer this device still holds with the verdict the device gave it", () => {
     const steps = [checkStep("q1"), explanationStep("e1"), checkStep("q2")];
 
-    const held = toRunAnswer({
+    const held = toRunAnswers({
       check: {
         answer: { kind: "check", optionId: "wrong" },
         answeredAt: ANSWERED_AT,
@@ -1918,7 +1969,7 @@ describe(lessonPlayerReducer, () => {
       lesson: { id: "lesson", language: "en", steps },
     });
 
-    const placed = play(steps, [{ answers: [held], type: "unsentPlaced" }]);
+    const placed = play(steps, [{ answers: held, type: "unsentPlaced" }]);
     const back = lessonPlayerReducer(placed, { direction: "prev", type: "navigate" });
 
     expect([getCurrentStep(back)?.id, back.phase, back.answers.q1]).toStrictEqual([
@@ -2022,7 +2073,7 @@ describe(lessonPlayerReducer, () => {
     });
 
     const lastLeft = play(
-      [explanationStep("e1"), checkStep("q1"), summaryStep("sum")],
+      [explanationStep("e1"), checkStep("q1")],
       [{ answers: [miss, miss], type: "unsentPlaced" }],
     );
 
@@ -2032,8 +2083,8 @@ describe(lessonPlayerReducer, () => {
 
     expect([retry.phase, retry.queue, getCurrentStep(retry)?.id]).toStrictEqual([
       "playing",
-      ["e1", "q1", "sum", "q1"],
-      "sum",
+      ["e1", "q1", "q1"],
+      "q1",
     ]);
   });
 

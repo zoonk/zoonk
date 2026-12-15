@@ -22,19 +22,13 @@ internal class PollState(
     val restart: () -> Unit,
 )
 
-/**
- * Runs [poll] every 5 seconds while [active] and the app is in the foreground, as main does while
- * lessons are outlined; [poll] says whether it read [read] again. It gives up after 3 failed reads in
- * a row, or once a learner's ask for lessons could have lapsed with nothing read again: the server
- * stops waiting on an ask after 15 minutes, so the poll one interval later reads the day without it.
- * Each read again waits that long anew. A new [context] (another goal or day) starts over.
- */
+/** Only the initial plan wait offers Reconnect after repeated unchanged reads. */
 @Composable
 internal fun pollWhile(
     active: Boolean,
     read: Resource<*>,
     context: Any,
-    poll: suspend () -> Boolean = read.refreshShowingNew(),
+    poll: (suspend () -> Boolean)? = null,
 ): PollState {
     var stalled by remember(context) { mutableStateOf(false) }
     var round by remember(context) { mutableIntStateOf(0) }
@@ -50,10 +44,10 @@ internal fun pollWhile(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (!stalled) {
                 delay(INTERVAL)
-                val readAgain = poll()
+                val readAgain = poll?.invoke() ?: read.refreshShowingNew()
                 failures = if (read.freshState.value is LoadState.Failed) failures + 1 else 0
                 unchanged = if (readAgain) 0 else unchanged + 1
-                stalled = failures >= MAX_FAILURES || unchanged >= READS_UNTIL_ASK_LAPSES
+                stalled = failures >= MAX_FAILURES || (poll == null && unchanged >= PLAN_WAIT_READS)
             }
         }
     }
@@ -61,16 +55,13 @@ internal fun pollWhile(
     return PollState(active && stalled) { round++ }
 }
 
-private fun Resource<*>.refreshShowingNew(): suspend () -> Boolean =
-    {
-        val shown = state.value
-        refresh()
-        state.value != shown
-    }
+private suspend fun Resource<*>.refreshShowingNew(): Boolean {
+    val shown = state.value
+    refresh()
+    return state.value != shown
+}
 
 private val INTERVAL = 5.seconds
 
-/** Main's `OUTLINE_STALE_AFTER_MS`. */
-private val ASK_LAPSES_AFTER = 15.minutes
-private val READS_UNTIL_ASK_LAPSES = (ASK_LAPSES_AFTER / INTERVAL).toInt() + 1
+private val PLAN_WAIT_READS = (15.minutes / INTERVAL).toInt() + 1
 private const val MAX_FAILURES = 3

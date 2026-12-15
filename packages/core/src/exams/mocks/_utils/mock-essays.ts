@@ -70,11 +70,17 @@ export async function loadMockEssayViews({
     return { grades: new Map(), numericBlankItems: new Set(), views: [] };
   }
 
-  const attempts = await prisma.$queryRaw<{ answer: unknown }[]>`
-    SELECT answer FROM attempts
-    WHERE mock_exam_id = ${mock.id}::uuid AND user_id = ${mock.userId}::uuid
-      AND answer ->> 'itemId' = ANY(${itemIds}::text[])
-  `;
+  const [grading, attempts, items] = await Promise.all([
+    prisma.followUp.findUnique({
+      where: { userKindKey: { key: mock.id, kind: "gradeMockEssays", userId: mock.userId } },
+    }),
+    prisma.$queryRaw<{ answer: unknown }[]>`
+      SELECT answer FROM attempts
+      WHERE mock_exam_id = ${mock.id}::uuid AND user_id = ${mock.userId}::uuid
+        AND answer ->> 'itemId' = ANY(${itemIds}::text[])
+    `,
+    loadMockEssayItems(itemIds),
+  ]);
 
   const graded = new Map(
     attempts.flatMap(({ answer }) => {
@@ -82,8 +88,6 @@ export async function loadMockEssayViews({
       return saved?.mockPrompt ? [[saved.itemId, saved] as const] : [];
     }),
   );
-
-  const items = await loadMockEssayItems(itemIds.filter((itemId) => !graded.has(itemId)));
 
   const numericBlankItems = new Set<string>();
   const grades = new Map<string, CalibratedWritingGrade>();
@@ -135,6 +139,7 @@ export async function loadMockEssayViews({
         area: areas.get(essay.item.skillId) ?? null,
         context: essay.content.context,
         grade: null,
+        ...(text && grading && { grading: true }),
         itemId,
         question: essay.content.question,
         status: text ? "pending" : "blank",
