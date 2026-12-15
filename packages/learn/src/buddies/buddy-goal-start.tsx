@@ -75,7 +75,7 @@ export function BuddyGoalStart({
 
       <div className="mt-auto pb-3 lg:pb-6">
         <GoalBox
-          classNames={{ words: "[&>textarea]:max-h-[min(8rem,25dvh)]" }}
+          classNames={{ words: "[&>textarea]:[--field-limit:min(8rem,25dvh)]" }}
           defaultValue={draft}
           goal={goal}
           onPaste={getCarryingPaste(onOpenStart)}

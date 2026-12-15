@@ -1,4 +1,5 @@
 import { type PlanItem } from "@zoonk/db";
+import { isWorkFinished } from "../_utils/work-progress";
 import { LEARN_KINDS } from "../path/plan-item-rules";
 
 type Work = Pick<PlanItem, "kind" | "phase" | "status">;
@@ -8,7 +9,7 @@ export function isPathLesson(item: Pick<PlanItem, "kind" | "status">) {
 }
 
 export function isPathLessonFinished(item: Pick<PlanItem, "status">) {
-  return item.status === "done" || item.status === "testedOut";
+  return isWorkFinished(item.status);
 }
 
 function isRequiredChallenge(item: Work, phaseChallengesRequired: boolean) {

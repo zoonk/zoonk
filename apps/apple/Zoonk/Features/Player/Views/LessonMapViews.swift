@@ -132,8 +132,8 @@ struct LessonMapView: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
   }
@@ -156,7 +156,7 @@ private struct LessonMindMap: View {
     ) {
       Text(title)
         .typeStyle(.body.weight(.semibold))
-        .multilineTextAlignment(.center)
+        .multilineTextAlignment(.leading)
         .padding(.vertical, 8)
         .padding(.horizontal, 14)
         .background(.muted, in: .rect(cornerRadius: Radius.lg, style: .continuous))

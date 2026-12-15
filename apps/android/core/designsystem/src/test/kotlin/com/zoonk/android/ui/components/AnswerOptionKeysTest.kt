@@ -1,24 +1,17 @@
 package com.zoonk.android.ui.components
 
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertIsFocused
@@ -27,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.ui.theme.ZoonkTheme
 import org.junit.Assert.assertEquals
@@ -43,26 +37,24 @@ import org.junit.runner.RunWith
 class AnswerOptionKeysTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private val keys = ScreenKeys()
     private var picks by mutableStateOf(emptyList<Int>())
     private var checked by mutableStateOf(false)
     private var mainPresses by mutableIntStateOf(0)
 
     /** Three answers in a frame that, as a task's does, runs its main action on Enter once per press, checking them. */
     private fun showAnswers(role: Role) {
-        val frame = FocusRequester()
         lateinit var inputModes: InputModeManager
         compose.setContent {
             inputModes = LocalInputModeManager.current
             ZoonkTheme {
-                Surface {
+                keys.Host {
                     Column(
-                        Modifier.focusRequester(frame).focusable().onKeyEvent { event ->
-                            val enter = event.type == KeyEventType.KeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)
-                            if (enter && event.nativeKeyEvent.repeatCount == 0) {
-                                mainPresses++
-                                checked = true
-                            }
-                            enter
+                        Modifier.screenKeys { event ->
+                            if (!event.isMainKey) return@screenKeys false
+                            mainPresses++
+                            checked = true
+                            true
                         },
                     ) {
                         AnswerOptionGroup {
@@ -81,19 +73,11 @@ class AnswerOptionKeysTest {
                 }
             }
         }
-        // A key press puts the window in keyboard mode, where an answer takes focus.
-        compose.runOnIdle {
-            assertTrue(inputModes.requestInputMode(InputMode.Keyboard))
-            assertTrue(frame.requestFocus())
-        }
+        compose.runOnIdle { assertTrue(inputModes.requestInputMode(InputMode.Keyboard)) }
     }
 
     private fun focusSecondAnswer() {
-        compose.onRoot().performKeyInput {
-            pressKey(Key.Tab)
-            pressKey(Key.Tab)
-        }
-        compose.onNodeWithText("Option 2").assertIsFocused()
+        compose.onNodeWithText("Option 2").requestFocus().assertIsFocused()
     }
 
     private fun assertEnterPressesTheMainAction(role: Role) {
@@ -119,8 +103,12 @@ class AnswerOptionKeysTest {
 
         compose.onRoot().performKeyInput { pressKey(Key.Enter) }
         compose.waitForIdle()
-        compose.onRoot().performKeyInput { pressKey(Key.Enter) }
-        compose.waitForIdle()
+        compose.runOnIdle {
+            val enter = KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER)
+            assertTrue(keys.dispatch(enter))
+            assertTrue(keys.dispatch(KeyEvent.changeTimeRepeat(enter, enter.eventTime, 1)))
+            assertTrue(keys.dispatch(KeyEvent.changeAction(enter, KeyEvent.ACTION_UP)))
+        }
 
         assertEquals(2, mainPresses)
     }

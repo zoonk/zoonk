@@ -2,13 +2,17 @@
 
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
+import { useEffect, useEffectEvent, useRef } from "react";
+import { useStepsShown } from "../_components/steps";
 import { LearnLink } from "../learn-link";
-import { TaskMainLink } from "../shell/task-frame";
+import { type ResultPage } from "../session/story/result-story";
+import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
-import { getPracticedMock } from "./practiced-mock";
 
+/** The finished mock whose mistakes can be practiced now; null when it has none left to practice. */
 function usePracticedMock(): string | null {
-  return getPracticedMock(useMockScreen().runner.view);
+  const { mockId, practiceAvailable } = useMockScreen().runner.view;
+  return practiceAvailable ? mockId : null;
 }
 
 export function MockResultActions() {
@@ -49,4 +53,56 @@ export function MockResultContinue() {
       {t("Continue")}
     </LearnLink>
   );
+}
+
+/**
+ * The report's way on. Continue pressed while the mock still settles waits, then goes on by itself:
+ * to what the mock earned, or out of the report when it earned nothing.
+ */
+export function MockFinalAction({
+  onQueue,
+  page,
+  queued,
+}: {
+  onQueue: () => void;
+  page: ResultPage;
+  queued: boolean;
+}) {
+  const t = useExtracted();
+  const { hrefs, runner } = useMockScreen();
+  const shown = useStepsShown();
+  const exit = useRef<HTMLAnchorElement>(null);
+  const { settling } = runner.view;
+
+  const goOn = useEffectEvent(() => {
+    if (page.advance) {
+      page.advance(shown);
+    } else {
+      exit.current?.click();
+    }
+  });
+
+  useEffect(() => {
+    if (queued && !settling) {
+      goOn();
+    }
+  }, [queued, settling]);
+
+  if (settling || (queued && page.advance)) {
+    return (
+      <TaskMainButton busy={queued} onClick={onQueue}>
+        {t("Continue")}
+      </TaskMainButton>
+    );
+  }
+
+  if (queued) {
+    return (
+      <TaskMainLink busy href={hrefs.continue} ref={exit}>
+        {t("Continue")}
+      </TaskMainLink>
+    );
+  }
+
+  return page.next ?? <MockResultActions />;
 }

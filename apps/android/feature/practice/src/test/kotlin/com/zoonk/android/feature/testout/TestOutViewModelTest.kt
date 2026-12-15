@@ -190,6 +190,9 @@ class TestOutViewModelTest {
             val viewModel = viewModel()
             opened(viewModel)
 
+            viewModel.questionClock.pause()
+            clock += 20 * 60_000L
+            viewModel.questionClock.resume()
             questions.forEachIndexed { index, question ->
                 clock += 1_000L * (index + 1)
                 viewModel.answer(questions, question, if (index == 1) Answer.DontKnow else Answer.Choice(0))
@@ -219,6 +222,13 @@ class TestOutViewModelTest {
             assertEquals(1, viewModel.ui.value.failures)
             viewModel.answer(questions, questions[1], Answer.Choice(0))
             assertEquals(1, viewModel.ui.value.given)
+
+            viewModel.retry()
+            assertTrue(viewModel.ui.value.pending)
+            viewModel.answer(questions, questions[1], Answer.Choice(0))
+            advanceUntilIdle()
+            assertEquals(1, viewModel.ui.value.given)
+            assertEquals(2, viewModel.ui.value.failures)
 
             answerFails = false
             viewModel.retry()

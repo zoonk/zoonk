@@ -63,14 +63,14 @@ struct ProfileEditorView: View {
               comment: "[profile-or-buddy-name] Profile name field label"),
             isFocused: focusedField == .name, isInvalid: isNameTooLong
           ) {
-            TextField(
+            LabeledTextField(
               text: $name,
               prompt: Text(
                 "Your name",
                 tableName: "Account",
                 comment:
                   "Shown on a certificate where the learner's name goes, until they add one to their profile."
-              ).fieldPrompt()
+              )
             ) {
               Text(
                 "Name", tableName: "Account",
@@ -102,13 +102,13 @@ struct ProfileEditorView: View {
 
                 FittedTextInput(text: $username, limit: UsernameStatus.maxLength) {
                   text, selection in
-                  TextField(
+                  LabeledTextField(
                     text: text, selection: selection,
                     prompt: Text(
                       "username",
                       tableName: "Account",
                       comment: "Placeholder for the username field"
-                    ).fieldPrompt()
+                    )
                   ) {
                     Text("Username", tableName: "Account", comment: "Profile username field label")
                   }

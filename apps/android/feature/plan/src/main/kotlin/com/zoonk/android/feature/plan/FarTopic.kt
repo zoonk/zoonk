@@ -2,11 +2,13 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -28,7 +30,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -41,6 +43,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
@@ -51,7 +54,11 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.limitLifted
+import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
+import com.zoonk.android.ui.scaffold.CloseButton
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineChapter
 import com.zoonk.api.models.SkillOutlineGeneration
@@ -88,10 +95,11 @@ sealed interface FarTopicShown {
     /** The plan has nothing left to write for it: studied, settled or left out. */
     data object Unavailable : FarTopicShown
 
-    /** [stuck]: following the writing failed, so Try again follows it again instead of asking again. */
-    data class Unreachable(
-        val stuck: Boolean = false,
-    ) : FarTopicShown
+    enum class Unreachable : FarTopicShown {
+        Read,
+        Request,
+        Follow,
+    }
 
     data class Refused(
         val limit: Limit,
@@ -154,7 +162,7 @@ class FarTopicViewModel(
 
                     is MutationResult.Failed -> {
                         Limit.of(result)?.let(FarTopicShown::Refused)
-                            ?: if (result.status == UNPROCESSABLE) FarTopicShown.Unavailable else FarTopicShown.Unreachable()
+                            ?: if (result.status == UNPROCESSABLE) FarTopicShown.Unavailable else FarTopicShown.Unreachable.Request
                     }
 
                     MutationResult.Obsolete -> {
@@ -167,10 +175,11 @@ class FarTopicViewModel(
 
     fun retry() {
         val state = opened.value ?: return
-        if ((state.shown as? FarTopicShown.Unreachable)?.stuck == true) {
-            update(openings) { copy(shown = FarTopicShown.Writing) }
-        } else {
-            request()
+        when (state.shown) {
+            FarTopicShown.Unreachable.Read -> open(state.topic)
+            FarTopicShown.Unreachable.Request -> request()
+            FarTopicShown.Unreachable.Follow -> update(openings) { copy(shown = FarTopicShown.Writing) }
+            else -> Unit
         }
     }
 
@@ -195,7 +204,7 @@ class FarTopicViewModel(
             }
 
             if (misses >= MAX_MISSES || started.elapsedNow() >= GIVE_UP_AFTER) {
-                update(opening) { copy(shown = FarTopicShown.Unreachable(stuck = true)) }
+                update(opening) { copy(shown = FarTopicShown.Unreachable.Follow) }
                 return
             }
         }
@@ -229,7 +238,7 @@ class FarTopicViewModel(
 }
 
 private fun MutationResult<SkillOutline>.shown(): FarTopicShown =
-    (this as? MutationResult.Done)?.value?.shown() ?: FarTopicShown.Unreachable()
+    (this as? MutationResult.Done)?.value?.shown() ?: FarTopicShown.Unreachable.Read
 
 private fun SkillOutline.shown(): FarTopicShown =
     when {
@@ -248,50 +257,60 @@ internal fun FarTopicSheet(
     val sheet by topics.sheet.collectAsStateWithLifecycle()
     val open = sheet ?: return
 
-    ModalBottomSheet(onDismissRequest = topics::close, modifier = Modifier.semantics { paneTitle = open.topic.title }) {
-        FarTopicContent(
-            open = open,
-            topics = topics,
-            navigator = navigator,
-            onChapter = onChapter,
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = SHEET_MARGIN, end = SHEET_MARGIN, bottom = 32.dp),
-        )
+    ModalBottomSheet(
+        onDismissRequest = topics::close,
+        modifier = Modifier.semantics { paneTitle = open.topic.title },
+        sheetState = rememberExpandedBottomSheetState(),
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = SHEET_MARGIN)) {
+            val height = minOf(maxHeight * 0.8f, 320.dp * LocalDensity.current.fontScale)
+            Column(Modifier.height(height), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                FarTopicHeader(open, height / 2, topics::close)
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    FarTopicBody(
+                        open = open,
+                        topics = topics,
+                        navigator = navigator,
+                        onChapter = { chapterId ->
+                            topics.close()
+                            onChapter(chapterId)
+                        },
+                    )
+                }
+            }
+        }
     }
 }
 
 @Composable
-internal fun FarTopicContent(
+private fun FarTopicHeader(
     open: FarTopicSheetState,
-    topics: FarTopicViewModel,
-    navigator: AppNavigator,
-    onChapter: (UUID) -> Unit,
-    modifier: Modifier = Modifier,
+    maxHeight: Dp,
+    close: () -> Unit,
 ) {
-    val topic = open.topic
-
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            modifier = Modifier.weight(1f).heightIn(max = maxHeight).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(
-                text = topic.title,
+                text = open.topic.title,
                 modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.zoonkType.sheetTitle,
             )
-            // A start with nothing left to start would be a line with no action.
-            if (open.shown != FarTopicShown.Unavailable) {
-                farTopicLine(topic.lessons?.toInt())?.let {
-                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                }
+            when (open.shown) {
+                FarTopicShown.Unavailable -> Unit
+                is FarTopicShown.Ready -> FarTopicText(stringResource(R.string.navigation_lessons))
+                else -> farTopicLine(open.topic.lessons?.toInt())?.let { FarTopicText(it) }
             }
         }
-
-        FarTopicBody(
-            open = open,
-            topics = topics,
-            navigator = navigator,
-            onChapter = { chapterId ->
-                topics.close()
-                onChapter(chapterId)
-            },
+        CloseButton(
+            onClick = close,
+            label = stringResource(R.string.plan_editor_close),
+            modifier = Modifier.iconButtonEdge(ButtonEdge.End),
         )
     }
 }
@@ -311,10 +330,15 @@ private fun FarTopicBody(
         }
 
         is FarTopicShown.Ready -> {
+            Text(
+                stringResource(R.string.warm_up_ready_to_start),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.titleSmall,
+            )
             Column(Modifier.bleed(LIST_ITEM_INSET)) {
                 shown.chapters.forEach { chapter ->
                     ListRow(
-                        headline = { Text(chapter.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                        headline = { Text(chapter.title) },
                         onClick = { onChapter(chapter.chapterId) },
                         leading = { MarkIcon(R.drawable.ic_menu_book) },
                     )

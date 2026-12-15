@@ -60,9 +60,11 @@
   "activities_geometry_molecule_atom": "ec6e85352ab9c4d715d0325dae34fcb1d6ebcdc7ba65943818e8bea02d2fa009",
   "activities_geometry_molecule_atom_bonds": "07bededb9df08ac65afdcb7c149ad1c3873cc14498286714cb77deb5dc5819d3",
   "activities_geometry_molecule_bonds": "5c65524242a337d3b9857a4f8e9ba71c69cd2d2fa12fd5499bdb588c82dd30d0",
-  "activities_geometry_molecule_bonds_in_all": "6e7fc18c81df235ee467f1a4e07e0f087b2d3b3377ef3fcfd37f4c5f98d3210a",
+  "activities_geometry_molecule_bonds_in_all": "419211a6b7085a359394f70f2c4177f6f553b89ba344bfa9679fc54d391790d0",
   "activities_geometry_molecule_build": "3914e20152b9749a836aa470b766e8676c6a0429f087df1a5ac65e702de45e15",
   "activities_geometry_molecule_built": "32491684688d6f5626f260987025bd0de59dec25cc1642e0c2e489196293c9b0",
+  "activities_geometry_molecule_count_double": "7b60eb204fbe83839f7ce3fc3da60d495261dda8caa01d24d65d65f5463e95be",
+  "activities_geometry_molecule_count_triple": "40f15744654370b754f844b7af7a6cd94063b9ddec7e9b14b3e552f6881a07ea",
   "activities_geometry_molecule_double_bond": "808b5e184c29175283358dbbec1e18cf207cfb51bca2cbba10efe38127a87b84",
   "activities_geometry_molecule_example": "fe75399de05432409f8c27620fdaddbc3ac8cd28fc592ee767b2f3e1d97be167",
   "activities_geometry_molecule_full": "de0f1a11625112149844d5ae43419575f5c0e7a111a8050853fbd3b35e3c6d83",
@@ -192,9 +194,11 @@
     <string name="activities_geometry_molecule_loose">%1$s atomunun bağı yok.</string>
     <string name="activities_geometry_molecule_example">Doğru bir yapı örneği</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">Çift bağı iki bağ sayınca toplam %1$d bağ var.</item>
-        <item quantity="other">Çift bağı iki bağ sayınca toplam %1$d bağ var.</item>
+        <item quantity="one">Toplam %1$d bağ.</item>
+        <item quantity="other">Toplam %1$d bağ.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">Çift bağ, iki bağ sayılır.</string>
+    <string name="activities_geometry_molecule_count_triple">Üçlü bağ, üç bağ sayılır.</string>
     <string name="activities_geometry_badge_move_curve">Bir çizgiyi kaydır</string>
     <string name="activities_geometry_line_move">%1$s çizgisini kaydır</string>
     <string name="activities_geometry_line_unmoved_line">%1$s yer değiştirmedi.</string>

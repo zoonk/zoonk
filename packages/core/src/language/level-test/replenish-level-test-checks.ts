@@ -128,7 +128,7 @@ export function appendLevelTestChecks({
       data: {
         audioFailures: 0,
         audioOwedAt: new Date(),
-        content: { ...row.content, confirmations: [...saved, ...fresh] },
+        content: { ...row.content, confirmations: [...saved, ...fresh], voicing: true },
       },
       where: { languagePair: pair },
     });

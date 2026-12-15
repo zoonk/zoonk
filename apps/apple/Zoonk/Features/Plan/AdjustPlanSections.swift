@@ -23,7 +23,7 @@ struct AdjustPlanSections<Language: View>: View {
           ListRow(
             Text("Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites")
           ) {
-            Image(systemName: "square.3.layers.3d")
+            RowSymbol("square.3.layers.3d")
           } trailing: {
             Text(verbatim: planLessonCount(bases.remainingLessons()))
           }

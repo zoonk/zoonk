@@ -1798,10 +1798,21 @@ msgctxt "18z35m"
 msgid "Build {formula}."
 msgstr "Construye {formula}."
 
+#. A complete sentence before the explanation of how to count chemical bonds.
 #: src/activities/molecule-builder/molecule-example.tsx
-msgctxt "w3g_U0"
-msgid "{count, plural, one {# bond} other {# bonds}} in all, counting a double bond as two."
-msgstr "{count, plural, one {# enlace} other {# enlaces}} en total, contando cada enlace doble como dos."
+msgctxt "lzIF3c"
+msgid "{count, plural, one {# bond} other {# bonds}} in all."
+msgstr "{count, plural, one {# enlace en total} other {# enlaces en total}}."
+
+#: src/activities/molecule-builder/molecule-example.tsx
+msgctxt "xDfjsm"
+msgid "A double bond counts as two."
+msgstr "Un enlace doble cuenta como dos."
+
+#: src/activities/molecule-builder/molecule-example.tsx
+msgctxt "zER9kZ"
+msgid "A triple bond counts as three."
+msgstr "Un enlace triple cuenta como tres."
 
 #: src/activities/molecule-builder/molecule-example.tsx
 msgctxt "ggyvec"
@@ -2724,11 +2735,6 @@ msgid "A timeline from {start} to {end}."
 msgstr "Una línea de tiempo de {start} a {end}."
 
 #: src/activities/timeline/timeline-activity.tsx
-msgctxt "h_uYYh"
-msgid "{count} of {total} events placed"
-msgstr "{count} de {total} eventos colocados"
-
-#: src/activities/timeline/timeline-activity.tsx
 msgctxt "nq2tGo"
 msgid "Show the real dates"
 msgstr "Mostrar las fechas reales"
@@ -2737,6 +2743,21 @@ msgstr "Mostrar las fechas reales"
 msgctxt "-k74Lp"
 msgid "{year}. Your guess: {guess}"
 msgstr "{year}. Tu suposición: {guess}"
+
+#. [word-status] Indicates that a word was entered or placed correctly.
+#: src/activities/timeline/timeline-event-card.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/components/fill-blank-step.tsx
+msgctxt "wordPlacementCorrect"
+msgid "Correct"
+msgstr "Correcta"
+
+#: src/activities/timeline/timeline-event-card.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/components/fill-blank-step.tsx
+msgctxt "Ypr9T5"
+msgid "Incorrect"
+msgstr "Incorrecto"
 
 #: src/activities/timeline/timeline-event-card.tsx
 msgctxt "fTQI64"
@@ -2768,6 +2789,11 @@ msgstr "{event} ({year})"
 msgctxt "NLeFGn"
 msgid "to"
 msgstr "hasta"
+
+#: src/activities/timeline/timeline-tray.tsx
+msgctxt "h_uYYh"
+msgid "{count} of {total} events placed"
+msgstr "{count} de {total} eventos colocados"
 
 #: src/activities/timeline/timeline-tray.tsx
 msgctxt "VvAPB9"
@@ -2860,19 +2886,6 @@ msgstr "Katakana"
 msgctxt "alphabetStep"
 msgid "Alphabet"
 msgstr "Alfabeto"
-
-#. [word-status] Indicates that a word was entered or placed correctly.
-#: src/components/arrange-words-answer-area.tsx
-#: src/components/fill-blank-step.tsx
-msgctxt "wordPlacementCorrect"
-msgid "Correct"
-msgstr "Correcta"
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/components/fill-blank-step.tsx
-msgctxt "Ypr9T5"
-msgid "Incorrect"
-msgstr "Incorrecto"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "hFFOe-"

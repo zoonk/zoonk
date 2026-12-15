@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { type Locator, page, userEvent } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { expectCount, focusOn, press } from "../_test-utils/activity-player";
+import { atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import {
   TUTOR_ANSWER,
@@ -16,7 +17,7 @@ import { buildTutor } from "../_test-utils/tutor-config";
 import { getStrugglePauseMs } from "../lesson/_utils/lesson-struggle";
 import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
-import { teachingStep } from "../preview/preview-steps";
+import { explanationStep, teachingStep } from "../preview/preview-steps";
 import { type LessonQuestionNavigation } from "../questions/lesson-question-navigation";
 
 const TABLET_PORTRAIT = { height: 1180, width: 820 };
@@ -961,6 +962,29 @@ async function missAndAskWhy() {
 }
 
 describe("docked beside the lesson", () => {
+  it("can ask the tutor below a scrolling outline", async () => {
+    await atViewport({ height: 450, width: 1280 }, async () => {
+      const { lesson } = lessonWithTutor({
+        steps: Array.from({ length: 10 }, (_, index) =>
+          explanationStep({
+            text: "Where is the electron?",
+            title: `Electron clouds ${index + 1}`,
+          }),
+        ),
+      });
+
+      renderLessonPlayer({ lesson, outline: true, tutor: buildTutor() });
+
+      await expect.element(page.getByRole("region", { name: "Outline" })).toBeVisible();
+
+      await asideComposer().click();
+      await asideComposer().fill("What is a cloud?");
+      await press("Enter");
+
+      await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
+    });
+  });
+
   it("asks from the aside's composer and shows the answer beside the question", async () => {
     const { api, lesson } = lessonWithTutor();
     const [check] = lesson.steps;

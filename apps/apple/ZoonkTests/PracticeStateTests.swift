@@ -17,6 +17,54 @@ final class MistakePracticeStateTests: XCTestCase {
     XCTAssertEqual(state.phase, .answering, "the idea opens only before the drill's first question")
   }
 
+  func testResumingKeepsTheFullScoreAndSkipsAnAlreadySeenLesson() {
+    let gap = PracticeDrill(
+      kind: .reteach, lesson: .init(id: "l", ideas: ["Idea"], title: "Lesson"))
+    var entry = makeEntry("m", drill: gap, questions: ["pending"])
+    entry.ideasFirst = false
+    var state = MistakePracticeState(
+      entries: [entry],
+      progress: [
+        .init(answerId: "a", disputed: false, fixed: 1, verdict: .right),
+        .init(answerId: "b", disputed: true, fixed: 0, verdict: .wrong),
+        .init(answerId: nil, disputed: false, fixed: 0, verdict: .read),
+      ])
+    XCTAssertEqual(state.phase, .answering)
+    XCTAssertEqual(state.step?.question?.itemId, "pending")
+    XCTAssertEqual(state.index, 3)
+    XCTAssertEqual(state.segments, [.right, .read, .read, .current])
+    XCTAssertEqual(state.answerIds, ["a", "b"])
+
+    answer(&state, grade: makeGrade(isCorrect: false))
+    state.next()
+    XCTAssertEqual(state.phase, .ending)
+    XCTAssertEqual(state.segments, [.right, .read, .read, .wrong])
+    XCTAssertEqual(state.countedAnswers, 2)
+    XCTAssertEqual(state.rightAnswers, 1)
+    XCTAssertEqual(state.fixed, 1)
+  }
+
+  func testRevealingAnAnswerKeepsItsIdWithoutMarkingItWrong() throws {
+    var state = MistakePracticeState(entries: [makeEntry("m", questions: ["a"])])
+    var grade = makeGrade(isCorrect: false)
+    grade.lessonResult = LessonStepResult(
+      isCorrect: false, answerText: nil, correctAnswer: "four", feedback: "Two pairs.")
+    grade.lessonResult?.checked = false
+    state.checkingLesson()
+    state.answeredLesson(grade)
+    XCTAssertEqual(state.answerIds, [try XCTUnwrap(grade.answerId)])
+    XCTAssertEqual(state.segments, [.read])
+    XCTAssertEqual(state.countedAnswers, 1)
+    XCTAssertEqual(state.rightAnswers, 0)
+  }
+
+  func testResumingAfterAnUncheckedLastStepStillFinishesTheRound() {
+    let state = MistakePracticeState(
+      entries: [], progress: [.init(answerId: nil, disputed: false, fixed: 0, verdict: .read)])
+    XCTAssertEqual(state.phase, .ending)
+    XCTAssertEqual(state.countedAnswers, 0)
+  }
+
   func testTheBuddyTalksAboutAGapsLessonOnItsIdeasThenAboutTheQuestion() {
     let lesson = PracticeDrill.Lesson(id: "l", ideas: ["Idea"], title: "Lesson")
     let gap = PracticeDrill(kind: .reteach, lesson: lesson)
@@ -241,7 +289,7 @@ private func makeEntry(
   questions: [String]
 ) -> MistakePracticeEntry {
   MistakePracticeEntry(
-    cause: nil, drill: drill, mistakeId: mistakeId,
+    cause: nil, drill: drill, ideasFirst: drill.isIdeaFirst, mistakeId: mistakeId,
     questions: questions.map {
       PracticeQuestion(itemId: $0, format: .multipleChoice, question: $0, options: ["x", "y"])
     },

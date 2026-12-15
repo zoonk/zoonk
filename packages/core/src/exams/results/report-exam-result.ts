@@ -15,9 +15,10 @@ import { fromIsoDate } from "../../plans/path/plan-date";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { getExamCalendar, toStageDates } from "../_utils/exam-calendar";
-import { loadGoalScoreEstimate } from "../estimates/load-goal-estimate";
+import { loadGoalScoreEvidence } from "../estimates/load-goal-estimate";
 import { getExamName } from "../exam-name";
 import { getExamStage } from "../final-stretch/final-stretch-rules";
+import { HANDED_IN } from "../mocks/_utils/handed-in-mock";
 import {
   type ExamResultInput,
   type ExamResultView,
@@ -43,11 +44,13 @@ async function loadEstimateBefore({
 }): Promise<{ high: number; low: number } | null> {
   const inputs = await loadPreparationInputs({ goalId: goal.id, now: new Date(), userId });
 
-  const estimate = await loadGoalScoreEstimate({
+  const evidence = await loadGoalScoreEvidence({
     examPart: inputs.examPart,
     goal,
     ledgerMocks: inputs.mockResults,
   });
+
+  const estimate = evidence?.estimate;
 
   if (!estimate) {
     return null;
@@ -132,7 +135,7 @@ export async function reportExamResult({
 
   const [estimate, mocksTaken] = await Promise.all([
     loadEstimateBefore({ goal, input, userId }),
-    prisma.mockExam.count({ where: { goalId, status: "finished" } }),
+    prisma.mockExam.count({ where: { goalId, status: HANDED_IN } }),
   ]);
 
   const firstDay = calendar.stageDays[0]?.date;

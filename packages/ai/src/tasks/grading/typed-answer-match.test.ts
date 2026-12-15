@@ -38,6 +38,13 @@ describe(matchTypedAnswer, () => {
     expect(matchTypedAnswer({ acceptedAnswers: ["12"], answer: "13" }).kind).toBe("none");
   });
 
+  it("keeps a number's sign, written with a minus sign or a hyphen", () => {
+    expect(matchTypedAnswer({ acceptedAnswers: ["−3"], answer: "-3" }).kind).toBe("exact");
+    expect(matchTypedAnswer({ acceptedAnswers: ["-3"], answer: "−3" }).kind).toBe("exact");
+    expect(matchTypedAnswer({ acceptedAnswers: ["−3"], answer: "3" }).kind).toBe("none");
+    expect(matchTypedAnswer({ acceptedAnswers: ["3"], answer: "−3" }).kind).toBe("none");
+  });
+
   it("takes a number rounded to the places the learner typed, when it keeps two significant digits", () => {
     expect(match("12")).toStrictEqual({ acceptedAnswer: "11,88%", kind: "rounded" });
 

@@ -421,6 +421,15 @@ struct ProgramOutputText: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .environment(\.layoutDirection, .leftToRight)
       .textSelection(.enabled)
+      .accessibilityRepresentation {
+        Text(verbatim: text)
+          .accessibilityAction(
+            named: Text(
+              "Copy", tableName: "DesignSystem", comment: "Copies a block of program code")
+          ) {
+            UIPasteboard.general.string = text
+          }
+      }
   }
 
   private var rendered: Text {

@@ -9,6 +9,7 @@ export type EvalSummary = {
   attempted: number;
   generated: number;
   scored: number;
+  labelOnly: number;
   averageScore: number | null;
   /** Whether the average comes from a judge version older than the current one. */
   olderJudge: boolean;
@@ -78,6 +79,7 @@ export function aggregateEvalResults({
       notRecorded: results.length - recorded.length,
       recordedOutputs: recorded.length,
     },
+    labelOnly: results.filter((result) => result.classification?.labelOnly).length,
     needsListening: results.flatMap(({ listeningReview, testCase }) =>
       listeningReview ? [{ audioPath: listeningReview.audioPath, caseId: testCase.id }] : [],
     ),
@@ -98,7 +100,11 @@ export function formatKeyFlaws({ keyFlaws }: EvalSummary): string {
   return `${keyFlaws.flagged}/${keyFlaws.itemsScored} items scored; ${keyFlaws.casesAffected.length} ${keyFlaws.casesAffected.length === 1 ? "case" : "cases"}${missing}`;
 }
 
-export function formatAverageScore({ averageScore, olderJudge }: EvalSummary): string {
+export function formatAverageScore({ averageScore, labelOnly, olderJudge }: EvalSummary): string {
+  if (labelOnly > 0 && averageScore === null) {
+    return "classification only";
+  }
+
   if (averageScore === null) {
     return "unscored";
   }

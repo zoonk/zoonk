@@ -121,16 +121,21 @@ export function WritingEditor({
       <label className="sr-only" htmlFor={id}>
         {label}
       </label>
-      <Textarea
-        aria-describedby={`${id}-count`}
-        className={cn(ESSAY_FIELD_CLASS, "field-sizing-fixed min-h-0 flex-1")}
-        id={id}
-        maxLength={MAX_ESSAY_CHARACTERS}
-        onChange={(event) => onChange(event.target.value)}
-        readOnly={readOnly}
-        spellCheck={false}
-        value={text}
-      />
+      <div className="min-h-0 flex-1">
+        <Textarea
+          aria-describedby={`${id}-count`}
+          className={cn(
+            ESSAY_FIELD_CLASS,
+            "whole-lines field-sizing-fixed h-full min-h-0 [--field-borders:2px] [--field-padding:0.75rem]",
+          )}
+          id={id}
+          maxLength={MAX_ESSAY_CHARACTERS}
+          onChange={(event) => onChange(event.target.value)}
+          readOnly={readOnly}
+          spellCheck={false}
+          value={text}
+        />
+      </div>
       <WritingLineCount id={`${id}-count`} text={text} writing={writing} />
       <TooLong text={text} />
     </section>

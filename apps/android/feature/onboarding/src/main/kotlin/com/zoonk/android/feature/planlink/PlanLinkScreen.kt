@@ -49,6 +49,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -69,6 +70,11 @@ fun PlanLinkScreen(
     navigator: AppNavigator,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
+    if (!session.isResolved) {
+        app.onboarding.planLinks[route.planId].collectShown()
+        PageScaffold(onBack = navigator::back) { padding -> PageLoading(Modifier.padding(padding)) }
+        return
+    }
     val signedIn = session is SessionState.SignedIn
     PlanLinkScreen(route, app.onboarding, signedIn = signedIn, navigator, room = if (signedIn) planLinkRoom(app) else null)
 }
@@ -207,7 +213,7 @@ private fun Heading(link: PlanLink) {
         )
         SharedPlanReadout(link.outline, Modifier.padding(top = 16.dp).widthIn(max = READOUT_WIDTH))
         link.outline.subject?.description?.let {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
+            ReadingText(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
         }
     }
 }

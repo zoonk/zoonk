@@ -11,6 +11,8 @@ import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.android.billingclient.api.SubscriptionManagementActionFlowParams
+import com.android.billingclient.api.SubscriptionManagementActionFlowParams.SubscriptionManagementAction
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
 import kotlinx.coroutines.channels.BufferOverflow
@@ -53,6 +55,26 @@ sealed interface PlayPurchaseUpdate {
     data object Failed : PlayPurchaseUpdate
 }
 
+/** What Play changes about Plus in its own dialog, without leaving the app: ending it at the period's end, or undoing that. */
+enum class PlusChangeKind { Cancel, Keep }
+
+/** Plus bought for this account in the device's Play account, and the change Play offers for it now. */
+data class PlusChange(
+    val purchaseToken: String,
+    val kind: PlusChangeKind,
+)
+
+enum class PlusChangeOutcome {
+    /**
+     * Play's dialog closed. What it changed is read from Google: Play answers a kept plan as dismissed (seen on
+     * 54.9), so its answer isn't what changed.
+     */
+    Closed,
+
+    /** Play can't make it here, so its subscriptions page is where it's made. */
+    Unavailable,
+}
+
 /** Google Play Billing, behind what the subscription store needs, so its logic runs on the JVM. */
 interface PlayBilling {
     /** Null when Play can't sell Plus here: no Play Store, or the product isn't set up. */
@@ -70,6 +92,15 @@ interface PlayBilling {
 
     /** Bought but not linked to a Zoonk account yet: in another session, the Play Store or with a promo code. */
     suspend fun unacknowledgedPurchases(): List<String>
+
+    /** Null when this device's Play account holds no Plus bought for [accountId], or this Play Store can't change it. */
+    suspend fun plusChange(accountId: String): PlusChange?
+
+    /** [host] is the window Play's dialog opens on, asked for only once Play is connected, since the one shown before may be gone. */
+    suspend fun change(
+        host: suspend () -> Activity,
+        change: PlusChange,
+    ): PlusChangeOutcome
 }
 
 /** For previews: Play sells nothing here. */
@@ -86,6 +117,13 @@ object NoPlayBilling : PlayBilling {
     override val updates: Flow<PlayPurchaseUpdate> = emptyFlow()
 
     override suspend fun unacknowledgedPurchases(): List<String> = emptyList()
+
+    override suspend fun plusChange(accountId: String): PlusChange? = null
+
+    override suspend fun change(
+        host: suspend () -> Activity,
+        change: PlusChange,
+    ) = PlusChangeOutcome.Unavailable
 }
 
 class GooglePlayBilling(
@@ -164,6 +202,62 @@ class GooglePlayBilling(
             .purchasesList
             .filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }
             .map { it.purchaseToken }
+    }
+
+    override suspend fun plusChange(accountId: String): PlusChange? {
+        if (!connect()) return null
+        val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()
+        // Only a purchase made for this account: the Play account may hold another Zoonk account's Plus.
+        val purchase =
+            client.queryPurchasesAsync(params).purchasesList.firstOrNull {
+                it.productsList.any { product -> product.productId == PLUS_PRODUCT_ID } &&
+                    it.purchaseState == Purchase.PurchaseState.PURCHASED &&
+                    it.accountIdentifiers?.obfuscatedAccountId.equals(accountId, ignoreCase = true)
+            } ?: return null
+        val renews = purchase.productsList.first { it.productId == PLUS_PRODUCT_ID }.isAutoRenewing ?: return null
+        // Play leaves a purchase's own list empty on Play Stores whose dialog works (seen on 54.9 with a license
+        // tester), so an empty list falls back to what this Play Store supports; a refused change opens Play's page.
+        val actions =
+            purchase.availableSubscriptionManagementActions.ifEmpty { client.supportedSubscriptionManagementActions }
+        val kind =
+            when {
+                !renews && SubscriptionManagementAction.RESTORE in actions -> PlusChangeKind.Keep
+                renews && SubscriptionManagementAction.CANCEL in actions -> PlusChangeKind.Cancel
+                else -> return null
+            }
+        return PlusChange(purchase.purchaseToken, kind)
+    }
+
+    override suspend fun change(
+        host: suspend () -> Activity,
+        change: PlusChange,
+    ): PlusChangeOutcome {
+        if (!connect()) return PlusChangeOutcome.Unavailable
+        val activity = host()
+        val params =
+            SubscriptionManagementActionFlowParams
+                .newBuilder()
+                .setSubscriptionManagementAction(
+                    when (change.kind) {
+                        PlusChangeKind.Cancel -> SubscriptionManagementAction.CANCEL
+                        PlusChangeKind.Keep -> SubscriptionManagementAction.RESTORE
+                    },
+                ).setProductId(PLUS_PRODUCT_ID)
+                .setPurchaseToken(change.purchaseToken)
+                .build()
+        return suspendCancellableCoroutine { continuation ->
+            client.launchSubscriptionManagementActionFlow(activity, params) { response ->
+                val outcome =
+                    when (response.billingResult.responseCode) {
+                        BillingClient.BillingResponseCode.OK,
+                        BillingClient.BillingResponseCode.USER_CANCELED,
+                        -> PlusChangeOutcome.Closed
+
+                        else -> PlusChangeOutcome.Unavailable
+                    }
+                if (continuation.isActive) continuation.resume(outcome)
+            }
+        }
     }
 
     private suspend fun connect(): Boolean =

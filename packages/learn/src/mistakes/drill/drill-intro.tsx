@@ -18,6 +18,8 @@ import { useExtracted, useFormatter } from "next-intl";
 import { Callout } from "../../_components/callout";
 import { EnterButton } from "../../_components/enter-button";
 import { LessonSummaryIdeas } from "../../_components/lesson-summary-ideas";
+import { focusWhenLost } from "../../_utils/is-focus-lost";
+import { QUESTION_FOCUS_CLASS } from "../../questions/focus-question";
 import { LessonRichText } from "../../rich-text/lesson-rich-text";
 import { type Drill, type LessonHref } from "./drill-types";
 import { useDrillLine } from "./use-drill-line";
@@ -60,7 +62,14 @@ function LessonLink({
 export function DrillStartButton({ onStart }: { onStart: () => void }) {
   const t = useExtracted();
 
-  return <EnterButton onClick={onStart}>{t("Start the questions")}</EnterButton>;
+  return (
+    <EnterButton onClick={onStart}>
+      {t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      })}
+    </EnterButton>
+  );
 }
 
 /** In the bar beside `DrillStartButton`: the lesson the idea comes from, kept open beside the practice. */
@@ -145,7 +154,9 @@ export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
   return (
     <section className="flex flex-col items-start gap-6">
       {count > 0 && <RedoCount count={count} />}
-      <h2 className="text-title">{lesson.title}</h2>
+      <h2 className={cn("text-title", QUESTION_FOCUS_CLASS)} ref={focusWhenLost} tabIndex={-1}>
+        {lesson.title}
+      </h2>
 
       {idea && more.length === 0 ? (
         <p className="text-xl leading-8 lg:text-2xl lg:leading-9">
@@ -158,18 +169,10 @@ export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
   );
 }
 
-export function DrillNote({
-  answered = false,
-  drill,
-  lessonHref,
-}: {
-  answered?: boolean;
-  drill: Drill;
-  lessonHref: LessonHref | null;
-}) {
+export function DrillNote({ drill, lessonHref }: { drill: Drill; lessonHref: LessonHref | null }) {
   const drillLine = useDrillLine();
   const Icon = DRILL_ICON[drill.kind];
-  const line = answered ? null : drillLine(drill);
+  const line = drillLine(drill);
   const lesson = drill.kind === "reteach" ? drill.lesson : null;
 
   if (lesson && lessonHref) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { getFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
+import { noteSettledAppWrite } from "@/lib/http/app-write-ledger";
 import {
   type MindMapShare,
   type OwnMindMapView,
@@ -34,6 +35,12 @@ async function readOwnMindMap(id: string): Promise<OwnMindMapView | null> {
   }
 
   const read = ownMindMapSchema.safeParse(await response.json().catch(() => null)).data;
+
+  // Asked only while the map is made, so a finished one changed what other pages show of it.
+  if (read && read.status !== "reading" && read.status !== "drawing") {
+    noteSettledAppWrite();
+  }
+
   return read ? withWebFiles(read) : null;
 }
 

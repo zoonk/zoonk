@@ -43,6 +43,8 @@
   "account_sign_in_title": "a3e3b46f92094a52c6e3def5a0ea7f2f083efec356b7c9219434f9ef66aac71e",
   "account_sign_out_failed": "94955092d36536ad4808e3378b8b01809c4c5bb1fb76f9059a36e9cc6b33d5d0",
   "account_terms": "0329ec0a77e81b512cd5263601d02ad577e0efd1c92421826094b1d8809f28c1",
+  "account_unavailable": "b59007a0ac566a85e33bf305855ecc95f9a3a0a4c4d59a18a93cfc69cdd73822",
+  "account_unavailable_description": "c5064420182a48bf87d815bcea1f59d90b87f25b73782a6292964c3f17d17edc",
   "account_username": "502da3d1155335047dd2839ddd8438f045f79f3b4e241cd103377cac42fff1f0",
   "account_username_available": "75faeddbb99bc5c286e4d7adc55ebe9ac414426f4c6a732a0305c2f128f74872",
   "account_username_checking": "5d8fbe9e794b832d02ee4613167db9e67235b8290b4729b38a11d5a139fa9cda",
@@ -103,6 +105,8 @@
     <string name="account_username_taken">%1$s est déjà pris</string>
     <string name="account_username_rules">3 à 30 caractères. Lettres de a à z, chiffres et tirets bas uniquement.</string>
     <string name="account_save_failed">Nous n’avons pas pu enregistrer ton profil. Réessaie.</string>
+    <string name="account_unavailable">Compte indisponible</string>
+    <string name="account_unavailable_description">Ta session est toujours ouverte. Vérifie ta connexion et réessaie.</string>
     <string name="account_menu_settings">Paramètres</string>
     <string name="account_menu_subscription">Abonnement</string>
     <string name="account_menu_pricing">Tarifs</string>

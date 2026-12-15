@@ -36,22 +36,27 @@ struct VoiceAPI: Sendable {
       }
 
       if let mistake {
+        let run = mistake.run
         parts.append(.mistakeId(.init(payload: .init(body: HTTPBody(mistake.mistakeId)))))
+        parts.append(.roundId(.init(payload: .init(body: HTTPBody(run.roundId)))))
+        if let skillId = run.skillId {
+          parts.append(.skillId(.init(payload: .init(body: HTTPBody(skillId)))))
+        }
         parts.append(
           .answerIds(
-            .init(payload: .init(body: HTTPBody(try JSONEncoder().encode(mistake.answerIds))))))
+            .init(payload: .init(body: HTTPBody(try JSONEncoder().encode(run.answerIds))))))
         if let duration = mistake.practiceDurationMs {
           parts.append(
             .practiceDurationMs(
               .init(payload: .init(body: HTTPBody(String(min(duration, 3_600_000)))))))
         }
-        if let goalId = mistake.goalId {
+        if let goalId = run.goalId {
           parts.append(.goalId(.init(payload: .init(body: HTTPBody(goalId)))))
         }
-        if let blockId = mistake.blockId {
+        if let blockId = run.blockId {
           parts.append(.blockId(.init(payload: .init(body: HTTPBody(blockId)))))
         }
-        if let mockId = mistake.mockId {
+        if let mockId = run.mockId {
           parts.append(.mockId(.init(payload: .init(body: HTTPBody(mockId)))))
         }
       }

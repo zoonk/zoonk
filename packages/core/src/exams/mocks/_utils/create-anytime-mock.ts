@@ -196,7 +196,7 @@ async function openSitting({
   });
 
   await claimMockItems({ candidates, conditions, mockExamId: created.id, now, tx, userId });
-  await clearStartedPaperRequest({ goal: current, paper: shape, tx });
+  const outstanding = await clearStartedPaperRequest({ goal: current, paper: shape, tx });
 
   await owe({
     db: tx,
@@ -214,6 +214,7 @@ async function openSitting({
         ? [{ input: { mockId: created.id }, kind: "writeSpeakingPaper" as const }]
         : []),
     ],
+    keepExisting: outstanding !== null,
     userId,
   });
 
