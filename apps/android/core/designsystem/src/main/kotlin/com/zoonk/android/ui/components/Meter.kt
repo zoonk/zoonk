@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -139,6 +140,12 @@ data class MeterPart(
             val share: Float,
         ) : Fill
     }
+}
+
+/** A meter's place while its value is still being measured: a [Skeleton] the meter's height, across its width. */
+@Composable
+fun MeterSkeleton(modifier: Modifier = Modifier) {
+    Skeleton(modifier.fillMaxWidth().height(METER_HEIGHT), CircleShape)
 }
 
 /**
