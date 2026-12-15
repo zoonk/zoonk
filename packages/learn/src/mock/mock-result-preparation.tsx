@@ -18,20 +18,23 @@ export function PreparationReadout({
   const t = useExtracted();
   const formatShare = useFormatShare();
   const before = formatShare(change.before);
+  const moved = before !== formatShare(change.after);
 
   return (
     <span className="flex w-full flex-wrap items-baseline gap-x-3">
-      <span className="text-muted-foreground text-sm tabular-nums">
-        <span aria-hidden="true">
-          {before}
-          {" →"}
+      {moved && (
+        <span className="text-muted-foreground text-sm tabular-nums">
+          <span aria-hidden="true">
+            {before}
+            {" →"}
+          </span>
+          <span className="sr-only">
+            {change.after < change.before
+              ? t("Down from {before}", { before })
+              : t("Up from {before}", { before })}
+          </span>
         </span>
-        <span className="sr-only">
-          {change.after < change.before
-            ? t("Down from {before}", { before })
-            : t("Up from {before}", { before })}
-        </span>
-      </span>
+      )}
       <BigQuantity className={className ?? "text-6xl"}>
         {t({
           description: 'The exam preparation readout. {percent} is like "14%".',

@@ -2,7 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { svgPoint } from "../_components/activity-place-handle";
+import { keepSvgDrag, svgPoint } from "../_components/activity-place-handle";
 import { type BoardBounds, type BoardPoint, keyOffset } from "./board-geometry";
 import { type BoardScale } from "./board-scale";
 
@@ -83,8 +83,8 @@ export function BoardCorner({
       aria-valuenow={isVertical ? point.y : point.x}
       aria-valuetext={valueText}
       className={cn(
-        "group/corner touch-none outline-none",
-        disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+        "group/corner outline-none",
+        disabled ? "cursor-default" : "cursor-grab touch-none active:cursor-grabbing",
       )}
       onKeyDown={handleKeyDown}
       // oxlint-disable-next-line zoonk/held-press-control -- The slider captures the live pointer to drag. A replayed click cannot capture it.
@@ -99,6 +99,7 @@ export function BoardCorner({
           handlePointer(event);
         }
       }}
+      ref={disabled ? undefined : keepSvgDrag}
       role="slider"
       tabIndex={disabled ? -1 : 0}
     >

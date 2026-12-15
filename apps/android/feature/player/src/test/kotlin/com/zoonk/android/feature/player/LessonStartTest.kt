@@ -55,6 +55,7 @@ class LessonStartTest {
 
     private suspend fun TestScope.player(
         tapped: Boolean,
+        firstAnswer: String? = null,
         saved: SavedStateHandle = SavedStateHandle(),
         draftStore: DraftStore? = null,
         runStarting: (lessonId: String) -> (saved: Boolean) -> Boolean = { { it } },
@@ -65,7 +66,7 @@ class LessonStartTest {
         return LessonPlayerViewModel(
             lessonId = LESSON_ID,
             studySessionId = null,
-            firstAnswer = null,
+            firstAnswer = firstAnswer,
             tapped = tapped,
             store = LessonPlayerStore(api, cache),
             cache = cache,
@@ -88,6 +89,32 @@ class LessonStartTest {
             takenSince = true
 
             assertEquals(true, vm.lessonSaved)
+        }
+
+    @Test fun catalogCheckKeepsThePickUntilCheckAndLetsTheLearnerChangeItDuringAdmission() =
+        runTest(dispatcher) {
+            lesson = playable(listOf(checkStep(ONE), explanationStep(LAST)))
+            api.load = LessonLoad.Ready(lesson)
+            val vm = player(tapped = false, firstAnswer = "wrong")
+            vm.open(lesson)
+            advanceUntilIdle()
+            assertEquals(
+                LessonAnswer.Check("wrong"),
+                vm.state.value
+                    ?.answers
+                    ?.get(ONE),
+            )
+            assertTrue(api.startRunIds.isEmpty())
+
+            vm.select(LessonAnswer.Check("right"))
+            advanceUntilIdle()
+            assertEquals(
+                LessonAnswer.Check("right"),
+                vm.state.value
+                    ?.answers
+                    ?.get(ONE),
+            )
+            assertTrue(api.checks.isEmpty())
         }
 
     @Test fun aResentPersistedAnswerStillShowsAsAnswered() =

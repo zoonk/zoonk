@@ -10,6 +10,7 @@
   "mock_break_time_left": "43c60fd16bdf26e5295ff23a226c2ee92eb42722f964b57eea78442bc11620a9",
   "mock_cell_answered": "9fd1742c2543efa225945d6c78f6cfedb8b8b82e45cc0ea51c18df2edbc6adb6",
   "mock_cell_unsure": "cf050ba62e33089cd85ffbb91a4db5dfd02ef8362b9da7c40ebee4eba44deb75",
+  "mock_checking_answers": "029263b3c408e6ce983cd236e50b2954eaba73b1e96b4f00595e2707ecd36a4a",
   "mock_continue_section": "d7518f7a6c75b5991efb4df8505e92e801635257e828e414c4a45e5b694fa5f6",
   "mock_every_answered": "6db1c3f830e94e0f68512203d23d84cab1ae0e2eb50bda4699c21ecd988123df",
   "mock_expired_detail": "ca3e4071ba983d9f66b38de719d7a3ed306d6f4ee4e1f647d15e7d8ded225dcc",
@@ -59,7 +60,6 @@
   "mock_result_minimum": "81dcfeadfcc1a2a1114e4eb37142d3b4510dd009c341699b58a08429b72943de",
   "mock_right_answers": "ee9dee4f9cface0386987ad565686aac076b98d3ec40d27f619f6e68e928ddef",
   "mock_row_detail": "c0eccaca29d298486bc25432fc077bbf66348862f4ff30b2118c0232bc415229",
-  "mock_section_answered_of": "b02f3bcea9133402ce63544800d8d0f1130d74e1da591d3be1a809268a367602",
   "mock_section_number": "7816e14665d493211074bb22b95b27ecf837a02476b8c12d362151c5b8377b71",
   "mock_sections": "868877f99217fe164c757f37460e9675f65a3dd97212d7529726e599a136eccc",
   "mock_see_result": "454ed09506e7aefc56dbd2f03de48d5970a8240003c8f00ba0ac9b85c2adc0f6",
@@ -214,7 +214,6 @@
     <string name="mock_section_number">파트 %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">제출 완료</string>
-    <string name="mock_section_answered_of">%1$s/%2$s</string>
     <string name="mock_try_again">다시 시도</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">답변이 저장되지 않았어요.</string>
@@ -222,6 +221,8 @@
     <string name="mock_step_failed">처리하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
     <string name="mock_step_slow">아직 제출하고 있어요. 평소보다 오래 걸리고 있어요.</string>
     <string name="mock_handed_in_title">모의고사 제출 완료</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">답안을 확인하고 있어요</string>
     <string name="mock_see_result">결과 보기</string>
     <string name="mock_continue_section">계속하기</string>
     <string name="mock_time_up">시간이 다 됐어요</string>

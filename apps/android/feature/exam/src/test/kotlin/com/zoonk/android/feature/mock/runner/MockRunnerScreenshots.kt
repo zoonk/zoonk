@@ -169,6 +169,12 @@ class MockRunnerScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun handedIn() = capture("mock-handed-in", runningMock(current = "null"))
 
+    /** A typed answer still being graded: the same screen, its "See result" busy until the score is in. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun handedInGrading() =
+        capture("mock-handed-in-grading", runningMock(current = "null", extra = """"status":"handedIn","sections":[],"settling":true"""))
+
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun expired() = capture("mock-expired", expiredMock())

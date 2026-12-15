@@ -133,7 +133,6 @@ struct ExamView: Hashable, Decodable, Sendable {
     var deadline: Date?
     var id: String
     var number: Int
-    var purpose: MockPurpose
     var questions: Int
     var shape: MockShape?
   }

@@ -414,6 +414,23 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     answers[stepId] = answer
   }
 
+  public mutating func pickFirst(_ optionId: String) {
+    guard phase == .playing, position == 0, let step = currentStep,
+      step.id == lessonOrder.first, answers.isEmpty, results.isEmpty
+    else { return }
+
+    switch step.content {
+    case .hook(let hook) where hook.variant == .guess:
+      let answer = LessonAnswer.hookGuess(optionId: optionId)
+      guard let grade = LessonGrading.gradeHook(hook, optionId: optionId) else { return }
+      select(answer, for: step.id)
+      resolve(step.id, result: LessonStepResult(grade), counts: false)
+    case .check(let check) where check.options.contains(where: { $0.id == optionId }):
+      select(.check(optionId: optionId), for: step.id)
+    default: break
+    }
+  }
+
   public mutating func tryAgain() {
     guard phase == .playing, isSelfCorrecting else {
       return

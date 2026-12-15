@@ -4,6 +4,7 @@ import { generateLevelTestConfirmations } from "@zoonk/ai/tasks/language/level-t
 import { type LanguageLevelTest, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
+import { cleanLevelTestQuestions } from "./_utils/clean-level-test-questions";
 import { hasCompleteLevelCheck, listLevelConfirmations } from "./_utils/confirmation-bank";
 import { type LevelTestBankAnalytics, findBankRow, readBank } from "./_utils/level-test-bank";
 import { type LevelTestConfirmation } from "./level-test-contract";
@@ -71,7 +72,7 @@ export async function writeLevelTestChecks({
     targetLanguage: pair.targetLanguage,
   });
 
-  return data.confirmations;
+  return cleanLevelTestQuestions(data.confirmations);
 }
 
 function passageKey(passage: string) {
@@ -127,7 +128,7 @@ export function appendLevelTestChecks({
       data: {
         audioFailures: 0,
         audioOwedAt: new Date(),
-        content: { ...row.content, confirmations: [...saved, ...fresh] },
+        content: { ...row.content, confirmations: [...saved, ...fresh], voicing: true },
       },
       where: { languagePair: pair },
     });

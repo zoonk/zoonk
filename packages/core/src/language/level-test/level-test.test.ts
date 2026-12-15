@@ -632,15 +632,7 @@ describe("a post-start level test", () => {
 
     await Promise.all([
       prisma.goal.update({ data: { ...pair, details: levels }, where: { id: goal.id } }),
-      prisma.languageLevelTest.create({
-        data: {
-          ...pair,
-          content: { ...BANK, confirmations: [] },
-          model: "test",
-          promptVersion: "test",
-          runId: "test",
-        },
-      }),
+      storeLevelTestBankFixture({ content: { ...BANK, confirmations: [] }, pair }),
     ]);
 
     mockSession(user.id);
@@ -833,15 +825,7 @@ describe("a post-start level test", () => {
 
     await Promise.all([
       prisma.goal.update({ data: { ...pair, details: { level: "C2" } }, where: { id: goal.id } }),
-      prisma.languageLevelTest.create({
-        data: {
-          ...pair,
-          content: { ...BANK, confirmations: CONFIRMATIONS },
-          model: "test",
-          promptVersion: "test",
-          runId: "test",
-        },
-      }),
+      storeLevelTestBankFixture({ content: { ...BANK, confirmations: CONFIRMATIONS }, pair }),
       prisma.skill.updateMany({
         data: { cefrLevel: "B2" },
         where: { id: { in: skills.map(({ id }) => id) } },
@@ -954,15 +938,7 @@ describe("a post-start level test", () => {
 
     await Promise.all([
       prisma.goal.update({ data: { ...pair, details: { level: "C2" } }, where: { id: goal.id } }),
-      prisma.languageLevelTest.create({
-        data: {
-          ...pair,
-          content: { ...BANK, confirmations: CONFIRMATIONS },
-          model: "test",
-          promptVersion: "test",
-          runId: "test",
-        },
-      }),
+      storeLevelTestBankFixture({ content: { ...BANK, confirmations: CONFIRMATIONS }, pair }),
       prisma.skill.updateMany({
         data: { cefrLevel: "A1" },
         where: { id: { in: [low.id, mixed.id] } },

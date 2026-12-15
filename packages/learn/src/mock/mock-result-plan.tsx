@@ -16,6 +16,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
+import { PendingMeter, PendingReadout } from "../_components/pending-readout";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { TaskMainButton } from "../shell/task-frame";
@@ -53,6 +54,11 @@ export function usePlanChange(adapt: MockAdaptView | null) {
 }
 
 export type PlanChange = ReturnType<typeof usePlanChange>;
+
+/** The plan can't change until the mock settled, so its offer shows but can't be answered yet. */
+function useOfferWaits(): boolean {
+  return useMockScreen().runner.view.settling;
+}
 
 /** Declining writes nothing, so the step says the plan stays rather than reading as still open. */
 function useAnswerLine() {
@@ -152,6 +158,7 @@ export function MockPlanChange({
 }) {
   const titleId = useId();
   const copy = useOfferCopy(change.adapt);
+  const waits = useOfferWaits();
 
   return (
     <div className="flex w-full flex-col items-start gap-4">
@@ -172,11 +179,18 @@ export function MockPlanChange({
 
           {answers && (
             <div className="flex flex-wrap gap-2">
-              <Button busy={change.isPending} size="sm" onClick={change.accept} variant="outline">
+              <Button
+                busy={change.isPending}
+                disabled={waits}
+                focusableWhenDisabled
+                onClick={change.accept}
+                size="sm"
+                variant="outline"
+              >
                 {copy.accept}
               </Button>
               <Button
-                disabled={change.isPending}
+                disabled={change.isPending || waits}
                 focusableWhenDisabled
                 onClick={change.decline}
                 size="sm"
@@ -199,10 +213,11 @@ export function MockPlanChange({
  */
 export function MockPlanDecline({ change }: { change: OpenPlanChange }) {
   const copy = useOfferCopy(change.adapt);
+  const waits = useOfferWaits();
 
   return (
     <Button
-      disabled={change.isPending}
+      disabled={change.isPending || waits}
       focusableWhenDisabled
       onClick={change.decline}
       size="xl"
@@ -215,9 +230,10 @@ export function MockPlanDecline({ change }: { change: OpenPlanChange }) {
 
 export function MockPlanAccept({ change }: { change: OpenPlanChange }) {
   const copy = useOfferCopy(change.adapt);
+  const waits = useOfferWaits();
 
   return (
-    <TaskMainButton busy={change.isPending} onClick={change.accept}>
+    <TaskMainButton busy={change.isPending} disabled={waits} onClick={change.accept}>
       {copy.accept}
     </TaskMainButton>
   );
@@ -266,31 +282,37 @@ export function MockMovedTopics({
   );
 }
 
+/** `pending` keeps the preparation's place while the settlement measures it, so nothing moves. */
 export function MockPlanStep({
   change,
   movedTopics,
+  pending,
   preparation,
 }: {
   change: PlanChange;
   movedTopics: MovedTopics;
+  pending: boolean;
   preparation: MockResult["preparation"];
 }) {
   const t = useExtracted();
   const movedTitle = useMovedTitle();
-  const movedIsTitle = !preparation && Boolean(movedTopics);
+  const measured = pending || preparation !== null;
+  const movedIsTitle = !measured && Boolean(movedTopics);
 
   return (
     <StepCard className="gap-8">
-      <StepHeader className="w-full gap-3">
-        {!movedIsTitle && !preparation && (
+      <StepHeader aria-busy={pending} className="w-full gap-3">
+        {!movedIsTitle && !measured && (
           <p className="text-muted-foreground text-sm">{t("Your plan")}</p>
         )}
         <StepTitle className="w-full">
-          {preparation && <PreparationReadout change={preparation} />}
+          {pending && <PendingReadout>{t("Your preparation")}</PendingReadout>}
+          {preparation && !pending && <PreparationReadout change={preparation} />}
           {movedIsTitle && movedTitle()}
-          {!preparation && !movedTopics && change.adapt && <OfferTitle adapt={change.adapt} />}
+          {!measured && !movedTopics && change.adapt && <OfferTitle adapt={change.adapt} />}
         </StepTitle>
-        {preparation && <PreparationMeter change={preparation} />}
+        {pending && <PendingMeter />}
+        {preparation && !pending && <PreparationMeter change={preparation} />}
       </StepHeader>
 
       {movedTopics && <MockMovedTopics showTitle={!movedIsTitle} topics={movedTopics} />}
@@ -298,7 +320,7 @@ export function MockPlanStep({
         <MockPlanChange
           answers={false}
           change={change}
-          showTitle={Boolean(preparation || movedTopics)}
+          showTitle={measured || Boolean(movedTopics)}
         />
       )}
     </StepCard>

@@ -1,6 +1,7 @@
 import { startLevelTestBank } from "@/lib/level-test-bank";
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { getCallWritingKey } from "@zoonk/core/language/conversations/call-writing-contract";
+import { safeAsync } from "@zoonk/utils/error";
 import { createHook } from "workflow";
 import { start } from "workflow/api";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
@@ -35,6 +36,7 @@ import { startOrResumeResearch } from "../research/start-or-resume-research";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
 import { backgroundTaskWorkflow, getBackgroundTaskToken } from "./background-task-workflow";
+import { settleSessionDayStep } from "./steps/background-task-steps";
 import { catchUpMockReplanStep } from "./steps/catch-up-mock-replan-step";
 import {
   endFollowUpStep,
@@ -44,6 +46,11 @@ import {
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
 import { refreshPathStep } from "./steps/refresh-path-step";
+import {
+  gradeMockTypedAnswerStep,
+  listMockTypedAnswersStep,
+  settleMockStep,
+} from "./steps/settle-mock-steps";
 import { settleTestOutPlansStep } from "./steps/settle-test-out-plans-step";
 
 const MAX_PASSES = 20;
@@ -101,6 +108,21 @@ async function placeExamSkills({
   await placeExamSkillsStep(input, userId);
 }
 
+/**
+ * A handed-in mock's typed answers that need a model, one call per step, then its settlement. The
+ * row ends only once the settlement returns, so a failure leaves it owed.
+ */
+async function settleHandedInMock(followUp: Extract<OwedFollowUp, { kind: "settleMock" }>) {
+  const { input, userId } = followUp;
+  const typed = await listMockTypedAnswersStep({ mockId: input.mockId, userId });
+
+  await Promise.all(
+    typed.map((itemId) => gradeMockTypedAnswerStep({ itemId, mockId: input.mockId, userId })),
+  );
+
+  await settleMockStep({ ...input, userId });
+}
+
 /** `start()` in a workflow is a step, so a replay never starts the same run twice. */
 // oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind start its workflow.
 async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
@@ -109,12 +131,16 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
   switch (followUp.kind) {
     case "placeExamSkills":
       return placeExamSkills(followUp);
+    case "settleSessionDay":
+      return settleSessionDayStep({ ...followUp.input, userId });
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
       return retryPlanConflicts(refreshPathStep, followUp.input);
     case "catchUpMockReplan":
       return retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
+    case "settleMock":
+      return settleHandedInMock(followUp);
     case "prepareMockSupply":
       return startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
     case "prepareGoalLessons":
@@ -178,11 +204,11 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     }
     case "makeMindMap":
       return startMindMapRequest(followUp.input.learnerMapId);
+    case "gradeMockEssays":
     case "askToCancelSecondStorePlus":
     case "checkFactSensitivity":
     case "classifyMistakeCause":
     case "endWebPlusBesideStore":
-    case "settleSessionDay":
     case "voiceContentFix":
     case "voiceWord":
       await startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
@@ -251,6 +277,7 @@ async function runFollowUp(followUp: OwedFollowUp): Promise<void> {
   await startFollowUp(followUp);
 
   if (
+    followUp.kind !== "gradeMockEssays" &&
     followUp.kind !== "answerResearchUpload" &&
     followUp.kind !== "rebuildGoalCurriculum" &&
     followUp.kind !== "prepareMockSupply" &&
@@ -260,12 +287,35 @@ async function runFollowUp(followUp: OwedFollowUp): Promise<void> {
   }
 }
 
+/**
+ * A learner's mocks settle one at a time, oldest hand-in first, so each counts its answers after
+ * the ones before it. One that fails keeps its row and lets the next settle.
+ */
+async function settleMocksInOrder(followUps: OwedFollowUp[]): Promise<void> {
+  const [failure] = await followUps.reduce<Promise<Error[]>>(async (before, followUp) => {
+    const failures = await before;
+    const { error } = await safeAsync(() => runFollowUp(followUp));
+    return error ? [...failures, error] : failures;
+  }, Promise.resolve([]));
+
+  if (failure) {
+    throw failure;
+  }
+}
+
 async function runPass(
   userId: string,
   started: Pick<OwedFollowUp, "id" | "revision">[],
 ): Promise<number> {
   const followUps = await listFollowUpsStep(userId, started);
-  await Promise.all(followUps.map((followUp) => runFollowUp(followUp)));
+  const mocks = followUps.filter(({ kind }) => kind === "settleMock");
+  const others = followUps.filter(({ kind }) => kind !== "settleMock");
+
+  await Promise.all([
+    ...others.map((followUp) => runFollowUp(followUp)),
+    settleMocksInOrder(mocks),
+  ]);
+
   started.push(...followUps.map(({ id, revision }) => ({ id, revision })));
   return followUps.length;
 }

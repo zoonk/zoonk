@@ -27,9 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -44,6 +46,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.mock.mockSubject
+import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.mock.result.MockResult
 import com.zoonk.android.navigation.AppNavigator
@@ -53,12 +56,16 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MeterSkeleton
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PendingReadout
+import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
@@ -168,7 +175,8 @@ private fun MockRunScreen(
         current != null && run.timeUp -> MockTimeUp(viewModel, run, leave)
         current?.kind == MockExamCurrent.Kind.SPEAKING -> MockSpeaking(viewModel, run, current, navigator, leave)
         current != null -> MockRunnerView(viewModel, run, current, MockAudio(app.speech, app.listeningPlays, app.sessions.current), leave)
-        else -> MockHandedIn(viewModel, run, leave)
+        view.status == MockExam.Status.HANDED_IN -> MockScorePending(viewModel, run, leave)
+        else -> MockHandInAgain(viewModel, run, leave)
     }
 }
 
@@ -238,6 +246,9 @@ internal fun StepHeader(
     }
 }
 
+private val DraftSaveStatus.hasNote: Boolean
+    get() = this != DraftSaveStatus.Saved && this != DraftSaveStatus.Saving
+
 /** [MockStepStatus] just above a step's bar, as main's sits, while it has something to say. */
 @Composable
 internal fun mockStepNote(
@@ -245,7 +256,7 @@ internal fun mockStepNote(
     run: MockRun,
 ): (@Composable () -> Unit)? {
     val saveStatus by viewModel.saveStatus.collectAsStateWithLifecycle()
-    val says = saveStatus == DraftSaveStatus.Retrying || saveStatus == DraftSaveStatus.Refused || run.error || run.slow
+    val says = saveStatus.hasNote || run.error || run.slow
     return if (says) ({ Column { MockStepStatus(viewModel, run) } }) else null
 }
 
@@ -259,15 +270,21 @@ private fun MockStepStatus(
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
 
     when (saveStatus) {
-        DraftSaveStatus.Retrying -> {
-            Row(live, verticalAlignment = Alignment.CenterVertically) {
+        DraftSaveStatus.Retrying, DraftSaveStatus.Resending -> {
+            Row(live, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.essay_unsaved_title),
-                    Modifier.weight(1f, fill = false),
+                    Modifier.weight(1f),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = viewModel::retrySaves) { Text(stringResource(R.string.mock_try_again)) }
+                OutlinedButton(
+                    onClick = viewModel::retrySaves,
+                    busy = saveStatus == DraftSaveStatus.Resending,
+                    size = ButtonSize.Small,
+                ) {
+                    Text(stringResource(R.string.mock_try_again))
+                }
             }
         }
 
@@ -285,6 +302,8 @@ private fun MockStepStatus(
         DraftSaveStatus.Saved, DraftSaveStatus.Saving -> {}
     }
 
+    if (saveStatus.hasNote) return
+
     when {
         run.error -> {
             Text(
@@ -296,8 +315,15 @@ private fun MockStepStatus(
         }
 
         run.slow -> {
+            val message =
+                when (run.busy) {
+                    MockStep.EndBreak, MockStep.StartSpeaking -> R.string.challenge_start_slow
+                    MockStep.Finish -> R.string.explain_slow
+                    MockStep.Submit -> R.string.mock_step_slow
+                    null -> return
+                }
             Text(
-                stringResource(R.string.mock_step_slow),
+                stringResource(message),
                 live,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
@@ -381,14 +407,13 @@ private fun MockTimeUp(
     }
 }
 
-/** Handed in but not graded yet, as when grading didn't go through. */
+/** Every section is done, but the hand-in didn't go through. */
 @Composable
-private fun MockHandedIn(
+private fun MockHandInAgain(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     onClose: () -> Unit,
 ) {
-    val finishing = run.busy == MockStep.Finish
     MockStepFrame(
         viewModel,
         run,
@@ -397,7 +422,7 @@ private fun MockHandedIn(
             TaskActions { main ->
                 MockMainButton(
                     text = stringResource(R.string.mock_see_result),
-                    busy = finishing,
+                    busy = run.busy == MockStep.Finish,
                     enabled = !run.pending,
                     onClick = viewModel::finish,
                     modifier = main,
@@ -409,6 +434,42 @@ private fun MockHandedIn(
             StepTitle(stringResource(R.string.mock_handed_in_title))
             StepDetail(stringResource(R.string.mock_answers_saved))
         }
+    }
+}
+
+/** The report while a typed answer is still graded: its score's place held, so it lands there. */
+@Composable
+private fun MockScorePending(
+    viewModel: MockRunnerViewModel,
+    run: MockRun,
+    onClose: () -> Unit,
+) {
+    MockStepFrame(
+        viewModel,
+        run,
+        onClose,
+        title = { StepsTitle(mockTitle(run.view.number), count = 1, index = 0) },
+        actions = {
+            TaskActions { main ->
+                MockMainButton(
+                    text = stringResource(R.string.steps_continue),
+                    busy = false,
+                    enabled = false,
+                    onClick = {},
+                    modifier = main,
+                )
+            }
+        },
+    ) {
+        PendingReadout(
+            stringResource(R.string.mock_checking_answers),
+            Modifier.semantics(mergeDescendants = true) {
+                heading()
+                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+            },
+            MaterialTheme.typography.displayMedium,
+        )
+        MeterSkeleton()
     }
 }
 

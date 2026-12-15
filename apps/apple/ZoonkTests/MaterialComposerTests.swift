@@ -633,6 +633,19 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertNotNil(allowance.shownUploads(spent: 4)?.limit)
   }
 
+  func testAnExpiredUploadAllowanceLetsTheServerDecideAgain() {
+    let allowance = PlanAllowance(
+      tier: .free, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
+      items: LearnerAllowance(
+        tier: "free",
+        items: [
+          .init(
+            kind: "upload", remaining: 0, dailyLimit: nil, rollingLimit: 10, totalLimit: nil,
+            usedToday: 0, usedLast30Days: 10, usedTotal: 10, availableAt: .distantPast)
+        ]))
+    XCTAssertNil(MaterialComposer().shownUploads(allowance))
+  }
+
   private func paste(
     _ pasted: String, into composer: MaterialComposer, words: String = "",
     atUploadsLimit: Bool = false, onboarding: OnboardingStore

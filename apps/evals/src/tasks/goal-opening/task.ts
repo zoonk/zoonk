@@ -1,14 +1,41 @@
+import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
-import { type Task } from "@/lib/types";
+import { isAboveBand } from "@/lib/course-levels";
+import { type Task, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import {
   type GoalOpeningParams,
   generateGoalOpening,
 } from "@zoonk/ai/tasks/curriculum/goal-opening";
-import { TEST_CASES } from "./test-cases";
+import { type GoalOpeningExpected, TEST_CASES } from "./test-cases";
 
 type GoalOpeningOutput = Awaited<ReturnType<typeof generateGoalOpening>>["data"];
 
-export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput> = {
+/** Every learner of the course meets the first skill in its band, whatever this learner's level. */
+const checkOpeningBand: TaskCodeChecks<GoalOpeningExpected> = ({ output, testCase }) => {
+  const maxLevel = testCase.expected?.maxLevel;
+  const { skill } = JSON.parse(output) as GoalOpeningOutput;
+  const above = maxLevel !== undefined && isAboveBand({ level: skill.level, max: maxLevel });
+  const problems = above ? [`"${skill.name}" sits in ${skill.level}, above ${maxLevel}.`] : [];
+
+  return {
+    criteria: above ? ["firstSkill"] : [],
+    judgedOutput: output,
+    passed: above ? 0 : 1,
+    problems,
+    total: 1,
+  };
+};
+
+const scoreOpening: TaskScorer<GoalOpeningExpected> = ({ criteria, output, testCase }) =>
+  scoreWithCodeChecks({
+    check: (value) => checkOpeningBand({ output: value, testCase }),
+    criteria,
+    output,
+    testCase,
+  });
+
+export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput, GoalOpeningExpected> = {
+  codeChecks: checkOpeningBand,
   criteria: [
     {
       expectations:
@@ -47,5 +74,6 @@ export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput> = {
       "Every call before the first lesson is one the learner waits on; shared when the goal's general form is",
     waits: "A learner waits in the request",
   },
+  score: scoreOpening,
   testCases: TEST_CASES,
 };

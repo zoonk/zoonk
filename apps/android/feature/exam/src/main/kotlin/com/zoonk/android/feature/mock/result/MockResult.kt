@@ -19,7 +19,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -33,6 +36,7 @@ import com.zoonk.android.feature.mock.runner.MockRun
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockRunnerViewModel
 import com.zoonk.android.feature.mock.runner.StepColumn
+import com.zoonk.android.feature.mock.runner.unsettled
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.earnedBeats
@@ -45,6 +49,7 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LocalStepHeading
+import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepPagerActions
@@ -86,26 +91,30 @@ internal fun MockResult(
     val offersViewModel =
         viewModel(key = "mock-offers-$blockId-${app.sessions.current?.localId}") { MockPlanOffersViewModel(store, app.sessions, blockId) }
     val offers by offersViewModel.state.collectAsStateWithLifecycle()
-    val placement = view.purpose == MockExam.Purpose.PLACEMENT
-    val practice = view.mockId?.takeIf { view.practiceAvailable && !placement }?.let { AppRoute.MistakePractice(mockId = it.toString()) }
+    val practice = view.mockId?.takeIf { view.practiceAvailable }?.let { AppRoute.MistakePractice(mockId = it.toString()) }
     val essays = essaySteps(view)
     val speaking = view.speaking
-    val preparation = result?.preparation?.takeIf { it.hasMoved() }
+    val preparation = result?.preparation
     val offered = planOffers(view.adapt)
     val movedTopics = result?.movedTopics?.takeIf { it.isNotEmpty() }
+    val planChanged = offered.isNotEmpty() || movedTopics != null
+    val measuring = view.settling && view.goalId != null
+    // Known from the first answer, while what the mock earned is still being recorded, so the steps and the aside drawn
+    // then never change while the learner reads.
+    val planned = view.goalId != null || preparation != null || planChanged
     val has =
         buildSet {
             if (result != null && (result.total > 0 || (essays.isEmpty() && speaking == null))) add(MockResultPart.Score)
             if (essays.isNotEmpty()) add(MockResultPart.Essays)
             if (speaking != null) add(MockResultPart.Speaking)
-            if (preparation != null || offered.isNotEmpty() || movedTopics != null) add(MockResultPart.Plan)
+            if (planned) add(MockResultPart.Plan)
         }
     val about = result?.let { mockAboutLines(view) }.orEmpty()
-    val onContinue = { navigator.continueAfter(view, route) }
-    // A result opened again was celebrated then: it tells what it earned no more.
+    val onContinue = { navigator.continueAfter(route) }
+    // A result opened again was celebrated then: it tells what it earned no more. What it earned is only known once settled.
     val earned =
         remember(view, viewModel.openedFinished) {
-            if (viewModel.openedFinished) {
+            if (viewModel.openedFinished || view.unsettled) {
                 emptyList()
             } else {
                 earnedBeats(
@@ -126,7 +135,7 @@ internal fun MockResult(
     Story(
         beats = earned,
         live = !viewModel.openedFinished,
-        onClose = if (placement) onContinue else navigator::closeTask,
+        onClose = navigator::closeTask,
         navigate = navigator::open,
         goalId = view.goalId,
         lastActions = { main ->
@@ -146,7 +155,7 @@ internal fun MockResult(
                 val asideFits = supportingPaneBeside(maxWidth, panesTouch = true)
                 // An open book reads how it went before the fold, and what's next after it, with the way on.
                 val nextAfterFold = MockResultPart.Score in has && fold != null && asideFits
-                val mainAside = resultAsideParts(has).isNotEmpty()
+                val mainAside = planned
                 val hasSummary = result != null && MockResultPart.Score in has && (hasAnswerCounts(result) || hasBreakdown(result))
                 val hasAside = mainAside || nextAfterFold || hasSummary
                 val asideTitle = stringResource(R.string.mock_result_after).takeIf { mainAside && (!hasSummary || nextAfterFold) }
@@ -225,7 +234,7 @@ internal fun MockResult(
                             MockResultPart.Plan -> {
                                 listOf(
                                     ResultStep(PLAN, part.beside) {
-                                        PlanStep(view.adapt, preparation, movedTopics, offers)
+                                        PlanStep(view.adapt, preparation, movedTopics, offers, measuring = measuring)
                                     },
                                 )
                             }
@@ -234,6 +243,8 @@ internal fun MockResult(
 
                 var reachedId by rememberSaveable { mutableStateOf(steps.lastOrNull()?.id?.takeIf { page.returned }) }
                 var left by rememberSaveable { mutableStateOf(listOf<String>()) }
+                // Continue pressed before what the mock earned is recorded: it goes on by itself once it is.
+                var continuing by rememberSaveable { mutableStateOf(false) }
                 val shown = if (wide) steps.filterNot { it.beside } else steps
                 val reached = steps.indexOfFirst { it.id == reachedId }.coerceAtLeast(0)
                 // Where the step reached is beside, the step before it shows with the aside.
@@ -245,6 +256,14 @@ internal fun MockResult(
                         ?.takeIf { current?.id == PLAN && position == shown.lastIndex }
                 val heading = remember { FocusRequester() }
                 var announced by rememberSaveable { mutableStateOf(current?.id) }
+                // The earned screens count on from the report's steps, as Main's do.
+                val goOn = { page.next?.invoke(shown.size) ?: onContinue() }
+
+                LaunchedEffect(continuing, view.settling) {
+                    if (!continuing || view.settling) return@LaunchedEffect
+                    continuing = false
+                    if (asking == null) goOn()
+                }
 
                 // Main's `focusStepTitle`: a new step takes TalkBack to its heading, never on the first one.
                 LaunchedEffect(current?.id) {
@@ -263,6 +282,7 @@ internal fun MockResult(
                             index = position,
                             onIndexChange = { to ->
                                 current?.let { if (it.id !in left) left = left + it.id }
+                                continuing = false
                                 reachedId = shown[to].id
                             },
                             ask = if (placement) null else ({ TutorAskButton(TutorScope.Mock(blockId), app, navigator) }),
@@ -281,17 +301,22 @@ internal fun MockResult(
                                 val (copy, offer) = asking
                                 OutlinedButton(
                                     onClick = { offersViewModel.decline(offer) },
-                                    enabled = !offers.applying,
+                                    enabled = !offers.applying && !view.settling,
+                                    focusableWhenDisabled = true,
                                 ) { Text(copy.decline) }
                                 Button(
                                     busy = offers.applying,
+                                    enabled = !view.settling,
+                                    focusableWhenDisabled = true,
                                     onClick = { offersViewModel.accept(offer) },
                                     modifier = main,
                                 ) { Text(copy.accept) }
-                            } else if (page.next != null) {
-                                Button(onClick = { page.next?.invoke(shown.size) }, modifier = main) {
-                                    Text(stringResource(R.string.steps_continue))
-                                }
+                            } else if (page.next != null || view.settling) {
+                                Button(
+                                    busy = continuing,
+                                    onClick = { if (view.settling) continuing = true else goOn() },
+                                    modifier = main,
+                                ) { Text(stringResource(R.string.steps_continue)) }
                             } else {
                                 if (secondary != null) OutlinedButton(onClick = onContinue) { Text(secondary) }
                                 MainAction(practice, navigator, onContinue, main)
@@ -312,8 +337,8 @@ internal fun MockResult(
                 }
                 CelebrationScope(play = !viewModel.openedFinished && !page.returned) {
                     TaskScaffold(
-                        onClose = if (placement) onContinue else navigator::closeTask,
-                        title = { StepsTitle(mockTitle(view.number), shown.size + page.after, position) },
+                        onClose = navigator::closeTask,
+                        title = { StepsTitle(mockTitle(view.number), shown.size, position) },
                         actions = {
                             if (result != null && hasDetails(view, result, about)) {
                                 TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
@@ -340,8 +365,9 @@ internal fun MockResult(
                                                 }
                                             },
                                         preparation,
+                                        measuring = measuring,
                                     ) {
-                                        if (offered.isNotEmpty() || movedTopics != null) {
+                                        if (planChanged) {
                                             AsideSection(stringResource(R.string.mock_result_your_plan)) {
                                                 movedTopics?.let { MovedTopics(it) }
                                                 view.adapt?.takeIf { offered.isNotEmpty() }?.let { adapt ->
@@ -350,6 +376,7 @@ internal fun MockResult(
                                                             adapt,
                                                             offer,
                                                             offers,
+                                                            view.settling,
                                                             offersViewModel::accept,
                                                             offersViewModel::decline,
                                                         )
@@ -394,29 +421,13 @@ private fun MainAction(
     }
 }
 
-/**
- * Main's `continueHref`: onboarding's plan after a placement mock, the session it was played in,
- * else Today.
- */
-private fun AppNavigator.continueAfter(
-    view: MockExam,
-    route: AppRoute.Mock,
-) {
-    val goalId = view.goalId
-    when {
-        view.purpose == MockExam.Purpose.PLACEMENT && goalId != null -> {
-            closeTask()
-            open(AppRoute.GoalSetup(goalId.toString()))
-        }
-
-        route.sessionId != null -> {
-            closeTask()
-            if (currentRoute !is AppRoute.Session) open(AppRoute.Session())
-        }
-
-        else -> {
-            showRoot(AppTab.Today)
-        }
+/** Main's `continueHref`: the session it was played in, else Today. */
+private fun AppNavigator.continueAfter(route: AppRoute.Mock) {
+    if (route.sessionId == null) {
+        showRoot(AppTab.Today)
+    } else {
+        closeTask()
+        if (currentRoute !is AppRoute.Session) open(AppRoute.Session())
     }
 }
 
@@ -434,18 +445,28 @@ private fun ResultSummary(
     if (hasBreakdown(result)) Breakdown(result, inPoints = view.scoreNotes.counts != MockScoreNotes.Counts.RIGHT_ANSWERS, opened, onToggle)
 }
 
+/** [preparation] shows even when it didn't move, as its single value; while [measuring], its section holds its places. */
 @Composable
 private fun ResultAside(
     summary: (@Composable () -> Unit)?,
     preparation: MockResultPreparation?,
+    measuring: Boolean,
     rest: @Composable ColumnScope.() -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
         summary?.invoke()
-        preparation?.let {
+        if (preparation != null) {
             AsideSection(stringResource(R.string.mock_result_your_preparation)) {
-                PreparationReadout(it, MaterialTheme.typography.headlineMedium)
-                PreparationMeter(it)
+                PreparationReadout(preparation, MaterialTheme.typography.headlineMedium)
+                PreparationMeter(preparation)
+            }
+        } else if (measuring) {
+            AsideSection(
+                stringResource(R.string.mock_result_your_preparation),
+                Modifier.semantics(mergeDescendants = true) { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+            ) {
+                ReadoutSkeleton(MaterialTheme.typography.headlineMedium)
+                MeterSkeleton()
             }
         }
         rest()
@@ -455,9 +476,10 @@ private fun ResultAside(
 @Composable
 private fun AsideSection(
     title: String,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(title)
         content()
     }

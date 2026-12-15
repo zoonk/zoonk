@@ -15,12 +15,15 @@ export function usePoll({
   intervalMs,
   key,
   onPoll,
+  slowAfter = null,
   startNow = true,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }: {
   active: boolean;
   intervalMs: number;
   key?: string;
+  /** Polls at `intervalMs` instead once `afterMs` have passed, for a wait that's usually short. */
+  slowAfter?: { afterMs: number; intervalMs: number } | null;
   /** A thrown error counts toward giving up; `signal` aborts once the round is over. */
   onPoll: (signal: AbortSignal) => unknown;
   startNow?: boolean;
@@ -70,7 +73,8 @@ export function usePoll({
         return;
       }
 
-      timer = setTimeout(() => void tick(), intervalMs);
+      const slow = slowAfter && Date.now() - startedAt >= slowAfter.afterMs;
+      timer = setTimeout(() => void tick(), slow ? slowAfter.intervalMs : intervalMs);
     };
 
     timer = setTimeout(() => void tick(), startNow ? 0 : intervalMs);
@@ -79,7 +83,7 @@ export function usePoll({
       run.abort();
       clearTimeout(timer);
     };
-  }, [active, intervalMs, round, startNow, stopped, timeoutMs]);
+  }, [active, intervalMs, round, slowAfter, startNow, stopped, timeoutMs]);
 
   return {
     restart: () => setRound((current) => current + 1),
