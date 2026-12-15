@@ -114,21 +114,9 @@ function getGradedQuestions({
     : asked;
 }
 
-export async function gradeMock({
-  areas,
-  mock,
-  practicedLanguage,
-  sessionId,
-  timeZone,
-}: {
-  areas: Map<string, string>;
-  mock: MockSitting;
-  practicedLanguage: string | null;
-  sessionId: string | null;
-  timeZone: string;
-}): Promise<GradedMockAnswer[]> {
-  const askedIds = getAskedItemIds(mock.conditions);
-  const itemIds = askedIds.map((entry) => entry.itemId);
+/** What grading reads, loaded alongside the hand-in's other reads. */
+export async function loadMockGrading(mock: MockSitting) {
+  const itemIds = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
 
   const [items, attempts] = await Promise.all([
     loadMockItems(itemIds, { reveal: true }),
@@ -144,7 +132,32 @@ export async function gradeMock({
     ),
   );
 
-  const allAsked = askedIds.flatMap((entry): AskedQuestion[] => {
+  const skills = await prisma.skill.findMany({
+    select: { id: true, name: true },
+    where: { id: { in: [...new Set([...items.values()].map((item) => item.skillId))] } },
+  });
+
+  return { items, recorded, skillNames: new Map(skills.map((skill) => [skill.id, skill.name])) };
+}
+
+type MockGrading = Awaited<ReturnType<typeof loadMockGrading>>;
+
+export async function gradeMock({
+  areas,
+  grading: { items, recorded, skillNames },
+  mock,
+  practicedLanguage,
+  sessionId,
+  timeZone,
+}: {
+  areas: Map<string, string>;
+  grading: MockGrading;
+  mock: MockSitting;
+  practicedLanguage: string | null;
+  sessionId: string | null;
+  timeZone: string;
+}): Promise<GradedMockAnswer[]> {
+  const allAsked = getAskedItemIds(mock.conditions).flatMap((entry): AskedQuestion[] => {
     const item = items.get(entry.itemId);
     const draft = mock.answers.find((answer) => answer.itemId === entry.itemId);
     const answer = readMockAnswer(draft?.answer);
@@ -174,18 +187,7 @@ export async function gradeMock({
       .map((question) => toLearnerAnswer({ graded: question, mock, sessionId, timeZone })),
   );
 
-  const skillNames = await loadSkillNames(graded.map((question) => question.item.skillId));
-
   return graded.map((question) => toGraded({ areas, mock, question, skillNames }));
-}
-
-async function loadSkillNames(skillIds: readonly string[]): Promise<Map<string, string>> {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: [...new Set(skillIds)] } },
-  });
-
-  return new Map(skills.map((skill) => [skill.id, skill.name]));
 }
 
 function toGraded({

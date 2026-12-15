@@ -195,7 +195,12 @@ export async function findOwnedMock(id: string): Promise<OwnedMockResult> {
     return { status: "notFound" };
   }
 
-  const owned = (await findPlanMock({ id, userId })) ?? (await findAnytimeMock({ id, userId }));
+  const [plan, anytime] = await Promise.all([
+    findPlanMock({ id, userId }),
+    findAnytimeMock({ id, userId }),
+  ]);
+
+  const owned = plan ?? anytime;
 
   return owned ? { owned, status: "ready" } : { status: "notFound" };
 }

@@ -23,7 +23,7 @@ import {
   mockConditionsSchema,
   readStoredMockResult,
 } from "../mock-contract";
-import { gradeMock } from "./grade-mock";
+import { gradeMock, loadMockGrading } from "./grade-mock";
 import { readMockEssayText } from "./mock-answers";
 import { loadSkillAreas } from "./mock-candidates";
 import { MOCK_BLANK_ANSWER } from "./mock-item-grading";
@@ -213,16 +213,17 @@ export async function completeMock({
   owned: OwnedMock;
   timeZone: string;
 }): Promise<MockResult> {
-  const areas = mock.goalId ? await loadSkillAreas(mock.goalId) : new Map<string, string>();
-
-  const [before, previous, toRelearn] = await Promise.all([
+  const [areas, before, previous, toRelearn, grading] = await Promise.all([
+    mock.goalId ? loadSkillAreas(mock.goalId) : new Map<string, string>(),
     measureGoalPreparation({ goalId: mock.goalId, userId: mock.userId }),
     loadPreviousMeasure(mock),
     loadMockSkillsToRelearn(mock),
+    loadMockGrading(mock),
   ]);
 
   const graded = await gradeMock({
     areas,
+    grading,
     mock,
     practicedLanguage: owned.goal?.targetLanguage ?? null,
     sessionId: owned.block?.sessionId ?? null,

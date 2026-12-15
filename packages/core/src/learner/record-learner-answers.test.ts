@@ -73,7 +73,7 @@ function paper({ items }: Shared, userId: string): LearnerAnswer[] {
     { correct: true, diagnostic: true, item: 1 },
   ];
 
-  return plan.map((question, index) => {
+  return plan.map((question, index): LearnerAnswer => {
     const item = items[question.item];
 
     const snapshot = {
@@ -135,7 +135,7 @@ async function readOutcome({ items, skills }: Shared, userId: string) {
         missedAt,
         status,
       }))
-      .toSorted((a, b) => a.item - b.item),
+      .toSorted((a, b) => a.item - b.item || a.missedAt.getTime() - b.missedAt.getTime()),
     owed: owed.map(({ kind }) => kind).toSorted(),
   };
 }

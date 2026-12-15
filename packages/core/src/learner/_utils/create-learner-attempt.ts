@@ -79,7 +79,35 @@ export async function insertLearnerAttempts(
     cause: null,
   }));
 
-  await transaction.attempt.createMany({ data: rows });
+  // One statement with an array per column: Prisma's multi-row insert costs more than the write.
+  await transaction.$executeRaw`
+    INSERT INTO attempts (id, user_id, step_id, item_id, skill_id, study_session_id, mock_exam_id,
+      focus_test_id, answer, target_language, is_correct, from_lesson, evidence, is_placement, score,
+      duration_ms, answered_at, local_date, hour, weekday)
+    SELECT * FROM unnest(
+      ${rows.map((row) => row.id)}::uuid[],
+      ${rows.map((row) => row.userId)}::uuid[],
+      ${rows.map((row) => row.stepId)}::uuid[],
+      ${rows.map((row) => row.itemId)}::uuid[],
+      ${rows.map((row) => row.skillId)}::uuid[],
+      ${rows.map((row) => row.studySessionId)}::uuid[],
+      ${rows.map((row) => row.mockExamId)}::uuid[],
+      ${rows.map((row) => row.focusTestId)}::uuid[],
+      ${rows.map((row) => JSON.stringify(row.answer))}::jsonb[],
+      ${rows.map((row) => row.targetLanguage)}::varchar[],
+      ${rows.map((row) => row.isCorrect)}::boolean[],
+      ${rows.map((row) => row.fromLesson)}::boolean[],
+      ${rows.map((row) => row.evidence)}::"AttemptEvidence"[],
+      ${rows.map((row) => row.isPlacement)}::boolean[],
+      ${rows.map((row) => row.score)}::float8[],
+      ${rows.map((row) => row.durationMs)}::int[],
+      ${rows.map((row) => row.answeredAt.toISOString())}::timestamp[],
+      ${rows.map((row) => row.localDate.toISOString().slice(0, 10))}::date[],
+      ${rows.map((row) => row.hour)}::smallint[],
+      ${rows.map((row) => row.weekday)}::smallint[]
+    )
+  `;
+
   return rows;
 }
 

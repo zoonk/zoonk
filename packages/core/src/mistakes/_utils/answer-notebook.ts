@@ -188,6 +188,33 @@ async function saveReused(notebook: Notebook, transaction: TransactionClient) {
   );
 }
 
+async function insertEntries(entries: readonly Mistake[], transaction: TransactionClient) {
+  if (entries.length === 0) {
+    return;
+  }
+
+  // One statement with an array per column: Prisma's multi-row insert costs more than the write.
+  await transaction.$executeRaw`
+    INSERT INTO mistakes (id, user_id, skill_id, item_id, step_id, attempt_id, cause, status,
+      fixed_at, missed_at, snapshot, created_at, updated_at)
+    SELECT * FROM unnest(
+      ${entries.map((entry) => entry.id)}::uuid[],
+      ${entries.map((entry) => entry.userId)}::uuid[],
+      ${entries.map((entry) => entry.skillId)}::uuid[],
+      ${entries.map((entry) => entry.itemId)}::uuid[],
+      ${entries.map((entry) => entry.stepId)}::uuid[],
+      ${entries.map((entry) => entry.attemptId)}::uuid[],
+      ${entries.map((entry) => entry.cause)}::"MistakeCause"[],
+      ${entries.map((entry) => entry.status)}::"MistakeStatus"[],
+      ${entries.map((entry) => entry.fixedAt?.toISOString() ?? null)}::timestamp[],
+      ${entries.map((entry) => entry.missedAt.toISOString())}::timestamp[],
+      ${entries.map((entry) => JSON.stringify(entry.snapshot))}::jsonb[],
+      ${entries.map((entry) => entry.createdAt.toISOString())}::timestamp[],
+      ${entries.map((entry) => entry.updatedAt.toISOString())}::timestamp[]
+    )
+  `;
+}
+
 /**
  * Saves new entries before fixes, since a fix needs its entry to exist. Returns the entries this
  * batch actually fixed (another writer may have fixed one first) and every saved row by id.
@@ -196,15 +223,8 @@ export async function writeNotebook(
   notebook: Notebook,
   transaction: TransactionClient,
 ): Promise<{ fixed: Map<string, FixedMistake>; rows: Map<string, Mistake> }> {
-  const created =
-    notebook.created.size > 0
-      ? await transaction.mistake.createManyAndReturn({
-          data: [...notebook.created.values()].map((entry) => ({
-            ...entry,
-            snapshot: toSnapshotInput(entry.snapshot),
-          })),
-        })
-      : [];
+  const created = [...notebook.created.values()];
+  await insertEntries(created, transaction);
 
   const reused = await saveReused(notebook, transaction);
 
