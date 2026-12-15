@@ -20,7 +20,7 @@ import { TITLE_ROW_CLASS } from "./title-row";
 
 /** 44px inside the hairline under it, where the row's press area ends. */
 const ROW_CLASS = cn(
-  "group/stop relative isolate flex items-center gap-3 border-b py-3 last:border-b-0 has-[+[data-current=tile]]:border-b-0",
+  "group/stop relative isolate flex items-center gap-3 border-b py-3 last:border-b-0",
   "before:-inset-x-bleed before:pointer-events-none before:absolute before:inset-y-0.5 before:-z-10 before:rounded-lg before:transition-colors",
 );
 
@@ -28,8 +28,8 @@ const PRESSABLE_ROW_CLASS =
   "[@media(hover:hover)]:has-[[data-slot=stop-open]:hover]:before:bg-muted/70";
 
 const TILE_CLASS = cn(
-  "group/stop relative isolate flex flex-col gap-2 py-3.5",
-  "before:-inset-x-bleed before:bg-muted before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:rounded-xl",
+  "group/stop relative isolate flex flex-col gap-2 border-b py-3.5 last:border-b-0",
+  "before:-inset-x-bleed before:bg-surface-3 before:pointer-events-none before:absolute before:inset-y-0.5 before:-z-10 before:rounded-xl",
 );
 
 /** Its `::after` covers the whole row, so the row is one target with its focus ring there. */
@@ -164,9 +164,9 @@ function Open({ children, open }: { children: React.ReactNode; open: StopOpen | 
 }
 
 /** A long task's minutes, which a press on the row turns into its spinner; a lock where it can't start. */
-function StopValue({ isTile, locked, stop }: { isTile: boolean; locked: boolean; stop: GoalStop }) {
+function StopValue({ locked, stop }: { locked: boolean; stop: GoalStop }) {
   const formatDuration = useFormatDuration();
-  const valueClass = cn(VALUE_CLASS, isTile ? "h-6" : "h-5");
+  const valueClass = cn(VALUE_CLASS, "h-5");
 
   if (isOver(stop)) {
     return null;
@@ -205,8 +205,8 @@ function StopName({ isTile, locked, mission, stop }: StopDisplay) {
   return (
     <span
       className={cn(
-        "text-balance",
-        isTile ? "text-lg leading-6 font-semibold tracking-tight" : "text-sm leading-5 font-medium",
+        "text-sm leading-5 text-balance",
+        isTile ? "font-semibold" : "font-medium",
         (isOver(stop) || locked) && "text-muted-foreground",
       )}
     >
@@ -272,18 +272,16 @@ function StopLine({
 
   return (
     <>
-      <span className={cn("flex w-4 shrink-0 items-center justify-center", isTile ? "h-6" : "h-5")}>
+      <span className="flex h-5 w-4 shrink-0 items-center justify-center">
         <StopMark stop={stop} />
       </span>
       <span className={cn(TITLE_ROW_CLASS, "flex-1", isTile && "items-start")}>
         <Open open={open}>
           <StopName isTile={isTile} locked={locked} mission={mission} stop={stop} />
         </Open>
-        <span
-          className={mission ? cn("flex items-center gap-1.5", isTile ? "h-6" : "h-5") : "contents"}
-        >
+        <span className={mission ? "flex h-5 items-center gap-1.5" : "contents"}>
           {mission && <ListChecksIcon aria-hidden="true" className="text-brain size-3.5" />}
-          <StopValue isTile={isTile} locked={locked} stop={stop} />
+          <StopValue locked={locked} stop={stop} />
         </span>
       </span>
     </>

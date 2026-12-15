@@ -33,6 +33,17 @@ struct WeekRow<Content: View>: View {
   }
 }
 
+struct WeekDayLetter: View {
+  let date: String
+  let isToday: Bool
+
+  var body: some View {
+    Text(PlanDate.weekdayLetter(date))
+      .typeStyle(.small.weight(isToday ? .medium : .regular).monospaced())
+      .foregroundStyle(isToday ? Color(.foreground) : .faint)
+  }
+}
+
 private struct WeekKeyRings: View {
   let week: StudiedWeek
 
@@ -90,9 +101,7 @@ struct StageWeek: View {
           ring(day, isToday: isToday, size: daySize)
             .frame(height: todaySize)
 
-          Text(PlanDate.weekdayLetter(day.date))
-            .typeStyle(.small.weight(isToday ? .bold : .regular).monospaced())
-            .foregroundStyle(isToday ? Color(.foreground) : .mutedForeground)
+          WeekDayLetter(date: day.date, isToday: isToday)
         }
         .fixedSize()
       }

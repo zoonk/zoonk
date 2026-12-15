@@ -432,10 +432,19 @@ struct TodayGoalView: View {
   private func openMission(_ mission: StudyMission) {
     guard let opens = mission.opens else { return }
 
-    if let request = opens.stop {
-      start(request, as: .mission(mission.kind))
-    } else {
+    guard let request = opens.stop else {
       router.open(opens, goalID: view.goal.id)
+      return
+    }
+
+    if case .set(let next) = view.next,
+      let stop = next.stops.first(where: {
+        StopRequest($0, in: next, goalID: view.goal.id) == request
+      })
+    {
+      start(stop, as: .mission(mission.kind))
+    } else {
+      start(request, as: .mission(mission.kind))
     }
   }
 

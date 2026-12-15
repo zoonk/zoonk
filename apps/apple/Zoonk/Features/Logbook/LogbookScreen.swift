@@ -366,9 +366,7 @@ private struct WeekRings: View {
           StudiedDayRing(studied: day.studied, isToday: day.date == today, size: ringSize)
             .layoutAnchor("week-ring")
 
-          Text(PlanDate.weekdayLetter(day.date))
-            .typeStyle(.small.weight(day.date == today ? .medium : .regular).monospaced())
-            .foregroundStyle(day.date == today ? Color(.foreground) : .faint)
+          WeekDayLetter(date: day.date, isToday: day.date == today)
         }
         .weekDayMark(width: ringSize)
         .accessibilityElement(children: .ignore)

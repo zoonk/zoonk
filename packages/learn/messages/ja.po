@@ -5193,6 +5193,8 @@ msgstr "準備状況"
 
 #: src/journey/standing-sheet.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/today/today-screen.tsx
+#: src/today/today-shell.tsx
 msgctxt "dcRwV1"
 msgid "Your progress"
 msgstr "進み具合"
@@ -12870,12 +12872,6 @@ msgstr "次のレッスン"
 msgctxt "xE9m04"
 msgid "Building your {goal} plan"
 msgstr "{goal}の学習計画を作成しています"
-
-#: src/today/today-screen.tsx
-#: src/today/today-shell.tsx
-msgctxt "32z8oG"
-msgid "Your week"
-msgstr "今週の学習"
 
 #. On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.
 #: src/today/today-status-rows.tsx
