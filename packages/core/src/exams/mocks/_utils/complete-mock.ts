@@ -11,10 +11,8 @@ import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { restorePathLessons } from "../../../learner/_utils/restore-path-lessons";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { grantGlasses } from "../../../milestones/grant-glasses";
-import {
-  loadPreparationFacts,
-  readPreparationInputs,
-} from "../../../preparation/_utils/load-preparation-inputs";
+import { readPreparationInputs } from "../../../preparation/_utils/load-preparation-inputs";
+import { loadPreparationFacts } from "../../../preparation/_utils/preparation-facts";
 import { measurePreparation } from "../../../preparation/section-preparation";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { finishStudyBlock } from "../../../sessions/finish-study-block";
