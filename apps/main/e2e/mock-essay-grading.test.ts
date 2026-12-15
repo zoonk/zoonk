@@ -319,7 +319,7 @@ test.describe("Mock essays grade after hand-in", () => {
         prisma.mockExamAnswer.findFirstOrThrow({ where: { mockExamId: mock.id } }),
       ).resolves.toMatchObject({ answer: { text: ESSAY_TEXT } });
 
-      expect(gradingRequests).toHaveLength(2);
+      expect(gradingRequests).toHaveLength(1);
 
       await page.context().close();
     });
