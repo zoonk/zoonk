@@ -81,7 +81,7 @@ test.describe("Sending a goal", () => {
     await sendGoal(page, goal);
     await posted.promise;
     const input = page.getByRole("textbox", { name: "I want to" });
-    await page.getByRole("button", { exact: true, name: "Back" }).click();
+    await page.getByRole("button", { exact: true, name: "Back to What's your goal?" }).click();
 
     await expect(input).toHaveValue(goal);
 
