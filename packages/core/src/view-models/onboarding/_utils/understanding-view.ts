@@ -281,6 +281,7 @@ export async function toUnderstandingView({
     case "goals":
       return toGoalsView({ context, exams, understanding });
     case "unclear":
+      return { status: "unclear", unclearReason: understanding.unclearReason ?? "vague" };
     case "unsafe":
       return { status: understanding.route };
     default:

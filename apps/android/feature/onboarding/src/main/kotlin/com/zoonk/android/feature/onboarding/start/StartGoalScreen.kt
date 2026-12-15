@@ -761,7 +761,7 @@ private fun ColumnScope.DraftContent(
             if (understanding.value.status == com.zoonk.api.models.PathGoalUnderstandingStatus.Status.UNSAFE) {
                 DeclinedGoal(draft.prompt, back)
             } else {
-                UnclearGoal(draft.prompt, back)
+                UnclearGoal(draft.prompt, understanding.value.unclearReason) { vm.rewrite(draft, it, language) }
             }
         }
     }

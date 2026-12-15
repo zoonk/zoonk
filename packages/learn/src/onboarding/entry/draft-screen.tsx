@@ -19,7 +19,8 @@ import { EditMaterial } from "../understood/edit-material";
 import { toGoalCreateInput, toUnderstandingDraft } from "../understood/understanding-draft";
 import { UnderstoodScreen } from "../understood/understood-screen";
 import { useDraftGoals } from "./draft-goals";
-import { DeclinedGoal, ExplainGoal, InstrumentGoal, UnclearGoal } from "./goal-outcomes";
+import { DeclinedGoal, ExplainGoal, InstrumentGoal } from "./goal-outcomes";
+import { UnclearGoal } from "./unclear-goal";
 import { getSentGoal } from "./understanding-start";
 import { UnderstandingWait } from "./understanding-wait";
 import { type useDraftActions } from "./use-draft-actions";
@@ -161,9 +162,15 @@ function ReadDraft({
     case "unsafe":
       return <DeclinedGoal goal={draft.prompt} onRetry={onBack} />;
     case "unclear":
-      return <UnclearGoal goal={draft.prompt} onRetry={onBack} />;
+      return (
+        <UnclearGoal
+          goal={draft.prompt}
+          onAnswer={onRewrite}
+          reason={understanding.unclearReason}
+        />
+      );
     default:
-      return <UnclearGoal goal={draft.prompt} onRetry={onBack} />;
+      return <UnclearGoal goal={draft.prompt} onAnswer={onRewrite} />;
   }
 }
 

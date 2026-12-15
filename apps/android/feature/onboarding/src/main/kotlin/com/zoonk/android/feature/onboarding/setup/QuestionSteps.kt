@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -116,6 +118,8 @@ internal fun ColumnScope.StepForm(
     skipLabel: String? = null,
     @DrawableRes skipIcon: Int = R.drawable.ic_skip_next,
     notice: (@Composable () -> Unit)? = null,
+    /** What comes before the question, such as the words it answers. */
+    lead: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.(continueStep: () -> Unit) -> Unit = {},
 ) {
     SetupContent {
@@ -128,6 +132,7 @@ internal fun ColumnScope.StepForm(
         }
         val continueStep = { send(StepSender.Continue, onContinue) }
 
+        lead?.invoke(this)
         StepHeading(title, description, subject)
         content(continueStep)
         PlanStartNotice()
@@ -458,33 +463,49 @@ internal fun ColumnScope.TextStep(
 
 @Composable
 internal fun ColumnScope.FollowUpsStep(
+    subject: String,
     questions: List<String>,
+    index: Int,
     pending: Boolean,
     words: UnsentWords,
+    onNext: () -> Unit,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
-    val answers = words.values
-    val send = { values: List<String?> ->
+    val question = questions.getOrNull(index) ?: return
+    val field = words.fields[index]
+
+    fun advance(skip: Boolean) {
+        if (index < questions.lastIndex) {
+            if (skip) field.clearText()
+            onNext()
+            return
+        }
+
+        val answers =
+            words.values.mapIndexed { position, value ->
+                if (skip && position == index) null else value.trim().ifEmpty { null }
+            }
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputFollowUpsValue(
-                PathOnboardingAnswerInputFollowUps(values, PathOnboardingAnswerInputFollowUps.Question.FOLLOW_UPS),
+                PathOnboardingAnswerInputFollowUps(answers, PathOnboardingAnswerInputFollowUps.Question.FOLLOW_UPS),
             ),
         )
     }
 
-    StepForm(
-        title = stringResource(R.string.onboarding_follow_ups_title),
-        description = stringResource(R.string.onboarding_follow_ups_description),
-        pending = pending,
-        onContinue = { send(answers.map { it.trim().ifEmpty { null } }) },
-        onSkip = { send(questions.map { null }) },
-    ) {
-        questions.forEachIndexed { index, question ->
+    key(index) {
+        StepForm(
+            title = question,
+            subject = subject,
+            canContinue = field.text.isNotBlank(),
+            pending = pending,
+            onContinue = { advance(skip = false) },
+            onSkip = { advance(skip = true) },
+        ) {
             AnswerField(
                 label = question,
+                hideLabel = true,
                 placeholder = stringResource(R.string.onboarding_your_answer),
-                state = words.fields[index],
-                focusFirst = index == 0,
+                state = field,
             )
         }
     }
@@ -915,21 +936,24 @@ internal fun ColumnScope.BuddyStep(
 
 /** Only a screen's first field takes focus as it opens. */
 @Composable
-private fun AnswerField(
+internal fun AnswerField(
     label: String,
     placeholder: String?,
     state: TextFieldState,
     focusFirst: Boolean = true,
+    hideLabel: Boolean = false,
+    maxLength: Int = MAX_ANSWER_LENGTH,
+    multiline: Boolean = false,
     onDone: (() -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
     OutlinedTextField(
         state = state,
-        maxLength = MAX_ANSWER_LENGTH,
-        modifier = Modifier.fillMaxWidth().focusRequester(focus),
-        label = label,
+        maxLength = maxLength,
+        modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { if (hideLabel) contentDescription = label },
+        label = if (hideLabel) null else label,
         placeholder = placeholder?.let { { Text(it) } },
-        lineLimits = TextFieldLineLimits.SingleLine,
+        lineLimits = if (multiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
         keyboardOptions =
             KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,

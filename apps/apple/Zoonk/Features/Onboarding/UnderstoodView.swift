@@ -182,8 +182,10 @@ struct ReadDraftView: View {
       }
     case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
       DeclinedOutcome(goal: draft.prompt, onRetry: onBack)
-    case .PathGoalUnderstandingStatus, nil:
-      UnclearOutcome(goal: draft.prompt, onRetry: onBack)
+    case .PathGoalUnderstandingStatus(let unclear):
+      UnclearOutcome(goal: draft.prompt, reason: unclear.unclearReason) { onRewrite(.words($0)) }
+    case nil:
+      UnclearOutcome(goal: draft.prompt, reason: nil) { onRewrite(.words($0)) }
     }
   }
 
@@ -1169,29 +1171,84 @@ struct DeclinedOutcome: View {
   }
 }
 
+/// Main's `UnclearGoal`: the learner answers here, and the answer is read with their goal as one
+/// more line of it.
 private struct UnclearOutcome: View {
   let goal: String
-  let onRetry: () -> Void
+  let reason: Components.Schemas.PathGoalUnderstandingStatus.UnclearReasonPayload?
+  let onAnswer: (String) -> Void
+
+  @State private var answer: String?
+
+  private var editing: Bool {
+    goal.utf16.count + 1 + onboardingAnswerLimit > SentGoal.promptLimit
+  }
+
+  private var clarification: (title: Text, description: Text) {
+    switch reason {
+    case .exam:
+      (
+        Text(
+          "Which exam are you taking?", tableName: "Onboarding",
+          comment: "An exam with no name or subject"),
+        Text(
+          "Add its name or what it covers, like “IELTS” or “a biology test on cells”.",
+          tableName: "Onboarding", comment: "What to add to an exam goal")
+      )
+    case .task:
+      (
+        Text(
+          "What would you like to learn to do?", tableName: "Onboarding",
+          comment: "A request to do a task for the learner"),
+        Text(
+          "We can teach you how to do it yourself, like writing an essay or fixing a bug.",
+          tableName: "Onboarding", comment: "Turn a task into a skill to learn")
+      )
+    default:
+      (
+        Text(
+          "What do you want to learn?", tableName: "Onboarding", comment: "A goal too vague to plan"
+        ),
+        Text(
+          "Try something like “speak French on my trip” or “pass my driving test”.",
+          tableName: "Onboarding", comment: "Examples of specific goals")
+      )
+    }
+  }
 
   var body: some View {
-    ZoonkList {
-      LearnerBubble(words: goal)
-        .listRowSeparator(.hidden)
+    let field = Binding(get: { answer ?? (editing ? goal : "") }, set: { answer = $0 })
+    let trimmed = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+    let words = editing ? trimmed : "\(goal)\n\(trimmed)"
+    let canContinue = !trimmed.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
+
+    QuestionForm {
+      if !editing {
+        LearnerBubble(words: goal)
+          .listRowSeparator(.hidden)
+      }
 
       OutcomeHeader(
         systemImage: "questionmark.bubble",
-        title: Text(
-          "Tell us a bit more", tableName: "Onboarding", comment: "A goal too vague to plan"),
-        description: Text(
-          "What do you want to learn or be able to do? For example: “pass the driving test”, “understand statistics for work” or “speak French on my trip”.",
-          tableName: "Onboarding", comment: "Asks for a clearer goal, with examples"))
-    }
-    .bottomBar {
-      StepButtons(
-        continueLabel: Text(
-          "Edit goal", tableName: "Onboarding",
-          comment: "Goes back to write the goal with more detail"),
-        onContinue: onRetry)
+        title: clarification.title, description: clarification.description)
+
+      Section {
+        LabeledField(
+          label: clarification.title,
+          prompt: Text(
+            "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
+          text: field,
+          limit: editing ? SentGoal.promptLimit : onboardingAnswerLimit,
+          multiline: editing, hideLabel: true
+        )
+        .onSubmit {
+          if canContinue && !editing { onAnswer(words) }
+        }
+      }
+    } buttons: {
+      StepButtons(canContinue: canContinue) {
+        onAnswer(words)
+      }
     }
   }
 }

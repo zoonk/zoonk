@@ -98,6 +98,47 @@ test("a second tap on the button that moved on answers nothing on the next quest
   await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 });
 
+test("Finish later between follow-ups keeps the first answer without skipping the second", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const questions = ["Which instrument?", "Which music?"] as const;
+
+  const goal = await goalFixture({
+    details: {
+      answered: ["purpose", "level"],
+      followUps: questions.map((question) => ({ answer: null, question })),
+      level: "basic",
+      purpose: "deep",
+    },
+    planRevealedAt: null,
+    title: "School band",
+    userId: noProgressUser.id,
+  });
+
+  await page.goto(`/start/${goal.id}`);
+  await page.getByRole("textbox", { name: questions[0] }).fill("Flute");
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect(page.getByRole("textbox", { name: questions[1] })).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Finish later" }).click();
+
+  await expect(page).toHaveURL(/\/today$/u);
+
+  const reopened = await page.context().newPage();
+  await reopened.goto(`/start/${goal.id}`);
+
+  await expect(reopened.getByRole("textbox", { name: questions[0] })).toHaveValue("Flute");
+
+  await reopened.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect(reopened.getByRole("textbox", { name: questions[1] })).toHaveValue("");
+
+  await reopened.close();
+});
+
 test("Finish later waits for both answers and resumes after them", async ({
   noProgressUser,
   userWithoutProgress: page,

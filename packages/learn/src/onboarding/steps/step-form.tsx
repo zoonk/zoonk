@@ -20,6 +20,7 @@ export function StepForm({
   children,
   continueLabel,
   description,
+  lead,
   notice,
   onContinue,
   onSkip,
@@ -34,6 +35,8 @@ export function StepForm({
   children?: React.ReactNode;
   continueLabel?: string;
   description?: React.ReactNode;
+  /** What comes before the question, such as the words it answers. */
+  lead?: React.ReactNode;
   /** A quiet line over the buttons, so it never moves the choices. */
   notice?: React.ReactNode;
   onContinue: () => void;
@@ -95,6 +98,7 @@ export function StepForm({
           }
         }}
       >
+        {lead}
         <OnboardingHeading>
           {subject && <OnboardingSubject>{subject}</OnboardingSubject>}
           <OnboardingTitle>{title}</OnboardingTitle>

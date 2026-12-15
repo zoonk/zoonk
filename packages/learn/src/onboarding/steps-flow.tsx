@@ -42,6 +42,7 @@ import { PlanReceipt } from "./plan-receipt";
 import { StepsBarEnd } from "./start-over-menu";
 import { PlanStartNoticeProvider } from "./steps/plan-start-notice";
 import { useProfileStepState } from "./steps/profile-step";
+import { useFollowUpPage } from "./steps/question-steps";
 import { getFirstLesson, isRunStopped } from "./steps/wait-run";
 import { useAnswerQueue } from "./use-answer-queue";
 import { useFocusTitleOnNewScreen } from "./use-focus-title";
@@ -97,7 +98,7 @@ function useBackLabel(state: FlowState) {
     case "target":
       return t("Your target");
     case "followUps":
-      return t("Tell us a bit more");
+      return state.view.followUps.at(-1) ?? t("Goal");
     case "plan":
     case "placement":
       return t("Goal");
@@ -182,12 +183,10 @@ function StepsFlowFrame({
 /** Start over drops the answers still on their way, then sets the goals aside. */
 function useStartOver({
   actions,
-  dropAnswers,
   goalIds,
   navigation,
 }: {
-  actions: Pick<OnboardingActions, "startOver">;
-  dropAnswers: () => void;
+  actions: Pick<ReturnType<typeof useAnswerQueue>, "dropAnswers" | "startOver">;
   goalIds: string[];
   navigation: Pick<OnboardingNavigation, "toStart">;
 }) {
@@ -196,7 +195,7 @@ function useStartOver({
 
   const startOver = () => {
     setFailed(false);
-    dropAnswers();
+    actions.dropAnswers();
 
     startTransition(async () => {
       const { data, error } = await safeAsync(() => untilNavigation(actions.startOver(goalIds)));
@@ -233,12 +232,7 @@ export function StepsFlow({
   const queue = useAnswerQueue({ actions, navigation, onBackToCard, onboarding });
   const { setState, state } = queue;
 
-  const restart = useStartOver({
-    actions,
-    dropAnswers: queue.dropAnswers,
-    goalIds: state.view.goalIds,
-    navigation,
-  });
+  const restart = useStartOver({ actions: queue, goalIds: state.view.goalIds, navigation });
 
   // Current only while the plan is as the page read it; after an answer the reveal reads it fresh.
   const pagePlan = state.view === onboarding ? initialPlan : null;
@@ -265,20 +259,20 @@ export function StepsFlow({
     return Promise.resolve(true);
   };
 
+  const followUp = useFollowUpPage(state, () => setState(goBack));
   const backLabel = useBackLabel(state);
-  const tapGuard = useStepTapGuard(state.current);
-  const previous = state.history.at(-1);
+  const tapGuard = useStepTapGuard(followUp.screen);
   const isProfile = isProfileQuestion(state.current);
   const showDots = isStepScreen(state.current) || isProfile;
   const profile = useProfileStepState(shown);
-  useFocusTitleOnNewScreen(state.current);
+  useFocusTitleOnNewScreen(followUp.screen);
 
   return (
     <StepsFlowFrame actions={actions} generation={generation} setState={setState} state={state}>
       <OnboardingFrame
         bar={{
           backDisabled: pending,
-          backLabel,
+          backLabel: followUp.previousQuestion ?? backLabel,
           end: (
             <StepsBarEnd
               canSkipAll={profile.progress?.canSkipAll ?? false}
@@ -290,10 +284,9 @@ export function StepsFlow({
             />
           ),
           leave: close,
-          middle: stepBarProgress(shown),
-          onBack: previous
-            ? () => setState(goBack)
-            : onBackToCard && queue.leaveControl("card", restart.pending).onPress,
+          middle: stepBarProgress({ ...shown, followUpIndex: followUp.page.index }),
+          onBack:
+            followUp.back ?? (onBackToCard && queue.leaveControl("card", restart.pending).onPress),
           tapGuard,
         }}
         failure={
@@ -309,6 +302,7 @@ export function StepsFlow({
           ) : (
             <OnboardingStepScreen
               actions={actions}
+              followUp={followUp.page}
               given={state.queue.given}
               initialTest={state.view === onboarding ? initialTest : null}
               onAnswer={answer}
