@@ -1,6 +1,7 @@
 import "server-only";
 import { buildMockView, getMock } from "../get-mock";
 import { type MockView } from "../mock-contract";
+import { type KnownMockReads } from "./mock-view-parts";
 import { type MockSitting, type OwnedMock } from "./owned-mock";
 
 /**
@@ -10,14 +11,16 @@ import { type MockSitting, type OwnedMock } from "./owned-mock";
 export async function readHandInView({
   blockId,
   closed,
+  known,
   owned,
 }: {
   blockId: string;
   closed?: MockSitting | null;
+  known?: KnownMockReads;
   owned?: OwnedMock;
 }): Promise<MockView | null> {
   if (closed && owned) {
-    return buildMockView({ blockId, mock: closed, owned });
+    return buildMockView({ blockId, known, mock: closed, owned });
   }
 
   const read = await getMock(blockId);

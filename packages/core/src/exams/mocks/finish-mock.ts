@@ -43,10 +43,10 @@ export async function finishMock({
     return { mock: await readHandInView({ blockId }), status: refused ?? "notRunning" };
   }
 
-  const { closed, status } = await handInMock({
+  const { closed, known, status } = await handInMock({
     mock,
     timeZone: await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone }),
   });
 
-  return { mock: await readHandInView({ blockId, closed, owned }), status };
+  return { mock: await readHandInView({ blockId, closed, known, owned }), status };
 }

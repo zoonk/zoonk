@@ -7,6 +7,7 @@ import { getLearnerModelCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { analyzeMock, getMockMeasure } from "../mock-analysis";
 import {
   type MockConditions,
@@ -22,7 +23,8 @@ import {
   loadMockGrading,
   toGradedAnswers,
 } from "./grade-mock";
-import { loadSkillAreas } from "./mock-candidates";
+import { loadExamPlanAreas, loadSkillAreas } from "./mock-candidates";
+import { type KnownMockReads } from "./mock-view-parts";
 import {
   type MockSitting,
   findMockSitting,
@@ -32,8 +34,8 @@ import {
 
 type HandInStatus = "expired" | "finished" | "notRunning";
 
-/** What a hand-in answered, with the sitting it closed, so its view needs no second read. */
-export type HandIn = { closed: MockSitting | null; status: HandInStatus };
+/** What a hand-in answered, with the sitting it closed and what it read, so its view reads neither again. */
+export type HandIn = { closed: MockSitting | null; known: KnownMockReads; status: HandInStatus };
 
 const PREVIOUS_MOCKS_READ = 10;
 
@@ -104,15 +106,16 @@ async function loadSkillsToRelearnOn(mock: MockSitting, grading: MockGrading) {
 }
 
 async function readHandIn({ mock, timeZone }: { mock: MockSitting; timeZone: string }) {
-  const grading = await loadMockGrading(mock);
-
-  const [areas, previous, relearn] = await Promise.all([
-    mock.goalId ? loadSkillAreas(mock.goalId) : new Map<string, string>(),
+  const [grading, planAreas, previous] = await Promise.all([
+    loadMockGrading(mock),
+    mock.goalId
+      ? loadExamPlanAreas(mock.goalId)
+      : { areas: new Map<string, string>(), graph: parsePlanGraph(null) },
     loadPreviousMeasure(mock),
-    loadSkillsToRelearnOn(mock, grading),
   ]);
 
-  return { areas, grading, previous, relearn, timeZone };
+  const relearn = await loadSkillsToRelearnOn(mock, grading);
+  return { areas: planAreas.areas, grading, planAreas, previous, relearn, timeZone };
 }
 
 type HandInReads = Awaited<ReturnType<typeof readHandIn>>;
@@ -295,34 +298,39 @@ export async function handInMock({
 }): Promise<HandIn> {
   const reads = await readHandIn({ mock, timeZone });
 
-  const handIn = await writeLearnerChange<HandIn>({ userId: mock.userId }, async (tx) => {
-    const now = new Date();
+  const known = { items: reads.grading.items, planAreas: reads.planAreas };
 
-    if (hasTimeRunOutAway({ mock, now: now.getTime() })) {
-      return unchanged({ closed: null, status: "expired" as const });
-    }
+  const handIn = await writeLearnerChange<Omit<HandIn, "known">>(
+    { userId: mock.userId },
+    async (tx) => {
+      const now = new Date();
 
-    const closed = await closeSitting({ mock, now, reads, tx });
+      if (hasTimeRunOutAway({ mock, now: now.getTime() })) {
+        return unchanged({ closed: null, status: "expired" as const });
+      }
 
-    if (closed) {
-      return { closed, status: "finished" };
-    }
+      const closed = await closeSitting({ mock, now, reads, tx });
 
-    // Another request handed it in, a section moved, or a save landed since the drafts were read.
-    const current = await findMockSitting(tx, mock.id);
-    const refused = toHandInStatus(current, mock.sectionIndex);
+      if (closed) {
+        return { closed, status: "finished" };
+      }
 
-    if (refused || !current) {
-      return unchanged({ closed: null, status: refused ?? ("notRunning" as const) });
-    }
+      // Another request handed it in, a section moved, or a save landed since the drafts were read.
+      const current = await findMockSitting(tx, mock.id);
+      const refused = toHandInStatus(current, mock.sectionIndex);
 
-    const retried = await closeSitting({ mock: current, now, reads, tx });
+      if (refused || !current) {
+        return unchanged({ closed: null, status: refused ?? ("notRunning" as const) });
+      }
 
-    return retried
-      ? { closed: retried, status: "finished" }
-      : unchanged({ closed: null, status: "notRunning" as const });
-  });
+      const retried = await closeSitting({ mock: current, now, reads, tx });
+
+      return retried
+        ? { closed: retried, status: "finished" }
+        : unchanged({ closed: null, status: "notRunning" as const });
+    },
+  );
 
   revalidateCacheTags([getLearnerModelCacheTag(mock.userId)]);
-  return handIn;
+  return { ...handIn, known };
 }

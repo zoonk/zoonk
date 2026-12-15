@@ -69,10 +69,13 @@ function toEntry({
 
 export async function loadMockReview({
   areas,
+  items: known,
   mock,
   userId,
 }: {
   areas: Map<string, string>;
+  /** The asked items with their keys, when the caller already read them. */
+  items?: ReadonlyMap<string, MockItem>;
   mock: MockSitting;
   userId: string;
 }): Promise<{
@@ -84,10 +87,12 @@ export async function loadMockReview({
   const draftsByItem = new Map(answers.map((answer) => [answer.itemId, answer]));
   const verdicts = readMockVerdicts(mock.verdicts);
 
-  const items = await loadMockItems(
-    asked.map((entry) => entry.itemId),
-    { reveal: true },
-  );
+  const items =
+    known ??
+    (await loadMockItems(
+      asked.map((entry) => entry.itemId),
+      { reveal: true },
+    ));
 
   const bySection = Map.groupBy(asked, (entry) => entry.section);
 
@@ -128,10 +133,17 @@ export async function loadMockReview({
     });
   });
 
-  const mistakes = await prisma.mistake.findMany({
-    select: { cause: true },
-    where: { ...visibleMistakeWhere, ...(await mockMistakeWhere({ mockId: mockExamId, userId })) },
-  });
+  // A mock's mistakes show once it settles; until then the notebook has none of them.
+  const mistakes =
+    mock.status === "finished"
+      ? await prisma.mistake.findMany({
+          select: { cause: true },
+          where: {
+            ...visibleMistakeWhere,
+            ...(await mockMistakeWhere({ mockId: mockExamId, userId })),
+          },
+        })
+      : [];
 
   const causes = [...new Set(mistakes.map((mistake) => mistake.cause))];
 

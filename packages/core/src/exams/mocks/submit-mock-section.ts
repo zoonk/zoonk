@@ -133,8 +133,8 @@ export async function submitMockSection({
 
   if (section >= mock.conditions.sections.length - 1) {
     const timeZone = await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone });
-    const { closed, status } = await handInMock({ mock, timeZone });
-    return { mock: await readHandInView({ blockId, closed, owned }), status };
+    const { closed, known, status } = await handInMock({ mock, timeZone });
+    return { mock: await readHandInView({ blockId, closed, known, owned }), status };
   }
 
   const routed = findRoutedModule(mock);

@@ -52,15 +52,15 @@ function isDiagnostic({ grade, mock }: { grade: MockItemGrade; mock: GradedSitti
 
 /** What grading reads: the asked items with their keys, and their skills' names. */
 export async function loadMockGrading(mock: Pick<MockSitting, "conditions">) {
-  const items = await loadMockItems(
-    getAskedItemIds(mock.conditions).map((entry) => entry.itemId),
-    { reveal: true },
-  );
+  const itemIds = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
 
-  const skills = await prisma.skill.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: [...new Set([...items.values()].map((item) => item.skillId))] } },
-  });
+  const [items, skills] = await Promise.all([
+    loadMockItems(itemIds, { reveal: true }),
+    prisma.skill.findMany({
+      select: { id: true, name: true },
+      where: { items: { some: { id: { in: itemIds } } } },
+    }),
+  ]);
 
   return { items, skillNames: new Map(skills.map((skill) => [skill.id, skill.name])) };
 }

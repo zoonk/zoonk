@@ -1,61 +1,38 @@
-import { z } from "zod";
 import "server-only";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
 import { getTrueFalseLabels } from "../../library/exams/true-false-labels";
-import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import {
   NO_RESULT_MOMENTS,
   loadResultMoments,
   prefersGlasses,
 } from "../../milestones/load-ceremony";
-import { loadPracticeEntries } from "../../mistakes/_utils/practice-entries";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { parsePlanGraph } from "../../plans/path/plan-state";
 import { BRAIN_POWER_BONUS } from "../../sessions/brain-power";
-import { NOTHING_REACHED } from "../../sessions/reached";
-import { reachedSchema } from "../../sessions/reached-schema";
-import { colorExamAreas, getExamAreaColor } from "../exam-area-colors";
+import { colorExamAreas } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
 import { formatExamName } from "../exam-name";
 import { getPointsScope } from "../scoring/mock-points";
 import { getExamTotal, getScoreNotes } from "../scoring/mock-scoring";
-import { loadMockPlanOffers } from "./_utils/mock-adapt";
-import { loadExamPlanAreas } from "./_utils/mock-candidates";
 import { loadCurrentSection } from "./_utils/mock-current-section";
-import { loadMockEssayViews } from "./_utils/mock-essays";
 import { loadMockMissionMoment, loadMockWeek } from "./_utils/mock-mission-moment";
 import { countFinishedMocksBefore } from "./_utils/mock-number";
-import { loadMockReview } from "./_utils/mock-review";
 import { getAskedItemIds, toSectionViews } from "./_utils/mock-sections";
 import { loadMockSpeaking } from "./_utils/mock-speaking";
 import { loadAskedTypedParts } from "./_utils/mock-typed-parts";
+import {
+  type KnownMockReads,
+  isClosed,
+  loadFinished,
+  loadMockAreas,
+} from "./_utils/mock-view-parts";
 import { type MockSitting, type OwnedMock, findOwnedMock } from "./_utils/owned-mock";
 import { readMockSizeSource } from "./_utils/read-mock-structure";
 import { MOCK_CHECKLIST } from "./mock-checklist";
-import {
-  type MockConditions,
-  type MockResult,
-  type MockView,
-  readStoredMockResult,
-} from "./mock-contract";
+import { type MockConditions, type MockResult, type MockView } from "./mock-contract";
 import { type MockTypedPart, listSatMockLeftOut } from "./mock-left-out";
 import { getMockDays } from "./mock-plan";
 import { getMockVerdict } from "./mock-verdict";
-import { withMockWrittenPoints } from "./mock-written-points";
-
-const keptReachedSchema = z.object({
-  reached: reachedSchema.extend({
-    level: z.union([
-      reachedSchema.shape.level,
-      reachedSchema.shape.level
-        .unwrap()
-        .omit({ brainPower: true })
-        .strict()
-        .transform(() => null),
-    ]),
-  }),
-});
 
 export type MockViewResult =
   | { mock: MockView; status: "ready" }
@@ -71,17 +48,6 @@ async function getMockNumber(owned: OwnedMock): Promise<number> {
   return earlier + 1;
 }
 
-async function loadMockAreas(owned: OwnedMock) {
-  const { areas, graph } = owned.goal
-    ? await loadExamPlanAreas(owned.goal.id)
-    : { areas: new Map<string, string>(), graph: parsePlanGraph(null) };
-
-  const exam = owned.blueprint && readLearnerExamContent(owned.blueprint);
-  const colorFor = getExamAreaColor({ graph, structure: exam?.structure ?? null });
-
-  return { areas, colorFor, year: exam?.edition.year ?? null };
-}
-
 function getStatus(mock: MockSitting | null): MockView["status"] {
   if (!mock) {
     return "ready";
@@ -92,63 +58,6 @@ function getStatus(mock: MockSitting | null): MockView["status"] {
   }
 
   return mock.status === "active" ? "running" : mock.status;
-}
-
-function isClosed(mock: MockSitting | null): mock is MockSitting {
-  return mock?.status === "handedIn" || mock?.status === "finished";
-}
-
-async function loadFinished({
-  areas,
-  conditions,
-  owned,
-}: {
-  areas: Map<string, string>;
-  conditions: MockConditions;
-  owned: OwnedMock;
-}) {
-  if (!isClosed(owned.mock)) {
-    return {
-      adapt: null,
-      essays: [],
-      mistakes: [],
-      practiceAvailable: false,
-      reached: NOTHING_REACHED,
-      result: null,
-      review: [],
-    };
-  }
-
-  const result = readStoredMockResult(owned.mock.result);
-  const reached = keptReachedSchema.safeParse(owned.mock.result).data?.reached ?? NOTHING_REACHED;
-  const settled = owned.mock.status === "finished";
-
-  // What the settlement writes (the plan's offer, the notebook's mistakes) waits for it.
-  const [review, offers, { grades, numericBlankItems, views: essays }, practice] =
-    await Promise.all([
-      loadMockReview({ areas, mock: owned.mock, userId: owned.userId }),
-      settled
-        ? loadMockPlanOffers({
-            blueprint: owned.blueprint,
-            goal: owned.goal,
-            purpose: conditions.purpose,
-            result,
-          })
-        : null,
-      loadMockEssayViews({ areas, mock: owned.mock }),
-      settled
-        ? loadPracticeEntries({ mockId: owned.mock.id, skillIds: null, userId: owned.userId })
-        : [],
-    ]);
-
-  return {
-    ...review,
-    adapt: offers?.view ?? null,
-    essays,
-    practiceAvailable: practice.length > 0,
-    reached,
-    result: withMockWrittenPoints({ conditions, essays, grades, numericBlankItems, result }),
-  };
 }
 
 function getMockPassMarks({
@@ -212,38 +121,67 @@ function describeOwner({
   };
 }
 
+/** The parts that need the exam's areas, read once the areas are. */
+async function loadAreaParts({
+  breakUntil,
+  known,
+  owned,
+  running,
+}: {
+  breakUntil: Date | null;
+  known?: KnownMockReads;
+  owned: OwnedMock & { mock: MockSitting };
+  running: MockSitting | null;
+}) {
+  const read = await loadMockAreas(owned, known?.planAreas);
+  const { areas } = read;
+
+  const [current, finished] = await Promise.all([
+    running && !breakUntil ? loadCurrentSection({ areas, mock: running }) : null,
+    loadFinished({ areas, conditions: owned.mock.conditions, items: known?.items, owned }),
+  ]);
+
+  return { ...read, current, finished };
+}
+
 /** The view of an owned mock that has started, as read or as a hand-in just closed it. */
 export async function buildMockView({
   blockId,
+  known,
   mock,
   owned: read,
 }: {
   blockId: string;
+  known?: KnownMockReads;
   mock: MockSitting;
   owned: OwnedMock;
 }): Promise<MockView> {
   const owned = { ...read, mock };
   const { conditions } = mock;
-
-  const { areas, colorFor, year } = await loadMockAreas(owned);
   const running = mock.status === "active" ? mock : null;
 
   const breakUntil =
     running && running.sectionStartedAt.getTime() > Date.now() ? running.sectionStartedAt : null;
 
-  const [number, current, finished, typed, speaking, missionMoment, moments, week] =
-    await Promise.all([
-      getMockNumber(owned),
-      running && !breakUntil ? loadCurrentSection({ areas, mock: running }) : null,
-      loadFinished({ areas, conditions, owned }),
-      loadAskedTypedParts(getAskedItemIds(conditions).map((entry) => entry.itemId)),
-      loadMockSpeaking(mock),
-      loadMockMissionMoment({ mock, timeZone: getAnswerTimeZone({ goal: owned.goal }) }),
-      mock.status === "finished"
-        ? loadResultMoments(owned.userId, prefersGlasses(mock.result, "goggles"))
-        : NO_RESULT_MOMENTS,
-      loadMockWeek(mock),
-    ]);
+  const [
+    { colorFor, current, finished, year },
+    number,
+    typed,
+    speaking,
+    missionMoment,
+    moments,
+    week,
+  ] = await Promise.all([
+    loadAreaParts({ breakUntil, known, owned, running }),
+    getMockNumber(owned),
+    loadAskedTypedParts(getAskedItemIds(conditions).map((entry) => entry.itemId)),
+    loadMockSpeaking(mock),
+    loadMockMissionMoment({ mock, timeZone: getAnswerTimeZone({ goal: owned.goal }) }),
+    mock.status === "finished"
+      ? loadResultMoments(owned.userId, prefersGlasses(mock.result, "goggles"))
+      : NO_RESULT_MOMENTS,
+    loadMockWeek(mock),
+  ]);
 
   return {
     ...describeOwner({ conditions, owned, result: finished.result, typed, year }),
