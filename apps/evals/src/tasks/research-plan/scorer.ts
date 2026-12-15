@@ -10,7 +10,7 @@ export type ResearchPlanExpected = {
   otherCountries?: string[];
   language: string;
   domains: string[];
-  roleIncludes?: string;
+  roleIncludes?: string | string[][];
   classTest?: boolean;
   noQueries?: boolean;
   /** Each hint must include one of its words; `release: null` expects no release, and `null` no product. */
@@ -65,6 +65,23 @@ function listProductChecks({
   ];
 }
 
+function matchesRole({
+  role,
+  wanted,
+}: {
+  role: string;
+  wanted: NonNullable<ResearchPlanExpected["roleIncludes"]>;
+}) {
+  const name = normalizeString(role);
+
+  if (typeof wanted === "string") {
+    return name.includes(normalizeString(wanted));
+  }
+
+  const words = name.split(/[^\p{L}\p{N}]+/u);
+  return wanted.every((alternatives) => alternatives.some((term) => words.includes(term)));
+}
+
 function listChecks({ expected, plan }: { expected: ResearchPlanExpected; plan: ScoredPlan }) {
   const searchesNothing = expected.classTest || expected.noQueries;
   const countries = [expected.country, ...(expected.otherCountries ?? [])];
@@ -103,9 +120,7 @@ function listChecks({ expected, plan }: { expected: ResearchPlanExpected; plan: 
       ? [
           {
             label: "role",
-            passed: normalizeString(plan.role ?? "").includes(
-              normalizeString(expected.roleIncludes),
-            ),
+            passed: matchesRole({ role: plan.role ?? "", wanted: expected.roleIncludes }),
           },
         ]
       : []),

@@ -23,7 +23,7 @@ import {
   getRightReason,
 } from "./lesson-correction";
 import { LessonKeyPoints } from "./lesson-key-points";
-import { type ShownVerdict } from "./lesson-verdict";
+import { type ShownVerdict, getVerdict } from "./lesson-verdict";
 
 function getQuestion(step: PlayableLibraryStep): string | null {
   if (isLanguageStep(step)) {
@@ -119,7 +119,8 @@ export function useExplains({
   const answer = getBarAnswer(shown);
   const board = checkedBoard(shown);
   const { more } = getVerdictReason({ feedback: result.feedback, language: lesson.language });
-  const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text";
+  const inlineSample = step.kind === "typedAnswer" && getVerdict(shown) === "sampleAnswer";
+  const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text" && !inlineSample;
 
   return [
     more,
@@ -247,7 +248,7 @@ export function LessonExplain({
         </div>
       )}
 
-      {result.checked &&
+      {(result.checked || result.answerText === null) &&
         result.feedback &&
         (rightReason && picked ? (
           <Labeled label={t("Your answer")}>

@@ -110,7 +110,7 @@ fun LessonExplain(
         result.shownKeyPoints()?.let { KeyPoints(it) }
         val rightReason = shown.rightReason()
         rightReason?.let { RichText(it, style = reading) }
-        result.feedback?.takeIf { result.checked }?.let { feedback ->
+        result.feedback?.takeIf { result.checked || result.answerText == null }?.let { feedback ->
             val content = (step.content as? StepContent.Activity)?.frame
             val check = content?.check as? com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue
             val pickedId = (shown.answer as? LessonAnswer.Activity)?.answer.choiceId

@@ -1,4 +1,5 @@
 import "server-only";
+import { getPathname } from "@/i18n/navigation";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
 import { getCategoryNames } from "@/lib/categories/category";
 import { getCourse } from "@zoonk/core/courses/get-course-by-slug";
@@ -6,8 +7,9 @@ import { getPublicLibraryCourse } from "@zoonk/core/library/courses/get-library-
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { isValidCategory } from "@zoonk/utils/categories";
-import { DEFAULT_LOCALE, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { DEFAULT_LOCALE, getSupportedLocaleFromLanguage, isValidLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
+import { cacheLife } from "next/cache";
 import {
   type CatalogSubjectChip,
   answerShareCard,
@@ -72,31 +74,51 @@ async function getFacts({ course, locale }: { course: Course; locale: string }) 
  */
 async function getCourseCard(route: CourseRoute) {
   "use cache";
+  cacheLife("catalog");
 
   const course = await getCourse(route);
-  const locale = getSupportedLocaleFromLanguage(course?.language ?? DEFAULT_LOCALE);
 
-  const [subject, facts] = course
-    ? await Promise.all([getSubjectChip({ course, locale }), getFacts({ course, locale })])
-    : [null, null];
+  if (!course) {
+    return null;
+  }
+
+  const locale = getSupportedLocaleFromLanguage(course.language);
+
+  const [subject, facts] = await Promise.all([
+    getSubjectChip({ course, locale }),
+    getFacts({ course, locale }),
+  ]);
 
   const image = await createCatalogOpenGraphImage({
     facts,
-    fallbackImagePath: getDefaultChapterImage({ categories: course?.categories ?? [] }),
-    imageUrl: course?.imageUrl,
-    language: course?.language ?? DEFAULT_LOCALE,
+    fallbackImagePath: getDefaultChapterImage({ categories: course.categories }),
+    imageUrl: course.imageUrl,
+    language: course.language,
     subject,
-    title: course?.title ?? "Zoonk",
+    title: course.title,
   });
 
   return readShareCard(image);
 }
 
-export async function createCourseOpenGraphImage(route: CourseRoute): Promise<Response> {
+/** A course that doesn't exist is sent to the site's card, drawn at build, so made-up slugs keep no image each. */
+export async function createCourseOpenGraphImage({
+  lang,
+  ...route
+}: CourseRoute & { lang: string }): Promise<Response> {
   const card = await getCourseCard({
     brandSlug: decodeRouteParam(route.brandSlug),
     courseSlug: decodeRouteParam(route.courseSlug),
   });
+
+  if (!card) {
+    const locale = isValidLocale(lang) ? lang : DEFAULT_LOCALE;
+
+    return new Response(null, {
+      headers: { Location: getPathname({ href: "/share-card", locale }) },
+      status: 307,
+    });
+  }
 
   return answerShareCard(card);
 }

@@ -12,7 +12,7 @@
   "feedback_message_placeholder": "8b369673088dadb4f937d37e10fcc8faefe469f4143017ae81ffc4e33d82aa74",
   "feedback_more": "6199e3a404e98b6b7e26904da989ba22d432a4d3652652c63bca5b76de06ea38",
   "feedback_placeholder_idea": "986a4782a3bc999e9140886a6c6835df84cfd08331798f56cef5f5801f5c7289",
-  "feedback_placeholder_problem": "d15816a72789da64fc77887638607891038dbad933749ba2bf43d4375b727cb4",
+  "feedback_placeholder_problem": "398f36e7a30973f9b3fc08e6fd93b240f5dfef0fd9983a44898141fb8dd96f0e",
   "feedback_report_problem": "739646ca69eba68e36f3bf30627c27a319cf7167b397cec457f27b428e88bd40",
   "feedback_save_failure_message": "6be0ec3c658f2d805acf09fa12f5ad941566cfd49fe2142055bf27536e303fe7",
   "feedback_screen_attached": "291c9268b2172d5bc6327e91d0ff3ad245ec221eca1ace06736ca3c4bbf0110e",
@@ -60,6 +60,6 @@
     <string name="feedback_topic_problem">Problem</string>
     <!-- A kind of message on the Help page: an idea for Zoonk. -->
     <string name="feedback_topic_idea">Pomysł</string>
-    <string name="feedback_placeholder_problem">Co poszło nie tak i co wtedy robiłeś?</string>
+    <string name="feedback_placeholder_problem">Co poszło nie tak i co wtedy robiłeś?</string>
     <string name="feedback_placeholder_idea">Co sprawiłoby, że Zoonk byłby dla ciebie lepszy?</string>
 </resources>

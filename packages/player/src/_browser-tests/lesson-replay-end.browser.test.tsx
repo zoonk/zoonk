@@ -43,15 +43,16 @@ describe("a lesson's end", () => {
       await expect.element(next).toHaveAttribute("href", "/learn/next");
       await expect.element(chapter).toBeVisible();
 
+      await expect.element(back).not.toBeInTheDocument();
+
       const chapterBox = chapter.element().getBoundingClientRect();
-      const backBox = back.element().getBoundingClientRect();
       const nextBox = next.element().getBoundingClientRect();
 
-      expect(chapterBox.bottom).toBeLessThan(backBox.top);
-      expect(backBox.top).toBe(nextBox.top);
-      expect(chapterBox.right).toBeCloseTo(nextBox.right);
+      expect(chapterBox.top).toBe(nextBox.top);
+      expect(chapterBox.right).toBeLessThan(nextBox.left);
+      expect(nextBox.width).toBeGreaterThanOrEqual(chapterBox.width);
 
-      expect(chapter.element().compareDocumentPosition(back.element())).toBe(
+      expect(chapter.element().compareDocumentPosition(next.element())).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       );
     });

@@ -3,7 +3,6 @@
 {
   "ceremony_belt": "4294b5709f2e399f4a03469da64195ea7415b38ea43007e7b48f4d69720e508c",
   "ceremony_belt_detail": "22dabe94a91a68abcab6c63d454d58cb9c67b3fe0ab72d90bac7f73ba6526595",
-  "ceremony_belt_reached": "7985fed6477b91a5ab9a81ebbe7355fcd7c6e41ac339aaba4b4747f65688f8fc",
   "ceremony_glasses_aviator": "411b928324c9876c1b357db841ad45527e11efe8412784532e8e6f2dac5a7240",
   "ceremony_glasses_aviator_detail": "cc992186285587d994847e17bbe4661e8df00f55d60d479bc1d7020eaf3f14bc",
   "ceremony_glasses_cat_eye": "f40c3aaf8a1f6b99d5caba3b702709c02c496869b09f45471f5325690637b5af",
@@ -44,7 +43,6 @@
     <string name="ceremony_belt">%1$s!</string>
     <string name="ceremony_new_belt">Una nuova cintura!</string>
     <!-- %1$s is a formatted amount of Brain Power, such as 1,000. -->
-    <string name="ceremony_belt_reached">Hai raggiunto %1$s punti di Potenza Mentale imparando.</string>
     <string name="ceremony_belt_detail">È merito della tua Potenza Mentale.</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_grew_up">%1$s ha raggiunto una nuova fase di crescita!</string>

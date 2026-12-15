@@ -12,5 +12,3 @@ private val BESIDE = setOf(MockResultPart.Plan)
 
 fun resultSteps(has: Set<MockResultPart>): List<MockResultStepPart> =
     MockResultPart.entries.filter { it in has }.map { MockResultStepPart(it, it in BESIDE) }
-
-fun resultAsideParts(has: Set<MockResultPart>): List<MockResultPart> = MockResultPart.entries.filter { it in has && it in BESIDE }

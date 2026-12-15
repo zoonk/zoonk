@@ -122,7 +122,15 @@ describe(loadNoticeDay, () => {
 
     await expect(
       loadDay({ ...base, goalDate: "2028-11-01", noticeDate: "2028-11-01" }),
-    ).resolves.toStrictEqual({ date: "2028-11-12", estimated: true });
+    ).resolves.toStrictEqual({ date: "2028-11-12", dayNumber: 1, estimated: true });
+  });
+
+  it("identifies the second day when the first day of the sitting is already here", async () => {
+    const blueprint = notice({ days: ["2026-11-08", "2026-11-15"], year: 2026 });
+
+    await expect(
+      loadDay({ blueprint, goalDate: "2026-11-22", today: "2026-11-08" }),
+    ).resolves.toStrictEqual({ date: "2026-11-15", dayNumber: 2, estimated: false });
   });
 
   it("never offers a day from a class test's own material, nor from no notice", async () => {

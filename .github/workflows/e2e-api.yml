@@ -15,14 +15,13 @@ on:
     types: [opened, synchronize, reopened]
 
 permissions:
+  actions: read
   contents: read
   pull-requests: read
 
 concurrency:
   group: e2e-api-${{ github.event.pull_request.number || github.run_id }}
-  # A newer push waits for the running suite instead of cancelling it, so a busy PR's suite still
-  # finishes. GitHub keeps one run pending, the newest.
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
@@ -63,18 +62,11 @@ jobs:
         with:
           database: zoonk_e2e
 
-      - name: Compute cache key
-        id: cache-keys
-        run: echo "lockfile=${{ hashFiles('pnpm-lock.yaml') }}" >> "$GITHUB_OUTPUT"
-
-      # Turbopack's build cache, as Main's E2E jobs last saved it (`e2e-main.yml`): a warm build
-      # compiles only what changed since.
       - name: Restore the API's build cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        uses: ./.github/actions/last-build
         with:
+          name: nextjs-e2e-api
           path: apps/api/.next-e2e/cache
-          key: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}
-          restore-keys: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-
 
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.

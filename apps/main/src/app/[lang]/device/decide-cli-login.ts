@@ -1,4 +1,4 @@
-import { authClient } from "@zoonk/auth/client";
+import { authClient } from "@zoonk/auth/client/device";
 import { decideCliLoginAction } from "./decide-cli-login-action";
 
 export type CliLoginDecision = "approve" | "deny";

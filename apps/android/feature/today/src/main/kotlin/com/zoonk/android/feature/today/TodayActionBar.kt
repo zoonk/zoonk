@@ -20,7 +20,6 @@ import com.zoonk.android.feature.session.isLong
 import com.zoonk.android.feature.session.rememberWaitState
 import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.hasWayOn
@@ -77,7 +76,6 @@ internal fun TodayActionBar(
     BottomBar(
         columnWidth = PAGE_WIDTH,
         columnAtStart = beside,
-        columnMargin = LIST_ITEM_INSET,
         note =
             if (failure != null || wait != WaitState.None) {
                 {

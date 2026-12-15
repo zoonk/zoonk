@@ -119,7 +119,7 @@ fun ItemLine(
 ) {
     val code = remember(text) { readWholeCodeFence(text) }
     if (code != null) {
-        CodeSnippet(code.code, code.language, modifier)
+        CodeSnippet(code.code, code.language, modifier, maxLines)
         return
     }
 

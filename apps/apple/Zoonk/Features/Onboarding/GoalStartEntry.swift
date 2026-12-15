@@ -336,7 +336,7 @@ struct GoalEntrySections: View {
       if let composer {
         MaterialBoxNotes(composer: composer)
           .listRowSeparator(.hidden)
-          .listRowInsets(.top, 4)
+          .rowInsets(.top, 4)
       }
     } header: {
       if isSection {

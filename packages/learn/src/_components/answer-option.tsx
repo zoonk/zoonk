@@ -295,8 +295,7 @@ const TAG_AFTER_CODE_CLASS =
 
 /**
  * The tag follows the words inline, and a tag on its own line starts at the text edge because the
- * space before it disappears at the break. The words wrap line by line, so a tag arriving after
- * them never moves a word, as the page's pretty wrapping would.
+ * space before it disappears at the break.
  */
 export function TagBesideOrUnder({
   children,

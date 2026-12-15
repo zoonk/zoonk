@@ -168,7 +168,7 @@ function SourceCard({
 
       <p className="text-muted-foreground text-xs">
         {url ? (
-          <a className="underline underline-offset-2" href={url} rel="noreferrer" target="_blank">
+          <a className="soft-link" href={url} rel="noreferrer" target="_blank">
             {details}
           </a>
         ) : (

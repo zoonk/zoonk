@@ -2,6 +2,7 @@ import { MistakeStatus } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonStepCheckResultSchema } from "../lesson-player/contract";
+import { formattedAnswerSchema } from "../sessions/completion-contract";
 import { studyAnswerInputSchema } from "../sessions/contract";
 import { reachedSchema } from "../sessions/reached-schema";
 
@@ -20,6 +21,7 @@ export const mistakePracticeFeedbackSchema = z
         description:
           "Every notebook entry fixed by this answer; deduplicate these for the run correction count",
       }),
+    formattedAnswer: formattedAnswerSchema,
     isCorrect: z.boolean(),
     lessonResult: lessonStepCheckResultSchema.nullable(),
     mistakeStatus: mistakeStatusSchema.meta({

@@ -71,6 +71,25 @@ async function reopenSql(query?: string) {
 }
 
 describe("coming back to a lesson", () => {
+  it("keeps the summary after the last check with the checked answer one screen back", async () => {
+    const check = teachingStep("check");
+    const lesson = buildLesson([check, teachingStep("summary")]);
+    const resume = [runAnswer({ answer: { kind: "check", optionId: "likely" }, stepId: check.id })];
+
+    const adapters = buildAdapters(lesson, {
+      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+    });
+
+    renderLessonPlayer({ adapters, lesson, resume });
+
+    await expect.element(page.getByText(/An electron doesn't follow a path/u)).toBeVisible();
+
+    await page.getByRole("button", { name: "Previous screen" }).click();
+
+    await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeChecked();
+    expect(adapters.completeLesson).not.toHaveBeenCalled();
+  });
+
   it("only preselects an answer supplied when the player opens, checking it on a learner tap", async () => {
     const first = teachingStep("check");
     const lesson = buildLesson([first]);
@@ -92,6 +111,54 @@ describe("coming back to a lesson", () => {
 
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
     expect(adapters.checkStep).toHaveBeenCalledOnce();
+  });
+
+  it("resumes past a saved check when the original catalog answer is still in the link", async () => {
+    const first = teachingStep("check");
+
+    const lesson = buildLesson([
+      first,
+      {
+        ...teachingStep("explanation"),
+        content: { text: "Denser means more likely.", title: "Reading it" },
+      },
+      teachingStep("check"),
+    ]);
+
+    const adapters = buildAdapters(lesson);
+    const option = first.content.options[0];
+
+    if (!option) {
+      throw new Error("The first question needs an option");
+    }
+
+    renderLessonPlayer({
+      adapters,
+      firstAnswer: option.id,
+      lesson,
+      resume: [runAnswer({ stepId: first.id })],
+    });
+
+    await expect.element(page.getByText("Denser means more likely.")).toBeVisible();
+    expect(adapters.startLesson).not.toHaveBeenCalled();
+    expect(adapters.checkStep).not.toHaveBeenCalled();
+  });
+
+  it("reveals a guest's guess when the only saved answer is for a removed step", async () => {
+    const lesson = buildLesson([teachingStep("hook"), teachingStep("check")]);
+    const adapters = buildAdapters(lesson);
+
+    renderLessonPlayer({
+      adapters,
+      firstAnswer: "yes",
+      lesson,
+      resume: [runAnswer({ stepId: "removed" })],
+      viewer: { learnerId: null },
+    });
+
+    await expect.element(page.getByText(/The electron doesn't follow a path/u)).toBeVisible();
+    expect(adapters.startLesson).not.toHaveBeenCalled();
+    expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 
   it.each([

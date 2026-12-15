@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { toChoiceOptionsFinding } from "./choice-options-finding";
 import systemPrompt from "./find-choice-options.prompt.md";
 import { type ResearchSearchTool } from "./research-search-tools";
@@ -18,8 +18,6 @@ const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
-
-const MAX_STEPS = 4;
 
 const schema = z.object({
   board: z.string().nullable(),
@@ -62,11 +60,11 @@ export async function findChoiceOptions({
     analytics,
     fallbackModels,
     libraryInput: true,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-choice-options"),
     systemPrompt,
     task: "find-choice-options",
     useFallback,

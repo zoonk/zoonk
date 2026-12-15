@@ -34,6 +34,14 @@ export type StoryOpening = {
   returned: boolean;
 };
 
+function choiceAnswer(beat: StoryBeat, answer: boolean | undefined, last: boolean) {
+  if (!last && beat.kind === "milestone" && beat.milestoneKind === "glasses" && answer === false) {
+    return;
+  }
+
+  return answer;
+}
+
 /** The next level goes on as Up next does, from the column's edge. */
 function getStageAlign({ kind }: StoryBeat): "center" | "start" {
   return kind === "nextLevel" ? "start" : "center";
@@ -57,7 +65,6 @@ export function Story({
   beats,
   exitHref,
   facts,
-  headerEnd,
   headless = false,
   hosted = false,
   lastActions,
@@ -76,8 +83,6 @@ export function Story({
   beats: readonly StoryBeat[];
   exitHref: string;
   facts: StoryScreenFacts;
-  /** The task's own menu, at the header's end on every screen of the story. */
-  headerEnd?: React.ReactNode;
   /** Under a header the host keeps: the story draws only its stage and its bar. */
   headless?: boolean;
   /** Inside a task's own frame, which keeps the window's height: the story draws its header there. */
@@ -159,7 +164,7 @@ export function Story({
     <StoryFrame
       bar={
         <BeatBar
-          answer={answers[beat.id]}
+          answer={choiceAnswer(beat, answers[beat.id], index === last)}
           ask={ask}
           beat={beat}
           busy={done.isPending}
@@ -178,7 +183,6 @@ export function Story({
       }
       dots={dots}
       exitHref={exitHref}
-      headerEnd={headerEnd}
       headless={headless}
       hosted={hosted}
       link={link}

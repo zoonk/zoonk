@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
-import { GOAL_PARAM } from "@/lib/public/public-hrefs";
+import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { carryPastedMaterial } from "@zoonk/learn/onboarding/entry/carried-material";
@@ -36,13 +36,40 @@ export function findGoalField(formId: string): HTMLTextAreaElement | null {
   );
 }
 
-/** For an example outside the form, such as a node of the tree: fills the form with `formId`. */
-export function fillGoalForm({ formId, words }: { formId: string; words: string }) {
-  const field = findGoalField(formId);
+export function GoalExampleLink({
+  active,
+  children,
+  className,
+  formId,
+  words,
+}: {
+  active?: boolean;
+  children?: ReactNode;
+  className: string;
+  formId: string;
+  words: string;
+}) {
+  return (
+    <Link
+      className={className}
+      data-on={active || undefined}
+      href={getGoalStartHref(words)}
+      prefetch={false}
+      onClick={(event) => {
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
+          const field = findGoalField(formId);
 
-  if (field) {
-    fillGoalField(field, words);
-  }
+          if (field) {
+            event.preventDefault();
+            fillGoalField(field, words);
+          }
+        }
+      }}
+      rel="nofollow"
+    >
+      {children ?? words}
+    </Link>
+  );
 }
 
 /**
@@ -58,6 +85,7 @@ export function GoalForm({
   example,
   id,
   noteId,
+  promptOnly = false,
 }: {
   action: string;
   /** Words already in the box after "I want to", for the visitor to send or change. */
@@ -65,6 +93,7 @@ export function GoalForm({
   example: ReactNode;
   id: string;
   noteId?: string;
+  promptOnly?: boolean;
 }) {
   const t = useExtracted("publicGoal");
   const router = useRouter();
@@ -106,7 +135,7 @@ export function GoalForm({
           startSending(() => (carried ? router.push("/start") : send(goal)));
         }}
       >
-        <div className="st-bar-say">
+        <div className="st-bar-say" data-prompt={promptOnly || undefined}>
           <GoalFieldLabel className="st-bar-label" htmlFor={fieldId}>
             {t("I want to")}
           </GoalFieldLabel>
@@ -138,8 +167,7 @@ export function GoalForm({
                   router.push("/start");
                 }
               }}
-              // A blank placeholder makes `:placeholder-shown` say whether the box is empty.
-              placeholder=" "
+              placeholder={promptOnly ? "…" : " "}
               readOnly={sending}
               ref={fieldRef}
               required

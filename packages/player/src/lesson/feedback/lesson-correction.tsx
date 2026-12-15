@@ -46,8 +46,12 @@ export function getRightReason({ answer, result, step }: ShownVerdict): string |
 export function getBarFeedback(shown: ShownVerdict) {
   const { answer, result, step } = shown;
 
-  if (!result.checked || shown.fixing) {
+  if (shown.fixing) {
     return null;
+  }
+
+  if (!result.checked) {
+    return result.answerText === null ? result.feedback : null;
   }
 
   if (

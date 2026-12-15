@@ -16,6 +16,7 @@ import { QuestionTitle } from "../_components/question-title";
 import { AnswersSaveError } from "../_components/save-error";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TestWaysOut } from "../_components/test-ways-out";
+import { useQuestionClock } from "../_utils/use-activity-clock";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { type AnswerSender } from "../mistakes/drill/drill-types";
@@ -205,18 +206,12 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   const opened = openedAt(answered, total);
   const [index, setIndex] = useState(opened.index);
   const [sender, setSender] = useState<AnswerSender | null>(opened.sender);
-  const shownAt = useRef(0);
+  const clock = useQuestionClock();
   const question = questions[index];
   const [selected, setSelected] = useQuestionAnswer(question);
   const itemId = question?.itemId ?? null;
   const saves = useAnswerSaves(onAnswer);
   usePreloadMath(questions);
-
-  useEffect(() => {
-    if (itemId) {
-      shownAt.current = Date.now();
-    }
-  }, [itemId]);
 
   useScreenAtTop(itemId);
 
@@ -227,13 +222,10 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
       return;
     }
 
-    saves.save({
-      answer: choice,
-      durationMs: Date.now() - shownAt.current,
-      itemId: question.itemId,
-    });
+    saves.save({ answer: choice, durationMs: clock.durationMs(), itemId: question.itemId });
 
     if (index + 1 < total) {
+      clock.restart();
       setIndex(index + 1);
       return;
     }
