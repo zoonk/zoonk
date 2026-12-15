@@ -76,7 +76,17 @@ class TodayMockReadsTest {
 
         rule.setContent {
             ZoonkTheme {
-                GoalAtRestPage(PAUSED_EXAM, activeGoals = {}, lessons = true, readyMistakes = 0, viewModel, today, mocks, PaddingValues(), navigate = {})
+                GoalAtRestPage(
+                    PAUSED_EXAM,
+                    activeGoals = {},
+                    lessons = true,
+                    readyMistakes = 0,
+                    viewModel,
+                    today,
+                    mocks,
+                    PaddingValues(),
+                    navigate = {},
+                )
             }
         }
         rule.waitForIdle()
