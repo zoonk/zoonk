@@ -10,6 +10,7 @@ import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { restorePathLessons } from "../../../learner/_utils/restore-path-lessons";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
+import { awardMilestones } from "../../../milestones/award-milestones";
 import { grantGlasses } from "../../../milestones/grant-glasses";
 import { readPreparationInputs } from "../../../preparation/_utils/load-preparation-inputs";
 import { loadPreparationFacts } from "../../../preparation/_utils/preparation-facts";
@@ -17,6 +18,7 @@ import { measurePreparation } from "../../../preparation/section-preparation";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { finishStudyBlock } from "../../../sessions/finish-study-block";
 import { NOTHING_REACHED, type Reached, getReached } from "../../../sessions/reached";
+import { type ProgressChange } from "../../../stats/credit-activity";
 import { type GradedMockAnswer, analyzeMock, getMockMeasure } from "../mock-analysis";
 import {
   type MockConditions,
@@ -140,10 +142,13 @@ async function settleMock({
   mock: MockSitting;
   owned: OwnedMock;
   timeZone: string;
-}): Promise<Reached> {
+}): Promise<{ brainPower: ProgressChange | null; reached: Reached }> {
   if (!owned.block) {
     const progress = await settleAnytimeMock({ graded, mock, timeZone });
-    return progress ? getReached(progress) : NOTHING_REACHED;
+
+    return progress
+      ? { brainPower: progress.brainPower, reached: getReached(progress) }
+      : { brainPower: null, reached: NOTHING_REACHED };
   }
 
   await keepAskedQuestions({ blockId: owned.block.id, mock });
@@ -154,7 +159,10 @@ async function settleMock({
     sessionId: owned.block.sessionId,
   });
 
-  return finished.status === "ready" ? finished.completion.reached : NOTHING_REACHED;
+  return {
+    brainPower: null,
+    reached: finished.status === "ready" ? finished.completion.reached : NOTHING_REACHED,
+  };
 }
 
 async function trackCompletion({
@@ -210,22 +218,33 @@ async function restorePlacementLessons({
   });
 }
 
-export async function completeMock({
-  mock,
-  owned,
-  timeZone,
-}: {
-  mock: MockSitting;
-  owned: OwnedMock;
-  timeZone: string;
-}): Promise<MockResult> {
-  const [areas, { before, facts }, previous, toRelearn, grading] = await Promise.all([
+/**
+ * What grading and the result read before anything is written. None of it depends on the claim, so
+ * a hand-in starts these alongside it.
+ */
+export function readHandIn(mock: MockSitting) {
+  return Promise.all([
     mock.goalId ? loadSkillAreas(mock.goalId) : new Map<string, string>(),
     measureBeforeHandIn(mock),
     loadPreviousMeasure(mock),
     loadMockSkillsToRelearn(mock),
     loadMockGrading(mock),
   ]);
+}
+
+export async function completeMock({
+  mock,
+  owned,
+  reads = readHandIn(mock),
+  timeZone,
+}: {
+  mock: MockSitting;
+  owned: OwnedMock;
+  /** Already started alongside the claim; read here when absent. */
+  reads?: ReturnType<typeof readHandIn>;
+  timeZone: string;
+}): Promise<MockResult> {
+  const [areas, { before, facts }, previous, toRelearn, grading] = await reads;
 
   const graded = await gradeMock({
     areas,
@@ -236,8 +255,12 @@ export async function completeMock({
     timeZone,
   });
 
-  const reached = await settleMock({ graded, mock, owned, timeZone });
-  const measured = await measureGoalPreparation(facts);
+  const { brainPower, reached } = await settleMock({ graded, mock, owned, timeZone });
+
+  const [measured] = await Promise.all([
+    measureGoalPreparation(facts),
+    brainPower && awardMilestones({ brainPower, userId: mock.userId }),
+  ]);
   const spentMs = graded.reduce((sum, answer) => sum + answer.durationMs, 0);
 
   const result = analyzeMock({

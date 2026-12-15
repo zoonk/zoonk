@@ -5,7 +5,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { adoptStudyZone } from "../../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { type MockConditions } from "../mock-contract";
-import { completeMock } from "./complete-mock";
+import { completeMock, readHandIn } from "./complete-mock";
 import {
   type MockSitting,
   type OwnedMock,
@@ -122,15 +122,18 @@ export async function endMock({
     return "notRunning";
   }
 
+  // Reads that a lost claim discards: a duplicate hand-in starts them again after waiting.
+  const reads = readHandIn(sitting);
   const claimed = await claimHandIn(sitting, timeZone);
 
   if (!claimed) {
+    await reads.catch(() => null);
     await wait(CLAIM_POLL_MS);
     const reread = await findMockSitting(prisma, mock.id);
     return reread ? endMock({ current: reread, mock, owned, timeZone }) : "notRunning";
   }
 
-  const { error } = await safeAsync(() => completeMock({ ...claimed, owned }));
+  const { error } = await safeAsync(() => completeMock({ ...claimed, owned, reads }));
 
   if (error) {
     await prisma.mockExam.updateMany({

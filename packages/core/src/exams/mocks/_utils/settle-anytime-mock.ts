@@ -1,13 +1,13 @@
 import "server-only";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
-import { awardMilestones } from "../../../milestones/award-milestones";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../../sessions/brain-power";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
 import { type ProgressChange, creditActivity } from "../../../stats/credit-activity";
 import { type GradedMockAnswer } from "../mock-analysis";
 import { type MockSitting } from "./owned-mock";
 
+/** Credits the hand-in once; the caller awards the milestones its brain power crossed. */
 export async function settleAnytimeMock({
   graded,
   mock,
@@ -77,10 +77,6 @@ export async function settleAnytimeMock({
 
     return credit.progress;
   });
-
-  if (progress) {
-    await awardMilestones({ brainPower: progress.brainPower, userId: mock.userId });
-  }
 
   return progress;
 }
