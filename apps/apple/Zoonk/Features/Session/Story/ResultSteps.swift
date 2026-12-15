@@ -97,6 +97,13 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
   var note: BarNote?
   /// What fills the trailing pane over the bar, where there are two.
   var aside: AnyView?
+  /// Whether the dots count what was earned after the steps. A result whose earned screens arrive
+  /// while it's read leaves them out, so its dots never change under the learner.
+  var countsEarned = true
+  /// What the result earned is still on its way: the last step's Continue, pressed, waits busy and
+  /// goes on by itself once it's in, into what was earned or else `leave`.
+  var waits = false
+  var leave: (() -> Void)?
   /// The last step's way on when nothing was earned after it.
   @ViewBuilder let finalAction: () -> FinalAction
   /// The last step's other choices, such as trying again.
@@ -107,6 +114,8 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
   /// Steps the learner moved on from, which stay still when shown again.
   @State private var left: Set<String> = []
   @State private var isWide = false
+  /// Continue was pressed while `waits`, and the learner stayed on the last step.
+  @State private var continues = false
   @AccessibilityFocusState private var heading: String?
 
   var body: some View {
@@ -120,6 +129,11 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
         guard reached != nil, steps.indices.contains(current) else { return }
         try? await Task.sleep(for: .milliseconds(100))
         if !Task.isCancelled { heading = steps[current].id }
+      }
+      .onChange(of: waits) { _, waits in
+        guard !waits, continues else { return }
+        continues = false
+        goOn(from: moves(wide: isWide))
       }
   }
 
@@ -157,7 +171,7 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
 
   private func dots(wide: Bool) -> StepDots? {
     let moves = self.moves(wide: wide)
-    let total = moves.total + page.after
+    let total = moves.total + (countsEarned ? page.after : 0)
     return total > 1 ? StepDots(current: moves.position, total: total) : nil
   }
 
@@ -209,6 +223,10 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
         }
       } else if let own = step.finalAction {
         own
+      } else if waits || continues {
+        ResultContinueButton(isBusy: continues) {
+          continues = true
+        }
       } else if let into = page.into {
         ResultContinueButton {
           left.insert(step.id)
@@ -220,8 +238,21 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
     }
   }
 
+  private func goOn(from moves: ResultStepMoves) {
+    if steps.indices.contains(moves.current) {
+      left.insert(steps[moves.current].id)
+    }
+
+    if let into = page.into {
+      into(moves.total)
+    } else {
+      leave?()
+    }
+  }
+
   private func move(to index: Int?, from step: ResultStep) {
     guard let index else { return }
+    continues = false
     left.insert(step.id)
     reached = index
   }
@@ -257,10 +288,11 @@ private struct ResultStepTitle: ViewModifier {
 extension ResultSteps where FinalOptions == EmptyView {
   init(
     page: ResultPage, steps: [ResultStep], ask: TutorScope? = nil, note: BarNote? = nil,
-    aside: AnyView? = nil, @ViewBuilder finalAction: @escaping () -> FinalAction
+    aside: AnyView? = nil, countsEarned: Bool = true, waits: Bool = false,
+    leave: (() -> Void)? = nil, @ViewBuilder finalAction: @escaping () -> FinalAction
   ) {
     self.init(
-      page: page, steps: steps, ask: ask, note: note, aside: aside, finalAction: finalAction,
-      finalOptions: { EmptyView() })
+      page: page, steps: steps, ask: ask, note: note, aside: aside, countsEarned: countsEarned,
+      waits: waits, leave: leave, finalAction: finalAction, finalOptions: { EmptyView() })
   }
 }

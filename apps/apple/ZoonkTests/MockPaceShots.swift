@@ -107,7 +107,7 @@ private struct PacedTransport: ClientTransport {
             "navigation": null, "questions": 10, "status": "current", "tools": null
           }
         ],
-        "sessionId": null, "shape": {"area": null, "day": 1, "kind": "full"},
+        "sessionId": null, "settling": false, "shape": {"area": null, "day": 1, "kind": "full"},
         "sizeSource": {
           "formats": null, "material": false, "pastEdition": null, "questions": "notice",
           "subjects": null, "time": "notice"
