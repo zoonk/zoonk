@@ -23,7 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,11 +71,13 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.richtext.MarkdownText
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.TutorToolOffer
@@ -82,6 +86,13 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
+
+internal val LocalTutorActionFilled = compositionLocalOf<Boolean?> { null }
+
+private val TutorTurn.showsCards: Boolean get() = answer != null || status != TutorTurn.Status.Running
+
+private val TutorTurn.hasToolOffer: Boolean
+    get() = toolOffer != null && toolOffer !is TutorToolOffer.TutorToolOfferUnknownValue
 
 class TutorRoutes(
     val createAccount: () -> Unit,
@@ -117,6 +128,11 @@ internal fun TutorThreadView(
     var shown by rememberSaveable { mutableStateOf<String?>(null) }
     val clock = LocalClock.current
     val today = remember(clock) { LocalDate.now(clock) }
+    val proposal = liveProposal(thread.turns)
+    val latestOffer =
+        thread.turns.lastOrNull {
+            it.showsCards && (it.hasToolOffer || (vm.goalId != null && it.planChange != null))
+        }
     val days = thread.turns.map { it.day(clock.zone) }
     // A page opens with its hello, dated by the conversation's first day when that wasn't today.
     val firstDay = days.firstOrNull()?.takeIf { page != null && it != today }
@@ -138,7 +154,7 @@ internal fun TutorThreadView(
     LazyColumn(
         state = list,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = if (page == null) 16.dp else pageMargin(), vertical = 16.dp),
         verticalArrangement = threadArrangement(page == null, notice = failure != null || limit != null),
     ) {
         page?.header?.let { header -> item(key = "header", contentType = "header") { header() } }
@@ -184,7 +200,8 @@ internal fun TutorThreadView(
                 identity = identity,
                 routes = routes,
                 others = thread.turns.count { it.isInProgress && it.id != turn.id },
-                liveProposal = liveProposal(thread.turns)?.id,
+                liveProposal = proposal?.id,
+                latestOffer = turn.id == latestOffer?.id,
                 day = newDay(days[index], days.getOrNull(index - 1))?.let { { DayLabel(it, today) } },
                 inPanel = page == null,
                 newAbout = turn.topic != thread.turns.getOrNull(index - 1)?.topic,
@@ -310,7 +327,7 @@ fun TutorGreeting(
     action: (@Composable () -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(text, style = MaterialTheme.zoonkType.message)
+        ReadingText(text, style = MaterialTheme.zoonkType.message)
         action?.invoke()
     }
 }
@@ -342,6 +359,7 @@ private fun TurnView(
     routes: TutorRoutes,
     others: Int,
     liveProposal: java.util.UUID?,
+    latestOffer: Boolean,
     day: (@Composable () -> Unit)? = null,
     inPanel: Boolean = true,
     newAbout: Boolean = true,
@@ -356,28 +374,32 @@ private fun TurnView(
         ) {
             Answer(turn, vm, state, routes, others, answerWords(inPanel))
         }
-        if (turn.answer != null || turn.status != TutorTurn.Status.Running) {
+        if (turn.showsCards) {
             val change = turn.planChange
             if (change != null && vm.goalId != null) {
-                TutorPlanChange(
-                    change = change,
-                    deciding = change.id in state.decidingChanges,
-                    failed = change.id in state.failedDecisions,
-                    repriced = change.id in state.repricedChanges,
-                    live = change.id == liveProposal,
-                    lessonId =
-                        when (val scope = vm.scope) {
-                            is TutorScope.Lesson -> scope.lessonId
-                            is TutorScope.Step -> scope.lessonId
-                            is TutorScope.Answer -> scope.lessonId
-                            else -> null
-                        },
-                    onDecide = { vm.decidePlanChange(change, it) },
-                )
+                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && !turn.hasToolOffer)) {
+                    TutorPlanChange(
+                        change = change,
+                        deciding = change.id in state.decidingChanges,
+                        failed = change.id in state.failedDecisions,
+                        repriced = change.id in state.repricedChanges,
+                        live = change.id == liveProposal,
+                        lessonId =
+                            when (val scope = vm.scope) {
+                                is TutorScope.Lesson -> scope.lessonId
+                                is TutorScope.Step -> scope.lessonId
+                                is TutorScope.Answer -> scope.lessonId
+                                else -> null
+                            },
+                        onDecide = { vm.decidePlanChange(change, it) },
+                    )
+                }
             }
             turn.toolOffer?.let { offer ->
                 val (save, apply) = offerWrite(vm, turn.id, offer, currentLocale().language)
-                TutorOffer(offer, routes, save, apply, goalError = vm.goalNotice?.takeIf { it.turnId == turn.id }?.error)
+                CompositionLocalProvider(LocalTutorActionFilled provides latestOffer) {
+                    TutorOffer(offer, routes, save, apply, goalError = vm.goalNotice?.takeIf { it.turnId == turn.id }?.error)
+                }
             }
         }
         state.memoryChanges[turn.id]?.let { changes ->
@@ -415,7 +437,7 @@ private fun TurnLayout(
                 )
             }
             LearnerBubble {
-                Text(question, style = MaterialTheme.zoonkType.message)
+                ReadingText(question, style = MaterialTheme.zoonkType.message)
             }
         }
 

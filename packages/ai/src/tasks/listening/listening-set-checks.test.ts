@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { findListeningSetProblems, repairListeningSet } from "./listening-set-checks";
+import {
+  findListeningRenderProblems,
+  findListeningSetProblems,
+  repairListeningSet,
+} from "./listening-set-checks";
 import { type ListeningQuestion, type ListeningSet, toListeningItem } from "./listening-set-schema";
 
 const REQUEST = {
@@ -90,6 +94,36 @@ function femaleSpeakers(count: number): ListeningSet["speakers"] {
 }
 
 describe(repairListeningSet, () => {
+  it("keeps the recording, speakers and typed key in sync when the writer escapes letters", () => {
+    const set = setOf({
+      questions: [typed("It's M&uuml;ller", "M&uuml;ller")],
+      speakers: [{ accent: "British English", gender: "female", name: "L&eacute;a" }],
+      title: "Booking &amp; payment",
+      turns: [
+        {
+          speaker: "Léa",
+          text: LINES.join(" ").replace("Hadley, H-A-D-L-E-Y", "M&#252;ller, M-Ü-L-L-E-R"),
+        },
+      ],
+    });
+
+    const request = { ...REQUEST, count: 1 };
+    const repaired = repairListeningSet(set, request);
+
+    expect(repaired.title).toBe("Booking & payment");
+    expect(repaired.speakers[0]?.name).toBe("Léa");
+    expect(repaired.turns[0]?.text).toContain("It's Müller");
+
+    expect(repaired.questions[0]).toMatchObject({
+      acceptedAnswers: ["Müller"],
+      evidence: "It's Müller",
+      sampleAnswer: "Müller",
+    });
+
+    expect(findListeningRenderProblems(repaired)).toStrictEqual([]);
+    expect(findListeningSetProblems(repaired, request)).toStrictEqual([]);
+  });
+
   it("joins one speaker's lines, puts questions in the order they're heard and keeps skills on the list", () => {
     const repaired = repairListeningSet(
       setOf({
@@ -218,6 +252,23 @@ describe(toListeningItem, () => {
       acceptedAnswers: ["9:30", "9.30 a.m.", "07702 554190", "4 nights", "£68"],
       sampleAnswer: "9:30",
     });
+  });
+});
+
+describe(findListeningRenderProblems, () => {
+  it("checks the title, speaker, script and typed answers before a recording is made", () => {
+    const set = setOf({
+      questions: [{ ...typed("Hadley", "Hadley"), acceptedAnswers: ["Hadley", "H&amp;D"] }],
+      speakers: [{ accent: "British English", gender: "female", name: "**Tom**" }],
+      title: "Booking &amp; payment",
+      turns: [{ speaker: "**Tom**", text: `${LINES.join(" ")} M&uuml;nchen.` }],
+    });
+
+    const problems = findListeningRenderProblems(set).join(" ");
+
+    for (const text of [set.title, "**Tom**", "M&uuml;nchen", "H&amp;D"]) {
+      expect(problems).toContain(text);
+    }
   });
 });
 

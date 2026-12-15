@@ -1,8 +1,8 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
+import { NOTICE_SURFACE_CLASS } from "../_components/notice-card";
 import { SuggestionMark } from "../_components/suggestion";
-import { SURFACE_CLASS } from "../_components/surface";
 
 export function TodaySuggestionCard({
   children,
@@ -11,7 +11,7 @@ export function TodaySuggestionCard({
 }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn(SURFACE_CLASS, "flex items-start gap-3 p-4", className)}
+      className={cn(NOTICE_SURFACE_CLASS, "flex items-start gap-3", className)}
       data-slot="suggestion-card"
       {...props}
     >

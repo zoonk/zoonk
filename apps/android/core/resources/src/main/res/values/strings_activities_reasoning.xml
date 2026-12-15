@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- A grid like a Punnett square, where the learner fills each square. -->
-    <string name="activities_reasoning_badge_fill_square">Fill the square</string>
 
     <string name="activities_reasoning_grid_punnett">A Punnett square for %1$s: %2$s (%3$s) down the side, %4$s (%5$s) across the top.</string>
     <string name="activities_reasoning_grid_sums">%1$s: %2$s (%3$s) down the side, %4$s (%5$s) across the top, each square their sum.</string>
@@ -32,7 +31,6 @@
     <string name="activities_reasoning_grid_what_goes">What goes in square %1$d?</string>
 
     <!-- Two sources the learner reads side by side to mark passages in each. -->
-    <string name="activities_reasoning_badge_compare_sources">Compare sources</string>
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">Mark: %1$s</string>
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
@@ -51,7 +49,6 @@
     <string name="activities_reasoning_source_wrong_mark">Wrong mark</string>
 
     <!-- A map the learner explores by tapping its numbered places. -->
-    <string name="activities_reasoning_badge_explore_map">Explore the map</string>
     <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
     <plurals name="activities_reasoning_map_explored">
         <item quantity="one">%1$d of %2$d explored</item>
@@ -122,7 +119,6 @@
     <string name="activities_reasoning_map_label_united_kingdom">United Kingdom</string>
 
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
-    <string name="activities_reasoning_badge_build_argument">Build an argument</string>
     <string name="activities_reasoning_claim">Claim</string>
     <string name="activities_reasoning_evidence">Evidence</string>
     <string name="activities_reasoning_reasoning">Reasoning</string>

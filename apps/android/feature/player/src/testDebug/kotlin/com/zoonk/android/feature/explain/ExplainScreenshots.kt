@@ -75,7 +75,8 @@ private const val RECAP =
        "So blue reaches your eyes from every direction."]"""
 private const val LESSON =
     """{"id":"$LESSON_ID","title":"Why is the sky blue?","description":"Light and air.","language":"en",
-       "level":"overview","skills":[],"steps":[],"summary":null,"targetLanguage":null,"canDo":null,"chapter":null}"""
+       "tutorSuggestions":[{"id":"simpler","label":"Explain it more simply"},{"id":"deeper","label":"I want to go deeper"},
+       {"id":"example","label":"Give me another example"}],"level":"overview","skills":[],"steps":[],"summary":null,"targetLanguage":null,"canDo":null,"chapter":null}"""
 
 private fun explanation(
     outline: String = "[]",

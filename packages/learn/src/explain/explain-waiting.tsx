@@ -6,6 +6,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CircleHelpIcon, GraduationCapIcon, RotateCwIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
@@ -121,7 +122,12 @@ function SlowWait({ onRetry }: { onRetry: () => Promise<boolean> }) {
 
   const retry = () => {
     startRetry(async () => {
-      const { data } = await safeAsync(onRetry);
+      const { data } = await safeAsync(() => untilNavigation(onRetry()));
+
+      if (data === LEFT) {
+        return;
+      }
+
       setJoined(data === true);
     });
   };

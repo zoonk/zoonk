@@ -54,12 +54,13 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.characters.BuddyLook
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.barNoteInPage
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.pageListMargin
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.LanguageToday
@@ -117,6 +118,7 @@ internal class TodayModel(
 
 /** Where Today's taps lead; none does anything while a goal switch is on its way. */
 internal class TodayActions(
+    val canStart: () -> Boolean,
     val start: (SetStop, TodayTap) -> Unit,
     val skip: (SetStop) -> Unit,
     val openMission: (MissionOpens) -> Unit,
@@ -185,6 +187,7 @@ fun TodayGoalPage(
         remember(viewModel, skips, navigator, model, switching) {
             val idle = { !switching && !skips.busy }
             TodayActions(
+                canStart = { idle() && viewModel.pending == null },
                 start = { stop, tap -> if (idle()) viewModel.start(model, stop, tap) },
                 skip = { stop ->
                     model.set?.let { next ->
@@ -220,7 +223,7 @@ fun TodayGoalPage(
                 buddy = buddy,
                 buddyName = buddyName,
                 practice = practice,
-                notice = { layout ->
+                notice = { layout, onDismissed ->
                     TodayNotice(
                         TodayNoticeState(
                             read,
@@ -231,9 +234,11 @@ fun TodayGoalPage(
                             onboarding,
                         ),
                         layout,
+                        onDismissed = onDismissed,
                     )
                     if (onboarding != null) UnfinishedGoal(onboarding, navigator::open)
                 },
+                canStart = actions.canStart,
                 onMission = actions.openMission,
                 pending = { viewModel.pending },
                 failed = { viewModel.failed },
@@ -246,6 +251,7 @@ fun TodayGoalPage(
             modifier = Modifier.alpha(if (switching) SWITCHING_ALPHA else 1f),
         ) { beside ->
             val noteRoom = rememberBarNoteRoom(list)
+            val noteModifier = Modifier.pageItem()
             Column(Modifier.fillMaxSize()) {
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth().barNoteViewport(noteRoom),
@@ -260,7 +266,7 @@ fun TodayGoalPage(
                             TodayAside(model, aside, beside = false, modifier = Modifier.pageItem().padding(top = 28.dp))
                         }
                     }
-                    barNoteInPage(noteRoom, Modifier.pageItem())
+                    barNoteInPage(noteRoom, noteModifier)
                 }
 
                 TodayActionBar(model, viewModel, skips.busy, actions, beside, noteRoom)
@@ -311,9 +317,11 @@ internal fun TodayPlaceholder(padding: PaddingValues) {
 }
 
 /** Each item reads as one centered column of main's page width, whatever the window. */
-internal fun Modifier.pageItem(): Modifier = widthIn(max = PAGE_WIDTH).fillMaxWidth().padding(horizontal = LIST_ITEM_INSET)
+@Composable
+internal fun Modifier.pageItem(): Modifier = widthIn(max = PAGE_WIDTH).fillMaxWidth().padding(horizontal = pageMargin())
 
 /** A `ListRow` on the page: as wide as [pageItem]'s column with its margin, which the row insets itself. */
-internal fun Modifier.pageRow(): Modifier = widthIn(max = PAGE_WIDTH).fillMaxWidth()
+@Composable
+internal fun Modifier.pageRow(): Modifier = widthIn(max = PAGE_WIDTH).fillMaxWidth().padding(horizontal = pageListMargin())
 
 private const val SWITCHING_ALPHA = 0.6f

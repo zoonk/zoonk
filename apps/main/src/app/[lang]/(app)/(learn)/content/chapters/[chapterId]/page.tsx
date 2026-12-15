@@ -1,5 +1,4 @@
 import { AuthGatePage } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
@@ -46,11 +45,7 @@ async function UnitInPlace({ chapterId, tutor }: { chapterId: string; tutor: Tut
   ]);
 
   if (unit.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   return (
@@ -90,11 +85,7 @@ async function ChapterBody({ params, searchParams }: Props) {
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   return (

@@ -3,8 +3,6 @@
 {
   "activities_music_answer_on_guitar": "3d61d1b860c63f0d8941120a1c30848c1f75c55b984513a3d302ef2048860a1b",
   "activities_music_badge_ear_training": "11633233fe881035b907dae8bb29bb7ba67a51cdd6b8019a511c6fd2e67b7002",
-  "activities_music_badge_play_it": "740c39473cf5361827c4860f4ff9ad5775922c44ce354e8a815caafd09ee2c78",
-  "activities_music_badge_read_listen": "c787d32e87375147154c5c887ada920a2a7cc2be2fba662401bfa7d2f4c4278a",
   "activities_music_badge_tap_along": "34a0fcc683f16eea84fc4f8c16c5e8bed8db84e5f9704eb57d763758617ecd63",
   "activities_music_bar_notes": "484998e6f0fe5688723d32bc8365f4f08ce3872069fecafdf0d5e4a5150f887a",
   "activities_music_bar_of": "9ca926cea57d5270bdcc31a74e6a770f64131b5be7400db8b9ddc5626a857516",
@@ -86,10 +84,8 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="activities_music_badge_play_it">演奏する</string>
     <string name="activities_music_badge_ear_training">耳のトレーニング</string>
     <!-- Reading music while it plays. -->
-    <string name="activities_music_badge_read_listen">楽譜を見ながら聴く</string>
     <string name="activities_music_badge_tap_along">リズムに合わせてタップする</string>
     <string name="activities_music_note_sharp">%1$sシャープ</string>
     <string name="activities_music_note_flat">%1$sフラット</string>

@@ -211,6 +211,7 @@ class OnboardingSpreadScreenshots {
                 Screen("question-dots") { question(listOf("schedule", "buddy", "plan"), answered = """["level"]""") },
                 Screen("country-dots") { question(listOf("contentCountry", "level", "schedule", "plan"), answered = "[]") },
                 Screen("placement-intro") { placement(placementOf()) },
+                Screen("placement-unavailable", start = true) { placement(placementOf(status = "unavailable", next = null)) },
                 Screen("placement-choice", start = true) { placement(placementOf()) },
                 Screen("placement-order", start = true) { placement(placementOf(next = orderQuestion())) },
                 Screen("placement-visual", start = true) { placement(placementOf(next = VISUAL_QUESTION)) },
@@ -226,7 +227,8 @@ class OnboardingSpreadScreenshots {
         fun placement(placement: Placement) =
             FakeOnboardingApi().apply {
                 setup = { setupView(listOf("placement", "plan"), details = """{"answered":["level","schedule"],"subject":"bar exam"}""") }
-                this.placement = placement
+                this.placement = placementOf(status = "done", next = null)
+                sitting = { if (placement.next == null) placement else placement.copy(attempt = placementAttemptOf()) }
             }
 
         fun levelTest(test: LanguageLevelTest) =

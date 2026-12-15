@@ -17,7 +17,7 @@ export function StatusMessage({
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 py-16 text-center",
+        "mx-auto flex w-full max-w-md flex-1 flex-col items-start justify-center px-5 py-16 text-start",
         className,
       )}
     >
@@ -27,7 +27,7 @@ export function StatusMessage({
 
       <p className="text-lead mt-3">{description}</p>
 
-      {children && <div className="mt-8 flex flex-col items-center gap-2">{children}</div>}
+      {children && <div className="mt-8 flex flex-col items-start gap-2">{children}</div>}
     </div>
   );
 }

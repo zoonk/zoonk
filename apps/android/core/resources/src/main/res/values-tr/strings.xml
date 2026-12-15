@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "1166002fad0f2acf7563a5559f4d855343c1d60b331e06da5fc998876fc5dae8",
   "activities_guess_in_unit": "9c0a0be44d89f5e1906dcc3d612dd3f96a1650f5a6d0f364c03d75f76cf09129",
   "answer_tag_correct": "bd7b51a991dcdf10588c9e30dc81ebfc05b3f873d09a14883252e10dcd5989a5",
   "answer_tag_your_answer": "9549fe692fcf4980298171ba68696486a87b21e0c23480dd68987b39f0dd2263",
@@ -10,7 +11,6 @@
   "belt_brown": "a5a0ffe87440258a80e8cb52d2011aeadbd5d27f1006a2a809694f28ad320a9c",
   "belt_gray": "52c511c0a44dbc07cf431f530b367dde3e451e1f0f1131c1b0466ab49b0abe75",
   "belt_green": "68aae7beeb08f85b7e70c21a0299e968ff06ddfad0974b191d14061ecba7416c",
-  "belt_level_description": "6da6ad77747422dc228bdad58041a6b77fe3ce446f940a2c02efa36bbfade358",
   "belt_level_words": "c723e84ad6679cd9758ef2ad4876e7f0d80d429df81e95991d5555e789c0362d",
   "belt_orange": "f932d10bc6bf3e097284d33a8d07f4498c1d7bbba698eb85a51bf369198393c6",
   "belt_purple": "da6577421cdc7b9a003e2808d0fa747fdd724ab567524a6942c44fee98c0ddde",
@@ -75,12 +75,13 @@
   "suggestion_save_failed": "5cc011d4b7131953d9a5f823412ce23c8c8db104766c9cd7b976a8113cd6117e",
   "suggestion_view": "799e8a8e64f4edb7717e2b3beefe1eceb16653f9c0332451ce582f7fae866997",
   "task_leave": "5bb4b8874aee4d8c407570dac2ed6d6ecb135327e6334f11dab50946e081cb1b",
-  "test_out_take": "af182a8d534ed0a03e86fc922352d6cee380c9fd5e772db58e4c6542105783df",
-  "test_out_title": "acd9c1387dbb5f920ae66bf94e42347cde96e4f41098db48833df29e841708e3",
+  "test_out_chapter": "230e6803b3cf39e4718a3c5279f8674dc69d8dcdad8bac40c240c8d65bd25b14",
+  "test_out_skip_chapter": "3f2bd16af90e0a7e72267f6a447ebff8455b0926eb19658167ad06cda617b19f",
+  "test_out_skip_unit": "18a274e0bacab04e8df1ddfb42234582243095769c14cf8a91e7b2e043a4bc5f",
+  "test_out_unit": "8700a31145a4236401a64e510381fb1e0e711553cd0373b09c26cabf93d0a691",
   "verdict_count_of": "9a45aa6637536f6d7c5345773c893f7ae9f2849351e82b2ec9f4946a1a5c8c83",
   "verdict_explain": "faa4c02b4925b6fcdfa13e6584bfe2028d0e5561bf0c8ab06473be1f3b013bce",
   "verdict_fixed": "324f84601a82108526bf930af7ead9451358735c517d973d4fe87b147508fa11",
-  "verdict_fixed_said": "aa943de7b32f8322447e7ccf5fb87be3ec73741db69ff86337e87b9bf5cf8d8d",
   "verdict_missing": "8127c4458115723d7db7f7dbb7f8c22a75f521d3c748ae2e9bfdd35124cdbb26",
   "verdict_right_answer": "b3b429a257add439a3fb5e07ea4140eca6d0130251a760dde0ca40229536ba77",
   "verdict_saved": "c70e60cced3a0e0913ef4792da948d68990725ea08d90839e5eca70577018d68",
@@ -127,8 +128,7 @@
     <string name="belt_red">Kırmızı kuşak</string>
     <string name="belt_gray">Gri kuşak</string>
     <string name="belt_black">Siyah kuşak</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, %2$s. seviye</string>
+    <string name="account_level">Hesap seviyesi %1$s</string>
     <string name="belt_level_words">Seviye %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Doğru</string>
@@ -164,8 +164,10 @@
     <string name="lessons_up_next">Sıradaki</string>
     <string name="lessons_coming_up">Sırada</string>
     <string name="lesson_summaries_title">Özetler</string>
-    <string name="test_out_title">Bunu zaten biliyor musun?</string>
-    <string name="test_out_take">Testi çöz</string>
+    <string name="test_out_chapter">Testle bu üniteyi atla</string>
+    <string name="test_out_unit">Testle bu üniteyi atla</string>
+    <string name="test_out_skip_chapter">Testi geçerek bu ünitenin geri kalanını atla.</string>
+    <string name="test_out_skip_unit">Testi geçerek bu ünitenin geri kalanını atla.</string>
     <string name="not_found_title">Bu sayfayı bulamadık</string>
     <string name="not_found_description">Bağlantı eski veya yanlış yazılmış olabilir.</string>
     <string name="not_found_go_home">Bugün</string>
@@ -194,9 +196,8 @@
     <string name="verdict_saved">Kaydedildi</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">Yanlış defterine kaydedildi</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Düzeltildi</string>
-    <string name="verdict_fixed_said">Yanlış düzeltildi. Yanlış defterinden çıkarıldı.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Açıklama</string>

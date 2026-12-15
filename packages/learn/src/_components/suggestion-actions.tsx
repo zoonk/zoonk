@@ -16,8 +16,7 @@ const SheetMainAction = createContext(false);
 /** In the panel each button fills its share of a row, so buttons that wrap stack at one width. */
 const ACTIONS_CLASS: Readonly<Record<Presentation, string>> = {
   line: "flex max-w-full flex-wrap items-center gap-2",
-  panel:
-    "flex flex-wrap items-center gap-2 pt-1 [&>*]:h-auto [&>*]:min-h-7.5 [&>*]:max-w-full [&>*]:grow [&>*]:py-1 [&>*]:text-balance [&>*]:whitespace-normal",
+  panel: "flex flex-wrap items-center gap-2 pt-1 [&>*]:min-h-7.5 [&>*]:grow [&>*]:py-1",
   sheet: cn(OVERLAY_ACTIONS_CLASS, "pt-1"),
 };
 

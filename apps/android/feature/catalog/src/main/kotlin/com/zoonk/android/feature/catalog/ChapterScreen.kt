@@ -49,6 +49,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.colors
@@ -134,6 +135,7 @@ private fun chapterBlocks(
     val chapter = place.chapter
     val courseId = detail.course.id.toString()
     val hasLesson = chapter.lessons.isNotEmpty()
+    val lessonTitle = tryLesson?.let { preview -> chapter.lessons.firstOrNull { it.id == preview.lessonId }?.title }
     val startChapterId = chapter.id.toString().takeIf { hasLesson && place.number > 1 }
 
     return buildList {
@@ -149,11 +151,22 @@ private fun chapterBlocks(
                             style = MaterialTheme.typography.displaySmall,
                         )
                         Spacer(Modifier.size(12.dp))
-                        Text(chapter.description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
+                        ReadingText(
+                            chapter.description,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.zoonkType.lead,
+                        )
                         Spacer(Modifier.size(16.dp))
                         PlanLine(startsHere = startChapterId != null)
                         Spacer(Modifier.size(24.dp))
-                        ChapterStart(app, navigator, courseId, startChapterId, hasLesson)
+                        ChapterStart(
+                            app,
+                            navigator,
+                            courseId,
+                            startChapterId,
+                            hasLesson,
+                            showTryLesson = tryLesson != null && !layout.beside && !started,
+                        )
                     }
                 }
 
@@ -166,6 +179,7 @@ private fun chapterBlocks(
                             tryLesson,
                             started,
                             Modifier.weight(1f),
+                            lessonTitle = lessonTitle,
                         )
                     }
                 } else {
@@ -175,7 +189,7 @@ private fun chapterBlocks(
         )
 
         if (tryLesson != null && !layout.beside) {
-            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started) })
+            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, showTitle = false, lessonTitle = lessonTitle) })
         }
 
         if (place.total > 1) {
@@ -219,7 +233,7 @@ private fun chapterBlocks(
                         ),
                     )
                     Spacer(Modifier.size(8.dp))
-                    Text(
+                    ReadingText(
                         stringResource(
                             if (startChapterId !=
                                 null
@@ -259,12 +273,14 @@ private fun ChapterStart(
     courseId: String,
     startChapterId: String?,
     hasLesson: Boolean,
+    showTryLesson: Boolean = false,
 ) {
     StartActions(
         app = app,
         navigator = navigator,
         courseId = courseId,
         chapterId = startChapterId,
+        showTryLesson = showTryLesson,
         note = if (hasLesson) null else stringResource(R.string.catalog_chapter_writes_lessons),
     )
 }

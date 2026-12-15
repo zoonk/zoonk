@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_geometry_badge_build_it": "fe2d38fdd92f223f055f86f11925c7e57d75fa9ff0bd4e87c7a22a41f5bc3270",
   "activities_geometry_badge_drag_corner": "86fdad4950d6fd1bd47c7f85702bc3f630f44b9bc7152da22d943c10b761487e",
   "activities_geometry_badge_move_curve": "aa047a91ec52d60cd2ad4b0d87cd13fd03025d67bf4f6a27a1ba05a5fe5637b8",
   "activities_geometry_badge_turn_it": "7970607b9c95fddf8f05696bf4991663fdc22645fba837a9e287fb9af6dd8211",
@@ -61,9 +60,11 @@
   "activities_geometry_molecule_atom": "2d6e4fab4b57a1d356bed67a2860a636ffa0a5e9119140a88ad7ec01b39e2db8",
   "activities_geometry_molecule_atom_bonds": "23d55dcbb2e4a0ac902eda640c33f4e171101dcc9aa74c2bc37c2593c0b7fb22",
   "activities_geometry_molecule_bonds": "ca25d6b5d48ac4ad525fa7b3a79900ede223f78aec7996ee302658c164b60abd",
-  "activities_geometry_molecule_bonds_in_all": "21441a9ea3606241c3187eb0ce7bbdc5a943725a36b38c06cb6b0d3b5371485f",
+  "activities_geometry_molecule_bonds_in_all": "a83bd3d80b7dee526fac1884940be2c9f3f46478bee03086773694ec88821d36",
   "activities_geometry_molecule_build": "37d75d904bd3eb95b5f65fa41a8124a3542fad6968c8868d6e5a05bafc0f22c9",
   "activities_geometry_molecule_built": "f44b35617c84da5e862402fdb1f321818de633d4b4818cef20522770c65b540e",
+  "activities_geometry_molecule_count_double": "2718dc45ee55d01f948584721ebcb32b2b57d06d60ee676b0b9d1ae7a873da35",
+  "activities_geometry_molecule_count_triple": "af23ed0a46fa399324f9e4ac7c8bc18b17421599c37175f6fdc7bdc136b6d845",
   "activities_geometry_molecule_double_bond": "439927228ad4311cbea01b084f07a1975313164289b25482252323dc054726a6",
   "activities_geometry_molecule_example": "bb0cc7eb3810b8bf10327c53f8c2e1727908a41f9fdd07908be9456c08dabb0a",
   "activities_geometry_molecule_full": "ba479aad8e47db2c4392b6d66e2bd72bcee1c406915b141884717f951ed99516",
@@ -137,7 +138,6 @@
     <string name="activities_geometry_board_straight_line">eine gerade Linie</string>
     <string name="activities_geometry_board_full_turn">eine volle Drehung</string>
     <string name="activities_geometry_board_area">Flächeninhalt</string>
-    <string name="activities_geometry_badge_build_it">Baue es</string>
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">Ziel: %1$s</string>
     <string name="activities_geometry_molecule_built">Gebaut: %1$s</string>
@@ -194,9 +194,11 @@
     <string name="activities_geometry_molecule_loose">%1$s hat keine Bindungen.</string>
     <string name="activities_geometry_molecule_example">Eine richtige Lösung</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">Insgesamt %1$d Bindung, wobei eine Doppelbindung als zwei zählt.</item>
-        <item quantity="other">Insgesamt %1$d Bindungen, wobei eine Doppelbindung als zwei zählt.</item>
+        <item quantity="one">%1$d Bindung insgesamt.</item>
+        <item quantity="other">%1$d Bindungen insgesamt.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">Eine Doppelbindung zählt als zwei.</string>
+    <string name="activities_geometry_molecule_count_triple">Eine Dreifachbindung zählt als drei.</string>
     <string name="activities_geometry_badge_move_curve">Linie verschieben</string>
     <string name="activities_geometry_line_move">Linie %1$s verschieben</string>
     <string name="activities_geometry_line_unmoved_line">%1$s hat sich nicht verschoben.</string>

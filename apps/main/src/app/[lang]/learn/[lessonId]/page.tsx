@@ -1,4 +1,6 @@
 import { LazyLessonPlayer } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
+import { getNotFoundMetadata } from "@/components/errors/not-found-page";
+import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
@@ -28,6 +30,7 @@ import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-conne
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
+import { LessonSkeleton } from "@zoonk/learn/_components/lesson-skeleton";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
@@ -35,7 +38,6 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LazyGuestLessonPlayer, LazyLessonGuestGate } from "./lazy-lesson-states";
 import { type LessonRouting } from "./lesson-player-client";
@@ -48,19 +50,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lessonId } = await params;
   const lesson = await getLibraryLessonOutline({ lessonId });
 
+  if (!lesson) {
+    return getNotFoundMetadata();
+  }
+
   // The player is the app, not a page to find: the public lesson page is the one search indexes.
-  return { robots: { follow: false, index: false }, title: lesson?.title };
+  return { robots: { follow: false, index: false }, title: lesson.title };
 }
 
 function LessonPlayerSkeleton() {
   return (
     <TaskSkeleton aside menu progress title={<Skeleton className="h-4 w-40" />}>
-      <Skeleton className="h-7 w-3/4" />
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-5 w-full" />
-        <Skeleton className="h-5 w-5/6" />
-        <Skeleton className="h-5 w-2/3" />
-      </div>
+      <LessonSkeleton />
     </TaskSkeleton>
   );
 }
@@ -188,10 +189,6 @@ function isGuestLesson({
   );
 }
 
-/**
- * A missing task's message is left to the browser here: drawing the task's frame on the server too
- * makes this page's scripts carry the frame's code twice, about 11 KB more on every visit.
- */
 async function LessonPlayerContent({ params, searchParams }: Props) {
   const [{ lessonId }, query] = await Promise.all([params, searchParams]);
 
@@ -258,7 +255,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
   const played = result?.status === "ready" ? { lesson: result.lesson } : null;
 
   if (!result) {
-    notFound();
+    return <TaskNotFound />;
   }
 
   return (

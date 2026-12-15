@@ -202,25 +202,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "**%arg** poprawne odpowiedzi z %2$lld"
+                      "value" : "**%arg** poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "**%arg** poprawnych odpowiedzi z %2$lld"
+                      "value" : "**%arg** poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "**%arg** poprawna odpowiedź z %2$lld"
+                      "value" : "**%arg** poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "**%arg** poprawnej odpowiedzi z %2$lld"
+                      "value" : "**%arg** poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -440,7 +440,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ z kreską"
+            "value" : "%@ z kreską"
           }
         },
         "pt" : {
@@ -499,7 +499,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ z kropką"
+            "value" : "%@ z kropką"
           }
         },
         "pt" : {
@@ -558,7 +558,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ z daszkiem"
+            "value" : "%@ z daszkiem"
           }
         },
         "pt" : {
@@ -682,7 +682,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ z tyldą"
+            "value" : "%@ z tyldą"
           }
         },
         "pt" : {
@@ -812,7 +812,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "pierwiastek stopnia %1$@ z %2$@"
+            "value" : "pierwiastek stopnia %1$@ z %2$@"
           }
         },
         "pt" : {
@@ -1225,13 +1225,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld rzecz do zapamiętania z tej lekcji"
+                  "value" : "%lld rzecz do zapamiętania z tej lekcji"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld rzeczy do zapamiętania z tej lekcji"
+                  "value" : "%lld rzeczy do zapamiętania z tej lekcji"
                 }
               }
             }
@@ -1459,7 +1459,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$#@count@"
+            "value" : "%1$lld z %2$#@count@"
           },
           "substitutions" : {
             "count" : {
@@ -1737,7 +1737,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%1$lld z %arg lekcji"
+                      "value" : "%1$lld z %arg lekcji"
                     }
                   }
                 }
@@ -2248,7 +2248,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o ten ekran. Odpowie %@"
+            "value" : "Zapytaj o ten ekran. Odpowie %@"
           }
         },
         "pt" : {
@@ -2307,7 +2307,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o coś innego"
+            "value" : "Zapytaj o coś innego"
           }
         },
         "pt" : {
@@ -2599,7 +2599,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przed i po"
+            "value" : "Przed i po"
           }
         },
         "pt" : {
@@ -3079,7 +3079,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmień odpowiedź, a potem sprawdź ją ponownie."
+            "value" : "Zmień odpowiedź, a potem sprawdź ją ponownie."
           }
         },
         "pt" : {
@@ -3196,7 +3196,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -4014,7 +4014,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "pierwiastek sześcienny z %@"
+            "value" : "pierwiastek sześcienny z %@"
           }
         },
         "pt" : {
@@ -4483,7 +4483,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdy poziom mieści się w kolejnym."
+            "value" : "Każdy poziom mieści się w kolejnym."
           }
         },
         "pt" : {
@@ -4659,7 +4659,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przykład z życia codziennego: %@"
+            "value" : "Przykład z życia codziennego: %@"
           }
         },
         "pt" : {
@@ -4717,7 +4717,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zachowasz wszystkie postępy w nauce."
+            "value" : "Zachowasz wszystkie postępy w nauce."
           }
         },
         "pt" : {
@@ -4834,7 +4834,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przykładowe liczby, a nie rzeczywiste dane"
+            "value" : "Przykładowe liczby, a nie rzeczywiste dane"
           }
         },
         "pt" : {
@@ -5186,7 +5186,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z lekcji"
+            "value" : "Z lekcji"
           }
         },
         "pt" : {
@@ -5244,7 +5244,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z twoich materiałów: %@"
+            "value" : "Z twoich materiałów: %@"
           }
         },
         "pt" : {
@@ -6239,7 +6239,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zagadnienie %1$lld z %2$lld"
+            "value" : "Zagadnienie %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -6945,7 +6945,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postęp w lekcji"
+            "value" : "Postęp w lekcji"
           }
         },
         "pt" : {
@@ -7250,7 +7250,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przygotowano z pomocą AI. Treść może zawierać błędy."
+            "value" : "Przygotowano z pomocą AI. Treść może zawierać błędy."
           }
         },
         "pt" : {
@@ -7366,7 +7366,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Połącz w pary."
+            "value" : "Połącz w pary."
           }
         },
         "pt" : {
@@ -8065,7 +8065,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie ma tego w twoich materiałach"
+            "value" : "Nie ma tego w twoich materiałach"
           }
         },
         "pt" : {
@@ -8183,7 +8183,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tym razem się nie udało. Spójrz jeszcze raz, popraw odpowiedź samodzielnie, a potem ją sprawdź."
+            "value" : "Tym razem się nie udało. Spójrz jeszcze raz, popraw odpowiedź samodzielnie, a potem ją sprawdź."
           }
         },
         "pt" : {
@@ -9118,7 +9118,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szybki test · %1$lld z %2$lld"
+            "value" : "Szybki test · %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -9641,7 +9641,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisz postępy, a później pojawi się krótka powtórka, która pomoże ci utrwalić wiedzę."
+            "value" : "Zapisz postępy, a później pojawi się krótka powtórka, która pomoże ci utrwalić wiedzę."
           }
         },
         "pt" : {
@@ -10574,7 +10574,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "pierwiastek kwadratowy z %@"
+            "value" : "pierwiastek kwadratowy z %@"
           }
         },
         "pt" : {
@@ -11332,7 +11332,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stukaj w rytm"
+            "value" : "Stukaj w rytm"
           }
         },
         "pt" : {
@@ -13781,7 +13781,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przykład z rozwiązaniem"
+            "value" : "Przykład z rozwiązaniem"
           }
         },
         "pt" : {
@@ -14421,7 +14421,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nadal możesz robić powtórki i pracować nad błędami."
+            "value" : "Nadal możesz robić powtórki i pracować nad błędami."
           }
         },
         "pt" : {
@@ -14480,7 +14480,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwierasz dużo lekcji w krótkim czasie. Za %@ ta lekcja otworzy się sama."
+            "value" : "Otwierasz dużo lekcji w krótkim czasie. Za %@ ta lekcja otworzy się sama."
           }
         },
         "pt" : {

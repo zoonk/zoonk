@@ -11,7 +11,10 @@
     <string name="subscription_period_ends_on">Paid until %1$s.</string>
     <string name="subscription_manage_google">Manage in Google Play</string>
     <string name="subscription_contact_support">Get help</string>
-    <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <!-- At the end of the "Through Google Play" row while Plus renews: opens Google Play's dialog that ends it at the period's end. Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <string name="subscription_cancel_plus">Cancel Plus</string>
+    <!-- At the end of the "Through Google Play" row once Plus was canceled: opens Google Play's dialog that keeps it renewing. -->
+    <string name="subscription_keep_plus">Keep Plus</string>
     <string name="subscription_renewal_failed">Your last renewal payment failed.</string>
     <string name="subscription_deletion_notice">Deleting your account ends Plus right away.</string>
     <!-- In the dialog that deletes the account, for Plus bought in the App Store. -->

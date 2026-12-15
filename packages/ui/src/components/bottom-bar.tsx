@@ -98,7 +98,7 @@ function BottomBar({
       <div
         className={cn(
           ROW_CLASS,
-          "col-start-1 row-start-2 flex flex-col gap-2 self-end lg:items-end @[70rem]/bottom-bar:row-start-1",
+          "col-start-1 row-start-2 flex flex-col gap-2 self-end lg:items-end @max-[12rem]/bottom-bar:pt-[16px] @max-[12rem]/bottom-bar:pb-[max(16px,var(--page-safe-bottom))] @[70rem]/bottom-bar:row-start-1",
           BOTTOM_BAR_ROOM_CLASS,
           className,
         )}
@@ -137,7 +137,7 @@ function BottomBarActions({
   return (
     <div
       className={cn(
-        "bar-actions flex w-full flex-wrap items-center gap-2 lg:justify-end",
+        "bar-actions flex w-full flex-wrap items-center gap-2 lg:justify-end @max-[12rem]/bottom-bar:gap-[4px]",
         "has-[>[data-slot=bottom-bar-ask]:only-child]:justify-end [&>[data-slot=bottom-bar-ask]:only-child>*]:grow-0",
         className,
       )}

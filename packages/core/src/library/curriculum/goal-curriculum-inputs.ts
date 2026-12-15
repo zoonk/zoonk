@@ -7,7 +7,7 @@ import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getGoalContentCountry } from "../../goals/_utils/goal-content-country";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
-import { readBreadth } from "../../goals/goal-breadth";
+import { readBreadth, readGoalPurpose } from "../../goals/goal-breadth";
 import { loadGoalLevelDetails } from "../../language/levels/current-language-level";
 import { getKnownSubjects, getOwnLevel } from "../../learner/placement/placement-contract";
 import { isOwnMaterialTest } from "../../learner/placement/placement-material";
@@ -36,15 +36,15 @@ import { toExamOutline } from "./exam-curriculum-outline";
 import { getGoalCourseLevel } from "./goal-course-level";
 import { listGoalReferences } from "./goal-references";
 import { getLessonBudget } from "./lesson-budget";
+import { loadPlanCourses } from "./load-plan-courses";
+import { type PlanCourse } from "./plan-courses";
 import { toExamIdentity, toSharedContext } from "./shared-graph-prompt";
 
 type GraphPrompt = Omit<SkillGraphParams, "analytics" | "model" | "reasoning" | "useFallback">;
 
 type Details = Record<string, unknown>;
 
-const PURPOSES = ["overview", "deep", "work", "careerChange", "refresh"] as const;
-
-const SYLLABUS_PURPOSES = new Set<(typeof PURPOSES)[number]>(["deep", "careerChange"]);
+const SYLLABUS_PURPOSES = new Set<NonNullable<GraphPrompt["purpose"]>>(["deep", "careerChange"]);
 
 const OMITTED_CONTEXT_FIELDS = new Set([
   "answered",
@@ -83,6 +83,8 @@ export type GoalCurriculumInputs = {
   /** A test the learner's own teacher or course sets, which only their class describes. */
   classTest: boolean;
   hasPlanGraph: boolean;
+  /** A learn goal written again keeps the courses its plan teaches in. */
+  planCourses: PlanCourse[];
   usesTools: boolean;
   unansweredQuestions: OnboardingQuestion[];
   isGuest: boolean;
@@ -94,16 +96,6 @@ export type GoalCurriculumInputs = {
   sourceCourse?: (StartedCourse & Pick<Course, "format">) | null;
   startedCourse: StartedCourse | null;
 };
-
-function readChoice<T extends string>({
-  allowed,
-  value,
-}: {
-  allowed: readonly T[];
-  value: unknown;
-}) {
-  return allowed.find((choice) => choice === value);
-}
 
 const MAX_MATERIAL_OVERVIEW = 12_000;
 
@@ -145,7 +137,7 @@ function readLearnShape({
   product: GoalProduct | null;
   references: GoalCurriculumInputs["references"];
 }) {
-  const purpose = readChoice({ allowed: PURPOSES, value: details.purpose });
+  const purpose = readGoalPurpose(details.purpose);
   const breadth = kind === "learn" ? readBreadth(details.breadth) : undefined;
   const bounded = buildsBoundedPath({ breadth, goalKind: kind, hasMaterial, product, purpose });
 
@@ -199,7 +191,7 @@ export function getReferenceSyllabusNeed(
   }
 
   const details = isJsonObject(goal.details) ? goal.details : {};
-  const purpose = readChoice({ allowed: PURPOSES, value: details.purpose });
+  const purpose = readGoalPurpose(details.purpose);
   const breadth = readBreadth(details.breadth);
 
   if (!purpose && getUnansweredQuestions(goal, details).includes("purpose")) {
@@ -241,10 +233,13 @@ export async function loadGoalCurriculumInputs(
 
   const { examBlueprint } = goal;
 
-  const [references, material, details] = await Promise.all([
+  const planGraph = parsePlanGraph(goal.plan?.graph);
+
+  const [references, material, details, planCourses] = await Promise.all([
     listGoalReferences({ goalId, productId: goal.productId }),
     loadGoalMaterial(goalId),
     loadGoalLevelDetails(goal),
+    loadPlanCourses({ goal, graph: planGraph }),
   ]);
 
   const outline = examBlueprint ? toExamOutline(examBlueprint) : undefined;
@@ -311,10 +306,11 @@ export async function loadGoalCurriculumInputs(
       targetLanguage: goal.targetLanguage ?? undefined,
     },
     hasMaterial: material.length > 0,
-    hasPlanGraph: parsePlanGraph(goal.plan?.graph).skills.length > 0,
+    hasPlanGraph: planGraph.skills.length > 0,
     isGuest: goal.user.isAnonymous,
     knownSubjects: getKnownSubjects(goal),
     ownMaterialTest: isOwnMaterialTest(examBlueprint),
+    planCourses,
     product,
     productChecked: goal.productCheckedAt !== null,
     references: coverageReferences,

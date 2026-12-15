@@ -262,7 +262,7 @@ export function ComposerBox({
 
       <div
         className={cn(
-          "col-span-2 row-start-3 flex items-center justify-end gap-1 empty:hidden @xl:col-span-1 @xl:col-start-2 @xl:row-start-1",
+          "col-span-2 row-start-3 flex flex-wrap items-center justify-end gap-1 empty:hidden @xl:col-span-1 @xl:col-start-2 @xl:row-start-1",
           classNames?.controls,
         )}
       >

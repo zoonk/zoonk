@@ -63,7 +63,6 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamMockSummary
 import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.ExamViewRunningMocksInner
-import com.zoonk.api.models.ExamViewScoring
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import java.time.ZoneId
@@ -72,7 +71,7 @@ import kotlin.time.toJavaInstant
 
 internal val ExamView.hasMockColumns: Boolean get() = mocks.isNotEmpty() || runningMocks.isNotEmpty()
 
-/** Main's `MockColumns`: the mock exams as a section of the page, once there's one taken, running or planned. */
+/** Main's `MockColumns`: the mock exams as a section of the page, once there's one taken or running. */
 @Composable
 internal fun MockColumnsSection(
     exam: ExamView,
@@ -82,18 +81,10 @@ internal fun MockColumnsSection(
         SectionHeader(
             stringResource(R.string.exam_mocks_title),
             detail =
-                if (exam.mocks.isEmpty()) {
-                    null
-                } else {
-                    stringResource(
-                        if (exam.scoring.method ==
-                            ExamViewScoring.Method.NET
-                        ) {
-                            R.string.exam_mocks_score
-                        } else {
-                            R.string.exam_mocks_right_answers
-                        },
-                    )
+                when {
+                    exam.mocks.isEmpty() -> null
+                    exam.mocks.all { it.scoring == ExamMockSummary.Scoring.NET } -> stringResource(R.string.exam_mocks_score)
+                    else -> stringResource(R.string.exam_mocks_right_answers)
                 },
         )
         MockColumnsChart(exam, navigator)
@@ -220,7 +211,7 @@ private fun TakenColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ColumnLabel(if (labeled) percent else "", strong = true, crowded = crowded)
+        ColumnLabel(if (labeled) percent else "", strong = true, sans = true, crowded = crowded)
         Box(
             Modifier
                 .barBottom()

@@ -1,4 +1,4 @@
-/** The values live in `packages/ui/src/styles/globals.css` and Tailwind's scale. */
+/** The values live in `packages/ui/src/styles/` (`--radius` in `globals.css`, its steps in `theme.css`) and Tailwind's scale. */
 
 export type ShapeRule = { className: string; name: string; use: string };
 

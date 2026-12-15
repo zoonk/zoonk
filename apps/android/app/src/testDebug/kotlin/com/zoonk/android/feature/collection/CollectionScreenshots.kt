@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.collection
 
-import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
@@ -16,6 +15,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
+import com.zoonk.android.data.waitFor
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -33,7 +33,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -134,12 +133,7 @@ class CollectionScreenshots {
     ) {
         val app = AppContainer.preview(compose.activity, account = account(ANA))
         app.scope.launch { app.sessions.restore() }
-        repeat(RESTORE_TRIES) {
-            shadowOf(Looper.getMainLooper()).idle()
-            if (app.sessions.state.value is SessionState.SignedIn) return@repeat
-            Thread.sleep(RESTORE_WAIT_MILLIS)
-        }
-        check(app.sessions.state.value is SessionState.SignedIn)
+        compose.waitFor { app.sessions.state.value is SessionState.SignedIn }
         compose.setContent {
             remember {
                 app.apply {
@@ -165,8 +159,6 @@ class CollectionScreenshots {
     }
 
     private companion object {
-        const val RESTORE_TRIES = 100
-        const val RESTORE_WAIT_MILLIS = 20L
         const val BLOCK = "8c1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
         const val CHAPTER = "6a1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
         const val GOAL = "7b1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"

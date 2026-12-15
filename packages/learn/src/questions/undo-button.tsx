@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -10,11 +11,13 @@ import { ChangeSaveError } from "../_components/save-error";
 export function UndoButton({
   disabled,
   failed,
+  label,
   onUndo,
   pending,
 }: {
   disabled?: boolean;
   failed: boolean;
+  label?: string;
   onUndo: () => void;
   pending: boolean;
 }) {
@@ -33,7 +36,7 @@ export function UndoButton({
           size="xl"
           variant="outline"
         >
-          {t("Undo")}
+          {label ?? t("Undo")}
         </Button>
       </form>
     </>
@@ -46,6 +49,7 @@ export type ResultUndo = {
 };
 
 export function useResultUndo({ changeId, onUndo }: ResultUndo) {
+  const t = useExtracted();
   const [undoneId, setUndoneId] = useState<string | null>(null);
   const [failedId, setFailedId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -57,7 +61,12 @@ export function useResultUndo({ changeId, onUndo }: ResultUndo) {
     }
 
     startTransition(async () => {
-      const saved = await onUndo(changeId).catch(() => false);
+      const saved = await untilNavigation(onUndo(changeId)).catch(() => false);
+
+      if (saved === LEFT) {
+        return;
+      }
+
       setFailedId(saved ? null : changeId);
 
       if (saved) {
@@ -73,6 +82,7 @@ export function useResultUndo({ changeId, onUndo }: ResultUndo) {
         <UndoButton
           disabled={disabled}
           failed={failedId === changeId}
+          label={t("Restore lessons")}
           onUndo={undo}
           pending={pending}
         />

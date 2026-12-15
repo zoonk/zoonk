@@ -99,7 +99,7 @@ function SolutionToggle({
 
   return (
     <Button
-      className="min-h-control h-auto max-w-full py-1.5 text-start text-balance whitespace-normal"
+      className="text-start"
       icon={<Code aria-hidden="true" />}
       onClick={onToggle}
       size="lg"

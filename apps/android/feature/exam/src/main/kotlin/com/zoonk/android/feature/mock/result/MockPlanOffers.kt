@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.mock.result
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,17 +12,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -39,13 +42,15 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PendingReadout
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -58,8 +63,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.math.abs
-import kotlin.math.roundToLong
 
 sealed interface OfferAnswer {
     data class Outcome(
@@ -118,31 +121,46 @@ internal fun PlanOffers.open(adapt: MockAdapt?): Offer? = planOffers(adapt).firs
 
 fun planOffers(adapt: MockAdapt?): List<Offer> = listOfNotNull(Offer.SKIP.takeIf { adapt != null })
 
-/** A share the learner would read as unchanged ("41% → 41%") isn't news. */
-internal fun MockResultPreparation.hasMoved(): Boolean = (before * PERCENT).roundToLong() != (after * PERCENT).roundToLong()
-
+/**
+ * The preparation it measured, the single value when it didn't move. While [measuring], its readout's line names it and the
+ * meter's place waits below, so nothing on the step moves when the preparation lands.
+ */
 @Composable
 internal fun PlanStep(
     adapt: MockAdapt?,
     preparation: MockResultPreparation?,
     movedTopics: List<String>?,
     offers: PlanOffers,
+    measuring: Boolean,
 ) {
     val question = offers.open(adapt) ?: planOffers(adapt).firstOrNull()
-    val movedIsTitle = preparation == null && movedTopics != null
+    val pending = preparation == null && measuring
+    val prepared = preparation != null || measuring
+    val movedIsTitle = !prepared && movedTopics != null
 
-    Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // A title saying what moved already says it's the plan, and "48% prepared" what it measures.
-        if (preparation == null && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
+    Column(
+        Modifier
+            .semantics(mergeDescendants = true) {
+                heading()
+                if (pending) progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+            }.stepHeading(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (!prepared && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
         when {
             preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
+            pending -> PendingReadout(stringResource(R.string.mock_result_your_preparation), style = MaterialTheme.typography.displayMedium)
             movedIsTitle -> StepTitle(stringResource(R.string.mock_result_plan_moved))
             else -> question?.let { StepTitle(offerTitle(it, adapt)) }
         }
     }
-    preparation?.let { PreparationMeter(it) }
+    if (preparation != null) {
+        PreparationMeter(preparation)
+    } else if (pending) {
+        MeterSkeleton()
+    }
     movedTopics?.let { MovedTopics(it, showTitle = !movedIsTitle) }
-    if (adapt != null && planOffers(adapt).isNotEmpty()) PlanChange(adapt, offers, showTitle = preparation != null || movedTopics != null)
+    if (adapt != null && planOffers(adapt).isNotEmpty()) PlanChange(adapt, offers, showTitle = prepared || movedTopics != null)
 }
 
 /** The plan already moved these earlier when the mock finished: there's nothing to answer. */
@@ -159,15 +177,20 @@ internal fun MovedTopics(
     }
 }
 
+/** A readout's place while its value is still being measured: the line it takes, about half as wide. */
+@Composable
+internal fun ReadoutSkeleton(style: TextStyle) {
+    Box(Modifier.fillMaxWidth(READOUT_SKELETON_WIDTH).clearAndSetSemantics {}) {
+        Readout("0", Modifier.alpha(0f), style = style)
+        Skeleton(Modifier.matchParentSize())
+    }
+}
+
 @Composable
 private fun StepLabel(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
-/**
- * Main's `PreparationReadout`: "18% prepared", then the points it moved on its baseline with an up or down arrow, the way a
- * day's end writes its gain; TalkBack hears where it came from.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PreparationReadout(
@@ -176,37 +199,25 @@ internal fun PreparationReadout(
 ) {
     val locale = currentLocale()
     val before = formatPercent(preparation.before, locale)
-    val shown = stringResource(R.string.mock_result_prepared, formatPercent(preparation.after, locale))
+    val shown = stringResource(R.string.plan_readout_study, formatPercent(preparation.after, locale))
     val from =
         stringResource(if (preparation.after < preparation.before) R.string.mock_result_down_from else R.string.mock_result_up_from, before)
-    val points = ((preparation.after - preparation.before) * PERCENT).roundToLong()
+    val moved = before != formatPercent(preparation.after, locale)
+    val said = if (moved) "$shown, $from" else shown
 
     FlowRow(
-        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$shown, $from" },
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Readout(shown, Modifier.alignByBaseline(), style = style)
-        if (points != 0L) {
-            val tint = if (points > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-            Row(
+        if (moved) {
+            Text(
+                "$before →",
                 Modifier.alignByBaseline(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(if (points > 0) R.drawable.ic_arrow_upward else R.drawable.ic_arrow_downward),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = tint,
-                )
-                Text(
-                    formatNumber(abs(points).toDouble(), locale),
-                    color = tint,
-                    style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
-                    fontWeight = FontWeight.Medium,
-                )
-            }
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+            )
         }
+        Readout(shown, Modifier.alignByBaseline(), style = style)
     }
 }
 
@@ -284,19 +295,31 @@ private fun SkipRows(topics: List<String>) {
     }
 }
 
-/** The open question's answers inside the page, where the aside asks it. */
+/** The open question's answers inside the page, where the aside asks it; while the mock [settling], they show but wait. */
 @Composable
 internal fun InlinePlanAnswers(
     adapt: MockAdapt,
     offer: Offer,
     offers: PlanOffers,
+    settling: Boolean,
     onAccept: (Offer) -> Unit,
     onDecline: (Offer) -> Unit,
 ) {
     val copy = offerCopy(offer, adapt)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(busy = offers.applying, onClick = { onAccept(offer) }, size = ButtonSize.Small) { Text(copy.accept) }
-        TextButton(onClick = { onDecline(offer) }, enabled = !offers.applying, size = ButtonSize.Small) { Text(copy.decline) }
+        OutlinedButton(
+            busy = offers.applying,
+            enabled = !settling,
+            focusableWhenDisabled = true,
+            onClick = { onAccept(offer) },
+            size = ButtonSize.Small,
+        ) { Text(copy.accept) }
+        TextButton(
+            onClick = { onDecline(offer) },
+            enabled = !offers.applying && !settling,
+            focusableWhenDisabled = true,
+            size = ButtonSize.Small,
+        ) { Text(copy.decline) }
     }
 }
 
@@ -370,5 +393,5 @@ private fun answerLine(answer: OfferAnswer): String? =
         }
     }
 
-private const val PERCENT = 100.0
 private const val TOPICS_NAMED = 3
+private const val READOUT_SKELETON_WIDTH = 0.5f

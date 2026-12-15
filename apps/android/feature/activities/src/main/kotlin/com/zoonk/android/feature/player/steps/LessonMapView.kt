@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -74,7 +73,6 @@ fun LessonMapView(
                 Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
             )
         }
     }
@@ -102,7 +100,6 @@ private fun MindMap(
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
                     .padding(12.dp, 6.dp),
                 style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center,
             )
             ideas.forEachIndexed { index, idea ->
                 MindMapIdea(

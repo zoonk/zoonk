@@ -1,47 +1,34 @@
 "use client";
 
-import { safeAsync } from "@zoonk/utils/error";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { useExtracted } from "next-intl";
-import { useId, useTransition } from "react";
+import { useId, useOptimistic } from "react";
 import { PageSectionTitle } from "../_components/page";
-import { useChangeSaveFailed } from "../_components/save-error";
+import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { ScriptChoices } from "../language-variety/script-choices";
 import { usePlanScreen } from "./plan-context";
-import { useTappedChoice } from "./use-tapped-choice";
 
 /** Saved for the learner, not as a plan change: the same lessons come back in the other script. */
 export function PlanReadingScript() {
   const t = useExtracted();
   const titleId = useId();
   const { readingScript } = usePlanScreen().goal;
-  const picked = useTappedChoice(readingScript?.script ?? null);
-  const saveFailed = useChangeSaveFailed();
-  const [isSaving, startSaving] = useTransition();
+  const [shown, pick] = useOptimistic(readingScript?.script ?? null);
+  const { isPending: isSaving, run } = useOptimisticSave();
 
   if (!readingScript) {
     return null;
   }
 
   const save = (script: ReadingScript) => {
-    if (script === picked.shown) {
+    if (script === shown) {
       return;
     }
 
-    const showSaved = picked.pick(script);
-
-    startSaving(async () => {
-      const { data: saved } = await safeAsync(() => readingScript.onSave(script));
-
-      // Updates after an `await` join the transition only when started in one again.
-      startSaving(() => {
-        if (!saved) {
-          saveFailed();
-        }
-
-        showSaved();
-      });
-    });
+    run(
+      () => pick(script),
+      () => readingScript.onSave(script),
+    );
   };
 
   return (
@@ -59,7 +46,7 @@ export function PlanReadingScript() {
         language={readingScript.language}
         onChange={save}
         readOnly={isSaving}
-        value={picked.shown}
+        value={shown}
       />
     </section>
   );

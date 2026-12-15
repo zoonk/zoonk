@@ -52,12 +52,37 @@ describe(keepOtherArrangeOrders, () => {
     ).toStrictEqual(["Quando pioveva è arrivato l'autobus"]);
   });
 
-  it("drops orders with a missing, extra or different word", () => {
+  it("keeps a translation that leaves out a tile, such as a dropped subject pronoun", () => {
+    const text = "Acrescentei: «Talvez eu mude de ideia»";
+
+    const orders = keepOtherArrangeOrders({
+      kind: "listening",
+      orders: ["Acrescentei: «Talvez mude de ideia»"],
+      text,
+    });
+
+    const accepted = buildAcceptedArrangeWordSequences({
+      kind: "listening",
+      otherOrders: orders.map((order) => segmentLearnerWords(order)),
+      text,
+    });
+
+    expect(
+      matchesAcceptedArrangeWords(accepted, ["Acrescentei:", "«Talvez", "mude", "de", "ideia»"]),
+    ).toBe(true);
+  });
+
+  it("drops an answer with no tile", () => {
+    expect(
+      keepOtherArrangeOrders({ kind: "reading", orders: ["", "…"], text: ITALIAN }),
+    ).toStrictEqual([]);
+  });
+
+  it("drops orders with an extra or different word", () => {
     expect(
       keepOtherArrangeOrders({
         kind: "reading",
         orders: [
-          "Quando pioveva è arrivato",
           "Quando pioveva è arrivato l'autobus ieri",
           "Quando pioveva è arrivato il autobus",
           "Quando piove è arrivato l'autobus",

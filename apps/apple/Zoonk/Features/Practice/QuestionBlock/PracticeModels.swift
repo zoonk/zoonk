@@ -223,6 +223,9 @@ struct PracticeNumericEntry: Hashable, Sendable, Decodable {
 
   let kind: Kind
   let places: Int?
+  var locale: String?
+
+  var numberLocale: Locale { locale.map { Locale(identifier: $0) } ?? .appLanguage }
 }
 
 struct PracticeNumericUnit: Hashable, Sendable, Decodable {
@@ -237,6 +240,7 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var answered: PracticeAnsweredMark?
   var area: String?
   var capsuleKey: String?
+  var isBankQuestion: Bool { capsuleKey != "wordMeanings" }
   var citation: PracticeCitation?
   var context: String?
   var drill: PracticeDrill?
@@ -325,6 +329,7 @@ struct PracticeFeedback: Hashable, Sendable, Decodable {
   var blank: Bool
   /// Null in checkpoints until they end.
   var correctAnswer: PracticeAnswer?
+  var formattedAnswer: String?
   var explanation: String?
   var hyperdrive: Hyperdrive
   var isCorrect: Bool
@@ -352,6 +357,7 @@ struct PracticeBlockCheckpoint: Hashable, Sendable, Decodable {
   let mock: Bool
   let passMark: Int
   let rematch: Bool
+  let weeklyActivity: String?
 }
 
 struct PracticeBlock: Hashable, Sendable, Decodable {
@@ -376,6 +382,12 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 extension PracticeBlock {
   /// Named as the stop that opened it, so Today's row and the questions read one name.
   var displayTitle: String {
+    if let checkpoint, !checkpoint.mock, !checkpoint.call {
+      return String(
+        localized: CheckpointCopy.questionTitle(
+          duel: checkpoint.kind != .weekly || checkpoint.weeklyActivity == "trickster"))
+    }
+
     if fullReview {
       return LearnKind.test.name
     }

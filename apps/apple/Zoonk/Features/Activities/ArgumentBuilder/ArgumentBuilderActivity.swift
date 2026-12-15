@@ -88,7 +88,7 @@ private struct ArgumentBuilderCanvas: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color.vizAccent.opacity(0.15), in: .rect(cornerRadius: Radius.option))
+        .background(Color.vizAccentSoft, in: .rect(cornerRadius: Radius.option))
         .accessibilityElement(children: .combine)
 
         slot(
@@ -162,11 +162,14 @@ private struct ArgumentBuilderCanvas: View {
     let isOpen = !isChecked && openPart == part
     let verdict: ActivityTileMark = isChecked ? (isStrong == true ? .right : .wrong) : .plain
 
+    let verdictColor = isStrong == true ? Color.successText : Color.destructiveText
+    let labelColor = isOpen || filled != nil ? Color(.foreground) : .mutedForeground
+
     return VStack(alignment: .leading, spacing: 6) {
       HStack {
         label
           .typeStyle(.meta.weight(.semibold))
-          .foregroundStyle(isOpen || filled != nil ? Color(.foreground) : .mutedForeground)
+          .foregroundStyle(isChecked ? verdictColor : labelColor)
 
         Spacer()
 
@@ -209,7 +212,7 @@ private struct ArgumentBuilderCanvas: View {
               Image(systemName: verdict.symbol ?? "")
             }
             .typeStyle(.meta.weight(.semibold))
-            .foregroundStyle(isStrong == true ? Color.successText : Color.destructiveText)
+            .foregroundStyle(verdictColor)
           }
         }
       }

@@ -11,10 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,9 +37,14 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockTitle
+import com.zoonk.android.ui.components.BandScale
+import com.zoonk.android.ui.components.DisclosureRow
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -44,6 +54,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockScoreNotes
+import com.zoonk.api.models.WrittenPartPoints
 import kotlin.math.roundToInt
 
 /**
@@ -62,6 +73,30 @@ internal fun ScoreStep(
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         ScoreHeader(view, result)
         verdict?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
+        val points = result.points
+        if (!points?.written.isNullOrEmpty()) {
+            Column {
+                if (view.scoreNotes.total != null && view.scoreNotes.counts == MockScoreNotes.Counts.RAW_POINTS) {
+                    SectionHeader(stringResource(R.string.mock_result_raw_points))
+                }
+                val rows =
+                    testRows(points).filter {
+                        (result.irt == null && view.scoreNotes.total != null) ||
+                            (it.name != null && it.met == false)
+                    }
+                val written = points.written.orEmpty()
+                val first = written.firstOrNull { it.standing == WrittenPartPoints.Standing.BELOW }
+                first?.let { WrittenRowItem(it) }
+                rows.forEachIndexed { index, row ->
+                    if (index > 0 || first != null) HorizontalDivider()
+                    TestRowItem(row, points.parts.isEmpty(), meter = true)
+                }
+                written.filterNot { it === first }.forEachIndexed { index, part ->
+                    if (index > 0 || rows.isNotEmpty() || first != null) HorizontalDivider()
+                    WrittenRowItem(part)
+                }
+            }
+        }
     }
     summary?.invoke()
     review?.invoke()
@@ -101,6 +136,13 @@ private fun verdict(
     view: MockExam,
     result: MockResult,
 ): String? {
+    result.points?.let { points ->
+        testRows(points).firstOrNull { it.met == false }?.let {
+            val objective = if (points.parts.isEmpty()) R.string.plan_written_objective else R.string.mock_result_tests_together
+            return stringResource(R.string.mock_result_below_minimum, it.name ?: stringResource(objective))
+        }
+        if (points.written.orEmpty().any { it.standing == WrittenPartPoints.Standing.BELOW }) return null
+    }
     if (reachedEveryMinimum(result.points)) return stringResource(R.string.mock_result_every_minimum)
     val best = view.verdict?.strongest
     val worst = view.verdict?.weakest
@@ -131,6 +173,10 @@ private fun score(
     val net = result.net
 
     return when {
+        irt != null -> {
+            Score(null, stringResource(R.string.mock_result_range_estimated, scoreRange(irt.low, irt.high)), range = true)
+        }
+
         points != null && view.scoreNotes.counts != MockScoreNotes.Counts.RIGHT_ANSWERS -> {
             Score(
                 stringResource(
@@ -145,10 +191,6 @@ private fun score(
                 stringResource(R.string.mock_result_points_of, formatNumber(points.earned, locale), formatNumber(points.asked, locale)),
                 minimum = points.minimum?.let { minimumLine(it) },
             )
-        }
-
-        irt != null -> {
-            Score(null, stringResource(R.string.mock_result_range_estimated, scoreRange(irt.low, irt.high)), range = true)
         }
 
         net != null -> {
@@ -170,6 +212,7 @@ internal fun scoreRange(
     high: Double,
 ): String {
     val locale = currentLocale()
+    if (low == high) return formatNumber(low, locale)
     return stringResource(R.string.mock_result_range, formatNumber(low, locale), formatNumber(high, locale))
 }
 
@@ -199,7 +242,27 @@ private fun ScoreHeader(
 ) {
     val score = score(view, result)
     val title = mockTitle(view.number)
-    val shown = score.value
+    val points = result.points
+    val mixed = !points?.written.isNullOrEmpty()
+    val scale = view.scoreNotes.scale
+    val converted = scale?.score
+    val total = view.scoreNotes.total
+    val combined = mixed && result.irt == null && total != null
+    val shown =
+        when {
+            !combined -> {
+                score.value
+            }
+
+            converted != null -> {
+                val value = scale.range?.let { scoreRange(it.low, it.high) } ?: formatNumber(converted, currentLocale())
+                stringResource(R.string.mock_result_points_of, value, formatNumber(scale.max, currentLocale()))
+            }
+
+            else -> {
+                stringResource(R.string.mock_result_points_of, scoreRange(total.low, total.high), formatNumber(total.max, currentLocale()))
+            }
+        }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // The mock's name is the top bar's, so TalkBack reads it with the number the heading shows.
@@ -216,21 +279,70 @@ private fun ScoreHeader(
                 }
 
                 else -> {
-                    ScoreNumber(score.value)
+                    ScoreNumber(shown)
                 }
             }
         }
         result.irt?.let { irt ->
-            BandScale(irt.low, irt.high, irt.scale.min, irt.scale.max, Modifier.fillMaxWidth().padding(vertical = 8.dp), page = true)
+            val previous = result.previous?.takeIf { result.points == null && result.net == null && (irt.score - it).roundToInt() > 0 }
+            BandScale(
+                irt.low,
+                irt.high,
+                irt.scale.min,
+                irt.scale.max,
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                page = true,
+                previous = previous,
+            )
+            if (previous != null) {
+                val last = stringResource(R.string.mock_chooser_last_mock)
+                val locale = currentLocale()
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(2.dp, 12.dp).background(MaterialTheme.colorScheme.onSurface))
+                    Text(
+                        "$last ${formatNumber(previous, locale)}",
+                        Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        "+${formatNumber((irt.score - previous).roundToInt().toDouble(), locale)}",
+                        color = MaterialTheme.colorScheme.tertiary,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            var expanded by rememberSaveable { mutableStateOf(false) }
+            DisclosureRow(
+                modifier = Modifier.bleed(LIST_ITEM_INSET),
+                title = listOfNotNull(view.examName, stringResource(R.string.exam_scoring_title)).factsLine(),
+                expanded = expanded,
+                onExpandedChange = { expanded = it },
+                leading = null,
+            ) {
+                Text(stringResource(R.string.mock_result_range_help), style = MaterialTheme.typography.bodyMedium)
+            }
         }
         val objective =
             result.points?.takeIf { !it.written.isNullOrEmpty() }?.let {
                 stringResource(if (it.parts.size > 1) R.string.mock_result_tests_together else R.string.plan_written_objective)
             }
-        listOfNotNull(score.label, objective, score.minimum).takeIf { it.isNotEmpty() }?.let {
+        if (!combined && objective != null && score.minimum != null && points != null) {
+            ObjectiveMeter(points.earned, points.asked, points.minimum)
+        }
+        val facts =
+            if (combined) {
+                listOfNotNull(
+                    stringResource(R.string.mock_chooser_full_exam),
+                    stringResource(R.string.plan_estimated_score),
+                    score.label.takeIf { converted == null && view.scoreNotes.counts == MockScoreNotes.Counts.RAW_POINTS },
+                )
+            } else {
+                listOfNotNull(objective, score.label, score.minimum)
+            }
+        facts.takeIf { it.isNotEmpty() }?.let {
             Text(it.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
-        view.scoreNotes.scale?.let { scale ->
+        scale?.takeUnless { combined }?.let { scale ->
             scale.score?.let { converted ->
                 val locale = currentLocale()
                 val shown = scale.range?.let { scoreRange(it.low, it.high) } ?: formatNumber(converted, locale)
@@ -270,7 +382,7 @@ private fun ScoreHeader(
 @Composable
 private fun Delta(result: MockResult) {
     if (result.points != null) return
-    val current = result.irt?.score ?: result.net?.net ?: return
+    val current = result.net?.net ?: return
     val previous = result.previous ?: return
     val change = (current - previous).roundToInt()
     if (change <= 0) return

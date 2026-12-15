@@ -3,6 +3,7 @@
 import { type NoSitting, type NoticeDay } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CalendarCheckIcon, CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Fragment, useTransition } from "react";
@@ -20,10 +21,14 @@ export function useNoticeDayText() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
 
-  return ({ date, estimated }: NoticeDay): string =>
-    estimated
-      ? t("The exam's likely date is {date}.", { date: formatDate(date, "sentence") })
-      : t("The official exam date is {date}. Use it?", { date: formatDate(date, "sentence") });
+  return ({ date, dayNumber, estimated }: NoticeDay): string => {
+    const day = formatDate(date, "sentence");
+    const label = dayNumber ? `${t("Day {number, number}", { number: dayNumber })} · ${day}` : day;
+
+    return estimated
+      ? t("The exam's likely date is {date}.", { date: label })
+      : t("The official exam date is {date}. Use it?", { date: label });
+  };
 }
 
 export function NoSittingWords({
@@ -69,16 +74,20 @@ export function NoSittingWords({
 
 export function UseDateButton({
   busy = false,
+  date,
   disabled = false,
   onUse,
   size = "sm",
 }: {
   busy?: boolean;
+  date?: string;
   disabled?: boolean;
   onUse: () => void;
   size?: "sm" | "lg";
 }) {
   const t = useExtracted();
+
+  const formatDate = useFormatIsoDate();
 
   return (
     <Button
@@ -90,7 +99,13 @@ export function UseDateButton({
       onClick={onUse}
       variant="outline"
     >
-      {t("Use this date")}
+      {date
+        ? t({
+            description: "[date-button] Button that chooses the suggested exam date.",
+            message: "Use {date}",
+            values: { date: formatDate(date, "sentence") },
+          })
+        : t("Use this date")}
     </Button>
   );
 }
@@ -112,7 +127,11 @@ function NoticeDayCard({ day, onUse }: { day: NoticeDay; onUse: () => Promise<bo
 
   const use = () =>
     startTransition(async () => {
-      const { data: saved } = await safeAsync(onUse);
+      const { data: saved } = await safeAsync(() => untilNavigation(onUse()));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (!saved) {
         saveFailed();
@@ -126,7 +145,7 @@ function NoticeDayCard({ day, onUse }: { day: NoticeDay; onUse: () => Promise<bo
       <NoticeCardContent>
         <NoticeCardTitle>{text(day)}</NoticeCardTitle>
         <NoticeCardActions>
-          <UseDateButton busy={isPending} onUse={use} />
+          <UseDateButton date={day.dayNumber ? day.date : undefined} busy={isPending} onUse={use} />
         </NoticeCardActions>
       </NoticeCardContent>
     </NoticeCard>
@@ -148,7 +167,11 @@ function NoSittingCard({
 
   const use = (date: string) =>
     startTransition(async () => {
-      const { data: saved } = await safeAsync(() => onUse(date));
+      const { data: saved } = await safeAsync(() => untilNavigation(onUse(date)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (!saved) {
         saveFailed();

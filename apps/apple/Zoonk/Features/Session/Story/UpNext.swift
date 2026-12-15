@@ -12,6 +12,8 @@ struct UpNextLine: View {
   var body: some View {
     let key = stopKey ?? next.nextKey
     let stops = next.review?.stop.key == key ? next.stops : next.set.stops
+    let stop = stops.first { $0.key == key }
+    let kind = stop?.learnKind.name
     let counted = next.set.stops.filter { $0.status != .skipped }
 
     StopsLine(
@@ -23,17 +25,17 @@ struct UpNextLine: View {
         comment: "[session-progress] How far the learner is in a few lessons and their practice"),
       arrives: arrives
     )
+    .accessibilityValue(
+      Text(verbatim: state != .locked && stop?.displayTitle != kind ? kind ?? "" : ""))
   }
 }
 
-/// Up next's words: the stop's kind beside its minutes, unless its title already says the kind,
-/// its title and its one line.
 struct UpNextWords: View {
   let stop: GoalStop
   /// In place of what the stop says of itself, such as what a review is.
   var line: String?
   /// In the stop's title's place, such as the words of a cap that holds it, with that cap's line.
-  /// Held, the kind and minutes would belong to a lesson the screen doesn't offer.
+  /// Held, the minutes would belong to a lesson the screen doesn't offer.
   var held: (title: String, line: String?)?
   var isReady = true
 
@@ -43,9 +45,8 @@ struct UpNextWords: View {
     } else {
       VStack(alignment: .leading, spacing: 12) {
         StageStartWords(
-          chip: stop.kind.name == stop.displayTitle ? nil : Text(verbatim: stop.kind.name),
           value: stop.minutes.map { Text(studyDuration(minutes: $0)) },
-          title: stop.displayTitle, line: line ?? (isReady ? stop.summary : nil))
+          title: stop.displayTitle, line: line ?? (isReady ? stop.tileLine : nil))
 
         if isReady {
           StopFacts(stop: stop)
