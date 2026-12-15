@@ -88,11 +88,7 @@ export function AttachFailureNotice({ failure }: { failure: AttachFailure | null
 function toSignUpLink({ href, onLeave }: { href: string; onLeave?: () => void }) {
   return function SignUpLink(chunks: React.ReactNode) {
     return (
-      <PendingLink
-        className="text-foreground font-medium underline underline-offset-4"
-        href={href}
-        onClick={onLeave}
-      >
+      <PendingLink className="text-foreground soft-link font-medium" href={href} onClick={onLeave}>
         {chunks}
       </PendingLink>
     );
