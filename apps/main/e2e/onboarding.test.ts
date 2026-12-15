@@ -7,6 +7,7 @@ import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understan
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { getString } from "@zoonk/utils/json";
 import { captureAnalytics } from "./analytics";
 import { type Page, expect, test } from "./fixtures";
@@ -161,6 +162,84 @@ test.describe("Onboarding from a typed goal", () => {
     expect(goals).toHaveLength(2);
     expect(goals).toContainEqual({ status: "archived", targetRegion: "AR" });
     expect(goals).toContainEqual({ status: "active", targetRegion: "ES" });
+  });
+
+  test("a signed-in learner at the daily goal limit can still resume the confirmed setup", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = `learn Spanish in Argentina ${uniqueTag()}`;
+    const userId = noProgressUser.id;
+    await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+
+    const original = page.url();
+    await usageRecordsFixture({ count: 2, createdAt: new Date(), kind: "goal", userId });
+    await page.goBack();
+    await page.getByRole("button", { name: "Fix something" }).click();
+    const words = page.getByRole("textbox", { name: "What you wrote" });
+    await words.fill(`study physics ${uniqueTag()}`);
+    await words.press("Enter");
+
+    await expect(page.getByText(/No more new goals today/u)).toBeVisible();
+    await expect(page.getByText(/Without an account/u)).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(original);
+  });
+
+  test("a lost reply to a confirmed rewrite cannot reopen the archived setup", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = `learn Spanish in Argentina ${uniqueTag()}`;
+    const correction = `understand quantum physics ${uniqueTag()}`;
+    const userId = noProgressUser.id;
+    await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
+    await goalUnderstandingFixture({ goal: correction, result: QUANTUM, userId });
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+
+    const original = page.url();
+    await page.goBack();
+
+    await page.route("**/*", async (route) => {
+      const request = route.request();
+
+      if (request.headers()["next-action"] && request.postData()?.includes('"replacing"')) {
+        await route.fetch();
+        await route.abort();
+        return;
+      }
+
+      await route.continue();
+    });
+
+    await page.getByRole("button", { name: "Fix something" }).click();
+    const words = page.getByRole("textbox", { name: "What you wrote" });
+    await words.fill(correction);
+    await words.press("Enter");
+
+    await expect(page.getByText(/We couldn't read your goal/u)).toBeVisible();
+
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(GOAL_URL);
+    await expect(page).not.toHaveURL(original);
+
+    await expect(
+      prisma.goal.findFirstOrThrow({ where: { status: "active", userId } }),
+    ).resolves.toMatchObject({ prompt: goal });
   });
 
   test("rewriting a confirmed card after reload replaces the goal the learner came from", async ({

@@ -104,8 +104,10 @@ struct GoalError: Equatable {
   /// The entry keeps the words to send again.
   static func starting(_ error: Error) -> GoalError {
     switch error as? OnboardingError {
+    case .goalLimit:
+      return creating(error)
     case .limit(let limit) where limit.isGoalLimit:
-      return GoalError(message: GoalLimitReason.guest.message, needsAccount: true)
+      return creating(error)
     case .limit(let limit) where limit.tier == "guest":
       return GoalError(
         message: LocalizedStringResource(

@@ -22,7 +22,7 @@ import {
 import { isValidLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { readFirstLessonAction } from "./first-lesson-action";
 import { getFocusTestActions } from "./focus-test-client-actions";
 import { getLanguagePlanTestActions } from "./language-plan-test-client-actions";
@@ -123,6 +123,7 @@ export function useStartActions({
 }) {
   const query = useSearchParams();
   const [confirmed, setConfirmed] = useState(confirmation);
+  const uncertain = useRef<typeof confirmation>(null);
   const [opened, setOpened] = useState(visit);
 
   if (opened !== visit) {
@@ -155,13 +156,15 @@ export function useStartActions({
 
   const reviewed: OnboardingActions = {
     ...actions,
-    createGoals: () =>
-      Promise.resolve({
-        generationId: null,
-        goalId,
-        goalIds: confirmed.goalIds,
-        status: "created",
-      }),
+    createGoals: (input) =>
+      uncertain.current === confirmed
+        ? actions.createGoals(input)
+        : Promise.resolve({
+            generationId: null,
+            goalId,
+            goalIds: confirmed.goalIds,
+            status: "created",
+          }),
     understanding: {
       ...actions.understanding,
       revise: async (input) => {
@@ -186,6 +189,10 @@ export function useStartActions({
           return { draft, status: "started" };
         }
 
+        // A lost reply can mean these goals were archived. Reconfirm through the server in that case.
+        const previous = uncertain.current;
+        uncertain.current = confirmed;
+
         const result = await actions.understanding.start({
           ...input,
           replacing: { draftId: draft.id, goalIds: confirmed.goalIds },
@@ -193,6 +200,8 @@ export function useStartActions({
 
         if ("draft" in result) {
           setConfirmed(null);
+        } else if (result.status !== "failed") {
+          uncertain.current = previous;
         }
 
         return result;

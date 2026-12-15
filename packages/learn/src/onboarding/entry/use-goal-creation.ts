@@ -94,5 +94,12 @@ export function useGoalCreation() {
     }
   };
 
-  return { clearActiveGoalsError, clearError: () => setError(null), create, error, isCreating };
+  return {
+    clearActiveGoalsError,
+    clearError: () => setError(null),
+    create,
+    error,
+    isCreating,
+    setError,
+  };
 }
