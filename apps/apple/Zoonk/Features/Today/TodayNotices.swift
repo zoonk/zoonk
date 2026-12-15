@@ -263,7 +263,7 @@ struct TodayUploadRequestSection: View {
 
     MaterialBoxNotes(composer: composer)
 
-    ButtonRow(wraps: true) {
+    ButtonRow(wraps: true, fills: true) {
       BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
         Text("Not now", tableName: "Today", comment: "Dismisses the ask for a document")
       }

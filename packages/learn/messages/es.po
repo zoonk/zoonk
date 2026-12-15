@@ -5068,6 +5068,7 @@ msgstr "Opciones del plan"
 
 #: src/journey/journey-menu.tsx
 #: src/journey/plan-sections.tsx
+#: src/journey/related-courses.tsx
 msgctxt "AGWryT"
 msgid "See the full course"
 msgstr "Ver el curso completo"

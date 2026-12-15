@@ -90,6 +90,7 @@ final class GoalNextTests: XCTestCase {
     else { return XCTFail("An offer was lost") }
 
     XCTAssertEqual(level.title, "Living on dividends")
+    XCTAssertEqual(level.field?.title, "Stock market")
     XCTAssertEqual(aim.to, "B2")
     XCTAssertEqual(related.courses.map(\.title), ["Personal finance", "Accounting"])
   }

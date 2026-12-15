@@ -83,9 +83,18 @@ export function SlotPager({ className }: { className?: string }) {
   );
 }
 
-export function SlotContent({ children }: { children: React.ReactNode }) {
+export function SlotContent({
+  children,
+  everyWidth,
+}: {
+  children: React.ReactNode;
+  everyWidth?: boolean;
+}) {
   return (
-    <SuggestionContent className="min-[72rem]:bg-transparent min-[72rem]:ring-0">
+    <SuggestionContent
+      className="min-[72rem]:bg-transparent min-[72rem]:ring-0"
+      everyWidth={everyWidth}
+    >
       {children}
     </SuggestionContent>
   );

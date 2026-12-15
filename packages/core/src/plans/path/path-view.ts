@@ -178,6 +178,7 @@ export async function buildPathView({
   });
 
   const finished = isPathFinished({ items, phaseChallengesRequired });
+  const planCourse = loadPlanCourse({ goal, items });
   const chapterIds = [...new Set(items.flatMap((item) => item.chapterId ?? []))];
 
   const canChoose = canChooseChapterLessons({
@@ -192,7 +193,7 @@ export async function buildPathView({
     calls,
     changes,
     chapterTitles,
-    course,
+    { course },
     examChoices,
     examDate,
     next,
@@ -208,10 +209,12 @@ export async function buildPathView({
     readPlanUnitCalls({ goal, items, session: null }),
     readPathChangeViews(context),
     loadChapterTitles(chapterIds),
-    loadPlanCourse({ goal, items }),
+    planCourse,
     loadExamChoiceViews({ goal, picks: settings }),
     readExamDate(context),
-    finished ? getNextLevelOffer({ goal, items, phaseChallengesRequired }) : null,
+    finished
+      ? getNextLevelOffer({ goal, graph, items, phaseChallengesRequired, planCourse })
+      : null,
     loadGraphPartAreas({ goal, graph }),
     readPendingRedos(context),
     readPlanPlacementTest(context, now),

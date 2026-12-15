@@ -8,17 +8,14 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense, cache } from "react";
+import { Suspense } from "react";
 import { OwnMindMapClient } from "./own-mind-map-client";
 
 type Props = PageProps<"/[lang]/mind-maps/[id]">;
 
-/** One read per request, shared by the title and the page; uncached, since a waiting map changes. */
-const readMap = cache(getOwnMindMap);
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [t, { id }] = await Promise.all([getExtracted(), params]);
-  const result = await readMap(id);
+  const result = await getOwnMindMap(id);
   const title = result.status === "ready" ? result.mindMap.title : null;
   return { title: title ?? t("Mind map") };
 }
@@ -47,7 +44,7 @@ async function MapNotFound() {
 
 async function OwnMindMapBody({ params }: Props) {
   const { id } = await params;
-  const [result, session] = await Promise.all([readMap(id), getSession()]);
+  const [result, session] = await Promise.all([getOwnMindMap(id), getSession()]);
 
   if (result.status !== "ready") {
     return <MapNotFound />;

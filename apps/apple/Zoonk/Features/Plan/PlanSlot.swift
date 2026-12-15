@@ -141,6 +141,14 @@ struct PlanSuggestionSection: View {
           } else if isInline {
             slot(item)
             answerFailure(item)
+          } else if item == .finished && context.plan.next != nil {
+            // A finished goal's choices show at once in main's card, as its line's card would.
+            VStack(alignment: .leading, spacing: 8) {
+              slot(item)
+              answerFailure(item)
+            }
+            .noticeCard()
+            .layoutBlock(.card)
           } else {
             let summary = summary(item)
 
@@ -447,8 +455,10 @@ struct PlanSuggestionSection: View {
         .buttonStyle(.outline)
         .controlSize(.small)
     case .finished:
-      PlanFinishedLineActions(context: context) {
-        context.show(.suggestion(item))
+      if let certificates = store.planEnd(goalId: context.goal.id).value?.offeredCertificates {
+        PlanCertificateAction(context: context, certificates: certificates)
+          .buttonStyle(.outline)
+          .controlSize(.small)
       }
     }
   }
@@ -617,28 +627,6 @@ private struct PlanCertificateAction: View {
   }
 }
 
-/// The finished plan's line, as main's: "View" while it offers a way on, else its certificate.
-private struct PlanFinishedLineActions: View {
-  @Environment(PlanStore.self) private var store
-
-  let context: PlanContext
-  let open: () -> Void
-
-  var body: some View {
-    let certificates = store.planEnd(goalId: context.goal.id).value?.offeredCertificates
-
-    HStack(spacing: 8) {
-      if context.plan.next != nil {
-        SuggestionViewButton(action: open)
-      } else if let certificates {
-        PlanCertificateAction(context: context, certificates: certificates)
-      }
-    }
-    .buttonStyle(.outline)
-    .controlSize(.small)
-  }
-}
-
 extension PlanEnd {
   /// The certificates to get or view, once there's one of either.
   fileprivate var offeredCertificates: Certificates? {
@@ -656,6 +644,7 @@ func planFinishedTitle(_ offer: NextLevelOffer?) -> String {
 /// Main's `StudyNextSuggestion`: a finished goal's way on, the offer Today leads with, beside the
 /// certificate it earned. "Keep going" is the same press as Today's and the story's.
 private struct PlanFinishedSlot: View {
+  @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var store
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.isInSuggestionSheet) private var isInSheet
@@ -677,12 +666,19 @@ private struct PlanFinishedSlot: View {
       } else {
         VStack(alignment: .leading, spacing: 8) {
           words
-          related
 
-          ButtonRow(wraps: true) {
+          if level == nil {
+            related
+          }
+
+          ButtonRow(wraps: true, fills: true) {
             actions(end.value)
           }
           .buttonStyle(.outline)
+
+          if level != nil {
+            related
+          }
 
           if failed {
             SuggestionSaveError()
@@ -707,7 +703,7 @@ private struct PlanFinishedSlot: View {
 
     SuggestionHeader(Text(planFinishedTitle(context.plan.next)))
 
-    if level != nil {
+    if let level, level.courses.isEmpty {
       SuggestionDescription(
         Text(
           "Starts where you finished.", tableName: "Plan",
@@ -723,7 +719,7 @@ private struct PlanFinishedSlot: View {
 
     SuggestionActions {
       if let level {
-        BusyButton(isBusy: start.isWorking, icon: .play) {
+        BusyButton(isBusy: start.isWorking) {
           keepGoing(level)
         } label: {
           Text(
@@ -744,13 +740,18 @@ private struct PlanFinishedSlot: View {
 
   /// Main's related courses are list rows, each opening its course.
   @ViewBuilder private var related: some View {
-    if case .related(let related) = context.plan.next {
-      ForEach(related.courses) { course in
-        PageLink(route: .course(courseId: course.courseId, title: course.title)) {
-          ListRow(Text(course.title)) {
-            Image(systemName: "books.vertical")
-          }
+    if let offer = context.plan.next {
+      ForEach(offer.courses) { course in
+        Button {
+          router.open(.course(courseId: course.courseId, title: course.title))
+        } label: {
+          offer.courseRow(course)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .disclosureChevron()
+            .paddedAsDividedRow()
         }
+        .buttonStyle(.plain)
+        .padsItselfAsDividedRow()
       }
     }
   }

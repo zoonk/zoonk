@@ -16,7 +16,6 @@ import {
   SuggestionDescription,
   SuggestionHeader,
   SuggestionLine,
-  SuggestionOpen,
   SuggestionSaveError,
   SuggestionSummary,
 } from "../_components/suggestion";
@@ -92,13 +91,28 @@ function NextLevelChip() {
   return <Eyebrow>{useNextLevelChip()}</Eyebrow>;
 }
 
-/** The offer in the line: the next level under its chip, else what the finished plan leads to. */
-function OfferSummary({ offer, title }: { offer: NextLevelOffer | null; title: string }) {
+/** The next level's start right under its title, so it can't read as opening the course below it. */
+function StudyNextActions({
+  certificates,
+  level,
+  startNextLevel,
+}: Pick<PlanSuggestionHost, "certificates" | "startNextLevel"> & { level: NextLevel | null }) {
+  if (!level && !certificates) {
+    return null;
+  }
+
   return (
-    <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-      {offer && offer.kind !== "related" && <NextLevelChip />}
-      <SuggestionSummary>{title}</SuggestionSummary>
-    </div>
+    <SuggestionActions
+      main={
+        level ? (
+          <KeepGoingAction offer={level} startNextLevel={startNextLevel} />
+        ) : (
+          certificates && <CertificateAction certificates={certificates} primary />
+        )
+      }
+    >
+      {level && certificates && <CertificateAction certificates={certificates} primary={false} />}
+    </SuggestionActions>
   );
 }
 
@@ -114,28 +128,28 @@ export function StudyNextSuggestion({
   const claimFailed = useCertificateClaimFailed();
   const [startFailed] = useSharedState(START_FAILED, false);
   const level = offer && offer.kind !== "related" ? offer : null;
-  const related = offer?.kind === "related" ? offer.courses : [];
 
   return (
     <Suggestion label={title} mark={claimFailed ? <CircleAlertIcon /> : <DoneMark />}>
-      <SuggestionLine>
-        {claimFailed ? (
-          <SuggestionSaveError className="min-w-0 flex-1" />
-        ) : (
-          <OfferSummary offer={offer} title={title} />
-        )}
-        <SuggestionActions>
-          {offer && <SuggestionOpen />}
-          {!offer && certificates && (
-            <CertificateAction certificates={certificates} primary={false} />
+      {!offer && (
+        <SuggestionLine>
+          {claimFailed ? (
+            <SuggestionSaveError className="min-w-0 flex-1" />
+          ) : (
+            <SuggestionSummary>{title}</SuggestionSummary>
           )}
-        </SuggestionActions>
-      </SuggestionLine>
+          {certificates && (
+            <SuggestionActions>
+              <CertificateAction certificates={certificates} primary={false} />
+            </SuggestionActions>
+          )}
+        </SuggestionLine>
+      )}
 
-      <SlotContent>
+      <SlotContent everyWidth={Boolean(offer)}>
         {level && <NextLevelChip />}
         <SuggestionHeader>{title}</SuggestionHeader>
-        {level && (
+        {level && !(level.kind === "level" && level.field) && (
           <SuggestionDescription>
             {t({
               description:
@@ -145,23 +159,14 @@ export function StudyNextSuggestion({
           </SuggestionDescription>
         )}
 
-        <RelatedCourses courseHref={courseHref} related={related} />
+        {!level && <RelatedCourses courseHref={courseHref} offer={offer} />}
 
-        {(level || certificates) && (
-          <SuggestionActions
-            main={
-              level ? (
-                <KeepGoingAction offer={level} startNextLevel={startNextLevel} />
-              ) : (
-                certificates && <CertificateAction certificates={certificates} primary />
-              )
-            }
-          >
-            {level && certificates && (
-              <CertificateAction certificates={certificates} primary={false} />
-            )}
-          </SuggestionActions>
-        )}
+        <StudyNextActions
+          certificates={certificates}
+          level={level}
+          startNextLevel={startNextLevel}
+        />
+        {level && <RelatedCourses courseHref={courseHref} offer={offer} />}
         {(claimFailed || startFailed) && <SuggestionSaveError />}
       </SlotContent>
     </Suggestion>
