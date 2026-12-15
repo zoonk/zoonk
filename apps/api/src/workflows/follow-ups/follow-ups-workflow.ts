@@ -1,6 +1,7 @@
 import { startLevelTestBank } from "@/lib/level-test-bank";
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { getCallWritingKey } from "@zoonk/core/language/conversations/call-writing-contract";
+import { safeAsync } from "@zoonk/utils/error";
 import { createHook } from "workflow";
 import { start } from "workflow/api";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
@@ -286,12 +287,35 @@ async function runFollowUp(followUp: OwedFollowUp): Promise<void> {
   }
 }
 
+/**
+ * A learner's mocks settle one at a time, oldest hand-in first, so each counts its answers after
+ * the ones before it. One that fails keeps its row and lets the next settle.
+ */
+async function settleMocksInOrder(followUps: OwedFollowUp[]): Promise<void> {
+  const [failure] = await followUps.reduce<Promise<Error[]>>(async (before, followUp) => {
+    const failures = await before;
+    const { error } = await safeAsync(() => runFollowUp(followUp));
+    return error ? [...failures, error] : failures;
+  }, Promise.resolve([]));
+
+  if (failure) {
+    throw failure;
+  }
+}
+
 async function runPass(
   userId: string,
   started: Pick<OwedFollowUp, "id" | "revision">[],
 ): Promise<number> {
   const followUps = await listFollowUpsStep(userId, started);
-  await Promise.all(followUps.map((followUp) => runFollowUp(followUp)));
+  const mocks = followUps.filter(({ kind }) => kind === "settleMock");
+  const others = followUps.filter(({ kind }) => kind !== "settleMock");
+
+  await Promise.all([
+    ...others.map((followUp) => runFollowUp(followUp)),
+    settleMocksInOrder(mocks),
+  ]);
+
   started.push(...followUps.map(({ id, revision }) => ({ id, revision })));
   return followUps.length;
 }

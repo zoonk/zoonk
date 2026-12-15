@@ -1,7 +1,6 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -9,8 +8,15 @@ import {
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
-import { mockSession } from "../../_test-utils/mock-session";
 import { startStudyBlock } from "../../sessions/start-study-block";
+import {
+  choiceItems,
+  modelVerdict,
+  pick,
+  sittingFixture,
+  type,
+  typedItem,
+} from "./_test-utils/practice-sitting";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { settleHandedInMocks } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
@@ -18,75 +24,9 @@ import { loadAnytimeMockSetup, resolveAnytimeOption } from "./_utils/anytime-moc
 import { createAnytimeMock } from "./_utils/create-anytime-mock";
 import { endMockBreak } from "./end-mock-break";
 import { finishMock } from "./finish-mock";
-import { type MockConditions, mockConditionsSchema } from "./mock-contract";
-import { saveMockAnswer } from "./save-mock-answer";
+import { mockConditionsSchema } from "./mock-contract";
 import { settleMock } from "./settle-mock";
 import { submitMockSection } from "./submit-mock-section";
-
-const EMPTY_SECTION = {
-  breakAfterMinutes: 10,
-  essays: [],
-  itemIds: [],
-  minutes: 20,
-  name: null,
-  questions: 0,
-  routing: null,
-};
-
-type SittingSection = Partial<MockConditions["sections"][number]>;
-
-async function sittingFixture(sections: SittingSection[] = [{}, {}]) {
-  const user = await userFixture();
-
-  const conditions = mockConditionsSchema.parse({
-    day: null,
-    examQuestions: null,
-    fullLength: true,
-    partialCredit: "allOrNothing",
-    purpose: "practice",
-    reused: 0,
-    scoring: "raw",
-    sections: sections.map((section) => ({ ...EMPTY_SECTION, ...section })),
-    shape: null,
-    startTime: null,
-    timeZone: null,
-    timedOutSections: [],
-    wrongPenalty: 1,
-  });
-
-  const mock = await prisma.mockExam.create({
-    data: { conditions, sectionStartedAt: new Date(), startedAt: new Date(), userId: user.id },
-  });
-
-  mockSession(user.id);
-  return { mock, user };
-}
-
-async function choiceItems(count: number): Promise<string[]> {
-  const skill = await skillFixture();
-  const content = choiceItemContent();
-
-  const items = await Promise.all(
-    Array.from({ length: count }, () =>
-      itemFixture({
-        content: {
-          ...content,
-          options: [...content.options, { ...content.options[1], text: "Another wrong answer" }],
-        },
-        skillId: skill.id,
-      }),
-    ),
-  );
-
-  return items.map((item) => item.id);
-}
-
-function pick({ itemId, mockId, index }: { index: number; itemId: string; mockId: string }) {
-  return saveMockAnswer({
-    blockId: mockId,
-    input: { answer: { selectedIndex: index }, durationMs: 5000, flagged: false, itemId },
-  });
-}
 
 async function inLockOrder<T>(userId: string, requests: (() => Promise<T>)[]): Promise<T[]> {
   const held = holdLearnerLock({ userId });
@@ -237,45 +177,18 @@ describe("mock writes under the learner's lock", () => {
     const skill = await skillFixture();
 
     const [typed, choice] = await Promise.all([
-      itemFixture({
-        content: {
-          acceptedAnswers: ["went"],
-          context: null,
-          keyPoints: ["Uses the past tense of go"],
-          question: "Complete the sentence: Yesterday she ____ (go) to school.",
-          sampleAnswer: "went",
-        },
-        format: "typed",
-        skillId: skill.id,
-      }),
+      typedItem(skill.id),
       itemFixture({ content: choiceItemContent(), skillId: skill.id }),
     ]);
 
     const { mock, user } = await sittingFixture([
-      { itemIds: [typed.id], questions: 1 },
+      { itemIds: [typed], questions: 1 },
       { itemIds: [choice.id], questions: 1 },
     ]);
 
-    vi.mocked(gradeTypedAnswer).mockResolvedValue({
-      data: {
-        corrections: [],
-        feedback: '"Goed" isn\'t a word: the past of go is went.',
-        isCorrect: false,
-        keyPoints: [{ met: false, text: "Uses the past tense of go" }],
-        method: "model",
-        score: 0,
-        spelling: null,
-      },
-      provenance: null,
-      systemPrompt: "",
-      usage: null,
-      userPrompt: "",
-    });
+    vi.mocked(gradeTypedAnswer).mockResolvedValue(modelVerdict(false));
 
-    await saveMockAnswer({
-      blockId: mock.id,
-      input: { answer: { text: "goed" }, durationMs: 5000, flagged: false, itemId: typed.id },
-    });
+    await type({ itemId: typed, mockId: mock.id, text: "goed" });
 
     await submitMockSection({ blockId: mock.id, input: {}, section: 0 });
     await settleHandedInMocks(user.id);

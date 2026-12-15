@@ -139,6 +139,8 @@ async function creditMock({
     block: plan.block,
     finishedAt,
     session: plan.session,
+    // The day's own settlement may run first; it must know the mission this mock completed.
+    source: { id: mock.id, kind: "mockExam" },
     timeZone,
     userId: mock.userId,
   });
@@ -157,17 +159,13 @@ async function settleProgress({
 }: {
   facts: SettleFacts;
   timeZone: string;
-}): Promise<Awaited<ReturnType<typeof persistLearnerAnswers>>> {
+}): Promise<{ recorded: Awaited<ReturnType<typeof persistLearnerAnswers>>; zone: string }> {
   const { finishedAt, mock } = facts;
 
   return writeLearnerChange({ planInputs: true, userId: mock.userId }, async (tx) => {
     const [locked] = await tx.$queryRaw<{ result: unknown; status: string }[]>`
       SELECT status, result FROM mock_exams WHERE id = ${mock.id}::uuid FOR UPDATE
     `;
-
-    if (locked?.status !== "handedIn" || isSettled(locked.result)) {
-      return unchanged([]);
-    }
 
     const zone = mock.blockId
       ? timeZone
@@ -177,6 +175,10 @@ async function settleProgress({
           timeZone,
           userId: mock.userId,
         });
+
+    if (locked?.status !== "handedIn" || isSettled(locked.result)) {
+      return unchanged({ recorded: [], zone });
+    }
 
     const measuredBefore = await measureIn({ facts: facts.preparation, now: finishedAt, tx });
 
@@ -220,23 +222,46 @@ async function settleProgress({
 
     await tx.mockExam.update({ data: { result }, where: { id: mock.id } });
 
-    await oweFollowUps({
-      db: tx,
-      followUps: listSettledMockWork({ mock, timeZone: zone }),
-      userId: mock.userId,
-    });
-
-    return recorded;
+    return { recorded, zone };
   });
 }
 
-async function readSettleFacts(mock: MockSitting): Promise<SettleFacts> {
+/**
+ * The replan reads only finished mocks, so the write that makes the mock one owes it: a run that
+ * stops before this point owes it again when it's retried.
+ */
+async function finishSettledMock({
+  mock,
+  timeZone,
+}: {
+  mock: MockSitting;
+  timeZone: string;
+}): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.mockExam.updateMany({
+      data: { status: "finished" },
+      where: { id: mock.id, status: "handedIn" },
+    });
+
+    if (count > 0) {
+      await oweFollowUps({
+        db: tx,
+        followUps: listSettledMockWork({ mock, timeZone }),
+        userId: mock.userId,
+      });
+    }
+
+    return count > 0;
+  });
+}
+
+async function readSettleFacts(mock: MockSitting): Promise<SettleFacts | null> {
   const grading = await loadMockGrading(mock);
   const verdicts = readMockVerdicts(mock.verdicts);
   const { questions, unresolved } = gradeMockPaper({ grading, mock, verdicts });
 
   if (unresolved.length > 0) {
-    throw new Error("A typed answer in this mock still needs its verdict");
+    return null;
   }
 
   const [plan, preparation, result] = await Promise.all([
@@ -274,10 +299,17 @@ export async function settleMock({
   }
 
   const facts = await readSettleFacts(mock);
-  const persisted = await settleProgress({ facts, timeZone });
+
+  // A typed answer that became final after this run listed them owes its own settlement, which
+  // grades it first.
+  if (!facts) {
+    return;
+  }
+
+  const { recorded, zone } = await settleProgress({ facts, timeZone });
 
   publishLearnerAnswer({
-    events: persisted.flatMap(({ events }) => events),
+    events: recorded.flatMap(({ events }) => events),
     platform: null,
     userId,
   });
@@ -299,14 +331,11 @@ export async function settleMock({
     });
   }
 
-  const { count } = await prisma.mockExam.updateMany({
-    data: { status: "finished" },
-    where: { id: mock.id, status: "handedIn" },
-  });
+  const finished = await finishSettledMock({ mock, timeZone: zone });
 
   revalidateCacheTags([getLearnerModelCacheTag(userId)]);
 
-  if (count > 0) {
+  if (finished) {
     trackMockCompletion({ mock, result: facts.result });
   }
 }
