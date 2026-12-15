@@ -40,7 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -69,6 +68,7 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.readOnlyFieldState
@@ -826,7 +826,6 @@ internal fun ColumnScope.ExamChoiceStep(
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     var picks by rememberSaveable { mutableStateOf(choices.filter { it.subjects.isNotEmpty() }.associate { it.group to it.subjects }) }
-    val takes = choices.sumOf { it.take }
     val answer = { picked: Map<String, List<String>> ->
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputExamChoiceValue(
@@ -840,7 +839,7 @@ internal fun ColumnScope.ExamChoiceStep(
     }
 
     StepForm(
-        title = stringResource(if (takes == 1L) R.string.onboarding_exam_choice_title_one else R.string.onboarding_exam_choice_title_other),
+        title = stringResource(R.string.onboarding_row_subjects),
         subject = subject,
         canContinue = choices.all { !picks[it.group].isNullOrEmpty() },
         skipLabel = stringResource(R.string.onboarding_decide_later),
@@ -867,12 +866,7 @@ internal fun ColumnScope.ExamChoiceStep(
                     Choice(option.name, option.shortName ?: option.name)
                 }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    if (choice.unavailable == listOf(choice.group)) examChoiceQuestion(choice) else choice.group,
-                    modifier = Modifier.semantics { heading() },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                SectionHeader(examChoiceQuestion(choice))
                 UnavailableChoice(choice)
                 if (choice.take > 1) {
                     ExamPickLimit(choice.take)
@@ -941,6 +935,7 @@ internal fun AnswerField(
     placeholder: String?,
     state: TextFieldState,
     focusFirst: Boolean = true,
+    enabled: Boolean = true,
     hideLabel: Boolean = false,
     maxLength: Int = MAX_ANSWER_LENGTH,
     multiline: Boolean = false,
@@ -949,6 +944,7 @@ internal fun AnswerField(
     val focus = remember { FocusRequester() }
     OutlinedTextField(
         state = state,
+        enabled = enabled,
         maxLength = maxLength,
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { if (hideLabel) contentDescription = label },
         label = if (hideLabel) null else label,
@@ -966,7 +962,7 @@ internal fun AnswerField(
                         ImeAction.Next
                     },
             ),
-        onKeyboardAction = onDone?.let { { it() } },
+        onKeyboardAction = onDone?.let { submit -> { submit() } },
     )
     if (focusFirst) LaunchedEffect(Unit) { focus.requestFocus() }
 }

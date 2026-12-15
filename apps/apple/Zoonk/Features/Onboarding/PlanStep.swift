@@ -507,6 +507,8 @@ private struct PlanReveal: View {
     let syllabus = plans.syllabus(goalId: goal.id)
     let context = PlanContext(goal: goal, plan: plan, adjust: { _ in }, show: { _ in })
     let first = RevealFirstSet(next.value)
+    let isReading = next.state == .idle || next.state == .loading
+    let preparing = if case .preparing = next.value { true } else { isReading }
 
     OnboardingPaneColumn {
       ZoonkList {
@@ -518,18 +520,16 @@ private struct PlanReveal: View {
           VStack(alignment: .leading, spacing: 24) {
             if let first {
               UpNextLine(next: first.next, state: first.stop.wait == .writing ? .waiting : .ready)
-                .revealLineRoom()
-            } else if case .preparing = next.value {
+            } else if preparing {
               StopsLine(
                 stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .waiting,
                 runsOn: true, label: Text(verbatim: "")
               )
               .accessibilityHidden(true)
-              .revealLineRoom()
             }
 
             RevealHeading(
-              goalName: goal.displayName, preparing: first == nil)
+              goalName: goal.displayName, preparing: preparing)
           }
         }
         .listRowBackground(Color.clear)
@@ -555,7 +555,7 @@ private struct PlanReveal: View {
           }
         }
       }
-      .bottomBar(note: barNote) { action(next: next, first: first) }
+      .bottomBar(note: barNote) { action(isReading: isReading, first: first) }
     }
     .loads(next, syllabus, refreshable: false)
     .task(id: summaryGoal?.planRebuild) {
@@ -587,13 +587,11 @@ private struct PlanReveal: View {
 
   /// Main's `RevealActions`: one way in, pinned under the plan. It waits for what's next, so it
   /// never offers Today before it knows the first lesson.
-  private func action(next: Resource<GoalNext>, first: RevealFirstSet?) -> some View {
-    let isReading = next.state == .idle || next.state == .loading
-
-    return BusyButton(isBusy: start.isRunning || isReading) {
+  private func action(isReading: Bool, first: RevealFirstSet?) -> some View {
+    BusyButton(isBusy: start.isRunning || isReading) {
       begin(first)
     } label: {
-      if first?.stop.status == .active {
+      if first == nil || first?.stop.status == .active {
         Text(
           "Continue", tableName: "Onboarding",
           comment: "Opens the plan's next lesson once its first one is under way")
@@ -668,12 +666,5 @@ extension GoalOnboarding {
       targetDate: summaryGoal?.targetDate,
       displayName: goal.displayName, title: goal.title,
       audience: audience)
-  }
-}
-
-extension View {
-  /// Main's reveal holds its line of stops in a room of its own height, right under the header.
-  fileprivate func revealLineRoom() -> some View {
-    frame(minHeight: 160)
   }
 }

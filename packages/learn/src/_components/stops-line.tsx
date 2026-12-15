@@ -24,13 +24,13 @@ const NEXT_TONE: Readonly<Record<NextStopState, string>> = {
     "bg-success/10 text-success-text ring-success shadow-[0_0_0_8px_color-mix(in_oklab,var(--success)_15%,transparent)]",
 };
 
-const NEXT_ICON_CLASS = "size-8 text-current [@media(width<20em)]:size-5";
+const NEXT_ICON_CLASS = "size-8 text-current @max-[20rem]/stops:size-5";
 
 function NextStop({ kind, state }: { kind: LearnKind; state: NextStopState }) {
   return (
     <span
       className={cn(
-        "flex aspect-square h-auto w-20 max-w-full items-center justify-center rounded-full ring-2 ring-inset [@media(width<20em)]:w-12",
+        "flex aspect-square h-auto w-20 max-w-full items-center justify-center rounded-full ring-2 ring-inset @max-[20rem]/stops:w-12",
         NEXT_TONE[state],
       )}
       data-slot="stops-line-next"
@@ -61,8 +61,8 @@ const MOST_LARGE = 6;
 type StopSize = "dot" | "large" | "small";
 
 const DISC_SIZE: Readonly<Record<Exclude<StopSize, "dot">, string>> = {
-  large: "w-12 [&_svg]:size-5 [@media(width<20em)]:w-7 [@media(width<20em)]:[&_svg]:size-3.5",
-  small: "w-7 [&_svg]:size-3.5 [@media(width<20em)]:w-2.5 [@media(width<20em)]:*:hidden",
+  large: "w-12 [&_svg]:size-5 @max-[20rem]/stops:w-7 @max-[20rem]/stops:[&_svg]:size-3.5",
+  small: "w-7 [&_svg]:size-3.5 @max-[20rem]/stops:w-2.5 @max-[20rem]/stops:*:hidden",
 };
 
 const DISC_TONE: Readonly<Record<Exclude<LineStop["state"], "next">, string>> = {
@@ -203,7 +203,7 @@ export function StopsLine({
   return (
     <div
       aria-label={label}
-      className={cn("flex w-full items-center", className)}
+      className={cn("@container/stops flex w-full items-center", className)}
       data-slot="stops-line"
       role="img"
     >
