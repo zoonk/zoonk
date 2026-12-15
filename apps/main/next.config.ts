@@ -9,10 +9,13 @@ import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { writeSiteSheetSources } from "./site-sheet";
 
 const CACHE_IMAGE_DAYS = 30;
 
 const isE2E = process.env.E2E_TESTING === "true";
+
+writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
 const catalogs = getBuildCatalogs({ app: "main", e2e: isE2E });
 
 const e2eAliases: Record<string, string> = isE2E

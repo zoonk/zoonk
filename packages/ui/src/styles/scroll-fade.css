@@ -1,9 +1,3 @@
-@property --scroll-fade-b {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
-}
-
 @theme inline {
   @keyframes scroll-fade-reveal-b {
     from {
@@ -47,18 +41,6 @@
   @supports not (animation-timeline: scroll()) {
     --scroll-fade-b: var(--_scroll-fade-size-b);
   }
-}
-
-@property --scroll-fade-s {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --scroll-fade-e {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
 }
 
 @theme inline {
