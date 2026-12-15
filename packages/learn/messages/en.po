@@ -32,6 +32,7 @@ msgstr "Your answer and the right one"
 
 #: src/_components/answer-pair.tsx
 #: src/mock/mock-question.tsx
+#: src/onboarding/entry/unclear-goal.tsx
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
@@ -1581,6 +1582,7 @@ msgstr "Change"
 #: src/appearance/buddy-settings.tsx
 #: src/buddies/buddy-menu.tsx
 #: src/buddies/buddy-screen.tsx
+#: src/onboarding/steps-flow.tsx
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "DWD-Vm"
 msgid "Choose your buddy"
@@ -2327,6 +2329,7 @@ msgid "Certificates"
 msgstr "Certificates"
 
 #: src/certificates/certificate-page.tsx
+#: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
@@ -9306,6 +9309,7 @@ msgstr "Start a goal"
 
 #: src/onboarding/entry/goal-entry.tsx
 #: src/onboarding/onboarding-skeletons.tsx
+#: src/onboarding/start-flow.tsx
 msgctxt "AaFZIp"
 msgid "What's your goal?"
 msgstr "What's your goal?"
@@ -9371,21 +9375,6 @@ msgstr "We can't help with this goal"
 msgctxt "Q354iN"
 msgid "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?"
 msgstr "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "0ijmyj"
-msgid "Edit goal"
-msgstr "Edit goal"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UfGKGv"
-msgid "Write your goal again"
-msgstr "Write your goal again"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "eE4lLC"
-msgid "We couldn't tell what you want to learn."
-msgstr "We couldn't tell what you want to learn."
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
@@ -9549,6 +9538,36 @@ msgctxt "yN-ccj"
 msgid "Next, we'll show you what we understood."
 msgstr "Next, we'll show you what we understood."
 
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "aqcIzP"
+msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+msgstr "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "T17puQ"
+msgid "Which exam are you taking?"
+msgstr "Which exam are you taking?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "b6vwIf"
+msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+msgstr "We can teach you how to do it yourself, like writing an essay or fixing a bug."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "P8ZvXd"
+msgid "What would you like to learn to do?"
+msgstr "What would you like to learn to do?"
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "mY2D_V"
+msgid "Try something like “speak French on my trip” or “pass my driving test”."
+msgstr "Try something like “speak French on my trip” or “pass my driving test”."
+
+#: src/onboarding/entry/use-clarification.ts
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "What do you want to learn?"
+
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
 msgid "We couldn't save your goal. Try again in a moment."
@@ -9665,6 +9684,12 @@ msgctxt "EKtClK"
 msgid "Getting started"
 msgstr "Getting started"
 
+#: src/onboarding/onboarding-skeletons.tsx
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "8s-b4U"
+msgid "How much do you already know?"
+msgstr "How much do you already know?"
+
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -9687,6 +9712,7 @@ msgid "To be confirmed"
 msgstr "To be confirmed"
 
 #: src/onboarding/plan-receipt.tsx
+#: src/onboarding/steps-flow.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "0VV_sK"
 msgid "Goal"
@@ -9743,6 +9769,79 @@ msgctxt "s2KyHA"
 msgid "Your answers for this goal are cleared, and you type a goal again."
 msgstr "Your answers for this goal are cleared, and you type a goal again."
 
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/understood/understood-screen.tsx
+msgctxt "8nmZkr"
+msgid "Here's what we understood"
+msgstr "Here's what we understood"
+
+#. Asks what the learner hopes to get out of learning this subject.
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "VFiUAH"
+msgid "What you want from it"
+msgstr "What you want from it"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/subjects-level-step.tsx
+msgctxt "65ILOx"
+msgid "Subjects you know well"
+msgstr "Subjects you know well"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "DejB0r"
+msgid "Your level"
+msgstr "Your level"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/country-step.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/use-content-country-row.ts
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-country.tsx
+#: src/plan/plan-language.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "Country"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/reason-step.tsx
+msgctxt "GJAhWB"
+msgid "Why you're learning it"
+msgstr "Why you're learning it"
+
+#: src/onboarding/steps-flow.tsx
+#: src/today/today-exam-moment.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Your exam"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/date-step.tsx
+msgctxt "P7PLVj"
+msgid "Date"
+msgstr "Date"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/question-steps.tsx
+#: src/onboarding/steps/role-step.tsx
+msgctxt "D05Dha"
+msgid "Change careers"
+msgstr "Change careers"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/role-step.tsx
+msgctxt "mHYLmy"
+msgid "What do you do at work?"
+msgstr "What do you do at work?"
+
+#: src/onboarding/steps-flow.tsx
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "m-5-7M"
+msgid "Your target"
+msgstr "Your target"
+
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"
 msgid "Your buddy grows as you learn."
@@ -9762,16 +9861,6 @@ msgstr "Which country's exam is it?"
 msgctxt "jFT6CV"
 msgid "Which country should your lessons be about?"
 msgstr "Which country should your lessons be about?"
-
-#: src/onboarding/steps/country-step.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/use-content-country-row.ts
-#: src/onboarding/understood/use-understood-rows.ts
-#: src/plan/plan-country.tsx
-#: src/plan/plan-language.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "Country"
 
 #: src/onboarding/steps/country-step.tsx
 msgctxt "4D1yJQ"
@@ -9817,11 +9906,6 @@ msgstr "Not booked yet"
 msgctxt "4-H9Zy"
 msgid "When is your exam?"
 msgstr "When is your exam?"
-
-#: src/onboarding/steps/date-step.tsx
-msgctxt "P7PLVj"
-msgid "Date"
-msgstr "Date"
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "R8HSEX"
@@ -9891,11 +9975,6 @@ msgstr "About {time}"
 msgctxt "P05JFf"
 msgid "Not sure, give me a short test"
 msgstr "Not sure, give me a short test"
-
-#: src/onboarding/steps/level-choices.tsx
-msgctxt "DejB0r"
-msgid "Your level"
-msgstr "Your level"
 
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "qcCnqJ"
@@ -10032,11 +10111,6 @@ msgid "I want to learn what I need for a new role and build a portfolio"
 msgstr "I want to learn what I need for a new role and build a portfolio"
 
 #: src/onboarding/steps/question-steps.tsx
-msgctxt "D05Dha"
-msgid "Change careers"
-msgstr "Change careers"
-
-#: src/onboarding/steps/question-steps.tsx
 msgctxt "rOoGXV"
 msgid "I want to get back to the level I had"
 msgstr "I want to get back to the level I had"
@@ -10051,22 +10125,6 @@ msgstr "Refresh what I studied"
 msgctxt "u-tiM5"
 msgid "What do you want from it?"
 msgstr "What do you want from it?"
-
-#. Asks what the learner hopes to get out of learning this subject.
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "VFiUAH"
-msgid "What you want from it"
-msgstr "What you want from it"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "How much do you already know?"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "m-5-7M"
-msgid "Your target"
-msgstr "Your target"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
@@ -10100,11 +10158,6 @@ msgctxt "Y7fjZb"
 msgid "What score do you need?"
 msgstr "What score do you need?"
 
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "E10uH8"
-msgid "Tell us a bit more"
-msgstr "Tell us a bit more"
-
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "22M_i9"
 msgid "Which exam?"
@@ -10114,11 +10167,6 @@ msgstr "Which exam?"
 msgctxt "j4_o5O"
 msgid "Why are you learning it?"
 msgstr "Why are you learning it?"
-
-#: src/onboarding/steps/reason-step.tsx
-msgctxt "GJAhWB"
-msgid "Why you're learning it"
-msgstr "Why you're learning it"
 
 #. Over the first few lessons of a plan that was just made, the first one highlighted.
 #: src/onboarding/steps/reveal-body.tsx
@@ -10146,16 +10194,6 @@ msgstr "{count, plural, one {# subject} other {# subjects}}"
 msgctxt "gdK5-t"
 msgid "{total, plural, one {# topic} other {# topics}}"
 msgstr "{total, plural, one {# topic} other {# topics}}"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "_1P3JX"
-msgid "Where are you headed?"
-msgstr "Where are you headed?"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "mHYLmy"
-msgid "What do you do at work?"
-msgstr "What do you do at work?"
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10222,11 +10260,6 @@ msgstr "Your plan skips their basics."
 msgctxt "OpYINI"
 msgid "Which subjects do you already know well?"
 msgstr "Which subjects do you already know well?"
-
-#: src/onboarding/steps/subjects-level-step.tsx
-msgctxt "65ILOx"
-msgid "Subjects you know well"
-msgstr "Subjects you know well"
 
 #. [bare-year-row] An unconfirmed exam date with a bare year number.
 #: src/onboarding/understood/understood-date-row.ts
@@ -10330,11 +10363,6 @@ msgstr "Fix something"
 msgctxt "pWjhwg"
 msgid "Looks right"
 msgstr "Looks right"
-
-#: src/onboarding/understood/understood-screen.tsx
-msgctxt "8nmZkr"
-msgid "Here's what we understood"
-msgstr "Here's what we understood"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"
@@ -13094,11 +13122,6 @@ msgstr "Add your result"
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "See your exam"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "Your exam"
 
 #: src/today/today-finished.tsx
 msgctxt "bGbW_K"

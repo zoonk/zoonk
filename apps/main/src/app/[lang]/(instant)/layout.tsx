@@ -64,6 +64,7 @@ export const instant = {
         period: null,
         plan: null,
         ref: null,
+        review: null,
         session: null,
         skill: null,
         status: null,

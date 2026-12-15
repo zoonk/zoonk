@@ -69,8 +69,6 @@
   "onboarding_finish_later": "24edf1b24c8dd3b7a3616f6796e093caf81c224b27da7768e802c65b28a9bb95",
   "onboarding_finish_later_description": "252309e24a64d5f19b98ca51a87df722045bcad4ded339e87347124342ed3e8c",
   "onboarding_fix_something": "ce5a881f888b0a2ed581c28bd07b503c60e260433c0f14b8d923a48359c69fe0",
-  "onboarding_follow_ups_description": "0ba6e6661b5fbe12d199251676e1b88179966165e3164872719c64ac1bc54d8a",
-  "onboarding_follow_ups_title": "474f0c1c44067e4a9b38504768b337127097ca1702aca4c85152ab399425a84f",
   "onboarding_go_to_plan": "0a1348e01cf2d254f57b1891a60f63cb719b555024f349b3c95ed34bb9a32d9d",
   "onboarding_goals_at_once_line": "f70643ee69321877625aac127bf803f5fc6f467e422a8a2789eed9cfe65e39ce",
   "onboarding_goals_at_once_title": "0e2302c019021c846cba8aec0a49e04d2a4bacda0e11107ff642c9870ccda7e1",
@@ -222,14 +220,11 @@
   "onboarding_reveal_start_here": "af10573729eec6a7cb436ea1dcbf428c1f4a4e9ea19901650a4ce148455b7c9c",
   "onboarding_reveal_subjects": "66449f5c909f0a488eec30f2976c52f68a3e8ee87fa5ae548b8c8061aa1bbbc8",
   "onboarding_rewrite_hint": "1a8c01aa54386ff78eed13c3bb0f6255e9b506a8de713c2f95d2c6f62db58539",
-  "onboarding_role_career_description": "9a3ad058ff9841812d2fcbf83d37b4c11a222af277a2da487b4a9d28b62ea625",
-  "onboarding_role_career_title": "dfa712f4e8737a00ea5b0c16d8e601ef0aa812432671d2fbd1f7e29c39c0764d",
   "onboarding_role_now_placeholder": "1817fdb352b73f364537db64e071c9d0854e0ebdc1d4166ca93f3c25a3dc932b",
   "onboarding_role_placeholder": "f9388180eb71ed570f8b2c4183fe54565c5315262b9acfd4ba0a33704607c02c",
   "onboarding_role_tasks": "f05044ecdb7f49f93ee18f346fe20d886e6c7860424c47b962d5a35c8be8f8cc",
   "onboarding_role_tasks_placeholder": "da4f0e93c09223b7b1c51ae0a9ef010acf1c9a38096b5ee4c875c8775d7216bc",
   "onboarding_role_wanted_placeholder": "efd5e048c46bc321fddbd276ec8df2758bff20995df0497204afb6f392b5615a",
-  "onboarding_role_work_description": "0f569c766d3839a07b1718de5c60056e1224e1b5873497a0538589462fe7b1e7",
   "onboarding_role_work_title": "c7d25ee90da95230fa7a9abc821768149a497a3c7eb532e770fecbbacf5008a6",
   "onboarding_row_course": "007ab9161753dab1f869b84a2c95404e439577b2712f019b875ed7a37264f62a",
   "onboarding_row_cutoff_score": "0f46265a87db163d6f5ef74ffbcc24640f833c0b8de781cea350a11605deffbb",
@@ -292,8 +287,12 @@
   "onboarding_test_question_progress": "b8deaa034b3d614a5827d1056e069ea80948437b1bcf78f303fa8583804cd5e7",
   "onboarding_to_add_material": "17c03e4509ead9204895ccdb8849dab9d569d2362d1395beca20721322512bfd",
   "onboarding_try_another_goal": "4e598011ea570ecd9adeed130c55236a48fc08b0f5e525e750eb780b719761bf",
-  "onboarding_unclear_description": "6cada0d3d4310ef2b37b380736b056e8f5ad54c8898820d546ddb7586499f6c7",
-  "onboarding_unclear_title": "67c37cf98e9f8c20240abcc2d2c8957894e62ec2c0569b9d3a60f3d4e550b796",
+  "onboarding_unclear_description": "df76cddad44d1c300b3385c650b29a7443c6314d3faadc78755a2db1bf268b38",
+  "onboarding_unclear_exam_description": "76e463dbe1d420c5c349923eec5bbc778ce27a809eb497a43c1b54351dfce4ff",
+  "onboarding_unclear_exam_title": "064a6dd76c4823ca4b476ca388ac834335bd5ec55e80b94542a52ddd669b5db5",
+  "onboarding_unclear_task_description": "5db4bc31e7d6db181ff59d926625d5157ae4210c81d6a256ca85028979f111b0",
+  "onboarding_unclear_task_title": "b5bd1789cece64cdb74fd57eec7cee7d71b6454a5f6af2a499010e1f3614237b",
+  "onboarding_unclear_title": "ab97898f51482d5b5c49e8c41bca95a5300dd0d95c61789a1c78da2596ff9901",
   "onboarding_understanding_description": "6ca6c982e8362d48f78805949c6dc3cb1aea355c2be521fd75a6e4f32c9d25b6",
   "onboarding_understanding_title": "ac327d7e0f7b39ce9e9a063b49068d6e1808f4af92af6753522fca7b535f8981",
   "onboarding_understood_free_account_title": "1c70b5eafc57cddc388bfaa7d58ad1ae008102ebe3f5b7fdd70143c6a11f703d",
@@ -311,7 +310,6 @@
   "onboarding_waitlist_sign_in": "c75cc8fd64955bd94be1ae5110e7a031728e50c0c8709b07be8d1cf8b427f21c",
   "onboarding_what_you_wrote": "0af93cd40af17d4c908032d9bd2a10edd9f65830557a482af0e38f62b6e82ca3",
   "onboarding_whats_next": "00851d172c75fa79c88fd64eb2e96daebfbd12c4c087b878622502ab7411e330",
-  "onboarding_write_again": "892c9f6ff54e69a77800c7fbb9149dda551ad06a32b4e2f157134019cd2265f8",
   "onboarding_you_picked": "ffe750da8ae99b1099104dc6d9ff13cf4cadae1817fd07389156a082a9ceb36c",
   "onboarding_your_answer": "34dd1f0af93181901993eb04ab3702776134ca00b6d85a93f5199e3a18b79b8e",
   "onboarding_your_plan_ready": "7de02d7865c8b20ab5d7a9246ac8a41f5ad0ead23a4fa3098500c43f96123afe",
@@ -449,9 +447,12 @@
     <string name="onboarding_declined_title">Nie możemy pomóc ci osiągnąć tego celu</string>
     <string name="onboarding_declined_description">Zoonk nie uczy hazardu, sposobów oszukiwania ani niczego, co mogłoby zaszkodzić tobie lub innym. Czy jest coś innego, czego chcesz się nauczyć?</string>
     <string name="onboarding_try_another_goal">Nowy cel</string>
-    <string name="onboarding_unclear_title">Opowiedz nam trochę więcej</string>
-    <string name="onboarding_unclear_description">Czego chcesz się nauczyć lub co chcesz umieć robić? Na przykład: „zdać egzamin na prawo jazdy”, „zrozumieć statystykę potrzebną w pracy” lub „mówić po francusku podczas wyjazdu”.</string>
-    <string name="onboarding_write_again">Edytuj cel</string>
+    <string name="onboarding_unclear_title">Czego chcesz się nauczyć?</string>
+    <string name="onboarding_unclear_description">Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”.</string>
+    <string name="onboarding_unclear_exam_title">Do jakiego egzaminu się przygotowujesz?</string>
+    <string name="onboarding_unclear_exam_description">Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”.</string>
+    <string name="onboarding_unclear_task_title">Co chcesz umieć zrobić samodzielnie?</string>
+    <string name="onboarding_unclear_task_description">Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie.</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">Tego jeszcze nie uczymy: %1$s</string>
     <string name="onboarding_instrument_description">Już dziś możesz zacząć od podstaw muzyki: czytania nut, rytmu i ćwiczenia słuchu.</string>
@@ -650,13 +651,8 @@
     <string name="onboarding_reason_description">Twoja odpowiedź określa docelowy poziom kursu.</string>
     <string name="onboarding_score_title">Jakiego wyniku potrzebujesz?</string>
     <string name="onboarding_score_placeholder">Np. wynik 7, 100 punktów</string>
-    <string name="onboarding_follow_ups_title">Opowiedz nam trochę więcej</string>
-    <string name="onboarding_follow_ups_description">Kilka szczegółów pomoże lepiej dopasować twój plan.</string>
     <string name="onboarding_your_answer">Twoja odpowiedź</string>
-    <string name="onboarding_role_career_title">Jaką pracę chcesz wykonywać?</string>
-    <string name="onboarding_role_career_description">Plan obejmuje to, czego potrzebujesz od pierwszego dnia w tej pracy.</string>
     <string name="onboarding_role_work_title">Czym zajmujesz się w pracy?</string>
-    <string name="onboarding_role_work_description">Wykorzystamy przykłady z twojej pracy.</string>
     <string name="onboarding_role_wanted_placeholder">Np. analityk danych, pielęgniarka</string>
     <string name="onboarding_role_now_placeholder">Np. nauczyciel, student</string>
     <string name="onboarding_role_placeholder">Np. pielęgniarka, nauczyciel</string>
