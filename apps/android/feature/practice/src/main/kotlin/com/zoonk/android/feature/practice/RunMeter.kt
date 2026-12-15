@@ -19,6 +19,7 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.scaffold.spreadShows
 
 @Composable
 internal fun RunSegments(
@@ -61,7 +62,8 @@ internal fun RunHeader(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    val alignment = if (spreadShows()) Alignment.CenterEnd else Alignment.Center
+    Box(Modifier.fillMaxWidth(), contentAlignment = alignment) {
         Box(Modifier.taskColumn().padding(bottom = 8.dp).then(modifier)) { content() }
     }
 }
