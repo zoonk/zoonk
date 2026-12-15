@@ -39,7 +39,7 @@ export function listSettledMockWork({
   mock: MockSitting;
   timeZone: string;
 }): FollowUp[] {
-  if (!mock.goalId || mock.conditions.purpose === "placement") {
+  if (!mock.goalId) {
     return [];
   }
 

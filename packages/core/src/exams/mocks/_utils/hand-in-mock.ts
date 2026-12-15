@@ -48,7 +48,7 @@ async function closeSitting({
   reads: HandInReads;
   tx: TransactionClient;
 }): Promise<MockSitting | null> {
-  const spendsUses = Boolean(mock.goalId) && conditions.purpose !== "placement";
+  const spendsUses = Boolean(mock.goalId);
   const verdicts = getMockVerdicts(graded);
 
   const closed = await tx.$queryRaw<{ id: string }[]>`
@@ -87,23 +87,10 @@ async function closeSitting({
     return null;
   }
 
-  const relearnSkillIds = graded.questions.flatMap((question) =>
-    question.grade.isCorrect || !reads.relearn.has(question.item.skillId)
-      ? []
-      : [question.item.skillId],
-  );
-
   await oweFollowUps({
     db: tx,
     followUps: [
-      {
-        input: {
-          mockId: mock.id,
-          ...(relearnSkillIds.length > 0 && { relearnSkillIds: [...new Set(relearnSkillIds)] }),
-          timeZone: reads.timeZone,
-        },
-        kind: "settleMock",
-      },
+      { input: { mockId: mock.id, timeZone: reads.timeZone }, kind: "settleMock" },
       ...listHandInEssayWork({ mock, timeZone: reads.timeZone }),
     ],
     userId: mock.userId,
@@ -160,9 +147,7 @@ export async function handInMock({
   const paper = gradeSitting({ mock, now: new Date(), reads });
 
   // A read that fails here is read again by the view, so a failed close never waits on it.
-  const offers = safeAsync(() =>
-    loadMockPlanOffers({ blueprint, goal, purpose: mock.conditions.purpose, result: paper.result }),
-  );
+  const offers = safeAsync(() => loadMockPlanOffers({ blueprint, goal, result: paper.result }));
 
   const handIn = await writeLearnerChange<Omit<HandIn, "known"> & { retried?: boolean }>(
     { userId: mock.userId },

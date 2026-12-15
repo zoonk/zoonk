@@ -21564,7 +21564,7 @@
     },
     "/mocks/{blockId}/finishes": {
       "post": {
-        "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out). It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
+        "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank. It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
         "operationId": "finishMock",
         "security": [
           {
@@ -35556,10 +35556,9 @@
                   "enum": [
                     "planned",
                     "practice",
-                    "placement",
                     "__unknown_api_value__"
                   ],
-                  "description": "The plan's mock, one taken any time, or placement"
+                  "description": "The plan's mock or one taken any time"
                 },
                 "questions": {
                   "type": "integer",
@@ -36301,10 +36300,9 @@
             "enum": [
               "planned",
               "practice",
-              "placement",
               "__unknown_api_value__"
             ],
-            "description": "The plan's mock, one taken any time, or placement"
+            "description": "The plan's mock or one taken any time"
           },
           "scoring": {
             "type": "string",
@@ -36434,7 +36432,6 @@
                   "enum": [
                     "planned",
                     "practice",
-                    "placement",
                     "__unknown_api_value__"
                   ]
                 },
@@ -55975,10 +55972,9 @@
                 "enum": [
                   "planned",
                   "practice",
-                  "placement",
                   "__unknown_api_value__"
                 ],
-                "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement"
+                "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time"
               },
               "shape": {
                 "nullable": true,
@@ -56834,10 +56830,9 @@
             "enum": [
               "planned",
               "practice",
-              "placement",
               "__unknown_api_value__"
             ],
-            "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement"
+            "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time"
           },
           "questions": {
             "type": "integer",
@@ -57223,7 +57218,7 @@
               "expired",
               "__unknown_api_value__"
             ],
-            "description": "`handedIn`: handed in, with a typed answer still being graded, so it has no `result` yet; read the mock again until it's `finished`. `expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires"
+            "description": "`handedIn`: handed in, with a typed answer still being graded, so it has no `result` yet; read the mock again until it's `finished`. `expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands"
           },
           "timeZone": {
             "nullable": true,
@@ -57294,7 +57289,7 @@
       },
       "MockAdapt": {
         "nullable": true,
-        "description": "What the handed-in mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes, accepted once `settling` is false); null when it offers nothing, before it's handed in and for a placement mock",
+        "description": "What the handed-in mock offers to change in the plan, applied only once the learner says so (POST /v1/mocks/{blockId}/plan-changes, accepted once `settling` is false); null when it offers nothing and before it's handed in",
         "type": "object",
         "properties": {
           "skip": {

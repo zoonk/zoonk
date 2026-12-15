@@ -31,14 +31,7 @@ async function loadMissedSkillIds({
     where: {
       OR: [
         { mockExamId: mockId },
-        {
-          mockExam: {
-            NOT: { conditions: { equals: "placement", path: ["purpose"] } },
-            finishedAt: { gt: since },
-            goalId,
-            status: "finished",
-          },
-        },
+        { mockExam: { finishedAt: { gt: since }, goalId, status: "finished" } },
       ],
       isCorrect: false,
       skillId: { not: null },

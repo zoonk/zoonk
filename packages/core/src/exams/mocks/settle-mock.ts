@@ -4,7 +4,6 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
-import { restorePathLessons } from "../../learner/_utils/restore-path-lessons";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { persistLearnerAnswers, publishLearnerAnswer } from "../../learner/record-learner-answer";
 import { grantGlasses } from "../../milestones/grant-glasses";
@@ -32,12 +31,7 @@ import { creditAnytimeMock } from "./_utils/settle-anytime-mock";
 import { listSettledMockWork, trackMockCompletion } from "./_utils/settled-mock-work";
 import { type MockResult, readStoredMockResult } from "./mock-contract";
 
-type SettleMockInput = {
-  mockId: string;
-  relearnSkillIds?: readonly string[];
-  timeZone: string;
-  userId: string;
-};
+type SettleMockInput = { mockId: string; timeZone: string; userId: string };
 
 type PlanBlock = Extract<Awaited<ReturnType<typeof findStudyBlockFor>>, { status: "ready" }>;
 
@@ -194,17 +188,15 @@ async function settleProgress({
       transaction: tx,
     });
 
-    if (mock.conditions.purpose !== "placement") {
-      await tx.$executeRaw`
-        UPDATE attempts
-        SET evidence = CASE WHEN answer->'mockReplay' = 'true'::jsonb
-          THEN 'replay'::"AttemptEvidence" ELSE 'independent'::"AttemptEvidence" END
-        WHERE mock_exam_id = ${mock.id}::uuid
-          AND user_id = ${mock.userId}::uuid
-          AND skill_id IS NOT NULL
-          AND answer <> ${JSON.stringify(MOCK_BLANK_ANSWER)}::jsonb
-      `;
-    }
+    await tx.$executeRaw`
+      UPDATE attempts
+      SET evidence = CASE WHEN answer->'mockReplay' = 'true'::jsonb
+        THEN 'replay'::"AttemptEvidence" ELSE 'independent'::"AttemptEvidence" END
+      WHERE mock_exam_id = ${mock.id}::uuid
+        AND user_id = ${mock.userId}::uuid
+        AND skill_id IS NOT NULL
+        AND answer <> ${JSON.stringify(MOCK_BLANK_ANSWER)}::jsonb
+    `;
 
     const reached = await creditMock({ facts, timeZone: zone, tx });
     const measuredAfter = await measureIn({ facts: facts.preparation, now: finishedAt, tx });
@@ -283,15 +275,10 @@ async function readSettleFacts(mock: MockSitting): Promise<SettleFacts | null> {
 
 /**
  * Internal, for the `settleMock` follow-up: `userId` comes from its row. Settles a handed-in mock's
- * progress, then its day and its placement's lessons, and marks it finished last, so the result
- * says it settled only once everything it earned is saved. Every step is safe to repeat.
+ * progress, then its day, and marks it finished last, so the result says it settled only once
+ * everything it earned is saved. Every step is safe to repeat.
  */
-export async function settleMock({
-  mockId,
-  relearnSkillIds = [],
-  timeZone,
-  userId,
-}: SettleMockInput): Promise<void> {
+export async function settleMock({ mockId, timeZone, userId }: SettleMockInput): Promise<void> {
   const mock = await findMockSitting(prisma, mockId);
 
   if (mock?.userId !== userId || mock.status !== "handedIn") {
@@ -320,14 +307,6 @@ export async function settleMock({
       input: { timeZone },
       sessionId: facts.plan.session.id,
       userId,
-    });
-  }
-
-  if (mock.goalId && relearnSkillIds.length > 0) {
-    await restorePathLessons({
-      goalId: mock.goalId,
-      now: facts.finishedAt,
-      skillIds: relearnSkillIds,
     });
   }
 

@@ -99,7 +99,7 @@ export function listSatMockLeftOut({
 }: {
   conditions: Pick<
     MockConditions,
-    "day" | "fullLength" | "purpose" | "sections" | "shape" | "unpicked" | "writtenParts"
+    "day" | "fullLength" | "sections" | "shape" | "unpicked" | "writtenParts"
   >;
   structure: ExamStructure | null;
   typed: readonly MockTypedPart[];
@@ -108,10 +108,7 @@ export function listSatMockLeftOut({
     conditions.sections.flatMap((section) => (section.kind && section.name ? [section.name] : [])),
   );
 
-  const kind =
-    conditions.purpose === "placement"
-      ? "area"
-      : (conditions.shape?.kind ?? (conditions.fullLength ? "full" : "half"));
+  const kind = conditions.shape?.kind ?? (conditions.fullLength ? "full" : "half");
 
   const essays = conditions.sections.reduce((sum, section) => sum + section.essays.length, 0);
 

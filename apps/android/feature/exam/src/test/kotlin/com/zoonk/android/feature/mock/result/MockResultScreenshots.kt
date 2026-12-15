@@ -380,11 +380,11 @@ class MockResultScreenshots {
         capture("result-expanded")
     }
 
-    /** A placement mock that moved nothing in the plan has no aside of its own: the questions to review take the page after the fold. */
+    /** A mock whose goal was deleted has no plan, so no aside of its own: the questions to review take the page after the fold. */
     @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun openBookWithoutAside() {
-        show(finishedMock(extra = """"purpose":"placement","review":[$MISSED,$STATEMENT]"""))
+        show(finishedMock(extra = """"goalId":null,"review":[$MISSED,$STATEMENT]"""))
         compose.unfoldBook(folds)
         capture("result-open-book-without-aside")
     }
@@ -393,7 +393,7 @@ class MockResultScreenshots {
     @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun openBookPerfect() {
-        show(finishedMock(result = result(extra = """"correct":3,"blank":0"""), extra = """"purpose":"placement","review":[]"""))
+        show(finishedMock(result = result(extra = """"correct":3,"blank":0"""), extra = """"review":[]"""))
         compose.unfoldBook(folds)
         capture("result-open-book-perfect")
     }

@@ -84,7 +84,7 @@ export const mockPurposeSchema = z
   .enum(MOCK_PURPOSES)
   .meta({
     description:
-      "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement",
+      "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time",
   });
 
 export const mockViewResponseSchema = z
@@ -266,7 +266,7 @@ export const mockViewResponseSchema = z
       .enum(["ready", "running", "handedIn", "finished", "expired"])
       .meta({
         description:
-          "`handedIn`: handed in, with a typed answer still being graded, so it has no `result` yet; read the mock again until it's `finished`. `expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires",
+          "`handedIn`: handed in, with a typed answer still being graded, so it has no `result` yet; read the mock again until it's `finished`. `expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands",
       }),
     timeZone: z.string().nullable(),
     trueFalseLabels: trueFalseLabelsSchema,

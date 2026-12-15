@@ -23,12 +23,7 @@ async function findLatestFinishedMock({
   return db.mockExam.findFirst({
     orderBy: [{ finishedAt: "desc" }, { id: "desc" }],
     select: { id: true },
-    where: {
-      NOT: { conditions: { equals: "placement", path: ["purpose"] } },
-      finishedAt: { gte: since },
-      goalId,
-      status: "finished",
-    },
+    where: { finishedAt: { gte: since }, goalId, status: "finished" },
   });
 }
 

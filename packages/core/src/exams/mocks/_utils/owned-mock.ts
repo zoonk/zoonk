@@ -222,7 +222,7 @@ type SittingProgress = SittingClock & {
 };
 
 export function hasTimeRunOutAway({ mock, now }: { mock: SittingProgress; now: number }): boolean {
-  const { purpose, sections } = mock.conditions;
+  const { sections } = mock.conditions;
   const questions = sections.reduce((sum, section) => sum + section.questions, 0);
   const essays = sections.reduce((sum, section) => sum + section.essays.length, 0);
 
@@ -232,7 +232,6 @@ export function hasTimeRunOutAway({ mock, now }: { mock: SittingProgress; now: n
 
   return (
     mock.status === "active" &&
-    purpose !== "placement" &&
     mock.sectionIndex < sections.length &&
     now >= getSectionDeadline(mock).getTime() + MOCK_ABANDONMENT_DELAY_MS &&
     answered < (questions + essays) * MIN_ANSWERED_SHARE

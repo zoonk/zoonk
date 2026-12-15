@@ -23,9 +23,9 @@ function withoutNoise(value: number): number {
 }
 
 export function getPointsScope(
-  conditions: Pick<MockConditions, "fullLength" | "purpose" | "shape">,
+  conditions: Pick<MockConditions, "fullLength" | "shape">,
 ): PointsScope {
-  if (conditions.purpose === "placement" || conditions.shape?.kind === "area") {
+  if (conditions.shape?.kind === "area") {
     return "none";
   }
 

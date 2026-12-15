@@ -231,14 +231,6 @@ export function readSkillConfirmations(events: readonly ClaimEvent[], today?: Da
   };
 }
 
-export function listTakenToKnow(events: readonly ClaimEvent[]): Set<string> {
-  return new Set(
-    [...readClaimStates(events)].flatMap(([skillId, state]) =>
-      !state.studied && isKnownClaim({ passedOver: false, state }) ? [skillId] : [],
-    ),
-  );
-}
-
 export function listPassedOverToRelearn(events: readonly ClaimEvent[]): Set<string> {
   return new Set(
     [...readClaimStates(events)].flatMap(([skillId, state]) =>

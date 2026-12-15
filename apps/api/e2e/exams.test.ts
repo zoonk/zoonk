@@ -543,28 +543,23 @@ test.describe("Exams API", () => {
     await api.dispose();
   });
 
-  test("every mock exam comes with Plus, and placement mocks can no longer start", async () => {
+  test("every mock exam comes with Plus", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "anytime-mock-free" });
     const { goal } = await createExamGoal(userId);
 
     await prisma.subscription.deleteMany({ where: { referenceId: userId } });
 
     const shape = { area: null, day: null, kind: "full" } as const;
-    const placement = { length: "short", purpose: "placement" } as const;
 
-    const [options, start, placementStart] = await Promise.all([
+    const [options, start] = await Promise.all([
       api
         .get(`/v1/goals/${goal.id}/mocks`)
         .then((response) => readBody({ response, schema: mockOptionsResponseSchema })),
       api.post(`/v1/goals/${goal.id}/mocks`, { data: { shape } }),
-      api.post(`/v1/goals/${goal.id}/mocks`, { data: placement }),
     ]);
 
     expect(options).toMatchObject({ access: "plusRequired" });
-    expect(options).not.toHaveProperty("placement");
-
-    expect([start.status(), placementStart.status()]).toStrictEqual([402, 400]);
-
+    expect(start.status()).toBe(402);
     await expect(start.json()).resolves.toMatchObject({ error: { code: "PLUS_REQUIRED" } });
 
     await api.dispose();

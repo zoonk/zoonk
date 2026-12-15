@@ -8,10 +8,11 @@ import { LearnLink } from "../learn-link";
 import { type ResultPage } from "../session/story/result-story";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
-import { getPracticedMock } from "./practiced-mock";
 
+/** The finished mock whose mistakes can be practiced now; null when it has none left to practice. */
 function usePracticedMock(): string | null {
-  return getPracticedMock(useMockScreen().runner.view);
+  const { mockId, practiceAvailable } = useMockScreen().runner.view;
+  return practiceAvailable ? mockId : null;
 }
 
 export function MockResultActions() {

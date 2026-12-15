@@ -91,20 +91,18 @@ async function finishedMock({
   finishedAt = new Date(),
   fixture,
   points = null,
-  purpose = "practice",
 }: {
   answers: { outcome: Outcome; skill: Skill }[];
   finishedAt?: Date;
   fixture: Setup;
   points?: unknown;
-  purpose?: "placement" | "practice";
 }) {
   const conditions = mockConditionsSchema.parse({
     day: null,
     examQuestions: null,
     fullLength: true,
     partialCredit: "allOrNothing",
-    purpose,
+    purpose: "practice",
     reused: 0,
     scoring: "raw",
     sections: [],
@@ -356,17 +354,6 @@ describe(loadPlanMockMisses, () => {
 
     await expect(read(new Date())).resolves.toStrictEqual(new Map([[missed.id, "missed"]]));
     await expect(read(new Date(Date.now() + 29 * MS_PER_DAY))).resolves.toStrictEqual(new Map());
-
-    await finishedMock({
-      answers: [{ outcome: "wrong", skill: fixture.library.skills[0]! }],
-      finishedAt: new Date(Date.now() + MS_PER_DAY),
-      fixture,
-      purpose: "placement",
-    });
-
-    await expect(read(new Date(Date.now() + 2 * MS_PER_DAY))).resolves.toStrictEqual(
-      new Map([[missed.id, "missed"]]),
-    );
 
     await finishedMock({
       answers: [{ outcome: "right", skill: missed }],
