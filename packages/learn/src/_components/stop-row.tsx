@@ -9,6 +9,7 @@ import { ListChecksIcon, Loader2Icon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useFormatDuration } from "../_utils/time-format";
+import { useStopFocus } from "../_utils/use-stop-focus";
 import { LearnLink } from "../learn-link";
 import { getStopKind } from "../session/set-stops";
 import { CHIP_CLASS } from "./chip";
@@ -107,13 +108,13 @@ function useStatusText() {
   };
 }
 
-function OpenButton({
-  children,
-  start,
-}: {
+type OpenButtonProps = {
   children: React.ReactNode;
+  ref: React.Ref<HTMLButtonElement>;
   start: () => Promise<boolean>;
-}) {
+};
+
+function OpenButton({ children, ref, start }: OpenButtonProps) {
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
@@ -134,6 +135,7 @@ function OpenButton({
         className={OPEN_CLASS}
         data-slot="stop-open"
         onClick={pending ? undefined : open}
+        ref={ref}
         type="button"
       >
         {children}
@@ -143,10 +145,8 @@ function OpenButton({
   );
 }
 
-function Open({ children, open }: { children: React.ReactNode; open: StopOpen | undefined }) {
-  if (!open) {
-    return children;
-  }
+function Open({ children, open }: { children: React.ReactNode; open: StopOpen }) {
+  const focus = useStopFocus();
 
   return "href" in open ? (
     <LearnLink
@@ -155,11 +155,14 @@ function Open({ children, open }: { children: React.ReactNode; open: StopOpen | 
       href={open.href}
       lessonWritten={open.lessonWritten}
       prefetch={open.prefetch}
+      ref={focus}
     >
       {children}
     </LearnLink>
   ) : (
-    <OpenButton start={open.start}>{children}</OpenButton>
+    <OpenButton ref={focus} start={open.start}>
+      {children}
+    </OpenButton>
   );
 }
 
@@ -269,6 +272,7 @@ function StopLine({
   stop,
 }: StopLineProps & { isTile: boolean }) {
   const mission = countsTowardMission && !isOver(stop);
+  const name = <StopName isTile={isTile} locked={locked} mission={mission} stop={stop} />;
 
   return (
     <>
@@ -276,9 +280,7 @@ function StopLine({
         <StopMark stop={stop} />
       </span>
       <span className={cn(TITLE_ROW_CLASS, "flex-1", isTile && "items-start")}>
-        <Open open={open}>
-          <StopName isTile={isTile} locked={locked} mission={mission} stop={stop} />
-        </Open>
+        {open ? <Open open={open}>{name}</Open> : name}
         <span className={mission ? "flex h-5 items-center gap-1.5" : "contents"}>
           {mission && <ListChecksIcon aria-hidden="true" className="text-brain size-3.5" />}
           <StopValue locked={locked} stop={stop} />
