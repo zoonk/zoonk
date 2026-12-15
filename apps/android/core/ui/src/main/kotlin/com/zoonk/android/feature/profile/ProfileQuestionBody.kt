@@ -125,7 +125,7 @@ fun ProfileQuestionBody(
     var noteOpen by rememberSaveable(question.id) { mutableStateOf(false) }
     val choices = question.options.map { Choice(it.id, it.label, it.description) }
     val label = profileQuestionTitle(question.id)
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         when (question.id) {
             ProfileQuestion.WORK -> {
                 ChoiceList(

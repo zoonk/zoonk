@@ -63,8 +63,9 @@ export function StepForm({
             <OnboardingSecondaryButton
               busy={sender === "skip"}
               disabled={pending}
-              icon={skipIcon === undefined ? <SkipForwardIcon aria-hidden="true" /> : skipIcon}
+              icon={skipIcon ?? (skipLabel && <SkipForwardIcon aria-hidden="true" />)}
               onClick={() => send("skip", onSkip)}
+              quiet={!skipLabel}
             >
               {skipLabel ?? t("Skip")}
             </OnboardingSecondaryButton>
@@ -85,6 +86,7 @@ export function StepForm({
       <form
         className="flex flex-1 flex-col gap-6"
         id={formId}
+        inert={pending}
         onSubmit={(event) => {
           event.preventDefault();
 

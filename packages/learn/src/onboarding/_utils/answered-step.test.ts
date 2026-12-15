@@ -8,6 +8,7 @@ import {
   answerStep,
   failAnswer,
   findAnswerToSend,
+  getShownCountry,
   getStepsAhead,
   goBack,
   isWaitingForAnswers,
@@ -18,7 +19,7 @@ import {
 } from "./answered-step";
 
 function viewWith(steps: PathOnboardingStep[], goalId = "goal"): PathOnboardingView {
-  return { goal: { id: goalId }, steps } as unknown as PathOnboardingView;
+  return { goal: { id: goalId, language: "en" }, steps } as unknown as PathOnboardingView;
 }
 
 function start(steps: PathOnboardingStep[]): FlowState {
@@ -285,5 +286,27 @@ describe("going back", () => {
       level,
       { level: "advanced", question: "level" },
     ]);
+  });
+});
+
+describe(getShownCountry, () => {
+  it("keeps the latest country on Back while an earlier pick saves, including a later Skip", () => {
+    const first = answer(start(["contentCountry", "level"]), {
+      country: "PT",
+      question: "contentCountry",
+    });
+
+    const back = goBack(markSending({ id: 1, state: first }));
+
+    expect(getShownCountry(back).picked).toStrictEqual({ code: "PT", name: "Portugal" });
+
+    const changed = answer(back, { country: "BR", question: "contentCountry" });
+    const saved = saveAnswer({ id: 1, state: changed, view: viewWith(["level"]) });
+
+    expect(getShownCountry(goBack(saved)).picked).toStrictEqual({ code: "BR", name: "Brazil" });
+
+    const skipped = answer(goBack(saved), { country: null, question: "contentCountry" });
+
+    expect(getShownCountry(goBack(skipped)).picked).toBeNull();
   });
 });

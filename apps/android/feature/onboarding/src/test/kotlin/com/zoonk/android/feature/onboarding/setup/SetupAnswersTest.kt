@@ -340,30 +340,30 @@ class SetupAnswersTest {
 /** Main's `StaleTapGuard`: a tap that moved the screen can't press the next screen's bar a moment later. */
 class StaleTapGuardTest {
     @Test
-    fun aSecondTapRightAfterATapMovedTheScreenCountsForNothing() {
-        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.LEVEL) }
-        guard.pressed(upAt = 1_000)
-        guard.shown(PathOnboardingStep.STUDIES)
+    fun aSlowSaveStillGuardsTheNextScreenForAMomentAfterItArrives() {
+        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.LEVEL, arrivedAt = 0) }
+        guard.pressed()
+        guard.shown(PathOnboardingStep.STUDIES, arrivedAt = 2_000)
 
-        assertTrue(guard.ignores(downAt = 1_100))
-        assertFalse(guard.ignores(downAt = 1_400))
+        assertTrue(guard.ignores(downAt = 2_399))
+        assertFalse(guard.ignores(downAt = 2_400))
     }
 
     @Test
     fun aScreenShownWithoutATapOnTheOneBeforeTakesTapsAtOnce() {
-        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.LEVEL) }
-        guard.pressed(upAt = 1_000)
-        guard.shown(PathOnboardingStep.STUDIES)
+        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.LEVEL, arrivedAt = 0) }
+        guard.pressed()
+        guard.shown(PathOnboardingStep.STUDIES, arrivedAt = 2_000)
         // A keyboard or TalkBack press moves on: no touch on the bar.
-        guard.shown(PathOnboardingStep.WATCH)
+        guard.shown(PathOnboardingStep.WATCH, arrivedAt = 2_050)
 
-        assertFalse(guard.ignores(downAt = 1_100))
+        assertFalse(guard.ignores(downAt = 2_100))
     }
 
     @Test
     fun aTapThatKeepsTheScreenGuardsNothing() {
-        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.REASON) }
-        guard.pressed(upAt = 1_000)
+        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.REASON, arrivedAt = 0) }
+        guard.pressed()
 
         assertFalse(guard.ignores(downAt = 1_050))
     }

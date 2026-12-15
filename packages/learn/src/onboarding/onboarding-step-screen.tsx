@@ -83,6 +83,7 @@ function QuestionStepScreen({
       return (
         <RoleStep
           {...props}
+          subject={subject}
           purpose={view.goal.details.purpose === "careerChange" ? "careerChange" : "work"}
         />
       );

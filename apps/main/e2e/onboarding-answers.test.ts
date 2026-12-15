@@ -176,7 +176,7 @@ test("skipping the role opens the next question while the declined answer saves"
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "Where are you headed?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Change careers" })).toBeVisible();
 
   try {
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
@@ -267,7 +267,7 @@ test("a school exam keeps the date picked, and today's counts as none", async ({
 
   const examDay = daysAfterLearnerToday({ days: 30, timeZone: "UTC" }).toISOString().slice(0, 10);
 
-  await page.getByRole("button", { exact: true, name: "Back" }).click();
+  await page.getByRole("button", { name: /^Back\b/u }).click();
   await date.fill(examDay);
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 

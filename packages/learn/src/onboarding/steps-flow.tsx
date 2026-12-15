@@ -6,19 +6,22 @@ import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
+import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useState, useTransition } from "react";
-import { AnswersSaveError, ChangeSaveError } from "../_components/save-error";
+import { ChangeSaveError } from "../_components/save-error";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
+import { useProfileQuestionTitle } from "../profile-questions/profile-question-copy";
 import {
   type FlowState,
+  getShownCountry,
   getStepsAhead,
   goBack,
   isStepScreen,
   isWaitingForAnswers,
 } from "./_utils/answered-step";
-import { AnswersWait } from "./answers-wait";
+import { AnswersWait, getStepFailure } from "./answers-wait";
 import {
   type InitialTest,
   type OnboardingActions,
@@ -42,6 +45,7 @@ import { useProfileStepState } from "./steps/profile-step";
 import { getFirstLesson, isRunStopped } from "./steps/wait-run";
 import { useAnswerQueue } from "./use-answer-queue";
 import { useFocusTitleOnNewScreen } from "./use-focus-title";
+import { useStepTapGuard } from "./use-step-tap-guard";
 
 type StepsFlowProps = {
   actions: OnboardingActions;
@@ -52,10 +56,55 @@ type StepsFlowProps = {
   initialTest: InitialTest | null;
   navigation: OnboardingNavigation;
   onboarding: PathOnboardingView;
+  onBackToCard?: () => void;
   openStop: OpenStop;
   routes: OnboardingRoutes;
   summaryAudience?: GoalAudience | null;
 };
+
+function useBackLabel(state: FlowState) {
+  const t = useExtracted();
+  const step = state.history.at(-1);
+  const profile = useProfileQuestionTitle(step && isProfileQuestion(step) ? step : "work");
+
+  if (!step) {
+    return t("Here's what we understood");
+  }
+
+  if (isProfileQuestion(step)) {
+    return profile;
+  }
+
+  switch (step) {
+    case "purpose":
+      return t("What you want from it");
+    case "level":
+      return state.view.examSubjects.length > 1 ? t("Subjects you know well") : t("Your level");
+    case "contentCountry":
+      return t("Country");
+    case "reason":
+      return t("Why you're learning it");
+    case "examChoice":
+      return t("Your exam");
+    case "targetDate":
+      return t("Date");
+    case "role":
+      return state.view.goal.details.purpose === "careerChange"
+        ? t("Change careers")
+        : t("What do you do at work?");
+    case "buddy":
+      return t("Choose your buddy");
+    case "target":
+      return t("Your target");
+    case "followUps":
+      return t("Tell us a bit more");
+    case "plan":
+    case "placement":
+      return t("Goal");
+    default:
+      return step satisfies never;
+  }
+}
 
 function FirstLessonRead({
   actions,
@@ -168,22 +217,6 @@ function useStartOver({
   return { clearFailure: () => setFailed(false), failed, pending, startOver };
 }
 
-/** Nothing when nothing failed, so the bar keeps no room for it. A gate's own bar holds Try again. */
-function getStepFailure({ onRetry, state }: { onRetry: () => void; state: FlowState }) {
-  const { failed, failures, refused } = state.queue;
-
-  if (failed) {
-    return (
-      <AnswersSaveError
-        failures={failures}
-        onRetry={isWaitingForAnswers(state) ? undefined : onRetry}
-      />
-    );
-  }
-
-  return refused?.step === state.current ? <ChangeSaveError /> : null;
-}
-
 export function StepsFlow({
   actions,
   buddy,
@@ -192,11 +225,13 @@ export function StepsFlow({
   initialTest,
   navigation,
   onboarding,
+  onBackToCard,
   openStop,
   routes,
   summaryAudience,
 }: StepsFlowProps) {
-  const { setState, state, ...queue } = useAnswerQueue({ actions, navigation, onboarding });
+  const queue = useAnswerQueue({ actions, navigation, onBackToCard, onboarding });
+  const { setState, state } = queue;
 
   const restart = useStartOver({
     actions,
@@ -209,7 +244,16 @@ export function StepsFlow({
   const pagePlan = state.view === onboarding ? initialPlan : null;
 
   // What the learner sees ahead: the steps whose answers are on their way are behind them.
-  const shown: FlowState = { ...state, view: { ...state.view, steps: getStepsAhead(state) } };
+  const shown: FlowState = {
+    ...state,
+    view: {
+      ...state.view,
+      contentCountry:
+        state.current === "contentCountry" ? getShownCountry(state) : state.view.contentCountry,
+      steps: getStepsAhead(state),
+    },
+  };
+
   const waitingOnAnswer = state.queue.waitingOn !== null && !state.queue.failed;
   const pending = waitingOnAnswer || restart.pending || queue.leaving;
   const close = queue.leaveControl("close", restart.pending);
@@ -221,6 +265,9 @@ export function StepsFlow({
     return Promise.resolve(true);
   };
 
+  const backLabel = useBackLabel(state);
+  const tapGuard = useStepTapGuard(state.current);
+  const previous = state.history.at(-1);
   const isProfile = isProfileQuestion(state.current);
   const showDots = isStepScreen(state.current) || isProfile;
   const profile = useProfileStepState(shown);
@@ -230,7 +277,8 @@ export function StepsFlow({
     <StepsFlowFrame actions={actions} generation={generation} setState={setState} state={state}>
       <OnboardingFrame
         bar={{
-          backDisabled: queue.leaving,
+          backDisabled: pending,
+          backLabel,
           end: (
             <StepsBarEnd
               canSkipAll={profile.progress?.canSkipAll ?? false}
@@ -243,10 +291,10 @@ export function StepsFlow({
           ),
           leave: close,
           middle: stepBarProgress(shown),
-          onBack:
-            state.history.length > 0 && !waitingOnAnswer && !close.busy
-              ? () => setState(goBack)
-              : undefined,
+          onBack: previous
+            ? () => setState(goBack)
+            : onBackToCard && queue.leaveControl("card", restart.pending).onPress,
+          tapGuard,
         }}
         failure={
           restart.failed ? <ChangeSaveError /> : getStepFailure({ onRetry: queue.retry, state })

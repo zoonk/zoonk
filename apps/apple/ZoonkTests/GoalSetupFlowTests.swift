@@ -311,6 +311,25 @@ final class GoalSetupFlowTests: XCTestCase {
     XCTAssertEqual(flow.answers.queue.answers.map(\.step), [.addressForm])
   }
 
+  func testATouchAsAWaitingAnswerSavesCannotSkipTheNextQuestion() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.purpose, .level]
+    let flow = flow(steps, server: server)
+    flow.touched()
+    flow.answer(
+      ["question": "purpose", "purpose": "work"], for: .purpose, steps: steps, waits: true)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+
+    server.reply([.level])
+    try await waitForTestCondition("The next question never opened") {
+      flow.answers.current == .level
+    }
+    let shown = try XCTUnwrap(flow.shownByTouchAt)
+    flow.touched(at: shown)
+    XCTAssertTrue(flow.ignoresBarPress(at: shown))
+    XCTAssertFalse(flow.ignoresBarPress(at: shown + .seconds(1)))
+  }
+
   func testOnlyATouchRightAfterATouchMovedTheScreenOnIsIgnored() {
     let server = HeldAnswers()
     let steps: [Step] = [.level, .studies, .watch]
