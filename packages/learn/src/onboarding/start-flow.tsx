@@ -110,6 +110,7 @@ type GoalStartFlowProps = {
   /** `null` is the resolved default buddy; `undefined` isn't known yet. */
   buddy?: LearnBuddy | null;
   canAttach?: boolean;
+  confirmed?: boolean;
   defaultGoal?: string;
   entryNotice?: React.ReactNode;
   fromSharedPlan?: boolean;
@@ -123,12 +124,14 @@ type GoalStartFlowProps = {
 };
 
 function useStartDraft({
+  confirmed,
   creation,
   initialDraft,
   navigation,
   setState,
   state,
 }: {
+  confirmed?: boolean;
   creation: ReturnType<typeof useGoalCreation>;
   initialDraft: OnboardingDraftView | null;
   navigation: OnboardingNavigation;
@@ -140,23 +143,31 @@ function useStartDraft({
     setState((current) => toDraftState({ current, draft }));
   };
 
-  const savedDraft = useFollowSavedDraft({
-    follow: takeDraft,
-    initialDraft,
-    shown: state.kind === "draft" ? state.draft : null,
-  });
+  const shown = state.kind === "draft" ? state.draft : null;
+  const savedDraft = useFollowSavedDraft({ follow: takeDraft, initialDraft, shown });
 
-  return (draft: OnboardingDraftView) => {
+  const showDraft = (draft: OnboardingDraftView) => {
     navigation.showDraft(draft.id);
     savedDraft.markOwn();
     takeDraft(draft);
   };
+
+  const restoreCard =
+    confirmed && state.kind === "draft"
+      ? ({ error }: { error: GoalError }) => {
+          creation.setError(error);
+          setState(state);
+        }
+      : undefined;
+
+  return { draft: shown, restoreCard, showDraft };
 }
 
 function GoalStartFlow({
   actions,
   buddy,
   canAttach = false,
+  confirmed,
   defaultGoal = "",
   entryNotice,
   fromSharedPlan = false,
@@ -180,11 +191,11 @@ function GoalStartFlow({
 
   useFocusTitleOnNewScreen(getScreenKey(state));
 
-  const showDraft = useStartDraft({ creation, initialDraft, navigation, setState, state });
+  const card = useStartDraft({ confirmed, creation, initialDraft, navigation, setState, state });
 
   const draftActions = useDraftActions({
-    draft: state.kind === "draft" ? state.draft : null,
-    onDraft: showDraft,
+    draft: card.draft,
+    onDraft: card.showDraft,
     understanding: actions.understanding,
   });
 
@@ -208,9 +219,9 @@ function GoalStartFlow({
     draftId: state.kind === "draft" ? state.draft.id : null,
     onDraft: (draft) => {
       material.clear();
-      showDraft(draft);
+      card.showDraft(draft);
     },
-    onError: showEntry,
+    onError: card.restoreCard ?? showEntry,
     onExplanation: answerOrExplain,
     onMaterialUnavailable: ({ sourceIds, words }) => {
       material.markMissing(sourceIds);
@@ -224,7 +235,7 @@ function GoalStartFlow({
   });
 
   useFollowSubmission({
-    draft: state.kind === "draft" ? state.draft : null,
+    draft: card.draft,
     submission,
     takes: takesHandedOffGoal && initialDraft === null,
   });

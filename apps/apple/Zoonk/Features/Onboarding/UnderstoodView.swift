@@ -82,7 +82,7 @@ final class DraftVisit {
     didSet { editError = nil }
   }
   private(set) var isReleasing = false
-  private(set) var editError: GoalError?
+  var editError: GoalError?
 
   func releaseForEdit(using onboarding: OnboardingStore) async throws -> Bool {
     guard let confirmation else { return true }

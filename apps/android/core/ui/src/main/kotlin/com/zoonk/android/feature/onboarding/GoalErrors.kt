@@ -142,7 +142,7 @@ fun WriteOutcome<*>.startError(): GoalError =
             when (val refusal = refusal) {
                 is Refusal.Limit -> {
                     if (refusal.limit.resource == "goal" || refusal.limit.resource == "activeGoals") {
-                        GoalError.Limit(GoalLimitReason.Guest)
+                        GoalError.Limit(refusal.goalLimitReason())
                     } else {
                         GoalError.ReadLimit(refusal.limit)
                     }

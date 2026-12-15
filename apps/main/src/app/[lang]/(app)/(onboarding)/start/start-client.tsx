@@ -97,6 +97,7 @@ export function StartClient({
           actions={actions}
           buddy={buddy}
           canAttach={canAttach}
+          confirmed={Boolean(confirmed)}
           defaultGoal={opensEmpty ? "" : defaultGoal}
           entryNotice={entryNotice}
           fromSharedPlan={planId !== null}
