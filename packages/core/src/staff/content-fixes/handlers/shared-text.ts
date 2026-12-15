@@ -57,7 +57,7 @@ export const skillSet = sharedRowHandler({
 export const warmUpSet = sharedRowHandler({
   fields: { cards: z.array(warmUpCardSchema).min(2).max(WARM_UP_DECK_SIZE.max) },
   load: async (db, id) => {
-    const row = await db.warmUp.findUnique({ where: { id } });
+    const row = await db.warmUp.findUnique({ where: { id, privateGoalId: null } });
 
     return (
       row && {

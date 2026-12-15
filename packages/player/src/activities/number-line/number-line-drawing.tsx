@@ -179,7 +179,7 @@ export function NumberLineDrawing({
   return (
     <>
       <rect
-        className="fill-transparent"
+        className="pointer-events-auto fill-transparent"
         height={TRACK_HIT * 2}
         width={right - left}
         x={left}
@@ -208,6 +208,7 @@ export function NumberLineDrawing({
         </g>
       ) : (
         <ActivityPlaceHandle
+          className="pointer-events-auto"
           cx={px}
           cy={baseline}
           disabled={isChecked}

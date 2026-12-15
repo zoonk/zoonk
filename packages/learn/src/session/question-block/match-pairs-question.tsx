@@ -5,6 +5,7 @@ import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useRef } from "react";
 import { MatchBoard } from "../../_components/match-board";
 import { MatchEntry } from "../../_components/match-entry";
+import { useFirstMatchLabel } from "../../_components/match-misses";
 import {
   focusQuestionMainAction,
   useFocusMainActionWhenComplete,
@@ -25,6 +26,7 @@ import { useSpokenText } from "../../rich-text/use-spoken-text";
  */
 export function MatchPairsQuestion({
   answerKey,
+  corrections,
   disabled,
   left,
   onChange,
@@ -33,6 +35,7 @@ export function MatchPairsQuestion({
   right,
 }: {
   answerKey?: readonly number[] | null;
+  corrections?: MatchBoardAnswer["misses"];
   disabled: boolean;
   left: readonly string[];
   onChange: (answer: MatchBoardAnswer | { matches: number[] } | null) => void;
@@ -41,6 +44,7 @@ export function MatchPairsQuestion({
   right: readonly string[];
 }) {
   const spoken = useSpokenText();
+  const firstMatch = useFirstMatchLabel();
   const listRef = useRef<HTMLDivElement>(null);
   const text = (side: MatchSide, index: number) => (side === "left" ? left : right)[index] ?? "";
 
@@ -78,11 +82,28 @@ export function MatchPairsQuestion({
     <div ref={listRef}>
       <MatchBoard
         leftCount={left.length}
-        renderCard={(side, index) => (
-          <MatchEntry {...board.entry(side, index)}>
-            <ItemLine text={text(side, index)} />
-          </MatchEntry>
-        )}
+        renderCard={(side, index) => {
+          const entry = board.entry(side, index);
+
+          const miss =
+            side === "right"
+              ? corrections?.find((attempt) => answerKey?.[attempt.left] === index)
+              : null;
+
+          const guess = miss && right[miss.right];
+
+          const label =
+            miss && guess
+              ? `${entry.label}. ${firstMatch} ${spoken.inline(text("left", miss.left))} → ${spoken.inline(guess)}`
+              : entry.label;
+
+          return (
+            <MatchEntry {...entry} label={label}>
+              <ItemLine text={text(side, index)} />
+              {guess && <del className="text-destructive block text-sm">{guess}</del>}
+            </MatchEntry>
+          );
+        }}
         rightCount={right.length}
         solved={board.solved}
       />

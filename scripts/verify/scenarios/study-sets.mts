@@ -56,14 +56,11 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
   },
   {
     anchors: [PINNED_ACTION],
-    evidence: [
-      '[data-slot=bottom-bar] :text-is("Start")',
-      "[data-slot=today-set] [data-slot=day-meter]",
-    ],
+    evidence: [`${CURRENT_STOP} :text-is("Review")`, "[data-slot=today-set] [data-slot=day-meter]"],
     id: "today.review",
     prerequisites: { persona: { flags: ["--locale", "en"], name: "pedro" } },
-    proof: "Review",
-    proofWithin: CURRENT_STOP,
+    proof: "Start",
+    proofWithin: "[data-slot=bottom-bar]",
     reach: [],
     screen: "/today",
     sizes: PHONE_AND_LAPTOP,

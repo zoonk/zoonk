@@ -8,14 +8,29 @@ export function getWarmUpKey({
   country,
   language,
   generalGoal,
+  goalId,
   kind,
   ownerId,
   targetLanguage,
 }: Pick<
   CurriculumScope,
   "audience" | "country" | "generalGoal" | "language" | "ownerId" | "targetLanguage"
-> & { kind: GoalKind }): string | null {
-  if (ownerId || !generalGoal || !normalizeIdentityText(generalGoal) || kind === "explain") {
+> & { goalId?: string; kind: GoalKind }): string | null {
+  if (kind === "explain") {
+    return null;
+  }
+
+  if (ownerId) {
+    return goalId
+      ? contentIdentityKey({
+          audience,
+          country: getContentCountryScope({ country, language }),
+          key: `private:${goalId}`,
+        })
+      : null;
+  }
+
+  if (!generalGoal || !normalizeIdentityText(generalGoal)) {
     return null;
   }
 

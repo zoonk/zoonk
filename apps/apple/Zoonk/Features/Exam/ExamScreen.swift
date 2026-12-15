@@ -74,7 +74,6 @@ struct ExamList: View {
   /// False when the result didn't save, while the learner is on the page.
   @State private var resultSave = VisitRequest<Bool>()
   @State private var checklist: Set<ExamView.ChecklistItem> = []
-  @State private var isReporting = false
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
 
@@ -94,31 +93,9 @@ struct ExamList: View {
       resultSave.leave()
     }
     .barTitleAfterHero(exam.examName)
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        Menu {
-          Button {
-            isReporting = true
-          } label: {
-            Label {
-              Text(
-                "Report a problem", tableName: "Exam",
-                comment: "Opens the feedback form about the exam page")
-            } icon: {
-              Image(systemName: "flag")
-            }
-          }
-        } label: {
-          Label {
-            Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
-          } icon: {
-            Image(systemName: "ellipsis")
-          }
-        }
-      }
-    }
-    .feedbackSheet(
-      isPresented: $isReporting, context: FeedbackContext(screen: "exam"), isReport: true)
+    .reportProblemMenu(
+      FeedbackContext(screen: "exam"),
+      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu"))
   }
 
   /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
@@ -1040,6 +1017,8 @@ private struct SpeakingMockSection: View {
         } icon: {
           Image(systemName: "phone.down")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .noticeCard()
       } else if start.isWriting {
         WritingWait(
           title: Text(

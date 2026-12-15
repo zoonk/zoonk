@@ -166,7 +166,7 @@ export function MockResultInsights() {
 
   return (
     <ResultSection rows title={t("What stood out")}>
-      <StepRows className="[&>li:last-child]:pb-0">
+      <StepRows>
         <TimingInsight result={result} />
         <ConsistencyInsight result={result} />
         <CalibrationInsight result={result} />

@@ -1132,9 +1132,7 @@ struct GenerationFailureNotice: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding(.horizontal, 14)
-    .padding(.vertical, 12)
-    .panel()
+    .noticeCard()
     .announcesAlert([title, description].compactMap(\.self).joinedSentences())
     .reportsShownFailure(shown)
   }

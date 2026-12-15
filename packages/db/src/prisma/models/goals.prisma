@@ -170,6 +170,7 @@ model Goal {
   certificates               Certificate[]
   skillOutlineAsks           SkillOutlineAsk[]
   testOuts                   TestOut[]
+  privateWarmUps             WarmUp[]               @relation("PrivateWarmUps")
 
   @@index([userId, status])
   @@index([examBlueprintId])

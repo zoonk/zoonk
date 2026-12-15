@@ -712,13 +712,16 @@
     color-scheme: light dark;
   }
 
-  /*
-   * An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves.
-   * A lesson or task fills the window and scrolls inside itself, so it keeps the whole width, also
-   * when it opens over a page (`data-task-layer`).
-   */
-  :root:has([data-slot="learn-shell"]):not(:has([data-task-layer])) {
+  /* An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves. */
+  :root:has([data-slot="learn-shell"], [data-slot="public-page"]):not(:has([data-task-layer])) {
     scrollbar-gutter: stable;
+  }
+
+  /* A sidebar can fold its rows into the page. Keep room for that scrollbar from the first paint. */
+  @media (width >= 64rem) {
+    :root:has([data-aside]) {
+      scrollbar-gutter: stable;
+    }
   }
 
   /*
