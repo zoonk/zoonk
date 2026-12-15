@@ -1,3 +1,4 @@
+import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -11,6 +12,7 @@ import {
 import { mockSession } from "../../_test-utils/mock-session";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { settleHandedInMocks } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { loadAnytimeMockSetup, resolveAnytimeOption } from "./_utils/anytime-mock-setup";
 import { createAnytimeMock } from "./_utils/create-anytime-mock";
@@ -229,6 +231,61 @@ describe("mock writes under the learner's lock", () => {
       "notOnBreak",
       "started",
     ]);
+  });
+
+  it("grades a closed section's typed answer while the next one runs, so the hand-in needs no wait", async () => {
+    const skill = await skillFixture();
+
+    const [typed, choice] = await Promise.all([
+      itemFixture({
+        content: {
+          acceptedAnswers: ["went"],
+          context: null,
+          keyPoints: ["Uses the past tense of go"],
+          question: "Complete the sentence: Yesterday she ____ (go) to school.",
+          sampleAnswer: "went",
+        },
+        format: "typed",
+        skillId: skill.id,
+      }),
+      itemFixture({ content: choiceItemContent(), skillId: skill.id }),
+    ]);
+
+    const { mock, user } = await sittingFixture([
+      { itemIds: [typed.id], questions: 1 },
+      { itemIds: [choice.id], questions: 1 },
+    ]);
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValue({
+      data: {
+        corrections: [],
+        feedback: '"Goed" isn\'t a word: the past of go is went.',
+        isCorrect: false,
+        keyPoints: [{ met: false, text: "Uses the past tense of go" }],
+        method: "model",
+        score: 0,
+        spelling: null,
+      },
+    });
+
+    await saveMockAnswer({
+      blockId: mock.id,
+      input: { answer: { text: "goed" }, durationMs: 5000, flagged: false, itemId: typed.id },
+    });
+
+    await submitMockSection({ blockId: mock.id, input: {}, section: 0 });
+    await settleHandedInMocks(user.id);
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+
+    await pick({ index: 1, itemId: choice.id, mockId: mock.id });
+
+    await expect(finishMock({ blockId: mock.id, input: {} })).resolves.toMatchObject({
+      mock: { result: { total: 2 }, settling: true, status: "finished" },
+      status: "finished",
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
   });
 
   it("credits a handed-in mock once when its settlements race, and a repeat changes nothing", async () => {

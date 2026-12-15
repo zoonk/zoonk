@@ -23,6 +23,7 @@ import {
   getMockVerdicts,
   gradeMockPaper,
   loadMockGrading,
+  readMockVerdicts,
   toGradedAnswers,
 } from "./grade-mock";
 import { loadExamPlanAreas, loadSkillAreas } from "./mock-candidates";
@@ -175,10 +176,11 @@ async function closeSitting({
 }): Promise<MockSitting | null> {
   const conditions = withSectionTimeout({ mock, now });
 
+  // Typed answers of the sections closed earlier may already have a model's verdict.
   const graded = gradeMockPaper({
     grading: reads.grading,
     mock: { ...mock, conditions },
-    verdicts: {},
+    verdicts: readMockVerdicts(mock.verdicts),
   });
 
   const result =
@@ -196,7 +198,7 @@ async function closeSitting({
         finished_at = ${now.toISOString()}::timestamp,
         conditions = ${JSON.stringify(conditions)}::jsonb,
         result = ${result ? JSON.stringify(result) : null}::jsonb,
-        verdicts = ${JSON.stringify(verdicts)}::jsonb,
+        verdicts = coalesce(verdicts, '{}'::jsonb) || ${JSON.stringify(verdicts)}::jsonb,
         updated_at = ${now.toISOString()}::timestamp
       WHERE id = ${mock.id}::uuid
         AND status = 'active'

@@ -5,26 +5,44 @@ import { gradeTypedItemAnswer } from "../../learner/_utils/typed-grading";
 import { gradeMockPaper, loadMockGrading, readMockVerdicts } from "./_utils/grade-mock";
 import { readMockAnswer } from "./_utils/mock-answers";
 import { loadMockItems } from "./_utils/mock-items";
+import { getAskedItemIds } from "./_utils/mock-sections";
 import { type MockSitting, findMockSitting } from "./_utils/owned-mock";
 
-async function findHandedIn({ mockId, userId }: { mockId: string; userId: string }) {
-  const mock = await findMockSitting(prisma, mockId);
-  return mock?.userId === userId && mock.status === "handedIn" ? mock : null;
+/** A paper whose answers in `section` can't change: it's handed in, or that section closed. */
+function isFinal(mock: MockSitting, section: number): boolean {
+  return mock.status === "handedIn" || (mock.status === "active" && section < mock.sectionIndex);
 }
 
-/** Internal, for the settlement workflow: the typed answers still waiting for a model's verdict. */
+async function findGradable({ mockId, userId }: { mockId: string; userId: string }) {
+  const mock = await findMockSitting(prisma, mockId);
+
+  return mock?.userId === userId && (mock.status === "handedIn" || mock.status === "active")
+    ? mock
+    : null;
+}
+
+/**
+ * Internal, for the settlement workflow: the typed answers still waiting for a model's verdict, in
+ * a handed-in paper or in the sections a running one has closed.
+ */
 export async function listMockTypedAnswers(input: {
   mockId: string;
   userId: string;
 }): Promise<string[]> {
-  const mock = await findHandedIn(input);
+  const mock = await findGradable(input);
 
   if (!mock) {
     return [];
   }
 
   const grading = await loadMockGrading(mock);
-  return gradeMockPaper({ grading, mock, verdicts: readMockVerdicts(mock.verdicts) }).unresolved;
+  const graded = gradeMockPaper({ grading, mock, verdicts: readMockVerdicts(mock.verdicts) });
+
+  const sections = new Map(
+    graded.questions.map((question) => [question.item.id, question.section]),
+  );
+
+  return graded.unresolved.filter((itemId) => isFinal(mock, sections.get(itemId) ?? Infinity));
 }
 
 async function loadPracticedLanguage(mock: MockSitting): Promise<string | null> {
@@ -49,9 +67,15 @@ export async function gradeMockTypedAnswer({
   mockId: string;
   userId: string;
 }): Promise<void> {
-  const mock = await findHandedIn({ mockId, userId });
+  const mock = await findGradable({ mockId, userId });
+  const section = mock && getAskedItemIds(mock.conditions).find((entry) => entry.itemId === itemId);
 
-  if (!mock || itemId in readMockVerdicts(mock.verdicts)) {
+  if (
+    !mock ||
+    !section ||
+    !isFinal(mock, section.section) ||
+    itemId in readMockVerdicts(mock.verdicts)
+  ) {
     return;
   }
 
@@ -82,6 +106,6 @@ export async function gradeMockTypedAnswer({
       ${itemId}::text,
       jsonb_build_object('credit', ${Number(verdict.isCorrect)}::int, 'isCorrect', ${verdict.isCorrect}::boolean)
     )
-    WHERE id = ${mockId}::uuid AND status = 'handedIn'
+    WHERE id = ${mockId}::uuid AND status IN ('active', 'handedIn')
   `;
 }

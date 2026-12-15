@@ -1,6 +1,8 @@
 import "server-only";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
+import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { isStillAsked } from "../../library/items/item-image";
 import { routeNextModule } from "../scoring/adaptive-routing";
@@ -85,6 +87,16 @@ function advanceConditions({
   };
 }
 
+/** A typed answer in the section just closed, which a model may need to grade. */
+function hasTypedAnswer({ mock, section }: { mock: MockSitting; section: number }): boolean {
+  const asked = new Set(mock.conditions.sections[section]?.itemIds);
+
+  return mock.answers.some((draft) => {
+    const answer = readMockAnswer(draft.answer);
+    return asked.has(draft.itemId) && answer !== null && "text" in answer;
+  });
+}
+
 function refuseHandIn({
   mock,
   now,
@@ -167,6 +179,24 @@ export async function submitMockSection({
       tx,
       userId: owned.userId,
     });
+
+    // Its typed answers are final now: grading them while the learner sits the next section
+    // leaves the hand-in nothing to wait for.
+    if (hasTypedAnswer({ mock: current, section })) {
+      await oweFollowUps({
+        db: tx,
+        followUps: [
+          {
+            input: {
+              mockId: mock.id,
+              timeZone: getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone }),
+            },
+            kind: "settleMock",
+          },
+        ],
+        userId: owned.userId,
+      });
+    }
 
     return "next" as const;
   });
