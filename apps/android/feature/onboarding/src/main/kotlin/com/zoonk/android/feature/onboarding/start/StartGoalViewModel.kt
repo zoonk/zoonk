@@ -38,6 +38,7 @@ import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathOnboardingDraftEdit
+import com.zoonk.api.models.SetupReplacement
 import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -526,22 +527,23 @@ class StartGoalViewModel(
                 attemptId = attempt.attemptId,
             )
         }
+        val replacing = confirmed
+        val started = visit.number
         viewModelScope.launch {
-            val outcome =
-                if (releaseConfirmed()) {
-                    store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent)
-                } else {
-                    if (card != null && replacementError != null) {
-                        isSending = false
-                        update { it.copy(screen = card) }
-                        return@launch
-                    }
-                    WriteOutcome.Failed
-                }
+            val replacement = replacing?.let { SetupReplacement(UUID.fromString(it.draftId), it.goalIds.map(UUID::fromString)) }
+            val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent, replacement)
             isSending = false
             if (sentBy != null && sessionKey != sentBy) return@launch
+            if (card != null && outcome !is WriteOutcome.Done && outcome !is WriteOutcome.Obsolete &&
+                (outcome as? WriteOutcome.Refused)?.refusal !is Refusal.MaterialUnavailable
+            ) {
+                replacementFailure.send(started, outcome.startError())
+                update { it.copy(screen = card) }
+                return@launch
+            }
             when (outcome) {
                 is WriteOutcome.Done -> {
+                    if (replacing != null && confirmed == replacing) rememberCard(null)
                     showDraft(outcome.value, submittedMaterial)
                 }
 

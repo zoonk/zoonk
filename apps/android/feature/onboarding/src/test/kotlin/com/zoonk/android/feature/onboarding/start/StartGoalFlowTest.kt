@@ -1133,8 +1133,9 @@ class StartGoalFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_read_again)).performClick()
         rule.waitForIdle()
 
-        val (draftId, input) = api.releases.single()
-        assertEquals(DRAFT_ID, draftId)
+        assertTrue(api.releases.isEmpty())
+        val input = requireNotNull(api.understandCalls.single().replacing)
+        assertEquals(UUID.fromString(DRAFT_ID), input.draftId)
         assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID).map(UUID::fromString), input.goalIds)
         assertTrue(api.archived.isEmpty())
         assertEquals(listOf(source.id), api.understandCalls.single().sourceIds)
@@ -1150,10 +1151,16 @@ class StartGoalFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
         rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
 
-        assertEquals(1, api.releases.size)
+        assertTrue(api.releases.isEmpty())
         assertEquals(1, api.created.size)
         assertTrue(api.archived.isEmpty())
-        assertTrue(api.understandCalls.isEmpty())
+        assertEquals(
+            UUID.fromString(DRAFT_ID),
+            api.understandCalls
+                .single()
+                .replacing
+                ?.draftId,
+        )
     }
 
     @Test

@@ -324,7 +324,10 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func understand(goal: String, material: SentMaterial, token: String) async throws
+  func understand(
+    goal: String, material: SentMaterial, replacing: Components.Schemas.SetupReplacement?,
+    token: String
+  ) async throws
     -> OnboardingDraft
   {
     let output = try await clients.perform(token: token) { client in
@@ -334,11 +337,14 @@ struct OnboardingAPI: Sendable {
             goal: goal,
             language: Self.language,
             materialIntent: material.intent,
+            replacing: replacing.map { .init(value1: $0) },
             sourceIds: material.sourceIDs,
             timeZone: TimeZone.current.identifier)))
     }
 
     switch output {
+    case .conflict:
+      throw OnboardingError.refused
     case .created(let response):
       return try response.body.json
     case .accepted(let response):

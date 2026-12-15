@@ -68,6 +68,7 @@ export const onboardingPaths = {
           description: "The free plan's small AI calls are used up for now",
         },
         "403": guestRefusalResponse,
+        "409": conflictResponse,
         "422": {
           ...unprocessableEntityResponse,
           description:

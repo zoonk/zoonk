@@ -61,10 +61,15 @@ final class OnboardingStore {
   }
 
   /// The new draft's id, once its card has been read, so the card opens on it.
-  func understand(goal: String, material: SentMaterial) async throws -> String {
+  func understand(
+    goal: String, material: SentMaterial, replacing: Components.Schemas.SetupReplacement? = nil
+  ) async throws -> String {
     try await ensureSession()
-    let created = try await cache.onboardingWrite { [api] identity in
-      try await api.understand(goal: goal, material: material, token: identity.bearerToken)
+    let created = try await cache.onboardingWrite(
+      invalidating: replacing == nil ? [] : [.goals, .learningProfile]
+    ) { [api] identity in
+      try await api.understand(
+        goal: goal, material: material, replacing: replacing, token: identity.bearerToken)
     }
 
     resume.invalidate()
