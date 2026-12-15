@@ -528,10 +528,15 @@ class StartGoalViewModel(
             )
         }
         val replacing = confirmed
+        if (replacing != null) savedCard = null
         val started = visit.number
         viewModelScope.launch {
             val replacement = replacing?.let { SetupReplacement(UUID.fromString(it.draftId), it.goalIds.map(UUID::fromString)) }
             val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent, replacement)
+            if (replacing != null && confirmed == replacing && outcome !is WriteOutcome.Done) {
+                if (outcome is WriteOutcome.Failed) verifyConfirmation(replacing)
+                savedCard = confirmed
+            }
             isSending = false
             if (sentBy != null && sessionKey != sentBy) return@launch
             if (card != null && outcome !is WriteOutcome.Done && outcome !is WriteOutcome.Obsolete &&
@@ -735,6 +740,17 @@ class StartGoalViewModel(
 
     /** A draft's material back in the box. What it was for isn't: words say it again, or the learner picks it again. */
     private fun restoreDraftMaterial(draft: PathOnboardingDraft) = composer.restore(draft.sources)
+
+    private suspend fun verifyConfirmation(card: ConfirmedCard) {
+        val draft = store.drafts[card.draftId]
+        draft.refresh()
+        if (confirmed != card) return
+        val current =
+            draft.state.value.value
+                ?.goalId
+                ?.toString()
+        if (draft.freshState.value !is LoadState.Loaded || current != card.goalIds.first()) rememberCard(null)
+    }
 
     private suspend fun releaseConfirmed(): Boolean {
         val card = confirmed ?: return true

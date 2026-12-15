@@ -430,6 +430,12 @@ private struct GoalStartFlow: View {
     composer.items = goal.material
   }
 
+  private func forgetUncertainCard(_ confirmation: DraftVisit.Confirmation?) {
+    guard let confirmation, confirmation.goals.ids == visit.confirmation?.goals.ids else { return }
+    onboarding.draft(id: confirmation.draft.id).invalidate(rereadsWhileShown: false)
+    visit.confirmation = nil
+  }
+
   private func rewrite(_ revision: DraftRevision) {
     guard let shown = shownDraft else { return }
     let goal = SentGoal(draft: shown, keeping: composer.items, revision: revision)
@@ -462,8 +468,9 @@ private struct GoalStartFlow: View {
     }
 
     sending = Task {
+      let confirmation = visit.confirmation
       do {
-        let replacement = visit.confirmation.map {
+        let replacement = confirmation.map {
           Components.Schemas.SetupReplacement(draftId: $0.draft.id, goalIds: $0.goals.ids)
         }
         try Task.checkCancellation()
@@ -482,6 +489,7 @@ private struct GoalStartFlow: View {
         composer.handedOff()
         draft = .draft(id: id, sentHere: true)
       } catch is CancellationError {
+        forgetUncertainCard(confirmation)
         // The session changed meanwhile.
         if !Task.isCancelled {
           path = []
@@ -494,7 +502,12 @@ private struct GoalStartFlow: View {
         // Back at the box with the words, the choice and the material still there to send.
         composer.items = composer.items.marking(unavailable: ids)
         path = []
+      } catch let refusal as OnboardingError where refusal.isAnswer && confirmation != nil {
+        guard !Task.isCancelled, let confirmation else { return }
+        visit.editError = GoalError.starting(refusal)
+        draft = .draft(id: confirmation.draft.id, sentHere: false)
       } catch {
+        forgetUncertainCard(confirmation)
         guard !Task.isCancelled else {
           return
         }

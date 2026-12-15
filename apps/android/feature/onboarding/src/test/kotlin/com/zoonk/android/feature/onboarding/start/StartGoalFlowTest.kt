@@ -1143,9 +1143,28 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun losingTheRewriteReplyDoesNotReopenTheArchivedGoal() {
+        api.draft = understoodDraft()
+        returnToConfirmedCard()
+        api.refusal = ApiException(ApiError.Unavailable)
+        rule.runOnIdle { vm().rewrite(api.draft, "study statistics", "en") }
+        rule.waitForIdle()
+        api.refusal = null
+        val fresh =
+            api.createResult.goals
+                .single()
+                .copy(id = UUID.fromString(EXAM_GOAL_ID))
+        api.createResult = api.createResult.copy(goals = listOf(fresh))
+        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(EXAM_GOAL_ID), navigator.currentRoute) }
+        assertEquals(2, api.created.size)
+    }
+
+    @Test
     fun rewritingAfterThePlanWasRevealedCannotArchiveIt() {
         api.draft = understoodDraft()
         returnToConfirmedCard()
+        api.draft = api.draft.copy(goalId = UUID.fromString(GOAL_ID))
         api.refusal = ApiException(ApiError.Unavailable, status = 409)
         rule.runOnIdle { vm().rewrite(api.draft, "study statistics", "en") }
         rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()

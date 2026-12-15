@@ -44,7 +44,7 @@ function toLimitOutcome({
   availableAt?: Date | string | null;
   resource: string;
 }): StartUnderstandingOutcome {
-  if (GOAL_LIMITS.has(resource)) {
+  if (tier === "guest" && GOAL_LIMITS.has(resource)) {
     return { status: "needsAccount" };
   }
 
