@@ -10,12 +10,8 @@
   "explain_now_you_know": "f72df42d2b991fd7dc2b516e68d51f2d594f99c37300d40e810dfb70ecdf0b5d",
   "explain_one_question": "cc5b3bfa696af9f3fa44f3456b1d55b5f9eef5fd9c30ef833f147682f39f5626",
   "explain_phase_find": "e7bd5e1f93888b444b2d4313d2a00ba59223bbb580cc4a0a31b915b3a7de934a",
-  "explain_phase_find_line": "ab3e92dfe648b5b50381ae021dcd29df6fec02c79aada7719ccb3b175250ad3e",
   "explain_phase_read": "6ee71f2bc92b9117aa969b19d580b10d0c48613fc9f7a734b226b465dd2e684a",
-  "explain_phase_read_line": "bd6c82fcd600bab5434d0509d2739ece468c5a9793114e8b4d92382db5ca9ff2",
   "explain_phase_write": "0ee24ac5288a8d1c5186a1f1f5996aa52701a4bb53b534781dc368b0f42089fb",
-  "explain_phase_write_line": "16d2a73f0c78a71b819c20554e9ffcbf33233940e66533c1e6c367a9a2fe6553",
-  "explain_phase_write_review": "4f055dcf990fce5aa5997b39aa62a24b45fc4b9d8d7fe6790b8ea0e53bf8cadd",
   "explain_quick": "684c19603aacbca8cdde1d4a6c5c85f6e6e3da9d47b73e069078783481e81105",
   "explain_recap": "c15a642e84bf8e6f87fdd40165ce449b747e13cf25e396641f9f26fd2c736102",
   "explain_see": "4eb81abb2319b78ac05b515458fcb5a14748f7c9f0c868dc051c22272bc879fa",
@@ -28,12 +24,8 @@
 <resources>
     <string name="explain_writing">Açıklamanı hazırlıyoruz</string>
     <string name="explain_phase_read">Sorunu okuyoruz</string>
-    <string name="explain_phase_read_line">Sorunu okuyoruz…</string>
     <string name="explain_phase_find">Daha önce sorulmuş mu diye bakıyoruz</string>
-    <string name="explain_phase_find_line">Uygun bir açıklama arıyoruz…</string>
     <string name="explain_phase_write">Yaklaşık 5 kısa ekran hazırlıyoruz</string>
-    <string name="explain_phase_write_line">%1$d. ekranı hazırlıyoruz…</string>
-    <string name="explain_phase_write_review">Bilgilerin doğruluğunu kontrol ediyoruz…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">Kısa açıklama · %1$s</string>
     <string name="explain_one_question">En sonda 1 kısa soru</string>

@@ -21,14 +21,14 @@ function isCyrillicTwin({ model, text }: { model: VocabularyModel; text: string 
 const RULES = {
   Sentence:
     "Merge a Latin Serbian sentence into its Cyrillic twin in the same organization. The Cyrillic sentence must transliterate to the Latin text, ignoring case. Move lesson, screen and pronunciation-review links, keep the Cyrillic lesson link where both exist, update spoken screens and regenerate sentence orders. Delete the Latin sentence. A merge cannot be reverted.",
-  Word: "Merge a Latin Serbian word into its Cyrillic twin in the same organization. The Cyrillic word must transliterate to the Latin text, ignoring case. Fix any tiles still using the Latin spelling first. Move lesson, screen, pronunciation-guide and learner links. Keep existing Cyrillic lesson links and pronunciation guides on conflicts. Keep the earliest learned date and the highest pronunciation stage, breaking ties by the latest review then update, with a sentence from either review if needed. Delete the Latin word. A merge cannot be reverted.",
+  Word: "Merge a Latin Serbian word into its Cyrillic twin in the same organization. The Cyrillic word must transliterate to the Latin text, ignoring case. Fix any tiles still using the Latin spelling first. Move lesson, screen, pronunciation-guide and learner links. Keep existing Cyrillic lesson links and pronunciation guides on conflicts. Keep the latest review of each meaning, the earliest learned date and the highest pronunciation stage, breaking ties by the latest review then update, with a sentence from either review if needed. Delete the Latin word. A merge cannot be reverted.",
 };
 
 async function loadReferences(db: TransactionClient, model: VocabularyModel, id: string) {
   const where = model === "Word" ? { wordId: id } : { sentenceId: id };
   const select = { lessonId: true } as const;
 
-  const [steps, links, reviews, learners, guides] = await Promise.all([
+  const [steps, links, reviews, learners, guides, meanings] = await Promise.all([
     db.step.findMany({
       orderBy: { id: "asc" },
       select: { ...select, id: true, kind: true },
@@ -40,6 +40,7 @@ async function loadReferences(db: TransactionClient, model: VocabularyModel, id:
     db.pronunciationReview.count({ where }),
     model === "Word" ? db.learnerWord.count({ where: { wordId: id } }) : 0,
     model === "Word" ? db.wordPronunciation.count({ where: { wordId: id } }) : 0,
+    model === "Word" ? db.wordMeaningReview.count({ where: { wordId: id } }) : 0,
   ]);
 
   return {
@@ -47,7 +48,7 @@ async function loadReferences(db: TransactionClient, model: VocabularyModel, id:
     learners,
     lessonIds: [...new Set([...steps, ...links].map((row) => row.lessonId))].toSorted(),
     links: links.length,
-    reviews,
+    reviews: reviews + meanings,
     spokenStepIds: steps.filter((step) => step.kind === "spokenAnswer").map((step) => step.id),
     stepIds: steps.map((step) => step.id),
   };
@@ -98,6 +99,7 @@ function defineMerge<Model extends VocabularyModel>(model: Model) {
       if (
         !source ||
         !target ||
+        source.readingKey !== target.readingKey ||
         source.targetLanguage !== "sr" ||
         target.targetLanguage !== "sr" ||
         source.organizationId !== target.organizationId ||

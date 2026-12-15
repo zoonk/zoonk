@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { Eyebrow } from "../../_components/eyebrow";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { TaskFrame } from "../../shell/task-frame";
-import { CharacterRow, SoundNote } from "../conversation/conversation-parts";
+import { CharacterRow } from "../conversation/conversation-parts";
 import { useTaskActivity, useTaskRoleNoun } from "./exam-speaking-labels";
 import { PrepTimer } from "./prep-timer";
 import { SpeakingCard } from "./speaking-card";
@@ -29,11 +29,13 @@ export function ExamTaskIntro({
   examTask,
   exitHref,
   footer,
+  note,
 }: {
   conversation: LanguageConversationView;
   examTask: ExamTaskView;
   exitHref: string;
   footer: ReactNode;
+  note: ReactNode;
 }) {
   const t = useExtracted();
   const title = useExamTaskTitle();
@@ -76,7 +78,7 @@ export function ExamTaskIntro({
         <SpeakingCard card={examTask.card} language={conversation.targetLanguage} />
       </TaskAsideContent>
 
-      <SoundNote />
+      {note}
     </TaskFrame>
   );
 }

@@ -1,16 +1,21 @@
 import { findBareLatexText } from "@zoonk/utils/bare-latex";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { findMath } from "@zoonk/utils/math-spans";
 import { countWords, replaceEmDashes } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
+import { decodeHtmlEntities } from "../_utils/html-entities";
 import { countListeningVoices } from "../audio/listening-voices";
 import { normalizeTypedAnswer } from "../grading/typed-answer-match";
+import { findPlainTextProblems, stripProseEmphasis } from "../language/learner-text";
 import { fitsTypedQuestion } from "./listening-answer-fit";
 import {
   LISTENING_GENDERS,
+  LISTENING_QUESTION_FORMATS,
   type ListeningQuestion,
   type ListeningQuestionFormat,
   type ListeningSet,
   type ListeningTurn,
+  buildListeningSetSchema,
 } from "./listening-set-schema";
 
 /**
@@ -25,9 +30,6 @@ const TITLE_ASIDES = /\[[^\]]*\]|\([^)]*\)/gu;
 const TITLE_EMPHASIS = /[*_]+/gu;
 const WRITTEN_NOTATION = /[`\\[\](){}~|<>#［］（）]/u;
 const EMPHASIS_MARKS = /[*_]/u;
-
-const PAIRED_PROSE_EMPHASIS =
-  /(?<![\p{L}\p{M}\p{N}*_])(?<mark>\*{1,3}|_{1,3})(?<words>\p{L}[\p{L}\p{M}]*(?:[ ,.'’!?-]+\p{L}[\p{L}\p{M}]*)*[,.!?]?)\k<mark>(?![\p{L}\p{M}\p{N}*_])/gu;
 
 const SPACES = /\s+/gu;
 
@@ -50,7 +52,7 @@ function cleanSpokenLine(text: string): string {
     return line;
   }
 
-  return line.replaceAll(PAIRED_PROSE_EMPHASIS, "$<words>");
+  return stripProseEmphasis(line);
 }
 
 /**
@@ -141,10 +143,20 @@ function toKnownSkill(skill: number, request: ListeningSetRequest): number {
   return skill >= 1 && skill <= request.skillCount ? skill : 1;
 }
 
+const questionsSchema = buildListeningSetSchema({
+  accents: null,
+  formats: LISTENING_QUESTION_FORMATS,
+}).shape.questions;
+
 export function repairListeningSet(set: ListeningSet, request: ListeningSetRequest): ListeningSet {
+  const questions = questionsSchema.parse(mapJsonStrings(set.questions, decodeHtmlEntities));
+
   const turns = mergeTurns(
     set.turns
-      .map((turn) => ({ speaker: turn.speaker.trim(), text: cleanSpokenLine(turn.text) }))
+      .map((turn) => ({
+        speaker: decodeHtmlEntities(turn.speaker).trim(),
+        text: cleanSpokenLine(decodeHtmlEntities(turn.text)),
+      }))
       .filter((turn) => turn.text.length > 0),
   );
 
@@ -152,15 +164,17 @@ export function repairListeningSet(set: ListeningSet, request: ListeningSetReque
   const script = getScriptText(turns);
 
   return {
-    questions: sortByEvidence(set.questions, script)
+    questions: sortByEvidence(questions, script)
       .slice(0, request.count)
       .map((question) => ({ ...question, skill: toKnownSkill(question.skill, request) })),
     speakers: set.speakers
-      .map((speaker) => ({ ...speaker, name: speaker.name.trim() }))
+      .map((speaker) => ({ ...speaker, name: decodeHtmlEntities(speaker.name).trim() }))
       .filter((speaker) => speaking.has(speaker.name)),
     title: toTitle({
-      questions: set.questions,
-      title: cleanLine(set.title.replaceAll(TITLE_ASIDES, " ").replaceAll(TITLE_EMPHASIS, "")),
+      questions,
+      title: cleanLine(
+        decodeHtmlEntities(set.title).replaceAll(TITLE_ASIDES, " ").replaceAll(TITLE_EMPHASIS, ""),
+      ),
     }),
     turns,
   };
@@ -226,6 +240,18 @@ function findSpokenNotation(text: string): string[] {
   }
 
   return WRITTEN_NOTATION.test(text) || EMPHASIS_MARKS.test(text) || findMath(text) ? [text] : [];
+}
+
+/** Check the selected draft without asking for another. Core checks the rich question text. */
+export function findListeningRenderProblems(set: ListeningSet): string[] {
+  return findPlainTextProblems([
+    set.title,
+    set.speakers.map((speaker) => speaker.name),
+    set.turns.map((turn) => turn.text),
+    set.questions.flatMap((question) =>
+      question.format === "typed" ? question.acceptedAnswers : [],
+    ),
+  ]);
 }
 
 function findScriptProblems(set: ListeningSet): string[] {

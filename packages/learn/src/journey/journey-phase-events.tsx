@@ -3,11 +3,12 @@
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { RotateCcwIcon } from "lucide-react";
+import { LockIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { KindIcon } from "../_components/kind-tile";
 import { ListRowChevronSpace } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
+import { useChallengeCallGateTitle } from "../language/conversation/challenge-call-gate";
 import { LearnLink } from "../learn-link";
 import { usePlanScreen } from "../plan/plan-context";
 import { type JourneyPathLinks } from "./journey-links";
@@ -104,7 +105,9 @@ export function CheckpointRow({
   const t = useExtracted();
   const { goal } = usePlanScreen();
   const isDone = checkpoint.state === "done";
-  const isPlace = phaseRail === "place" && checkpoint.startable;
+  const gateTitle = useChallengeCallGateTitle();
+  const locked = checkpoint.locked && !isDone;
+  const isPlace = phaseRail === "place" && checkpoint.startable && !locked;
   const rail = railProps(phaseRail === "place" && !isPlace ? "ahead" : phaseRail);
 
   const content = (
@@ -148,7 +151,15 @@ export function CheckpointRow({
       {...rail}
     >
       {content}
-      <RowChevron />
+      {locked ? (
+        <LockIcon
+          aria-label={gateTitle}
+          className="text-muted-foreground size-4 shrink-0"
+          role="img"
+        />
+      ) : (
+        <RowChevron />
+      )}
     </LearnLink>
   );
 }

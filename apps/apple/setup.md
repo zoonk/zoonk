@@ -64,6 +64,8 @@ The local `ZoonkCore` Swift package holds the hand-written wire models (`ZoonkWi
 
 `scripts/api-client.mts` builds the standalone `ZoonkAPIGenerator` package once per toolchain in release mode (`~/.cache/zoonk/api-client-tool`) and caches the generated Swift sources by content hash of `openapi.json`, `openapi-generator-config.yaml`, and `ZoonkAPIGenerator` (`~/.cache/zoonk/api-client`). `make`, `pnpm iphone`, `pnpm ipad`, worktree setup, and the Xcode schemes run it automatically, so fresh worktrees copy the cached Swift files in milliseconds without compiling or running `swift-openapi-generator` during `xcodebuild`. Run `make -C apps/apple api-client` to populate or refresh them directly.
 
+Xcode lists a package's source files when it opens the project, before a scheme's pre-action runs, so files the pre-action writes into an empty `Generated/` would compile only on the next build. `ZoonkAPI`'s `GeneratedClient` build plugin therefore copies `Generated/*.swift` into the build folder when Xcode plans the build, after the pre-action, and the first build of a fresh checkout or `DerivedData` compiles the client. Xcode asks once to trust the plugin; command-line builds pass `-skipPackagePluginValidation`.
+
 The committed `ZoonkAPI/Sources/ZoonkAPI/openapi.json` file is an OpenAPI 3.0 compatibility projection generated from the same schemas as the public OpenAPI 3.1 contract. It must not be edited by hand. After changing the contract, run one command from the repository root:
 
 ```sh
@@ -78,7 +80,7 @@ The standalone `ZoonkAPIGenerator` package runs `swift-openapi-generator` and th
 
 ## StoreKit testing
 
-The shared `Zoonk` scheme activates `Zoonk/Resources/StoreKit/Subscriptions.storekit` when the app runs from Xcode. This test-only file contains the Plus monthly and yearly products and is excluded from the app bundle. The `pnpm iphone` and `pnpm ipad` launchers install the built app directly and therefore do not attach the scheme's StoreKit configuration; use Xcode Run when local product data is required.
+The shared `Zoonk` scheme activates `Zoonk/Resources/StoreKit/Subscriptions.storekit` when the app runs from Xcode. This test-only file contains the Plus monthly and yearly products and is excluded from the app bundle. The `pnpm iphone` and `pnpm ipad` launchers install the built app directly and therefore do not attach the scheme's StoreKit configuration; use Xcode Run when local product data is required. To see the store with those products without Xcode, write its pictures: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/SubscriptionStoreShots` (add `TEST_DESTINATION='platform=iOS Simulator,id=<udid>'` for an iPad or iPhone Duo).
 
 Set `APPLE_IAP_ALLOW_XCODE_TRANSACTIONS=true` in `apps/api/.env.local` before testing an end-to-end purchase from Xcode. This opt-in is accepted only outside production, and the Xcode transaction verifier defaults to the Debug bundle identifier `com.zoonk.dev`.
 

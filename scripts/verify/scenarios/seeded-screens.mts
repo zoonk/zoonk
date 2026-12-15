@@ -66,7 +66,7 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     from: "/today",
     id: "mock.flagged.save-failed",
     prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" }, state: "mock-ready" },
-    proof: "Try again before you move on",
+    proof: "Your answer isn't saved yet",
     proofWithin: "[role=status]",
     reach: [{ click: "Start" }, { click: "Not sure" }, { press: "Escape" }],
     screen: "/mock/[mock]",

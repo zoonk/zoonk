@@ -7,7 +7,12 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useEffect, useRef, useState } from "react";
 import { startActivityAudio } from "../../activities/_utils/activity-audio";
 
-type PracticeSound = { audioUrl: string | null; text: string; takeClip?: SpokenTakeClip };
+type PracticeSound = {
+  audioUrl: string | null;
+  text: string;
+  respelling: string | null;
+  takeClip?: SpokenTakeClip;
+};
 
 async function playClip({
   clip,
@@ -98,12 +103,20 @@ export function usePracticeWordAudio({ language, take }: { language: string; tak
       return;
     }
 
-    const slowly = () => speak({ rate: SLOW_RATE, segments: [word] });
+    const segment = word.respelling
+      ? word.audioUrl && { audioUrl: word.audioUrl, text: null }
+      : word;
+
+    if (!segment) {
+      return;
+    }
+
+    const slowly = () => speak({ rate: SLOW_RATE, segments: [segment] });
 
     if (mode === "slow") {
       slowly();
     } else {
-      speak({ onDone: mode === "compare" ? slowly : undefined, segments: [word] });
+      speak({ onDone: mode === "compare" ? slowly : undefined, segments: [segment] });
     }
   };
 

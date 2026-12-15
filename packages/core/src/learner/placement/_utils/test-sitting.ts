@@ -33,11 +33,13 @@ import { SITTING_ANSWER_FILTER } from "./placement-answers";
  * owes the questions a plan build skipped for a learner who passed placement by.
  */
 export async function openTestSitting({
+  focusChoiceAtStart,
   goal,
   now,
   offer,
   planId,
 }: {
+  focusChoiceAtStart: string | null;
   goal: Pick<Goal, "details" | "id" | "planRevealedAt" | "userId">;
   now: Date;
   offer: Pick<SittingOffer, "kind" | "questions">;
@@ -54,6 +56,11 @@ export async function openTestSitting({
             ? record
             : {
                 ...record,
+                ...(offer.kind === "continuation" &&
+                  record.summary && {
+                    previousSuggestion: record.summary.suggested.flatMap(({ areas }) => areas),
+                  }),
+                focusChoiceAtStart,
                 sitting: {
                   answered: 0,
                   id: randomUUID(),

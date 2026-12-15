@@ -76,8 +76,11 @@ export async function loadSessionAnswers({
     ORDER BY answered_at ASC
   `;
 
+  const dueItemIds = getDueItemIds(blocks);
+
   const answers = rows.map(({ writingTask, writingVersion, ...answer }) => ({
     ...answer,
+    itemId: dueItemIds.has(answer.id) ? answer.id : answer.itemId,
     ...(writingVersion === "firstDraft" && {
       writingTask: writingTaskSchema.safeParse(writingTask).data ?? null,
     }),
@@ -97,7 +100,7 @@ export async function loadSessionAnswers({
             ${writingIds.length > 0 ? sql`OR ${SAVED_WRITING_ITEM} = ANY(${writingIds}::text[])` : sql``})
         `;
 
-  return classifyAnswers({ answers, dueItemIds: getDueItemIds(blocks), history });
+  return classifyAnswers({ answers, dueItemIds, history });
 }
 
 export function countOpenedCapsules({

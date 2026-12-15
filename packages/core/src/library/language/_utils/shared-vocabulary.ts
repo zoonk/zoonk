@@ -3,7 +3,8 @@ import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-le
 import { prisma } from "@zoonk/db";
 import { normalizeWordKey } from "../../../player/contracts/build-word-bank-options";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
-import { isInStoredScript, toStoredRomanization } from "./romanization";
+import { computesRomanization, isInStoredScript, toStoredRomanization } from "./romanization";
+import { readingKey } from "./word-reading";
 
 type SharedVocabularyInput = {
   content: LanguageLessonContent;
@@ -32,7 +33,12 @@ function findBankWords({
 }: Omit<BankWordsInput, "provenance">) {
   return prisma.word.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { organizationId, targetLanguage, word: { in: [...texts], mode: "insensitive" } },
+    where: {
+      organizationId,
+      readingKey: "",
+      targetLanguage,
+      word: { in: [...texts], mode: "insensitive" },
+    },
   });
 }
 
@@ -119,85 +125,96 @@ export async function saveBankWords({
 
 async function saveWords({
   content,
+  learnerLanguage,
   organizationId,
   provenance,
   targetLanguage,
 }: SharedVocabularyInput) {
   const written = toProvenanceData(provenance);
-  const romanizations = new Map(content.words.map((word) => [word.word, word.romanization]));
+  const cards = new Map(content.words.map((word) => [word.word, word]));
 
   const texts = inStoredScript({
     targetLanguage,
     texts: [...new Set(content.words.flatMap((word) => [word.word, ...word.distractors]))],
   });
 
-  const romanizationOf = (word: string) =>
-    toStoredRomanization({
+  const data = texts.map((word) => {
+    const card = cards.get(word);
+
+    const romanization = toStoredRomanization({
       language: targetLanguage,
-      romanization: romanizations.get(word) ?? null,
+      romanization: card?.romanization ?? null,
       text: word,
     });
 
-  await prisma.word.createMany({
-    data: texts.map((word) => ({
+    const key = readingKey({
+      language: targetLanguage,
+      readingIpa: card?.readingIpa,
+      romanization,
+    });
+
+    return {
       ...written,
+      ...(key && card ? { meaning: card.translation, readingLanguage: learnerLanguage } : {}),
       organizationId,
-      romanization: romanizationOf(word),
+      readingKey: key,
+      romanization,
       targetLanguage,
       word,
-    })),
-    skipDuplicates: true,
+    };
   });
 
-  const rows = await prisma.word.findMany({
-    where: { organizationId, targetLanguage, word: { in: texts } },
+  return prisma.$transaction(async (tx) => {
+    await tx.word.createMany({ data, skipDuplicates: true });
+
+    const rows = await tx.word.findMany({
+      where: {
+        OR: data.map(({ readingKey: key, word }) => ({ readingKey: key, word })),
+        organizationId,
+        targetLanguage,
+      },
+    });
+
+    const computed = computesRomanization(targetLanguage);
+
+    await Promise.all(
+      rows.flatMap((row) => {
+        const romanization = data.find((item) => item.word === row.word)?.romanization;
+
+        if (!romanization || romanization === row.romanization || (!computed && row.romanization)) {
+          return [];
+        }
+
+        return [
+          tx.word.updateMany({
+            data: { ...written, romanization },
+            where: { id: row.id, romanization: row.romanization },
+          }),
+        ];
+      }),
+    );
+
+    await tx.wordPronunciation.createMany({
+      data: rows.flatMap((row) => {
+        const card = cards.get(row.word);
+
+        return card?.pronunciation
+          ? [
+              {
+                ...written,
+                pronunciation: card.pronunciation,
+                tip: card.tip,
+                userLanguage: learnerLanguage,
+                wordId: row.id,
+              },
+            ]
+          : [];
+      }),
+      skipDuplicates: true,
+    });
+
+    return new Map(rows.map((row) => [row.word, row.id]));
   });
-
-  await Promise.all(
-    rows.flatMap((row) => {
-      const romanization = romanizationOf(row.word);
-
-      return romanization && romanization !== row.romanization
-        ? [prisma.word.update({ data: { ...written, romanization }, where: { id: row.id } })]
-        : [];
-    }),
-  );
-
-  return new Map(rows.map((row) => [row.word, row.id]));
-}
-
-async function savePronunciations({
-  content,
-  learnerLanguage,
-  provenance,
-  wordIdsByText,
-}: {
-  content: LanguageLessonContent;
-  learnerLanguage: string;
-  provenance: LibraryProvenance;
-  wordIdsByText: ReadonlyMap<string, string>;
-}) {
-  const written = toProvenanceData(provenance);
-
-  await Promise.all(
-    content.words.flatMap((word) => {
-      const wordId = wordIdsByText.get(word.word);
-
-      if (!wordId || !word.pronunciation) {
-        return [];
-      }
-
-      const guide = { ...written, pronunciation: word.pronunciation, tip: word.tip };
-
-      return [
-        prisma.wordPronunciation.upsert({
-          create: { ...guide, userLanguage: learnerLanguage, wordId },
-          update: guide,
-          where: { wordPronunciation: { userLanguage: learnerLanguage, wordId } },
-        }),
-      ];
-    }),
-  );
 }
 
 async function saveSentences({
@@ -259,13 +276,6 @@ export async function saveSharedVocabulary(
     saveWords(input),
     saveSentences(input),
   ]);
-
-  await savePronunciations({
-    content: input.content,
-    learnerLanguage: input.learnerLanguage,
-    provenance: input.provenance,
-    wordIdsByText,
-  });
 
   return { sentenceIdsByText, wordIdsByText };
 }

@@ -14,6 +14,7 @@ import { renderLearnScreen } from "../_test-utils/learn-screen";
 import { allowMicrophone } from "../_test-utils/microphone";
 import {
   type Actions,
+  ROUND_ID,
   openPractice,
   practiceEntries,
   practiceFeedback,
@@ -309,6 +310,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(iSaidItRight()).not.toBeInTheDocument();
     await expect.element(verdict("Almost there")).toBeVisible();
     await expect.element(page.getByText("What we heard")).toBeVisible();
+    await expect.element(page.getByText("The electron is a crowd", { exact: true })).toBeVisible();
     expect(segments()[0]).toBe("almost");
 
     // The note goes with its verdict.
@@ -461,7 +463,9 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     answer.resolve({ recording: "notWanted", status: "disputed" });
 
-    await expect.poll(() => finish.mock.calls).toStrictEqual([[{ answerIds: [takeId] }]]);
+    await expect
+      .poll(() => finish.mock.calls)
+      .toStrictEqual([[{ answerIds: [takeId], roundId: ROUND_ID }]]);
   });
 
   it("stops counting a take in 'Say it again', leaving its Try again, and ends a round with nothing counted where it was opened", async () => {

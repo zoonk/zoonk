@@ -75,6 +75,7 @@ async function recordSpokenSayIt({
       userId,
     }),
     findPronunciationReviewWords({
+      lessonId: lesson.lessonId,
       missedIn: content.targetText,
       targetLanguage: content.language,
       words: grade.wordsToPractice.map((word) => word.text),
@@ -230,6 +231,7 @@ export async function gradeSayIt({
         step: {
           id: lesson.step.id,
           learnerLanguage: lesson.language,
+          lessonId: lesson.lessonId,
           romanization: lesson.step.content.romanization,
           storedContent: lesson.step.content,
           targetLanguage: lesson.step.content.language,

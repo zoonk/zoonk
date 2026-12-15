@@ -23,6 +23,7 @@ export async function gradeSpokenRecording({
   step: {
     id: string;
     learnerLanguage: string;
+    lessonId?: string;
     romanization?: string | null;
     storedContent: unknown;
     targetLanguage: string;
@@ -66,6 +67,7 @@ export async function gradeSpokenRecording({
 
   const wordsToPractice = await loadPracticeWords({
     learnerLanguage: step.learnerLanguage,
+    lessonId: step.lessonId,
     targetLanguage: step.targetLanguage,
     words: match.isCorrect ? [] : pickWordsToExplain(match.words),
   });

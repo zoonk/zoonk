@@ -13,8 +13,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.theme.LocalMoreContrast
 
-enum class GoalRingTrack { Default, Today }
+enum class GoalRingTrack { Default, Week, Today, Reminder }
+
+@Composable
+fun studyTrackColor() = MaterialTheme.colorScheme.onSurface.copy(alpha = if (LocalMoreContrast.current) 0.5f else 0.2f)
 
 /**
  * A day's share of its goal as a ring (main's `GoalRing`), filled in the progress color from the
@@ -36,7 +40,9 @@ fun GoalRing(
     val trackColor =
         when (track) {
             GoalRingTrack.Default -> onSurface.copy(alpha = 0.1f)
-            GoalRingTrack.Today -> onSurface.copy(alpha = 0.25f)
+            GoalRingTrack.Week -> studyTrackColor()
+            GoalRingTrack.Today -> onSurface.copy(alpha = if (LocalMoreContrast.current) 0.65f else 0.35f)
+            GoalRingTrack.Reminder -> MaterialTheme.colorScheme.tertiary.copy(alpha = if (LocalMoreContrast.current) 0.8f else 0.5f)
         }
 
     Box(modifier.size(size).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {

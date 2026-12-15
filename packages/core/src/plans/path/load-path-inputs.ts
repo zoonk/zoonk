@@ -18,6 +18,7 @@ import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
 import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
+import { withLessonSubjects } from "./lesson-subject";
 
 /** A set prepared between lessons can follow a change of subjects or focus until the learner acts on a stop. */
 export async function loadPathSet(
@@ -193,7 +194,7 @@ export async function loadPathInputs({
   });
 
   const { items, reopenedItemIds } = reopenWrittenTestOuts({
-    items: context.items,
+    items: withLessonSubjects(context.items, context.state.graph),
     unprovenSkillIds: loaded.unprovenWrittenSkillIds,
   });
 

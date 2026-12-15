@@ -135,17 +135,27 @@ export function readsItself(sentence: { sentence: string; translation: string })
   return normalizeDistractorKey(sentence.translation) === normalizeDistractorKey(sentence.sentence);
 }
 
+/** A sentence's saved answers as the tiles each screen compares: reading the sentence's, listening the translation's. */
+export function serializeSentenceOrders(orders: {
+  otherSentenceOrders: readonly string[];
+  otherTranslationOrders: readonly string[];
+}): Pick<SerializedSentence, "otherSentenceOrders" | "otherTranslationOrders"> {
+  return {
+    otherSentenceOrders: orders.otherSentenceOrders.map((order) => segmentWords(order)),
+    otherTranslationOrders: orders.otherTranslationOrders.map((order) =>
+      segmentLearnerWords(order),
+    ),
+  };
+}
+
 function serializeSentence(sentence: SentenceDataInput): SerializedSentence {
   return {
+    ...serializeSentenceOrders(sentence),
     audioUrl: sentence.audioUrl,
     distractors: [...sentence.distractors],
     explanation: sentence.explanation,
     id: sentence.id,
     ordersPending: sentence.ordersPending,
-    otherSentenceOrders: sentence.otherSentenceOrders.map((order) => segmentWords(order)),
-    otherTranslationOrders: sentence.otherTranslationOrders.map((order) =>
-      segmentLearnerWords(order),
-    ),
     readsItself: readsItself(sentence),
     romanization: sentence.romanization,
     sentence: sentence.sentence,
@@ -215,7 +225,7 @@ function buildStepReadingPromptWords({
   });
 }
 
-function serializeStep(step: StepDataInput): SerializedStep | null {
+export function serializeStep(step: StepDataInput): SerializedStep | null {
   if (!isExerciseKind(step.kind)) {
     return null;
   }

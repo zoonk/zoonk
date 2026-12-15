@@ -1,14 +1,19 @@
 import {
+  APICallError,
   NoObjectGeneratedError,
   Output,
   generateText,
   streamText,
   tool,
   wrapLanguageModel,
+  wrapProvider,
 } from "ai";
-import { MockLanguageModelV4, convertArrayToReadableStream } from "ai/test";
+import { MockLanguageModelV4, MockProviderV4, convertArrayToReadableStream } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { noPromptTrainingMiddleware } from "../data-protection";
+import { promptCacheMiddleware } from "../prompt-cache";
+import { checkSentenceOrders } from "../tasks/language/check-sentence-orders";
 import { type AiGeneration, registerAiGenerationSink } from "./ai-generation-sink";
 import {
   type BilledCall,
@@ -17,6 +22,9 @@ import {
   meterBilledCalls,
 } from "./billed-calls";
 import { runTaskGeneration, streamTaskGeneration } from "./run-task-generation";
+
+vi.mock("server-only", () => ({}));
+vi.mock("../tasks/language/check-sentence-orders.prompt.md", () => ({ default: "Check orders." }));
 
 const MODEL = "openai/gpt-6-sol";
 const SYSTEM_PROMPT = "You name courses.";
@@ -75,13 +83,15 @@ function nameCourse(text: string, inputTokens?: number) {
 
 function watchLoggedRuns() {
   const logged: AiGeneration[] = [];
+  const pending: AiGeneration[] = [];
 
   registerAiGenerationSink("ai-calls", (generation) => {
-    logged.push(generation);
+    (generation.pending ? pending : logged).push(generation);
   });
 
   return {
     logged,
+    pending,
     runs: () =>
       logged.map(({ failed, provenance }) => ({
         failed: failed === true,
@@ -99,7 +109,78 @@ describe("billed calls", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     globalThis.zoonkAiGenerationSinks = undefined;
+  });
+
+  it.each([
+    new DOMException("private detail", "AbortError"),
+    new DOMException("private detail", "TimeoutError"),
+    new APICallError({
+      isRetryable: false,
+      message: "private detail",
+      requestBodyValues: {},
+      statusCode: 503,
+      url: "https://example.test",
+    }),
+  ])("records an unanswered $name without billing it or keeping the prompt", async (error) => {
+    const log = watchLoggedRuns();
+    const billed: BilledCall[] = [];
+
+    const model = new MockLanguageModelV4({
+      doGenerate: async () => {
+        throw error;
+      },
+      modelId: MODEL,
+      provider: "gateway",
+    });
+
+    vi.stubGlobal(
+      "AI_SDK_DEFAULT_PROVIDER",
+      wrapProvider({
+        languageModelMiddleware: [
+          noPromptTrainingMiddleware,
+          promptCacheMiddleware,
+          billedCallMiddleware,
+        ],
+        provider: new MockProviderV4({ languageModels: { [MODEL]: model } }),
+      }),
+    );
+
+    const analytics = { contentScope: "personal", distinctId: "learner", goalId: "goal" } as const;
+
+    const run = meterBilledCalls(billed, () =>
+      checkSentenceOrders({
+        analytics,
+        learnerLanguage: "en",
+        model: MODEL,
+        sentences: [
+          {
+            sentence: "private prompt",
+            sentenceCandidates: ["example"],
+            translation: "example",
+            translationCandidates: [],
+          },
+        ],
+        targetLanguage: "pt",
+      }),
+    );
+
+    await expect(run).rejects.toBe(error);
+    expect(log.runs()).toStrictEqual([{ failed: true, inputTokens: undefined }]);
+
+    expect(log.logged[0]).toMatchObject({
+      context: analytics,
+      provenance: { model: MODEL },
+      task: "check-sentence-orders",
+    });
+
+    expect(log.pending.map((entry) => entry.provenance.runId)).toStrictEqual([
+      log.logged[0]?.provenance.runId,
+    ]);
+
+    expect(JSON.stringify(log)).not.toContain("private");
+    expect(billed).toHaveLength(0);
   });
 
   it("logs the call behind a run whose answer fails its schema, marked failed", async () => {
@@ -133,7 +214,7 @@ describe("billed calls", () => {
     expect(log.runs()).toStrictEqual([{ failed: true, inputTokens: 1000 }]);
   });
 
-  it("logs a streamed answer once it ends, even when its output then fails its schema", async () => {
+  it("marks a billed stream failed when the structured answer fails its schema", async () => {
     const log = watchLoggedRuns();
 
     const { generation, provenance } = streamTaskGeneration({
@@ -146,7 +227,7 @@ describe("billed calls", () => {
 
     await expect(generation.output).rejects.toThrow();
     await expect(provenance).resolves.toMatchObject({ usage: { inputTokens: 1000 } });
-    expect(log.runs()).toStrictEqual([{ failed: false, inputTokens: 1000 }]);
+    expect(log.runs()).toStrictEqual([{ failed: true, inputTokens: 1000 }]);
   });
 
   it("counts the tokens of the steps a stream finished before a later step failed", async () => {
@@ -187,7 +268,7 @@ describe("billed calls", () => {
     await generation.consumeStream();
 
     await expect(provenance).resolves.toMatchObject({ usage: { inputTokens: 700 } });
-    expect(log.runs()).toStrictEqual([{ failed: false, inputTokens: 700 }]);
+    expect(log.runs()).toStrictEqual([{ failed: true, inputTokens: 700 }]);
   });
 
   it("logs a stream stopped after a billed step as failed, with that step's tokens", async () => {

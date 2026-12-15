@@ -39,6 +39,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.AnsweredMark
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.api.models.CheckpointQuestionsInner
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.SayItListeningInput
@@ -122,7 +123,7 @@ class QuestionBlockViewModel(
     private val store: QuestionBlockStore,
     choices: TodayChoices,
     private val sessions: SessionSource,
-    private val now: () -> Long = SystemClock::elapsedRealtime,
+    now: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel(),
     RunControls {
     /** The block's visit: a finish that didn't save says so only on it. */
@@ -145,7 +146,7 @@ class QuestionBlockViewModel(
 
     internal val sessionId get() = key.sessionId
 
-    private var shownAt = now()
+    internal val questionClock = QuestionClock(now)
     private val shownRead = MutableStateFlow<BlockQuestions?>(null)
 
     /** The block as this visit plays it; null until a say-it's place is decided, which waits on the day's choices. */
@@ -215,7 +216,7 @@ class QuestionBlockViewModel(
         val begun = read.begin()
         run.value = begun
         saying.value = read.sayIt?.takeIf { begun.index == read.sayItIndex && begun.phase == RunPhase.Answering }?.let(::sayItState)
-        shownAt = now()
+        questionClock.restart()
     }
 
     override fun startDrill() = run.update { it?.start() }
@@ -225,7 +226,7 @@ class QuestionBlockViewModel(
         answer: Answer,
         sender: AnswerSender,
     ) {
-        send(Submission.of(question, answer, sender, now() - shownAt, unsaved = sent))
+        send(Submission.of(question, answer, sender, questionClock.durationMs(), unsaved = sent))
     }
 
     override fun retry() {
@@ -262,7 +263,7 @@ class QuestionBlockViewModel(
     override fun next(questions: List<Question>) {
         if (run.value?.phase == RunPhase.AlreadyAnswered) return reread()
         if (run.value?.phase !is RunPhase.Checked) return
-        shownAt = now()
+        questionClock.restart()
         run.update { it?.next(questions) }
         val read = shownRead.value
         val sayIt = read?.sayIt
@@ -348,7 +349,7 @@ class QuestionBlockViewModel(
             }
         saying.value = state.copy(lesson = state.lesson.copy(phase = LessonPhase.Checking))
         viewModelScope.launch {
-            when (val result = store.listenSayIt(key, step.id, answer, attemptId, now() - shownAt, reason)) {
+            when (val result = store.listenSayIt(key, step.id, answer, attemptId, questionClock.durationMs(), reason)) {
                 is MutationResult.Done -> {
                     sayItAnswered(result.value.toStepResult(null))
                 }

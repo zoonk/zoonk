@@ -86,7 +86,7 @@
   "mindmaps_save_map_failed": "8ba1a2b618ab12c5c2b0134657db2f3fe73e565b2bf0a19a76ea64c4806506f3",
   "mindmaps_save_named": "da4ae5bb7f31072a12093c617ae1d7a631feab3f48ec42dde682bd599a449a1b",
   "mindmaps_saved": "380b0a16b6650c9c58968248af84dc05c929c52a1fcb605b67b8a113450b3d0b",
-  "mindmaps_saved_empty": "01ab0b32a493c914c7c5bd48a162a47ecca1667801291537f82342179e0f7a67",
+  "mindmaps_saved_empty": "741a9f5040dc0eda97e0720365d1192f6df9cb91ee8cb4425fdc0b7a909c4389",
   "mindmaps_saved_named": "bca87cbd0861bbd96b51585c6636856dc530658d6c460a3e0215dc9d946035c5",
   "mindmaps_saved_state": "be6fc66d881a398211a2f2c0ca5ecd7497662e98c7b28ed0889c7e28df628670",
   "mindmaps_share": "860ef941fd5cc059cd478bce76d7cf64169132d606730321bdd3c820774c4d38",
@@ -231,7 +231,7 @@
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">Mostrar todos os %1$s</string>
     <string name="mindmaps_lessons_empty">Ainda não tem mapas de aulas. Cada aula termina com um.</string>
-    <string name="mindmaps_saved_empty">Você ainda não salvou nada. Toque no ícone de salvar em um mapa para guardar ele aqui.</string>
+    <string name="mindmaps_saved_empty">Para guardar um mapa aqui, toque no ícone de salvar.</string>
     <string name="mindmaps_no_longer_available">Não estão mais disponíveis</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Remover</string>
@@ -338,6 +338,8 @@
     <string name="mindmaps_refused_line">Tente outro tópico.</string>
     <string name="mindmaps_own_failed_title">Não foi possível criar este mapa</string>
     <string name="mindmaps_own_failed_line">Algo deu errado por aqui. Tente de novo.</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">O arquivo usado para criar este mapa não está mais na sua biblioteca. Adicione-o novamente para criar o mapa.</string>
     <string name="mindmaps_delete_private">O link deixa de funcionar. Os arquivos que você adicionou continuam na sua biblioteca.</string>
     <string name="mindmaps_delete_public">Ele sai da sua lista. Qualquer pessoa ainda pode encontrar o mapa.</string>
     <string name="mindmaps_delete_failed">Não foi possível excluir este mapa. Tente de novo.</string>
@@ -350,6 +352,4 @@
     <string name="mindmaps_learn_about_question">aprender sobre “%1$s”</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">Crie o seu</string>
-    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
-    <string name="mindmaps_material_missing">O arquivo usado para criar este mapa não está mais na sua biblioteca. Adicione-o novamente para criar o mapa.</string>
 </resources>

@@ -60,6 +60,7 @@ async function twoSittings() {
   const complete = (runId: string) =>
     completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: lesson.id });
 
+  vi.setSystemTime(new Date(now.getTime() + 33 * 60_000));
   return { complete, runIds: [first.run.runId, second.run.runId] as const, session, user };
 }
 
@@ -128,11 +129,11 @@ describe("session lesson focus settlement", () => {
     const results = await Promise.allSettled(runIds.map((runId) => complete(runId)));
 
     expect(results.map((result) => result.status)).toStrictEqual(["fulfilled", "fulfilled"]);
-    await expect(creditedSeconds(runIds)).resolves.toBe(1800);
+    await expect(creditedSeconds(runIds)).resolves.toBe(120);
 
     await expect(
       prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ timeSpentSeconds: 1800 });
+    ).resolves.toMatchObject({ timeSpentSeconds: 120 });
   });
 
   it("credits a session lesson's focused duration once when its later sitting finishes first", async () => {
@@ -141,6 +142,6 @@ describe("session lesson focus settlement", () => {
 
     await expect(complete(later)).resolves.toMatchObject({ status: "completed" });
     await expect(complete(earlier)).resolves.toMatchObject({ status: "completed" });
-    await expect(creditedSeconds(runIds)).resolves.toBe(1800);
+    await expect(creditedSeconds(runIds)).resolves.toBe(120);
   });
 });

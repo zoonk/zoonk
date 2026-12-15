@@ -51,12 +51,9 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -72,6 +69,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TextButton
@@ -419,19 +417,18 @@ private fun Agreement(navigator: AppNavigator) {
     val terms = stringResource(R.string.account_terms).replace(' ', '\u00a0')
     val privacy = stringResource(R.string.account_privacy).replace(' ', '\u00a0')
     val sentence = stringResource(R.string.account_agreement, terms, privacy)
-    val linkStyle = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
     val text =
         buildAnnotatedString {
             append(sentence)
             listOf(terms to AppRoute.Terms, privacy to AppRoute.Privacy).forEach { (label, page) ->
                 val start = sentence.indexOf(label)
                 if (start >= 0) {
-                    addLink(LinkAnnotation.Clickable(label, linkStyle) { navigator.open(page) }, start, start + label.length)
+                    addLink(LinkAnnotation.Clickable(label) { navigator.open(page) }, start, start + label.length)
                 }
             }
         }
 
-    Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    LinkText(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

@@ -1,7 +1,6 @@
 "use client";
 
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
-import { HEARD_WORD_TONE, HeardWordLabel } from "@zoonk/learn/speech/heard-word";
 import { SoundsLike } from "@zoonk/learn/speech/sounds-like";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { Button } from "@zoonk/ui/components/button";
@@ -12,7 +11,6 @@ import { useId, useState } from "react";
 import { type SpokenAnswerHeard } from "../lesson-player-types";
 import { usePracticeWordAudio } from "./use-practice-word-audio";
 
-type HeardWord = SpokenAnswerHeard["words"][number];
 type PracticeWord = SpokenAnswerHeard["wordsToPractice"][number];
 
 function PracticeWordButton({
@@ -24,7 +22,7 @@ function PracticeWordButton({
   isSelected: boolean;
   onSelect: () => void;
   panelId: string;
-  word: HeardWord;
+  word: PracticeWord;
 }) {
   return (
     <button
@@ -35,12 +33,11 @@ function PracticeWordButton({
         "bg-destructive/10 hover:bg-destructive/15",
         isSelected &&
           "bg-destructive/20 hover:bg-destructive/20 contrast-more:ring-destructive contrast-more:ring-2",
-        HEARD_WORD_TONE[word.status],
       )}
       onClick={onSelect}
       type="button"
     >
-      <HeardWordLabel word={word} />
+      {word.text}
     </button>
   );
 }
@@ -76,14 +73,18 @@ function PracticePanel({
               {t("Your answer")}
             </Button>
           )}
-          <Button onClick={() => onPlay(false)} size="sm" variant="outline">
-            <Volume2Icon aria-hidden="true" />
-            {t("Listen")}
-          </Button>
-          <Button onClick={() => onPlay(true)} size="sm" variant="outline">
-            <SnailIcon aria-hidden="true" />
-            {t("Slowly")}
-          </Button>
+          {(word.audioUrl || !word.respelling) && (
+            <>
+              <Button onClick={() => onPlay(false)} size="sm" variant="outline">
+                <Volume2Icon aria-hidden="true" />
+                {t("Listen")}
+              </Button>
+              <Button onClick={() => onPlay(true)} size="sm" variant="outline">
+                <SnailIcon aria-hidden="true" />
+                {t("Slowly")}
+              </Button>
+            </>
+          )}
         </span>
       </div>
       {word.tip && (
@@ -93,12 +94,6 @@ function PracticePanel({
       )}
     </div>
   );
-}
-
-function findPracticeIndex(practice: readonly PracticeWord[], word: HeardWord): number {
-  return word.status === "correct"
-    ? -1
-    : practice.findIndex((item) => item.text === word.text && item.status === word.status);
 }
 
 export function localTake(dispute: SpokenDispute | null | undefined, visible = true): Blob | null {
@@ -124,6 +119,8 @@ export function LessonSpokenWords({
 
   const audio = usePracticeWordAudio({ language, take });
 
+  const canCompare = word && audio.canCompare(word);
+
   const select = (index: number) => {
     const next = practice[index];
     setSelected(index);
@@ -135,34 +132,33 @@ export function LessonSpokenWords({
 
   return (
     <div className="flex flex-col gap-2" data-slot="lesson-spoken-words">
-      <p className="text-muted-foreground text-sm font-medium">{t("What we heard")}</p>
-      <p className="text-lg leading-relaxed">
-        {heard.words.length === 0 && heard.transcript}
-        {heard.words.map((item, index) => {
-          const key = `${item.text}-${index}`;
-          const practiceIndex = findPracticeIndex(practice, item);
-
-          return practiceIndex === -1 ? (
-            <span className={cn("me-1.5 inline-block", HEARD_WORD_TONE[item.status])} key={key}>
-              <HeardWordLabel word={item} />
-            </span>
-          ) : (
+      {heard.transcript && (
+        <>
+          <p className="text-muted-foreground text-sm font-medium">{t("What we heard")}</p>
+          <p className="text-lg leading-relaxed" lang={language}>
+            {heard.transcript}
+          </p>
+        </>
+      )}
+      {(practice.length > 1 || canCompare) && (
+        <div className="flex flex-wrap gap-1.5" lang={language}>
+          {practice.map((item, index) => (
             <PracticeWordButton
-              isSelected={practiceIndex === selected}
-              key={key}
-              onSelect={() => select(practiceIndex)}
+              isSelected={index === selected}
+              key={item.text}
+              onSelect={() => select(index)}
               panelId={panelId}
               word={item}
             />
-          );
-        })}
-      </p>
+          ))}
+        </div>
+      )}
       {word && (
         <PracticePanel
           id={panelId}
           language={language}
           onPlay={(slow) => void audio.play(word, slow ? "slow" : "normal")}
-          onReplay={audio.canCompare(word) ? () => void audio.play(word, "take") : undefined}
+          onReplay={canCompare ? () => void audio.play(word, "take") : undefined}
           word={word}
         />
       )}

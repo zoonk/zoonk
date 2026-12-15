@@ -100,7 +100,7 @@ class UpNextTest {
     fun aLessonWhoseWriterStoppedSaysSoUntilItsWrittenAgainElsewhere() {
         answer(LessonReadiness.Status.FAILED, LessonReadiness.Status.GENERATING)
         show()
-        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_failed)).assertExists()
         rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
 
         after(5_000)
@@ -111,13 +111,27 @@ class UpNextTest {
     }
 
     @Test
+    fun retryingAnUnfinishedLessonStartsOnlyThatLesson() {
+        settled = LessonReadiness.Status.FAILED
+        show()
+        assertEquals(0, harness.api.starts.size)
+
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
+        rule.waitForIdle()
+
+        val (goalId, start) = harness.api.starts.single()
+        assertEquals(writing.goalId, goalId)
+        assertEquals(writing.stop.key, start.stopKey)
+    }
+
+    @Test
     fun aLessonItsChecksSetAsideSaysSoAndStopsAsking() {
         settled = LessonReadiness.Status.FAILED
         setAside = true
         show()
 
         rule.onNodeWithText(appString(R.string.player_set_aside_title)).assertExists()
-        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_failed)).assertDoesNotExist()
         after(10_000)
         assertEquals(1, reads)
     }
@@ -129,7 +143,7 @@ class UpNextTest {
         after(601_000)
 
         rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
-        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_lesson_failed)).assertDoesNotExist()
     }
 
     @Test

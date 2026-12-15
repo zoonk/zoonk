@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Main's `LessonSpokenWords`: the sentence as heard, each word marked right, different or missed.
-/// A word to practice is a button: picking it plays it at normal speed, then slowly, and shows how
-/// it sounds and its tip.
 struct LessonSpokenWordsView: View {
   @Environment(\.lessonAudio) private var audio
   @Environment(\.colorSchemeContrast) private var contrast
@@ -11,23 +8,26 @@ struct LessonSpokenWordsView: View {
 
   let heard: SpokenHeard
   let language: String
+  var transcript: String?
   var take: Data?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text("What we heard", tableName: "Player")
-        .typeStyle(.meta.weight(.medium))
-        .foregroundStyle(.mutedForeground)
+      if let transcript, !transcript.isEmpty {
+        Text("What we heard", tableName: "Player")
+          .typeStyle(.body.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+        Text(verbatim: transcript)
+          .typeStyle(.section.weight(.regular))
+      }
 
-      FlowLayout(spacing: 6) {
-        ForEach(Array(heard.words.enumerated()), id: \.offset) { _, word in
-          if word.status != .correct,
-            let index = heard.wordsToPractice.firstIndex(where: { $0.text == word.text })
-          {
+      if heard.wordsToPractice.count > 1 || heard.wordsToPractice.first.map(canCompare) == true {
+        FlowLayout(spacing: 6) {
+          ForEach(Array(heard.wordsToPractice.enumerated()), id: \.offset) { index, word in
             Button {
               select(index)
             } label: {
-              HeardWordText(word: word)
+              Text(verbatim: word.text)
                 .padding(.horizontal, 4)
                 .background(
                   .destructive.opacity(index == selected ? 0.2 : 0.1),
@@ -42,12 +42,10 @@ struct LessonSpokenWordsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(index == selected ? .isSelected : [])
-          } else {
-            HeardWordText(word: word)
           }
         }
+        .typeStyle(.section.weight(.regular))
       }
-      .typeStyle(.section.weight(.regular))
 
       if heard.wordsToPractice.indices.contains(selected) {
         practice(heard.wordsToPractice[selected])
@@ -90,11 +88,15 @@ struct LessonSpokenWordsView: View {
     SoundsLikeLine(word: word.text, respelling: word.respelling, language: language)
   }
 
+  private func canCompare(_ word: SpokenHeard.PracticeWord) -> Bool {
+    take != nil && playback.clip(for: word) != nil
+  }
+
   @ViewBuilder
   private func listenButtons(_ word: SpokenHeard.PracticeWord) -> some View {
-    if canPlay(word) {
+    if canPlay(word) || canCompare(word) {
       FlowLayout(spacing: 6) {
-        if take != nil, playback.clip(for: word) != nil {
+        if canCompare(word) {
           Button {
             play(word, rates: [], compare: true)
           } label: {
@@ -106,23 +108,25 @@ struct LessonSpokenWordsView: View {
           }
         }
 
-        Button {
-          play(word, rates: [1])
-        } label: {
-          Label {
-            Text("Listen", tableName: "Player")
-          } icon: {
-            Image(systemName: "speaker.wave.2")
+        if canPlay(word) {
+          Button {
+            play(word, rates: [1])
+          } label: {
+            Label {
+              Text("Listen", tableName: "Player")
+            } icon: {
+              Image(systemName: "speaker.wave.2")
+            }
           }
-        }
 
-        Button {
-          play(word, rates: [LessonAudio.slowRate])
-        } label: {
-          Label {
-            Text("Slowly", tableName: "Player")
-          } icon: {
-            SnailIcon()
+          Button {
+            play(word, rates: [LessonAudio.slowRate])
+          } label: {
+            Label {
+              Text("Slowly", tableName: "Player")
+            } icon: {
+              SnailIcon()
+            }
           }
         }
       }
@@ -132,7 +136,8 @@ struct LessonSpokenWordsView: View {
   }
 
   private func canPlay(_ word: SpokenHeard.PracticeWord) -> Bool {
-    word.audioUrl.flatMap(URL.init(string:)) != nil || audio.speak != nil
+    word.audioUrl.flatMap(URL.init(string:)) != nil
+      || (word.respelling == nil && audio.speak != nil)
   }
 
   private func select(_ index: Int) {
@@ -185,7 +190,7 @@ final class SpokenWordPlayback {
       for rate in rates {
         guard !Task.isCancelled else { return }
 
-        if let speak = audio.speak {
+        if word.respelling == nil, let speak = audio.speak {
           await speak(word.text, language, recording, rate)
         } else if let recording {
           await audio.play(recording, rate: rate)
