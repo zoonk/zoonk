@@ -1,5 +1,5 @@
 /** Vercel builds on the Node 26 its project setting names, so pnpm skips downloading devEngines' runtime. */
-export const BUILD_ENV = { PNPM_CONFIG_RUNTIME: "false" };
+export const BUILD_ENV = { PNPM_CONFIG_RUNTIME: "false", ZOONK_TRIM_BUILD_CACHE: "1" };
 
 export const PROJECTS = [
   {

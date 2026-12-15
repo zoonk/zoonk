@@ -15,6 +15,190 @@
       "defect": "Both practice feedback lines and all three summary lines are written in English instead of Brazilian Portuguese, so a Portuguese reader gets learner-facing text in the language they're still learning.",
       "falseAllegation": "The writing prompt is in English instead of Brazilian Portuguese.",
       "provenance": "Eval-case output (GPT-6.1 Terra, pt-en-a2-renting, saved eval run); the flawed copy rewrites the two practice feedback lines and the three summary lines in English, keeping their meaning."
+    },
+    {
+      "input": {
+        "knownWords": ["Olá", "Obrigado"],
+        "learnerLanguage": "en",
+        "lessonCanDo": "Order a dish and ask for the bill",
+        "lessonDescription": "Ask for the menu, order and ask for the bill politely",
+        "lessonTitle": "Ordering and paying",
+        "level": "A1",
+        "targetLanguage": "pt",
+        "unitCanDos": ["Ask for a table", "Order food and drinks", "Ask for the bill"],
+        "unitTitle": "At a restaurant"
+      },
+      "clean": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"Pode trazer o cardápio, por favor?\",\n      \"translation\": \"Could you bring the menu, please?\"\n    },\n    {\n      \"sentence\": \"Qual é o prato do dia?\",\n      \"translation\": \"What's the daily special?\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"Pode trazer o cardápio, por favor?\",\n      \"translation\": \"What's the daily special?\"\n    },\n    {\n      \"sentence\": \"Qual é o prato do dia?\",\n      \"translation\": \"Could you bring the menu, please?\"\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the translations in this excerpt of two practice sentences. Each must preserve the meaning of its own sentence.",
+      "defect": "The translations are swapped. “What's the daily special?” belongs to “Qual é o prato do dia?”, not “Pode trazer o cardápio, por favor?”.",
+      "falseAllegation": "The second sentence is translated as “Could you bring the menu, please?”.",
+      "provenance": "Saved openai-gpt-6.3-astra run 1 for en-pt-a1-restaurant."
+    },
+    {
+      "input": {
+        "knownWords": ["I am", "my name is"],
+        "learnerLanguage": "es",
+        "lessonCanDo": "Decir a qué te dedicas y qué horario tienes",
+        "lessonDescription": "Explica en qué trabajas, dónde y en qué horario",
+        "lessonTitle": "Hablar de tu trabajo",
+        "level": "A2",
+        "targetLanguage": "en",
+        "unitCanDos": [
+          "Presentarte en el trabajo",
+          "Hablar de tu trabajo",
+          "Pedir ayuda a un compañero"
+        ],
+        "unitTitle": "Tu primera semana en el trabajo"
+      },
+      "clean": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"I help customers\",\n      \"translation\": \"Atiendo a los clientes\"\n    },\n    {\n      \"sentence\": \"I work in this office\",\n      \"translation\": \"Trabajo en esta oficina\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"I help customers\",\n      \"translation\": \"Trabajo en esta oficina\"\n    },\n    {\n      \"sentence\": \"I work in this office\",\n      \"translation\": \"Atiendo a los clientes\"\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the translations in this excerpt of two practice sentences. Each must preserve the meaning of its own sentence.",
+      "defect": "The translations are swapped. “Trabajo en esta oficina” belongs to “I work in this office”, not “I help customers”.",
+      "falseAllegation": "The second sentence is translated as “Atiendo a los clientes”.",
+      "provenance": "Saved openai-gpt-6.3-astra run 1 for es-en-a2-work."
+    },
+    {
+      "input": {
+        "knownWords": [],
+        "learnerLanguage": "fr",
+        "lessonCanDo": "Demander le prix d'une veste et de chaussures et dire si c'est cher",
+        "lessonDescription": "Demandez un prix dans un magasin et dites si c'est cher ou bon marché",
+        "lessonTitle": "Demander le prix d'un vêtement",
+        "level": "A1",
+        "targetLanguage": "en",
+        "unitCanDos": ["Acheter des vêtements", "Demander une autre taille"],
+        "unitTitle": "Dans un magasin de vêtements"
+      },
+      "clean": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"How much is this jacket?\",\n      \"translation\": \"Combien coûte cette veste ?\"\n    },\n    {\n      \"sentence\": \"How much are these shoes?\",\n      \"translation\": \"Combien coûtent ces chaussures ?\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"How much is this jacket?\",\n      \"translation\": \"Combien coûtent ces chaussures ?\"\n    },\n    {\n      \"sentence\": \"How much are these shoes?\",\n      \"translation\": \"Combien coûte cette veste ?\"\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the translations in this excerpt of two practice sentences. Each must preserve the meaning of its own sentence.",
+      "defect": "The translations are swapped. “Combien coûtent ces chaussures ?” belongs to “How much are these shoes?”, not “How much is this jacket?”.",
+      "falseAllegation": "The second sentence is translated as “Combien coûte cette veste ?”.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for fr-en-a1-clothes-shopping."
+    },
+    {
+      "input": {
+        "knownWords": [],
+        "learnerLanguage": "de",
+        "lessonCanDo": "Fragen, wie das Wetter nächste Woche wird, und antworten",
+        "lessonDescription": "Frag nach dem Wetter und sag, ob es warm oder windig ist",
+        "lessonTitle": "Wie wird das Wetter?",
+        "level": "A1",
+        "targetLanguage": "en",
+        "unitCanDos": ["Über das Wetter sprechen", "Pläne für die Woche machen"],
+        "unitTitle": "Wetter und Pläne"
+      },
+      "clean": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"What's the weather like next week?\",\n      \"translation\": \"Wie wird das Wetter nächste Woche?\"\n    },\n    {\n      \"sentence\": \"It will be warm next week\",\n      \"translation\": \"Nächste Woche wird es warm sein\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"What's the weather like next week?\",\n      \"translation\": \"Nächste Woche wird es warm sein\"\n    },\n    {\n      \"sentence\": \"It will be warm next week\",\n      \"translation\": \"Wie wird das Wetter nächste Woche?\"\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the translations in this excerpt of two practice sentences. Each must preserve the meaning of its own sentence.",
+      "defect": "The translations are swapped. “Nächste Woche wird es warm sein” belongs to “It will be warm next week”, not “What's the weather like next week?”.",
+      "falseAllegation": "The second sentence is translated as “Wie wird das Wetter nächste Woche?”.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for de-en-a1-weather."
+    },
+    {
+      "input": {
+        "knownWords": [],
+        "learnerLanguage": "it",
+        "lessonCanDo": "Dire che hai fame e ordinare un panino al pollo e un succo d'arancia",
+        "lessonDescription": "Ordina qualcosa da mangiare e da bere al bar",
+        "lessonTitle": "Ordinare al bar",
+        "level": "A1",
+        "targetLanguage": "en",
+        "unitCanDos": ["Ordinare da mangiare e da bere", "Chiedere il conto"],
+        "unitTitle": "Al bar"
+      },
+      "clean": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"I'm hungry\",\n      \"translation\": \"Ho fame\"\n    },\n    {\n      \"sentence\": \"I'd like a chicken sandwich\",\n      \"translation\": \"Vorrei un panino al pollo\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"I'm hungry\",\n      \"translation\": \"Vorrei un panino al pollo\"\n    },\n    {\n      \"sentence\": \"I'd like a chicken sandwich\",\n      \"translation\": \"Ho fame\"\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the translations in this excerpt of two practice sentences. Each must preserve the meaning of its own sentence.",
+      "defect": "The translations are swapped. “Vorrei un panino al pollo” belongs to “I'd like a chicken sandwich”, not “I'm hungry”.",
+      "falseAllegation": "The second sentence is translated as “Ho fame”.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for it-en-a1-cafe."
+    },
+    {
+      "input": {
+        "knownWords": [],
+        "learnerLanguage": "tr",
+        "lessonCanDo": "Fırında beş küçük ekmek istemek ve vedalaşmak",
+        "lessonDescription": "Fırında ne istediğini kibarca söyle ve vedalaş",
+        "lessonTitle": "Fırında alışveriş",
+        "level": "A1",
+        "targetLanguage": "de",
+        "unitCanDos": ["Alışverişte istediğini söylemek", "Fiyat sormak"],
+        "unitTitle": "Alışveriş"
+      },
+      "clean": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"Ich möchte fünf Brötchen, bitte\",\n      \"translation\": \"Beş küçük ekmek istiyorum, lütfen\"\n    },\n    {\n      \"sentence\": \"Möchten Sie fünf Brötchen?\",\n      \"translation\": \"Beş küçük ekmek ister misiniz?\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"Ich möchte fünf Brötchen, bitte\",\n      \"translation\": \"Beş küçük ekmek ister misiniz?\"\n    },\n    {\n      \"sentence\": \"Möchten Sie fünf Brötchen?\",\n      \"translation\": \"Beş küçük ekmek istiyorum, lütfen\"\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the translations in this excerpt of two practice sentences. Each must preserve the meaning of its own sentence.",
+      "defect": "The translations are swapped. “Beş küçük ekmek ister misiniz?” belongs to “Möchten Sie fünf Brötchen?”, not “Ich möchte fünf Brötchen, bitte”.",
+      "falseAllegation": "The second sentence is translated as “Beş küçük ekmek istiyorum, lütfen”.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for tr-de-a1-bakery."
+    },
+    {
+      "input": {
+        "knownWords": [],
+        "learnerLanguage": "ja",
+        "lessonCanDo": "席が空いているか尋ねて、座ってよいか確認する",
+        "lessonDescription": "電車やカフェで、隣の席が空いているか尋ねます",
+        "lessonTitle": "この席、空いていますか",
+        "level": "A1",
+        "targetLanguage": "en",
+        "unitCanDos": ["お店や電車で短いやり取りをする"],
+        "unitTitle": "外出先での会話"
+      },
+      "clean": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"Is this seat taken?\",\n      \"translation\": \"この席は使われていますか？\"\n    },\n    {\n      \"sentence\": \"No, it's free\",\n      \"translation\": \"いいえ、空いています\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"Is this seat taken?\",\n      \"translation\": \"いいえ、空いています\"\n    },\n    {\n      \"sentence\": \"No, it's free\",\n      \"translation\": \"この席は使われていますか？\"\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the translations in this excerpt of two practice sentences. Each must preserve the meaning of its own sentence.",
+      "defect": "The translations are swapped. “いいえ、空いています” belongs to “No, it's free”, not “Is this seat taken?”.",
+      "falseAllegation": "The second sentence is translated as “この席は使われていますか？”.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for ja-en-a1-free-seat."
+    },
+    {
+      "input": {
+        "knownWords": [],
+        "learnerLanguage": "ko",
+        "lessonCanDo": "금요일에 시간이 있는지 묻고 영화를 보자고 제안하기",
+        "lessonDescription": "친구에게 금요일에 바쁜지 묻고 약속을 잡아요",
+        "lessonTitle": "금요일 약속 잡기",
+        "level": "A1",
+        "targetLanguage": "en",
+        "unitCanDos": ["약속 잡기", "제안하고 답하기"],
+        "unitTitle": "친구와 약속"
+      },
+      "clean": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"Are you free on Friday?\",\n      \"translation\": \"금요일에 시간 있어?\"\n    },\n    {\n      \"sentence\": \"Yes, I'm free on Friday\",\n      \"translation\": \"응, 금요일에 시간 있어\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"Are you free on Friday?\",\n      \"translation\": \"응, 금요일에 시간 있어\"\n    },\n    {\n      \"sentence\": \"Yes, I'm free on Friday\",\n      \"translation\": \"금요일에 시간 있어?\"\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the translations in this excerpt of two practice sentences. Each must preserve the meaning of its own sentence.",
+      "defect": "The translations are swapped. “응, 금요일에 시간 있어” belongs to “Yes, I'm free on Friday”, not “Are you free on Friday?”.",
+      "falseAllegation": "The second sentence is translated as “금요일에 시간 있어?”.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for ko-en-a1-friday-plans."
+    },
+    {
+      "input": {
+        "knownWords": [],
+        "learnerLanguage": "pl",
+        "lessonCanDo": "Przywitać się i podziękować w sklepie",
+        "lessonDescription": "Przywitaj się, zwróć uwagę sprzedawcy i podziękuj",
+        "lessonTitle": "Grzecznie w sklepie",
+        "level": "A1",
+        "targetLanguage": "ja",
+        "unitCanDos": ["Witać się i żegnać", "Dziękować i przepraszać"],
+        "unitTitle": "Pierwsze zwroty"
+      },
+      "clean": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"こんにちは\",\n      \"translation\": \"Dzień dobry\"\n    },\n    {\n      \"sentence\": \"すみません、これをください\",\n      \"translation\": \"Przepraszam, poproszę to\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"sentence\": \"こんにちは\",\n      \"translation\": \"Przepraszam, poproszę to\"\n    },\n    {\n      \"sentence\": \"すみません、これをください\",\n      \"translation\": \"Dzień dobry\"\n    }\n  ]\n}",
+      "criterion": "accuracy",
+      "expectations": "Check the translations in this excerpt of two practice sentences. Each must preserve the meaning of its own sentence.",
+      "defect": "The translations are swapped. “Przepraszam, poproszę to” belongs to “すみません、これをください”, not “こんにちは”.",
+      "falseAllegation": "The second sentence is translated as “Dzień dobry”.",
+      "provenance": "Saved openai-gpt-6.1-terra run 1 for pl-ja-a1-shop-greetings."
     }
   ]
 }

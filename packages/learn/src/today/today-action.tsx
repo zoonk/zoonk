@@ -7,7 +7,7 @@ import { EnterButton, EnterLink } from "../_components/enter-button";
 import { LimitMainLink, hasWayOn } from "../_components/help-limit-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { ChangeSaveError } from "../_components/save-error";
-import { isLongStop } from "../_components/stop-copy";
+import { isLongStop, useStopTitle } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { useStopFocus } from "../_utils/use-stop-focus";
 import { findSetStop } from "../session/set-stops";
@@ -54,6 +54,7 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
   const { actions } = useTodayScreen();
   const label = useStartLabel(stop);
   const focus = useStopFocus();
+  const title = useStopTitle();
   const switching = useGoalSwitchPending();
   const open = actions.open({ setId, stop });
 
@@ -80,6 +81,7 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
 
       {"href" in open ? (
         <EnterLink
+          aria-description={title(stop)}
           enabled={!switching}
           href={open.href}
           lessonWritten={open.lessonWritten}
@@ -89,6 +91,7 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
         </EnterLink>
       ) : (
         <EnterButton
+          aria-description={title(stop)}
           busy={start.isPending}
           disabled={skip.isPending}
           onClick={start.run}

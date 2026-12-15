@@ -99,21 +99,6 @@ struct Certificate: Decodable, Hashable, Identifiable, Sendable {
   }
 }
 
-/// A goal that can still earn a certificate.
-struct CertificateUpNext: Equatable, Identifiable, Sendable {
-  let id: String
-  let displayName: String
-  /// A language goal's flag, as the API names it (`us`, `es-ct`); nil for other goals.
-  var languageFlag: String?
-  var targetLanguage: String?
-  /// The country the learner chose for a language goal, such as `AR`; nil without one.
-  var targetRegion: String?
-  /// The plan's share of lessons done, 0 to 1; nil for a language, which earns one by levels.
-  let progress: Double?
-  /// The day the plan is set to finish ("2027-11-14"), when it has one.
-  var endDate: String?
-}
-
 extension CertificateFacts {
   /// The certificate pictures are A4 landscape.
   static let aspectRatio: CGFloat = 297 / 210
@@ -146,21 +131,16 @@ extension CertificateFacts {
     courseLevel == nil ? name : title ?? name
   }
 
-  /// "Beginner · Nov 3, 2026", or only the date when the name holds the level. A wrapped line
+  /// "Beginner · November 3, 2026", or only the date when the name holds the level. A wrapped line
   /// breaks before the date, never inside it.
   var rowLine: [String] {
-    let date = completedOnDay
+    let date = completedOnLong
 
     guard title != nil, let courseLevel else {
       return [date]
     }
 
     return [String(localized: courseLevel.localizedTitle), date]
-  }
-
-  /// "Nov 3, 2026".
-  var completedOnDay: String {
-    completedOnText(.row)
   }
 
   /// LinkedIn's issue date: "November 2026".

@@ -3,6 +3,7 @@ import {
   firstAssignments,
 } from "@zoonk/core/library/activities/activity-answer-schema";
 import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
+import { timelineHits } from "@zoonk/core/library/activities/templates/_utils/timeline";
 import { type LessonPlayerAnswer, type LessonStepResult } from "../lesson-player-types";
 
 export type VerdictCount = { right: number; total: number };
@@ -21,6 +22,13 @@ function countArrangement({
     return {
       right: pairs.filter(([item, place]) => placed.pairs[item] === place).length,
       total: pairs.length,
+    };
+  }
+
+  if (answer.kind === "timeline" && expected.kind === "timeline") {
+    return {
+      right: timelineHits({ placements: answer.placements, targets: expected.targets }).size,
+      total: expected.targets.length,
     };
   }
 

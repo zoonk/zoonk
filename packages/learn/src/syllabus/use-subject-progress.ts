@@ -85,6 +85,10 @@ export function useSubjectProgress({ isModule }: { isModule: boolean }) {
       return { bar: null, known, label: lessons };
     }
 
+    if (!isModule && subject.preparation === null) {
+      return { bar: null, known, label: t("Not measured yet") };
+    }
+
     if (total > 0 && subject.topicsStudied !== null) {
       return {
         bar: getSubjectBar(subject),

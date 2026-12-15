@@ -3,7 +3,7 @@ import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import regionalFormsPrompt from "../_utils/regional-forms.prompt.md";
@@ -140,7 +140,12 @@ export async function assessPronunciation({
     transcriberHeard,
   });
 
-  const providerOptions = buildProviderOptions({ fallbackModels: [], model, useFallback: false });
+  const providerOptions = buildProviderOptions({
+    fallbackModels: [],
+    model,
+    serviceTier: taskServiceTier("assess-pronunciation"),
+    useFallback: false,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

@@ -5,9 +5,14 @@ import {
   courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
-import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
+import {
+  brandFixture,
+  productFixture,
+  productReleaseFixture,
+} from "@zoonk/testing/fixtures/products";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { loadLearnerReleases } from "./learner-releases";
 import { findWhatsNewChapter, saveWhatsNewChapter, saveWhatsNewSkills } from "./whats-new-chapter";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -24,7 +29,7 @@ async function setup() {
   const product = await productFixture({ organizationId: brand.id });
   const course = await courseFixture({ organizationId: brand.id, productId: product.id });
 
-  return { course };
+  return { course, product };
 }
 
 describe(findWhatsNewChapter, () => {
@@ -57,8 +62,8 @@ describe(saveWhatsNewChapter, () => {
   it.each([{ label: "one skill", skills: ["Run a program", "Run a program"] }])(
     "keeps apart lessons whose titles differ only in symbols, teaching $label",
     async ({ skills: names }) => {
-      const { course } = await setup();
-      const releaseId = crypto.randomUUID();
+      const { course, product } = await setup();
+      const { id: releaseId } = await productReleaseFixture({ productId: product.id });
 
       const lessons = ["Use C++", "Use C#"].map((title, index) => ({
         skill: names[index] ?? "",
@@ -101,6 +106,20 @@ describe(saveWhatsNewChapter, () => {
         skills,
         workflowRunId: crypto.randomUUID(),
       });
+
+      await prisma.course.update({
+        data: { productReleaseId: releaseId },
+        where: { id: course.id },
+      });
+
+      await expect(
+        loadLearnerReleases({
+          goal: { primaryCourseId: course.id },
+          graph: { phases: [], skills: [] },
+        }),
+      ).resolves.toMatchObject([
+        { chapters: [{ chapterId: saved.chapterId, title: whatsNew.title }] },
+      ]);
 
       const titles = await prisma.lesson.findMany({
         select: { title: true },

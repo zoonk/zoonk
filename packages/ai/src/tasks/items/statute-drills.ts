@@ -4,7 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "./item-schemas";
@@ -144,7 +144,13 @@ export async function generateStatuteDrills(params: StatuteDrillParams) {
   const userPrompt = buildUserPrompt(params);
   const drillSchema = mixedWithBlanks ? STYLE_SCHEMAS.genericWithBlanks : STYLE_SCHEMAS[style];
   const schema = z.object({ drills: z.array(drillSchema) });
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("statute-drills"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

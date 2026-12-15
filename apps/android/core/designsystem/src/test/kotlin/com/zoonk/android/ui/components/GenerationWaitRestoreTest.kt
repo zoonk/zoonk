@@ -1,8 +1,7 @@
 package com.zoonk.android.ui.components
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,15 +29,17 @@ class GenerationWaitRestoreTest {
                 status = GenerationRun.Status.Following,
                 steps = mapOf("planLesson" to StepState.Completed, "writeLesson" to StepState.Started),
             )
-        restoration.setContent { ZoonkTheme { GenerationWait(GenerationKind.Lesson, run, onRetry = null) } }
-        val progress = SemanticsProperties.ProgressBarRangeInfo
+        var displayed = 0f
+        restoration.setContent {
+            ZoonkTheme {
+                val share = rememberGenerationProgress(GenerationKind.Lesson, run)
+                GenerationWait(GenerationKind.Lesson, run, onRetry = null, share = share)
+                SideEffect { displayed = share }
+            }
+        }
 
-        fun shown() =
-            rule
-                .onNode(SemanticsMatcher.keyIsDefined(progress))
-                .fetchSemanticsNode()
-                .config[progress]
-                .current
+        fun shown() = rule.runOnIdle { displayed }
+
         val start = shown()
         ShadowSystemClock.advanceBy(Duration.ofSeconds(12))
         rule.mainClock.advanceTimeBy(2000)

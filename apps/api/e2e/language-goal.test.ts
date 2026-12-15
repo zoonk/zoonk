@@ -39,6 +39,7 @@ async function ensureLevelTestBank() {
     ),
   );
 
+  // The bank's run is still voicing its listening messages, so the test asks them before their clips.
   const content = {
     confirmations: [],
     questions,
@@ -47,10 +48,12 @@ async function ensureLevelTestBank() {
       sentence: `A sentence at ${level}.`,
       translation: "Uma frase.",
     })),
+    voicing: true,
   };
 
   await prisma.languageLevelTest.upsert({
     create: {
+      audioOwedAt: new Date(),
       content,
       language: "pt",
       model: "test",
@@ -58,7 +61,7 @@ async function ensureLevelTestBank() {
       runId: "test",
       targetLanguage: "en",
     },
-    update: { content },
+    update: { audioFailures: 0, audioOwedAt: new Date(), content },
     where: { languagePair: { language: "pt", targetLanguage: "en" } },
   });
 }

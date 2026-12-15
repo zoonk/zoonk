@@ -1,5 +1,8 @@
 "use server";
 
+import { getAppLocale } from "@/i18n/locale";
+import { redirect } from "@/i18n/navigation";
+import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { logRefusedInput } from "@/lib/refused-input";
 import { completeLibraryLesson } from "@zoonk/core/lesson-player/complete-library-lesson";
 import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
@@ -16,12 +19,14 @@ const stepIdsSchema = z.array(uuidSchema()).optional();
 
 export async function completeLibraryLessonAction({
   lessonId,
+  supportsTimelineDates,
   ...rawInput
 }: {
   dismissPlacementOffer?: boolean;
   lessonId: string;
   runId: string;
   skippedWritingStepIds?: string[];
+  supportsTimelineDates?: true;
   timeZone: string;
 }): Promise<LessonCompletionOutcome> {
   const input = libraryLessonCompletionInputSchema.safeParse(rawInput);
@@ -42,6 +47,19 @@ export async function completeLibraryLessonAction({
 
   if (outcome.status === "completed") {
     return { completion: outcome.completion, status: "completed" };
+  }
+
+  // An open tab from before dated answers would send the same refused order on every retry.
+  if (outcome.status === "invalid" && outcome.missingTimeline && !supportsTimelineDates) {
+    const { sessionId } = outcome.missingTimeline;
+
+    redirect({
+      href: {
+        pathname: `/learn/${lessonId}`,
+        query: sessionId ? { [STUDY_SESSION_PARAM]: sessionId } : {},
+      },
+      locale: await getAppLocale(),
+    });
   }
 
   return outcome.status === "invalid" ? { status: "incomplete" } : { status: "failed" };

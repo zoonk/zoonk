@@ -2,9 +2,9 @@ import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import z from "zod";
 import { getRunCost } from "../cost";
 import { evalImageDigest, readEvalImage } from "../image-files";
-import { generationModelSettings, getModelById } from "../models";
+import { DEFAULT_REASONING, getModelById } from "../models";
 import { loadModelOutputs } from "../output-loader";
-import { type OutputEntry } from "../types";
+import { type OutputEntry, type RegisteredTask } from "../types";
 import { hash, hashJson } from "./identity";
 import { type Variant, identifier, type runSchema, side } from "./schemas";
 import { loadComparison } from "./storage";
@@ -43,7 +43,12 @@ export function requestedVariant({
 }): Variant {
   return {
     ...variantSettings({
-      generation: { ...generationModelSettings(model), sourceHash },
+      generation: {
+        inherited: model.kind === "generation" && !model.reasoning,
+        model: model.gatewayModelId,
+        reasoning: model.reasoning ?? DEFAULT_REASONING,
+        sourceHash,
+      },
       modelId: model.id,
     }),
     systemPromptHash: null,
@@ -57,11 +62,18 @@ function variantSettings({
   generation: NonNullable<OutputEntry["generation"]>;
   modelId: string;
 }) {
+  // Freeze the task's rule before generation. Its actual level can differ by document.
+  const reasoning = generation.inherited ? "task-default" : generation.reasoning;
+
   return {
     model: modelId,
     pipeline: [generation.model],
-    reasoning: generation.reasoning,
-    settingsHash: hashJson(generation),
+    reasoning,
+    settingsHash: hashJson({
+      model: generation.model,
+      reasoning,
+      sourceHash: generation.sourceHash,
+    }),
   };
 }
 
@@ -185,13 +197,14 @@ async function savedArtifact({
       durationMs: entry.duration,
       hash: hash(captured.output),
       ...(image ? { mediaType: "image/webp" as const } : {}),
+      reasoning: entry.generation?.reasoning,
       systemPromptHash: variant.systemPromptHash,
       userPromptHash: promptHashFor(entry),
     },
   };
 }
 
-export async function source(taskId: string, spec: string): Promise<Source> {
+export async function source(taskId: RegisteredTask["id"], spec: string): Promise<Source> {
   if (spec.startsWith("sealed:")) {
     return sealedSource(taskId, spec);
   }
@@ -214,6 +227,7 @@ export async function source(taskId: string, spec: string): Promise<Source> {
         getRunCost({
           model: { gatewayModelId: run.generation?.model ?? model.gatewayModelId },
           prices: GATEWAY_PRICES,
+          projectFor: model.kind === "generation" ? taskId : undefined,
           run,
         }),
       ),
@@ -287,6 +301,7 @@ export async function source(taskId: string, spec: string): Promise<Source> {
       costUsd: getRunCost({
         model: { gatewayModelId: candidate.gatewayModelId },
         prices: GATEWAY_PRICES,
+        projectFor: model.kind === "generation" ? taskId : undefined,
         run: candidate.entry,
       }),
     }));

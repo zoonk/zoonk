@@ -10,12 +10,8 @@
   "explain_now_you_know": "6d3e0fd46f76be48fd38d5410b2eaa0ce03712ee7a5805d3276bfed44069f5b4",
   "explain_one_question": "2b8981aecb6f08b713f1fa1e7b35200fb5f6b846b771c4e6498c54695f3be7da",
   "explain_phase_find": "6632580a44347a25339acc9fbceaaf8606dfa50c2b0e9606de4dc02b9ee1d281",
-  "explain_phase_find_line": "8fe098be0e8c1326e4596779ac57c262c4950b28106a50c7fbf1be7428832914",
   "explain_phase_read": "eafb74b325d75f5589567527c926be4e60e22d99b843a4a71d12fada7610cd8b",
-  "explain_phase_read_line": "bfa0ef138f89aff9ecec232cbb005310eab8dc89513a4915aff11fdade8c542e",
   "explain_phase_write": "dc0aa28c58ff8fb97cb677eb8def89196d80fec11ab7bb6c2a5a804dfc05f8af",
-  "explain_phase_write_line": "c85c0ef8b3018770a8303115c9b2a32fdbbf94586586fee4b2234f32664bedc0",
-  "explain_phase_write_review": "ed160ef59f6e987771f61ef0aae4963c71ec6f32646bdab861ba06eeee58a9f3",
   "explain_quick": "59c4d84ff640b4af9f9f242082928bf27f204e800893cacb8f0360f77109e5c6",
   "explain_recap": "7b9c016364c4f41f7afa9af7eeacffd1811b92be0f29c4d4fb8ad220a63dcdb6",
   "explain_see": "da19da4d49f34204fe46b9f3df60336bc8f01167bfa5a62b12889ec1221bab38",
@@ -28,12 +24,8 @@
 <resources>
     <string name="explain_writing">Preparando tu explicación</string>
     <string name="explain_phase_read">Leyendo tu pregunta</string>
-    <string name="explain_phase_read_line">Leyendo tu pregunta…</string>
     <string name="explain_phase_find">Comprobando si alguien ya preguntó lo mismo</string>
-    <string name="explain_phase_find_line">Buscando una explicación para tu pregunta…</string>
     <string name="explain_phase_write">Preparando unas 5 pantallas con texto breve</string>
-    <string name="explain_phase_write_line">Preparando la pantalla %1$d…</string>
-    <string name="explain_phase_write_review">Verificando la información…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">Explicación rápida · %1$s</string>
     <string name="explain_one_question">1 pregunta rápida al final</string>

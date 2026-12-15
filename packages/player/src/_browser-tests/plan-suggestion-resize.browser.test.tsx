@@ -103,16 +103,18 @@ describe("a request on the Plan through a resize", () => {
   it(`keeps "Keep going" busy in the copy the resize shows and starts once`, async () => {
     await atViewport(LAPTOP, async () => {
       const held = renderPlanSlots();
-      await press("Keep going");
 
-      await expect.poll(() => held.startNextLevel).toHaveBeenCalledOnce();
+      try {
+        await press("Keep going");
 
-      await page.viewport(PHONE.width, PHONE.height);
-      await press("View");
+        await expect.poll(() => held.startNextLevel).toHaveBeenCalledOnce();
 
-      await expect.poll(() => isBusy("Keep going")).toBe(true);
+        await page.viewport(PHONE.width, PHONE.height);
 
-      held.release(true);
+        await expect.poll(() => isBusy("Keep going")).toBe(true);
+      } finally {
+        held.release(true);
+      }
 
       await expect.poll(() => isBusy("Keep going")).toBe(false);
       expect(held.startNextLevel).toHaveBeenCalledOnce();

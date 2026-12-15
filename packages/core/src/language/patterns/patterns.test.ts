@@ -12,7 +12,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
-import { recordLearnerAnswer } from "../../learner/record-learner-answer";
+import { recordLearnerAnswer } from "../../learner/_test-utils/record-answer";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { getStudyBlockStory } from "../../sessions/get-study-block-story";
 import { settleOwedSessionDay } from "../../sessions/settle-owed-session-day";

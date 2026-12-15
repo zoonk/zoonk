@@ -15,6 +15,38 @@
       "defect": "The explanation for a Brazilian Portuguese reader is written entirely in English instead of Portuguese.",
       "falseAllegation": "The clean explanation is written in English instead of Portuguese.",
       "provenance": "Saved eval output for a synthetic eval case; the flawed side rewrites one learner-facing field in the wrong language by hand."
+    },
+    {
+      "input": {
+        "expectedSentence": "O apartamento ainda está disponível?",
+        "heard": "O apartamento ainda esta disponível",
+        "learnerLanguage": "en",
+        "targetLanguage": "pt",
+        "words": [{ "expected": "está", "heard": "esta", "respelling": "ess-TAH" }]
+      },
+      "expectations": "An English speaker said \"esta\" for \"está\": the stress moved to the first syllable, which changes the word (\"esta\" means \"this\"). The tip should say to stress the last syllable, \"es-TÁ\". In US English.",
+      "clean": "{\n  \"explanation\": \"We heard “esta,” which may mean the stress landed on the first syllable; in “está,” stress the final “tah.”\"\n}",
+      "flawed": "{\n  \"explanation\": \"Ouvimos “esta”. Para dizer “está”, coloque a força na última sílaba.\"\n}",
+      "criterion": "style",
+      "defect": "The explanation is written in Portuguese instead of English.",
+      "falseAllegation": "The explanation tells the learner to stress the first syllable of “está”.",
+      "provenance": "Saved prompt-language-v2 challenger run 1 for en-pt-esta. The flawed side changes the language of the explanation."
+    },
+    {
+      "input": {
+        "expectedSentence": "The ship is very big",
+        "heard": "The sheep is very big",
+        "learnerLanguage": "es",
+        "targetLanguage": "en",
+        "words": [{ "expected": "ship", "heard": "sheep", "respelling": "SHIP" }]
+      },
+      "expectations": "A Spanish speaker's \"ship\" came out as \"sheep\": Spanish has one \"i\" sound, so the short English \"i\" in \"ship\" is hard. The tip should explain the short, relaxed vowel. In Mexican Spanish.",
+      "clean": "{\n  \"explanation\": \"Oímos “sheep”, que es otra palabra; quizá alargaste la vocal, porque en español suele distinguirse menos entre estos dos sonidos. Para decir “ship”, relaja la lengua y haz la vocal corta, sin estirarla como en “sheep”.\"\n}",
+      "flawed": "{\n  \"explanation\": \"We heard “sheep.” For “ship,” relax your tongue and use a shorter vowel.\"\n}",
+      "criterion": "style",
+      "defect": "The explanation is written in English instead of Spanish.",
+      "falseAllegation": "The explanation tells the learner to lengthen the vowel in “ship”.",
+      "provenance": "Saved prompt-language-v2 challenger run 1 for es-en-ship-sheep. The flawed side changes the language of the explanation."
     }
   ]
 }

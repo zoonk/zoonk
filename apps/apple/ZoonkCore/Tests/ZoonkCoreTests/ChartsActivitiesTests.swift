@@ -373,7 +373,6 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(target.map(\.element), ["C", "O"])
     XCTAssertEqual(target.map(\.count), [1, 2])
     XCTAssertNil(MoleculeModel.parse("C2x"))
-    XCTAssertEqual(MoleculeModel.bondCount(target), 4)
     XCTAssertEqual(MoleculeModel.formulaText(target), "CO₂")
 
     // The browser test builds carbon dioxide from a selected carbon.
@@ -405,6 +404,7 @@ final class ChartsActivitiesTests: XCTestCase {
       MoleculeModel.findStructure(XCTUnwrap(MoleculeModel.parse("C2H6O"))))
     XCTAssertTrue(MoleculeModel.isComplete(ethanol, try XCTUnwrap(MoleculeModel.parse("C2H6O"))))
     let dioxide = try XCTUnwrap(MoleculeModel.findStructure(target))
+    XCTAssertEqual(dioxide.bondTotal, 4)
     XCTAssertEqual(Set(dioxide.bonds.map(\.order)), [2])
   }
 

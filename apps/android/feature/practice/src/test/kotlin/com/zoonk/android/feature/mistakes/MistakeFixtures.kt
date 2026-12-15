@@ -10,6 +10,7 @@ import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.MistakeIdeasInput
 import com.zoonk.api.models.MistakePractice
 import com.zoonk.api.models.MistakePracticeAnswerInput
 import com.zoonk.api.models.MistakePracticeCompletion
@@ -44,11 +45,13 @@ internal fun practiceEntry(
     mistakeId: String,
     vararg questions: JsonObject,
     drill: JsonObject = drill("retry"),
+    ideasFirst: Boolean = false,
 ) = fixture(
     "mistake-practice-entry",
     "mistakeId" to mistakeId,
     "questions" to JsonArray(questions.toList()),
     "drill" to drill,
+    "ideasFirst" to ideasFirst,
     "showing" to showing(mistakeId),
 )
 
@@ -76,6 +79,8 @@ internal fun practice(vararg entries: JsonObject): MistakePractice =
     ApiJson.decodeFromJsonElement(
         JsonObject(
             mapOf(
+                "roundId" to JsonPrimitive(UUID.randomUUID().toString()),
+                "progress" to JsonArray(emptyList()),
                 "practice" to JsonArray(entries.toList()),
                 "trueFalseLabels" to JsonPrimitive("trueFalse"),
             ),
@@ -114,6 +119,7 @@ internal class FakeMistakesApi(
 ) : MistakesApi {
     val rawAnswers = mutableListOf<MistakePracticeAnswerInput>()
     val answers get() = rawAnswers.map { (it as MistakePracticeAnswerInput.MistakePracticeAnswerInputItemValue).value }
+    val ideas = mutableListOf<MistakeIdeasInput>()
     val finishes = mutableListOf<MistakePracticeFinishInput>()
 
     override suspend fun practice(
@@ -121,6 +127,13 @@ internal class FakeMistakesApi(
         key: PracticeKey,
         timeZone: String,
     ) = read
+
+    override suspend fun acknowledgeIdeas(
+        session: AuthenticatedSession,
+        input: MistakeIdeasInput,
+    ) {
+        ideas += input
+    }
 
     override suspend fun answer(
         session: AuthenticatedSession,
@@ -138,6 +151,7 @@ internal class FakeMistakesApi(
         recording: com.zoonk.android.feature.audio.VoiceRecording,
         attemptId: UUID,
         key: PracticeKey,
+        roundId: UUID,
         answerIds: List<UUID>,
         timeZone: String,
         practiceDurationMs: Long,

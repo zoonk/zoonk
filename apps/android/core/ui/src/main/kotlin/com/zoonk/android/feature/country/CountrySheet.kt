@@ -49,6 +49,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.hasContent
 import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -100,9 +101,16 @@ fun CountrySheet(
             onPick(choice)
         }
     }
+    val homeCode = suggested.firstOrNull { it.home }?.code
     val row =
         @Composable { choice: CountryChoice ->
-            CountryRow(choice, choice.code == selected, busy = pending && picked == choice.code, enabled = !pending) { pick(choice) }
+            CountryRow(
+                choice = choice,
+                home = choice.code == homeCode,
+                selected = choice.code == selected,
+                busy = pending && picked == choice.code,
+                enabled = !pending,
+            ) { pick(choice) }
         }
     val matches = query.takeIf { it.isNotBlank() }?.let { text -> (all.value ?: suggested).filter { matchesCountry(text, it.name) } }
 
@@ -197,22 +205,25 @@ private fun LazyListScope.label(
 @Composable
 private fun CountryRow(
     choice: CountryChoice,
+    home: Boolean,
     selected: Boolean,
     busy: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val home = stringResource(R.string.country_home_tag)
+    val tag = stringResource(R.string.country_home_tag)
     val spoken = stringResource(R.string.country_home_label, choice.name)
     ListRow(
-        headline = { Text(choice.name, Modifier.semantics { if (choice.home) contentDescription = spoken }) },
-        busy = busy,
+        headline = { Text(choice.name, Modifier.semantics { if (home) contentDescription = spoken }) },
         highlighted = selected,
-        supporting = if (choice.home) ({ Text(home, Modifier.clearAndSetSemantics {}) }) else null,
+        highlightColor = MaterialTheme.zoonk.selectedTint,
+        meta = if (home) ({ Text(tag, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall) }) else null,
         modifier =
             Modifier
                 .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
-        trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk()) },
+        trailing = {
+            BusyContent(busy) { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk()) }
+        },
     )
 }
 
