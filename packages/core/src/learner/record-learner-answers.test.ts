@@ -3,8 +3,8 @@ import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/lea
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { type LearnerAnswer } from "./record-learner-answer";
 import { recordLearnerAnswers } from "./_test-utils/record-answers";
+import { type LearnerAnswer } from "./record-learner-answer";
 
 const TIME_ZONE = "America/Sao_Paulo";
 const DAY_MS = 86_400_000;
