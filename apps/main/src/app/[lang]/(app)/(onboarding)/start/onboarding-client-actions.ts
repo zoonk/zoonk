@@ -186,8 +186,16 @@ export function useStartActions({
           return { draft, status: "started" };
         }
 
-        const result = await release();
-        return result.status === "allowed" ? actions.understanding.start(input) : result;
+        const result = await actions.understanding.start({
+          ...input,
+          replacing: { draftId: draft.id, goalIds: confirmed.goalIds },
+        });
+
+        if ("draft" in result) {
+          setConfirmed(null);
+        }
+
+        return result;
       },
     },
   };

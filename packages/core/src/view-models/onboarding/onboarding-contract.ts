@@ -54,6 +54,14 @@ export const goalUnderstandingInputSchema = z
         description:
           "What the learner wants from the material in `sourceIds`: `exam` to prepare for a test on it, `understand` to learn what it covers. Left out when they didn't choose; refused without `sourceIds`",
       }),
+    replacing: z
+      .object({ draftId: uuidSchema(), goalIds: z.array(uuidSchema()).min(1) })
+      .meta({
+        description:
+          "The confirmed draft and its complete set of goals to archive only if this reading is admitted.",
+        id: "SetupReplacement",
+      })
+      .optional(),
     sourceIds: z
       .array(uuidSchema())
       .max(MAX_GOAL_SOURCES)

@@ -4,6 +4,8 @@ import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { understandGoal as runUnderstandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -56,6 +58,34 @@ function countDrafts(userId: string) {
 }
 
 describe(startGoalUnderstanding, () => {
+  it("keeps a confirmed setup when a new reading is refused and releases it on admission", async () => {
+    const guest = await useGuestOutOfHelp();
+    const userId = guest.id;
+    const draft = await onboardingDraftFixture({ userId });
+
+    const goal = await goalFixture({
+      details: { onboardingId: draft.id },
+      planRevealedAt: null,
+      userId,
+    });
+
+    const input = {
+      goal: uniqueGoal("Learn chemistry"),
+      language: "en",
+      replacing: { draftId: draft.id, goalIds: [goal.id] },
+    };
+
+    const saved = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await expect(startGoalUnderstanding(input)).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
+    await expect(saved()).resolves.toMatchObject({ status: "active" });
+
+    await prisma.usageRecord.deleteMany({ where: { kind: "assist", userId } });
+
+    await expect(startGoalUnderstanding(input)).resolves.toMatchObject({ status: "understanding" });
+    await expect(saved()).resolves.toMatchObject({ status: "archived" });
+  });
+
   it("needs a session, which guests have", async () => {
     mockSession(null);
 
