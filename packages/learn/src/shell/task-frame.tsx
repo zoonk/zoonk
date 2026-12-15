@@ -137,6 +137,7 @@ export function TaskFrame({
         asideRoot?.className,
       )}
       data-aside={asideRoot?.["data-aside"]}
+      data-fit={fit}
       data-slot="task-frame"
       ref={frame}
     >

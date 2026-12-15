@@ -104,8 +104,9 @@ internal fun PointsByTest(
     val written = writtenRows(points)
     if (rows.isEmpty() && written.isEmpty() && points.unjudged.isEmpty()) return
 
-    ResultSection(stringResource(R.string.mock_result_by_test)) {
-        if (rows.isNotEmpty() || written.isNotEmpty()) {
+    val hasRows = rows.isNotEmpty() || written.isNotEmpty()
+    ResultSection(stringResource(R.string.mock_result_by_test), rows = hasRows) {
+        if (hasRows) {
             Column {
                 rows.forEachIndexed { index, row ->
                     if (index > 0) HorizontalDivider()

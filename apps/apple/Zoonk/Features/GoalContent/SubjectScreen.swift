@@ -1262,9 +1262,7 @@ private struct SubjectNotPlannedNotice: View {
     }
     .typeStyle(.note)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, 16)
-    .padding(.vertical, 12)
-    .panel()
+    .noticeCard()
   }
 
   private func restore() {

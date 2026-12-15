@@ -1,9 +1,11 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { SURFACE_CLASS } from "./surface";
 
+export const NOTICE_SURFACE_CLASS = cn(SURFACE_CLASS, "p-4");
+
 const NOTICE_CARD_CLASS = cn(
-  SURFACE_CLASS,
-  "text-foreground [&>svg]:text-muted-foreground text-compact flex items-start gap-3 p-4 leading-5 ring-inset [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
+  NOTICE_SURFACE_CLASS,
+  "text-foreground [&>svg]:text-muted-foreground text-compact flex items-start gap-3 leading-5 ring-inset [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
 );
 
 export function NoticeCard({ className, ...props }: React.ComponentProps<"div">) {
