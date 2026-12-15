@@ -6,9 +6,9 @@ import {
 } from "../../language/activities/language-activities";
 import { loadSkippedActivities } from "../../language/activities/skipped-activities";
 import { isAnswerableStep } from "../lesson-run";
-import { isDictation } from "../playable-lesson";
 import { findFixedScreenIds } from "./fixed-screens";
-import { loadPlayableSteps } from "./load-playable-steps";
+import { type findCompletionLesson } from "./lesson-rows";
+import { loadCompletionScreens } from "./load-playable-steps";
 import { getLatePictureStepIds } from "./screen-pictures";
 
 /** Completion skips must commit atomically without inventing graded attempts or reviews. */
@@ -50,16 +50,19 @@ export async function loadCompletionSteps({
   unplayableStepIds = [],
   userId,
 }: {
-  lesson: Parameters<typeof loadPlayableSteps>[0]["lesson"] & {
-    steps: Parameters<typeof loadPlayableSteps>[0]["rows"];
-  };
+  lesson: NonNullable<Awaited<ReturnType<typeof findCompletionLesson>>>;
   runStartedAt: Date;
   skippedWritingStepIds?: string[];
   unplayableStepIds?: string[];
   userId: string;
 }) {
-  const [steps, skippedActivities] = await Promise.all([
-    loadPlayableSteps({ lesson, rows: lesson.steps }),
+  const [steps, fixedStepIds, skippedActivities] = await Promise.all([
+    loadCompletionScreens(lesson),
+    findFixedScreenIds({
+      screens: lesson.steps,
+      startedAt: runStartedAt,
+      variants: lesson.steps.flatMap((step) => step.variants),
+    }),
     lesson.targetLanguage
       ? loadSkippedActivities({ targetLanguage: lesson.targetLanguage, userId })
       : null,
@@ -73,8 +76,6 @@ export async function loadCompletionSteps({
     return null;
   }
 
-  const fixedStepIds = await findFixedScreenIds({ screens: lesson.steps, startedAt: runStartedAt });
-
   return {
     hasLanguagePlan: skippedActivities !== null,
     optionalStepIds: new Set([
@@ -83,7 +84,7 @@ export async function loadCompletionSteps({
       ...skippedWritingStepIds,
       ...unplayableStepIds,
       ...steps
-        .filter((step) => isDictation(step) || step.kind === "spokenAnswer")
+        .filter((step) => step.dictation || step.kind === "spokenAnswer")
         .map((step) => step.id),
     ]),
     steps,

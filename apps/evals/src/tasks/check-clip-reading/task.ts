@@ -70,7 +70,7 @@ export const checkClipReadingTask: Task<ClipReadingInput, ClipReadingCheck, Clip
       "A staff audit proposes re-recording each shared clip it calls misread; staff approve each one",
     reason:
       "A missed misread keeps teaching a wrong word to every learner, and a false alarm costs a staff review and a new recording, while one audit run checks each old clip once",
-    waits: "Nobody: a staff audit runs it in the background",
+    waits: "The background audit must finish each listen in 20 seconds",
   },
   score: scoreCheck,
   testCases: TEST_CASES,

@@ -108,13 +108,35 @@ private struct CategorizeCanvas: View {
   }
 
   private func dealing(_ card: CategorizeFields.Item) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
-      ActivityCaption(
-        Text(
-          "\(items.count - CategorizePlacements.unplaced(items, sorting.placements).count) of \(items.count) sorted",
-          tableName: "Activities",
-          comment: "Progress while sorting: how many of the cards already have a group.")
-      )
+    let sorted = items.count - CategorizePlacements.unplaced(items, sorting.placements).count
+    let label = ActivityCaption(
+      Text(
+        "\(sorted) of \(items.count) sorted", tableName: "Activities",
+        comment: "Progress while sorting: how many of the cards already have a group."))
+    return VStack(alignment: .leading, spacing: 0) {
+      Group {
+        if sorted > 0 {
+          DisclosureGroup {
+            VStack(alignment: .leading, spacing: 6) {
+              ForEach(fields.groups) { group in
+                let placed = items.filter { sorting.placements[$0.id] == group.id }
+                if !placed.isEmpty {
+                  LessonRichText(group.label).typeStyle(.body.weight(.semibold))
+                  ForEach(placed) { item in
+                    LessonRichText(item.text).typeStyle(.body)
+                  }
+                }
+              }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
+          } label: {
+            label
+          }
+        } else {
+          label
+        }
+      }
       .padding(.bottom, 8)
 
       dealtCard(card)
@@ -310,8 +332,6 @@ private struct CategorizeCanvas: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding()
-    .activityBox()
   }
 
   private func movableRow(_ item: CategorizeFields.Item, from group: CategorizeFields.Group)
@@ -371,20 +391,28 @@ private struct CategorizeCanvas: View {
     _ item: CategorizeFields.Item, correction: String? = nil,
     @ViewBuilder trailing: () -> Trailing
   ) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 8) {
-      VStack(alignment: .leading, spacing: 4) {
-        LessonRichText(item.text)
+    let destination = ZStack(alignment: .topLeading) {
+      // Sizing every card for the longest label keeps the board still without giving away a match.
+      ForEach(fields.groups) { group in
+        correctionLine(group.label).hidden()
+      }
+      if let correction {
+        correctionLine(correction)
+      }
+    }
+    .accessibilityHidden(true)
 
-        ZStack(alignment: .topLeading) {
-          // Sizing every card for the longest label keeps the board still without giving away a match.
-          ForEach(fields.groups) { group in
-            correctionLine(group.label).hidden()
-          }
-          if let correction {
-            correctionLine(correction)
-          }
+    return HStack(alignment: .firstTextBaseline, spacing: 8) {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 10) {
+          LessonRichText(item.text)
+          destination
         }
-        .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 4) {
+          LessonRichText(item.text)
+
+          destination
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       // One box for the menu's mark and the check's, so a check rewraps nothing.

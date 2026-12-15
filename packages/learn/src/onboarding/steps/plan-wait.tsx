@@ -95,11 +95,7 @@ function BuildStatus({
   const value = useGenerationProgress({ kind: "curriculum", run: shown, since });
 
   return (
-    <WaitStatus
-      done={holding}
-      line={firstLesson && <FirstLessonLine lesson={firstLesson} />}
-      value={value}
-    >
+    <WaitStatus done={holding} line={<FirstLessonLine lesson={firstLesson} />} value={value}>
       {holding ? t("Your plan is ready") : t("Building your plan")}
     </WaitStatus>
   );
@@ -126,12 +122,14 @@ function NoticeStatus({
 }
 
 function PlanWaitBar({
+  failed,
   firstLesson,
   holding,
   lessonHref,
   library,
   retry,
 }: Pick<PlanWaitProps, "firstLesson" | "lessonHref" | "library"> & {
+  failed: boolean;
   holding: boolean;
   retry: (() => void) | null;
 }) {
@@ -148,7 +146,7 @@ function PlanWaitBar({
 
   if (firstLesson?.status === "ready") {
     return (
-      <WaitBar note={t("Your plan will be waiting when you finish.")}>
+      <WaitBar note={failed ? null : t("Your plan will be waiting when you finish.")}>
         <WaitLinkAction href={lessonHref(firstLesson.id)}>{t("Start lesson 1")}</WaitLinkAction>
       </WaitBar>
     );
@@ -244,6 +242,7 @@ function PlanWaitPage({
           <OnboardingColumn
             bar={
               <PlanWaitBar
+                failed={Boolean(stop)}
                 firstLesson={firstLesson}
                 holding={holding}
                 lessonHref={lessonHref}

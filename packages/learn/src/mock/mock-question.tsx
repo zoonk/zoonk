@@ -4,11 +4,11 @@ import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
 import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { InputGroup, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { MAX_FRACTION_DIGITS } from "@zoonk/utils/localized-number";
 import { countWords } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { ItemPages } from "../_components/question-pages";
-import { QuestionTitle } from "../_components/question-title";
+import { QuestionLead, QuestionTitle } from "../_components/question-title";
 import { ESSAY_FIELD_CLASS } from "../essay/essay-labels";
 import { EssayWordCount } from "../essay/essay-word-count";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
@@ -22,8 +22,6 @@ import { MockOptions, MockPicks, useLocked } from "./mock-options";
 
 const MAX_TYPED_ANSWER = 500;
 
-const NUMBER_DIGITS = 4;
-
 function MockNumberAnswer({ question }: { question: MockQuestion }) {
   const { runner } = useMockScreen();
   const locked = useLocked();
@@ -34,7 +32,7 @@ function MockNumberAnswer({ question }: { question: MockQuestion }) {
       entry={question.entry}
       grouping={false}
       locked={locked}
-      maximumFractionDigits={NUMBER_DIGITS}
+      maximumFractionDigits={MAX_FRACTION_DIGITS}
       onChange={(value) => runner.write(value === null ? null : { number: value })}
       onSubmit={(value) => runner.answer({ number: value })}
       result={null}
@@ -187,26 +185,26 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
 
   return (
     <div className="flex flex-col gap-4" data-slot="mock-question">
-      <ItemPages question={question.writing ? null : question} media={media}>
-        {question.writing ? (
-          // A written question reads as on its practice screen, so its field stays in reach.
-          <>
-            <QuestionTitle>{question.writing.title}</QuestionTitle>
-            <WritingQuestionBody
-              className="pb-4"
-              question={{
-                context: question.context,
-                question: question.question,
-                writing: question.writing,
-              }}
-            />
-          </>
-        ) : (
-          <QuestionTitle text={question.question} />
-        )}
-
-        <MockAnswerInput question={question} />
-      </ItemPages>
+      {question.writing ? (
+        // A written question reads as on its practice screen, so its field stays in reach.
+        <>
+          {media}
+          <QuestionTitle>{question.writing.title}</QuestionTitle>
+          <WritingQuestionBody
+            className="pb-4"
+            question={{
+              context: question.context,
+              question: question.question,
+              writing: question.writing,
+            }}
+          />
+          <MockAnswerInput question={question} />
+        </>
+      ) : (
+        <QuestionLead question={question} media={media}>
+          <MockAnswerInput question={question} />
+        </QuestionLead>
+      )}
     </div>
   );
 }

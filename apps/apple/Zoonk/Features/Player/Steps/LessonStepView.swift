@@ -419,17 +419,24 @@ private struct TypedAnswerStepView: View {
       }
     case .turn:
       if passageBeside { LessonQuestionText(text: content.question) }
-      let question = LessonQuestionParts(content.question).question
+      if let result = context.result, result.isSampleAnswer, let sample = result.correctAnswer {
+        if sample.count > ShownVerdict.answerLength {
+          LessonRichText(sample)
+            .typeStyle(.reading)
+        }
+      } else {
+        let question = LessonQuestionParts(content.question).question
 
-      LessonAnswerField(
-        label: question.isEmpty ? nil : Text(verbatim: LessonRichText.spoken(question)),
-        text: context.answer?.text ?? "",
-        isLocked: context.isLocked,
-        isNumber: content.isNumberAnswer,
-        isFocused: $isFocused,
-        check: context.check
-      ) { context.select($0.isEmpty ? nil : .typedAnswer(text: $0)) }
-      .onAppear { isFocused = !context.isLocked && context.opensKeyboard }
+        LessonAnswerField(
+          label: question.isEmpty ? nil : Text(verbatim: LessonRichText.spoken(question)),
+          text: context.answer?.text ?? "",
+          isLocked: context.isLocked,
+          isNumber: content.isNumberAnswer,
+          isFocused: $isFocused,
+          check: context.check
+        ) { context.select($0.isEmpty ? nil : .typedAnswer(text: $0)) }
+        .onAppear { isFocused = !context.isLocked && context.opensKeyboard }
+      }
     }
   }
 }
@@ -470,10 +477,9 @@ struct LessonAnswerField: View {
 
     if isNumber {
       FittedTextInput(text: answer, limit: Self.answerLimit) { text, selection in
-        TextField(text: text, selection: selection, prompt: prompt.fieldPrompt()) {
+        LabeledTextField(text: text, selection: selection, prompt: prompt) {
           label ?? prompt
         }
-        .accessibilityLabel(label ?? prompt)
         .keyboardType(.numbersAndPunctuation)
         .onSubmit(submit)
       }

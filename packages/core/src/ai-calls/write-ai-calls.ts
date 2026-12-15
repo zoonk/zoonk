@@ -9,7 +9,13 @@ function toCount(value: number | undefined): number {
   return value === undefined ? 0 : Math.round(value);
 }
 
-export function toAiCallRow({ context = {}, failed, provenance, task }: AiGeneration): AiCallRow {
+export function toAiCallRow({
+  context = {},
+  failed,
+  pending,
+  provenance,
+  task,
+}: AiGeneration): AiCallRow {
   const { usage } = provenance;
 
   return {
@@ -21,7 +27,8 @@ export function toAiCallRow({ context = {}, failed, provenance, task }: AiGenera
     costUsd: provenance.costUsd ?? null,
     createdAt: new Date(provenance.generatedAt),
     credential: provenance.credential ?? null,
-    failed: failed ?? false,
+    failed: pending ? null : (failed ?? false),
+    ...(pending && { id: provenance.runId }),
     gatewayCostUsd: provenance.gatewayCostUsd ?? null,
     goalId: isUuid(context.goalId) ? context.goalId : null,
     images: usage.images ?? null,
@@ -56,9 +63,26 @@ async function findLinkedIds(rows: readonly AiCallRow[]) {
   };
 }
 
+/** The final batch replaces its unfinished rows atomically, even after the sweep marked one failed. */
+async function saveBatch(rows: AiCallRow[]) {
+  const finished = rows.flatMap((row) =>
+    row.failed !== null && isUuid(row.runId) ? [row.runId] : [],
+  );
+
+  if (finished.length === 0) {
+    await prisma.aiCall.createMany({ data: rows });
+    return;
+  }
+
+  await prisma.$transaction([
+    prisma.aiCall.deleteMany({ where: { id: { in: finished }, runId: { in: finished } } }),
+    prisma.aiCall.createMany({ data: rows }),
+  ]);
+}
+
 export async function writeAiCalls(rows: readonly AiCallRow[]): Promise<void> {
   try {
-    await prisma.aiCall.createMany({ data: [...rows] });
+    await saveBatch([...rows]);
   } catch (error) {
     if (!isPrismaForeignKeyError(error)) {
       throw error;
@@ -66,8 +90,8 @@ export async function writeAiCalls(rows: readonly AiCallRow[]): Promise<void> {
 
     const linked = await findLinkedIds(rows);
 
-    await prisma.aiCall.createMany({
-      data: rows.map((row) => {
+    await saveBatch(
+      rows.map((row) => {
         const goalOwner = row.goalId ? linked.goalOwners.get(row.goalId) : undefined;
 
         return {
@@ -76,6 +100,6 @@ export async function writeAiCalls(rows: readonly AiCallRow[]): Promise<void> {
           userId: row.userId && linked.userIds.has(row.userId) ? row.userId : (goalOwner ?? null),
         };
       }),
-    });
+    );
   }
 }

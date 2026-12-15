@@ -1,20 +1,12 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
+import { pauseTiming } from "../../player/contracts/completion-duration";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 
 /** Includes legacy active-block start time when no focus clock was recorded. */
-export function getBlockElapsedMs({
-  block,
-  now,
-}: {
-  block: Pick<StudySessionBlock, "id" | "payload" | "startedAt">;
-  now: Date;
-}): number {
-  const timing = readBlockPayload(block).timing;
-  const activeAt = timing ? timing.activeAt : block.startedAt?.toISOString();
-  const elapsed = activeAt ? Math.max(0, now.getTime() - new Date(activeAt).getTime()) : 0;
-  return (timing?.elapsedMs ?? 0) + elapsed;
+export function getBlockElapsedMs({ block, now }: { block: StudySessionBlock; now: Date }): number {
+  return pausedBlockTiming({ block, now }).elapsedMs;
 }
 
 export function pausedBlockTiming({
@@ -24,11 +16,12 @@ export function pausedBlockTiming({
   block: StudySessionBlock;
   now: Date;
 }): NonNullable<BlockPayload["timing"]> {
-  return {
-    ...readBlockPayload(block).timing,
-    activeAt: null,
-    elapsedMs: getBlockElapsedMs({ block, now }),
+  const timing = readBlockPayload(block).timing ?? {
+    activeAt: block.startedAt?.toISOString() ?? null,
+    elapsedMs: 0,
   };
+
+  return pauseTiming({ lesson: block.kind === "learn", now, timing });
 }
 
 /**
@@ -94,23 +87,15 @@ export async function pauseOtherStudyBlocks({
   );
 }
 
-export function getCreditedBlockMinutes({
-  completedAt,
+export function getCreditedBlockSeconds({
+  elapsedMs,
   estimatedMinutes,
-  startedAt,
+  measuredMs = elapsedMs,
 }: {
-  completedAt: Date | null;
-  estimatedMinutes: number;
-  startedAt: Date | null;
+  elapsedMs: number;
+  estimatedMinutes: number | null;
+  measuredMs?: number;
 }): number {
-  if (!completedAt) {
-    return 0;
-  }
-
-  if (!startedAt) {
-    return estimatedMinutes;
-  }
-
-  const minutes = (completedAt.getTime() - startedAt.getTime()) / MS_PER_MINUTE;
-  return Math.min(Math.max(0, minutes), estimatedMinutes * 2);
+  const budgetMs = (estimatedMinutes ?? 0) * 2 * MS_PER_MINUTE;
+  return Math.round(Math.min(elapsedMs, measuredMs, budgetMs) / MS_PER_SECOND);
 }

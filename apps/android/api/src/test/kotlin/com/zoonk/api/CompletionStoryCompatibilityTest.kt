@@ -14,7 +14,7 @@ import java.io.File
 class CompletionStoryCompatibilityTest {
     @Test
     fun readsCompletionStories() {
-        val fixtures = File("../../../packages/core/fixtures/completion-stories.json")
+        val fixtures = File(System.getProperty("zoonk.completionStories").orEmpty())
         val scenarios = ApiJson.parseToJsonElement(fixtures.readText()).jsonObject
         scenarios.forEach { (name, response) ->
             if (name == "standalone-lesson") {

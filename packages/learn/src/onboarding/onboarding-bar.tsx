@@ -21,16 +21,25 @@ export function stepBarProgress(state: Parameters<typeof getSetupProgress>[0]) {
   );
 }
 
-function BackButton({ disabled, onBack }: { disabled?: boolean; onBack: () => void }) {
+function BackButton({
+  disabled,
+  label,
+  onBack,
+}: {
+  disabled?: boolean;
+  label?: string;
+  onBack: () => void;
+}) {
   const t = useExtracted();
   const ref = useEscapeClick<HTMLButtonElement>();
 
   return (
     <BackLink
-      aria-label={t("Back")}
+      aria-label={label ? t("Back to {page}", { page: label }) : t("Back")}
       render={<button disabled={disabled} onClick={onBack} ref={ref} type="button" />}
     >
-      {t("Back")}
+      <span className="lg:hidden">{t("Back")}</span>
+      <span className="hidden lg:inline">{label ?? t("Back")}</span>
     </BackLink>
   );
 }
@@ -39,7 +48,11 @@ export function OnboardingBarRow({ bar, className }: { bar: OnboardingBar; class
   return (
     <PageTopRow
       actions={bar.end}
-      back={bar.onBack && <BackButton disabled={bar.backDisabled} onBack={bar.onBack} />}
+      back={
+        bar.onBack && (
+          <BackButton disabled={bar.backDisabled} label={bar.backLabel} onBack={bar.onBack} />
+        )
+      }
       className={cn("w-full not-has-[a,button,[data-slot=step-dots]]:hidden", className)}
       middle={bar.middle}
     />
@@ -69,7 +82,7 @@ export function OnboardingPageBar({
           {/* `data-onboarding-bar` keeps the frame's first paint from drawing the tab bar under onboarding. */}
           <span className="contents" data-onboarding-bar="" />
           {bar.onBack ? (
-            <BackButton disabled={bar.backDisabled} onBack={bar.onBack} />
+            <BackButton disabled={bar.backDisabled} label={bar.backLabel} onBack={bar.onBack} />
           ) : (
             <TaskClose
               beforeExit={() => {

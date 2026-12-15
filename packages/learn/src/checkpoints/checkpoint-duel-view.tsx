@@ -6,8 +6,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useMemo } from "react";
 import { type AnswerFeel, AnswerFeelContext, useCheckSound } from "../_components/answer-feel";
 import { QuestionActions, QuestionMainAction } from "../_components/question-actions";
-import { ItemPages } from "../_components/question-pages";
-import { QuestionTitle } from "../_components/question-title";
+import { QuestionLead } from "../_components/question-title";
 import { TaskHeaderSegments, TaskHeaderTitle } from "../_components/task-header";
 import { TaskActionBar } from "../_components/task-layout";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
@@ -91,11 +90,9 @@ function QuestionCard({ question }: { question: CheckpointQuestion }) {
 
   return (
     <div className="flex flex-col gap-4" data-slot="checkpoint-question" ref={focusQuestion}>
-      <ItemPages question={question}>
-        <QuestionTitle text={question.question} />
-
+      <QuestionLead question={question}>
         <DuelAnswer question={question} verdict={verdict} />
-      </ItemPages>
+      </QuestionLead>
     </div>
   );
 }
@@ -128,7 +125,8 @@ function DuelRecording({ question }: { question: CheckpointQuestion }) {
 function DuelAction() {
   const { duel } = useCheckpointScreen();
   const { question } = useDuelQuestions();
-  const { feedback, pending, selected } = duel.state;
+  const t = useExtracted();
+  const { error, feedback, pending, selected } = duel.state;
   const answered = !question || feedback !== null;
 
   return (
@@ -136,8 +134,17 @@ function DuelAction() {
       action={answered ? "continue" : "check"}
       busy={pending}
       disabled={!answered && !selected}
-      onPress={() => void (answered ? duel.next() : duel.confirm())}
-    />
+      onPress={() => {
+        if (error) {
+          void duel.retry();
+          return;
+        }
+
+        void (answered ? duel.next() : duel.confirm());
+      }}
+    >
+      {error ? t("Try again") : undefined}
+    </QuestionMainAction>
   );
 }
 
@@ -206,7 +213,7 @@ function DuelOver() {
   return (
     <div className="flex flex-col items-center gap-4 py-8 text-center" role="status">
       <span aria-hidden="true" className="with-aside:hidden flex">
-        <TricksterArt cracks={getShieldCracks({ broken, segments: plates })} />
+        <TricksterArt cracks={getShieldCracks({ broken, segments: plates })} outcome={decision} />
       </span>
       <p className="text-xl leading-7 font-semibold tracking-[-0.02em]">
         <DuelDecisionLine decision={decision} />

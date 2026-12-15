@@ -1,9 +1,10 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { QUESTION_FOCUS_CLASS } from "../questions/focus-question";
-import { ItemStem } from "../questions/item-text";
+import { ItemStem, ItemSupport } from "../questions/item-text";
+import { QuestionPages } from "./question-pages";
 
 const QUESTION_TITLE_CLASS =
-  "text-foreground in-data-[phase=feedback]:text-muted-foreground text-xl leading-[1.35] font-semibold tracking-[-0.02em]";
+  "text-foreground text-xl leading-[1.35] font-semibold tracking-[-0.02em]";
 
 export type QuestionTitleProps = Pick<
   React.ComponentProps<typeof QuestionTitle>,
@@ -19,12 +20,14 @@ export function QuestionTitle({
   children,
   className,
   heading = "h2",
+  locale,
   muted = false,
   text,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   children?: React.ReactNode;
   heading?: false | "h1" | "h2";
+  locale?: string;
   muted?: boolean;
   text?: string;
 }) {
@@ -38,7 +41,7 @@ export function QuestionTitle({
   if (text !== undefined) {
     return (
       <div className={titleClass} data-slot="question-title" {...props}>
-        <ItemStem heading={heading} text={text} />
+        <ItemStem heading={heading} locale={locale} text={text} />
       </div>
     );
   }
@@ -49,5 +52,58 @@ export function QuestionTitle({
     <Tag className={titleClass} data-slot="question-title" {...props}>
       {children}
     </Tag>
+  );
+}
+
+export function QuestionLead({
+  children,
+  graded = false,
+  media,
+  question,
+  tabIndex,
+  withTitle = true,
+}: {
+  children: React.ReactNode;
+  graded?: boolean;
+  media?: React.ReactNode;
+  question: Pick<React.ComponentProps<typeof ItemSupport>, "context" | "image" | "visual"> & {
+    entry?: { locale?: string } | null;
+    itemId: string;
+    question: string;
+    set?: { listening?: unknown; text?: string | null } | null;
+  };
+  tabIndex?: number;
+  withTitle?: boolean;
+}) {
+  const locale = question.entry?.locale;
+
+  const passage =
+    question.context?.trim() || (!question.set?.listening && question.set?.text?.trim());
+
+  const support = (
+    <>
+      {media}
+      <ItemSupport
+        context={question.context}
+        image={question.image}
+        locale={locale}
+        visual={question.visual}
+      />
+    </>
+  );
+
+  return (
+    <QuestionPages support={passage && support} readingKey={question.itemId}>
+      {!passage && support}
+      {withTitle && (
+        <QuestionTitle
+          locale={locale}
+          muted={graded}
+          tabIndex={tabIndex}
+          text={question.question}
+        />
+      )}
+      {children}
+    </QuestionPages>
   );
 }

@@ -7,7 +7,7 @@ type LinkHref = ComponentProps<typeof Link>["href"];
 export type Crumb = { href?: LinkHref; label: string };
 
 /** The line over a catalog headline: where the page sits ("Courses / Science"), the way back in it. */
-function CatalogCrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
+function CatalogCrumbs({ crumbs, detail }: { crumbs: readonly Crumb[]; detail?: ReactNode }) {
   return (
     <p className="st-eyebrow st-crumbs st-trim">
       {crumbs.map((crumb) => (
@@ -21,6 +21,7 @@ function CatalogCrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
           )}
         </span>
       ))}
+      {detail && <span className="st-crumb-step">{detail}</span>}
     </p>
   );
 }
@@ -33,6 +34,7 @@ function CatalogCrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
 export function CatalogHero({
   children,
   crumbs,
+  detail,
   id,
   large = false,
   lead,
@@ -41,6 +43,7 @@ export function CatalogHero({
 }: {
   children: ReactNode;
   crumbs: readonly Crumb[];
+  detail?: ReactNode;
   id: string;
   /** A short name (a course of up to a dozen letters) is drawn a size larger. */
   large?: boolean;
@@ -51,7 +54,7 @@ export function CatalogHero({
 }) {
   return (
     <section aria-labelledby={id} className="st-hero st-chero st-wrap">
-      <CatalogCrumbs crumbs={crumbs} />
+      <CatalogCrumbs crumbs={crumbs} detail={detail} />
       <h1
         className="st-display st-trim"
         data-large={large || undefined}

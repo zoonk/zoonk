@@ -7,8 +7,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../../_components/question-actions";
-import { ItemPages } from "../../_components/question-pages";
-import { QuestionTitle } from "../../_components/question-title";
+import { QuestionLead } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
@@ -18,7 +17,12 @@ import {
   DrillNote,
   DrillStartButton,
 } from "../../mistakes/drill/drill-intro";
-import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
+import {
+  type Drill,
+  type LessonHref,
+  isIdeaFirst,
+  offersNotSure,
+} from "../../mistakes/drill/drill-types";
 import { focusQuestion } from "../../questions/focus-question";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
@@ -30,7 +34,7 @@ import {
   type StudyQuestionAnswer,
 } from "../session-types";
 import { type QuestionBlockPhase } from "./question-block-state";
-import { QuestionView, drawsOwnTitle } from "./question-view";
+import { QuestionView, drawsOwnTitle, isNetScoredQuestion } from "./question-view";
 import { QuotedSource } from "./quoted-source";
 import { type useQuestionBlock } from "./use-question-block";
 
@@ -210,7 +214,9 @@ export function BlockQuestion({
         key={question.itemId}
         ref={focusQuestion}
       >
-        <ItemPages
+        <QuestionLead
+          withTitle={!drawsOwnTitle(question.format)}
+          graded={phase.kind === "feedback"}
           question={question}
           media={
             <>
@@ -222,9 +228,6 @@ export function BlockQuestion({
             </>
           }
         >
-          {!drawsOwnTitle(question.format) && (
-            <QuestionTitle muted={phase.kind === "feedback"} text={question.question} />
-          )}
           <QuestionView
             detail={detail}
             order={draft.answer && "order" in draft.answer ? draft.answer.order : undefined}
@@ -233,7 +236,7 @@ export function BlockQuestion({
             phase={phase}
             question={question}
           />
-        </ItemPages>
+        </QuestionLead>
       </section>
     </>
   );
@@ -241,6 +244,7 @@ export function BlockQuestion({
 
 type BlockActionsProps = {
   blockDrill: BlockDrill;
+  detail: StudyBlockDetail;
   draft: DraftAnswer;
   lessonHref: LessonHref | null;
   question: StudyQuestion;
@@ -294,8 +298,8 @@ export function BlockQuestionActions({
   const asking = phase.kind === "answering" || checking || phase.kind === "answerFailed";
   const noGuessing = drill?.kind === "noGuessing";
 
-  const notSureFits =
-    noGuessing || props.question.format === "typed" || Boolean(props.question.key);
+  const netScored = isNetScoredQuestion(props);
+  const notSureFits = offersNotSure({ drill, netScored, question: props.question });
 
   return (
     <QuestionActions
@@ -308,7 +312,7 @@ export function BlockQuestionActions({
             disabled={checking}
             onPress={() => void props.run.submit(NOT_SURE, { sender: "notSure" })}
           >
-            {noGuessing && t("I'm not sure")}
+            {noGuessing ? t("I'm not sure") : netScored && t("Leave blank")}
           </QuestionDontKnow>
         )
       }

@@ -10,6 +10,7 @@ import {
 import { QuestionPages } from "../../_components/question-pages";
 import { QuestionTitle } from "../../_components/question-title";
 import { AnswersSaveError } from "../../_components/save-error";
+import { useQuestionClock } from "../../_utils/use-activity-clock";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { getSentDurationMs } from "../../mistakes/drill/drill-types";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
@@ -113,8 +114,7 @@ export function PlacementQuestionScreen({
   trueFalseLabels?: TrueFalseLabels;
 }) {
   const [value, setValue] = useState<PlacementAnswer | null>(() => initialOrderAnswer(question));
-  // oxlint-disable-next-line react/hook-use-state -- Read once as the question opens, never updated.
-  const [shownAt] = useState(() => Date.now());
+  const clock = useQuestionClock();
   // A saved answer opens the next question as a new screen (keyed by its item), so a send kept
   // here never saved.
   const [unsaved, setUnsaved] = useState<{ answer: PlacementAnswer; durationMs: number } | null>(
@@ -138,7 +138,7 @@ export function PlacementQuestionScreen({
     const durationMs = getSentDurationMs({
       answer,
       failed: unsaved,
-      measuredMs: Date.now() - shownAt,
+      measuredMs: clock.durationMs(),
     });
 
     setPressed(control);

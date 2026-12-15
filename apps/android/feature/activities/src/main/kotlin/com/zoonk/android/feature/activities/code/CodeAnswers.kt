@@ -25,11 +25,19 @@ fun patternAnswer(pattern: String): ActivityAnswer =
 
 val ActivityAnswer?.pattern: String? get() = (this as? PatternAnswerValue)?.value?.pattern
 
-fun rowsAnswer(result: QueryResult): ActivityAnswer =
+private const val MAX_PROGRAM_TEXT = 10_000
+
+val ActivityAnswer?.query: String? get() = (this as? RowsAnswerValue)?.value?.query
+
+fun rowsAnswer(
+    result: QueryResult,
+    query: String,
+): ActivityAnswer =
     RowsAnswerValue(
         LessonStepAnswerActivityAnswerRows(
             columns = result.columns,
             kind = LessonStepAnswerActivityAnswerRows.Kind.ROWS,
+            query = query.takeIf { it.length <= MAX_PROGRAM_TEXT },
             rows = result.rows.map { row -> row.map { it.answerCell() } },
         ),
     )

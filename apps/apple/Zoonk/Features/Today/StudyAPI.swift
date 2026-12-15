@@ -3,6 +3,7 @@ import Foundation
 /// Every write here starts only from a tap.
 protocol StudyAPIClient: Sendable {
   func getToday(token: String, timeZone: String) async throws -> TodayContent
+  func todayChanged(token: String, goalID: String, since: Date) async throws -> Bool
   /// `afterWriting` once the run the last start named has ended, so it starts with what there is.
   func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart
   func skipStop(token: String, request: StopRequest) async throws -> StopSkip
@@ -57,6 +58,10 @@ struct StudyAPI: StudyAPIClient {
         throw APIError.unavailable
       }
     }
+  }
+
+  func todayChanged(token: String, goalID: String, since: Date) async throws -> Bool {
+    try await clients.planChanged(token: token, goalId: goalID, since: since, watch: .today)
   }
 
   func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart

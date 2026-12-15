@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
+  checkActivity,
   expectVerdict,
   openActivity,
   press,
@@ -12,6 +13,7 @@ import {
   holdFinger,
   liftFinger,
   slideFinger,
+  swipeFrom,
   swipeUpFrom,
   tap,
 } from "../_test-utils/touch-screen";
@@ -31,6 +33,68 @@ async function flick(swipe: () => Promise<void>) {
 }
 
 describe("dragging activity items with a finger", () => {
+  it.each([
+    { name: "Corner C", template: "geometryBoard", value: "0" },
+    { name: "Split across the width", template: "areaModel", value: "16" },
+  ] as const)(
+    "$template: the handle follows the finger to the last step",
+    async ({ name, template, value }) => {
+      openActivity({ template });
+      const handle = page.getByRole("slider", { name });
+
+      await expect.element(handle).toBeInViewport();
+
+      await swipeFrom(handle, { x: -40 });
+
+      await expect.element(handle).toHaveAttribute("aria-valuenow", value);
+    },
+  );
+
+  it.each(["", "5"])("scrolling from the number line leaves the answer at %j", async (answer) => {
+    await page.viewport(375, 520);
+    openActivity({ template: "numberLine" });
+
+    const field = page.getByRole("textbox");
+    const dot = page.getByRole("slider");
+
+    await expect.element(dot).toBeVisible();
+
+    if (answer) {
+      await field.fill(answer);
+    }
+
+    const track = dot.element().closest("svg")!.querySelector("rect")!;
+    track.scrollIntoView({ behavior: "instant", block: "center" });
+    const scroller = page.getByRole("main").element();
+    const top = scroller.scrollTop;
+
+    const settled = new Promise((resolve) => {
+      scroller.addEventListener("scrollend", resolve, { once: true });
+    });
+
+    await swipeUpFrom(page.elementLocator(track), 96);
+    await settled;
+
+    expect(scroller.scrollTop).toBeGreaterThan(top);
+    await expect.element(field).toHaveValue(answer);
+
+    await page.viewport(375, 812);
+  });
+
+  it("unit circle: the angle where the finger lands is the one checked", async () => {
+    openActivity({ template: "unitCircle" });
+    const point = page.getByRole("slider", { name: "Point on the circle" });
+
+    await expect.element(point).toBeInViewport();
+
+    await swipeFrom(point, { x: -14, y: -51 });
+
+    await expect.element(point).toHaveAttribute("aria-valuenow", "30");
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
   it("labeled diagram: a name held and dragged onto a spot labels it", async () => {
     openActivity({ template: "labeledDiagram" });
 

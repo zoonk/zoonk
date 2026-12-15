@@ -2,8 +2,7 @@
 
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { useMemo } from "react";
-import { ItemPages } from "../_components/question-pages";
-import { QuestionTitle } from "../_components/question-title";
+import { QuestionLead } from "../_components/question-title";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { useSpokenText } from "../rich-text/use-spoken-text";
 import { QuestionInputs, drawsOwnTitle } from "../session/question-block/question-view";
@@ -33,7 +32,9 @@ export function BankPracticeQuestion({
       {question.set?.listening && <ItemSetStimulus askedIn={runId} practice set={question.set} />}
 
       <section aria-label={spoken.blocks(question.question)} className="flex flex-col gap-4">
-        <ItemPages
+        <QuestionLead
+          withTitle={!drawsOwnTitle(question.format)}
+          graded={graded !== null}
           question={question}
           media={
             question.set &&
@@ -42,9 +43,6 @@ export function BankPracticeQuestion({
             )
           }
         >
-          {!drawsOwnTitle(question.format) && (
-            <QuestionTitle muted={graded !== null} text={question.question} />
-          )}
           <QuestionInputs
             order={answer && "order" in answer ? answer.order : undefined}
             allowBlank={false}
@@ -63,7 +61,7 @@ export function BankPracticeQuestion({
             }
             trueFalseLabels={trueFalseLabels}
           />
-        </ItemPages>
+        </QuestionLead>
       </section>
     </>
   );

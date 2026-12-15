@@ -6,7 +6,8 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
-import systemPrompt from "./check-clip-reading.prompt.md";
+import basePrompt from "./check-clip-reading.prompt.md";
+import { type WordReading, describeReading } from "./language-audio-prompt";
 
 /**
  * On 50 labeled clips, three runs each (4 Dec 2026), Gemini 3.8 Flash passed all 90 good runs and
@@ -27,6 +28,7 @@ export type ClipReadingCheck = z.infer<typeof schema>;
 type CheckClipReadingParams = {
   audio: Uint8Array;
   mediaType: string;
+  reading?: WordReading;
   language: string;
   text: string;
   analytics?: AiGenerationContext;
@@ -48,14 +50,19 @@ export async function checkClipReading({
   language,
   mediaType,
   model = defaultModel,
+  reading,
   reasoning,
   serviceTier,
   text,
   useFallback = true,
 }: CheckClipReadingParams) {
+  const systemPrompt = reading
+    ? `${basePrompt}\n\nJudge this specific use. First transcribe the actual vowels, primary stress and tones in IPA without correcting them. Compare with READING. Another valid reading of the spelling, including a different stress pattern, is otherSounds even if a dictionary accepts both. If you cannot distinguish them, choose otherSounds. The respelling approximates native sounds for the reader.`
+    : basePrompt;
+
   const userPrompt = `LANGUAGE: ${getPromptLanguageName({ language })}
 
-${formatUntrustedInput({ TEXT: text })}`;
+${formatUntrustedInput({ TEXT: text, ...(reading ? { READING: describeReading(reading) } : {}) })}`;
 
   const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 

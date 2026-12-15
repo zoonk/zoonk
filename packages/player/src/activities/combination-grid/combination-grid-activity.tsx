@@ -242,8 +242,8 @@ export function CombinationGridActivity({
 
       {!isReadOnly && (
         <GridPalette
-          activeCell={activeCell}
-          isAllele={isAllele}
+          activeCell={activeCell === null ? null : (cells[activeCell] ?? null)}
+          rule={fields.rule}
           isLocked={isChecked}
           onPick={handlePick}
           options={cellOptions(fields, right)}

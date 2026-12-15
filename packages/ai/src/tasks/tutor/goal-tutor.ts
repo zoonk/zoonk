@@ -3,7 +3,7 @@ import { generateText, isStepCount, streamText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration, streamTaskGeneration } from "../../provenance/run-task-generation";
 import { type TaskProvenance } from "../../provenance/task-provenance";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import {
   type AddressForm,
   addressFormTemplate,
@@ -273,6 +273,7 @@ function createGenerationOptions({
     : Promise.resolve({ newGoal: false, search: false });
 
   const tools = createTools({ ...input, analytics });
+  const serviceTier = taskServiceTier(GOAL_TUTOR_TASK);
 
   return {
     instructions: getSystemPrompt(input),
@@ -282,7 +283,7 @@ function createGenerationOptions({
       firstStep,
       toolNames: Object.keys(tools).filter((name): name is keyof typeof tools => name in tools),
     }),
-    providerOptions: buildProviderOptions({ fallbackModels, model, useFallback }),
+    providerOptions: buildProviderOptions({ fallbackModels, model, serviceTier, useFallback }),
     reasoning,
     stopWhen: isStepCount(MAX_STEPS),
     timeout: TOOL_TIMEOUT,

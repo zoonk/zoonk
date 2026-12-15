@@ -1,5 +1,6 @@
+import { stepResults } from "@zoonk/learn/_components/step-results";
 import { describe, expect, it } from "vitest";
-import { shuffleSteps, stepResults } from "./process-order-model";
+import { shuffleSteps } from "./process-order-model";
 
 const steps = ["absorb", "split", "store", "calvin", "starch"].map((id) => ({ id }));
 

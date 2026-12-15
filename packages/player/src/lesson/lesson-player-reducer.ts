@@ -10,6 +10,7 @@ import {
   skipSteps,
   startQuickCheck,
 } from "./_utils/lesson-flow";
+import { rememberPlace } from "./_utils/lesson-place";
 import { isReadStep } from "./_utils/lesson-steps";
 import { rewriteSteps } from "./_utils/rewritten-steps";
 import { placeUnsent, restartChanged, resyncRun, startRun } from "./_utils/run-placement";
@@ -167,7 +168,7 @@ function reduceServerAction(state: LessonPlayerState, action: ServerAction): Les
     case "runStarted":
       return restartChanged(state, startRun(state, action));
     case "runResynced":
-      return restartChanged(state, resyncRun(state, action));
+      return restartChanged(state, rememberPlace(state, resyncRun(state, action)));
     case "runRefused":
       return { ...state, run: { refusal: action.refusal, status: "refused" } };
     case "unsentPlaced":
@@ -285,5 +286,9 @@ export function lessonPlayerReducer(
   }
 
   const engaged = next.engaged ? next : { ...next, engaged: true };
-  return isLearnerWork(action) ? markActedOn({ action, next: engaged, state }) : engaged;
+  const changed = isLearnerWork(action) ? markActedOn({ action, next: engaged, state }) : engaged;
+
+  return action.type === "navigate" && action.direction === "prev"
+    ? changed
+    : rememberPlace(state, changed);
 }
