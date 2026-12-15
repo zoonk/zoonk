@@ -32,6 +32,7 @@ import com.zoonk.api.models.NextLevelCourse
 @Composable
 fun NextLevelOffer(
     offer: NextLevel,
+    underTitle: Boolean = false,
     onCourse: (NextLevelCourse) -> Unit,
 ) {
     val related = offer is NextLevel.Related
@@ -47,18 +48,18 @@ fun NextLevelOffer(
     when (offer) {
         is NextLevel.Level -> {
             StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
-            StageTitle(offer.title)
+            StageTitle(offer.title, underTitle = underTitle)
             if (offer.field == null) StageText(stringResource(R.string.story_next_level_line))
         }
 
         is NextLevel.Aim -> {
             StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
-            StageTitle(stringResource(R.string.story_next_level_aim, offer.to))
+            StageTitle(stringResource(R.string.story_next_level_aim, offer.to), underTitle = underTitle)
             StageText(stringResource(R.string.story_next_level_line))
         }
 
         is NextLevel.Related -> {
-            StageTitle(stringResource(R.string.story_next_level_related))
+            StageTitle(stringResource(R.string.story_next_level_related), underTitle = underTitle)
         }
     }
     NextCourseRows(offer, Modifier.padding(top = 16.dp), onCourse)

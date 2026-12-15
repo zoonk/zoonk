@@ -54,7 +54,7 @@ struct NextLevelStage: View {
     if offer.isOneStep {
       leveled(offer.title)
     } else {
-      StageStartWords(title: offer.title)
+      StageStartWords(title: offer.title, isUnderTitle: isUnderTitle)
     }
   }
 
@@ -64,6 +64,7 @@ struct NextLevelStage: View {
         "Next level", tableName: "Session",
         comment: "Over the title of an offer to study the next level of a finished goal."),
       title: title,
+      isUnderTitle: isUnderTitle,
       line: offer.courses.isEmpty
         ? String(
           localized: "Starts where you finished.", table: "Session",
@@ -102,6 +103,7 @@ extension NextLevelOffer {
           comment: "Opens the Library course the plan is built from") : nil
     ) {
       Image(systemName: "books.vertical")
+        .imageScale(.small)
     }
   }
 
