@@ -11,6 +11,9 @@ import com.zoonk.api.models.LessonStepAnswerActivityAnswerLinksLinksInner
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerNumeric
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerOrder
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerSelection
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerTimeline
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerTimelinePlacementsInner
+import com.zoonk.api.models.TimelineTarget
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerAssignmentValue as AssignmentAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerChoiceValue as ChoiceAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerGridValue as GridAnswerValue
@@ -18,6 +21,7 @@ import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActiv
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNumericValue as NumericAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOrderValue as OrderAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerSelectionValue as SelectionAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerTimelineValue as TimelineAnswerValue
 
 fun choiceAnswer(optionId: String): ActivityAnswer =
     ChoiceAnswerValue(LessonStepAnswerActivityAnswerChoice(LessonStepAnswerActivityAnswerChoice.Kind.CHOICE, optionId))
@@ -28,6 +32,25 @@ fun numericAnswer(value: Double): ActivityAnswer =
     NumericAnswerValue(LessonStepAnswerActivityAnswerNumeric(LessonStepAnswerActivityAnswerNumeric.Kind.NUMERIC, value))
 
 val ActivityAnswer?.numericValue: Double? get() = (this as? NumericAnswerValue)?.value?.`value`
+
+fun timelineAnswer(placements: List<Pair<String, Long>>): ActivityAnswer =
+    TimelineAnswerValue(
+        LessonStepAnswerActivityAnswerTimeline(
+            LessonStepAnswerActivityAnswerTimeline.Kind.TIMELINE,
+            placements.map { (id, year) -> LessonStepAnswerActivityAnswerTimelinePlacementsInner(id, year) },
+        ),
+    )
+
+val ActivityAnswer?.timelinePlacements: List<Pair<String, Long>>?
+    get() = (this as? TimelineAnswerValue)?.value?.placements?.map { it.id to it.year }
+
+fun timelineHits(
+    answer: ActivityAnswer?,
+    targets: List<TimelineTarget>,
+): Set<String>? {
+    val guesses = answer.timelinePlacements?.toMap() ?: return null
+    return targets.filter { target -> guesses[target.id]?.let { it != 0L && it in target.min..target.max } == true }.map { it.id }.toSet()
+}
 
 fun orderAnswer(ids: List<String>): ActivityAnswer =
     OrderAnswerValue(LessonStepAnswerActivityAnswerOrder(ids, LessonStepAnswerActivityAnswerOrder.Kind.ORDER))

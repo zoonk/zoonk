@@ -37684,6 +37684,9 @@
             "$ref": "#/components/schemas/ActivityExpectedSelection"
           },
           {
+            "$ref": "#/components/schemas/ActivityExpectedTimeline"
+          },
+          {
             "$ref": "#/components/schemas/ActivityExpectedAnswerUnknown"
           }
         ],
@@ -38065,6 +38068,57 @@
         "required": [
           "ids",
           "kind"
+        ]
+      },
+      "ActivityExpectedTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineTarget"
+            },
+            "description": "Each event's real year and inclusive range of accepted guesses. Negative years are BCE. There is no year zero."
+          }
+        },
+        "required": [
+          "kind",
+          "targets"
+        ]
+      },
+      "TimelineTarget": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "min": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "year": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "max",
+          "min",
+          "year"
         ]
       },
       "ActivityExpectedNumeric": {
@@ -61947,6 +62001,9 @@
               },
               {
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerSelection"
+              },
+              {
+                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerTimeline"
               }
             ],
             "type": "object"
@@ -62379,6 +62436,45 @@
         "required": [
           "ids",
           "kind"
+        ],
+        "additionalProperties": false
+      },
+      "LessonStepAnswerActivityAnswerTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "placements": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "placements"
         ],
         "additionalProperties": false
       },
@@ -67043,6 +67139,7 @@
               "rhythm",
               "rows",
               "selection",
+              "timeline",
               "__unknown_api_union_tag__"
             ],
             "type": "string"
@@ -90570,6 +90667,9 @@
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerSelection"
               },
               {
+                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerTimeline"
+              },
+              {
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerUnknown"
               }
             ],
@@ -90991,6 +91091,43 @@
           "kind"
         ]
       },
+      "LessonStepAnswerOutputActivityAnswerTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "placements": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "year"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "placements"
+        ]
+      },
       "LessonStepAnswerOutputActivityAnswerUnknown": {
         "properties": {
           "kind": {
@@ -91009,6 +91146,7 @@
               "rhythm",
               "rows",
               "selection",
+              "timeline",
               "__unknown_api_union_tag__"
             ],
             "type": "string"

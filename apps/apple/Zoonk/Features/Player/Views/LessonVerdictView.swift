@@ -123,6 +123,14 @@ extension ShownVerdict {
     {
       return MatchPairs.firstTryCount(content, answer: answer)
     }
+    if !result.isCorrect, case .activity(let content) = step.content,
+      content.template == ActivityRenderer.timeline.template,
+      case .activity(let answer) = answer, answer.kind == "timeline" || answer.kind == "order",
+      let fields = try? content.fields(as: TimelineFields.self)
+    {
+      let events = fields.trackEvents(placements: [], answer: answer, isChecked: true)
+      return (events.filter { $0.isRight == true }.count, events.count)
+    }
     guard !result.isCorrect, let points = result.keyPoints else { return nil }
     let right = points.filter(\.met).count
     return points.count > 1 && right < points.count ? (right, points.count) : nil
