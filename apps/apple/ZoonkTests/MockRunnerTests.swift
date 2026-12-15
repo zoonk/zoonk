@@ -711,7 +711,7 @@ private actor MockTransport: ClientTransport {
             "tools": null
           }
         ],
-        "sessionId": null, "shape": {"area": null, "day": 1, "kind": "full"},
+        "sessionId": null, "settling": false, "shape": {"area": null, "day": 1, "kind": "full"},
         "sizeSource": {
           "formats": null, "material": false, "pastEdition": null, "questions": "notice",
           "subjects": null, "time": "notice"

@@ -15419,7 +15419,7 @@
       }
     },
     "Your answers are saved." : {
-      "comment" : "Under time's up, once every answer is stored",
+      "comment" : "Under a handed-in mock whose score is on its way\nUnder time's up, once every answer is stored",
       "localizations" : {
         "de" : {
           "stringUnit" : {

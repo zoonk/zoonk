@@ -117,11 +117,14 @@ struct MockResultView: View {
   }
 
   /// Main's steps, then what the mock earned, one screen each; the way on is the last screen's.
+  /// The score is final at once, while what it earned arrives a moment later: its dots count only
+  /// the report's steps, and Continue waits for what follows it.
   var body: some View {
-    ResultStory(
-      earned: StoryBeat.earned(from: view.day, id: "mock:\(view.blockId)"), goalID: view.goalId
-    ) { page in
-      ResultSteps(page: page, steps: steps, ask: ask, aside: aside) {
+    ResultStory(earned: view.earned, goalID: view.goalId) { page in
+      ResultSteps(
+        page: page, steps: steps, ask: ask, aside: aside, countsEarned: false,
+        waits: view.settling, leave: { dismiss() }
+      ) {
         actions
       }
       .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
@@ -175,7 +178,7 @@ struct MockResultView: View {
         })
     }
 
-    if hasPlan {
+    if hasPlanStep {
       steps.append(
         ResultStep(
           id: "plan", beside: true,
@@ -189,21 +192,32 @@ struct MockResultView: View {
     return steps
   }
 
-  /// Main's aside beside the steps: the plan, then the questions to review.
+  /// Main's aside beside the steps: the questions to review, then the preparation and the plan.
+  /// It's there from the start for a mock of a goal, so the report never moves aside as it settles.
   private var aside: AnyView? {
     let review = showsScore && !view.review.isEmpty
-    guard review || hasPlan else { return nil }
+    guard review || hasPlanStep else { return nil }
 
     return AnyView(
       ReviewList(review: view.review, place: $choices.reviewPlace) {
-        planSections(answersInBar: false)
         if review {
           reviewSections
+        }
+
+        if view.settling {
+          MockPreparationWait(titled: true)
+        } else {
+          planSections(answersInBar: false)
         }
       })
   }
 
-  private var hasPlan: Bool {
+  /// A mock of a goal has a plan step from the start, so the steps never grow while it settles.
+  private var hasPlanStep: Bool {
+    view.goalId != nil || hasPlanChange
+  }
+
+  private var hasPlanChange: Bool {
     view.result?.preparation.map { $0.after != $0.before } == true
       || view.adapt != nil || !(view.result?.movedTopics?.isEmpty ?? true)
   }
@@ -291,13 +305,16 @@ struct MockResultView: View {
   /// topics the plan moved, else the skip question under "Your plan". Beside the result, main's
   /// aside: the preparation on its own, then "Your plan" with the moved topics and the question.
   private func planSections(answersInBar: Bool) -> some View {
-    let preparation = view.result?.preparation.flatMap { $0.after != $0.before ? $0 : nil }
     let moved = view.result?.movedTopics.flatMap { $0.isEmpty ? nil : $0 }
     let skip = view.adapt.map {
       MockSkipRows(run: run, adapt: $0, answersInBar: answersInBar, answers: $choices.plan)
     }
+    // The plan's place is there for every mock of a goal, so it shows the preparation even unmoved.
+    let preparation = view.result?.preparation
 
-    if answersInBar {
+    if answersInBar && view.settling {
+      MockPreparationWait(titled: false)
+    } else if answersInBar {
       if preparation != nil || moved != nil || skip != nil {
         Section {
           if let preparation {
@@ -1334,6 +1351,22 @@ private struct MockMovedTopics: View {
   }
 }
 
+/// The preparation readout's place while the mock's preparation is still being measured.
+private struct MockPreparationWait: View {
+  let titled: Bool
+
+  var body: some View {
+    Section {
+      ProgressView()
+        .frame(maxWidth: .infinity, minHeight: 88)
+    } header: {
+      if titled {
+        SectionTitle(MockPlanWords.preparation)
+      }
+    }
+  }
+}
+
 /// Main's `PreparationReadout` over its `PreparationMeter`: study progress, large,
 /// with the points it moved beside it as a day's end writes its gain, an arrow and the points; the
 /// meter's lighter part is what this mock added.
@@ -1372,13 +1405,14 @@ private struct MockPreparationRow: View {
     .layoutBlock(.readout)
     .accessibilityElement(children: .combine)
     .accessibilityValue(
-      preparation.after < preparation.before
+      points < 0
         ? Text(
           "Down from \(percent(preparation.before))", tableName: "Mock",
           comment: "Preparation went down from this percent")
-        : Text(
-          "Up from \(percent(preparation.before))", tableName: "Mock",
-          comment: "Preparation went up from this percent"))
+        : points > 0
+          ? Text(
+            "Up from \(percent(preparation.before))", tableName: "Mock",
+            comment: "Preparation went up from this percent") : Text(verbatim: ""))
   }
 
   @ViewBuilder private func gain(_ points: Int) -> some View {

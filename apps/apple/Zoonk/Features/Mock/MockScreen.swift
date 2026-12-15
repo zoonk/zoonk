@@ -29,7 +29,8 @@ private struct MockStage: View {
   @Environment(\.scenePhase) private var scenePhase
   @Bindable var run: MockRun
   let sessionId: String?
-  /// A result opened again shows its day moment still; one finished here celebrates.
+  /// A result opened again shows its day moment still; one finished here, or still settling when
+  /// opened, celebrates what it earned once that's in.
   @State private var finishedHere = false
 
   var body: some View {
@@ -55,8 +56,16 @@ private struct MockStage: View {
           finishedHere = true
         }
       }
-      .task(id: scenePhase == .active && run.view?.gradingEssays == true) {
-        if scenePhase == .active { await run.followGrades() }
+      .onChange(of: run.view?.isSettling, initial: true) { _, settling in
+        if settling == true {
+          finishedHere = true
+        }
+      }
+      .task(
+        id: scenePhase == .active
+          && (run.view?.gradingEssays == true || run.view?.isSettling == true)
+      ) {
+        if scenePhase == .active { await run.follow() }
       }
       .onChange(of: scenePhase) { _, phase in
         if phase == .active {
@@ -108,6 +117,9 @@ private struct MockStage: View {
         .navigationTitle(MockLabels.title(number: view.number))
     } else if view.status == .expired {
       MockExpiredView(view: view)
+        .navigationTitle(MockLabels.title(number: view.number))
+    } else if view.status == .handedIn {
+      MockGradingView(run: run)
         .navigationTitle(MockLabels.title(number: view.number))
     } else if view.status == .finished {
       MockResultView(run: run, view: view)
@@ -300,16 +312,21 @@ private struct MockTimeUpView: View {
   }
 }
 
+/// A handed-in mock without its score: See result waits while the score is on its way, and the
+/// screen becomes the result once it's in.
 private struct MockGradingView: View {
   let run: MockRun
 
   var body: some View {
     MockStepCard(
       systemImage: "tray.and.arrow.down",
-      title: Text("Mock exam handed in", tableName: "Mock", comment: "A mock waiting to be graded")
+      title: Text("Mock exam handed in", tableName: "Mock", comment: "A mock waiting to be graded"),
+      detail: Text(
+        "Your answers are saved.", tableName: "Mock",
+        comment: "Under a handed-in mock whose score is on its way")
     )
     .bottomBar(note: run.barNote) {
-      BusyButton(isBusy: run.busy == .finish) {
+      BusyButton(isBusy: run.busy == .finish || run.isFollowingSettlement) {
         run.start { await run.finish() }
       } label: {
         Text("See result", tableName: "Mock", comment: "Grades a handed-in mock")

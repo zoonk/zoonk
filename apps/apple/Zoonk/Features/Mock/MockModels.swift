@@ -575,6 +575,8 @@ struct MockView: Hashable, Decodable, Sendable {
   enum Status: String, Decodable, Sendable {
     case ready
     case running
+    /// Closed, with a typed answer still being graded: it has no result yet.
+    case handedIn
     case finished
     case expired
   }
@@ -630,12 +632,16 @@ struct MockView: Hashable, Decodable, Sendable {
   var scoring: Scoring
   var sections: [MockSection]
   var sessionId: String?
+  /// From the hand-in until what it earned is recorded: the day's moments, the week, the plan's
+  /// question, its mistakes and the result's preparation are empty until then.
+  var settling: Bool
   var shape: MockShape?
   var sizeSource: MockSizeSource
   var speaking: MockSpeaking?
   var status: Status
   var trueFalseLabels: PracticeTrueFalseLabels
   var verdict: MockVerdict?
+  var week: StoryBeat.Week?
 
   enum Pacing: String, Decodable, Sendable {
     case official
@@ -658,6 +664,16 @@ struct MockView: Hashable, Decodable, Sendable {
 
   var gradingEssays: Bool {
     essays.contains { $0.grading == true }
+  }
+
+  /// Handed in, with its score or what it earned still on the way.
+  var isSettling: Bool {
+    status == .handedIn || settling
+  }
+
+  /// What it earned, one screen each, once it's recorded.
+  var earned: [StoryBeat] {
+    settling ? [] : StoryBeat.earned(from: day, week: week, id: "mock:\(blockId)")
   }
 }
 
