@@ -7,7 +7,6 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps, type StepsItem, useStepsShown } from "../_components/steps";
 import { TaskAsideSection } from "../_components/task-layout";
-import { hasShareMoved } from "../_utils/share-moved";
 import { type ResultPage, ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
 import { type TaskFrameAside, TaskMainButton, TaskMainLink } from "../shell/task-frame";
@@ -167,6 +166,12 @@ function useResultAside({
       <>
         {review && <ResultReview />}
 
+        {runner.view.settling && runner.view.goalId && (
+          <TaskAsideSection title={t("Your preparation")}>
+            <Spinner aria-hidden="true" />
+          </TaskAsideSection>
+        )}
+
         {preparation && (
           <TaskAsideSection title={t("Your preparation")}>
             <p className="w-full">
@@ -218,8 +223,6 @@ function useResultSteps(result: MockResult) {
   const speaking = useSpeakingItems();
   const change = usePlanChange(view.adapt);
 
-  const moved = result.preparation && hasShareMoved(result.preparation) ? result.preparation : null;
-
   const planChanged = hasPlanChange(change) || Boolean(result.movedTopics);
 
   const has: Record<MockResultPart, boolean> = {
@@ -229,12 +232,9 @@ function useResultSteps(result: MockResult) {
     speaking: speaking.length > 0,
   };
 
-  const aside = useResultAside({
-    change,
-    has: { ...has, plan: moved !== null || planChanged },
-    preparation: moved,
-    result,
-  });
+  // A goal's preparation shows beside the report from the first render, so nothing moves when
+  // the settlement measures it, even when it didn't change.
+  const aside = useResultAside({ change, has, preparation: result.preparation, result });
 
   const parts: Record<MockResultPart, StepsItem[]> = {
     essays,
