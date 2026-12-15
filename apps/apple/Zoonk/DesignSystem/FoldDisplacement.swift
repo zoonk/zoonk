@@ -68,6 +68,9 @@ private struct LonePage: ViewModifier {
 
   func body(content: Content) -> some View {
     content
+      .transformEnvironment(\.listRowMargin) { margin in
+        if isAlone, space.hinge != nil { margin = regularListMargin }
+      }
       .safeAreaPadding(.trailing, isAlone ? space.lonePageInset : 0)
       .atOfferedWidth()
       .onGeometryChange(for: PaneSpace.self, of: PaneSpace.init) { space = $0 }

@@ -113,7 +113,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ i %2$@ do siebie nie pasują."
+            "value" : "%1$@ i %2$@ do siebie nie pasują."
           }
         },
         "pt" : {
@@ -487,7 +487,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ jest w grupie: %2$@."
+            "value" : "%1$@ jest w grupie: %2$@."
           }
         },
         "pt" : {
@@ -552,7 +552,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ jest w grupie: %2$@. Następna karta: %3$@."
+            "value" : "%1$@ jest w grupie: %2$@. Następna karta: %3$@."
           }
         },
         "pt" : {
@@ -682,7 +682,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ to przyczyna, a %2$@ to skutek"
+            "value" : "%1$@ to przyczyna, a %2$@ to skutek"
           }
         },
         "pt" : {
@@ -746,7 +746,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ w miejscu %2$@."
+            "value" : "%1$@ w miejscu %2$@."
           }
         },
         "pt" : {
@@ -1315,7 +1315,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) z boku, %4$@ (%5$@) u góry, a w każdym polu ich iloczyn."
+            "value" : "%1$@: %2$@ (%3$@) z boku, %4$@ (%5$@) u góry, a w każdym polu ich iloczyn."
           }
         },
         "pt" : {
@@ -1379,7 +1379,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ (%3$@) z boku, %4$@ (%5$@) u góry, a w każdym polu ich suma."
+            "value" : "%1$@: %2$@ (%3$@) z boku, %4$@ (%5$@) u góry, a w każdym polu ich suma."
           }
         },
         "pt" : {
@@ -1444,7 +1444,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$lld z %3$lld · %4$@: %5$lld z %6$lld"
+            "value" : "%1$@: %2$lld z %3$lld · %4$@: %5$lld z %6$lld"
           }
         },
         "pt" : {
@@ -1637,7 +1637,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umieszczone wydarzenia: %1$lld z %2$lld"
+            "value" : "Umieszczone wydarzenia: %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1701,7 +1701,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odkryto %1$lld z %2$lld"
+            "value" : "Odkryto %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1765,7 +1765,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld we właściwej grupie"
+            "value" : "%1$lld z %2$lld we właściwej grupie"
           }
         },
         "pt" : {
@@ -1972,7 +1972,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %#@links@"
+            "value" : "%1$lld z %#@links@"
           },
           "substitutions" : {
             "links" : {
@@ -2097,7 +2097,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posortowano %1$lld z %2$lld"
+            "value" : "Posortowano %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -2304,7 +2304,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wypełniono %1$lld z %#@squares@"
+            "value" : "Wypełniono %1$lld z %#@squares@"
           },
           "substitutions" : {
             "squares" : {
@@ -2571,7 +2571,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawnie wypełniono %1$lld z %#@squares@"
+            "value" : "Poprawnie wypełniono %1$lld z %#@squares@"
           },
           "substitutions" : {
             "squares" : {
@@ -2998,7 +2998,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szachownica Punnetta. Cecha: %1$@. %2$@ (%3$@) z boku, %4$@ (%5$@) u góry."
+            "value" : "Szachownica Punnetta. Cecha: %1$@. %2$@ (%3$@) z boku, %4$@ (%5$@) u góry."
           }
         },
         "pt" : {
@@ -3712,7 +3712,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Granice przedstawiono w uproszczeniu."
+            "value" : "Granice przedstawiono w uproszczeniu."
           }
         },
         "pt" : {
@@ -3946,7 +3946,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeciągnij kroki na właściwe miejsca lub stuknij krok, a potem jego miejsce."
+            "value" : "Przeciągnij kroki na właściwe miejsca lub stuknij krok, a potem jego miejsce."
           }
         },
         "pt" : {
@@ -4945,7 +4945,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa Brazylii z podziałem na stany"
+            "value" : "Mapa Brazylii z podziałem na stany"
           }
         },
         "pt" : {
@@ -5061,7 +5061,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa Europy w 1914 roku"
+            "value" : "Mapa Europy w 1914 roku"
           }
         },
         "pt" : {
@@ -5119,7 +5119,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa londyńskiego Soho w 1854 roku"
+            "value" : "Mapa londyńskiego Soho w 1854 roku"
           }
         },
         "pt" : {
@@ -5294,7 +5294,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa Stanów Zjednoczonych z podziałem na stany"
+            "value" : "Mapa Stanów Zjednoczonych z podziałem na stany"
           }
         },
         "pt" : {
@@ -5417,7 +5417,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopasowano %1$@ do %2$@. Dopasowane pary: %3$lld z %4$lld."
+            "value" : "Dopasowano %1$@ do %2$@. Dopasowane pary: %3$lld z %4$lld."
           }
         },
         "pt" : {
@@ -5593,7 +5593,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesuń w dół"
+            "value" : "Przesuń w dół"
           }
         },
         "pt" : {
@@ -5711,7 +5711,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesuń w górę"
+            "value" : "Przesuń w górę"
           }
         },
         "pt" : {
@@ -6062,7 +6062,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tej historii nie ma takiego związku"
+            "value" : "W tej historii nie ma takiego związku"
           }
         },
         "pt" : {
@@ -6473,7 +6473,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz przyczynę, a potem jej skutek."
+            "value" : "Wybierz przyczynę, a potem jej skutek."
           }
         },
         "pt" : {
@@ -6886,7 +6886,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umieść nazwę „%1$@” w miejscu %2$@"
+            "value" : "Umieść nazwę „%1$@” w miejscu %2$@"
           }
         },
         "pt" : {
@@ -6945,7 +6945,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umieść w miejscu %@"
+            "value" : "Umieść w miejscu %@"
           }
         },
         "pt" : {
@@ -7183,7 +7183,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń związek między przyczyną „%1$@” a skutkiem „%2$@”"
+            "value" : "Usuń związek między przyczyną „%1$@” a skutkiem „%2$@”"
           }
         },
         "pt" : {
@@ -7657,7 +7657,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uproszczony plan ulic na podstawie mapy Johna Snowa z 1854 roku."
+            "value" : "Uproszczony plan ulic na podstawie mapy Johna Snowa z 1854 roku."
           }
         },
         "pt" : {
@@ -8151,7 +8151,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pole %1$lld, %2$@ i %3$@: %4$@"
+            "value" : "Pole %1$lld, %2$@ i %3$@: %4$@"
           }
         },
         "pt" : {
@@ -8216,7 +8216,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pole %1$lld, %2$@ i %3$@: %4$@. Twoja odpowiedź: %5$@"
+            "value" : "Pole %1$lld, %2$@ i %3$@: %4$@. Twoja odpowiedź: %5$@"
           }
         },
         "pt" : {
@@ -8281,7 +8281,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pole %1$lld, %2$@ i %3$@: puste"
+            "value" : "Pole %1$lld, %2$@ i %3$@: puste"
           }
         },
         "pt" : {
@@ -8346,7 +8346,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pola z wynikiem %1$@: %2$lld z %3$lld"
+            "value" : "Pola z wynikiem %1$@: %2$lld z %3$lld"
           }
         },
         "pt" : {
@@ -8888,7 +8888,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedź AI. W jednym z kroków jest błąd: znajdź go."
+            "value" : "Odpowiedź AI. W jednym z kroków jest błąd: znajdź go."
           }
         },
         "pt" : {
@@ -9063,7 +9063,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Błąd jest w kroku %lld."
+            "value" : "Błąd jest w kroku %lld."
           }
         },
         "pt" : {
@@ -9662,7 +9662,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozłączono %1$@ i %2$@."
+            "value" : "Rozłączono %1$@ i %2$@."
           }
         },
         "pt" : {
@@ -10427,7 +10427,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "U ciebie na miejscu %lld"
+            "value" : "U ciebie na miejscu %lld"
           }
         },
         "pt" : {
@@ -10666,7 +10666,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój argument jest gotowy. Sprawdź go lub usuń jedną z części, żeby ją zmienić."
+            "value" : "Twój argument jest gotowy. Sprawdź go lub usuń jedną z części, żeby ją zmienić."
           }
         },
         "pt" : {
@@ -11016,7 +11016,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój strzał różni się o %@ od rzeczywistej wartości."
+            "value" : "Twój strzał różni się o %@ od rzeczywistej wartości."
           }
         },
         "pt" : {

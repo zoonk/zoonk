@@ -50,6 +50,12 @@ const chapterSchema = z
           "Its lessons aren't outlined, and come after the sets the plan outlines ahead. `skillId` then names the topic",
       }),
     lessonsDone: countSchema.meta({ description: "Studied or known" }),
+    lessonsKnown: countSchema
+      .optional()
+      .meta({
+        description:
+          "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
+      }),
     lessonsTotal: countSchema.meta({
       description: "About how many while its lessons aren't outlined",
     }),
@@ -165,6 +171,13 @@ const examDateSchema = z
     over: z
       .boolean()
       .meta({ description: "The learner's local date is past the confirmed exam date" }),
+    overAt: z.iso
+      .datetime()
+      .optional()
+      .meta({
+        description:
+          "Start of the learner's local day after the last confirmed exam day. Absent without a confirmed sitting or once it is over",
+      }),
   })
   .meta({ id: "PathExamDate" });
 

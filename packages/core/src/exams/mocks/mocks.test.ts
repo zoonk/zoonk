@@ -1,12 +1,14 @@
 import { prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { trackServerEvent } from "../../analytics/server";
+import { awardMilestones } from "../../milestones/award-milestones";
+import { grantGlasses } from "../../milestones/grant-glasses";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { startMock } from "./_test-utils/start-mock-block";
@@ -14,6 +16,33 @@ import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { saveMockAnswer } from "./save-mock-answer";
 import { submitMockSection } from "./submit-mock-section";
+
+vi.mock(import("../../milestones/grant-glasses"), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, grantGlasses: vi.fn(actual.grantGlasses) };
+});
+
+vi.mock(import("../../milestones/award-milestones"), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, awardMilestones: vi.fn(actual.awardMilestones) };
+});
+
+async function answeredMock(): Promise<string> {
+  const { blockId } = await scheduledMockSetup();
+  await startMock({ blockId, input: {} });
+  await answerRight({ blockId, count: 9 });
+  return blockId;
+}
+
+async function readChange(blockId: string) {
+  const finished = await getMock(blockId);
+
+  if (finished.status !== "ready") {
+    throw new Error("Expected the finished mock");
+  }
+
+  return { preparation: finished.mock.result?.preparation, reached: finished.mock.reached };
+}
 
 describe("mock exams", () => {
   beforeEach(() => {
@@ -318,5 +347,42 @@ describe(finishMock, () => {
 
     expect(perItem).toHaveLength(9);
     expect(perItem.every((row) => row._count === 1)).toBe(true);
+  });
+
+  it.each([
+    {
+      fail: () => vi.mocked(grantGlasses),
+      later: MS_PER_DAY,
+      retry: "a day after its final write",
+    },
+    {
+      fail: () => vi.mocked(awardMilestones),
+      later: 0,
+      retry: "right after its credit's milestones",
+    },
+  ])("shows the same change on a retry $retry failed", async ({ fail, later }) => {
+    const clean = await answeredMock();
+
+    await expect(finishMock({ blockId: clean, input: {} })).resolves.toStrictEqual({
+      status: "finished",
+    });
+
+    const once = await readChange(clean);
+
+    expect(once.preparation?.after).toBeGreaterThan(once.preparation?.before ?? 1);
+    expect(once.reached.level).not.toBeNull();
+
+    const retried = await answeredMock();
+    fail().mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(finishMock({ blockId: retried, input: {} })).rejects.toThrow("Connection lost");
+
+    vi.setSystemTime(SESSION_NOW.getTime() + later);
+
+    await expect(finishMock({ blockId: retried, input: {} })).resolves.toStrictEqual({
+      status: "finished",
+    });
+
+    await expect(readChange(retried)).resolves.toStrictEqual(once);
   });
 });

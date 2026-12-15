@@ -5,6 +5,7 @@ import {
   type LevelTestAnswerInput,
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
 import { type TestPressed } from "../../placement-test/test-offer";
@@ -18,7 +19,11 @@ import {
   toBankRun,
   updateBankWait,
 } from "./level-test-bank";
-import { type LevelTestPhase, toOpenedLevelTestPhase } from "./level-test-phase";
+import {
+  type LevelTestPhase,
+  type ReadyLevelTest,
+  toOpenedLevelTestPhase,
+} from "./level-test-phase";
 
 const POLL_MS = 3000;
 
@@ -105,7 +110,11 @@ export function useLanguagePlanTest({
   );
 
   const finish = async (attemptId: string) => {
-    const finished = await actions.finish(attemptId).catch(() => null);
+    const finished = await untilNavigation(actions.finish(attemptId).catch(() => null));
+
+    if (finished === LEFT) {
+      return true;
+    }
 
     if (!finished) {
       setPhase({ attemptId, kind: "finish" });
@@ -135,7 +144,12 @@ export function useLanguagePlanTest({
 
   const start = async () => {
     analytics.markStarted();
-    const view = await actions.start().catch(() => null);
+    const view = await untilNavigation(actions.start().catch(() => null));
+
+    if (view === LEFT) {
+      return true;
+    }
+
     return view?.attemptId ? show(view, view.attemptId) : false;
   };
 
@@ -188,7 +202,11 @@ export function useLanguagePlanTest({
   /** Writing the questions again, only from the learner's "Try again". */
   const retry = () =>
     run(async () => {
-      const started = await actions.prepare().catch(() => false);
+      const started = await untilNavigation(actions.prepare().catch(() => false));
+
+      if (started === LEFT) {
+        return;
+      }
 
       setBank((current) =>
         current.preparing ? askedBankWait({ preparing: current.preparing, started }) : current,
@@ -202,9 +220,13 @@ export function useLanguagePlanTest({
     /** Answers and Stop share one pending save, so the question waits while either saves. */
     onAnswer: (from: TestPhase) => (input: Omit<LevelTestAnswerInput, "attemptId">) =>
       run(async () => {
-        const view = await actions
-          .answer({ ...input, attemptId: from.attemptId })
-          .catch(() => null);
+        const view = await untilNavigation(
+          actions.answer({ ...input, attemptId: from.attemptId }).catch(() => null),
+        );
+
+        if (view === LEFT) {
+          return;
+        }
 
         if (!view) {
           setPhase(countQuestionFailure);
@@ -221,10 +243,13 @@ export function useLanguagePlanTest({
     onStop: (attemptId: string) => save("other", () => finish(attemptId)),
     onTestOut: (level: string, button: Exclude<TestPressed, null>) =>
       save(button, () => onStartTestOut?.(level).catch(() => false) ?? Promise.resolve(false)),
-    onView: (attemptId: string) => (view: LanguageLevelTestView) =>
-      run(async () => {
-        await show(view, attemptId);
-      }),
+    /** A read of the question on screen, such as its recording arriving: a failed save still shows. */
+    onView: (attemptId: string) => (view: ReadyLevelTest) =>
+      setPhase((current) =>
+        current.kind === "test" && current.attemptId === attemptId
+          ? { ...current, test: view }
+          : current,
+      ),
     phase,
     pressed,
     reopen,

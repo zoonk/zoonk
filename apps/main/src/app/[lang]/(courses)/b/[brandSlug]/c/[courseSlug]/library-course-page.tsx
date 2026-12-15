@@ -1,6 +1,6 @@
 import { CatalogHero, type Crumb } from "@/components/catalog-site/catalog-hero";
 import { CatalogTree, type CatalogTreeNode } from "@/components/catalog-site/catalog-tree";
-import { CourseBar, CourseClosing, ForVisitors } from "@/components/catalog-site/course-bar";
+import { CourseBar, CourseClosing } from "@/components/catalog-site/course-bar";
 import { CourseFacts, CourseFit, CourseTitle } from "@/components/catalog-site/course-intro";
 import { type CourseKind, getCourseKind } from "@/components/catalog-site/course-kind";
 import { COURSE_OUTLINE_ID } from "@/components/catalog-site/course-outline";
@@ -13,6 +13,7 @@ import { CourseScenes, CourseStatement } from "@/components/catalog-site/course-
 import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
+import { StartFreeNote } from "@/components/public/start-free-note";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCategoryNames } from "@/lib/categories/category";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
@@ -32,7 +33,6 @@ import { getExtracted } from "next-intl/server";
 import { EditionNotice } from "./edition-notice";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
-import "@/components/public/public-site-pages.css";
 
 type Params = { brandSlug: string; courseSlug: string };
 type Course = LibraryCourseRoute["course"];
@@ -238,9 +238,7 @@ export async function LibraryCoursePage({
             active={0}
             label={kind === "new" ? tMarketing("What happens next") : t("Lessons")}
             nodes={nodes}
-            note={
-              <ForVisitors courseId={course.id}>{t("Start free, no account needed.")}</ForVisitors>
-            }
+            note={<StartFreeNote />}
             noteId={NOTE_ID}
           />
         </CatalogHero>

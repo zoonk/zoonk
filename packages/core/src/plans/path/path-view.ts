@@ -1,5 +1,6 @@
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getExamCalendar, getGoalDateKind, toStageDates } from "../../exams/_utils/exam-calendar";
 import { loadNoticeDates } from "../../exams/_utils/notice-day";
 import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
@@ -37,7 +38,7 @@ import {
 import { getWrittenPracticeView, loadWrittenPracticeView } from "../_utils/written-practice-view";
 import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
-import { toIsoDate } from "../path/plan-date";
+import { addDays, toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
 import { loadSavedPathBases } from "./load-path-inputs";
 import { readPathChangeViews } from "./path-change-view";
@@ -66,14 +67,23 @@ async function readExamDate(context: PlanContext): Promise<PlanPathView["examDat
     today: toIsoDate(today),
   });
 
-  const calendar = getExamCalendar({ blueprint, goal });
+  const examDays = toStageDates(getExamCalendar({ blueprint, goal }));
+  const over = getExamStage({ examDays, today }) === "afterExam";
+  const lastDay = examDays.at(-1);
 
   return {
     ...getGoalDateKind({ blueprint, goal }),
     date,
     noSitting: notice.noSitting,
     noticeDay: notice.day,
-    over: getExamStage({ examDays: toStageDates(calendar), today }) === "afterExam",
+    over,
+    overAt:
+      lastDay && !over
+        ? getStartOfLocalDay({
+            localDate: addDays(lastDay, 1),
+            timeZone: context.timeZone,
+          }).toISOString()
+        : undefined,
   };
 }
 

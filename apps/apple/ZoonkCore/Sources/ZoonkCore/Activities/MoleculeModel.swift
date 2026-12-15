@@ -22,6 +22,8 @@ public struct MoleculeBuild: Codable, Hashable, Sendable {
   public var atoms: [Atom] = []
   public var bonds: [Bond] = []
 
+  public var bondTotal: Int { bonds.reduce(0) { $0 + $1.order } }
+
   public static let empty = MoleculeBuild()
 }
 
@@ -58,11 +60,6 @@ public enum MoleculeModel {
     }
 
     return counts
-  }
-
-  /// The number of bonds a complete build has, counting a double bond as two.
-  public static func bondCount(_ counts: [(element: String, count: Int)]) -> Int {
-    counts.reduce(0) { $0 + valence(of: $1.element) * $1.count } / 2
   }
 
   public static func bondsUsed(_ build: MoleculeBuild, _ id: String) -> Int {

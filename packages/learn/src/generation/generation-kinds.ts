@@ -158,6 +158,7 @@ const testOutQuestions = {
 } as const satisfies GenerationKindDefinition<TestOutQuestionsStepName, "questions">;
 
 const writingPrompt = {
+  doneOnCompleted: "writeWritingPrompt",
   phases: [{ id: "question", seconds: 45 }],
   steps: { ready: "done", signUpRequired: "done", writeWritingPrompt: "question" },
 } as const satisfies GenerationKindDefinition<WritingPromptStepName, "question">;

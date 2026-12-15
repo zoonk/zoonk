@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -83,7 +82,7 @@ fun TitledSheet(
         ) {
             WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.semantics { heading() })
             Column(
-                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = bottomInset),
+                Modifier.weight(1f, fill = false).fadingVerticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = bottomInset),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 content = content,
             )

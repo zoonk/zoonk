@@ -3,6 +3,7 @@
 import { type NoSitting, type NoticeDay } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CalendarCheckIcon, CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Fragment, useTransition } from "react";
@@ -112,7 +113,11 @@ function NoticeDayCard({ day, onUse }: { day: NoticeDay; onUse: () => Promise<bo
 
   const use = () =>
     startTransition(async () => {
-      const { data: saved } = await safeAsync(onUse);
+      const { data: saved } = await safeAsync(() => untilNavigation(onUse()));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (!saved) {
         saveFailed();
@@ -148,7 +153,11 @@ function NoSittingCard({
 
   const use = (date: string) =>
     startTransition(async () => {
-      const { data: saved } = await safeAsync(() => onUse(date));
+      const { data: saved } = await safeAsync(() => untilNavigation(onUse(date)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (!saved) {
         saveFailed();

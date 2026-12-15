@@ -2,6 +2,8 @@ import { getTestCaseLanguage } from "@/lib/case-languages";
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { findVerbFormProblems } from "@/lib/verb-form";
+import { countScreenCharacters } from "@zoonk/ai/tasks/_utils/screen-length";
+import { SETUP_LENGTHS } from "@zoonk/ai/tasks/curriculum/setup-lesson-outline";
 import { countWords } from "@zoonk/utils/string";
 
 export type SetupLessonOutlineExpected = { device: string; tool: string };
@@ -14,8 +16,6 @@ type SetupOutline = {
   title: string;
 };
 
-const MAX_SKILL_WORDS = 8;
-const MAX_CAN_DO_WORDS = 12;
 const MAX_DESCRIPTION_WORDS = 35;
 const MIN_MINUTES = 3;
 const MAX_MINUTES = 5;
@@ -39,6 +39,13 @@ function getProblems({
   language: string | null;
   outline: SetupOutline;
 }): string[] {
+  const japanese = language === "ja";
+
+  const count = japanese ? countScreenCharacters : countWords;
+  const unit = japanese ? "characters" : "words";
+  const skillLimit = SETUP_LENGTHS.skill[unit];
+  const actionLimit = SETUP_LENGTHS.canDo[unit];
+  const measure = japanese ? "weighted characters" : "words";
   const forms = findVerbFormProblems({ language, texts: [outline.canDo, outline.skill] });
 
   const tool = new RegExp(expected.tool, "iu");
@@ -47,10 +54,10 @@ function getProblems({
   return [
     !tool.test(outline.title) && `The title "${outline.title}" doesn't name the tool.`,
     !device.test(outline.title) && `The title "${outline.title}" doesn't name the device.`,
-    (!tool.test(outline.skill) || countWords(outline.skill) > MAX_SKILL_WORDS) &&
-      `The skill "${outline.skill}" should name the tool in up to ${MAX_SKILL_WORDS} words.`,
-    (outline.canDo.trim() === "" || countWords(outline.canDo) > MAX_CAN_DO_WORDS) &&
-      `The can-do line "${outline.canDo}" should be up to ${MAX_CAN_DO_WORDS} words.`,
+    (!tool.test(outline.skill) || count(outline.skill) > skillLimit) &&
+      `The skill "${outline.skill}" should name the tool in up to ${skillLimit} ${measure}.`,
+    (outline.canDo.trim() === "" || count(outline.canDo) > actionLimit) &&
+      `The can-do line "${outline.canDo}" should be up to ${actionLimit} ${measure}.`,
     countWords(outline.description) > MAX_DESCRIPTION_WORDS &&
       `The description runs ${countWords(outline.description)} words; it should be one sentence.`,
     (outline.estimatedMinutes < MIN_MINUTES || outline.estimatedMinutes > MAX_MINUTES) &&

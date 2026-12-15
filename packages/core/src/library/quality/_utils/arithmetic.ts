@@ -1,5 +1,6 @@
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { evaluateFormula } from "../../activities/expression/evaluate-expression";
+import { type ScreenText } from "./screen-texts";
 
 const DECIMAL_COMMA_LANGUAGES: ReadonlySet<string> = new Set(["de", "es", "fr", "it", "pt"]);
 
@@ -9,6 +10,7 @@ const APPROXIMATE_RELATIVE_SLACK = 0.01;
 const FLOAT_SLACK = 1e-9;
 
 const EQUALS = /(?<sign>=|≈)/u;
+const PREVIOUS_RESULT = /^\s*-?\d[\d.,]*[.,]\s+/u;
 const TRAILING_ARITHMETIC = /[\d\s.,+\-*/^()]+$/u;
 const LEADING_PUNCTUATION = /^[\s.,]*/u;
 const LEADING_NUMBER = /^\s*(?<number>-?\d[\d.,]*\d|-?\d)(?<after>.?)/u;
@@ -99,6 +101,8 @@ function getRightNumber(segment: string): string | null {
   return match.groups.number;
 }
 
+type Equation = { expression: string; error: string | null };
+
 function checkEquation({
   approximate,
   language,
@@ -109,7 +113,7 @@ function checkEquation({
   language: string;
   left: string;
   right: string;
-}): string | null {
+}): Equation | null {
   const expression = toExpression(left, language);
   const stated = parseNumber(right.replace(/^-/u, ""), language);
 
@@ -128,18 +132,15 @@ function checkEquation({
   const slack = approximate ? Math.abs(result.value) * APPROXIMATE_RELATIVE_SLACK : 0;
   const allowed = Math.max(rounding, slack) + Math.abs(statedValue) * FLOAT_SLACK;
 
-  return Math.abs(result.value - statedValue) <= allowed
-    ? null
-    : `"${left} = ${right}" is wrong: it gives ${Number(result.value.toPrecision(10))}.`;
+  const error =
+    Math.abs(result.value - statedValue) <= allowed
+      ? null
+      : `"${left} = ${right}" is wrong: it gives ${Number(result.value.toPrecision(10))}.`;
+
+  return { error, expression: expression.replaceAll(/\s/gu, "") };
 }
 
-export function findArithmeticErrors({
-  language,
-  text,
-}: {
-  language: string;
-  text: string;
-}): string[] {
+function readEquations({ language, text }: { language: string; text: string }): Equation[] {
   const parts = normalizeMath(text).split(EQUALS);
 
   return parts.flatMap((segment, index) => {
@@ -150,16 +151,58 @@ export function findArithmeticErrors({
       return [];
     }
 
-    const left = getLeftExpression(segment);
+    const left = getLeftExpression(index === 0 ? segment : segment.replace(PREVIOUS_RESULT, ""));
     const right = getRightNumber(next);
 
     if (!left || !right) {
       return [];
     }
 
-    const error = checkEquation({ approximate: sign === "≈", language, left, right });
-    return error ? [error] : [];
+    return checkEquation({ approximate: sign === "≈", language, left, right }) ?? [];
   });
+}
+
+export function findArithmeticErrors({
+  answers = [],
+  language,
+  role,
+  text,
+}: {
+  answers?: readonly string[];
+  language: string;
+  role?: ScreenText["role"];
+  text: string;
+}): string[] {
+  if (role === "distractor") {
+    return [];
+  }
+
+  const equations = readEquations({ language, text });
+
+  if (!equations.some(({ error }) => error)) {
+    return [];
+  }
+
+  const answersToCheck = role === "question" ? answers : [];
+  const corrections = answersToCheck.flatMap((answer) => readEquations({ language, text: answer }));
+
+  const corrected = new Set(
+    corrections.filter(({ error }) => !error).map(({ expression }) => expression),
+  );
+
+  const errors: string[] = [];
+
+  for (const { error, expression } of equations.toReversed()) {
+    if (!error && (role === "feedback" || role === "answer")) {
+      corrected.add(expression);
+    }
+
+    if (error && !corrected.has(expression)) {
+      errors.push(error);
+    }
+  }
+
+  return errors.toReversed();
 }
 
 export function readNumbers({ language, text }: { language: string; text: string }): number[] {

@@ -1,5 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import { type IconMatchParams, matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
 import { type IconMatchExpected, TEST_CASES } from "./test-cases";
 
@@ -28,7 +29,7 @@ export const iconMatchTask: Task<
 > = {
   description:
     "Decide, for each icon a lesson needs, whether a library icon the text search found shows the same thing or a new one should be drawn",
-  generate: matchLessonIcons,
+  generate: (input) => matchLessonIcons({ ...input, wait: TASK_WAITS["icon-match"] }),
   id: "icon-match",
   name: "Icon match",
   priorities: {
@@ -36,7 +37,7 @@ export const iconMatchTask: Task<
     first: "cost",
     reads: "Code picks a library icon or marks one to draw",
     reason: "Code checks the answer; the cheapest at minimal reasoning",
-    waits: "Set by the caller, in lesson marking",
+    waits: "A learner opening the lesson can wait for its icons",
   },
   score: scoreIconMatch,
   testCases: TEST_CASES,

@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.testout
 
+import android.os.SystemClock
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -13,6 +14,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.FinishedChapter
@@ -80,7 +82,7 @@ class TestOutViewModel(
     private val plans: PlanStore,
     generations: GenerationSource,
     private val saved: SavedStateHandle,
-    private val now: () -> Long = System::currentTimeMillis,
+    now: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel() {
     private val mutableUi = MutableStateFlow(TestOutUi(testOutId = saved.get<String>(SITTING)?.let(UUID::fromString) ?: opened))
     val ui: StateFlow<TestOutUi> = mutableUi.asStateFlow()
@@ -103,7 +105,7 @@ class TestOutViewModel(
     private var finishing = false
     private var saveFailures = 0
     private var finishFailures = 0
-    private var shownAt = now()
+    internal val questionClock = QuestionClock(now)
 
     init {
         // The tap that opened this screen asked for the sitting; a restore already has its id.
@@ -140,7 +142,7 @@ class TestOutViewModel(
             }
 
             ui.given == null -> {
-                shownAt = now()
+                questionClock.restart()
                 // Every answer saved without a result: the finish didn't arrive, so it opens on its Try again.
                 if (sitting.total > 0 && sitting.answered >= sitting.total) finishFailures = 1
                 mutableUi.update { it.copy(given = sitting.answered.toInt()) }
@@ -157,8 +159,8 @@ class TestOutViewModel(
         val ui = mutableUi.value
         val given = ui.given ?: return
         if (ui.failures > 0 || ui.pending || questions.getOrNull(given)?.itemId != question.itemId) return
-        queue.addLast(question.itemId to (answer to now() - shownAt))
-        shownAt = now()
+        queue.addLast(question.itemId to (answer to questionClock.durationMs()))
+        questionClock.restart()
         if (given + 1 >= questions.size) finishesWhenSaved = true
         mutableUi.update { it.copy(given = given + 1) }
         saveQueued()
@@ -189,7 +191,6 @@ class TestOutViewModel(
         val id = mutableUi.value.testOutId ?: return
         if (saving) return
         saving = true
-        saveFailures = 0
         publish()
         viewModelScope.launch {
             while (queue.isNotEmpty()) {
@@ -197,6 +198,7 @@ class TestOutViewModel(
                 when (store.answer(TestOutKey(goalId, id), itemId, given.first, given.second)) {
                     is MutationResult.Done -> {
                         queue.removeFirst()
+                        saveFailures = 0
                     }
 
                     is MutationResult.Failed -> {
@@ -223,12 +225,12 @@ class TestOutViewModel(
         val id = mutableUi.value.testOutId ?: return
         if (finishing) return
         finishing = true
-        finishFailures = 0
         publish()
         viewModelScope.launch {
             when (val finished = store.finish(TestOutKey(goalId, id))) {
                 is MutationResult.Done -> {
                     finishing = false
+                    finishFailures = 0
                     val outcome = finished.value.result?.outcome(finished.value)
                     mutableUi.update { it.copy(outcome = outcome, celebrate = outcome != null) }
                     publish()
@@ -251,7 +253,7 @@ class TestOutViewModel(
     private fun publish() {
         mutableUi.update {
             it.copy(
-                pending = finishing || (finishesWhenSaved && saving),
+                pending = finishing || ((finishesWhenSaved || saveFailures > 0) && saving),
                 failures = maxOf(saveFailures, finishFailures),
             )
         }

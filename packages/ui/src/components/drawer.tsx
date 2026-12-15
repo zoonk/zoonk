@@ -2,9 +2,9 @@
 
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { OVERLAY_ACTIONS_CLASS } from "@zoonk/ui/lib/overlay-actions";
-import { OVERLAY_DIM_CLASS } from "@zoonk/ui/lib/overlay-dim";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { PopupShortcutLayer } from "../hooks/_utils/popup-shortcut-layer";
+import { OVERLAY_DIM_CLASS } from "../lib/overlay-dim";
 import { MenuOpenerNotice, useFocusAfterMenuItem } from "./_utils/menu-handoff";
 import { useOpeningFocus } from "./_utils/opening-focus";
 import { PanelCloseButton } from "./_utils/panel-close";
@@ -114,15 +114,53 @@ function DrawerPopup({
   );
 }
 
+// A scroll timeline can keep its last frame when a resize makes the whole list fit.
+function watchDrawerEdges(box: HTMLDivElement | null) {
+  if (!box) {
+    return;
+  }
+
+  const update = () => {
+    const remaining = box.scrollHeight - box.clientHeight - Math.max(0, box.scrollTop);
+    box.toggleAttribute("data-scrolled", box.scrollTop > 0.5);
+    box.toggleAttribute("data-more-below", remaining > 0.5);
+  };
+
+  const resized = new ResizeObserver(update);
+
+  const watch = () => {
+    resized.disconnect();
+    resized.observe(box);
+
+    for (const child of box.children) {
+      resized.observe(child);
+    }
+
+    update();
+  };
+
+  const changed = new MutationObserver(watch);
+  changed.observe(box, { childList: true });
+  box.addEventListener("scroll", update, { passive: true });
+  watch();
+
+  return () => {
+    changed.disconnect();
+    resized.disconnect();
+    box.removeEventListener("scroll", update);
+  };
+}
+
 function DrawerContent({ className, ...props }: DrawerPrimitive.Content.Props) {
   return (
     <DrawerPrimitive.Content
       className={cn(
-        "scroll-hairline-t overflow-y-auto px-6 pb-6",
-        "[&:has(+[data-slot=drawer-footer])]:scroll-hairline-y [&:has(+[data-slot=drawer-footer])]:pb-2",
+        "data-scrolled:border-t-border overflow-y-auto border-t border-t-transparent px-6 pb-6",
+        "[&:has(+[data-slot=drawer-footer])]:scroll-footer-edge [&:has(+[data-slot=drawer-footer])]:pb-2",
         className,
       )}
       data-slot="drawer-content"
+      ref={watchDrawerEdges}
       {...props}
     />
   );

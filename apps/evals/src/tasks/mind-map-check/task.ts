@@ -2,6 +2,7 @@ import { readDatasetImage } from "@/lib/image-files";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import { type Reasoning } from "@zoonk/ai/provider-options";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { listMindMapTexts } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { compareMindMapText } from "@zoonk/ai/tasks/mind-maps/mind-map-text";
@@ -164,6 +165,7 @@ async function generate({
     reasoning,
     structure,
     useFallback,
+    wait: TASK_WAITS[TASK_ID],
   });
 
   return {

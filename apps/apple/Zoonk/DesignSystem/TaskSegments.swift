@@ -78,6 +78,9 @@ private struct TaskProgressBar<Progress: View>: ViewModifier {
             .lonePage()
             .scenePadding(.horizontal)
             .padding(.bottom, 4)
+            .frame(maxWidth: .infinity)
+            .background(Color(.background))
+            .overlay(alignment: .bottom) { Divider() }
         }
       }
   }

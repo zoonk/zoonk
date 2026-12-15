@@ -21,6 +21,7 @@ import { reachedSchema } from "./reached-schema";
 export type CheckpointResultView = CheckpointOutcome & {
   answers: {
     correctAnswer: QuestionAnswer;
+    formattedAnswer?: string;
     explanation: string | null;
     isCorrect: boolean;
     itemId: string;
@@ -76,6 +77,13 @@ export const activityBrainPowerSchema = z
   .min(0)
   .meta({ description: "Brain Power earned by the activity." });
 
+export const formattedAnswerSchema = z
+  .string()
+  .optional()
+  .meta({
+    description: "The correct numeric answer with its unit, in the notation of the question.",
+  });
+
 export const questionAnswerSchema = z
   .union([
     z.object({ selectedIndex: countSchema }),
@@ -129,6 +137,7 @@ const checkpointResultSchema = z.object({
     z.object({
       correctAnswer: questionAnswerSchema,
       explanation: z.string().nullable(),
+      formattedAnswer: formattedAnswerSchema,
       isCorrect: z.boolean(),
       itemId: idSchema,
       workedSteps: z

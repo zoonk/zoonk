@@ -1,8 +1,9 @@
+import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { SolutionPage, getSolutionMetadata } from "@/components/marketing/solution-page";
 import { SOLUTION_CONTENT } from "@/components/marketing/solutions/solution-content";
+import { PublicNotFound } from "@/components/public/public-not-found";
 import { SOLUTION_SLUGS, isSolutionSlug } from "@/lib/public/marketing-pages";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/solutions/[slug]">;
 
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
 
   if (!isSolutionSlug(slug)) {
-    return {};
+    return getNotFoundMetadata();
   }
 
   return getSolutionMetadata({ content: await SOLUTION_CONTENT[slug](), slug });
@@ -34,7 +35,11 @@ export default async function Solution({ params }: Props) {
   const { slug } = await params;
 
   if (!isSolutionSlug(slug)) {
-    notFound();
+    return (
+      <NotFoundPage>
+        <PublicNotFound />
+      </NotFoundPage>
+    );
   }
 
   return <SolutionPage content={await SOLUTION_CONTENT[slug]()} slug={slug} />;

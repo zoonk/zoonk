@@ -47,7 +47,6 @@ import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.iconButtonEdge
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.datetime.toJavaLocalDate
 import java.time.temporal.ChronoUnit
@@ -206,7 +205,7 @@ private fun PlanItems(
 ) {
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.plan_share)
-    val shareUrl = sharePlanUrl(page, currentLocale().language)
+    val shareUrl = AppLink.shareUrl("/plan-link/${page.plan.planId}")
     val libraryCourse = page.libraryCourse
     val buddy = page.summary.buddy
 
@@ -328,9 +327,3 @@ private fun MenuItem(
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
     )
 }
-
-/** Whoever opens the link sees only the subject and the plan's shape (main's `/plan-link/{planId}`). */
-private fun sharePlanUrl(
-    page: PlanPageState,
-    language: String,
-): String = AppLink.webUrl("/plan-link/${page.plan.planId}", language)

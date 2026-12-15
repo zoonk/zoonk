@@ -5,6 +5,7 @@ import { seedPlus, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/prisma/seed
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -286,6 +287,47 @@ describe("persona command", () => {
   });
 
   describe(clonePersona, () => {
+    it("copies a private quiz with its goal and keeps shared and missing quizzes as they are", async () => {
+      const { email, id: userId } = await userFixture();
+      const goal = await goalFixture({ title: "Class test", userId });
+      await planFixture({ goalId: goal.id });
+      const shared = await warmUpFixture();
+
+      const deck = await warmUpFixture({
+        identityKey: `private:${goal.id}`,
+        privateGoalId: goal.id,
+      });
+
+      await Promise.all([
+        prisma.goal.update({ data: { warmUpId: deck.id }, where: { id: goal.id } }),
+        goalFixture({ title: "Public exam", userId, warmUpId: shared.id }),
+        goalFixture({ title: "No quiz", userId }),
+      ]);
+
+      const clone = await clonePersona({ from: email });
+
+      const goals = await prisma.goal.findMany({
+        include: { warmUp: true },
+        orderBy: { title: "asc" },
+        where: { userId: clone.userId },
+      });
+
+      expect(goals).toMatchObject([
+        {
+          id: clone.goalId,
+          warmUp: {
+            cards: deck.cards,
+            identityKey: `private:${clone.goalId}`,
+            privateGoalId: clone.goalId,
+          },
+        },
+        { warmUpId: null },
+        { warmUpId: shared.id },
+      ]);
+
+      expect(goals[0]?.warmUpId).not.toBe(deck.id);
+    });
+
     it("copies a learner's plan, sessions and private lessons under ids of its own", async () => {
       const source = await createSource();
       const clone = await clonePersona({ from: source.email });

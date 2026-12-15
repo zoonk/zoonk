@@ -11,6 +11,8 @@ struct PlanScreen: View {
 }
 
 private struct GoalPlanView: View {
+  @Environment(\.isCoveredByTask) private var isCovered
+  @Environment(\.scenePhase) private var scenePhase
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var store
 
@@ -44,7 +46,19 @@ private struct GoalPlanView: View {
   private func content(plan: Resource<PlanRead>) -> some View {
     switch plan.state {
     case .loaded(let read) where read.plan.ready:
+      let following = !isCovered && scenePhase == .active && read.plan.nextChapter?.writing == true
       PlanContent(goal: goal, plan: read.plan)
+        .task(id: following) {
+          guard following else { return }
+          while !Task.isCancelled {
+            do {
+              try await Task.sleep(for: .seconds(10))
+            } catch {
+              return
+            }
+            await plan.refresh()
+          }
+        }
     case .loaded, .empty, .failed(.notFound):
       PlanBuildingView(goal: goal) {
         await plan.refresh()
@@ -68,8 +82,7 @@ private struct GoalPlanView: View {
         await plan.refresh()
       }
     case .idle, .loading:
-      ProgressView()
-        .lonePage()
+      PageLoading()
     }
   }
 }
@@ -173,7 +186,6 @@ private struct PlanContent: View {
   @Environment(PlanStore.self) private var store
   @State private var adjusting: AdjustPlanSheet.Section?
   @State private var sheet: PlanSheet?
-  @State private var isReporting = false
   @State private var slotAnswer: PlanSlotAnswer?
   @State private var slotChecks = PlanSlotChecks()
   @State private var alphabetSkip = VisitRequest<Bool>()
@@ -186,11 +198,17 @@ private struct PlanContent: View {
   let plan: GoalPlan
 
   var body: some View {
+    OpeningClock(availableAt: plan.examDate?.overAt) { now in
+      page(at: now)
+    }
+  }
+
+  private func page(at now: Date) -> some View {
     let syllabus = store.syllabus(goalId: goal.id).value
     let structure = syllabus.flatMap { $0.hasSubjectPages ? $0 : nil }
     let context: PlanContext = {
       var context = PlanContext(
-        goal: goal, plan: plan, adjust: { adjusting = $0 }, report: { isReporting = true },
+        goal: goal, plan: plan, adjust: { adjusting = $0 },
         show: { sheet = $0 }, claimCertificate: claimCertificate, showClaim: show,
         slotChecks: slotChecks, alphabetSkip: alphabetSkip)
       let openingContext = context
@@ -203,7 +221,7 @@ private struct PlanContent: View {
     }()
     let opening = context.slotOpening?()
 
-    GeometryReader { proxy in
+    return GeometryReader { proxy in
       if PaneSpace(proxy).pages(primaryShare: 0.5, stacked: isStacked) != nil {
         ZoonkList {
           rebuildNotice
@@ -255,7 +273,7 @@ private struct PlanContent: View {
     }
     .resumeGoalBar(isShown: goal.status == .paused)
     .examOverBar(
-      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver
+      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver(at: now)
     )
     .announcesStatus(rebuildStatus)
     .onChange(of: goal.planRebuild) { old, new in
@@ -267,10 +285,6 @@ private struct PlanContent: View {
       AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store)
         .zoonkSheet()
     }
-    .feedbackSheet(
-      isPresented: $isReporting,
-      context: FeedbackContext(contentID: plan.planId, contentKind: .plan), isReport: true
-    )
     .onChange(of: opening) { slotChecks.leave(except: opening) }
     .onDisappear {
       slotAnswer?.editor.cancel()
@@ -395,7 +409,8 @@ private struct PlanContent: View {
     }
 
     if let structure {
-      PlanSyllabusSection(goalKind: goal.kind, syllabus: structure)
+      PlanSyllabusSection(
+        goalKind: goal.kind, syllabus: structure, choices: context.plan.examChoices)
     } else {
       PlanPathSection(context: context, course: context.plan.libraryCourse)
     }
@@ -447,7 +462,6 @@ struct PlanContext {
   let goal: LearnerGoal
   let plan: GoalPlan
   var adjust: (AdjustPlanSheet.Section) -> Void
-  var report: () -> Void = {}
   var show: (PlanSheet) -> Void
   /// Nil when it didn't save; `showClaim` shows what it earned.
   var claimCertificate: () async -> PlanClaim? = { nil }
@@ -525,8 +539,7 @@ private struct PlanRebuildNotice: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .padding(16)
-      .panel()
+      .noticeCard()
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }

@@ -77,7 +77,7 @@ export const findCourseWeightsTask: Task<
     first: "quality",
     reads: "Code records an exam's per-course weights for a goal",
     reason: "Made-up weights mislead planning; stored weights are reused",
-    waits: "Code doesn't say",
+    waits: "Exam research needs the weights before it finishes updating the plan",
   },
   score: scoreCourseWeights,
   testCases: TEST_CASES,

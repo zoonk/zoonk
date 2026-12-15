@@ -400,7 +400,7 @@ private fun rememberSearchGroups(
         text.text.toString().trim(),
         SearchSources(
             summary = value,
-            signedIn = session is SessionState.SignedIn,
+            signedIn = session !is SessionState.SignedOut,
             catalog = catalog,
             syllabus = syllabus,
             mocks = mocks,

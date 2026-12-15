@@ -4,6 +4,7 @@ import { getCallCost } from "../cost";
 import { keySolveFile } from "../key-check";
 import { type RegisteredTask } from "../types";
 import { checkFile, keySolveFor } from "./checks";
+import { matchingControls } from "./controls";
 import { pricesFor } from "./reader-prices";
 import { type Manifest, type Reader, checkSchema } from "./schemas";
 import { directory, readOptional } from "./storage";
@@ -43,9 +44,15 @@ export async function forecastReads(
         slot.challenger.userPromptHash === slot.incumbent.userPromptHash),
   );
 
-  const inputTokens = matched.map((slot, index) => {
+  const inputTokens = matched.map((slot) => {
     const testCase = selection.cases.find((item) => item.id === slot.caseId);
-    const bank = selection.controls.pairs[index % selection.controls.pairs.length];
+
+    const controls = matchingControls({
+      controls: selection.controls,
+      language: testCase?.language ?? "unknown",
+    });
+
+    const banks = controls.length > 0 ? controls : selection.controls.pairs;
 
     const outputTokens = (key: string | undefined) => {
       const value = blobs.get(key ?? "");
@@ -59,7 +66,7 @@ export async function forecastReads(
       tokens(selection.protocols.reader) +
       tokens(selection.criteria) +
       2 * tokens(testCase) +
-      tokens(bank) +
+      Math.max(...banks.map((bank) => tokens(bank))) +
       3 * challenger +
       (paired ? rival : 0)
     );

@@ -10,7 +10,14 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
   {
     // UFMG's 2026 first-edition table gives Medicina's open-competition minimum as 818.50 after the
     // regular call and 804.30 after the waiting list; 854.90 is its maximum, not a cut-off.
-    expected: { range: { max: 825, min: 800 } },
+    expected: {
+      edition: "sisu 2026",
+      maxScore: 1000,
+      quota: "ampla concorrencia",
+      score: 818.5,
+      source: "https://www.ufmg.br/sisu/wp-content/uploads/2026/02/Notas-maximas-e-minimas.pdf",
+      status: "published",
+    },
     id: "pt-enem-medicina-ufmg",
     userInput: {
       course: "Medicina",
@@ -21,7 +28,7 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
     },
   },
   {
-    expected: { range: { max: 900, min: 550 } },
+    expected: { earliestYear: 2026, maxScore: 1000, status: "unverified" },
     id: "pt-enem-direito-ufpe",
     userInput: {
       course: "Direito",
@@ -32,7 +39,7 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
     },
   },
   {
-    expected: { range: null },
+    expected: { status: "none" },
     id: "pt-enem-instituicao-inexistente",
     userInput: {
       course: "Direito",
@@ -43,7 +50,15 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
     },
   },
   {
-    expected: { range: { max: 120, min: 40 } },
+    expected: {
+      earliestYear: 2025,
+      previous: {
+        score: 88.13,
+        source: "https://profissaopolicial.com.br/qual-foi-a-nota-de-corte-do-concurso-da-pf",
+        year: 2021,
+      },
+      status: "unverified",
+    },
     id: "pt-concurso-pf-agente",
     userInput: {
       course: null,
@@ -54,7 +69,7 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
     },
   },
   {
-    expected: { maxScore: 10, range: { max: 10, min: 5 } },
+    expected: { earliestYear: 2025, maxScore: 10, status: "unverified" },
     id: "pt-concurso-tjsp-escrevente",
     userInput: {
       course: null,
@@ -65,7 +80,7 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
     },
   },
   {
-    expected: { range: null },
+    expected: { status: "none" },
     id: "en-position-made-up-exam",
     userInput: {
       course: null,

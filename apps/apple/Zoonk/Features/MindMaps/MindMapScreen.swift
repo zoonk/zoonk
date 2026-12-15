@@ -95,7 +95,7 @@ struct MindMapScreen: View {
         Task { await map.refresh() }
       }
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
     }
   }
 }
@@ -205,7 +205,7 @@ private struct ComparisonTable: View {
         }
 
         ForEach(0..<rows, id: \.self) { row in
-          Divider()
+          RowDivider()
 
           GridRow {
             ForEach(comparison.columns, id: \.self) { column in
@@ -287,7 +287,7 @@ struct ZoomableRemoteImage: View {
         }
         .lonePage()
       } else {
-        ProgressView()
+        PageLoading()
       }
     }
     .task(id: load.key(picture.url)) {

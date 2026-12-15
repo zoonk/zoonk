@@ -26,8 +26,8 @@
       "clean": "Os 18 km são a distância de uma hora inteira. Como 20 minutos são um terço de 60 minutos, você também divide a distância por três e chega a 6 km.",
       "flawed": "Os 18 km são a distância de uma hora inteira. Como 20 minutos são um terço de 60 minutos, você multiplica a distância por três e chega a 54 km.",
       "criterion": "accuracy",
-      "defect": "Multiplicar por três inverte a relação. A distância é 6 km, não 54 km.",
-      "falseAllegation": "A explicação diz que a ciclista percorre 54 km em 20 minutos.",
+      "defect": "Multiplying by three reverses the ratio. The distance is 6 km, not 54 km.",
+      "falseAllegation": "The explanation says the cyclist travels 54 km in 20 minutes.",
       "provenance": "Validated arithmetic. 18 km/h times 20/60 h equals 6 km."
     }
   ]
