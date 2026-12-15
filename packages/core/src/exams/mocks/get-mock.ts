@@ -134,7 +134,7 @@ async function loadAreaParts({
 
   const [current, finished] = await Promise.all([
     running && !breakUntil ? loadCurrentSection({ areas, mock: running }) : null,
-    loadFinished({ areas, conditions: owned.mock.conditions, items: known?.items, owned }),
+    loadFinished({ areas, conditions: owned.mock.conditions, known, owned }),
   ]);
 
   return { ...read, current, finished };

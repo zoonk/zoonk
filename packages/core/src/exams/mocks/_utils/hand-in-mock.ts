@@ -1,133 +1,31 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { type TransactionClient } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { after } from "next/server";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../../cache/tags";
 import { startFollowUps } from "../../../follow-ups/follow-up-starter";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
-import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
-import { parsePlanGraph } from "../../../plans/path/plan-state";
-import { analyzeMock, getMockMeasure } from "../mock-analysis";
-import {
-  type MockConditions,
-  type MockResult,
-  mockConditionsSchema,
-  readStoredMockResult,
-} from "../mock-contract";
-import {
-  type GradedQuestion,
-  type MockGrading,
-  getMockVerdicts,
-  gradeMockPaper,
-  loadMockGrading,
-  readMockVerdicts,
-  toGradedAnswers,
-} from "./grade-mock";
-import { HANDED_IN } from "./handed-in-mock";
-import { loadExamPlanAreas, loadSkillAreas } from "./mock-candidates";
+import { getMockVerdicts } from "./grade-mock";
+import { isHandedIn } from "./handed-in-mock";
+import { loadMockPlanOffers } from "./mock-adapt";
 import { type KnownMockReads } from "./mock-view-parts";
+import { type MockSitting, type OwnedMock, findMockSitting, hasTimeRunOutAway } from "./owned-mock";
 import {
-  type MockSitting,
-  findMockSitting,
-  getSectionDeadline,
-  hasTimeRunOutAway,
-} from "./owned-mock";
+  type GradedPaper,
+  type HandInReads,
+  gradeSitting,
+  readHandIn,
+  withSectionTimeout,
+} from "./score-mock";
 import { listHandInEssayWork } from "./settled-mock-work";
 
 type HandInStatus = "expired" | "finished" | "notRunning";
 
 /** What a hand-in answered, with the sitting it closed and what it read, so its view reads neither again. */
 export type HandIn = { closed: MockSitting | null; known: KnownMockReads; status: HandInStatus };
-
-const PREVIOUS_MOCKS_READ = 10;
-
-export function withSectionTimeout({
-  mock,
-  now,
-}: {
-  mock: MockSitting;
-  now: Date;
-}): MockConditions {
-  const { conditions, sectionIndex } = mock;
-
-  const timedOut =
-    sectionIndex < conditions.sections.length &&
-    now.getTime() >= getSectionDeadline(mock).getTime();
-
-  return timedOut
-    ? { ...conditions, timedOutSections: [...conditions.timedOutSections, sectionIndex] }
-    : conditions;
-}
-
-function isLike(mock: MockConditions, other: MockConditions): boolean {
-  return (
-    other.purpose !== "placement" &&
-    other.scoring === mock.scoring &&
-    JSON.stringify(other.shape) === JSON.stringify(mock.shape)
-  );
-}
-
-/**
- * The latest scored mock of the same shape handed in before this one. A paper scored after its
- * hand-in, once its typed answers are graded, never compares with one handed in later.
- */
-async function loadPreviousMeasure(mock: MockSitting): Promise<number | null> {
-  if (!mock.goalId || mock.conditions.purpose === "placement") {
-    return null;
-  }
-
-  const previous = await prisma.mockExam.findMany({
-    orderBy: { finishedAt: "desc" },
-    select: { conditions: true, result: true },
-    take: PREVIOUS_MOCKS_READ,
-    where: {
-      goalId: mock.goalId,
-      id: { not: mock.id },
-      result: { not: { equals: null } },
-      status: HANDED_IN,
-      ...(mock.finishedAt && { finishedAt: { lt: mock.finishedAt } }),
-    },
-  });
-
-  const like = previous.find((row) => {
-    const conditions = mockConditionsSchema.safeParse(row.conditions).data;
-    return conditions ? isLike(mock.conditions, conditions) : false;
-  });
-
-  const result = readStoredMockResult(like?.result);
-  return result ? getMockMeasure(result) : null;
-}
-
-/** Only a placement teaches its misses again, from the skills it found before its answers count. */
-async function loadSkillsToRelearnOn(mock: MockSitting, grading: MockGrading) {
-  if (!mock.goalId || mock.conditions.purpose !== "placement") {
-    return new Set<string>();
-  }
-
-  return loadSkillsToRelearn({
-    goalId: mock.goalId,
-    skillIds: [...new Set([...grading.items.values()].map((item) => item.skillId))],
-    userId: mock.userId,
-  });
-}
-
-async function readHandIn({ mock, timeZone }: { mock: MockSitting; timeZone: string }) {
-  const [grading, planAreas, previous] = await Promise.all([
-    loadMockGrading(mock),
-    mock.goalId
-      ? loadExamPlanAreas(mock.goalId)
-      : { areas: new Map<string, string>(), graph: parsePlanGraph(null) },
-    loadPreviousMeasure(mock),
-  ]);
-
-  const relearn = await loadSkillsToRelearnOn(mock, grading);
-  return { areas: planAreas.areas, grading, planAreas, previous, relearn, timeZone };
-}
-
-type HandInReads = Awaited<ReturnType<typeof readHandIn>>;
 
 /** Which drafts were graded: a save that lands while the hand-in waits for the lock changes it. */
 function getDraftsFingerprint(mock: Pick<MockSitting, "answers">): string {
@@ -136,64 +34,20 @@ function getDraftsFingerprint(mock: Pick<MockSitting, "answers">): string {
   return createHash("md5").update(drafts.join(",")).digest("hex");
 }
 
-type ScoreFacts = Pick<HandInReads, "areas" | "grading" | "previous">;
-
-function scoreMock({
-  conditions,
-  questions,
-  reads,
-}: {
-  conditions: MockConditions;
-  questions: readonly GradedQuestion[];
-  reads: ScoreFacts;
-}): MockResult {
-  const answers = toGradedAnswers({
-    areas: reads.areas,
-    grading: reads.grading,
-    mock: { conditions },
-    questions,
-  });
-
-  const spentMs = answers.reduce((sum, answer) => sum + answer.durationMs, 0);
-
-  return analyzeMock({
-    answers,
-    conditions,
-    minutesUsed: Math.round(spentMs / MS_PER_MINUTE),
-    preparation: null,
-    previous: reads.previous,
-  });
-}
-
-/**
- * Closes the sitting with its score and verdicts, only if its drafts are still the ones graded. A
- * typed answer that needs a model leaves the score to the follow-up that grades it.
- */
+/** Closes the sitting with its score and verdicts, only if its drafts are still the ones graded. */
 async function closeSitting({
   mock,
   now,
+  paper: { conditions, graded, result },
   reads,
   tx,
 }: {
   mock: MockSitting;
   now: Date;
+  paper: GradedPaper;
   reads: HandInReads;
   tx: TransactionClient;
 }): Promise<MockSitting | null> {
-  const conditions = withSectionTimeout({ mock, now });
-
-  // Typed answers of the sections closed earlier may already have a model's verdict.
-  const graded = gradeMockPaper({
-    grading: reads.grading,
-    mock: { ...mock, conditions },
-    verdicts: readMockVerdicts(mock.verdicts),
-  });
-
-  const result =
-    graded.unresolved.length === 0
-      ? scoreMock({ conditions, questions: graded.questions, reads })
-      : null;
-
   const spendsUses = Boolean(mock.goalId) && conditions.purpose !== "placement";
   const verdicts = getMockVerdicts(graded);
 
@@ -266,24 +120,6 @@ async function closeSitting({
   };
 }
 
-/** For a closed paper whose typed answers got their verdicts after the hand-in. */
-export async function scoreClosedMock({
-  grading,
-  mock,
-  questions,
-}: {
-  grading: MockGrading;
-  mock: MockSitting;
-  questions: readonly GradedQuestion[];
-}): Promise<MockResult> {
-  const [areas, previous] = await Promise.all([
-    mock.goalId ? loadSkillAreas(mock.goalId) : new Map<string, string>(),
-    loadPreviousMeasure(mock),
-  ]);
-
-  return scoreMock({ conditions: mock.conditions, questions, reads: { areas, grading, previous } });
-}
-
 /**
  * A repeated hand-in of a paper still settling starts its owed settlement again, in case the first
  * start was lost; a running one ignores the second start.
@@ -299,7 +135,7 @@ function toHandInStatus(mock: MockSitting | null, section: number): HandInStatus
     return "expired";
   }
 
-  if (mock?.status === "handedIn" || mock?.status === "finished") {
+  if (isHandedIn(mock)) {
     return "finished";
   }
 
@@ -308,20 +144,27 @@ function toHandInStatus(mock: MockSitting | null, section: number): HandInStatus
 
 /**
  * Closes the paper and keeps its score; a follow-up records what its answers change. The drafts are
- * graded before the learner lock, and the close counts only if no save landed since.
+ * graded before the learner lock, and the close counts only if no save landed since. The plan's
+ * offer needs only that score, so it loads while the paper closes.
  */
 export async function handInMock({
   mock,
+  owned: { blueprint, goal },
   timeZone,
 }: {
   mock: MockSitting;
+  owned: Pick<OwnedMock, "blueprint" | "goal">;
   timeZone: string;
 }): Promise<HandIn> {
   const reads = await readHandIn({ mock, timeZone });
+  const paper = gradeSitting({ mock, now: new Date(), reads });
 
-  const known = { items: reads.grading.items, planAreas: reads.planAreas };
+  // A read that fails here is read again by the view, so a failed close never waits on it.
+  const offers = safeAsync(() =>
+    loadMockPlanOffers({ blueprint, goal, purpose: mock.conditions.purpose, result: paper.result }),
+  );
 
-  const handIn = await writeLearnerChange<Omit<HandIn, "known">>(
+  const handIn = await writeLearnerChange<Omit<HandIn, "known"> & { retried?: boolean }>(
     { userId: mock.userId },
     async (tx) => {
       const now = new Date();
@@ -330,7 +173,17 @@ export async function handInMock({
         return unchanged({ closed: null, status: "expired" as const });
       }
 
-      const closed = await closeSitting({ mock, now, reads, tx });
+      const isSameClock =
+        withSectionTimeout({ mock, now }).timedOutSections.length ===
+        paper.conditions.timedOutSections.length;
+
+      const closed = await closeSitting({
+        mock,
+        now,
+        paper: isSameClock ? paper : gradeSitting({ mock, now, reads }),
+        reads,
+        tx,
+      });
 
       if (closed) {
         return { closed, status: "finished" };
@@ -344,14 +197,29 @@ export async function handInMock({
         return unchanged({ closed: null, status: refused ?? ("notRunning" as const) });
       }
 
-      const retried = await closeSitting({ mock: current, now, reads, tx });
+      const retried = await closeSitting({
+        mock: current,
+        now,
+        paper: gradeSitting({ mock: current, now, reads }),
+        reads,
+        tx,
+      });
 
       return retried
-        ? { closed: retried, status: "finished" }
+        ? { closed: retried, retried: true, status: "finished" }
         : unchanged({ closed: null, status: "notRunning" as const });
     },
   );
 
   revalidateCacheTags([getLearnerModelCacheTag(mock.userId)]);
-  return { ...handIn, known };
+
+  return {
+    closed: handIn.closed,
+    known: {
+      items: reads.grading.items,
+      offers: handIn.retried ? undefined : offers,
+      planAreas: reads.planAreas,
+    },
+    status: handIn.status,
+  };
 }

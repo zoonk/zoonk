@@ -46,6 +46,7 @@ export async function finishMock({
 
   const { closed, known, status } = await handInMock({
     mock,
+    owned,
     timeZone: await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone }),
   });
 

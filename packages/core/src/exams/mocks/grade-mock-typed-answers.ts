@@ -31,7 +31,8 @@ export async function listMockTypedAnswers(input: {
 }): Promise<string[]> {
   const mock = await findGradable(input);
 
-  if (!mock) {
+  // A scored paper has every verdict it needs.
+  if (!mock || mock.result) {
     return [];
   }
 

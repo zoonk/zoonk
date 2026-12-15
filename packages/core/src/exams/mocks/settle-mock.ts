@@ -24,10 +24,10 @@ import {
   readMockVerdicts,
   toLearnerAnswers,
 } from "./_utils/grade-mock";
-import { scoreClosedMock } from "./_utils/hand-in-mock";
 import { MOCK_BLANK_ANSWER } from "./_utils/mock-item-grading";
 import { getAskedItemIds } from "./_utils/mock-sections";
 import { type MockSitting, findMockSitting } from "./_utils/owned-mock";
+import { scoreClosedMock } from "./_utils/score-mock";
 import { creditAnytimeMock } from "./_utils/settle-anytime-mock";
 import { listSettledMockWork, trackMockCompletion } from "./_utils/settled-mock-work";
 import { type MockResult, readStoredMockResult } from "./mock-contract";

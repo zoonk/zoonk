@@ -109,7 +109,7 @@ describe("scheduled mock focus", () => {
     await openOtherBlock(blockId);
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 6 * MS_PER_MINUTE));
 
-    await handInMock({ mock: found.owned.mock, timeZone: "UTC" });
+    await handInMock({ mock: found.owned.mock, owned: found.owned, timeZone: "UTC" });
     await settleHandedInMocks(found.owned.userId);
 
     const completed = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });

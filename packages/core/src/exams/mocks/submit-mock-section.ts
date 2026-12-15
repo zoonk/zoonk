@@ -6,13 +6,14 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { isStillAsked } from "../../library/items/item-image";
 import { routeNextModule } from "../scoring/adaptive-routing";
-import { handInMock, wakeSettlement, withSectionTimeout } from "./_utils/hand-in-mock";
+import { handInMock, wakeSettlement } from "./_utils/hand-in-mock";
 import { readHandInView } from "./_utils/hand-in-view";
 import { readMockAnswer } from "./_utils/mock-answers";
 import { gradeMockItem } from "./_utils/mock-item-grading";
 import { spendSection } from "./_utils/mock-item-uses";
 import { type MockItem, loadMockItems } from "./_utils/mock-items";
 import { type MockSitting, findMockSitting, findOwnedMock } from "./_utils/owned-mock";
+import { withSectionTimeout } from "./_utils/score-mock";
 import { isMockAnswerPresent } from "./mock-answer-presence";
 import { type MockConditions, type MockTimeZoneInput, type MockView } from "./mock-contract";
 
@@ -146,7 +147,7 @@ export async function submitMockSection({
 
   if (section >= mock.conditions.sections.length - 1) {
     const timeZone = await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone });
-    const { closed, known, status } = await handInMock({ mock, timeZone });
+    const { closed, known, status } = await handInMock({ mock, owned, timeZone });
     return { mock: await readHandInView({ blockId, closed, known, owned }), status };
   }
 
