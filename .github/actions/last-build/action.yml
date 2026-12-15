@@ -63,7 +63,11 @@ runs:
           echo "Restoring $NAME from run $run"
           temp=$(mktemp -d)
           trap 'rm -rf "$temp"' EXIT
-          gh run download "$run" --name "$NAME" --dir "$temp"
+          # A build listed in the seconds its upload finishes can still answer 404.
+          if ! gh run download "$run" --name "$NAME" --dir "$temp"; then
+            echo "It couldn't be downloaded, so this job tries the one before it."
+            continue
+          fi
           mkdir "$temp/build"
           zstd -dc "$temp/build.tar.zst" | tar -xf - -C "$temp/build"
           directory=${DIRECTORY/#\~/$HOME}
