@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { instant } from "@next/playwright";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
@@ -10,7 +11,9 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { normalizeString } from "@zoonk/utils/string";
 import { expect, test } from "./fixtures";
+import { waitForFullPrefetch } from "./full-prefetch";
 import { openAs } from "./study-flow";
 
 /** A one-pixel picture, so the map has a thumbnail without a file to serve. */
@@ -79,6 +82,47 @@ async function createLearner() {
   return { first, second, user };
 }
 
+/** A finished map the learner made from their own notes, which only they can open. */
+async function createOwnMap(userId: string) {
+  const title = `My atom notes ${uniqueTag(6)}`;
+  const key = `${userId}:${normalizeString(title)}`;
+
+  const map = await prisma.mindMap.create({
+    data: {
+      generatedAt: new Date(),
+      identityKey: key,
+      imageCheckedAt: new Date(),
+      imageHeight: 1,
+      imageUrl: PICTURE,
+      imageWidth: 1,
+      language: "en",
+      normalizedTitle: normalizeString(title),
+      ownerId: userId,
+      scope: title,
+      status: "completed",
+      structure: STRUCTURE,
+      thumbnailUrl: PICTURE,
+      title,
+      visibility: "private",
+    },
+  });
+
+  const row = await prisma.learnerMindMap.create({
+    data: {
+      clientKey: randomUUID(),
+      inputHash: randomUUID(),
+      language: "en",
+      mindMapId: map.id,
+      status: "linked",
+      title,
+      userId,
+      words: "Map my atom notes",
+    },
+  });
+
+  return { id: row.id, title };
+}
+
 function isMapStart(request: { method: () => string; url: () => string }) {
   return (
     request.method() === "POST" &&
@@ -103,6 +147,60 @@ async function drawMap(chapterId: string) {
     where: { chapterId },
   });
 }
+
+/**
+ * Under `instant()` nothing the server reads at tap time arrives, so a read that drops out of the
+ * page's prefetch leaves the tap on its skeleton.
+ */
+test.describe("Mind maps' instant taps", () => {
+  test("Mind maps opens from Today with the learner's maps, and their own map opens from the list", async ({
+    browser,
+  }) => {
+    const { first, user } = await createLearner();
+    const [ownMap] = await Promise.all([createOwnMap(user.id), drawMap(first.chapter.id)]);
+    const page = await openAs(browser, user);
+
+    try {
+      const prefetched = waitForFullPrefetch(page, "/mind-maps");
+      await page.goto("/today");
+
+      const mindMaps = page
+        .getByRole("complementary", { name: "Sidebar" })
+        .getByRole("link", { exact: true, name: "Mind maps" });
+
+      await expectHydrated(mindMaps);
+      await prefetched;
+
+      await instant(page, async () => {
+        await mindMaps.click();
+
+        await expect(page.getByRole("link", { name: /^Yours/u })).toContainText("1");
+
+        await expect(
+          page.getByRole("link", { name: new RegExp(`^${first.chapter.title}`, "u") }),
+        ).toBeVisible();
+      });
+
+      const ownPrefetched = waitForFullPrefetch(page, `/mind-maps/${ownMap.id}`);
+      await page.getByRole("link", { name: /^Yours/u }).click();
+
+      const own = page
+        .getByRole("list", { name: "Your maps" })
+        .getByRole("link", { name: new RegExp(ownMap.title, "u") });
+
+      await expectHydrated(own);
+      await ownPrefetched;
+
+      await instant(page, async () => {
+        await own.click();
+
+        await expect(page.getByRole("heading", { level: 1, name: ownMap.title })).toBeVisible();
+      });
+    } finally {
+      await page.context().close();
+    }
+  });
+});
 
 test.describe("Mind maps", () => {
   test("a map saved while studying stays in Saved, and one removed there can be saved again", async ({

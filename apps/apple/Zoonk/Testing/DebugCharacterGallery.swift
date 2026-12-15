@@ -21,6 +21,7 @@
             }
           }
           .zoonkStyles()
+          .layoutFrame(isApp: false)
         }
       } else {
         content

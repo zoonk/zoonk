@@ -1137,7 +1137,8 @@ class PlanScreenshots {
                 """"noticeDay":{"date":"2027-11-07","estimated":false},"over":false}"""
 
         const val NEXT_LEVEL =
-            """{"kind":"level","goalId":"$GOAL","level":"intermediate","startedGoalId":null,"title":"Python"}"""
+            """{"kind":"level","goalId":"$GOAL","level":"intermediate","startedGoalId":null,"title":"Python",""" +
+                """"field":{"brandSlug":"zoonk","courseId":"$CHANGE_ID","courseSlug":"programming","title":"Programming"}}"""
         const val NEXT_AIM = """{"kind":"aim","goalId":"$GOAL","from":"B1","to":"B2"}"""
         const val NEXT_RELATED =
             """{"kind":"related","goalId":"$GOAL","courses":[{"brandSlug":"zoonk","courseId":"$CHANGE_ID","courseSlug":"data-science",""" +

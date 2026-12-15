@@ -781,6 +781,12 @@
   },
   "finished-level": {
     "offer": {
+      "field": {
+        "brandSlug": "zoonk",
+        "courseId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5501",
+        "courseSlug": "stock-market",
+        "title": "Stock market"
+      },
       "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
       "kind": "level",
       "level": "intermediate",

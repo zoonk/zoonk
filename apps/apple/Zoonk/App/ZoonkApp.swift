@@ -74,6 +74,7 @@ private struct AppWindow: View {
   var body: some View {
     AppView()
       #if DEBUG
+        .layoutFrame(isApp: true)
         .modifier(DebugLaunch())
         // Inside the app's environment, so the gallery's screens get the app's renderers.
         .modifier(ActivityGalleryLaunch())

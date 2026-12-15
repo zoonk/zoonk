@@ -7,7 +7,7 @@ import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getGoalContentCountry } from "../../goals/_utils/goal-content-country";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
-import { readBreadth } from "../../goals/goal-breadth";
+import { readBreadth, readGoalPurpose } from "../../goals/goal-breadth";
 import { loadGoalLevelDetails } from "../../language/levels/current-language-level";
 import { getKnownSubjects, getOwnLevel } from "../../learner/placement/placement-contract";
 import { isOwnMaterialTest } from "../../learner/placement/placement-material";
@@ -44,9 +44,7 @@ type GraphPrompt = Omit<SkillGraphParams, "analytics" | "model" | "reasoning" | 
 
 type Details = Record<string, unknown>;
 
-const PURPOSES = ["overview", "deep", "work", "careerChange", "refresh"] as const;
-
-const SYLLABUS_PURPOSES = new Set<(typeof PURPOSES)[number]>(["deep", "careerChange"]);
+const SYLLABUS_PURPOSES = new Set<NonNullable<GraphPrompt["purpose"]>>(["deep", "careerChange"]);
 
 const OMITTED_CONTEXT_FIELDS = new Set([
   "answered",
@@ -99,16 +97,6 @@ export type GoalCurriculumInputs = {
   startedCourse: StartedCourse | null;
 };
 
-function readChoice<T extends string>({
-  allowed,
-  value,
-}: {
-  allowed: readonly T[];
-  value: unknown;
-}) {
-  return allowed.find((choice) => choice === value);
-}
-
 const MAX_MATERIAL_OVERVIEW = 12_000;
 
 function toContext({
@@ -149,7 +137,7 @@ function readLearnShape({
   product: GoalProduct | null;
   references: GoalCurriculumInputs["references"];
 }) {
-  const purpose = readChoice({ allowed: PURPOSES, value: details.purpose });
+  const purpose = readGoalPurpose(details.purpose);
   const breadth = kind === "learn" ? readBreadth(details.breadth) : undefined;
   const bounded = buildsBoundedPath({ breadth, goalKind: kind, hasMaterial, product, purpose });
 
@@ -203,7 +191,7 @@ export function getReferenceSyllabusNeed(
   }
 
   const details = isJsonObject(goal.details) ? goal.details : {};
-  const purpose = readChoice({ allowed: PURPOSES, value: details.purpose });
+  const purpose = readGoalPurpose(details.purpose);
   const breadth = readBreadth(details.breadth);
 
   if (!purpose && getUnansweredQuestions(goal, details).includes("purpose")) {

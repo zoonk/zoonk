@@ -1,5 +1,6 @@
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
+import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
@@ -8,6 +9,7 @@ import { Page } from "@zoonk/learn/_components/page";
 import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
+import { cacheTag } from "next/cache";
 import { LazyTodayReveal } from "./lazy-today-reveal";
 
 type OnboardingLeft =
@@ -15,8 +17,21 @@ type OnboardingLeft =
   | { kind: "test"; resultReady: boolean }
   | { goalName: string; kind: "reveal" };
 
-/** Null while the plan is still being made: Today then follows its build like any other. */
+/**
+ * Null while the plan is still being made: Today then follows its build like any other. Kept with
+ * the tab's prefetch, like Plan's stage; goal and profile writes expire it.
+ */
 export async function readOnboardingLeft(goalId: string): Promise<OnboardingLeft | null> {
+  "use cache: private";
+
+  const session = await getSession();
+
+  if (!session) {
+    return null;
+  }
+
+  cacheTag(getGoalsCacheTag(session.user.id), getLearningProfileCacheTag(session.user.id));
+
   const result = await getPathOnboarding({ goalId });
 
   if (result.status !== "ready") {

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.today.FoldChevron
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.KindMark
@@ -74,6 +75,11 @@ internal fun PathSection(
     alphabet: (@Composable () -> Unit)? = null,
     course: PlanCourse? = null,
 ) {
+    val offered =
+        page.plan.next
+            ?.toNextLevel()
+            ?.courses
+            .orEmpty()
     val phases = page.plan.walkedPhases
     val place = findPlacePhase(phases)
 
@@ -87,11 +93,11 @@ internal fun PathSection(
                 PhaseItem(page, phase, links, phaseRail(phase, place), RailEdge.Start.takeIf { position == 0 })
             }
             FinishItem(page, if (page.plan.state == Plan.State.FINISHED) RailState.Walked else RailState.Ahead)
-            course?.let {
+            if (course != null && offered.none { it.courseId == course.courseId }) {
                 ListDivider()
                 ListRow(
                     headline = { Text(stringResource(R.string.plan_full_course)) },
-                    onClick = { links.course(it.courseId.toString()) },
+                    onClick = { links.course(course.courseId.toString()) },
                     leading = { MarkIcon(R.drawable.ic_library) },
                 )
             }
