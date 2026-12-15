@@ -14,18 +14,14 @@ import { getExamDocument } from "../exam-document";
 import { formatExamName } from "../exam-name";
 import { getPointsScope } from "../scoring/mock-points";
 import { getExamTotal, getScoreNotes } from "../scoring/mock-scoring";
+import { isHandedIn } from "./_utils/handed-in-mock";
 import { loadCurrentSection } from "./_utils/mock-current-section";
 import { loadMockMissionMoment, loadMockWeek } from "./_utils/mock-mission-moment";
 import { countFinishedMocksBefore } from "./_utils/mock-number";
 import { getAskedItemIds, toSectionViews } from "./_utils/mock-sections";
 import { loadMockSpeaking } from "./_utils/mock-speaking";
 import { loadAskedTypedParts } from "./_utils/mock-typed-parts";
-import {
-  type KnownMockReads,
-  isClosed,
-  loadFinished,
-  loadMockAreas,
-} from "./_utils/mock-view-parts";
+import { type KnownMockReads, loadFinished, loadMockAreas } from "./_utils/mock-view-parts";
 import { type MockSitting, type OwnedMock, findOwnedMock } from "./_utils/owned-mock";
 import { readMockSizeSource } from "./_utils/read-mock-structure";
 import { MOCK_CHECKLIST } from "./mock-checklist";
@@ -217,7 +213,7 @@ export async function buildMockView({
       colorFor,
       conditions,
       current: running ? running.sectionIndex : null,
-      finished: isClosed(mock),
+      finished: isHandedIn(mock),
     }),
     settling: mock.status === "handedIn",
     shape: conditions.shape,

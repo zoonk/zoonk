@@ -26,6 +26,7 @@ import {
   readMockVerdicts,
   toGradedAnswers,
 } from "./grade-mock";
+import { HANDED_IN } from "./handed-in-mock";
 import { loadExamPlanAreas, loadSkillAreas } from "./mock-candidates";
 import { type KnownMockReads } from "./mock-view-parts";
 import {
@@ -69,7 +70,10 @@ function isLike(mock: MockConditions, other: MockConditions): boolean {
   );
 }
 
-/** The latest scored mock of the same shape, handed in before this one. */
+/**
+ * The latest scored mock of the same shape handed in before this one. A paper scored after its
+ * hand-in, once its typed answers are graded, never compares with one handed in later.
+ */
 async function loadPreviousMeasure(mock: MockSitting): Promise<number | null> {
   if (!mock.goalId || mock.conditions.purpose === "placement") {
     return null;
@@ -83,7 +87,8 @@ async function loadPreviousMeasure(mock: MockSitting): Promise<number | null> {
       goalId: mock.goalId,
       id: { not: mock.id },
       result: { not: { equals: null } },
-      status: { in: ["handedIn", "finished"] },
+      status: HANDED_IN,
+      ...(mock.finishedAt && { finishedAt: { lt: mock.finishedAt } }),
     },
   });
 

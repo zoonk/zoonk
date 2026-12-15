@@ -8,12 +8,13 @@ import { reachedSchema } from "../../../sessions/reached-schema";
 import { getExamAreaColor } from "../../exam-area-colors";
 import { type MockConditions, readStoredMockResult } from "../mock-contract";
 import { withMockWrittenPoints } from "../mock-written-points";
+import { isHandedIn } from "./handed-in-mock";
 import { loadMockPlanOffers } from "./mock-adapt";
 import { loadExamPlanAreas } from "./mock-candidates";
 import { loadMockEssayViews } from "./mock-essays";
 import { type MockItem } from "./mock-items";
 import { loadMockReview } from "./mock-review";
-import { type MockSitting, type OwnedMock } from "./owned-mock";
+import { type OwnedMock } from "./owned-mock";
 
 const keptReachedSchema = z.object({
   reached: reachedSchema.extend({
@@ -46,10 +47,6 @@ export async function loadMockAreas(owned: OwnedMock, known?: PlanAreas) {
   return { areas, colorFor, year: exam?.edition.year ?? null };
 }
 
-export function isClosed(mock: MockSitting | null): mock is MockSitting {
-  return mock?.status === "handedIn" || mock?.status === "finished";
-}
-
 export async function loadFinished({
   areas,
   conditions,
@@ -61,7 +58,7 @@ export async function loadFinished({
   items?: ReadonlyMap<string, MockItem>;
   owned: OwnedMock;
 }) {
-  if (!isClosed(owned.mock)) {
+  if (!isHandedIn(owned.mock)) {
     return {
       adapt: null,
       essays: [],

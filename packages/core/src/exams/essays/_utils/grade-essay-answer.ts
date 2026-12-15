@@ -10,6 +10,7 @@ import {
 import { creditWrittenSkills } from "../../../learner/written-evidence";
 import { loadLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { listBlueprintWritingTasks } from "../../../sessions/_utils/writing-block-tasks";
+import { handedInSql } from "../../mocks/_utils/handed-in-mock";
 import {
   type WritingConditions,
   type WritingResult,
@@ -160,7 +161,7 @@ async function confirmAdmission(
     const finished = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM mock_exams
       WHERE id = ${mockExamId}::uuid AND user_id = ${userId}::uuid
-        AND status IN ('handedIn', 'finished')
+        AND ${handedInSql}
         AND conditions->>'writingAdmissionId' = ${conditions.admissionId}
       FOR SHARE
     `;

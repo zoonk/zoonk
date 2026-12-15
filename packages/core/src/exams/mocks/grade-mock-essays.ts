@@ -9,6 +9,7 @@ import {
   recordEssayGrade,
 } from "../essays/_utils/grade-essay-answer";
 import { getWritingAttemptId } from "../essays/_utils/writing-attempt-id";
+import { isHandedIn } from "./_utils/handed-in-mock";
 import { readMockEssayText } from "./_utils/mock-answers";
 import { loadSkillAreas } from "./_utils/mock-candidates";
 import { loadMockEssayItems } from "./_utils/mock-essays";
@@ -167,10 +168,6 @@ async function gradeAdmitted({
 }
 
 /** An essay is final, and so gradable, once its paper is handed in, before its progress settles. */
-function isHandedIn(mock: MockSitting | null): mock is MockSitting {
-  return mock?.status === "handedIn" || mock?.status === "finished";
-}
-
 export async function gradeOwedMockEssay({
   itemId,
   mockId,

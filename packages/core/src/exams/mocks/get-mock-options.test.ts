@@ -5,6 +5,7 @@ import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction"
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { canReuseMockItems } from "./_utils/create-anytime-mock";
+import { HANDED_IN } from "./_utils/handed-in-mock";
 import { getMockOptions } from "./get-mock-options";
 import { type MockResult } from "./mock-contract";
 
@@ -114,7 +115,7 @@ describe(getMockOptions, () => {
       ) => {
         const row = await findFirst(args);
 
-        if (args?.where?.goalId === goal.id && args.where.status === "finished") {
+        if (args?.where?.goalId === goal.id && args.where.status === HANDED_IN) {
           try {
             await asAnotherRequest(() =>
               prisma.mockExam.update({

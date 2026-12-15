@@ -10,6 +10,7 @@ import {
   estimateScoreRange,
 } from "../../preparation/estimated-score";
 import { type MockResult as LedgerMock, RECENT_MOCKS } from "../../preparation/preparation-math";
+import { HANDED_IN } from "../mocks/_utils/handed-in-mock";
 import {
   mockConditionsSchema,
   mockShapeSchema,
@@ -116,7 +117,7 @@ function loadRecentMocks(goalId: string, completeObjective: boolean) {
     where: {
       goalId,
       result: { gt: 0, path: ["total"] },
-      status: "finished",
+      status: HANDED_IN,
       ...(completeObjective && { conditions: { equals: true, path: ["fullLength"] } }),
     },
   });

@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type LessonQuestionThread, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { HANDED_IN } from "../../exams/mocks/_utils/handed-in-mock";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type PathSyllabusView } from "../../view-models/syllabus/syllabus-contract";
@@ -155,7 +156,7 @@ async function findMockSubject({
       examBlueprint: { select: { language: true } },
       goal: { select: { language: true } },
     },
-    where: { ...opened, status: { in: ["handedIn", "finished"] }, userId },
+    where: { ...opened, status: HANDED_IN, userId },
   });
 
   const language = mock?.goal?.language ?? mock?.examBlueprint?.language;
