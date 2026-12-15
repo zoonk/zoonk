@@ -266,6 +266,10 @@ describe("mock writes under the learner's lock", () => {
         score: 0,
         spelling: null,
       },
+      provenance: null,
+      systemPrompt: "",
+      usage: null,
+      userPrompt: "",
     });
 
     await saveMockAnswer({

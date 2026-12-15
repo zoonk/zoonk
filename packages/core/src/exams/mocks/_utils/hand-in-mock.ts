@@ -34,6 +34,7 @@ import {
   getSectionDeadline,
   hasTimeRunOutAway,
 } from "./owned-mock";
+import { listHandInEssayWork } from "./settled-mock-work";
 
 type HandInStatus = "expired" | "finished" | "notRunning";
 
@@ -244,6 +245,7 @@ async function closeSitting({
         },
         kind: "settleMock",
       },
+      ...listHandInEssayWork({ mock, timeZone: reads.timeZone }),
     ],
     userId: mock.userId,
   });

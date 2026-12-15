@@ -7,7 +7,31 @@ import { readMockEssayText } from "./mock-answers";
 import { getEssayItemIds } from "./mock-sections";
 import { type MockSitting } from "./owned-mock";
 
-/** The work a settled mock owes: its essays' grades, its next papers and the plan's replan. */
+/** Its essays' grades, owed at the hand-in: they're final then, and grade apart from the settlement. */
+export function listHandInEssayWork({
+  mock,
+  timeZone,
+}: {
+  mock: MockSitting;
+  timeZone: string;
+}): FollowUp[] {
+  const itemIds = mock.conditions.writingAdmissionId
+    ? getEssayItemIds(mock.conditions).filter((itemId) =>
+        readMockEssayText(mock.answers.find((answer) => answer.itemId === itemId)?.answer),
+      )
+    : [];
+
+  return itemIds.length > 0
+    ? [
+        {
+          input: { goalId: mock.goalId, itemIds, mockId: mock.id, timeZone },
+          kind: "gradeMockEssays",
+        },
+      ]
+    : [];
+}
+
+/** The work a settled mock owes: its next papers and the plan's replan, which read its answers. */
 export function listSettledMockWork({
   mock,
   timeZone,
@@ -15,33 +39,18 @@ export function listSettledMockWork({
   mock: MockSitting;
   timeZone: string;
 }): FollowUp[] {
-  const followUps: FollowUp[] = [];
-
-  if (mock.conditions.writingAdmissionId) {
-    const itemIds = getEssayItemIds(mock.conditions).filter((itemId) =>
-      readMockEssayText(mock.answers.find((answer) => answer.itemId === itemId)?.answer),
-    );
-
-    if (itemIds.length > 0) {
-      followUps.push({
-        input: { goalId: mock.goalId, itemIds, mockId: mock.id, timeZone },
-        kind: "gradeMockEssays",
-      });
-    }
+  if (!mock.goalId || mock.conditions.purpose === "placement") {
+    return [];
   }
 
-  if (mock.goalId && mock.conditions.purpose !== "placement") {
-    followUps.push(
-      {
-        input: { examBlueprintId: mock.examBlueprintId, goalId: mock.goalId, later: true },
-        kind: "prepareMockSupply",
-      },
-      // After the mock counts as handed in, so the plan reads it as the latest one.
-      { input: { goalId: mock.goalId, timeZone }, kind: "catchUpMockReplan" },
-    );
-  }
-
-  return followUps;
+  return [
+    {
+      input: { examBlueprintId: mock.examBlueprintId, goalId: mock.goalId, later: true },
+      kind: "prepareMockSupply",
+    },
+    // After the mock counts as handed in, so the plan reads it as the latest one.
+    { input: { goalId: mock.goalId, timeZone }, kind: "catchUpMockReplan" },
+  ];
 }
 
 /** Analytics for a mock that settled, sent after the response. */
