@@ -122,7 +122,7 @@ struct TodaySuggestionCard<Content: View>: View {
     .noticeCard()
     .layoutBlock(.card)
     .listRowSeparator(.hidden)
-    .listRowInsets(.vertical, 0)
+    .rowInsets(.all, 0)
   }
 }
 

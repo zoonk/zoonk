@@ -854,6 +854,22 @@ msgid "Paused"
 msgstr "Wstrzymano"
 
 #: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Wynik testu jest gotowy"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Kontynuuj test"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Zobacz plan"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Twój plan jest gotowy"
@@ -865,15 +881,19 @@ msgid "Almost there"
 msgstr "Już prawie"
 
 #: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "Zapisano twoje odpowiedzi."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, one {# pytanie pozostało} few {# pytania pozostały} many {# pytań pozostało} other {# pytania pozostało}}"
 
 #: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Zobacz plan"
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Zobacz swój wynik"
 
 #: src/app/[lang]/(instant)/(app)/(learn)/today/unfinished-goal-notice.tsx
 msgctxt "_pSoTA"

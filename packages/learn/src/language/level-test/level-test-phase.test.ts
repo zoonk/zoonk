@@ -62,7 +62,7 @@ describe(toOpenedLevelTestPhase, () => {
     });
   });
 
-  it("shows onboarding the result of the test it ran, and offers the test again from the Plan", () => {
+  it("reopens the finished test from setup and Plan without starting a retake", () => {
     const view = ready({ attemptId: ATTEMPT_ID, next: { kind: "done" }, result: RESULT });
 
     expect(toOpenedLevelTestPhase({ surface: "onboarding", view })).toStrictEqual({
@@ -72,8 +72,19 @@ describe(toOpenedLevelTestPhase, () => {
     });
 
     expect(toOpenedLevelTestPhase({ surface: "plan", view })).toStrictEqual({
-      kind: "offer",
+      kind: "result",
+      nextTestOutLevel: null,
       offer: OFFER,
+      result: RESULT,
+    });
+  });
+
+  it("resumes a retake even while the previous result is available", () => {
+    const view = ready({ attemptId: "new", result: RESULT });
+
+    expect(toOpenedLevelTestPhase({ surface: "plan", view })).toMatchObject({
+      attemptId: "new",
+      kind: "test",
     });
   });
 

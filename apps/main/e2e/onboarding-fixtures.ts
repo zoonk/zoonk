@@ -35,14 +35,14 @@ export const ANSWERED = ["purpose", "targetDate", "level", "buddy", ...PROFILE_Q
 export function testQuestion(page: Page, number: number, total?: number): Locator {
   return page
     .getByRole("progressbar", {
-      name: new RegExp(`^Question ${number} of ${total ?? String.raw`\d+`}$`, "u"),
+      name: new RegExp(`^Question ${number} of up to ${total ?? String.raw`\d+`}$`, "u"),
     })
     .filter({ visible: true });
 }
 
 /** The locator matches only this question's place, so it's hidden once the test moves on. */
 export async function questionOnScreen(page: Page): Promise<Locator> {
-  const bar = page.getByRole("progressbar", { name: /^Question \d+ of \d+$/u });
+  const bar = page.getByRole("progressbar", { name: /^Question \d+ of up to \d+$/u });
   const label = await bar.filter({ visible: true }).getAttribute("aria-label");
 
   if (!label) {

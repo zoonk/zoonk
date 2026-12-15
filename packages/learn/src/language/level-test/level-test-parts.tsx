@@ -8,7 +8,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
-import { cn } from "@zoonk/ui/lib/utils";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -27,7 +26,6 @@ import { LevelBar } from "../level-bar";
 import { LISTENING_RATE, toHeardLengthMs } from "./level-test-phase";
 
 type ReadyTest = Extract<LanguageLevelTestView, { status: "ready" }>;
-type LevelView = ReadyTest["levels"][number];
 type TestQuestion = Extract<ReadyTest["next"], { kind: "question" }>["question"];
 
 function MessageLine({
@@ -147,47 +145,6 @@ export function ListeningMessage({
   );
 }
 
-/**
- * What follows the rows in their group (what the test skipped) is about every row, so a hairline
- * closes the rows over it: right under the last row, it would read as that row's own line.
- */
-function LevelRows({ children }: { children: React.ReactNode }) {
-  return (
-    <ul className="border-border grid grid-cols-[auto_1fr_auto] items-center gap-x-4 not-last:border-b">
-      {children}
-    </ul>
-  );
-}
-
-function LevelRow({
-  bar,
-  label,
-  muted = false,
-  skill,
-}: {
-  bar: React.ReactNode;
-  label: string;
-  muted?: boolean;
-  skill: LevelView["skill"];
-}) {
-  const skillName = useSkillName();
-
-  return (
-    <li className="border-border col-span-3 grid min-h-11 grid-cols-subgrid items-center border-t py-2.5 first:border-t-0">
-      <span className="text-sm font-medium">{skillName(skill)}</span>
-      {bar}
-      <span
-        className={cn(
-          "text-end text-xs whitespace-nowrap tabular-nums",
-          muted ? "text-muted-foreground" : "font-mono font-medium",
-        )}
-      >
-        {label}
-      </span>
-    </li>
-  );
-}
-
 /** "B1–B2": the levels a skill's answers place it between, never one level it can't promise. */
 function formatLevelRange(range: { high: string; low: string }): string {
   return range.low === range.high ? range.low : `${range.low}–${range.high}`;
@@ -220,35 +177,72 @@ export function useLevelRangeFacts() {
 
 const RANGE_SKILLS = ["reading", "listening"] as const;
 
-const NO_BANDS = { high: -1, low: -1 };
-
-/** Both skills, always: one the test didn't finish says so instead of showing a level. */
-export function LevelRanges({ ranges }: { ranges: LevelTestRanges }) {
+export function useLevelLabel() {
   const t = useExtracted();
 
+  const names = {
+    A1: t("Beginner"),
+    A2: t("Elementary"),
+    B1: t("Intermediate"),
+    B2: t("Upper intermediate"),
+    C1: t("Advanced"),
+    C2: t("Proficient"),
+  };
+
+  return (level: keyof typeof names) => `${level} (${names[level]})`;
+}
+
+export function LevelRanges({
+  ranges,
+  startLevel,
+  startingSkill,
+}: {
+  ranges: LevelTestRanges;
+  startLevel?: string;
+  startingSkill?: "reading" | "listening";
+}) {
+  const t = useExtracted();
+  const skillName = useSkillName();
+  const label = useLevelLabel();
+
+  function startDescription(skill: (typeof RANGE_SKILLS)[number]) {
+    return skill === "reading"
+      ? t("Your reading answers set the starting level.")
+      : t("Your listening answers set the starting level.");
+  }
+
   return (
-    <LevelRows>
+    <dl>
       {RANGE_SKILLS.map((skill) => {
         const range = ranges[skill];
 
+        const description =
+          range &&
+          (range.low === range.high
+            ? label(range.low)
+            : t("{low} to {high}", { high: label(range.high), low: label(range.low) }));
+
         return (
-          <LevelRow
-            bar={
-              <LevelBar
-                range={
-                  range
-                    ? { high: CEFR_LEVELS.indexOf(range.high), low: CEFR_LEVELS.indexOf(range.low) }
-                    : NO_BANDS
-                }
-              />
-            }
-            key={skill}
-            label={range ? formatLevelRange(range) : t("Not tested yet")}
-            muted={!range}
-            skill={skill}
-          />
+          <div className="flex flex-col gap-1 py-3" key={skill}>
+            <dt className="text-muted-foreground text-sm">{skillName(skill)}</dt>
+            <dd className="flex flex-col gap-2 font-medium text-pretty">
+              {description ?? t("Not tested yet")}
+              {range && (
+                <LevelBar
+                  range={{
+                    high: CEFR_LEVELS.indexOf(range.high),
+                    low: CEFR_LEVELS.indexOf(range.low),
+                    start: skill === startingSkill ? startLevel : undefined,
+                  }}
+                />
+              )}
+              {range && skill === startingSkill && (
+                <span className="sr-only">{startDescription(skill)}</span>
+              )}
+            </dd>
+          </div>
         );
       })}
-    </LevelRows>
+    </dl>
   );
 }

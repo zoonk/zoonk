@@ -64,10 +64,19 @@ final class PlacementTestShots: XCTestCase {
         id: id, title: "Why companies sell shares",
         chapter: "What a stock is"))
     var languageResult = PlacementTestResult(finishedAt: .now, lessonsSkipped: 12)
+    languageResult.startLevel = "B1"
+    languageResult.startingSkill = "listening"
     languageResult.nextLesson = .init(id: id, title: "There is, there are")
     languageResult.ranges = [
       "reading": LevelRange(high: "B2", low: "B1"), "listening": LevelRange(high: "B1", low: "A2"),
     ]
+
+    let languageUndo = PlacementResultUndo(
+      goalId: id, changeId: id, lessons: 12, request: VisitRequest<Bool>(), plans: store,
+      disabled: false)
+    let firstResult = LanguageTestResultView(
+      result: languageResult, targetLanguage: "pt", testOutLevel: "B2", pressed: nil,
+      failed: false, undo: languageUndo, onContinue: {}, onTestOut: {})
 
     let screens: [(String, Bool, AnyView)] = [
       (
@@ -315,17 +324,21 @@ final class PlacementTestShots: XCTestCase {
             result: {
               var result = languageResult
               result.nextLesson = nil
+              result.ranges?["listening"] = nil
+              result.startingSkill = "reading"
               return result
             }(), targetLanguage: "pt", testOutLevel: nil, pressed: nil, failed: false,
             onContinue: {}, onTestOut: {}))
       ),
       (
-        "15-language-result", false,
+        "15c-language-saved-result", false,
         AnyView(
           LanguageTestResultView(
             result: languageResult, targetLanguage: "pt", testOutLevel: "B2", pressed: nil,
-            failed: false, onContinue: {}, onTestOut: {}))
+            failed: false, onRetake: {}, onContinue: {}, onTestOut: {}))
       ),
+      ("15-language-result", false, AnyView(firstResult)),
+      ("15d-language-large-text", true, AnyView(firstResult.dynamicTypeSize(.accessibility2))),
     ]
 
     for (name, inDark, screen) in screens {
