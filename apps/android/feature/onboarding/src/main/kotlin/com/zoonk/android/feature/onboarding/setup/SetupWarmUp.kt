@@ -30,6 +30,7 @@ import com.zoonk.android.feature.warmup.rememberWaitQuiz
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.scaffold.pageMargin
 
 internal val LocalSetupWarmUp = compositionLocalOf<WarmUpStore?> { null }
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }
@@ -84,7 +85,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         if (canShowAside && layout != null) {
             {
                 Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Box(Modifier.padding(16.dp)) { shownProgress() }
+                    Box(Modifier.padding(horizontal = pageMargin(), vertical = 16.dp)) { shownProgress() }
                     layout.aside()
                 }
             }

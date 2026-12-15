@@ -108,7 +108,8 @@ private fun TaskTopBar(
                     // Material's bar starts its navigation slot [BAR_INSET] in, so the spacer is that much wider to center the title on the page.
                     Row(Modifier.width(fold.start - BAR_INSET), verticalAlignment = Alignment.CenterVertically) {
                         CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = closePull()))
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        val extra = if (spreadShows()) (fold.start - TASK_COLUMN_WIDTH).coerceAtLeast(0.dp) else 0.dp
+                        Box(Modifier.weight(1f).padding(start = extra), contentAlignment = Alignment.Center) {
                             Box(Modifier.titleTarget(focus)) { ProvideTextStyle(TASK_TITLE) { title() } }
                         }
                         Spacer(Modifier.width(CLOSE_WIDTH + BAR_INSET))
