@@ -219,14 +219,7 @@ private struct LessonPlayerContent: View {
           .zoonkSheet()
       }
     }
-    .feedbackSheet(
-      isPresented: Binding {
-        reportedStep != nil
-      } set: {
-        if !$0 { reportedStep = nil }
-      },
-      context: reportedStep ?? FeedbackContext(screen: "lesson-step"), isReport: true
-    )
+    .reportProblemSheet($reportedStep)
     .alert(
       Text(
         "Couldn't save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
@@ -591,15 +584,9 @@ private struct LessonPlayerContent: View {
     }
 
     if !isHosted, let step = state.currentStep {
-      Button {
+      ReportProblemItem {
         reportedStep = FeedbackContext(
           contentID: step.id, contentKind: .step, screen: "lesson-step")
-      } label: {
-        Label {
-          Text("Report a problem", tableName: "Feedback")
-        } icon: {
-          Image(systemName: "flag")
-        }
       }
     }
   }

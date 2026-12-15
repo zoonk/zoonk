@@ -590,7 +590,9 @@ struct SaveFailureNotice<Line: View>: View {
           : firstMessage)
 
       if isRepeated {
-        SaveFailureReportButton(action: onReport)
+        ReportProblemItem(action: onReport)
+          .buttonStyle(.ghost.onEdge(.leading))
+          .controlSize(.small)
       }
     }
     .reportsShownFailure(.answers)
