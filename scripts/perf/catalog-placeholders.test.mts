@@ -5,22 +5,19 @@ import { describe, it } from "vitest";
 import { catalogFixture, check, fixture } from "./artifact-test-fixture.mts";
 
 describe("declared catalog placeholders", () => {
-  it.each(["", "/ch/[chapterSlug]/l/[lessonSlug]"])(
-    "accepts only the declared 404 placeholder for catalog depth %s",
-    async (suffix) => {
-      const data = await catalogFixture(suffix);
+  it("accepts only the declared 404 placeholder", async () => {
+    const data = await catalogFixture();
 
-      try {
-        const result = await check(data);
+    try {
+      const result = await check(data);
 
-        assert.match(result.stdout, /PASS/u);
-        await writeFile(`${data.artifact}.meta`, JSON.stringify({ headers: {}, status: 200 }));
-        await assert.rejects(check(data), { code: 1, stderr: /expected 404/u });
-      } finally {
-        await rm(data.root, { recursive: true });
-      }
-    },
-  );
+      assert.match(result.stdout, /PASS/u);
+      await writeFile(`${data.artifact}.meta`, JSON.stringify({ headers: {}, status: 200 }));
+      await assert.rejects(check(data), { code: 1, stderr: /expected 404/u });
+    } finally {
+      await rm(data.root, { recursive: true });
+    }
+  });
 
   it.each(["/en/b/real/c/-", "/en/b/-/c/real", "/en/b/real/c/real"])(
     "rejects an undeclared 404 at %s",
@@ -55,26 +52,6 @@ describe("declared catalog placeholders", () => {
         "export const ensureStatic = 'navigation';",
       );
 
-      await assert.rejects(check(data), { code: 1, stderr: /content status=404/u });
-    } finally {
-      await rm(data.root, { recursive: true });
-    }
-  });
-
-  it.each([
-    { path: "/en/b/-/c/-/ch/real", suffix: "/ch/[chapterSlug]" },
-    { path: "/en/b/-/c/-/ch/-/l/real", suffix: "/ch/[chapterSlug]/l/[lessonSlug]" },
-  ])("checks every catalog segment at $path", async ({ suffix, path }) => {
-    const data = await catalogFixture(suffix);
-
-    try {
-      const artifact = join(data.dist, "server/app", path.slice(1));
-      await mkdir(join(artifact, ".."), { recursive: true });
-      await writeFile(`${artifact}.html`, "<h1>Not found</h1>");
-      await writeFile(`${artifact}.meta`, JSON.stringify({ status: 404 }));
-      data.manifest.routes[path] = data.manifest.routes[data.path] ?? {};
-      Reflect.deleteProperty(data.manifest.routes, data.path);
-      await writeFile(join(data.dist, "prerender-manifest.json"), JSON.stringify(data.manifest));
       await assert.rejects(check(data), { code: 1, stderr: /content status=404/u });
     } finally {
       await rm(data.root, { recursive: true });

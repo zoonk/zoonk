@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { instant } from "@next/playwright";
 import { type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
-import { centerOf, holdScripts } from "@zoonk/e2e/hydration";
+import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
@@ -16,6 +17,7 @@ import {
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { type Page, expect, test } from "./fixtures";
+import { waitForFullPrefetch } from "./full-prefetch";
 
 async function createLibraryCourse() {
   const id = uniqueTag();
@@ -170,6 +172,34 @@ async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; p
 
   return { asked, runId };
 }
+
+/**
+ * Chapter and lesson pages are rendered on request, never stored, and the build doesn't check a tap
+ * into them. Under `instant()` nothing the server renders at tap time arrives, so the lesson shows
+ * only when its link's prefetch already brought the whole page.
+ */
+test.describe("a tap inside the public Library", () => {
+  test("shows a lesson from its link's prefetch on its chapter's page", async ({ page }) => {
+    const { chapterPath, lessonPath, written } = await createLibraryCourse();
+    const prefetched = waitForFullPrefetch(page, lessonPath);
+
+    await page.goto(chapterPath);
+
+    const lesson = page.getByRole("main").getByRole("link", { name: written.title }).first();
+
+    // A tap before hydration would load the page as a document, which the lock stops at its shell.
+    await expectHydrated(lesson);
+    await prefetched;
+
+    await instant(page, async () => {
+      await lesson.click();
+
+      await expect(page.getByRole("heading", { level: 1, name: written.title })).toBeVisible();
+    });
+
+    await expect(page).toHaveURL(new RegExp(`${lessonPath}$`, "u"));
+  });
+});
 
 test.describe("public Library lesson page", () => {
   test("starts a lesson that isn't written yet only on a tap, and plays it once written", async ({

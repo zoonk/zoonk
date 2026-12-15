@@ -1,8 +1,8 @@
-import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
+import { getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { PublicNotFound } from "@/components/public/public-not-found";
-import { getLessonStaticParams } from "@/data/catalog/catalog-static-params";
 import { resolveLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { permanentRedirect } from "@/i18n/navigation";
+import { MOVED_PAGE_METADATA } from "@/lib/metadata/moved-page";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
@@ -11,18 +11,16 @@ import { LibraryLessonPage } from "./library-lesson-page";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]">;
 
-export const ensureStatic = "navigation";
-
 /**
- * The page is all one static answer, so it reads its address outside any boundary: inside one, its
- * skeleton would ship in the HTML, and a slow first visit would show it. Links prefetch it in full,
- * so a tap is still instant without the check.
+ * Rendered whole on each request and never stored: most visits are a crawler's only visit to that
+ * address, and storing a page costs several times what rendering it does. No `generateStaticParams`
+ * keeps Next from storing it, and no boundary around its address keeps the page whole in its HTML,
+ * where a boundary would hide it from crawlers that don't run scripts. Links prefetch it in full,
+ * so a tap is still instant. The answer has started by the time the address is looked up, so a
+ * missing or moved page answers 200 and tells search engines to leave it out.
  */
-export const instant = { unstable_disableValidation: true };
-
-export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  return getLessonStaticParams(params.lang);
-}
+// oxlint-disable-next-line zoonk/no-instant-opt-out -- This page answers whole instead of streaming; see the comment above.
+export const instant = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, ...routeParams } = await params;
@@ -33,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   if (route.kind !== "library") {
-    return {};
+    return MOVED_PAGE_METADATA;
   }
 
   return getLibraryLessonMetadata({ locale: lang, params: routeParams, route });
@@ -45,11 +43,7 @@ export default async function LessonPage({ params }: Props) {
   const route = await resolveLessonRoute(routeParams);
 
   if (route.kind === "notFound") {
-    return (
-      <NotFoundPage>
-        <PublicNotFound />
-      </NotFoundPage>
-    );
+    return <PublicNotFound />;
   }
 
   if (route.kind === "redirect") {
@@ -59,11 +53,7 @@ export default async function LessonPage({ params }: Props) {
   const lesson = await getPublicLibraryLesson({ lessonId: route.lesson.id });
 
   if (!lesson) {
-    return (
-      <NotFoundPage>
-        <PublicNotFound />
-      </NotFoundPage>
-    );
+    return <PublicNotFound />;
   }
 
   return <LibraryLessonPage lesson={lesson} locale={locale} params={routeParams} route={route} />;

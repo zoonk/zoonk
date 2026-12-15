@@ -1,11 +1,11 @@
-import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
+import { getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { PublicNotFound } from "@/components/public/public-not-found";
-import { getChapterStaticParams } from "@/data/catalog/catalog-static-params";
 import {
   type LibraryChapterRoute,
   resolveChapterRoute,
 } from "@/data/catalog/resolve-catalog-route";
 import { permanentRedirect } from "@/i18n/navigation";
+import { MOVED_PAGE_METADATA } from "@/lib/metadata/moved-page";
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getChapterUrls } from "@/lib/public/public-canonical";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
@@ -15,18 +15,9 @@ import { LibraryChapterPage } from "./library-chapter-page";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]">;
 
-export const ensureStatic = "navigation";
-
-/**
- * The page is all one static answer, so it reads its address outside any boundary: inside one, its
- * skeleton would ship in the HTML, and a slow first visit would show it. Links prefetch it in full,
- * so a tap is still instant without the check.
- */
-export const instant = { unstable_disableValidation: true };
-
-export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  return getChapterStaticParams(params.lang);
-}
+/** Rendered whole on each request and never stored, as the lesson page under it explains. */
+// oxlint-disable-next-line zoonk/no-instant-opt-out -- This page answers whole instead of streaming; see the lesson page.
+export const instant = false;
 
 /** Only the course's language is indexed, once the catalog lists it; a reused chapter's canonical URL is its home course. */
 async function getLibraryChapterMetadata({
@@ -70,24 +61,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   if (route.kind !== "library") {
-    return {};
+    return MOVED_PAGE_METADATA;
   }
 
   return getLibraryChapterMetadata({ locale: lang, params: routeParams, route });
 }
 
-/** Static and written whole before it's served, so a move is a real permanent redirect. */
 export default async function ChapterPage({ params }: Props) {
   const { lang, ...routeParams } = await params;
   const locale = getSupportedLocaleFromLanguage(lang);
   const route = await resolveChapterRoute(routeParams);
 
   if (route.kind === "notFound") {
-    return (
-      <NotFoundPage>
-        <PublicNotFound />
-      </NotFoundPage>
-    );
+    return <PublicNotFound />;
   }
 
   if (route.kind === "redirect") {
