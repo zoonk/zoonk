@@ -43,7 +43,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozdział twojego planu, jego lekcje i twoje postępy."
+            "value" : "Rozdział twojego planu, jego lekcje i twoje postępy."
           }
         },
         "pt" : {
@@ -102,7 +102,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dział twojego planu nauki języka: lekcje i twoje postępy."
+            "value" : "Dział twojego planu nauki języka: lekcje i twoje postępy."
           }
         },
         "pt" : {
@@ -115,6 +115,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dil planındaki bir ünitenin dersleri ve o ünitedeki ilerlemen."
+          }
+        }
+      }
+    },
+    "Account level %lld" : {
+      "comment" : "Beside the belt in the top bar: this level is shared across goals.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto-Level %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel de cuenta %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau du compte %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livello account %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントレベル%lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 레벨 %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poziom konta %lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nível da conta %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap seviyesi %lld"
           }
         }
       }
@@ -474,7 +533,6 @@
       }
     },
     "Level %lld" : {
-      "comment" : "Beside the belt's dot in a wide top bar: the learner's level",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -869,7 +927,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapy myśli na dowolny temat, z własnych notatek oraz z każdego omawianego rozdziału."
+            "value" : "Mapy myśli na dowolny temat, z własnych notatek oraz z każdego omawianego rozdziału."
           }
         },
         "pt" : {
@@ -1990,7 +2048,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiedz nam, czego chcesz się nauczyć, a zaplanujemy lekcje, które pomogą ci osiągnąć cel."
+            "value" : "Powiedz nam, czego chcesz się nauczyć, a zaplanujemy lekcje, które pomogą ci osiągnąć cel."
           }
         },
         "pt" : {
@@ -2108,7 +2166,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lekcje, które ukończysz i zapiszesz, gotowe do ponownego wykonania w dowolnym momencie."
+            "value" : "Lekcje, które ukończysz i zapiszesz, gotowe do ponownego wykonania w dowolnym momencie."
           }
         },
         "pt" : {
@@ -2226,7 +2284,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania z błędnymi odpowiedziami, wyjaśnienia błędów i ćwiczenia aż do poprawnej odpowiedzi."
+            "value" : "Pytania z błędnymi odpowiedziami, wyjaśnienia błędów i ćwiczenia aż do poprawnej odpowiedzi."
           }
         },
         "pt" : {
@@ -2639,7 +2697,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czego się nauczysz, aby osiągnąć swój cel, i co obejmuje plan."
+            "value" : "Czego się nauczysz, aby osiągnąć swój cel, i co obejmuje plan."
           }
         },
         "pt" : {
@@ -2757,7 +2815,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój kumpel odpowiada na twoje pytania i dostosowuje plan."
+            "value" : "Twój kumpel odpowiada na twoje pytania i dostosowuje plan."
           }
         },
         "pt" : {

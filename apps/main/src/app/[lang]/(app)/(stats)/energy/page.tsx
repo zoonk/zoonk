@@ -7,7 +7,7 @@ import { EnergyContent, EnergyContentSkeleton } from "./energy-content";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
-  return { description: t("Your Energy now and over the past 12 months."), title: t("Energy") };
+  return { description: t("Your Energy now and over the past 30 days."), title: t("Energy") };
 }
 
 export default async function EnergyPage() {

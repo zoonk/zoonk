@@ -32,6 +32,9 @@ extension ShapeStyle where Self == Color {
   static var card: Color { Color(.card) }
   static var popover: Color { Color(.popover) }
   static var muted: Color { Color(.muted) }
+  static func studyTrack(_ contrast: ColorSchemeContrast) -> Color {
+    Color(.foreground).opacity(contrast == .increased ? 0.5 : 0.2)
+  }
   static var surface3: Color { Color(.surface3) }
   static var border: Color { Color(.border) }
   static var input: Color { Color(.input) }

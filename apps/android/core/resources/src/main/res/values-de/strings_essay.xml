@@ -56,7 +56,6 @@
   "essay_lines_used": "4700c2848da81b77798faf04cd2e427f5b49990d6629712fe4bcc9ef1b6cfc2c",
   "essay_minus": "4cd0e85e94a9e3527827e9913193a2280d9856a0a18446b62c06a389786c58f8",
   "essay_minus_range": "c49ac3c41c0658cacd2efad7da0bb27b20c8c0587b6e3130b4764fa314c10be7",
-  "essay_more_tomorrow": "8d3931c1111f384b8c2e062be2ebe33e2d97649f95ee8b71aa298a0985af496c",
   "essay_next_step": "393843763bdf51473e8375e5970829844693fcc3b0a4e081c9df8ccbcd751958",
   "essay_no_more_grading": "e2b92948839bc127aa826ade8a02d52be071d4a807a54fe4412c53a69415701b",
   "essay_no_points_in_notice": "3c0f02aad98488c8f47e5d4043cf72161d2817e9002bb235dfb80dfab87ab9ce",
@@ -104,6 +103,7 @@
   "essay_write_lines_question": "6dc98a729c2880b501b145e68bbc833abe26d92fd5fdde415d34271b482d5929",
   "essay_write_question_number": "0eba3c37620067450c168b09be51ce5f090f5c32be69b1fbc656ca9aa41b50a2",
   "essay_write_the_question": "c4f0d25b5f5d5068f1728540bdcf210af9aaf673ad4b914935a94fb0f56c50a6",
+  "essay_write_tomorrow": "95994c5487f5e472f28e6b925c211cee384961e4949bf52132bb6da06badb582",
   "essay_writing_exercise": "dabd9fb3f258857838e8bb86ab9d5c7d583c5efeeda35be421e690b905542bda",
   "essay_writing_exercise_detail": "13bd45041288cd8b92f23599eeda08d84babf2caa9a2d4c0023714951949b8c2",
   "essay_writing_practice": "cc7f73cb845f9bb3a890752c93e4038885a4d081347361ebf097f0cb1a42abc5",
@@ -227,7 +227,7 @@
     <string name="essay_removed">Diese Frage kommt in deiner Prüfung nicht mehr vor</string>
     <string name="essay_removed_detail">Der Hinweis zu deiner Prüfung hat sich geändert, deshalb ist sie nicht mehr in deinem Plan. Es wurde nichts bewertet.</string>
     <string name="essay_no_more_grading">Heute wird nichts mehr bewertet</string>
-    <string name="essay_more_tomorrow">Morgen gibt es wieder mehr.</string>
+    <string name="essay_write_tomorrow">Du kannst deine Antwort morgen schreiben.</string>
     <string name="essay_left_for_tomorrow">Für morgen aufgehoben</string>
     <string name="essay_part_minimum">Zum Bestehen der schriftlichen Prüfung brauchst du mindestens %1$s der Punkte</string>
     <string name="essay_part_minimum_points">Mindestpunktzahl zum Bestehen der schriftlichen Prüfung: insgesamt %1$s Punkte</string>

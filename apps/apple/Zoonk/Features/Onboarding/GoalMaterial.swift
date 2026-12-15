@@ -1023,7 +1023,7 @@ struct MaterialBoxNotes: View {
   private var shownUploads: (allowance: Allowance, limit: HelpLimit?)? {
     if case .notice = composer.failure { return nil }
     guard learner.canAttachMaterial,
-      let uploads = settings.allowance.value?.shownUploads(spent: composer.spentUploads)
+      let uploads = composer.shownUploads(settings.allowance.value)
     else {
       return nil
     }
@@ -1107,7 +1107,7 @@ struct MaterialBoxNotes: View {
 
     for run in line.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
       line[run.range].foregroundColor = Color(.foreground)
-      line[run.range].underlineStyle = .single
+      line[run.range].underlineStyle = .softLink
     }
 
     return line
@@ -1262,7 +1262,7 @@ extension LearnerSummaryStore {
   func atUploadsLimit(for composer: MaterialComposer?, allowance: PlanAllowance?) -> Bool {
     if case .notice = composer?.failure { return true }
     return canAttachMaterial
-      && allowance?.shownUploads(spent: composer?.spentUploads ?? 0)?.limit != nil
+      && composer?.shownUploads(allowance)?.limit != nil
   }
 }
 

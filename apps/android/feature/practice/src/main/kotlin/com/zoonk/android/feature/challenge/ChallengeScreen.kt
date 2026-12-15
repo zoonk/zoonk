@@ -256,11 +256,6 @@ private fun WritingScreen(
                     modifier = Modifier.taskColumn(),
                 ) {
                     StepTitle(stringResource(R.string.challenge_writing_title))
-                    Text(
-                        stringResource(R.string.challenge_writing_detail),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
                 }
             }
         }
@@ -446,7 +441,13 @@ private fun Intro(
                 listOfNotNull(
                     stringResource(R.string.challenge_call_level, formatMinutes(call.minutes.toInt(), locale), call.level.value),
                     call.goals?.let { pluralStringResource(R.plurals.challenge_call_goals, it.size, it.size) },
-                    challenge.passMark?.takeIf { !weekly && it > 0 }?.let { stringResource(R.string.challenge_call_to_win, it.toString()) },
+                    challenge.passMark?.takeIf { !weekly && it > 0 }?.let {
+                        pluralStringResource(
+                            R.plurals.challenge_goals_to_win,
+                            it.toInt(),
+                            it.toInt(),
+                        )
+                    },
                 ),
                 prize,
             )

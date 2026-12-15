@@ -18,12 +18,16 @@ class FakeTodayApi(
 ) : TodayApi {
     var reads = 0
     var changed = false
+    var offline = false
     val asked = mutableListOf<Instant>()
 
     override suspend fun today(
         session: AuthenticatedSession,
         timeZone: String,
-    ) = answers[minOf(reads++, answers.lastIndex)]
+    ): Today {
+        if (offline) throw ApiException(ApiError.Network)
+        return answers[minOf(reads++, answers.lastIndex)]
+    }
 
     override suspend fun todayChanged(
         session: AuthenticatedSession,
@@ -50,7 +54,7 @@ class FakeTodayApi(
     override suspend fun mistakes(
         session: AuthenticatedSession,
         goalId: UUID,
-    ) = GoalMistakes(MistakeListAvailability(ready = 0), total = 0)
+    ) = GoalMistakes(MistakeListAvailability(resume = false, ready = 0), total = 0)
 
     override suspend fun language(
         session: AuthenticatedSession,

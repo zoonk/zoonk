@@ -14,6 +14,7 @@ export const selectedItemFactsSchema = z.object({
       waiting: z.boolean(),
     })
     .optional(),
+  subject: z.object({ area: z.string(), extra: z.boolean() }).optional(),
   unitCall: unitCallFactSchema.optional(),
 });
 

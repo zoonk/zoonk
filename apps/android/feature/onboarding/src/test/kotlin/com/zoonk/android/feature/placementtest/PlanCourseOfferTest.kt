@@ -76,11 +76,11 @@ class PlanCourseOfferTest {
         show(RESULT_WITH_OFFER)
         planApi.shownPlan = planWith(RESULT_WITH_OFFER.replace(CHANGE, "null").replace("\"lessonsSkipped\":4", "\"lessonsSkipped\":0"))
 
-        rule.onNodeWithText(appString(R.string.plan_undo)).performClick()
+        rule.onNodeWithText(appString(R.string.placementtest_restore)).performClick()
 
         rule.onNodeWithText(appString(R.string.placementtest_no_lessons_skipped)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.testout_lessons_back_other)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.plan_undo)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.placementtest_restore)).assertDoesNotExist()
         rule.onNodeWithText(appString(R.string.placementtest_take_test_again)).assertIsDisplayed()
     }
 

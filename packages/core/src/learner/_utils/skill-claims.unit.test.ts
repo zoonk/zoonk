@@ -6,7 +6,6 @@ import {
   listAnsweredWrong,
   listKnownSkills,
   listPassedOverToRelearn,
-  listTakenToKnow,
   readSkillClaims,
 } from "./skill-claims";
 
@@ -119,22 +118,6 @@ describe(readSkillClaims, () => {
     expect(readSkillClaims([test(1, true), studied(2)]).get("organelles")).toBe("confirmed");
     expect(readSkillClaims([studied(1), test(2, false)]).get("organelles")).toBe("gap");
     expect(readSkillClaims([test(1, false), studied(2)]).get("organelles")).toBe("gap");
-  });
-});
-
-describe(listTakenToKnow, () => {
-  it("lists skills taken to know without studying them, confirmed by practice or not", () => {
-    const events = [
-      claim(1, "membrane"),
-      test(1, true, "nucleus"),
-      practice(2, true, "nucleus"),
-      test(1, true, "virus"),
-      practice(2, false, "virus"),
-      studied(1),
-      test(2, true),
-    ];
-
-    expect(listTakenToKnow(events)).toStrictEqual(new Set(["membrane"]));
   });
 });
 

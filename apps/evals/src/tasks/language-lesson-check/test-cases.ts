@@ -303,6 +303,15 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     kind: "fillBlank",
     text: "grand inava",
   }),
+  slip({
+    id: "pt-en-ordinary-word-marked-as-homograph",
+    input: plantSlip(RESPELLING_LESSONS.portugueseToEnglish, (lesson) => ({
+      ...lesson,
+      words: patchAt(lesson.words, 1, { readingIpa: "təˈɡɛðər" }),
+    })),
+    kind: "vocabulary",
+    text: "təˈɡɛðər",
+  }),
   clean("pt-en-respelling-clean", RESPELLING_LESSONS.portugueseToEnglish),
   clean("es-en-respelling-clean", RESPELLING_LESSONS.spanishToEnglish),
   clean("fr-en-respelling-clean", RESPELLING_LESSONS.frenchToEnglish),

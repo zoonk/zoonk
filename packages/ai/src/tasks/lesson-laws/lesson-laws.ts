@@ -4,7 +4,7 @@ import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, chooseServiceTier } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { formatSkillBullets } from "../_utils/skill-bullets";
 import { normalizeResearchPlan, toDomain } from "../research/research-plan";
@@ -211,7 +211,7 @@ export async function generateLessonLaws(params: LessonLawsParams) {
   const providerOptions = buildProviderOptions({
     fallbackModels,
     model,
-    serviceTier: chooseServiceTier({ wait: "soon" }),
+    serviceTier: taskServiceTier("lesson-laws"),
     useFallback,
   });
 

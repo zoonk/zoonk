@@ -6,20 +6,23 @@ import SwiftUI
 /// narrower, so it keeps its own width. The page is the system background, which a plain list's
 /// rows paint.
 ///
-/// Rows are main's `ListRowContent`, at least 44pt high, rather than a plain list's 52pt. A row that
-/// sets its own insets keeps them.
+/// Rows are main's `ListRowContent`, at least 44pt high, rather than a plain list's 52pt. A row sets
+/// the space above and below it with `rowInsets(_:_:)`.
 /// The space between a page list's sections.
 let listSectionGap: CGFloat = 24
 
 struct ZoonkList<Content: View>: View {
   @ViewBuilder let content: Content
 
-  @Environment(\.listRowMargin) private var rowMargin
+  @Environment(\.listRowGutter) private var rowMargin
   @Environment(\.isInSheet) private var isInSheet
 
   var body: some View {
     ScrollViewReader { scroll in
-      list.environment(\.listScroll, scroll)
+      Group(sections: content) { sections in
+        list(sections)
+      }
+      .environment(\.listScroll, scroll)
     }
     .scrollContentBackground(isInSheet ? .hidden : .automatic)
     // A pushed list paints the elevated system color over the sheet's presentation background.
@@ -32,20 +35,52 @@ struct ZoonkList<Content: View>: View {
     // large text sizes; the hard edge keeps them out.
     .scrollEdgeEffectStyle(isInSheet ? .hard : .automatic, for: .top)
     .listStyle(.plain)
+    .contentMargins(.top, isInSheet ? 0 : nil, for: .scrollContent)
+    .transformEnvironment(\.defaultMinListHeaderHeight) { height in
+      if isInSheet { height = 0 }
+    }
     .environment(\.defaultMinListRowHeight, 44)
     .pageColumn()
     .headsPage()
   }
 
-  private var list: some View {
+  private func list(_ sections: SectionCollection) -> some View {
     let margin = rowMargin
+    // After a resize UIKit lays the separators of retained cells out from its 8pt margin,
+    // even with wider row insets. Keep the rest inside the row so its guides move with its text.
+    let cellInset: CGFloat = 8
     return List {
       // Main's 11pt sits outside a 20pt line, which centers Geist's own 18pt line at 14pt.
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
-      ForEach(sections: content) { section in
+      ForEach(sections) { section in
+        let spokenOnly = section.header.first?.containerValues.spokenHeadingOnly == true
+        let opensSheet = isInSheet && section.id == sections.first?.id
+
         Section {
+          // A plain list pins its header. Keep the title in the scrollable rows, with any
+          // actions in the title responding independently of the rest of the row.
+          if !section.header.isEmpty && !spokenOnly {
+            VStack(alignment: .leading, spacing: 0) {
+              section.header
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.borderless)
+            .layoutSectionText()
+            .listRowInsets(
+              EdgeInsets(
+                top: opensSheet ? listSectionGap + 8 : 10, leading: margin, bottom: 10,
+                trailing: margin)
+            )
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+          }
+
           ForEach(subviews: section.content) { row in
+            let values = row.containerValues
+            let followsTitle =
+              isInSheet && !section.header.isEmpty && row.id == section.content.first?.id
+
             row
               .background {
                 #if DEBUG
@@ -55,19 +90,23 @@ struct ZoonkList<Content: View>: View {
                 #endif
               }
               .frame(maxWidth: .infinity, alignment: .leading)
-              .listRowInsets(.vertical, 12)
-              .listRowInsets(.horizontal, margin)
+              // One call for every edge: a row whose content is a button drops the edges that
+              // separate calls set, and its words then sit 8pt in from the column's.
+              .listRowInsets(
+                EdgeInsets(
+                  top: values.rowTopInset ?? (followsTitle ? 4 : 12), leading: cellInset,
+                  bottom: values.rowBottomInset ?? 12, trailing: cellInset)
+              )
               // The list's surface is the row's, so no row bands cross a sheet.
               .listRowBackground(Color.clear)
               .modifier(RowSeparators())
               .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
-              .alignmentGuide(.listRowSeparatorTrailing) {
-                margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
-              }
+              .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
+              .padding(.horizontal, margin - cellInset)
               .rowLabelColumn()
           }
         } header: {
-          section.header
+          if spokenOnly { section.header }
         } footer: {
           section.footer
         }
@@ -103,9 +142,12 @@ private struct SectionSeparator {
 }
 
 extension ContainerValues {
+  @Entry var spokenHeadingOnly = false
   @Entry fileprivate var sectionSpacing: ListSectionSpacing?
   @Entry fileprivate var sectionMargins: SectionMargins?
   @Entry fileprivate var sectionSeparator: SectionSeparator?
+  @Entry fileprivate var rowTopInset: CGFloat?
+  @Entry fileprivate var rowBottomInset: CGFloat?
 }
 
 extension View {
@@ -128,6 +170,19 @@ extension View {
   /// none.
   func sectionSeparator(_ visibility: Visibility, edges: VerticalEdge.Set = .all) -> some View {
     containerValue(\.sectionSeparator, SectionSeparator(visibility: visibility, edges: edges))
+  }
+
+  /// `listRowInsets(_:_:)` for a row of a `ZoonkList`, above or below it. The list keeps the
+  /// row's sides on the column's.
+  @ViewBuilder
+  func rowInsets(_ edges: VerticalEdge.Set, _ length: CGFloat) -> some View {
+    if edges == .all {
+      containerValue(\.rowTopInset, length).containerValue(\.rowBottomInset, length)
+    } else if edges == .top {
+      containerValue(\.rowTopInset, length)
+    } else {
+      containerValue(\.rowBottomInset, length)
+    }
   }
 
   fileprivate func sectionTraits(_ values: ContainerValues) -> some View {
@@ -215,8 +270,10 @@ private func pageColumnWidth(_ sizeClass: UserInterfaceSizeClass?, fillsRoom: Bo
 extension View {
   /// The learner's row, as main's `aria-current`: `muted` behind it, 10pt past the column's edges
   /// at every margin, a row a fold indents included.
-  func currentRow(_ isCurrent: Bool = true, keepsSeparators: Bool = false) -> some View {
-    modifier(CurrentRow(isCurrent: isCurrent, keepsSeparators: keepsSeparators))
+  func currentRow(_ isCurrent: Bool = true, keepsSeparators: Bool = false, fill: Color = .muted)
+    -> some View
+  {
+    modifier(CurrentRow(isCurrent: isCurrent, keepsSeparators: keepsSeparators, fill: fill))
   }
 
   /// The learner's pick among a few choices, as main's `ChoiceRows`: the pick's fill where the current
@@ -254,6 +311,7 @@ private struct RowHighlight: View {
 private struct CurrentRow: ViewModifier {
   let isCurrent: Bool
   let keepsSeparators: Bool
+  let fill: Color
 
   @Environment(\.rowIndent) private var rowIndent
   @Environment(\.hidesRowSeparators) private var hidesRowSeparators
@@ -266,7 +324,7 @@ private struct CurrentRow: ViewModifier {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
         if isCurrent {
-          RowHighlight(fill: .muted, leadingIndent: rowIndent)
+          RowHighlight(fill: fill, leadingIndent: rowIndent)
         }
       }
       .modifier(RowSeparators(hidden: hidesCurrentSeparators || hidesRowSeparators ? .all : []))

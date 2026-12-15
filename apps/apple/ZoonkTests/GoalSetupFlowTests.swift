@@ -20,6 +20,53 @@ final class GoalSetupFlowTests: XCTestCase {
     }
   }
 
+  func testFinishLaterKeepsTheFirstFollowUpUntilItsOwnSave() {
+    let id = UUID().uuidString
+    let draft = FollowUpDraft(goalID: id)
+    defer { draft.clear() }
+    let questions = ["Which instrument?", "Which music?"]
+    let saved = ["Flute", "Jazz"]
+    draft.keep(question: questions[0], previous: saved[0], answer: "")
+    let reopened = FollowUpDraft(goalID: id)
+    XCTAssertEqual(reopened.opening(questions: questions, answers: saved), ["", "Jazz"])
+
+    reopened.keep(question: questions[0], previous: saved[0], answer: "Oboe")
+    draft.saved("")
+    XCTAssertEqual(reopened.opening(questions: questions, answers: saved), ["Oboe", "Jazz"])
+    reopened.saved("Oboe")
+    XCTAssertEqual(draft.opening(questions: questions, answers: saved), saved)
+  }
+
+  func testBackVisitsEachFollowUpWithoutQueuingAnotherAnswer() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.followUps, .studies]
+    let flow = flow(steps, server: server)
+    func progress() -> SetupProgress? {
+      SetupProgress(
+        current: flow.answers.current, history: flow.answers.history,
+        steps: flow.answers.stepsAhead(steps), followUpCount: 2, followUpIndex: flow.followUpIndex)
+    }
+    XCTAssertEqual(progress(), SetupProgress(step: 1, total: 3))
+    let now = ContinuousClock.now
+    flow.touched(at: now)
+    flow.nextFollowUp(at: now)
+    XCTAssertEqual(progress(), SetupProgress(step: 2, total: 3))
+    XCTAssertTrue(flow.ignoresBarPress(at: now + .milliseconds(50)))
+    XCTAssertTrue(flow.answers.queue.answers.isEmpty)
+
+    flow.answer(
+      ["question": "followUps", "answers": [NSNull(), "Jazz"] as [Any]],
+      for: .followUps, steps: steps, waits: false)
+    try await waitForTestCondition("The follow-ups never went out") { server.isHolding }
+    XCTAssertEqual(progress(), SetupProgress(step: 3, total: 3))
+    flow.back(followUpCount: 2) { _ in true }
+    XCTAssertEqual(progress(), SetupProgress(step: 2, total: 3))
+    flow.back(followUpCount: 2) { _ in true }
+    XCTAssertEqual(flow.answers.current, .followUps)
+    XCTAssertEqual(progress(), SetupProgress(step: 1, total: 3))
+    XCTAssertEqual(server.sentQuestions, ["followUps"])
+  }
+
   func testTheNextQuestionShowsWhileTheAnswerIsStillOut() async throws {
     let server = HeldAnswers()
     let steps: [Step] = [.level, .studies, .watch]
@@ -187,7 +234,7 @@ final class GoalSetupFlowTests: XCTestCase {
     XCTAssertTrue(flow.answers.isWaiting)
 
     flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
-    flow.back { _ in true }
+    flow.back(followUpCount: 0) { _ in true }
 
     XCTAssertEqual(flow.answers.current, .reason)
     XCTAssertEqual(server.sentQuestions, ["reason"])
@@ -266,7 +313,7 @@ final class GoalSetupFlowTests: XCTestCase {
 
     flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
     try await waitForTestCondition("The answer never went out") { server.isHolding }
-    flow.back { _ in true }
+    flow.back(followUpCount: 0) { _ in true }
 
     XCTAssertEqual(flow.answers.current, .level)
 
@@ -309,6 +356,25 @@ final class GoalSetupFlowTests: XCTestCase {
 
     XCTAssertEqual(flow.answers.current, .work)
     XCTAssertEqual(flow.answers.queue.answers.map(\.step), [.addressForm])
+  }
+
+  func testATouchAsAWaitingAnswerSavesCannotSkipTheNextQuestion() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.purpose, .level]
+    let flow = flow(steps, server: server)
+    flow.touched()
+    flow.answer(
+      ["question": "purpose", "purpose": "work"], for: .purpose, steps: steps, waits: true)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+
+    server.reply([.level])
+    try await waitForTestCondition("The next question never opened") {
+      flow.answers.current == .level
+    }
+    let shown = try XCTUnwrap(flow.shownByTouchAt)
+    flow.touched(at: shown)
+    XCTAssertTrue(flow.ignoresBarPress(at: shown))
+    XCTAssertFalse(flow.ignoresBarPress(at: shown + .seconds(1)))
   }
 
   func testOnlyATouchRightAfterATouchMovedTheScreenOnIsIgnored() {

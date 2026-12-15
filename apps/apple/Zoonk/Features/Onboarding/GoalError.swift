@@ -104,8 +104,10 @@ struct GoalError: Equatable {
   /// The entry keeps the words to send again.
   static func starting(_ error: Error) -> GoalError {
     switch error as? OnboardingError {
+    case .goalLimit:
+      return creating(error)
     case .limit(let limit) where limit.isGoalLimit:
-      return GoalError(message: GoalLimitReason.guest.message, needsAccount: true)
+      return creating(error)
     case .limit(let limit) where limit.tier == "guest":
       return GoalError(
         message: LocalizedStringResource(
@@ -142,7 +144,7 @@ struct GoalError: Equatable {
   static func creating(_ error: Error) -> GoalError {
     let reason: GoalLimitReason? =
       switch error as? OnboardingError {
-      case .goalLimit(let limit): GoalLimitReason(limit)
+      case .goalLimit(let limit), .limit(let limit): GoalLimitReason(limit)
       case .signUpRequired: .signUpRequired
       case .slowDown: .slowDown
       default: nil
@@ -201,7 +203,7 @@ struct CreateAccountButton: View {
     .buttonStyle(.mainAction)
     .controlSize(.large)
     .keepsOffFold()
-    .listRowInsets(.vertical, 0)
+    .rowInsets(.all, 0)
   }
 }
 

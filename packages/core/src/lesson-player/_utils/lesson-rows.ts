@@ -44,6 +44,63 @@ export function findStartableLesson({ lessonId, userId }: { lessonId: string; us
   });
 }
 
+function lessonVersion({
+  lessonId,
+  userId,
+  version,
+}: {
+  lessonId: string;
+  userId: string;
+  version: number | null;
+}) {
+  return {
+    steps: {
+      orderBy: { position: "asc" as const },
+      where: version === null ? CURRENT_STEPS : { version },
+    },
+    where: {
+      id: lessonId,
+      ...(version === null && { contentStatus: "completed" as const }),
+      ...libraryRowsVisibleTo(userId),
+    },
+  };
+}
+
+export async function findCompletionLesson({
+  lessonId,
+  userId,
+  version,
+}: Parameters<typeof lessonVersion>[0]) {
+  const query = lessonVersion({ lessonId, userId, version });
+
+  const lesson = await prisma.lesson.findFirst({
+    select: {
+      id: true,
+      identityKey: true,
+      language: true,
+      planItems: ownExplanationItems(userId),
+      sentenceOrdersAttempts: true,
+      skills: { select: { skillId: true } },
+      steps: {
+        ...query.steps,
+        include: { mediaAsset: true, variants: { select: { id: true, stepId: true } } },
+        omit: { marks: true, stagedItem: true },
+      },
+      targetLanguage: true,
+    },
+    where: query.where,
+  });
+
+  if (!lesson || !lesson.steps.some((step) => step.variants.length > 0)) {
+    return lesson;
+  }
+
+  return {
+    ...lesson,
+    steps: await withLearnerVersionRows({ lessonId, rows: lesson.steps, userId }),
+  };
+}
+
 /** An explicit version serves its original screens even after replacement; null uses the current published version. */
 export async function findPlayableLessonRow({
   lessonId,
@@ -54,22 +111,16 @@ export async function findPlayableLessonRow({
   userId: string;
   version?: number | null;
 }) {
+  const query = lessonVersion({ lessonId, userId, version });
+
   const lesson = await prisma.lesson.findFirst({
     include: {
       planItems: ownExplanationItems(userId),
       skills: { select: { skillId: true } },
-      steps: {
-        include: playableStepInclude,
-        orderBy: { position: "asc" },
-        where: version === null ? CURRENT_STEPS : { version },
-      },
+      steps: { ...query.steps, include: playableStepInclude },
     },
     omit: { spec: true, summary: true },
-    where: {
-      id: lessonId,
-      ...(version === null && { contentStatus: "completed" }),
-      ...libraryRowsVisibleTo(userId),
-    },
+    where: query.where,
   });
 
   return lesson
@@ -77,18 +128,15 @@ export async function findPlayableLessonRow({
     : null;
 }
 
-/** Completed runs must bound answers with until; otherwise a later run can select the wrong version. */
 export async function findOpenedVersion({
   lessonId,
   since,
   stepIds = [],
-  until,
   userId,
 }: {
   lessonId: string;
   since?: Date;
   stepIds?: readonly string[];
-  until?: Date;
   userId: string;
 }): Promise<number | null> {
   const opened =
@@ -101,7 +149,7 @@ export async function findOpenedVersion({
           .findFirst({
             orderBy: { answeredAt: "desc" },
             select: { step: { select: { version: true } } },
-            where: { answeredAt: { gte: since, lte: until }, step: { lessonId }, userId },
+            where: { answeredAt: { gte: since }, step: { lessonId }, userId },
           })
           .then((attempt) => attempt?.step ?? null);
 

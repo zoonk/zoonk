@@ -11,6 +11,7 @@ struct OnboardingTestStep: Decodable, Equatable {
     case course, focus, language
   }
 
+  let resultReady: Bool
   let mode: Mode
   let kind: Kind
   /// A course's test before it starts.
@@ -20,6 +21,7 @@ struct OnboardingTestStep: Decodable, Equatable {
 
   init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
+    resultReady = try container.decodeIfPresent(Bool.self, forKey: .resultReady) ?? false
     mode = try container.decode(Mode.self, forKey: .mode)
     let test = try container.nestedContainer(keyedBy: CodingKeys.self, forKey: .test)
     kind = try test.decode(Kind.self, forKey: .kind)
@@ -30,11 +32,16 @@ struct OnboardingTestStep: Decodable, Equatable {
   }
 
   private enum CodingKeys: String, CodingKey {
-    case mode, test, kind, offer
+    case mode, test, kind, offer, resultReady
   }
 }
 
 extension GoalOnboarding {
+  var returningTest: OnboardingTestStep? {
+    guard steps.first == .placement, let step = testStep, step.mode == .resume else { return nil }
+    return step
+  }
+
   var testStep: OnboardingTestStep? {
     placement.flatMap { try? PracticeJSON.recode($0, as: OnboardingTestStep.self) }
   }

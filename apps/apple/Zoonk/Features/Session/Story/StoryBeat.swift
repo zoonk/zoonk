@@ -19,7 +19,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   }
 
   enum Mark: String, Decodable, Sendable {
-    case right, wrong, partial
+    case right, wrong, partial, skipped
   }
 
   struct Done: Decodable, Hashable, Sendable {
@@ -88,6 +88,12 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let id: String
     /// The tenth of Energy reached going up (60, 80, 100).
     let reached: Int
+    var change: Change?
+
+    struct Change: Decodable, Hashable, Sendable {
+      let before: Double
+      let after: Double
+    }
   }
 
   struct Missions: Decodable, Hashable, Sendable {
@@ -124,6 +130,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let key: String
     let milestoneId: String
     let milestoneKind: String
+    var beltStartBrainPower: Int?
     var shownAt: String?
 
     var milestone: Milestone {
@@ -316,12 +323,13 @@ extension StoryBeat {
   }
 
   /// What a result with a page of its own (a mock's report, a call's stars, a test's score) earned,
-  /// read from the fields it carries, in the story's order: level, Energy, missions, milestone,
-  /// certificates, chapter.
+  /// read from the fields it carries, in the story's order: the week's rings, level, Energy,
+  /// missions, milestone, certificates, chapter.
   static func earned(
-    from day: DayResult?, chapter: (id: String, title: String)? = nil, id: String
+    from day: DayResult?, week: Week? = nil, chapter: (id: String, title: String)? = nil,
+    id: String
   ) -> [StoryBeat] {
-    var beats: [StoryBeat] = []
+    var beats: [StoryBeat] = week.map { [.week($0)] } ?? []
 
     if let level = day?.reached?.level {
       beats.append(

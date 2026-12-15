@@ -201,7 +201,7 @@ struct MindMapMakerBox: View {
 
       MaterialBoxNotes(composer: maker.composer)
         .listRowSeparator(.hidden)
-        .listRowInsets(.top, 4)
+        .rowInsets(.top, 4)
     }
 
     if let failure = maker.failure {

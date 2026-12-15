@@ -41,6 +41,6 @@ extension View {
   /// A card row draws its own ground, with main's 8pt between cards in place of a hairline.
   func cardRowInList() -> some View {
     listRowSeparator(.hidden)
-      .listRowInsets(.vertical, 4)
+      .rowInsets(.all, 4)
   }
 }

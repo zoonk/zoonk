@@ -126,7 +126,7 @@ struct SpeakingPaperSection: View {
         if let source = URL(string: paper.source) {
           Link(destination: source) {
             Text("Official format", tableName: "Voice")
-              .underline()
+              .softLink()
           }
         }
       }
@@ -156,8 +156,7 @@ struct SpeakingPaperSection: View {
       }
       .accessibilityElement(children: .combine)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(16)
-      .panel()
+      .noticeCard()
       .layoutBlock(.card)
       .listRowSeparator(.hidden)
     }

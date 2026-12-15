@@ -4,6 +4,7 @@ import {
   type LessonQuestionContextSummary,
   type LessonQuestionMemoryChange,
 } from "@zoonk/core/lesson-questions/contract";
+import { TutorActionVariant } from "@zoonk/learn/conversation/tutor-cards";
 import { type TutorIdentity, TutorMessage } from "@zoonk/learn/conversation/tutor-identity";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { Button } from "@zoonk/ui/components/button";
@@ -19,7 +20,7 @@ import { QuestionAnswer, Thinking } from "./lesson-question-answer";
 import { type LessonQuestionContext, isSameTopic } from "./lesson-question-context";
 import { useLessonQuestionNavigation } from "./lesson-question-navigation";
 import { useLessonQuestionController } from "./lesson-question-provider";
-import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
+import { isLessonQuestionAnswerInProgress, showsTutorCards } from "./lesson-question-status";
 import { useModuleSubject } from "./module-subject";
 import { type LessonQuestionController } from "./use-lesson-questions";
 
@@ -188,7 +189,7 @@ export function QuestionTurn({
   question: LessonQuestionController["state"]["questions"][number];
   toolOffer?: React.ReactNode;
 }) {
-  const { checkAnswer, retryAnswer, state } = useLessonQuestionController();
+  const { checkAnswer, latestOffer, retryAnswer, state } = useLessonQuestionController();
   const { activeQuestionId, answerError } = state;
   const answering = state.questions.filter(isLessonQuestionAnswerInProgress).length;
 
@@ -213,10 +214,16 @@ export function QuestionTurn({
       page={page}
       question={question.question}
     >
-      {(question.answer || question.status !== "running") && (
+      {showsTutorCards(question) && (
         <>
-          {planChange}
-          {toolOffer}
+          <TutorActionVariant
+            value={question === latestOffer && !question.toolOffer ? "default" : "outline"}
+          >
+            {planChange}
+          </TutorActionVariant>
+          <TutorActionVariant value={question === latestOffer ? "default" : "outline"}>
+            {toolOffer}
+          </TutorActionVariant>
         </>
       )}
       <MemoryUpdate changes={state.memoryChanges[question.id]} />
