@@ -107,7 +107,13 @@ async function findSyllabusSubject({
 async function isOnRunningCheckpoint({ itemId, userId }: { itemId: string; userId: string }) {
   const blocks = await prisma.studySessionBlock.findMany({
     select: { payload: true },
-    where: { kind: "checkpoint", session: { userId }, status: "active" },
+    // A plan's mock handed in keeps its block open until it settles, but nothing is being sat.
+    where: {
+      NOT: { mockExam: { status: "handedIn" } },
+      kind: "checkpoint",
+      session: { userId },
+      status: "active",
+    },
   });
 
   return blocks.some((block) => getBlockItemIds(readBlockPayload(block)).includes(itemId));
