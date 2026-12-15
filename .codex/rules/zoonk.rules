@@ -36,16 +36,6 @@ prefix_rule(
     justification = "Push new commits; never rewrite or skip checks on a shared branch.",
 )
 prefix_rule(
-    pattern = ["git", "push", ["--atomic", "--all", "--branches", "--mirror"]],
-    decision = "forbidden",
-    justification = "Push each branch on its own, the bottom of the stack first, so GitHub starts each check once.",
-)
-prefix_rule(
-    pattern = ["gh", "stack", ["push", "submit", "sync"]],
-    decision = "forbidden",
-    justification = "Push each branch on its own, the bottom of the stack first, so GitHub starts each check once.",
-)
-prefix_rule(
     pattern = ["gh", "pr", "merge"],
     decision = "forbidden",
     justification = "The user reviews and merges every pull request. Mark it ready and hand it back.",
