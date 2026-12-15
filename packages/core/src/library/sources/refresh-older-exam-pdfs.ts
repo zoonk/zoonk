@@ -70,6 +70,11 @@ async function rereadOlderFile(source: OlderSource, readScan?: ReadScan) {
   const reading = await parseFetchedWebDocument(document, topic);
   const { contentHash, parsed } = reading;
 
+  // With no typed words, the old text hash matched only the page breaks, not this edition's scans.
+  if (!copy && parsed.visualPages && !parsed.text?.trim() && contentHash !== source.contentHash) {
+    return;
+  }
+
   if (!copy || contentHash !== source.contentHash) {
     await keepPublicFileCopy({ download: toDownload(reading), sourceId: source.id });
   }
