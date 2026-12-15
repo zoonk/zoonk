@@ -21,6 +21,7 @@ import com.zoonk.android.ui.components.LocalSuggestionListGap
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberMoveFocus
+import com.zoonk.android.ui.scaffold.pageMargin
 
 /** What the aside needs beyond the goal: values the screen reads, and where its rows lead. */
 internal class TodayAsideState(
@@ -67,7 +68,7 @@ internal fun TodayAsidePane(
         model,
         aside,
         beside = true,
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
     )
 }
 

@@ -14,12 +14,12 @@ export async function WeekPatterns({
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
-  const best = verdict.kind === "best" ? verdict.best : null;
+  const best = verdict.kind === "best" ? verdict.best : [];
 
   const columns = WEEKDAYS_FROM_MONDAY.flatMap((weekday) =>
     patterns.filter((pattern) => pattern.dayOfWeek === weekday),
   ).map((pattern) => ({
-    best: pattern.dayOfWeek === best?.dayOfWeek,
+    best: best.some((day) => day.dayOfWeek === pattern.dayOfWeek),
     id: `week-patterns-${pattern.dayOfWeek}`,
     name: getScoreWeekdayLabel({ dayOfWeek: pattern.dayOfWeek, locale }),
     pattern,

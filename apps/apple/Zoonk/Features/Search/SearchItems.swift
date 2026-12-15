@@ -40,9 +40,8 @@ func searchGroups(
   summary: LearnerSummary?, isSignedIn: Bool, syllabus: GoalSyllabus? = nil,
   mocks: [ExamMockSummary] = [], searching: Bool
 ) -> [SearchGroup] {
-  guard isSignedIn, let summary else {
-    return [visitorPages, helpGroup(showsAccount: true)]
-  }
+  guard isSignedIn else { return [visitorPages, helpGroup(showsAccount: true)] }
+  guard let summary else { return [helpGroup(showsAccount: searching)] }
 
   return [
     actions(summary),

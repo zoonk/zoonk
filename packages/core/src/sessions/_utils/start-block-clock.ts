@@ -4,7 +4,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readBlockPayload } from "../block-payload";
 import { type StudyMapRef } from "../map-review-contract";
 import { oweBlockCompletion } from "../settle-owed-session-day";
-import { getBlockElapsedMs, pauseOtherStudyBlocks } from "./block-timing";
+import { pauseOtherStudyBlocks, pausedBlockTiming } from "./block-timing";
 import { type StudySessionRow } from "./study-session-access";
 
 export async function startBlockClock({
@@ -54,10 +54,9 @@ export async function startBlockClock({
         ...payload,
         maps,
         timing: {
-          ...payload.timing,
+          ...pausedBlockTiming({ block: filled, now }),
           activeAt: now.toISOString(),
           clock: null,
-          elapsedMs: getBlockElapsedMs({ block: filled, now }),
         },
       },
       startedAt: filled.startedAt ?? now,

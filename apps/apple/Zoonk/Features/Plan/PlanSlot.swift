@@ -141,6 +141,14 @@ struct PlanSuggestionSection: View {
           } else if isInline {
             slot(item)
             answerFailure(item)
+          } else if item == .finished && context.plan.next != nil {
+            // A finished goal's choices show at once in main's card, as its line's card would.
+            VStack(alignment: .leading, spacing: 8) {
+              slot(item)
+              answerFailure(item)
+            }
+            .noticeCard()
+            .layoutBlock(.card)
           } else {
             let summary = summary(item)
 
@@ -207,8 +215,11 @@ struct PlanSuggestionSection: View {
   ) -> some View {
     // An exam choice keeps its question, as main's does.
     if case .choice(let choice) = answer.item {
-      SuggestionHeader(Text.examChoiceQuestion(group: choice.group, take: choice.take))
-        .accessibilityFocused($focus, equals: .item)
+      SuggestionHeader(
+        Text.examChoiceQuestion(
+          group: choice.group, take: choice.take, unavailable: choice.unavailable)
+      )
+      .accessibilityFocused($focus, equals: .item)
     } else {
       SuggestionHeader(
         Text("Plan updated", tableName: "Plan", comment: "Title once a plan suggestion is applied")
@@ -390,49 +401,34 @@ struct PlanSuggestionSection: View {
   @ViewBuilder
   private func slot(_ item: PlanSlotItem) -> some View {
     switch item {
-    case .choice(let choice) where choice.take > 1:
-      PlanSlotCard(
-        title: Text.examChoiceQuestion(group: choice.group, take: choice.take),
-        description: Text.examChoiceDescription(take: choice.take)
-      ) {
-        DividedRows {
-          ExamOptionChecks(
-            options: choice.options, take: choice.take,
-            picked: Binding(
-              get: { draft(choice) },
-              set: { names in
-                store.setSuggestionState(store.suggestionKey(goalId: context.goal.id)) {
-                  $0.choiceDrafts[choice.group] = names
-                }
-              }))
-        }
-      } actions: {
-        Button {
-          choose(draft(choice), in: choice, item: item)
-        } label: {
-          Text(
-            "Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
-        }
-        .mainActionUnlessBarHoldsOne()
-        .disabled(draft(choice).isEmpty)
-      }
     case .choice(let choice):
       PlanSlotCard(
-        title: Text.examChoiceQuestion(group: choice.group, take: choice.take),
-        description: Text.examChoiceDescription(take: choice.take)
+        title: Text.examChoiceQuestion(
+          group: choice.group, take: choice.take, unavailable: choice.unavailable),
+        description: nil
       ) {
-        // Equal picks: one under the other in their order, none drawn as the main answer.
-        VStack(spacing: 8) {
-          ForEach(choice.options, id: \.self) { option in
-            Button(option.shortName ?? option.name) {
-              choose([option.name], in: choice, item: item)
-            }
-            .buttonStyle(.outline)
-            .buttonSizing(.flexible)
-          }
-        }
+        ExamChoiceAnswers(
+          group: choice.group, options: choice.options, take: choice.take,
+          unavailable: choice.unavailable,
+          draft: Binding(
+            get: { draft(choice) },
+            set: { names in
+              store.setSuggestionState(store.suggestionKey(goalId: context.goal.id)) {
+                $0.choiceDrafts[choice.group] = names
+              }
+            })
+        ) { choose($0, in: choice, item: item) }
       } actions: {
-        EmptyView()
+        if choice.take > 1 {
+          Button {
+            choose(draft(choice), in: choice, item: item)
+          } label: {
+            Text(
+              "Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
+          }
+          .mainActionUnlessBarHoldsOne()
+          .disabled(draft(choice).isEmpty)
+        }
       }
     case .courseComplete:
       PlanSlotCard(title: completeTitle, description: nil) {
@@ -459,8 +455,10 @@ struct PlanSuggestionSection: View {
         .buttonStyle(.outline)
         .controlSize(.small)
     case .finished:
-      PlanFinishedLineActions(context: context) {
-        context.show(.suggestion(item))
+      if let certificates = store.planEnd(goalId: context.goal.id).value?.offeredCertificates {
+        PlanCertificateAction(context: context, certificates: certificates)
+          .buttonStyle(.outline)
+          .controlSize(.small)
       }
     }
   }
@@ -469,7 +467,11 @@ struct PlanSuggestionSection: View {
   private func summary(_ item: PlanSlotItem) -> (text: Text, mark: SuggestionMark.Kind) {
     switch item {
     case .choice(let choice):
-      (Text.examChoiceQuestion(group: choice.group, take: choice.take), .symbol("signpost.right"))
+      (
+        Text.examChoiceQuestion(
+          group: choice.group, take: choice.take, unavailable: choice.unavailable),
+        .symbol("signpost.right")
+      )
     case .courseComplete:
       (completeTitle, claimMark(item))
     case .finished:
@@ -625,28 +627,6 @@ private struct PlanCertificateAction: View {
   }
 }
 
-/// The finished plan's line, as main's: "View" while it offers a way on, else its certificate.
-private struct PlanFinishedLineActions: View {
-  @Environment(PlanStore.self) private var store
-
-  let context: PlanContext
-  let open: () -> Void
-
-  var body: some View {
-    let certificates = store.planEnd(goalId: context.goal.id).value?.offeredCertificates
-
-    HStack(spacing: 8) {
-      if context.plan.next != nil {
-        SuggestionViewButton(action: open)
-      } else if let certificates {
-        PlanCertificateAction(context: context, certificates: certificates)
-      }
-    }
-    .buttonStyle(.outline)
-    .controlSize(.small)
-  }
-}
-
 extension PlanEnd {
   /// The certificates to get or view, once there's one of either.
   fileprivate var offeredCertificates: Certificates? {
@@ -664,6 +644,7 @@ func planFinishedTitle(_ offer: NextLevelOffer?) -> String {
 /// Main's `StudyNextSuggestion`: a finished goal's way on, the offer Today leads with, beside the
 /// certificate it earned. "Keep going" is the same press as Today's and the story's.
 private struct PlanFinishedSlot: View {
+  @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var store
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.isInSuggestionSheet) private var isInSheet
@@ -675,9 +656,10 @@ private struct PlanFinishedSlot: View {
 
     Group {
       if isInSheet {
-        SuggestionSheetBody(note: failed ? BarNote(SuggestionSaveError.message) : nil) {
+        SuggestionSheetBody(note: claimFailed ? BarNote(SuggestionSaveError.message) : nil) {
           words
           related
+          if start.failed { SuggestionSaveError() }
         } actions: {
           actions(end.value)
             .buttonStyle(.outline)
@@ -685,14 +667,22 @@ private struct PlanFinishedSlot: View {
       } else {
         VStack(alignment: .leading, spacing: 8) {
           words
-          related
+          if start.failed { SuggestionSaveError() }
 
-          ButtonRow(wraps: true) {
+          if level == nil {
+            related
+          }
+
+          ButtonRow(wraps: true, fills: true) {
             actions(end.value)
           }
           .buttonStyle(.outline)
 
-          if failed {
+          if level != nil {
+            related
+          }
+
+          if claimFailed {
             SuggestionSaveError()
           }
         }
@@ -715,7 +705,7 @@ private struct PlanFinishedSlot: View {
 
     SuggestionHeader(Text(planFinishedTitle(context.plan.next)))
 
-    if level != nil {
+    if let level, level.courses.isEmpty {
       SuggestionDescription(
         Text(
           "Starts where you finished.", tableName: "Plan",
@@ -731,7 +721,7 @@ private struct PlanFinishedSlot: View {
 
     SuggestionActions {
       if let level {
-        BusyButton(isBusy: start.isWorking, icon: .play) {
+        BusyButton(isBusy: start.isWorking) {
           keepGoing(level)
         } label: {
           Text(
@@ -752,20 +742,24 @@ private struct PlanFinishedSlot: View {
 
   /// Main's related courses are list rows, each opening its course.
   @ViewBuilder private var related: some View {
-    if case .related(let related) = context.plan.next {
-      ForEach(related.courses) { course in
-        PageLink(route: .course(courseId: course.courseId, title: course.title)) {
-          ListRow(Text(course.title)) {
-            Image(systemName: "books.vertical")
-          }
+    if let offer = context.plan.next {
+      ForEach(offer.courses) { course in
+        Button {
+          router.open(.course(courseId: course.courseId, title: course.title))
+        } label: {
+          offer.courseRow(course)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .disclosureChevron()
+            .paddedAsDividedRow()
         }
+        .buttonStyle(.plain)
+        .padsItselfAsDividedRow()
       }
     }
   }
 
-  /// A claim or the next level's start that didn't save, said under the buttons, as main's is.
-  private var failed: Bool {
-    start.failed || context.slotCheck(.finished, request: .claim).failed
+  private var claimFailed: Bool {
+    context.slotCheck(.finished, request: .claim).failed
   }
 
   private var start: PlanSlotCheck {

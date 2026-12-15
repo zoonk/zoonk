@@ -102,7 +102,7 @@ internal fun PlanStatus(state: PlusState) {
     }
 }
 
-/** Main's `PlanDateReadout`: "renews Nov 27 2027" with the day big, and the days left beside it; TalkBack hears the plan's sentence. */
+/** Main's `PlanDateReadout`: "renews Nov 27 2027" with the day big; TalkBack hears the plan's sentence. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlanDateReadout(date: PlanDate) {
@@ -167,11 +167,13 @@ private fun PlanDateReadout(date: PlanDate) {
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        Text(
-            pluralStringResource(R.plurals.subscription_days_left, daysLeft, daysLeft),
-            color = muted,
-            style = MaterialTheme.zoonkType.data,
-        )
+        if (date.kind != PlanDateKind.Renews) {
+            Text(
+                pluralStringResource(R.plurals.subscription_days_left, daysLeft, daysLeft),
+                color = muted,
+                style = MaterialTheme.zoonkType.data,
+            )
+        }
     }
 }
 

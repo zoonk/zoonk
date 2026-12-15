@@ -1,11 +1,47 @@
 import { getSessionCookieName } from "@zoonk/auth/cookies";
-import { API_URL } from "@zoonk/utils/url";
+import { API_URL, getMainPageUrl } from "@zoonk/utils/url";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import proxy, { config } from "./proxy";
 
 const oidcToken = `eyJhbGciOiJub25lIn0.${Buffer.from(JSON.stringify({ exp: 9_999_999_999 })).toString("base64url")}.test-signature`;
+
+describe("language in links", () => {
+  const headers = { "accept-language": "pt-BR", cookie: "ZOONK_LOCALE=de" };
+
+  it("opens English legal links in English and leaves shared links to the reader", async () => {
+    const terms = getMainPageUrl({ locale: "en", path: "/terms#fair-use" });
+    const response = await proxy(new NextRequest(terms, { headers }));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-request-x-next-intl-locale")).toBe("en");
+
+    expect(response.headers.get("link")).toContain(
+      '<https://www.zoonk.com/terms>; rel="canonical"',
+    );
+
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(response.headers.get("x-middleware-set-cookie")).toBeNull();
+
+    const shared = await proxy(new NextRequest("https://www.zoonk.com/plan-link/abc", { headers }));
+
+    expect(shared.headers.get("location")).toBe("https://www.zoonk.com/de/plan-link/abc");
+  });
+
+  it("keeps an explicit English home in English through the session redirect", async () => {
+    const response = await proxy(
+      new NextRequest("https://www.zoonk.com/en?goal=1", {
+        headers: {
+          ...headers,
+          cookie: `${headers.cookie}; ${getSessionCookieName({ secure: true })}=token`,
+        },
+      }),
+    );
+
+    expect(response.headers.get("location")).toBe("https://www.zoonk.com/en/today?goal=1");
+  });
+});
 
 describe("catalog locale routing", () => {
   it.each(["/b/zoonk/c/computer-science"])(

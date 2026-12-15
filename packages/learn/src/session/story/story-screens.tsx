@@ -1,6 +1,7 @@
 "use client";
 
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { BuddyGlassesArt } from "@zoonk/ui/components/buddy-glasses-art";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BrainIcon, CheckIcon } from "lucide-react";
@@ -8,6 +9,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { lazy } from "react";
 import { StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { StageEnergy, StageLevel } from "../../_components/stage-objects";
+import { useFormatShare } from "../../_utils/percent";
 import { toBeltColor } from "../../_utils/use-belt-name";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy, resolveLearnBuddy } from "../../buddies/use-buddy-name";
@@ -59,29 +61,28 @@ function LevelScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"level"> 
   );
 }
 
-const ENERGY_STEP = 10;
 const PERCENT = 100;
 
 /** Drawn like the level beat: the object, its name, then its number under it. */
 function EnergyScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"energy"> }) {
   const t = useExtracted();
-  const format = useFormatter();
+  const formatShare = useFormatShare();
+  const percent = (value: number) => formatShare(value / PERCENT);
 
   return (
     <>
       <StageObject>
         <StageEnergy
-          energy={beat.reached}
-          from={arrives ? Math.max(0, beat.reached - ENERGY_STEP) : undefined}
+          energy={beat.change?.after ?? beat.reached}
+          from={arrives ? beat.change?.before : undefined}
         />
       </StageObject>
       <StageTitle>{t("Energy")}</StageTitle>
-      <StageLabel>{format.number(beat.reached / PERCENT, { style: "percent" })}</StageLabel>
+      <StageLabel>{percent(beat.change?.after ?? beat.reached)}</StageLabel>
     </>
   );
 }
 
-/** Glasses are tried on until the learner chooses: worn shows a check, left for now takes them off. */
 function MilestoneScreen({
   arrives,
   beat,
@@ -101,27 +102,36 @@ function MilestoneScreen({
   const copy = useCeremonyCopy({
     buddy,
     canWear: false,
-    milestone: { id: beat.milestoneId, key: beat.key, kind: beat.milestoneKind },
+    milestone: {
+      beltStartBrainPower: beat.beltStartBrainPower,
+      id: beat.milestoneId,
+      key: beat.key,
+      kind: beat.milestoneKind,
+    },
   });
 
   return (
     <>
       <StageObject>
-        <BuddyArt
-          buddy={{
-            ...buddy,
-            beltColor: belt ?? buddy.beltColor,
-            glasses: worn === false ? buddy.glasses : (glasses ?? buddy.glasses),
-          }}
-          className={STORY_BUDDY_CLASS}
-          expression="happy"
-          fit="ink"
-          reaction={
-            arrives
-              ? { act: beat.milestoneKind === "glasses" ? "proud" : "cheer", delayMs: BEAT_MS }
-              : undefined
-          }
-        />
+        {glasses && !worn ? (
+          <BuddyGlassesArt className="w-48 max-w-full" glasses={glasses} />
+        ) : (
+          <BuddyArt
+            buddy={{
+              ...buddy,
+              beltColor: belt ?? buddy.beltColor,
+              glasses: glasses ?? buddy.glasses,
+            }}
+            className={STORY_BUDDY_CLASS}
+            expression="happy"
+            fit="ink"
+            reaction={
+              arrives
+                ? { act: beat.milestoneKind === "glasses" ? "proud" : "cheer", delayMs: BEAT_MS }
+                : undefined
+            }
+          />
+        )}
         {beat.milestoneKind !== "glasses" && <StageBurst />}
       </StageObject>
       <StageTitle>{copy.title}</StageTitle>

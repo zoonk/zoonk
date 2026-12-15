@@ -56,6 +56,20 @@ final class BarLinesTests: XCTestCase {
     XCTAssertEqual(widths(slots, width: 200), [[64, 56, 64]])
   }
 
+  func testAccessibilitySizesKeepBackReplayAndAskTogetherWhenCheckNeedsTheLine() {
+    let slots = [
+      Slot(oneLine: 68, isGlyph: true, isWayBack: true), Slot(oneLine: 200),
+      Slot(oneLine: 68, isGlyph: true), Slot(oneLine: 150, isMain: true),
+      Slot(oneLine: 68, isGlyph: true),
+    ]
+
+    let rows = BarLinesLayout.lines(slots, width: 288, gap: 8, stacks: true)
+
+    XCTAssertEqual(rows.map { $0.map(\.0) }, [[1], [0, 2, 4], [3]])
+    XCTAssertEqual(rows.map { $0.map(\.1) }, [[288], [68, 68, 68], [288]])
+    XCTAssertEqual(lines(slots, width: 420, stacks: true), [[1], [0, 2, 3, 4]])
+  }
+
   func testEveryWidthIsWholePixelsSoNoLabelLosesAFractionOfItsLineToDrawing() {
     // Two labels in an iPhone Duo pane, at 3 pixels a point.
     let slots = [Slot(oneLine: 131.2), Slot(oneLine: 100.5, isMain: true)]

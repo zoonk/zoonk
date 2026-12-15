@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +67,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
+import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
@@ -111,7 +113,7 @@ private fun AboutYouRows(
 ) {
     AnsweredTally(view, Modifier.padding(horizontal = LIST_ITEM_INSET))
     if (!view.memoryEnabled) {
-        Box(Modifier.padding(horizontal = LIST_ITEM_INSET)) { MemoryOffNotice(navigator) }
+        OutlinedCard(Modifier.padding(horizontal = LIST_ITEM_INSET).fillMaxWidth()) { MemoryOffNotice(navigator) }
     }
     ABOUT_YOU_GROUPS.forEach { (title, ids) ->
         val questions = ids.mapNotNull { id -> view.questions.find { it.id == id } }
@@ -363,7 +365,7 @@ fun ProfileQuestionScreen(
 
 @Composable
 private fun MemoryOffNotice(navigator: AppNavigator) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(NOTICE_PADDING), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.profile_questions_memory_off),
             style = MaterialTheme.typography.bodyMedium,

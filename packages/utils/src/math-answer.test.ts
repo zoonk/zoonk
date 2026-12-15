@@ -16,11 +16,15 @@ describe(formatMathAnswer, () => {
     expect(formatMathAnswer({ language: "en", unit: null, value: 7 })).toBe("7");
   });
 
-  it("rounds to cents but keeps tiny values readable", () => {
+  it("keeps fine answers and sub-cent amounts distinct", () => {
+    expect(formatMathAnswer({ language: "pt", unit: "R$", value: -0.00125 })).toBe(
+      `−R$${NBSP}0,00125`,
+    );
+
     expect(formatMathAnswer({ language: "en", unit: null, value: 40 / 3 })).toBe("13.33");
 
     expect(formatMathAnswer({ language: "en", unit: "m", value: 0.0001234 })).toBe(
-      `0.00012${NBSP}m`,
+      `0.0001234${NBSP}m`,
     );
   });
 

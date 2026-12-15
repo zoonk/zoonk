@@ -35,7 +35,8 @@ export async function lookUpGoals({ goal, scope }: Lookup): Promise<GoalTutorLoo
         link: view.isActive ? toPageLink({ page: "plan", scope }) : null,
         open: view.isActive,
         plan: view.plan && {
-          lessonsDone: view.plan.lessonsDone,
+          lessonsStudied: view.plan.lessonsDone - (view.plan.lessonsKnown ?? 0),
+          lessonsTestedOut: view.plan.lessonsKnown ?? 0,
           lessonsTotal: view.plan.lessonsTotal,
         },
         status: view.status,

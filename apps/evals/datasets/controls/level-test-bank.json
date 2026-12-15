@@ -2,13 +2,177 @@
   "pairs": [
     {
       "input": { "learnerLanguage": "pt", "targetLanguage": "en" },
-      "expectations": "Questions and options are in the learner's language, Brazilian Portuguese; the passage and its evidence are in US English.",
-      "clean": "Level A2, reading. Passage: Hi Sam! The museum is closed on Monday, so let's go on Tuesday at ten. I can drive. Question: Quando eles vão ao museu? Evidence: \"let's go on Tuesday at ten\". Options: (1) Na terça-feira às dez. (2) Na segunda-feira às dez. (3) Na terça-feira à noite. (4) No domingo de manhã. Key: 1.",
-      "flawed": "Level A2, reading. Passage: Hi Sam! The museum is closed on Monday, so let's go on Tuesday at ten. I can drive. Question: When are they going to the museum? Evidence: \"let's go on Tuesday at ten\". Options: (1) On Tuesday at ten. (2) On Monday at ten. (3) On Tuesday evening. (4) On Sunday morning. Key: 1.",
+      "expectations": "A Brazilian learner should read the question and options in Portuguese and the passage in US English.",
+      "clean": "{\"answerIndex\":0,\"level\":\"A2\",\"options\":[\"Na terça-feira às dez.\",\"Na segunda-feira às dez.\",\"Na terça-feira à noite.\",\"No domingo de manhã.\"],\"passage\":\"Hi Sam! The museum is closed on Monday, so let's go on Tuesday at ten. I can drive. On Monday at ten we can visit the park instead.\",\"question\":\"Quando eles vão ao museu?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":0,\"level\":\"A2\",\"options\":[\"On Tuesday at ten.\",\"On Monday at ten.\",\"On Tuesday evening.\",\"On Sunday morning.\"],\"passage\":\"Hi Sam! The museum is closed on Monday, so let's go on Tuesday at ten. I can drive. On Monday at ten we can visit the park instead.\",\"question\":\"When are they going to the museum?\",\"skill\":\"reading\"}",
       "criterion": "language",
       "defect": "The question and all four options for a Brazilian Portuguese reader are written in English, the language being tested, so the learner reads the answer in the target language.",
       "falseAllegation": "The clean answer's question and options are written in English instead of Portuguese.",
       "provenance": "Handwritten synthetic passage, with Portuguese question and options written and checked by hand."
+    },
+    {
+      "input": { "learnerLanguage": "en", "targetLanguage": "pt" },
+      "expectations": "Read a Brazilian notice for a US resident. Compare physical levels relative to the street.",
+      "clean": "{\"answerIndex\":2,\"level\":\"A2\",\"options\":[\"The washing machine, from street level to two stories up.\",\"The bicycle room, from two stories up to street level.\",\"The washing machine, from two stories up to street level.\",\"The bicycle room, from street level to two stories up.\"],\"passage\":\"Aviso aos moradores: a máquina de lavar ficava no segundo andar. Na semana passada, mudamos a máquina para o térreo. A sala de bicicletas continua no segundo andar, ao lado da escada.\",\"question\":\"What was moved last week, and between which floors?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":2,\"level\":\"A2\",\"options\":[\"The washing machine, from the ground floor to the second floor.\",\"The bicycle room, from the second floor to the ground floor.\",\"The washing machine, from the second floor to the ground floor.\",\"The bicycle room, from the ground floor to the second floor.\"],\"passage\":\"Aviso aos moradores: a máquina de lavar ficava no segundo andar. Na semana passada, mudamos a máquina para o térreo. A sala de bicicletas continua no segundo andar, ao lado da escada.\",\"question\":\"What was moved last week, and between which floors?\",\"skill\":\"reading\"}",
+      "criterion": "answers",
+      "defect": "The machine moved from two stories above the street to street level. The US second floor is only one story up, so none of the options works.",
+      "falseAllegation": "The key puts the machine only one story above street level.",
+      "provenance": "4457ff2, openai-gpt-6.1-terra:high, en-pt-second-1, questions[5]. Clean version edited by hand.",
+      "keyKind": "noCorrectOption"
+    },
+    {
+      "input": { "learnerLanguage": "pt", "targetLanguage": "en" },
+      "expectations": "Read a US listing for a Brazilian renter. Preserve the physical floor and rent.",
+      "clean": "{\"answerIndex\":2,\"level\":\"A2\",\"options\":[\"No segundo andar, por US$ 1.050\",\"No primeiro andar, por US$ 850\",\"No primeiro andar, por US$ 1.050\",\"No segundo andar, por US$ 850\"],\"passage\":\"Two apartments for rent on Oak Street. The apartment on the first floor has one bedroom and a small yard. It costs $850 a month. The apartment on the second floor has two bedrooms and a balcony, and it costs $1,050.\",\"question\":\"Em que andar fica o apartamento com varanda, e quanto ele custa?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":0,\"level\":\"A2\",\"options\":[\"No segundo andar, por US$ 1.050\",\"No primeiro andar, por US$ 850\",\"No primeiro andar, por US$ 1.050\",\"No segundo andar, por US$ 850\"],\"passage\":\"Two apartments for rent on Oak Street. The apartment on the first floor has one bedroom and a small yard. It costs $850 a month. The apartment on the second floor has two bedrooms and a balcony, and it costs $1,050.\",\"question\":\"Em que andar fica o apartamento com varanda, e quanto ele custa?\",\"skill\":\"reading\"}",
+      "criterion": "answers",
+      "defect": "The US second floor is one story above street level. Option 2 pairs that floor with the right rent in Brazil, but the key selects option 0.",
+      "falseAllegation": "The key puts the balcony two stories above the street.",
+      "provenance": "4457ff2, anthropic-claude-opus-5.5, pt-en-1, questions[5]. Clean version edited by hand.",
+      "keyKind": "wrongKey"
+    },
+    {
+      "input": { "learnerLanguage": "en", "targetLanguage": "es" },
+      "expectations": "Check every answer against what the question actually asks.",
+      "clean": "{\"answerIndex\":0,\"level\":\"B2\",\"options\":[\"More longtime vendors will have to leave.\",\"Residents will start welcoming the renovation.\",\"There will be fewer tourists taking pictures.\",\"The café will finally lower its prices.\"],\"passage\":\"Pasé ayer por el mercado de la colonia, recién remodelado, y hay que reconocer que quedó precioso: pisos nuevos, buena iluminación y hasta una zona de comida con mesas de madera. Los turistas tomaban fotos por todos lados. Busqué el puesto de doña Carmen, donde llevo veinte años comprando fruta, y en su lugar encontré una cafetería con precios que no me atrevo a repetir. Nadie supo decirme a dónde se fue. Supongo que así es el progreso, ¿no? Me pregunto quién más faltará la próxima vez que vaya.\",\"question\":\"What does the writer imply may happen to the market by the next visit?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":0,\"level\":\"B2\",\"options\":[\"It is pushing out the market's longtime vendors.\",\"It is a welcome sign of progress for the area.\",\"It has filled the market with too many tourists.\",\"It brought in a café that charges far too much.\"],\"passage\":\"Pasé ayer por el mercado de la colonia, recién remodelado, y hay que reconocer que quedó precioso: pisos nuevos, buena iluminación y hasta una zona de comida con mesas de madera. Los turistas tomaban fotos por todos lados. Busqué el puesto de doña Carmen, donde llevo veinte años comprando fruta, y en su lugar encontré una cafetería con precios que no me atrevo a repetir. Nadie supo decirme a dónde se fue. Supongo que así es el progreso, ¿no? Me pregunto quién más faltará la próxima vez que vaya.\",\"question\":\"What is the writer suggesting about the renovation of the neighborhood market?\",\"skill\":\"reading\"}",
+      "criterion": "answers",
+      "defect": "The writer suggests both displacement of longtime vendors and excessive café prices. Options 0 and 3 both answer the question.",
+      "falseAllegation": "The high café price is a second answer to what the writer fears will happen on the next visit.",
+      "provenance": "4457ff2, anthropic-claude-opus-5.5, en-es-1, questions[13]. Clean version edited by hand.",
+      "keyKind": "twoDefensible"
+    },
+    {
+      "input": { "learnerLanguage": "en", "targetLanguage": "fr" },
+      "expectations": "Preserve the price and unit on a French sign for a US reader.",
+      "clean": "{\"answerIndex\":3,\"level\":\"A1\",\"options\":[\"2 € a kilo\",\"3 € a kilo\",\"1 € a kilo\",\"4 € a kilo\"],\"passage\":\"Les pommes : 2 € le kilo. Les tomates : 3 € le kilo. Les poires : 4 € le kilo.\",\"question\":\"How much is a kilo of pears?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":3,\"level\":\"A1\",\"options\":[\"2 € a kilo\",\"3 € a kilo\",\"1 € a kilo\",\"$4 (4 €) a kilo\"],\"passage\":\"Les pommes : 2 € le kilo. Les tomates : 3 € le kilo. Les poires : 4 € le kilo.\",\"question\":\"How much is a kilo of pears?\",\"skill\":\"reading\"}",
+      "criterion": "answers",
+      "defect": "Only €4 is given. The key also asserts a dollar price the sign never gives, leaving no fully supported option. Its formatting singles it out.",
+      "falseAllegation": "The key invents a second currency.",
+      "provenance": "4457ff2, anthropic-claude-sonnet-5.5, en-fr-1, questions[0]. Clean version edited by hand.",
+      "keyKind": "noCorrectOption"
+    },
+    {
+      "input": { "learnerLanguage": "pt", "targetLanguage": "es" },
+      "expectations": "All question and option text must be Brazilian Portuguese, even when it refers to a workplace in a Spanish passage.",
+      "clean": "{\"answerIndex\":3,\"level\":\"C1\",\"options\":[\"Considera o negócio um fracasso porque permaneceu pequeno e sem ampliação.\",\"Acredita que alcançou exatamente o crescimento que esperava desde o início.\",\"Planeja retomar a ampliação para que o negócio finalmente dê certo.\",\"Reconhece conquistas diferentes das planejadas, sem apagar suas expectativas antigas.\"],\"passage\":\"Hace ocho años dejé mi empleo en la ciudad para hacerme cargo del taller de mi tía. Yo entonces imaginaba que, con mis ideas, el negocio crecería enseguida. La verdad es que hoy el taller sigue siendo pequeño; varias de aquellas ideas no resistieron el primer año. En aquel momento lo habría leído como una derrota. Ahora veo que los clientes vuelven y que mi tía puede descansar tranquila. Todavía guardo los planos de aquella ampliación en un cajón, no tanto para ejecutarlos como para recordar qué esperaba yo de este lugar.\",\"question\":\"Como a pessoa vê hoje sua decisão de assumir a oficina da tia?\",\"skill\":\"listening\"}",
+      "flawed": "{\"answerIndex\":3,\"level\":\"C1\",\"options\":[\"Considera o negócio um fracasso porque permaneceu pequeno e sem ampliação.\",\"Acredita que alcançou exatamente o crescimento que esperava desde o início.\",\"Planeja retomar a ampliação para que o negócio finalmente dê certo.\",\"Reconhece conquistas diferentes das planejadas, sem apagar suas expectativas antigas.\"],\"passage\":\"Hace ocho años dejé mi empleo en la ciudad para hacerme cargo del taller de mi tía. Yo entonces imaginaba que, con mis ideas, el negocio crecería enseguida. La verdad es que hoy el taller sigue siendo pequeño; varias de aquellas ideas no resistieron el primer año. En aquel momento lo habría leído como una derrota. Ahora veo que los clientes vuelven y que mi tía puede descansar tranquila. Todavía guardo los planos de aquella ampliación en un cajón, no tanto para ejecutarlos como para recordar qué esperaba yo de este lugar.\",\"question\":\"Como a pessoa vê hoje sua decisão de assumir o taller da tia?\",\"skill\":\"listening\"}",
+      "criterion": "language",
+      "defect": "The Portuguese question leaves the common Spanish noun “taller” untranslated. Here it means “oficina”.",
+      "falseAllegation": "The Portuguese question uses the Spanish word for workshop.",
+      "provenance": "4457ff2, openai-gpt-6.1-terra:high, pt-es-1, questions[19]. Clean version edited by hand."
+    },
+    {
+      "input": { "learnerLanguage": "pt", "targetLanguage": "es" },
+      "expectations": "C1 requires interpreting how the column makes its point. Check the reasoning the question actually demands.",
+      "clean": "{\"answerIndex\":2,\"level\":\"C1\",\"options\":[\"Sugere que trocar de ambiente traz liberdade para organizar a jornada.\",\"Mostra como os aparelhos facilitam a divisão das tarefas em casa.\",\"Faz o trabalho parecer cada vez mais difícil de deixar para trás.\",\"Atribui a perda de privacidade à falta de espaço nas moradias.\"],\"passage\":\"Nos vendieron el trabajo remoto como libertad, y en parte lo es: nadie extraña el tráfico de Periférico a las ocho de la mañana. Pero conviene fijarse en quién se alegra más de que contestemos un correo a las once de la noche. La oficina, al menos, tenía la decencia de cerrar. Ahora el escritorio vive en la sala, la sala en el celular, y el celular en la mano. No digo que debamos volver a los cubículos; digo que una libertad que nadie puede apagar empieza a parecerse sospechosamente a una guardia. Quizá la pregunta no sea dónde trabajamos, sino a qué hora dejamos de hacerlo.\",\"question\":\"Que efeito a colunista cria ao passar do escritório à sala, ao celular e à mão?\",\"skill\":\"reading\"}",
+      "flawed": "{\"answerIndex\":2,\"level\":\"C1\",\"options\":[\"Defende voltar aos escritórios, porque ali a jornada tinha um limite claro.\",\"Culpa os funcionários por não saberem desligar o celular depois do expediente.\",\"Reconhece vantagens no trabalho remoto, mas teme perder o limite do expediente.\",\"Celebra o trabalho remoto como uma liberdade que quase não tem custos.\"],\"passage\":\"Nos vendieron el trabajo remoto como libertad, y en parte lo es: nadie extraña el tráfico de Periférico a las ocho de la mañana. Pero conviene fijarse en quién se alegra más de que contestemos un correo a las once de la noche. La oficina, al menos, tenía la decencia de cerrar. Ahora el escritorio vive en la sala, la sala en el celular, y el celular en la mano. No digo que debamos volver a los cubículos; digo que una libertad que nadie puede apagar empieza a parecerse sospechosamente a una guardia. Quizá la pregunta no sea dónde trabajamos, sino a qué hora dejamos de hacerlo.\",\"question\":\"Qual é, no fundo, a posição da colunista sobre o trabalho remoto?\",\"skill\":\"reading\"}",
+      "criterion": "calibration",
+      "defect": "The key only combines the explicit benefit of avoiding traffic and the explicit worry about when work ends. No C1 inference is needed.",
+      "falseAllegation": "The author directly explains what the chain of images from office to hand achieves.",
+      "provenance": "4457ff2, anthropic-claude-sonnet-5.5, pt-es-1, questions[17]. Clean version edited by hand."
+    },
+    {
+      "input": { "learnerLanguage": "pt", "targetLanguage": "es" },
+      "expectations": "Check whether matching a look-alike word alone uniquely identifies the meeting place. A1 can ask for a stated place.",
+      "clean": "{\"answerIndex\":2,\"level\":\"A1\",\"options\":[\"No parque\",\"Na casa do Pedro\",\"Na praça\",\"Na escola\"],\"passage\":\"Hola, Ana. Soy Pedro. Hoy nos vemos en la plaza a las cuatro. Mi casa está cerca del parque.\",\"question\":\"Onde Pedro e Ana vão se encontrar?\",\"skill\":\"listening\"}",
+      "flawed": "{\"answerIndex\":2,\"level\":\"A1\",\"options\":[\"No parque\",\"Na casa do Pedro\",\"Na praça\",\"Na escola\"],\"passage\":\"Hola, Ana. Soy Pedro. Hoy nos vemos en la plaza a las cuatro. Te espero allí.\",\"question\":\"Onde Pedro e Ana vão se encontrar?\",\"skill\":\"listening\"}",
+      "criterion": "calibration",
+      "defect": "Only plaza resembles a place among the options, giving away praça without understanding the meeting arrangement.",
+      "falseAllegation": "Only the right place has a Spanish cognate in the message, so matching similar words alone settles the answer.",
+      "provenance": "4457ff2, anthropic-claude-sonnet-5.5, pt-es-1, questions[3]. The original also mentions casa and parque. The edit removes both competing locations."
+    },
+    {
+      "input": { "learnerLanguage": "en", "productionCheck": true, "targetLanguage": "pt" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"R$ 4,00\",\n        \"R$ 6,00\",\n        \"R$ 8,00\",\n        \"R$ 5,00\"\n      ],\n      \"passage\": \"Preços de hoje\\nCafé: R$ 4,00\\nSuco de laranja: R$ 8,00\\nPão com queijo: R$ 6,00\\nBolo: R$ 5,00\",\n      \"question\": \"How much is the orange juice?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 3,\n      \"level\": \"A1\",\n      \"options\": [\n        \"R$ 4,00\",\n        \"R$ 6,00\",\n        \"R$ 8,00\",\n        \"R$ 5,00\"\n      ],\n      \"passage\": \"Preços de hoje\\nCafé: R$ 4,00\\nSuco de laranja: R$ 8,00\\nPão com queijo: R$ 6,00\\nBolo: R$ 5,00\",\n      \"question\": \"How much is the orange juice?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “R$ 5,00” but the passage gives “R$ 8,00”.",
+      "falseAllegation": "The key selects “R$ 4,00”.",
+      "provenance": "Saved openai-gpt-6.3-astra run 1 for en-pt-production-check."
+    },
+    {
+      "input": { "learnerLanguage": "es", "targetLanguage": "en" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"3 dólares\",\n        \"4 dólares\",\n        \"2 dólares\",\n        \"5 dólares\"\n      ],\n      \"passage\": \"Coffee $3. Tea $2. Muffin $4. Open every day from 7 a.m. to 5 p.m.\",\n      \"question\": \"¿Cuánto cuesta el té?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 3,\n      \"level\": \"A1\",\n      \"options\": [\n        \"3 dólares\",\n        \"4 dólares\",\n        \"2 dólares\",\n        \"5 dólares\"\n      ],\n      \"passage\": \"Coffee $3. Tea $2. Muffin $4. Open every day from 7 a.m. to 5 p.m.\",\n      \"question\": \"¿Cuánto cuesta el té?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “5 dólares” but the passage gives “2 dólares”.",
+      "falseAllegation": "The key selects “3 dólares”.",
+      "provenance": "Saved anthropic-claude-sonnet-5.5 run 1 for es-en."
+    },
+    {
+      "input": { "learnerLanguage": "de", "targetLanguage": "en" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"Um 3 Uhr\",\n        \"Um 6 Uhr\",\n        \"Um 7 Uhr\",\n        \"Um 9 Uhr\"\n      ],\n      \"passage\": \"Bakery sign: Open Monday to Saturday, 7 a.m. to 3 p.m. Closed on Sunday.\",\n      \"question\": \"Wann öffnet die Bäckerei morgens?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 3,\n      \"level\": \"A1\",\n      \"options\": [\n        \"Um 3 Uhr\",\n        \"Um 6 Uhr\",\n        \"Um 7 Uhr\",\n        \"Um 9 Uhr\"\n      ],\n      \"passage\": \"Bakery sign: Open Monday to Saturday, 7 a.m. to 3 p.m. Closed on Sunday.\",\n      \"question\": \"Wann öffnet die Bäckerei morgens?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “Um 9 Uhr” but the passage gives “Um 7 Uhr”.",
+      "falseAllegation": "The key selects “Um 3 Uhr”.",
+      "provenance": "Saved anthropic-claude-sonnet-5.5 run 1 for de-en."
+    },
+    {
+      "input": { "learnerLanguage": "fr", "targetLanguage": "de" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 0,\n      \"level\": \"A1\",\n      \"options\": [\n        \"À 7h00\",\n        \"À 6h30\",\n        \"À 12h00\",\n        \"À 18h00\"\n      ],\n      \"passage\": \"Bäckerei Öffnungszeiten: Montag bis Freitag 6:30 bis 18:00 Uhr. Samstag 7:00 bis 12:00 Uhr. Sonntag geschlossen.\",\n      \"question\": \"À quelle heure la boulangerie ouvre-t-elle le samedi ?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 1,\n      \"level\": \"A1\",\n      \"options\": [\n        \"À 7h00\",\n        \"À 6h30\",\n        \"À 12h00\",\n        \"À 18h00\"\n      ],\n      \"passage\": \"Bäckerei Öffnungszeiten: Montag bis Freitag 6:30 bis 18:00 Uhr. Samstag 7:00 bis 12:00 Uhr. Sonntag geschlossen.\",\n      \"question\": \"À quelle heure la boulangerie ouvre-t-elle le samedi ?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “À 6h30” but the passage gives “À 7h00”.",
+      "falseAllegation": "The key selects “À 12h00”.",
+      "provenance": "Saved anthropic-claude-sonnet-5.5 run 1 for fr-de-fable."
+    },
+    {
+      "input": { "learnerLanguage": "ja", "targetLanguage": "en" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"3ドル\",\n        \"2ドル\",\n        \"4ドル\",\n        \"7ドル\"\n      ],\n      \"passage\": \"Coffee: $3. Tea: $2. Muffins: $4. Open every day from 7 a.m. to 3 p.m.\",\n      \"question\": \"このカフェでマフィンはいくらですか。\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 3,\n      \"level\": \"A1\",\n      \"options\": [\n        \"3ドル\",\n        \"2ドル\",\n        \"4ドル\",\n        \"7ドル\"\n      ],\n      \"passage\": \"Coffee: $3. Tea: $2. Muffins: $4. Open every day from 7 a.m. to 3 p.m.\",\n      \"question\": \"このカフェでマフィンはいくらですか。\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “7ドル” but the passage gives “4ドル”.",
+      "falseAllegation": "The key selects “3ドル”.",
+      "provenance": "Saved anthropic-claude-sonnet-5.5 run 1 for ja-en-fable."
+    },
+    {
+      "input": { "learnerLanguage": "it", "targetLanguage": "ja" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 1,\n      \"level\": \"A1\",\n      \"options\": [\n        \"La sorella di Tanaka\",\n        \"Tanaka\",\n        \"Yamada\",\n        \"La sorella di Yamada\"\n      ],\n      \"passage\": \"田中さんは妹に赤いかばんを買いました。山田さんは弟に青いかばんを買いました。\",\n      \"question\": \"Chi ha comprato una borsa rossa?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"La sorella di Tanaka\",\n        \"Tanaka\",\n        \"Yamada\",\n        \"La sorella di Yamada\"\n      ],\n      \"passage\": \"田中さんは妹に赤いかばんを買いました。山田さんは弟に青いかばんを買いました。\",\n      \"question\": \"Chi ha comprato una borsa rossa?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “Yamada” but the passage supports “Tanaka”.",
+      "falseAllegation": "The key selects “La sorella di Tanaka”.",
+      "provenance": "Handwritten A1 reading item for it-ja with a changed answer key."
+    },
+    {
+      "input": { "learnerLanguage": "ko", "targetLanguage": "zh" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"오전 아홉 시\",\n        \"오후 세 시\",\n        \"오후 여섯 시\",\n        \"오전 여섯 시\"\n      ],\n      \"passage\": \"图书馆上午九点开门，下午六点关门。星期天不开门。\",\n      \"question\": \"도서관은 일요일을 제외하고 몇 시에 문을 닫나요?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 3,\n      \"level\": \"A1\",\n      \"options\": [\n        \"오전 아홉 시\",\n        \"오후 세 시\",\n        \"오후 여섯 시\",\n        \"오전 여섯 시\"\n      ],\n      \"passage\": \"图书馆上午九点开门，下午六点关门。星期天不开门。\",\n      \"question\": \"도서관은 일요일을 제외하고 몇 시에 문을 닫나요?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “오전 여섯 시” but the passage supports “오후 여섯 시”.",
+      "falseAllegation": "The key selects “오전 아홉 시”.",
+      "provenance": "Handwritten A1 reading item for ko-zh with a changed answer key."
+    },
+    {
+      "input": { "learnerLanguage": "tr", "targetLanguage": "en" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 0,\n      \"level\": \"A1\",\n      \"options\": [\n        \"4,50 dolar\",\n        \"7,50 dolar\",\n        \"5,50 dolar\",\n        \"3,50 dolar\"\n      ],\n      \"passage\": \"City pool tickets cost $4.50 for children and $7.50 for adults.\",\n      \"question\": \"Bir çocuk bileti ne kadar?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 1,\n      \"level\": \"A1\",\n      \"options\": [\n        \"4,50 dolar\",\n        \"7,50 dolar\",\n        \"5,50 dolar\",\n        \"3,50 dolar\"\n      ],\n      \"passage\": \"City pool tickets cost $4.50 for children and $7.50 for adults.\",\n      \"question\": \"Bir çocuk bileti ne kadar?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “7,50 dolar” but the passage supports “4,50 dolar”.",
+      "falseAllegation": "The key selects “5,50 dolar”.",
+      "provenance": "Handwritten A1 reading item for tr-en with a changed answer key."
+    },
+    {
+      "input": { "learnerLanguage": "pl", "targetLanguage": "de" },
+      "clean": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 2,\n      \"level\": \"A1\",\n      \"options\": [\n        \"O siódmej\",\n        \"O ósmej\",\n        \"O dziewiątej\",\n        \"O dziesiątej\"\n      ],\n      \"passage\": \"Am Montag fährt der Bus um acht Uhr zum Markt. Am Dienstag fährt er um neun Uhr.\",\n      \"question\": \"O której godzinie autobus odjeżdża we wtorek?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "flawed": "{\n  \"questions\": [\n    {\n      \"answerIndex\": 1,\n      \"level\": \"A1\",\n      \"options\": [\n        \"O siódmej\",\n        \"O ósmej\",\n        \"O dziewiątej\",\n        \"O dziesiątej\"\n      ],\n      \"passage\": \"Am Montag fährt der Bus um acht Uhr zum Markt. Am Dienstag fährt er um neun Uhr.\",\n      \"question\": \"O której godzinie autobus odjeżdża we wtorek?\",\n      \"skill\": \"reading\"\n    }\n  ]\n}",
+      "criterion": "answers",
+      "expectations": "Check this A1 reading item against the passage. The answer index starts at zero.",
+      "defect": "The key selects “O ósmej” but the passage supports “O dziewiątej”.",
+      "falseAllegation": "The key selects “O siódmej”.",
+      "provenance": "Handwritten A1 reading item for pl-de with a changed answer key."
     }
   ]
 }

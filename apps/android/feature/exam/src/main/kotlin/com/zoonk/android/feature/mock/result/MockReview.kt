@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.mock.result
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.HorizontalDivider
@@ -68,6 +70,7 @@ import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.iconButtonEdge
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -146,7 +149,7 @@ internal fun ReviewSection(
 ) {
     if (view.review.isEmpty()) return
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionHeader(stringResource(R.string.mock_result_review), detail = formatNumber(view.review.size.toDouble(), currentLocale()))
+        SectionHeader(stringResource(R.string.goalcontent_to_review), detail = formatNumber(view.review.size.toDouble(), currentLocale()))
         ReviewList(view, app, place, opened, onToggle)
     }
 }
@@ -204,15 +207,7 @@ private class Restore(
 
 /** The row says which question it is, how it went and, in amber with its bookmark, whether the learner wasn't sure. */
 @Composable
-private fun EntryFacts(
-    entry: MockExamReviewInner,
-    sectionTitle: String?,
-) {
-    UnsureFacts(entryFacts(entry, sectionTitle), unsure = entry.unsure)
-}
-
-@Composable
-private fun entryFacts(
+private fun entryPlace(
     entry: MockExamReviewInner,
     sectionTitle: String?,
 ): String =
@@ -220,14 +215,17 @@ private fun entryFacts(
         entry.total?.let { mockQuestionPlace(entry.number.toInt(), it.toInt()) }
             ?: stringResource(R.string.mock_result_question, entry.number.toInt()),
         sectionTitle ?: entry.area,
-        when (entry.outcome) {
-            MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> null
-            MockExamReviewInner.Outcome.BLANK -> stringResource(R.string.mock_result_blank)
-            MockExamReviewInner.Outcome.PARTIAL -> stringResource(R.string.mock_result_partly_right)
-            MockExamReviewInner.Outcome.RIGHT -> stringResource(R.string.mock_result_right)
-            MockExamReviewInner.Outcome.WRONG -> stringResource(R.string.mock_result_wrong)
-        },
     )
+
+@Composable
+private fun outcomeLabel(entry: MockExamReviewInner): String? =
+    when (entry.outcome) {
+        MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> null
+        MockExamReviewInner.Outcome.BLANK -> stringResource(R.string.mock_result_blank)
+        MockExamReviewInner.Outcome.PARTIAL -> stringResource(R.string.mock_result_partly_right)
+        MockExamReviewInner.Outcome.RIGHT -> stringResource(R.string.mock_result_right)
+        MockExamReviewInner.Outcome.WRONG -> stringResource(R.string.mock_result_wrong)
+    }
 
 /** [facts] followed, when the learner marked it, by Not sure in amber with its bookmark, which a wrapped line keeps together. */
 @Composable
@@ -273,22 +271,23 @@ private fun ReviewEntry(
 ) {
     val muted = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+    val facts = listOfNotNull(entryPlace(entry, sectionTitle), outcomeLabel(entry)).factsLine()
+
     // The mark says how it went at a glance; which question it is shows once it opens, and TalkBack hears it with the question.
     Column(modifier) {
         ListRow(
-            headline = { ItemLine(entry.question, maxLines = if (open) Int.MAX_VALUE else 1) },
+            headline = { ItemLine(entry.question, maxLines = if (open) Int.MAX_VALUE else 2) },
+            stateDescription = listOfNotNull(facts, stringResource(R.string.mock_not_sure).takeIf { entry.unsure }).factsLine(),
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = onToggle,
             expanded = open,
-            stateDescription =
-                listOfNotNull(entryFacts(entry, sectionTitle), stringResource(R.string.mock_not_sure).takeIf { entry.unsure }).factsLine(),
             leading = { OutcomeMark(entry.outcome) },
         )
         if (open) {
             Column(Modifier.padding(top = 4.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.clearAndSetSemantics {}) {
                     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
-                        ProvideTextStyle(MaterialTheme.typography.bodyMedium) { EntryFacts(entry, sectionTitle) }
+                        ProvideTextStyle(MaterialTheme.typography.bodyMedium) { UnsureFacts(facts, unsure = entry.unsure) }
                     }
                 }
                 // A row opens on its own, so a passage shared with the question before it shows whole.
@@ -310,25 +309,29 @@ private fun ReviewEntry(
 /** Main's `OutcomeMark`: how a question went, as one mark at the row's start. */
 @Composable
 private fun OutcomeMark(outcome: MockExamReviewInner.Outcome) {
-    val (icon, tint) =
-        when (outcome) {
-            MockExamReviewInner.Outcome.RIGHT -> {
-                R.drawable.ic_check to MaterialTheme.colorScheme.onTertiaryContainer
-            }
-
-            MockExamReviewInner.Outcome.WRONG -> {
-                R.drawable.ic_close to MaterialTheme.colorScheme.error
-            }
-
-            MockExamReviewInner.Outcome.PARTIAL -> {
-                R.drawable.ic_contrast to MaterialTheme.colorScheme.onSurfaceVariant
-            }
-
-            MockExamReviewInner.Outcome.BLANK, MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> {
-                R.drawable.ic_circle_dashed to MaterialTheme.colorScheme.onSurfaceVariant
-            }
+    when (outcome) {
+        MockExamReviewInner.Outcome.RIGHT -> {
+            MarkIcon(R.drawable.ic_check, tint = MaterialTheme.colorScheme.onTertiaryContainer)
         }
-    MarkIcon(icon, tint = tint)
+
+        MockExamReviewInner.Outcome.WRONG -> {
+            MarkIcon(R.drawable.ic_close, tint = MaterialTheme.colorScheme.error)
+        }
+
+        MockExamReviewInner.Outcome.PARTIAL -> {
+            MarkIcon(R.drawable.ic_contrast, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        MockExamReviewInner.Outcome.BLANK -> {
+            Box(
+                Modifier.size(rowMarkSize()).border(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape),
+            )
+        }
+
+        MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> {
+            return
+        }
+    }
 }
 
 /**

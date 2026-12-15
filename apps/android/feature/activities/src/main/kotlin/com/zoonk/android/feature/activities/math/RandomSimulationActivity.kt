@@ -229,7 +229,7 @@ private fun ChanceSimulation(
             }
             // What the run found, once it's in; an explored simulation plays its first run as the screen opens.
             ActivityAnnouncement(if (done && (runIndex > 0 || !props.isExploring)) description else "")
-            if (!running) {
+            if (!running && props.answer == null) {
                 Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
                     Text(
                         stringResource(R.string.activities_math_chance_pick_first),
@@ -259,7 +259,7 @@ private fun RunRow(
     ) {
         text(Modifier.padding(end = 12.dp))
         OutlinedButton(onClick = onRunAgain, enabled = enabled) {
-            Icon(painterResource(R.drawable.ic_replay), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Text(stringResource(R.string.activities_math_run_again), Modifier.padding(start = ButtonDefaults.IconSpacing))
         }
     }

@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";
 import { Readout } from "../../_components/finish-readout";
 import { useSetProgressText } from "../../_components/set-meter";
@@ -73,12 +72,8 @@ export function SetDoneScreen({ arrives, beat }: { arrives: boolean; beat: SetDo
       <StageObject>
         <StopsLine
           arrives={arrives}
-          className={cn(
-            "mb-8 [@media(height<36em)]:mb-2",
-            beat.nextKind && "-me-6 w-[calc(100%+1.5rem)]",
-          )}
+          className="mb-8 [@media(height<36em)]:mb-2"
           label={progressText(beat.stops)}
-          onward={beat.nextKind !== null}
           stops={getLine(beat)}
         />
       </StageObject>
