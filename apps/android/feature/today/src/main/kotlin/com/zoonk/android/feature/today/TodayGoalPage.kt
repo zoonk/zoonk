@@ -76,7 +76,7 @@ internal class TodayModel(
     val read: TodayRead.Day,
     /** The exam's day passed and the learner hasn't said whether they go on; null until that's read. */
     val examOver: Boolean? = false,
-    /** A wait for the next lessons that ran out asks for them again. */
+    /** A connection failure lets the learner ask again. */
     waitEnded: Boolean = false,
 ) {
     val today = read.today
@@ -201,7 +201,12 @@ fun TodayGoalPage(
                         opens.page(model.goalId.toString())?.let(navigator::open)
                     }
                 },
-                prepare = { if (idle()) viewModel.prepare(read) },
+                prepare = {
+                    if (idle()) {
+                        if (poll.stalled) poll.restart()
+                        viewModel.prepare(read)
+                    }
+                },
                 navigate = navigator::open,
             )
         }
