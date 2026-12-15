@@ -200,11 +200,10 @@ function MockPlanPending() {
   const t = useExtracted();
 
   return (
-    <StepCard aria-busy="true">
+    <StepCard>
       <StepHeader className="w-full gap-3">
-        <p className="text-muted-foreground text-sm">{t("Your preparation")}</p>
         <StepTitle className="w-full">
-          <Spinner aria-hidden="true" />
+          <Spinner aria-label={t("Your preparation")} className="size-6" />
         </StepTitle>
       </StepHeader>
     </StepCard>
