@@ -11,7 +11,6 @@ import { useState, useTransition } from "react";
 import { useFormatDuration } from "../_utils/time-format";
 import { LearnLink } from "../learn-link";
 import { getStopKind } from "../session/set-stops";
-import { useKindName } from "../session/use-kind-name";
 import { CHIP_CLASS } from "./chip";
 import { KindMark } from "./kind-tile";
 import { DoneMark, SkippedMark, StatusMark } from "./status-mark";
@@ -201,7 +200,6 @@ type StopDisplay = { isTile: boolean; locked: boolean; mission: boolean; stop: G
 function StopName({ isTile, locked, mission, stop }: StopDisplay) {
   const t = useExtracted();
   const title = useStopTitle();
-  const kindName = useKindName();
   const statusText = useStatusText();
 
   return (
@@ -212,7 +210,7 @@ function StopName({ isTile, locked, mission, stop }: StopDisplay) {
         (isOver(stop) || locked) && "text-muted-foreground",
       )}
     >
-      {stop.kind === "trickster" ? [title(stop), kindName("challenge")].join(" · ") : title(stop)}
+      {title(stop)}
       <span className="sr-only">{statusText({ locked, stop })}</span>
       {mission && <span className="sr-only">{t(", counts toward a mission")}</span>}
     </span>
@@ -244,19 +242,13 @@ function LongStopChips({ stop }: { stop: GoalStop }) {
 }
 
 function TileDetail({ stop }: { stop: GoalStop }) {
-  const t = useExtracted();
   const line = useStopLine()(stop);
 
   if (isLongStop(stop)) {
     return <LongStopChips stop={stop} />;
   }
 
-  const detail =
-    stop.kind === "review" && !stop.summary && line
-      ? [t("What you've studied"), line].join(" · ")
-      : line;
-
-  return detail && <p className="text-muted-foreground ps-7 text-xs text-pretty">{detail}</p>;
+  return line && <p className="text-muted-foreground ps-7 text-xs text-pretty">{line}</p>;
 }
 
 type StopLineProps = {

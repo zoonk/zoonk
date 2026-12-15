@@ -24,13 +24,7 @@ struct MissionsRow: View {
       MissionsFace(missions: missions, size: 20)
         .frame(width: MarkColumnMetrics.width)
     } trailing: {
-      HStack(spacing: 6) {
-        Image(systemName: "checklist")
-          .typeStyle(.note)
-          .foregroundStyle(.brain)
-          .accessibilityHidden(true)
-        Text("\(done) of \(missions.count)", tableName: "DesignSystem")
-      }
+      Text("\(done) of \(missions.count)", tableName: "DesignSystem")
     } content: {
       Section {
         ForEach(missions, id: \.kind) { mission in

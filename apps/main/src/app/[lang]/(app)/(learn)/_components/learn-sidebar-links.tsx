@@ -1,10 +1,8 @@
 "use client";
 
-import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { Link, usePathname } from "@/i18n/navigation";
 import { getMenu } from "@/lib/menu";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
-import { Belt } from "@zoonk/ui/components/belt";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { SIDEBAR_COUNT_CLASS, SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { BarSearch, SidebarSearch, SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
@@ -80,17 +78,15 @@ function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-type SidebarLinkProps = { count?: number; label: string; menu: SidebarMenu };
+type SidebarLinkProps = { count?: number; icon?: React.ReactNode; label: string; menu: SidebarMenu };
 
-function LevelIcon() {
-  const learner = useFrameLearner();
-  const level = learner.status === "ready" && learner.summary.level;
-  const { icon: Icon } = getMenu("level");
-
-  return level ? <Belt className="size-4" color={level.color} /> : <Icon aria-hidden="true" />;
-}
-
-function SidebarLinkView({ count, current, label, menu }: SidebarLinkProps & { current: boolean }) {
+function SidebarLinkView({
+  count,
+  current,
+  icon,
+  label,
+  menu,
+}: SidebarLinkProps & { current: boolean }) {
   const { icon: Icon, url: href } = getMenu(menu);
 
   const countMark = Boolean(count) && <span className={SIDEBAR_COUNT_CLASS}>{count}</span>;
@@ -110,7 +106,7 @@ function SidebarLinkView({ count, current, label, menu }: SidebarLinkProps & { c
         data-slot="sidebar-item"
         href={href}
       >
-        {menu === "level" ? <LevelIcon /> : <Icon aria-hidden="true" />}
+        {icon ?? <Icon aria-hidden="true" />}
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {countMark}
       </Link>

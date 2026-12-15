@@ -29,7 +29,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.session.SetFollowing
 import com.zoonk.android.feature.session.SetStop
 import com.zoonk.android.feature.session.StepOpenFailed
-import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopMark
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.isLong
@@ -42,7 +41,6 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -98,20 +96,7 @@ fun StopRow(
     val style = MaterialTheme.typography.titleSmall
     val hasValue = locked || mission || stop.minutes != null || busy
     val facts = stopFacts(stop)
-    val line =
-        when {
-            stop.kind.isLong -> {
-                null
-            }
-
-            stop.kind == StopKind.Review && stop.summary == null && stop.questions != null -> {
-                factsLine(stringResource(R.string.profile_questions_row_studies), stopLine(stop))
-            }
-
-            else -> {
-                stopLine(stop)
-            }
-        }
+    val line = if (stop.kind.isLong) null else stopLine(stop)
     val hasFooter = tile && (facts.isNotEmpty() || line != null || footer != null)
 
     DayQueueRow(
@@ -150,7 +135,7 @@ fun StopRow(
         trailing = trailing,
     ) {
         Text(
-            if (stop.kind == StopKind.Trickster) factsLine(title, stringResource(R.string.story_kind_challenge)) else title,
+            title,
             style = if (tile) style.copy(fontWeight = FontWeight.SemiBold) else LocalTextStyle.current,
             color = if (stop.isOver || locked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )

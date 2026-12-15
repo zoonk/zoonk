@@ -78,8 +78,7 @@ struct LogbookScreen: View {
             await recap.refresh()
           }
         default:
-          ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         }
       }
       .loads(recap)
@@ -198,6 +197,7 @@ private struct WeeklySummary: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
   }
 
   private var header: some View {
@@ -371,10 +371,7 @@ private struct WeekRings: View {
         .weekDayMark(width: ringSize)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(PlanDate.weekdayName(day.date)))
-        .accessibilityValue(
-          day.studied
-            ? Text("Studied", tableName: "Session", comment: "[day-status] A day studied this week")
-            : Text(verbatim: ""))
+        .accessibilityValue(StudiedDayRing.status(studied: day.studied, isToday: day.date == today))
       }
     }
     .dynamicTypeSize(...DynamicTypeSize.accessibility1)

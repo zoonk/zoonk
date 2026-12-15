@@ -1,5 +1,27 @@
 import SwiftUI
 
+/// Beside the title the count stands alone, as main's; under the words, where it reads as a line
+/// of its own, it says what it counts.
+private struct MistakesCount: View {
+  let ready: Int
+
+  @Environment(\.stacksContent) private var isStacked
+
+  var body: some View {
+    let phrase = Text(
+      "Fix \(ready) mistakes", tableName: "Today",
+      comment: "Mistakes to fix: a step of the day, or how many the notebook has ready")
+
+    if isStacked {
+      phrase
+        .typeStyle(.meta)
+    } else {
+      Text(ready, format: .number)
+        .accessibilityLabel(phrase)
+    }
+  }
+}
+
 struct TodayPracticeSection: View {
   @Environment(ExamStore.self) private var exam
   @Environment(LearnerSummaryStore.self) private var learner
@@ -37,11 +59,7 @@ struct TodayPracticeSection: View {
           RowSymbol(LearnKind.mistakes.systemImage)
         } trailing: {
           if let ready = places?.readyMistakes, ready > 0 {
-            Text(
-              "\(ready) ready to practice", tableName: "Today",
-              comment: "How many mistakes in the notebook are ready to practice"
-            )
-            .typeStyle(.meta)
+            MistakesCount(ready: ready)
           }
         }
       }

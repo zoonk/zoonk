@@ -15,7 +15,7 @@ enum TodayAfterSheet {
   case subscribe
 }
 
-struct TodayStatusSection: View {
+struct TodayStatusSection<Lead: View>: View {
   @Environment(AppRouter.self) private var router
 
   let view: TodayView
@@ -24,6 +24,7 @@ struct TodayStatusSection: View {
   let failed: TodayGoalView.Tap?
   let uploadDismissed: Bool
   let openMission: (StudyMission) -> Void
+  @ViewBuilder let lead: Lead
 
   private enum Row { case allowance, missions, week }
   @Environment(\.isCoveredByTask) private var isCovered
@@ -32,6 +33,8 @@ struct TodayStatusSection: View {
 
   var body: some View {
     PageSection {
+      lead
+
       if let shown = view.allowance?.shown("lessonStart") {
         TodayLimitRow(
           allowance: shown.allowance, limit: shown.limit, isOpen: $disclosures.limit,
@@ -63,8 +66,7 @@ struct TodayStatusSection: View {
       .focused($keyboard, equals: .week)
       .accessibilityFocused($voiceOver, equals: .week)
     } header: {
-      SectionTitle(
-        Text("Your progress", tableName: "Plan", comment: "Title of the goal progress sheet"))
+      EmptyView()
     }
     .onChange(of: uploadDismissed) { _, dismissed in
       guard dismissed, !isCovered else { return }

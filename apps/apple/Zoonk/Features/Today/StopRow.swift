@@ -20,10 +20,6 @@ extension GoalStop {
     return kind.name
   }
 
-  fileprivate var rowTitle: String {
-    kind == .trickster ? [displayTitle, learnKind.name].joinedFacts() : displayTitle
-  }
-
   fileprivate var questionCount: String? {
     questions.map {
       String(
@@ -34,13 +30,6 @@ extension GoalStop {
 
   var tileLine: String? {
     summary ?? (kind == .mock || kind == .test ? nil : questionCount)
-  }
-
-  fileprivate var rowDetail: String? {
-    guard kind == .review, summary == nil, let questionCount else { return tileLine }
-    let scope = String(
-      localized: "What you've studied", table: "AboutYou", comment: "About you row")
-    return [scope, questionCount].joinedFacts()
   }
 
   fileprivate var facts: [String] {
@@ -214,7 +203,7 @@ extension GoalStop {
         localized: "Counts toward a mission", table: "Today",
         comment: "A block that moves today's missions") : nil
 
-    return [rowTitle + (state ?? ""), note, duration].compactMap(\.self).joinedFacts()
+    return [displayTitle + (state ?? ""), note, duration].compactMap(\.self).joinedFacts()
   }
 }
 
@@ -236,7 +225,7 @@ struct StopRow: View {
     ) {
       StopMark(stop: stop)
     } words: {
-      let title = Text(verbatim: stop.rowTitle)
+      let title = Text(verbatim: stop.displayTitle)
 
       title
         .layoutPart(.label, text: title)
@@ -289,10 +278,10 @@ struct StopTile: View {
           .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
 
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-          Text(verbatim: stop.rowTitle)
-            .layoutPart(.label, text: Text(verbatim: stop.rowTitle))
+          Text(verbatim: stop.displayTitle)
+            .layoutPart(.label, text: Text(verbatim: stop.displayTitle))
             .typeStyle(style)
-            .wholeWords(stop.rowTitle, in: style)
+            .wholeWords(stop.displayTitle, in: style)
             .foregroundStyle(isLocked ? Color.mutedForeground : Color(.foreground))
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -323,7 +312,7 @@ struct StopTile: View {
       Text(
         verbatim: ([stop.spoken(isLocked: isLocked, mission: mission)] + stop.facts).joinedFacts())
     )
-    .accessibilityHint(Text(verbatim: showsSummary ? stop.rowDetail ?? "" : ""))
+    .accessibilityHint(Text(verbatim: showsSummary ? stop.tileLine ?? "" : ""))
     .accessibilityValue(
       Text("Next", tableName: "Today", comment: "[schedule-label] The day's next block"))
   }
@@ -339,7 +328,7 @@ struct StopTile: View {
       value
     }
 
-    if showsSummary, let line = stop.rowDetail {
+    if showsSummary, let line = stop.tileLine {
       Text(verbatim: line)
         .typeStyle(.meta)
         .foregroundStyle(.mutedForeground)

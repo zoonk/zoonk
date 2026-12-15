@@ -50,7 +50,7 @@ struct TodayGoalView: View {
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
         UnfinishedGoalSection()
-        status
+        status(leadsNotice: false)
         TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
       }
     } content: { isBeside in
@@ -58,7 +58,10 @@ struct TodayGoalView: View {
         ForEach(TodayPart.order(isBeside: isBeside), id: \.self) { part in
           switch part {
           case .header: header
-          case .notice: notice
+          case .notice:
+            if isBeside || !noticeIsRow {
+              notice
+            }
           case .next: next
           case .rest: rest
           }
@@ -165,15 +168,21 @@ struct TodayGoalView: View {
   @ViewBuilder
   private var rest: some View {
     UnfinishedGoalSection()
-    status
+    status(leadsNotice: true)
     TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
   }
 
-  private var status: some View {
+  /// Beside the set, the notice leads it instead; under it, a notice that is a row leads these rows,
+  /// as main's `TodayStatusRows` does.
+  private func status(leadsNotice: Bool) -> some View {
     TodayStatusSection(
       view: view, disclosures: $disclosures, busy: busy, failed: failed,
       uploadDismissed: uploadDismissal.outcome == true, openMission: openMission
-    )
+    ) {
+      if leadsNotice, noticeIsRow, let rebuild = view.rebuild {
+        TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
+      }
+    }
   }
 
   @ViewBuilder
@@ -247,6 +256,10 @@ struct TodayGoalView: View {
 
   private var language: LanguageTodayView? {
     view.goal.kind == .language ? store.languageToday(goalID: view.goal.id).value : nil
+  }
+
+  private var noticeIsRow: Bool {
+    (shownNotice ?? view.notice) == .rebuild && view.rebuild != nil
   }
 
   @ViewBuilder

@@ -20,6 +20,7 @@ import { BeltLevel } from "@zoonk/learn/shell/level-link";
 import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
 import { SIDEBAR_ACCOUNT_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
+import { Belt } from "@zoonk/ui/components/belt";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -74,20 +75,32 @@ function StudyLinksView({ places }: { places?: LearnerSummaryPlaces }) {
 }
 
 /** Every number on these pages covers all of the learner's goals, so the group never changes with the goal. */
-function StatsLinks() {
+function StatsLinks({ level }: { level?: LearnerSummary["level"] | null }) {
   const t = useExtracted();
   const pages = useStatsPages();
+  const belt = level && <Belt className="size-4" color={level.color} />;
 
   return (
     <SidebarSection className="mt-auto" aria-label={t("Statistics")} label={t("Statistics")}>
       {pages.map((page) => (
-        <LearnSidebarLink key={page.menu} label={page.label} menu={page.menu} />
+        <LearnSidebarLink
+          icon={page.menu === "level" ? belt : undefined}
+          key={page.menu}
+          label={page.label}
+          menu={page.menu}
+        />
       ))}
     </SidebarSection>
   );
 }
 
-function StudySectionView({ places }: { places?: LearnerSummaryPlaces }) {
+function StudySectionView({
+  level,
+  places,
+}: {
+  level?: LearnerSummary["level"];
+  places?: LearnerSummaryPlaces;
+}) {
   const t = useExtracted();
 
   return (
@@ -95,7 +108,7 @@ function StudySectionView({ places }: { places?: LearnerSummaryPlaces }) {
       <SidebarSection aria-label={t("Study")} label={t("Study")}>
         <StudyLinksView places={places} />
       </SidebarSection>
-      <StatsLinks />
+      <StatsLinks level={level} />
     </>
   );
 }
@@ -113,7 +126,7 @@ function FrameStudySection() {
   const learner = useFrameLearner();
 
   if (learner.status === "ready") {
-    return <StudySectionView places={learner.summary.places} />;
+    return <StudySectionView level={learner.summary.level} places={learner.summary.places} />;
   }
 
   return learner.status === "visitor" ? null : <PendingSections />;

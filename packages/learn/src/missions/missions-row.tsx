@@ -1,7 +1,6 @@
 "use client";
 
 import { countDoneMissions } from "@zoonk/core/sessions/missions";
-import { ListChecksIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SheetRow } from "../_components/sheet-row";
 import { BuddyArt } from "../buddies/buddy-art";
@@ -42,17 +41,11 @@ export function MissionsRow({
         </MissionsRing>
       }
       title={t("Missions")}
-      trailing={
-        <span className="flex items-center gap-1.5">
-          <ListChecksIcon aria-hidden="true" className="text-brain size-3.5 shrink-0" />
-          {t({
-            description:
-              "Beside “Missions”: how many of today's missions are done, such as “1 of 3”.",
-            message: "{done, number} of {total, number}",
-            values: { done, total: missions.length },
-          })}
-        </span>
-      }
+      trailing={t({
+        description: "Beside “Missions”: how many of today's missions are done, such as “1 of 3”.",
+        message: "{done, number} of {total, number}",
+        values: { done, total: missions.length },
+      })}
     >
       <MissionRows buddy={buddy} links={links} missions={missions} />
     </SheetRow>
