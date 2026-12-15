@@ -10,6 +10,7 @@ import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
+import { CollectionPreview } from "../_components/collection-preview";
 import {
   DETAIL_PRIMARY_CLASS,
   DetailAside,
@@ -194,11 +195,14 @@ function EmptyNotebook({ status }: { status: NotebookStatus }) {
   }
 
   return (
-    <p className="text-muted-foreground text-sm" data-slot="mistakes-empty">
-      {status === "fixed"
-        ? t("Mistakes you fix in practice show up here.")
-        : t("Nothing to fix right now. Mistakes from your lessons and reviews show up here.")}
-    </p>
+    <div className="flex flex-col gap-8" data-slot="mistakes-empty">
+      <p className="text-muted-foreground text-sm">
+        {status === "fixed"
+          ? t("Mistakes you fix in practice show up here.")
+          : t("Mistakes from your lessons and reviews show up here.")}
+      </p>
+      <CollectionPreview kind={status} />
+    </div>
   );
 }
 

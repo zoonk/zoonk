@@ -299,7 +299,11 @@ private struct MistakeListSections: View {
         }
       } else if list.data.isEmpty, showsEmpty {
         Section {
-          Text(emptyText).foregroundStyle(.mutedForeground)
+          if status == .unavailable {
+            Text(emptyText).foregroundStyle(.mutedForeground)
+          } else {
+            CollectionPreview(kind: status == .fixed ? .fixed : .toFix) { Text(emptyText) }
+          }
         }
       }
 
@@ -355,7 +359,7 @@ private struct MistakeListSections: View {
         "Mistakes you fix in practice show up here.", table: "Practice")
     case .open:
       LocalizedStringResource(
-        "Nothing to fix right now. Mistakes from your lessons and reviews show up here.",
+        "Mistakes from your lessons and reviews show up here.",
         table: "Practice")
     }
   }

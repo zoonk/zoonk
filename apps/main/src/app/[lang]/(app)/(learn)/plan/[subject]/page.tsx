@@ -42,7 +42,7 @@ async function SubjectBody({ params }: Props) {
 
     return (
       <LearnNoGoal
-        bar={<JourneyPageBar />}
+        bar={<JourneyPageBar root={result.status === "noGoal"} />}
         description={t("What you'll study until your goal, and what it covers.")}
         next={`/plan/${key}`}
         title={t("Plan")}

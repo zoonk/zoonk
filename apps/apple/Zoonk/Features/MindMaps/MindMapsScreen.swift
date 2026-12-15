@@ -747,14 +747,18 @@ private struct MindMapSavedTab: View {
     }
 
     if open.isEmpty, gone.isEmpty {
-      EmptyTab {
-        Text(
-          "Nothing saved yet", tableName: "MindMaps",
-          comment: "The Saved tab before the learner saves a map")
-      } description: {
-        Text(
-          "Tap the bookmark on a map to keep it here.", tableName: "MindMaps",
-          comment: "The Saved tab before the learner saves a map")
+      Section {
+        VStack(alignment: .leading, spacing: 32) {
+          Text(
+            "Tap the bookmark on a map to keep it here.", tableName: "MindMaps",
+            comment: "The Saved tab before the learner saves a map"
+          )
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+          BookmarkHint(item: .map)
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
       }
     }
 
