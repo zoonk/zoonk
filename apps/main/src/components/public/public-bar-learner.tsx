@@ -1,6 +1,6 @@
 "use client";
 
-import { PendingGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/pending-goal-menu";
+import { PendingGoalMenu } from "@/app/[lang]/(instant)/(app)/(learn)/_components/pending-goal-menu";
 import { InheritedLearnMessages } from "@/i18n/learn-messages/learn-messages";
 import { hasSessionHint } from "@/lib/learner/session-hint";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
@@ -12,7 +12,7 @@ import { type ReactNode, Suspense, useEffect } from "react";
 const goalMenu = createOnDemand(() => import("./public-bar-goal-menu"));
 
 const avatarMenu = createOnDemand(
-  () => import("@/app/[lang]/(app)/(catalog)/_components/user-avatar-menu"),
+  () => import("@/app/[lang]/(instant)/(app)/(catalog)/_components/user-avatar-menu"),
 );
 
 export function PublicBarStart({ visitor }: { visitor: ReactNode }) {

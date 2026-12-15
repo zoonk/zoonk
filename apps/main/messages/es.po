@@ -6,1711 +6,6 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
-#: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
-#: src/app/[lang]/device/page.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/auth-gate.tsx
-#: src/components/login-bar-link.tsx
-#: src/components/public/public-header.tsx
-#: src/components/public/public-visitor-actions.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Iniciar sesión"
-
-#: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
-#: src/components/auth-gate.tsx
-#: src/components/pricing/free-plan.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "d82w2J"
-msgid "Create a free account"
-msgstr "Crear una cuenta gratis"
-
-#: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "PlBReU"
-msgid "Log out"
-msgstr "Cerrar sesión"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "C81_uG"
-msgid "Logout"
-msgstr "Cerrar sesión"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "U3l-Q9"
-msgid "Home page"
-msgstr "Página de inicio"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/components/catalog/catalog-not-found.tsx
-#: src/lib/categories/category.ts
-msgctxt "s-Ncqj"
-msgid "Explore courses"
-msgstr "Explorar cursos"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "ng8fsM"
-msgid "Start a goal"
-msgstr "Crear un objetivo"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/pricing/pricing-words.ts
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "5Wwopw"
-msgid "Pricing"
-msgstr "Precios"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "xIoGG9"
-msgid "Go to"
-msgstr "Ir a"
-
-#. Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "CbsWrd"
-msgid "bug, problem, report, idea, suggestion, feature request, contact"
-msgstr "bug, error, problema, reporte, idea, sugerencia, solicitud de nueva función, contacto"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
-msgctxt "G5YSJR"
-msgid "Send feedback"
-msgstr "Enviar comentarios"
-
-#. Words people type to find Keyboard shortcuts in the search, never shown. Add the words people use in this language.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "zK0l0A"
-msgid "keys, hotkeys, keyboard"
-msgstr "teclas, atajos, atajos de teclado, teclado, combinaciones de teclas"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "vzYPVX"
-msgid "Keyboard shortcuts"
-msgstr "Atajos de teclado"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
-#: src/components/public/public-footer.tsx
-msgctxt "tv5FG3"
-msgid "Blog"
-msgstr "Blog"
-
-#. [support] The help area for contacting Zoonk.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/support/page.tsx
-#: src/app/[lang]/(app)/(settings)/support/support-content.tsx
-#: src/components/public/public-footer.tsx
-msgctxt "SENRqu"
-msgid "Help"
-msgstr "Ayuda"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
-msgctxt "ChuNUI"
-msgid "Your plan"
-msgstr "Tu plan"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "dXSivY"
-msgid "My account"
-msgstr "Mi cuenta"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "y7pLO8"
-msgid "Mock exam {number}"
-msgstr "Simulacro de examen {number}"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "zP4GPk"
-msgid "Mock exams"
-msgstr "Simulacros de examen"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "42u92h"
-msgid "In the catalog"
-msgstr "En el catálogo"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "zMX-mq"
-msgid "Ask {buddy}: “{question}”"
-msgstr "Preguntar a {buddy}: “{question}”"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "t-HGE_"
-msgid "opens the chat"
-msgstr "abre el chat"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "Q7LVft"
-msgid "Start a new goal: “{goal}”"
-msgstr "Crear un nuevo objetivo: “{goal}”"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "MA35Hh"
-msgid "Start a goal: “{goal}”"
-msgstr "Crear un objetivo: “{goal}”"
-
-#. Heading over the option to ask the buddy the typed question.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "ZT0z9z"
-msgid "Ask"
-msgstr "Preguntar"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "Q25Oon"
-msgid "New goal"
-msgstr "Nuevo objetivo"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "Tus lecciones"
-
-#. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "hdvDgN"
-msgid "whole exam or one part"
-msgstr "simulacro del examen completo o de una sola parte"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "g5EneG"
-msgid "Take a mock exam"
-msgstr "Hacer un simulacro"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "AFQMLq"
-msgid "Practice your mistakes"
-msgstr "Practicar tus errores"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "z6HKe1"
-msgid "Ask {buddy}…"
-msgstr "Preguntar a {buddy}…"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "QTg-WT"
-msgid "Start a new goal"
-msgstr "Crear un nuevo objetivo"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-#: src/app/[lang]/session/page.tsx
-#: src/components/public/not-found-message.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Hoy"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
-#: src/components/learn/journey-page-bar.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "1L2nnA"
-msgid "Buddy"
-msgstr "Compa"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "T9w4Km"
-msgid "Glasses"
-msgstr "Lentes"
-
-#. Words people type to find the Collection in the search, never shown. Add the words people use in this language.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "rSFhKv"
-msgid "badges, trophy, medal"
-msgstr "insignias, trofeo, medalla"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/collection/page.tsx
-msgctxt "phAZoj"
-msgid "Collection"
-msgstr "Colección"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
-msgctxt "g3GlDw"
-msgid "Mistakes notebook"
-msgstr "Cuaderno de errores"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "lX2csU"
-msgid "Certificates"
-msgstr "Certificados"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/exam/page.tsx
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "Tu examen"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "ONqlu6"
-msgid "Speaking"
-msgstr "Expresión oral"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
-#: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-#: src/app/[lang]/mind-maps/study/page.tsx
-msgctxt "Z9Sg5E"
-msgid "Mind maps"
-msgstr "Mapas mentales"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/logbook/page.tsx
-msgctxt "ca-yU-"
-msgid "Weekly summary"
-msgstr "Resumen semanal"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/layout.tsx
-#: src/app/[lang]/(app)/(stats)/stats/page.tsx
-msgctxt "H3eDAS"
-msgid "Statistics"
-msgstr "Estadísticas"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "Ie60UL"
-msgid "Switch to {goal}"
-msgstr "Cambiar a {goal}"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "wL7VAE"
-msgid "Actions"
-msgstr "Acciones"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "OXDyuT"
-msgid "Your goals"
-msgstr "Tus objetivos"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "eclXxO"
-msgid "Quick explanations"
-msgstr "Explicaciones rápidas"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/page.tsx
-msgctxt "D3idYv"
-msgid "Settings"
-msgstr "Configuración"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/profile/page.tsx
-msgctxt "itPgxd"
-msgid "Profile"
-msgstr "Perfil"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/about-you/[question]/page.tsx
-#: src/app/[lang]/(app)/(settings)/settings/about-you/about-you-list.tsx
-#: src/app/[lang]/(app)/(settings)/settings/about-you/page.tsx
-msgctxt "c2z6MR"
-msgid "About you"
-msgstr "Sobre ti"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "dVx3yz"
-msgid "Memory"
-msgstr "Memoria"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-msgctxt "R_6nsx"
-msgid "Subscription"
-msgstr "Suscripción"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-msgctxt "2GURQY"
-msgid "Appearance"
-msgstr "Apariencia"
-
-#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
-#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
-msgctxt "PCSt5T"
-msgid "Preferences"
-msgstr "Preferencias"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/reminders/page.tsx
-msgctxt "-vBFap"
-msgid "Reminders"
-msgstr "Recordatorios"
-
-#. [language-label] Label for choosing the app language.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-msgctxt "y1Z3or"
-msgid "Language"
-msgstr "Idioma"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "4tfrGE"
-msgid "Couldn't open your next step. Try again."
-msgstr "No pudimos abrir tu siguiente paso. Inténtalo de nuevo."
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-#: src/components/catalog/course-progress.tsx
-msgctxt "JIzivc"
-msgid "We couldn't switch goals. Try again."
-msgstr "No pudimos cambiar de objetivo. Inténtalo de nuevo."
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "Buscar o preguntar"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "z5av6z"
-msgid "Go to a page, run an action or ask a question."
-msgstr "Ve a una página, realiza una acción o haz una pregunta."
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Cancelar"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(catalog)/_components/search-dropdown-item.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
-#: src/components/public/not-found-search.tsx
-msgctxt "qpMObd"
-msgid "Search or ask…"
-msgstr "Buscar o preguntar…"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "cerrar"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "moverse"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "abrir"
-
-#: src/app/[lang]/(app)/(catalog)/_components/user-avatar-menu.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "6b2CRH"
-msgid "User menu"
-msgstr "Menú de usuario"
-
-#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "subscriberPlanName"
-msgid "Plus"
-msgstr "Plus"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx
-msgctxt "ZKtRoA"
-msgid "Skip to content"
-msgstr "Saltar al contenido"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "Empieza con un objetivo"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "_Zh44b"
-msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
-msgstr "Cuéntanos qué quieres aprender y planearemos tus lecciones hasta que lo consigas."
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/mock/[blockId]/page.tsx
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "Simulacro de examen"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "Estudio"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "tKMlOc"
-msgid "Menu"
-msgstr "Menú"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-#: src/components/catalog-site/catalog-index.tsx
-#: src/components/catalog-site/catalog-list.tsx
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "Cursos"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, nivel {level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Nivel {level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "zF7Cth"
-msgid "Guest"
-msgstr "Visitante"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Buscar"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "JZy6jo"
-msgid "Sidebar"
-msgstr "Barra lateral"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "eOJ4QU"
-msgid "Collapse sidebar"
-msgstr "Contraer la barra lateral"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "1JgBls"
-msgid "Expand sidebar"
-msgstr "Expandir la barra lateral"
-
-#: src/app/[lang]/(app)/(learn)/buddy/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
-msgctxt "FRwDt3"
-msgid "Your buddy"
-msgstr "Tu compa"
-
-#: src/app/[lang]/(app)/(learn)/buddy/layout.tsx
-msgctxt "6YPtag"
-msgid "Your buddy answers your questions and adjusts your plan."
-msgstr "Tu compa responde tus preguntas y ajusta tu plan."
-
-#: src/app/[lang]/(app)/(learn)/collection/page.tsx
-msgctxt "7Cr6_0"
-msgid "Glasses for your buddy and a medal for every challenge you win."
-msgstr "Lentes para tu compa y una medalla por cada desafío que ganes."
-
-#: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
-msgctxt "dOgCSN"
-msgid "Chapter"
-msgstr "Capítulo"
-
-#: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
-msgctxt "LzFnTo"
-msgid "A chapter of your plan, with its lessons and how far you are."
-msgstr "Un capítulo de tu plan, con sus lecciones y tu avance."
-
-#: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
-msgctxt "xkB-8Z"
-msgid "Unit"
-msgstr "Unidad"
-
-#: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
-msgctxt "9dC4eV"
-msgid "A unit of your language plan, with its lessons and how far you are."
-msgstr "Una unidad de tu plan de idiomas, con sus lecciones y tu avance."
-
-#: src/app/[lang]/(app)/(learn)/exam/page.tsx
-msgctxt "KixPd0"
-msgid "Your exam's areas, how ready you are for each, and its mock exams."
-msgstr "Las áreas de tu examen, tu nivel de preparación en cada una y sus simulacros."
-
-#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
-msgctxt "6i9xFK"
-msgid "The lessons you finish and save, ready to do again anytime."
-msgstr "Las lecciones que terminas y guardas, listas para volver a hacerlas cuando quieras."
-
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.tWUh3C"
-msgid "learn about “{title}”"
-msgstr "aprender sobre “{title}”"
-
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.k6e1HA"
-msgid "understand {title}"
-msgstr "entender {title}"
-
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "Mapa mental"
-
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
-msgctxt "kyte9_"
-msgid "We couldn't find this map"
-msgstr "No pudimos encontrar este mapa"
-
-#: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-msgctxt "JKdNG-"
-msgid "Each chapter's ideas on one map, to review how they connect."
-msgstr "Las ideas de cada capítulo en un solo mapa, para repasar cómo se relacionan."
-
-#: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
-msgctxt "iY3_pj"
-msgid "The questions you got wrong, why, and practice until you get them right."
-msgstr "Las preguntas que respondiste mal, con explicaciones y práctica hasta responderlas bien."
-
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "OsH_hN"
-msgid "Mock exam, timed like the real one"
-msgstr "Simulacro con el mismo límite de tiempo que el examen real"
-
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "Y32WR7"
-msgid "What you'll study until your goal, and what it covers."
-msgstr "Lo que estudiarás para alcanzar tu objetivo y lo que abarca."
-
-#: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
-#: src/app/[lang]/share-card/route.tsx
-#: src/components/auth-gate.tsx
-#: src/components/pricing/free-plan.tsx
-#: src/components/public/public-header.tsx
-#: src/components/public/public-start-bar.tsx
-#: src/components/public/public-visitor-actions.tsx
-#: src/components/public/visitor-start.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "Crear mi plan"
-
-#: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
-msgctxt "wRaHK-"
-msgid "Your plan at a glance"
-msgstr "Tu plan de un vistazo"
-
-#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
-msgctxt "LdUCtG"
-msgid "Speaking practice"
-msgstr "Práctica de expresión oral"
-
-#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
-msgctxt "wxCaBV"
-msgid "Calls in the language you're learning, at your level."
-msgstr "Llamadas en el idioma que estás aprendiendo, a tu nivel."
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "Explicación breve"
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Continuar"
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "Tus próximas lecciones, repasos y prácticas para tu objetivo."
-
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-msgctxt "GdIZ3t"
-msgid "Your study reminder was for {goal}."
-msgstr "Tu recordatorio de estudio era para {goal}."
-
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-msgctxt "n1Whvj"
-msgid "Switch"
-msgstr "Cambiar"
-
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "PcSnMu"
-msgid "You finished your {goal} goal."
-msgstr "Completaste tu objetivo de {goal}."
-
-#. [status] Today's title while the learner's goal is paused.
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "C2iTEH"
-msgid "Paused"
-msgstr "En pausa"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "Tu plan está listo"
-
-#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Bk6B6r"
-msgid "Almost there"
-msgstr "Ya casi"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "8hg4ei"
-msgid "{count, plural, one {# question left} other {# questions left}}"
-msgstr "{count, plural, one {# pregunta por responder} other {# preguntas por responder}}"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Ver plan"
-
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-msgctxt "_pSoTA"
-msgid "A goal you started"
-msgstr "Un objetivo que creaste"
-
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-msgctxt "jAiADb"
-msgid "You didn't finish setting this up."
-msgstr "No terminaste de configurarlo."
-
-#: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
-msgctxt "-3M8u-"
-msgid "Focus test"
-msgstr "Prueba de enfoque"
-
-#: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
-msgctxt "ko7e4v"
-msgid "Quick questions that find where your study time should go"
-msgstr "Preguntas rápidas para saber a qué dedicar tu tiempo de estudio"
-
-#: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "2n6ZiC"
-msgid "Language level test"
-msgstr "Prueba de nivel de idioma"
-
-#: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "Ye4GUJ"
-msgid "Find your level and skip what you know"
-msgstr "Descubre tu nivel y salta lo que ya sabes"
-
-#: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
-msgctxt "QZI9sA"
-msgid "Test what you know"
-msgstr "Comprobar lo que sabes"
-
-#: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
-msgctxt "42QSqg"
-msgid "Skip lessons you already know"
-msgstr "Salta las lecciones que ya conoces"
-
-#: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
-msgctxt "5IXcDF"
-msgid "Your lessons in order, a few at a time."
-msgstr "Tus lecciones en orden, unas cuantas a la vez."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "8Dn3GJ"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
-msgstr "{chapters, plural, one {# capítulo} other {# capítulos}} · {lessons, plural, one {# lección} other {# lecciones}}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "Cr5XrH"
-msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
-msgstr "{count, plural, one {y # capítulo más} other {y # capítulos más}}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "vdOiSM"
-msgid "Your plan starts at this chapter and follows the course from there."
-msgstr "Tu plan empieza en este capítulo y sigue el curso a partir de ahí."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "¿Cuánto sabes ya?"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "Vkso7b"
-msgid "Your plan follows this course."
-msgstr "Tu plan sigue este curso."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
-msgctxt "1bImNc"
-msgid "Starting your plan…"
-msgstr "Iniciando tu plan…"
-
-#. [course-heading] Page title for starting the named course as a learning goal.
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "6e3fLf"
-msgid "Start {course}"
-msgstr "Empezar {course}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "9m9h0p"
-msgid "Start a course"
-msgstr "Empezar un curso"
-
-#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "qHRoxo"
-msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
-msgstr "Este curso está en {courseLanguage}. Tus lecciones estarán en {language}."
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/app/[lang]/(home)/page.tsx
-#: src/components/catalog-site/catalog-index.tsx
-#: src/components/public/start-free-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "Empieza gratis, sin necesidad de una cuenta."
-
-#: src/app/[lang]/(app)/(onboarding)/start/page.tsx
-msgctxt "7cVzsA"
-msgid "Write what you want to achieve in your own words. Zoonk asks only what's missing and builds your plan. Start free, no account needed."
-msgstr "Escribe con tus propias palabras lo que quieres lograr. Zoonk solo pregunta lo que falta y prepara tu plan. Empieza gratis, sin necesidad de una cuenta."
-
-#: src/app/[lang]/(app)/(onboarding)/start/page.tsx
-msgctxt "G4ZsrK"
-msgid "Start with your goal"
-msgstr "Empieza con tu objetivo"
-
-#: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
-msgctxt "l1XTI5"
-msgid "Follow us"
-msgstr "Síguenos"
-
-#. A row on the Help page that opens the list of Zoonk's blog and social media profiles.
-#: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
-msgctxt "IeZwYU"
-msgid "Follow Zoonk"
-msgstr "Seguir a Zoonk"
-
-#. At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists.
-#: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
-msgctxt "f2NTZG"
-msgid "{count, plural, one {# place} other {# places}}"
-msgstr "{count, plural, one {# perfil} other {# perfiles}}"
-
-#: src/app/[lang]/(app)/(settings)/_components/settings-aside.tsx
-#: src/app/[lang]/(app)/(settings)/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "95pnlV"
-msgid "Your account"
-msgstr "Tu cuenta"
-
-#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
-msgctxt "settingsPrivacy"
-msgid "Privacy"
-msgstr "Privacidad"
-
-#. Study reminders are off: the value beside the Reminders row in Settings
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "remindersOff"
-msgid "Off"
-msgstr "Desactivados"
-
-#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "v9voib"
-msgid "{answered} of {total}"
-msgstr "{answered} de {total}"
-
-#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
-msgctxt "IPuXf7"
-msgid "Log in again"
-msgstr "Volver a iniciar sesión"
-
-#. Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty.
-#. Shown on a certificate where the learner's name goes, until they add one to their profile.
-#: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
-#: src/lib/certificates/certificate-view.ts
-msgctxt "vlKhIl"
-msgid "Your name"
-msgstr "Tu nombre"
-
-#: src/app/[lang]/(app)/(settings)/profile/page.tsx
-msgctxt "I4oZQq"
-msgid "Your name, username and account on Zoonk."
-msgstr "Tu nombre, nombre de usuario y cuenta en Zoonk."
-
-#. [profile-or-buddy-name] Label for the learner’s profile name.
-#: src/app/[lang]/(app)/(settings)/profile/page.tsx
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "Nombre"
-
-#: src/app/[lang]/(app)/(settings)/profile/page.tsx
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "JCIgkj"
-msgid "Username"
-msgstr "Nombre de usuario"
-
-#. The name of a passkey the person hasn't named yet, in their list of passkeys.
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "unnamedPasskey"
-msgid "Passkey"
-msgstr "Llave de acceso"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "IKuKBl"
-msgid "Passkey name"
-msgstr "Nombre de la llave de acceso"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "0gDM9C"
-msgid "Such as “MacBook” or “Phone”"
-msgstr "Por ejemplo, “MacBook” o “Celular”"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "2Hinlp"
-msgid "Rename passkey"
-msgstr "Cambiar el nombre de la llave de acceso"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "YhaU4B"
-msgid "Delete “{name}”?"
-msgstr "¿Eliminar “{name}”?"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "JrYshd"
-msgid "It won't approve content fixes anymore. You'll confirm with one of your passkeys first."
-msgstr "Ya no podrás usarla para aprobar correcciones de contenido. Primero tendrás que confirmar con una de tus llaves de acceso."
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "-G_yv9"
-msgid "Delete passkey"
-msgstr "Eliminar llave de acceso"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "AadXSK"
-msgid "This device already has a passkey for your account."
-msgstr "Este dispositivo ya tiene una llave de acceso para tu cuenta."
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-#: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
-msgctxt "kaDIbJ"
-msgid "That didn't work. Try again in a moment."
-msgstr "No funcionó. Inténtalo de nuevo en un momento."
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "Cuv8_X"
-msgid "That wasn't confirmed with one of your passkeys. Try again."
-msgstr "No se confirmó la acción con una de tus llaves de acceso. Inténtalo de nuevo."
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "jUqYir"
-msgid "Added {date}"
-msgstr "Agregada el {date}"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "_IFxIZ"
-msgid "Options for “{name}”"
-msgstr "Opciones para “{name}”"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "iXNbPf"
-msgid "Rename"
-msgstr "Cambiar nombre"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "Eliminar"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "7r5z0J"
-msgid "You'll confirm with one of your passkeys first"
-msgstr "Primero confirmarás tu identidad con una de tus llaves de acceso"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "guwku_"
-msgid "Your fingerprint, face or screen lock on this device"
-msgstr "Tu huella digital, tu rostro o el bloqueo de pantalla de este dispositivo"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "Ck5euH"
-msgid "Add a passkey"
-msgstr "Agregar una llave de acceso"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "Agregar"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "QnlAGt"
-msgid "For your security, log in again, then add your passkey."
-msgstr "Por tu seguridad, vuelve a iniciar sesión y agrega tu llave de acceso."
-
-#: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
-msgctxt "ASrBq8"
-msgid "Passkeys"
-msgstr "Llaves de acceso"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
-msgctxt "G9nqiW"
-msgid "You approve content fixes in Admin with a passkey."
-msgstr "Apruebas correcciones de contenido en Admin con una llave de acceso."
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "1SvspN"
-msgid "Checking..."
-msgstr "Verificando…"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "9N4_rz"
-msgid "{username} is available"
-msgstr "{username} está disponible"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "R76cpj"
-msgid "{username} is already taken"
-msgstr "{username} ya está en uso"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "dJOFyo"
-msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr "De 3 a 30 caracteres. Solo letras a–z, números y guiones bajos."
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "GrnZDN"
-msgid "Saved."
-msgstr "Guardado."
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "D4cYHr"
-msgid "Use 150 characters or fewer."
-msgstr "Usa 150 caracteres o menos."
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "jvo0vs"
-msgid "Save"
-msgstr "Guardar"
-
-#: src/app/[lang]/(app)/(settings)/settings/about-you/about-you-list.tsx
-msgctxt "T4HBHi"
-msgid "Your answers shape your examples and your buddy."
-msgstr "Tus respuestas determinan tus ejemplos y tu compa."
-
-#: src/app/[lang]/(app)/(settings)/settings/about-you/page.tsx
-msgctxt "40quiV"
-msgid "Your answers shape your examples and your buddy. Everything is optional."
-msgstr "Tus respuestas nos ayudan a personalizar los ejemplos y tu compa. Todo es opcional."
-
-#: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
-msgctxt "LCU3Qs"
-msgid "See, correct or delete what Zoonk remembers about you."
-msgstr "Consulta, corrige o elimina lo que Zoonk recuerda sobre ti."
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "wyxJrL"
-msgid "Delete account"
-msgstr "Eliminar cuenta"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "lNbJX1"
-msgid "Delete…"
-msgstr "Eliminar…"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "TcCxtt"
-msgid "Delete your account?"
-msgstr "¿Eliminar tu cuenta?"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "yF2UF2"
-msgid "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone."
-msgstr "Tus objetivos, planes, progreso, memoria y archivos subidos se eliminan para siempre. Esto no se puede deshacer."
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "OR6zpA"
-msgid "We couldn't delete your account. Try again or email hello@zoonk.com."
-msgstr "No pudimos eliminar tu cuenta. Inténtalo de nuevo o escribe a contacto@zoonk.com."
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "Sk9SL5"
-msgid "Delete my account"
-msgstr "Eliminar mi cuenta"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "RpdJZF"
-msgid "For your security, log in again, then delete your account."
-msgstr "Por tu seguridad, vuelve a iniciar sesión y luego elimina tu cuenta."
-
-#. Shown only to subscribers, in the box that deletes their account.
-#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
-msgctxt "B62Z1j"
-msgid "Deleting your account ends Plus right away."
-msgstr "Al eliminar tu cuenta, dejas de tener Plus de inmediato."
-
-#. Shown only to subscribers, in the box that deletes their account.
-#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
-msgctxt "4NWY-o"
-msgid "Deleting your account doesn't cancel Plus from the App Store. Cancel it there."
-msgstr "Eliminar tu cuenta no cancela Plus del App Store. Cancela la suscripción ahí."
-
-#. Shown only to subscribers, in the box that deletes their account.
-#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
-msgctxt "2ZLZD5"
-msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it there."
-msgstr "Eliminar tu cuenta no cancela Plus de Google Play. Cancela la suscripción ahí."
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
-msgctxt "y8jK2R"
-msgid "A copy of your data"
-msgstr "Una copia de tus datos"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
-msgctxt "s8-igB"
-msgid "Your usage data, a copy of your data, and deleting your account."
-msgstr "Tus datos de uso, una copia de tus datos y la eliminación de tu cuenta."
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
-msgctxt "ZTyMjO"
-msgid "Your data"
-msgstr "Tus datos"
-
-#: src/app/[lang]/(app)/(settings)/settings/reminders/page.tsx
-msgctxt "cwph5l"
-msgid "Choose when Zoonk reminds you to study, by email or push notification."
-msgstr "Elige cuándo quieres que Zoonk te recuerde estudiar, por correo electrónico o con una notificación en tu dispositivo."
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "wBf7zr"
-msgid "We couldn't cancel Plus. Try again or email {email}."
-msgstr "No pudimos cancelar Plus. Inténtalo de nuevo o escríbenos a {email}."
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "ieflON"
-msgid "hello@zoonk.com"
-msgstr "contacto@zoonk.com"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "cEOHN2"
-msgid "Cancel Plus"
-msgstr "Cancelar Plus"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "2LA7kt"
-msgid "Cancel Plus?"
-msgstr "¿Cancelar Plus?"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "nPxPkN"
-msgid "Plus ends right away, and you won't be charged again."
-msgstr "Plus termina de inmediato y no se te volverá a cobrar."
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "MUSFX9"
-msgid "You have Plus until <mono>{date}</mono>."
-msgstr "Tienes Plus hasta el <mono>{date}</mono>."
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "ZwO-lB"
-msgid "You keep Plus until the end of the period you already paid for."
-msgstr "Conservarás Plus hasta que termine el periodo que ya pagaste."
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/keep-plus-button.tsx
-msgctxt "KLKQ8N"
-msgid "Keep Plus"
-msgstr "Conservar Plus"
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "3a5wL8"
-msgid "Active"
-msgstr "Activa"
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "1y_a8B"
-msgid "Ending"
-msgstr "Por terminar"
-
-#. Beside Plus on the subscription page when the last renewal payment didn't go through.
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "qV-TFm"
-msgid "Payment failed"
-msgstr "Pago fallido"
-
-#. At the end of the “Through the website” row on the subscription page, once the learner canceled Plus and it runs to its end date.
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "PFtMy9"
-msgid "Canceled"
-msgstr "Cancelado"
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-#: src/components/pricing/pricing-words.ts
-#: src/components/pricing/studio-month.tsx
-msgctxt "lOdoIb"
-msgid "Plus"
-msgstr "Plus"
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-msgctxt "HkeWp4"
-msgid "Your last renewal payment failed."
-msgstr "No pudimos procesar tu último pago de renovación."
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "oESc06"
-msgid "What's included"
-msgstr "Qué incluye"
-
-#. On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-msgctxt "7ZqfhJ"
-msgid "{left, number} of {total, number} left"
-msgstr "Quedan {left, number} de {total, number}"
-
-#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "Lecciones"
-
-#. On the Free card of the subscription page, names how many goals a learner can follow at the same time.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-msgctxt "P6Ufj7"
-msgid "Goals at once"
-msgstr "Objetivos a la vez"
-
-#. On the Free card of the subscription page, names the files a learner can upload today.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-msgctxt "2mLJuF"
-msgid "Uploads today"
-msgstr "Archivos que puedes subir hoy"
-
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-#: src/components/pricing/pricing-words.ts
-#: src/components/pricing/studio-month.tsx
-msgctxt "tf1lIh"
-msgid "Free"
-msgstr "Gratis"
-
-#. On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-#: src/components/pricing/free-plan.tsx
-msgctxt "RRkxkO"
-msgid "What you have now"
-msgstr "Lo que tienes ahora"
-
-#: src/app/[lang]/(app)/(settings)/subscription/keep-plus-button.tsx
-msgctxt "S4ds_U"
-msgid "We couldn't keep Plus. Try again or email hello@zoonk.com."
-msgstr "No pudimos conservar tu suscripción a Plus. Inténtalo de nuevo o escribe a contacto@zoonk.com."
-
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "YrbiTE"
-msgid "Plus ends on <mono>{date}</mono>."
-msgstr "Plus termina el <mono>{date}</mono>."
-
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "AucmVG"
-msgid "Renews on <mono>{date}</mono>."
-msgstr "Se renueva el <mono>{date}</mono>."
-
-#. Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "LYjoKj"
-msgid "renews"
-msgstr "Se renueva"
-
-#. Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "8GUGZj"
-msgid "until"
-msgstr "Hasta"
-
-#. On the Plus card of the subscription page, beside the big date: how many days are left until it.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "khvvt9"
-msgid "{count, plural, one {# day left} other {# days left}}"
-msgstr "{count, plural, one {Queda # día} other {Quedan # días}}"
-
-#. On the subscription page, labels Plus bought in the App Store, where it's managed.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "eHa_2N"
-msgid "Through the App Store"
-msgstr "A través del App Store"
-
-#. On the subscription page, labels Plus bought in Google Play, where it's managed.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "4n7IeB"
-msgid "Through Google Play"
-msgstr "A través de Google Play"
-
-#. On the subscription page, labels Plus that Zoonk added to the learner's account for free.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "DAp_NJ"
-msgid "Added by Zoonk"
-msgstr "Agregado por Zoonk"
-
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "2OvvJx"
-msgid "Write to us"
-msgstr "Escribirnos"
-
-#. On the subscription page, labels Plus bought on the Zoonk website, where it's managed.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "gTWrWX"
-msgid "Through the website"
-msgstr "A través del sitio web"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "kRo_Bd"
-msgid "Turning on Plus"
-msgstr "Activando Plus"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "IKKpDh"
-msgid "Still working on it"
-msgstr "Aún estamos activando Plus"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "keMwvL"
-msgid "This takes a few seconds."
-msgstr "Esto tarda unos segundos."
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "rZZrf-"
-msgid "Plus will show up here once your payment is confirmed."
-msgstr "Plus aparecerá aquí cuando se confirme tu pago."
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "n1-iuP"
-msgid "Confirming your payment…"
-msgstr "Confirmando tu pago…"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "1A8Z_l"
-msgid "Check again"
-msgstr "Volver a comprobar"
-
-#: src/app/[lang]/(app)/(settings)/support/page.tsx
-msgctxt "e60J1V"
-msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Haz una pregunta, reporta un problema o comparte una idea. Respondemos por correo electrónico."
-
-#: src/app/[lang]/(app)/(settings)/support/support-content.tsx
-msgctxt "KnyiLt"
-msgid "We answer by email."
-msgstr "Respondemos por correo electrónico."
-
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-msgctxt "40z5xB"
-msgid "No statistics yet"
-msgstr "Aún no hay estadísticas"
-
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-msgctxt "EpdL-z"
-msgid "They show up after your first lesson."
-msgstr "Aparecerán después de tu primera lección."
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "Últimos 12 meses"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "Últimos 6 meses"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
-#: src/lib/public/public-labels.ts
-msgctxt "9uOFF3"
-msgid "Overview"
-msgstr "Panorama general"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
-msgctxt "QbGIBZ"
-msgid "Your stats"
-msgstr "Tus estadísticas"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/level/page.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "y1Qr81"
-msgid "Level"
-msgstr "Nivel"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/energy/page.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "cVpmV7"
-msgid "Energy"
-msgstr "Energía"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/activity/page.tsx
-msgctxt "ZmlNQ3"
-msgid "Activity"
-msgstr "Actividad"
-
-#. [accuracy-rate] The share of answers that were correct.
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/score/page.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "yQlMuI"
-msgid "Right answers"
-msgstr "Respuestas correctas"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/patterns/page.tsx
-msgctxt "BCauSf"
-msgid "Patterns"
-msgstr "Patrones"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "eos-eP"
-msgid "No study"
-msgstr "Sin estudio"
-
-#. At the end of the free plan's row in a picture of a month of study: its lessons.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-#: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/components/catalog-site/course-outline-section.tsx
-#: src/components/catalog-site/course-place.tsx
-#: src/components/pricing/studio-month.tsx
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, one {# lección} other {# lecciones}}"
-
-#. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "activityLegend.I5NMJ8"
-msgid "More"
-msgstr "Más"
-
-#. Legend of a heatmap, from the lightest to the darkest squares.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "activityLegend.Xsvev8"
-msgid "Activity from less to more"
-msgstr "Actividad de menos a más"
-
-#. The light end of a heatmap's legend: less activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "activityLegend.mFYgAX"
-msgid "Less"
-msgstr "Menos"
-
-#. [activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "activityLegendStudyTime"
-msgid "Study time"
-msgstr "Tiempo de estudio"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "MnYAxL"
-msgid "Activity by day"
-msgstr "Actividad por día"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-msgctxt "1e-UpX"
-msgid "{count, plural, one {# day studied} other {# days studied}}"
-msgstr "{count, plural, =0 {# días de estudio} one {# día de estudio} other {# días de estudio}}"
-
-#: src/app/[lang]/(app)/(stats)/activity/page.tsx
-msgctxt "HvTZOc"
-msgid "The days you studied, lessons finished and time spent learning."
-msgstr "Los días que estudiaste, las lecciones que completaste y el tiempo que dedicaste a aprender."
-
-#. A chart day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "VmQeBl"
-msgid "No Energy recorded"
-msgstr "Sin registro de Energía"
-
-#. A chart day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "J89SkG"
-msgid "{percentage} Energy"
-msgstr "{percentage} de Energía"
-
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "OIM20v"
-msgid "Past 30 days"
-msgstr "Últimos 30 días"
-
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "ayzwJ0"
-msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, =0 {Nunca llegó al 100%} one {Llegó al 100% durante # día} other {Llegó al 100% durante # días}}"
-
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "0i1UHO"
-msgid "Energy by day"
-msgstr "Energía por día"
-
-#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "FTi3b8"
-msgid "{percentage} today"
-msgstr "{percentage} hoy"
-
-#: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "wSjCCg"
-msgid "Your Energy now and over the past 12 months."
-msgstr "Tu Energía actual y a lo largo de los últimos 12 meses."
-
-#: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
-msgctxt "CIQa5T"
-msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
-msgstr "{color, select, white {Blanco} yellow {Amarillo} orange {Naranja} green {Verde} blue {Azul} purple {Morado} brown {Café} red {Rojo} gray {Gris} black {Negro} other {Cinturón}}"
-
-#. [belt-status] Indicates that the learner has earned the belt.
-#: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
-msgctxt "Ysr8td"
-msgid "Earned"
-msgstr "Obtenido"
-
-#: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
-msgctxt "6_aEFZ"
-msgid "Upcoming"
-msgstr "Por conseguir"
-
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "SeonFl"
-msgid "Every belt earned"
-msgstr "Conseguiste todos los cinturones"
-
-#. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "CBM6im"
-msgid "{points} BP to go"
-msgstr "{points} PM para subir de nivel"
-
-#. [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "3q3PUS"
-msgid "{level} {belt}"
-msgstr "{level} {belt}"
-
-#. The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "fcfkWl"
-msgid "{points} BP"
-msgstr "{points} PM"
-
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "GfOLmq"
-msgid "Belts"
-msgstr "Cinturones"
-
-#. Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”.
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "LgO7Yb"
-msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Next}} at {points} BP"
-msgstr "{color, select, white {Blanco} yellow {Amarillo} orange {Naranja} green {Verde} blue {Azul} purple {Morado} brown {Café} red {Rojo} gray {Gris} black {Negro} other {Siguiente}} a {points} PM"
-
-#: src/app/[lang]/(app)/(stats)/level/page.tsx
-msgctxt "Wzw2i9"
-msgid "Your belt, level and Brain Power."
-msgstr "Tu cinturón, nivel y Poder Mental."
-
-#: src/app/[lang]/(app)/(stats)/patterns/page.tsx
-msgctxt "eBJm5e"
-msgid "See when you perform best over the past 90 days."
-msgstr "Consulta en qué momentos te fue mejor en los últimos 90 días."
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-msgctxt "yJxUpG"
-msgid "Not enough answers yet"
-msgstr "Aún no hay suficientes respuestas"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-msgctxt "VcCKQU"
-msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
-msgstr "{count, plural, =0 {Sin respuestas} one {# respuesta} other {# respuestas}}"
-
-#. A chart tooltip's last line for a weekday or a time of day with fewer answers than it needs before its score counts as a pattern, such as “7 answers, needs 10 to count”.
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-msgctxt "l0d7rx"
-msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number} to count"
-msgstr "{count, plural, one {# respuesta} other {# respuestas}}, se necesitan {minimum, number} para detectar un patrón"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "HHFpcy"
-msgid "Best day"
-msgstr "Mejor día"
-
-#. Says what a chart's bars measure and over how long: the share of answers right in the past 90 days.
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-msgctxt "43rSSh"
-msgid "% right · 90 days"
-msgstr "% de respuestas correctas · 90 días"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-msgctxt "6zhrlX"
-msgid "By day"
-msgstr "Por día"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "00_IyC"
-msgid "Night"
-msgstr "Madrugada"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "_kzk_m"
-msgid "Morning"
-msgstr "Mañana"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mF-J9o"
-msgid "Afternoon"
-msgstr "Tarde"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mPEpnN"
-msgid "Evening"
-msgstr "Noche"
-
-#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "7TFSMr"
-msgid "<big>Same</big><small> every day</small>"
-msgstr "<big>Igual</big><small> cada día</small>"
-
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "IrWIWh"
-msgid "Answer more questions to see when you do best."
-msgstr "Responde más preguntas para ver cuándo te va mejor."
-
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
-msgctxt "Vs3Dde"
-msgid "By time of day"
-msgstr "Según la hora del día"
-
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
-msgctxt "dFW9lU"
-msgid "Best time"
-msgstr "Mejor momento"
-
-#: src/app/[lang]/(app)/(stats)/score/page.tsx
-msgctxt "-JqpHp"
-msgid "See your answer accuracy and weekly trend over the past 90 days."
-msgstr "Consulta tu porcentaje de aciertos y su evolución semanal en los últimos 90 días."
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart-figure.tsx
-msgctxt "33eat_"
-msgid "Weekly score trend"
-msgstr "Evolución semanal del puntaje"
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart-figure.tsx
-msgctxt "i2_Jga"
-msgid "{score} across {count, plural, one {# answer} other {# answers}}"
-msgstr "{score} en {count, plural, one {# respuesta} other {# respuestas}}"
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart-figure.tsx
-msgctxt "l-oCrn"
-msgid "{label}: {score} across {count, plural, one {# answer} other {# answers}}"
-msgstr "{label}: {score} en {count, plural, one {# respuesta} other {# respuestas}}"
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart-plot.tsx
-msgctxt "q9WSEF"
-msgid "{count, plural, one {# answer} other {# answers}}"
-msgstr "{count, plural, one {# respuesta} other {# respuestas}}"
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart.tsx
-msgctxt "kUPk1B"
-msgid "Your trend shows after two weeks of study"
-msgstr "Verás tu tendencia después de dos semanas de estudio"
-
-#: src/app/[lang]/(app)/(stats)/score/score-stats.tsx
-msgctxt "ElicHU"
-msgid "{correct} of {total} right in the last {days} days"
-msgstr "Acertaste {correct} de {total} en los últimos {days} días"
-
-#: src/app/[lang]/(app)/(stats)/stats/page.tsx
-msgctxt "XkGvpG"
-msgid "Your belt, Energy, days studied, right answers and when you do best."
-msgstr "Tu cinturón, Energy, los días que estudiaste, las respuestas correctas y cuándo te va mejor."
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "CjJYVQ"
-msgid "Days studied"
-msgstr "Días de estudio"
-
-#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "7glvtK"
-msgid "Same"
-msgstr "Igual"
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "mv7893"
-msgid "Start a lesson"
-msgstr "Empezar una lección"
-
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "kvjzxh"
@@ -1750,6 +45,14 @@ msgctxt "BGwIJy"
 msgid "Chapter {number} of {total}"
 msgstr "Capítulo {number} de {total}"
 
+#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "Lecciones"
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "xdVKg5"
 msgid "This chapter's lessons are prepared when you start."
@@ -1769,6 +72,12 @@ msgstr "Este curso también está disponible en {language}."
 msgctxt "marketing.o9QvTP"
 msgid "Before you start"
 msgstr "Antes de empezar"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "8Dn3GJ"
+msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
+msgstr "{chapters, plural, one {# capítulo} other {# capítulos}} · {lessons, plural, one {# lección} other {# lecciones}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.m7iCH6"
@@ -1817,6 +126,16 @@ msgid "Lesson {number} · {duration}"
 msgstr "Lección {number} · {duration}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/components/catalog-site/catalog-index.tsx
+#: src/components/catalog-site/catalog-list.tsx
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Cursos"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.es-KvT"
 msgid "A plan of short lessons, starting at your level"
 msgstr "Un plan de lecciones cortas, a tu nivel"
@@ -1853,50 +172,2268 @@ msgctxt "_qSEiw"
 msgid "Learn {course}: online course"
 msgstr "Aprende {course}: curso en línea"
 
-#: src/app/[lang]/(courses)/courses/page.tsx
-msgctxt "eaiDoo"
-msgid "Online courses to learn with AI: science, math, languages, exam prep and more. Pick one and get your own study plan, in short interactive lessons. Start free."
-msgstr "Cursos en línea para aprender con IA: ciencias, matemáticas, idiomas, preparación para exámenes y más. Elige uno y obtén tu propio plan de estudio con lecciones interactivas cortas. Empieza gratis."
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/account-dropdown-item.tsx
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-account-button.tsx
+#: src/app/[lang]/(instant)/device/page.tsx
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/components/auth-gate.tsx
+#: src/components/login-bar-link.tsx
+#: src/components/public/public-header.tsx
+#: src/components/public/public-visitor-actions.tsx
+#: src/components/public/start-lesson-button.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Iniciar sesión"
 
-#. A search result's title for the list of every course.
-#: src/app/[lang]/(courses)/courses/page.tsx
-msgctxt "kSPTko"
-msgid "Online courses with your own study plan"
-msgstr "Cursos en línea con tu propio plan de estudio"
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/account-dropdown-item.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-account-button.tsx
+#: src/components/auth-gate.tsx
+#: src/components/pricing/free-plan.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "d82w2J"
+msgid "Create a free account"
+msgstr "Crear una cuenta gratis"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/account-dropdown-item.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "Cerrar sesión"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "C81_uG"
+msgid "Logout"
+msgstr "Cerrar sesión"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "U3l-Q9"
+msgid "Home page"
+msgstr "Página de inicio"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/components/catalog/catalog-not-found.tsx
+#: src/lib/categories/category.ts
+msgctxt "s-Ncqj"
+msgid "Explore courses"
+msgstr "Explorar cursos"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "Crear un objetivo"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/components/pricing/pricing-words.ts
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr "Precios"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "xIoGG9"
+msgid "Go to"
+msgstr "Ir a"
+
+#. Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "CbsWrd"
+msgid "bug, problem, report, idea, suggestion, feature request, contact"
+msgstr "bug, error, problema, reporte, idea, sugerencia, solicitud de nueva función, contacto"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-links.tsx
+msgctxt "G5YSJR"
+msgid "Send feedback"
+msgstr "Enviar comentarios"
+
+#. Words people type to find Keyboard shortcuts in the search, never shown. Add the words people use in this language.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "zK0l0A"
+msgid "keys, hotkeys, keyboard"
+msgstr "teclas, atajos, atajos de teclado, teclado, combinaciones de teclas"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "vzYPVX"
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/follow-us.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "tv5FG3"
+msgid "Blog"
+msgstr "Blog"
+
+#. [support] The help area for contacting Zoonk.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/support/page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/support/support-content.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "SENRqu"
+msgid "Help"
+msgstr "Ayuda"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/[goalId]/page.tsx
+msgctxt "ChuNUI"
+msgid "Your plan"
+msgstr "Tu plan"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "dXSivY"
+msgid "My account"
+msgstr "Mi cuenta"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "y7pLO8"
+msgid "Mock exam {number}"
+msgstr "Simulacro de examen {number}"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/mock/new/page.tsx
+msgctxt "zP4GPk"
+msgid "Mock exams"
+msgstr "Simulacros de examen"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "42u92h"
+msgid "In the catalog"
+msgstr "En el catálogo"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "zMX-mq"
+msgid "Ask {buddy}: “{question}”"
+msgstr "Preguntar a {buddy}: “{question}”"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "t-HGE_"
+msgid "opens the chat"
+msgstr "abre el chat"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "Q7LVft"
+msgid "Start a new goal: “{goal}”"
+msgstr "Crear un nuevo objetivo: “{goal}”"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "MA35Hh"
+msgid "Start a goal: “{goal}”"
+msgstr "Crear un objetivo: “{goal}”"
+
+#. Heading over the option to ask the buddy the typed question.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "ZT0z9z"
+msgid "Ask"
+msgstr "Preguntar"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-no-goal.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-goal-paused.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "Nuevo objetivo"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/lessons/page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Tus lecciones"
+
+#. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "hdvDgN"
+msgid "whole exam or one part"
+msgstr "simulacro del examen completo o de una sola parte"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/mock/new/page.tsx
+msgctxt "g5EneG"
+msgid "Take a mock exam"
+msgstr "Hacer un simulacro"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "AFQMLq"
+msgid "Practice your mistakes"
+msgstr "Practicar tus errores"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "z6HKe1"
+msgid "Ask {buddy}…"
+msgstr "Preguntar a {buddy}…"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "QTg-WT"
+msgid "Start a new goal"
+msgstr "Crear un nuevo objetivo"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/today/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-goal-paused.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/progress-empty-state.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+#: src/app/[lang]/(instant)/session/page.tsx
+#: src/components/public/not-found-message.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "Hoy"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/[subject]/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-no-goal.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-skeleton.tsx
+#: src/components/learn/journey-page-bar.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "1L2nnA"
+msgid "Buddy"
+msgstr "Compa"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "T9w4Km"
+msgid "Glasses"
+msgstr "Lentes"
+
+#. Words people type to find the Collection in the search, never shown. Add the words people use in this language.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "rSFhKv"
+msgid "badges, trophy, medal"
+msgstr "insignias, trofeo, medalla"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/collection/page.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "Colección"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/mistakes/page.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "Cuaderno de errores"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/certificates/page.tsx
+msgctxt "lX2csU"
+msgid "Certificates"
+msgstr "Certificados"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/exam/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/mock/new/page.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Tu examen"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "Expresión oral"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/page.tsx
+#: src/app/[lang]/(instant)/mind-maps/study/page.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "Mapas mentales"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/logbook/page.tsx
+msgctxt "ca-yU-"
+msgid "Weekly summary"
+msgstr "Resumen semanal"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/page.tsx
+msgctxt "H3eDAS"
+msgid "Statistics"
+msgstr "Estadísticas"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "Ie60UL"
+msgid "Switch to {goal}"
+msgstr "Cambiar a {goal}"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "wL7VAE"
+msgid "Actions"
+msgstr "Acciones"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "OXDyuT"
+msgid "Your goals"
+msgstr "Tus objetivos"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "eclXxO"
+msgid "Quick explanations"
+msgstr "Explicaciones rápidas"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/page.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "Configuración"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/page.tsx
+msgctxt "itPgxd"
+msgid "Profile"
+msgstr "Perfil"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/[question]/page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/about-you-list.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/page.tsx
+msgctxt "c2z6MR"
+msgid "About you"
+msgstr "Sobre ti"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/memory/page.tsx
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "dVx3yz"
+msgid "Memory"
+msgstr "Memoria"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/subscription-plans.tsx
+msgctxt "R_6nsx"
+msgid "Subscription"
+msgstr "Suscripción"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+msgctxt "2GURQY"
+msgid "Appearance"
+msgstr "Apariencia"
+
+#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
+#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/appearance/page.tsx
+msgctxt "PCSt5T"
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/reminders/page.tsx
+msgctxt "-vBFap"
+msgid "Reminders"
+msgstr "Recordatorios"
+
+#. [language-label] Label for choosing the app language.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "Idioma"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "4tfrGE"
+msgid "Couldn't open your next step. Try again."
+msgstr "No pudimos abrir tu siguiente paso. Inténtalo de nuevo."
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/reminder-goal-notice.tsx
+#: src/components/catalog/course-progress.tsx
+msgctxt "JIzivc"
+msgid "We couldn't switch goals. Try again."
+msgstr "No pudimos cambiar de objetivo. Inténtalo de nuevo."
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "Buscar o preguntar"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "z5av6z"
+msgid "Go to a page, run an action or ask a question."
+msgstr "Ve a una página, realiza una acción o haz una pregunta."
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/sign-in-again-dialog.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/search-dropdown-item.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-links.tsx
+#: src/components/public/not-found-search.tsx
+msgctxt "qpMObd"
+msgid "Search or ask…"
+msgstr "Buscar o preguntar…"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "cerrar"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "moverse"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "abrir"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-avatar-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "6b2CRH"
+msgid "User menu"
+msgstr "Menú de usuario"
+
+#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+msgctxt "subscriberPlanName"
+msgid "Plus"
+msgstr "Plus"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "Saltar al contenido"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "Empieza con un objetivo"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-no-goal.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-no-goal.tsx
+msgctxt "_Zh44b"
+msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
+msgstr "Cuéntanos qué quieres aprender y planearemos tus lecciones hasta que lo consigas."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/mock/[blockId]/page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Simulacro de examen"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "Estudio"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "Menú"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}, nivel {level}"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Nivel {level}"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "zF7Cth"
+msgid "Guest"
+msgstr "Visitante"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Buscar"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "Barra lateral"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar.tsx
+msgctxt "eOJ4QU"
+msgid "Collapse sidebar"
+msgstr "Contraer la barra lateral"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar.tsx
+msgctxt "1JgBls"
+msgid "Expand sidebar"
+msgstr "Expandir la barra lateral"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/buddy/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/appearance/page.tsx
+msgctxt "FRwDt3"
+msgid "Your buddy"
+msgstr "Tu compa"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/buddy/layout.tsx
+msgctxt "6YPtag"
+msgid "Your buddy answers your questions and adjusts your plan."
+msgstr "Tu compa responde tus preguntas y ajusta tu plan."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/collection/page.tsx
+msgctxt "7Cr6_0"
+msgid "Glasses for your buddy and a medal for every challenge you win."
+msgstr "Lentes para tu compa y una medalla por cada desafío que ganes."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/content/chapters/[chapterId]/page.tsx
+msgctxt "dOgCSN"
+msgid "Chapter"
+msgstr "Capítulo"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/content/chapters/[chapterId]/page.tsx
+msgctxt "LzFnTo"
+msgid "A chapter of your plan, with its lessons and how far you are."
+msgstr "Un capítulo de tu plan, con sus lecciones y tu avance."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/content/units/[chapterId]/page.tsx
+msgctxt "xkB-8Z"
+msgid "Unit"
+msgstr "Unidad"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/content/units/[chapterId]/page.tsx
+msgctxt "9dC4eV"
+msgid "A unit of your language plan, with its lessons and how far you are."
+msgstr "Una unidad de tu plan de idiomas, con sus lecciones y tu avance."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/exam/page.tsx
+msgctxt "KixPd0"
+msgid "Your exam's areas, how ready you are for each, and its mock exams."
+msgstr "Las áreas de tu examen, tu nivel de preparación en cada una y sus simulacros."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/lessons/page.tsx
+msgctxt "6i9xFK"
+msgid "The lessons you finish and save, ready to do again anytime."
+msgstr "Las lecciones que terminas y guardas, listas para volver a hacerlas cuando quieras."
+
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+msgctxt "mindMapMaker.tWUh3C"
+msgid "learn about “{title}”"
+msgstr "aprender sobre “{title}”"
+
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+msgctxt "mindMapMaker.k6e1HA"
+msgid "understand {title}"
+msgstr "entender {title}"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/page.tsx
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "Mapa mental"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/page.tsx
+msgctxt "kyte9_"
+msgid "We couldn't find this map"
+msgstr "No pudimos encontrar este mapa"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/page.tsx
+msgctxt "JKdNG-"
+msgid "Each chapter's ideas on one map, to review how they connect."
+msgstr "Las ideas de cada capítulo en un solo mapa, para repasar cómo se relacionan."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mistakes/page.tsx
+msgctxt "iY3_pj"
+msgid "The questions you got wrong, why, and practice until you get them right."
+msgstr "Las preguntas que respondiste mal, con explicaciones y práctica hasta responderlas bien."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mock/new/page.tsx
+msgctxt "OsH_hN"
+msgid "Mock exam, timed like the real one"
+msgstr "Simulacro con el mismo límite de tiempo que el examen real"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/[subject]/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-no-goal.tsx
+msgctxt "Y32WR7"
+msgid "What you'll study until your goal, and what it covers."
+msgstr "Lo que estudiarás para alcanzar tu objetivo y lo que abarca."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-goal-start.tsx
+#: src/app/[lang]/(instant)/learn/[lessonId]/guest-plan-start.tsx
+#: src/app/[lang]/(instant)/share-card/route.tsx
+#: src/components/auth-gate.tsx
+#: src/components/pricing/free-plan.tsx
+#: src/components/public/public-header.tsx
+#: src/components/public/public-start-bar.tsx
+#: src/components/public/public-visitor-actions.tsx
+#: src/components/public/visitor-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "Crear mi plan"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-skeleton.tsx
+msgctxt "wRaHK-"
+msgid "Your plan at a glance"
+msgstr "Tu plan de un vistazo"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/speaking/page.tsx
+msgctxt "LdUCtG"
+msgid "Speaking practice"
+msgstr "Práctica de expresión oral"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/speaking/page.tsx
+msgctxt "wxCaBV"
+msgid "Calls in the language you're learning, at your level."
+msgstr "Llamadas en el idioma que estás aprendiendo, a tu nivel."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "Explicación breve"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/unfinished-goal-notice.tsx
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Continuar"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/page.tsx
+msgctxt "NXFDdl"
+msgid "Your next lessons, reviews and practice for your goal."
+msgstr "Tus próximas lecciones, repasos y prácticas para tu objetivo."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "Tu recordatorio de estudio era para {goal}."
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "Cambiar"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "Completaste tu objetivo de {goal}."
+
+#. [status] Today's title while the learner's goal is paused.
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "En pausa"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "Tezxsy"
+msgid "Your plan is ready"
+msgstr "Tu plan está listo"
+
+#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "Bk6B6r"
+msgid "Almost there"
+msgstr "Ya casi"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "8hg4ei"
+msgid "{count, plural, one {# question left} other {# questions left}}"
+msgstr "{count, plural, one {# pregunta por responder} other {# preguntas por responder}}"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Ver plan"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/unfinished-goal-notice.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "Un objetivo que creaste"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/unfinished-goal-notice.tsx
+msgctxt "jAiADb"
+msgid "You didn't finish setting this up."
+msgstr "No terminaste de configurarlo."
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/focus-test/page.tsx
+msgctxt "-3M8u-"
+msgid "Focus test"
+msgstr "Prueba de enfoque"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/focus-test/page.tsx
+msgctxt "ko7e4v"
+msgid "Quick questions that find where your study time should go"
+msgstr "Preguntas rápidas para saber a qué dedicar tu tiempo de estudio"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/level-test/page.tsx
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr "Prueba de nivel de idioma"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/level-test/page.tsx
+msgctxt "Ye4GUJ"
+msgid "Find your level and skip what you know"
+msgstr "Descubre tu nivel y salta lo que ya sabes"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/placement-test/page.tsx
+msgctxt "QZI9sA"
+msgid "Test what you know"
+msgstr "Comprobar lo que sabes"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/placement-test/page.tsx
+msgctxt "42QSqg"
+msgid "Skip lessons you already know"
+msgstr "Salta las lecciones que ya conoces"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/[goalId]/page.tsx
+msgctxt "5IXcDF"
+msgid "Your lessons in order, a few at a time."
+msgstr "Tus lecciones en orden, unas cuantas a la vez."
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "Cr5XrH"
+msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
+msgstr "{count, plural, one {y # capítulo más} other {y # capítulos más}}"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "vdOiSM"
+msgid "Your plan starts at this chapter and follows the course from there."
+msgstr "Tu plan empieza en este capítulo y sigue el curso a partir de ahí."
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "8s-b4U"
+msgid "How much do you already know?"
+msgstr "¿Cuánto sabes ya?"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "Vkso7b"
+msgid "Your plan follows this course."
+msgstr "Tu plan sigue este curso."
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+#: src/app/[lang]/(instant)/learn/[lessonId]/guest-plan-start.tsx
+msgctxt "1bImNc"
+msgid "Starting your plan…"
+msgstr "Iniciando tu plan…"
+
+#. [course-heading] Page title for starting the named course as a learning goal.
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/page.tsx
+msgctxt "6e3fLf"
+msgid "Start {course}"
+msgstr "Empezar {course}"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/page.tsx
+msgctxt "9m9h0p"
+msgid "Start a course"
+msgstr "Empezar un curso"
+
+#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/page.tsx
+msgctxt "qHRoxo"
+msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
+msgstr "Este curso está en {courseLanguage}. Tus lecciones estarán en {language}."
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
+#: src/components/catalog-site/catalog-index.tsx
+#: src/components/public/start-free-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "Empieza gratis, sin necesidad de una cuenta."
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/page.tsx
+msgctxt "7cVzsA"
+msgid "Write what you want to achieve in your own words. Zoonk asks only what's missing and builds your plan. Start free, no account needed."
+msgstr "Escribe con tus propias palabras lo que quieres lograr. Zoonk solo pregunta lo que falta y prepara tu plan. Empieza gratis, sin necesidad de una cuenta."
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/page.tsx
+msgctxt "G4ZsrK"
+msgid "Start with your goal"
+msgstr "Empieza con tu objetivo"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/follow-us.tsx
+msgctxt "l1XTI5"
+msgid "Follow us"
+msgstr "Síguenos"
+
+#. A row on the Help page that opens the list of Zoonk's blog and social media profiles.
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/follow-us.tsx
+msgctxt "IeZwYU"
+msgid "Follow Zoonk"
+msgstr "Seguir a Zoonk"
+
+#. At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists.
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/follow-us.tsx
+msgctxt "f2NTZG"
+msgid "{count, plural, one {# place} other {# places}}"
+msgstr "{count, plural, one {# perfil} other {# perfiles}}"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-aside.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "95pnlV"
+msgid "Your account"
+msgstr "Tu cuenta"
+
+#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/page.tsx
+msgctxt "settingsPrivacy"
+msgid "Privacy"
+msgstr "Privacidad"
+
+#. Study reminders are off: the value beside the Reminders row in Settings
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+msgctxt "remindersOff"
+msgid "Off"
+msgstr "Desactivados"
+
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+msgctxt "v9voib"
+msgid "{answered} of {total}"
+msgstr "{answered} de {total}"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/sign-in-again-dialog.tsx
+msgctxt "IPuXf7"
+msgid "Log in again"
+msgstr "Volver a iniciar sesión"
+
+#. Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty.
+#. Shown on a certificate where the learner's name goes, until they add one to their profile.
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/certificate-name-preview.tsx
+#: src/lib/certificates/certificate-view.ts
+msgctxt "vlKhIl"
+msgid "Your name"
+msgstr "Tu nombre"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/page.tsx
+msgctxt "I4oZQq"
+msgid "Your name, username and account on Zoonk."
+msgstr "Tu nombre, nombre de usuario y cuenta en Zoonk."
+
+#. [profile-or-buddy-name] Label for the learner’s profile name.
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "Nombre"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr "Nombre de usuario"
+
+#. The name of a passkey the person hasn't named yet, in their list of passkeys.
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "unnamedPasskey"
+msgid "Passkey"
+msgstr "Llave de acceso"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "IKuKBl"
+msgid "Passkey name"
+msgstr "Nombre de la llave de acceso"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "0gDM9C"
+msgid "Such as “MacBook” or “Phone”"
+msgstr "Por ejemplo, “MacBook” o “Celular”"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "2Hinlp"
+msgid "Rename passkey"
+msgstr "Cambiar el nombre de la llave de acceso"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "YhaU4B"
+msgid "Delete “{name}”?"
+msgstr "¿Eliminar “{name}”?"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "JrYshd"
+msgid "It won't approve content fixes anymore. You'll confirm with one of your passkeys first."
+msgstr "Ya no podrás usarla para aprobar correcciones de contenido. Primero tendrás que confirmar con una de tus llaves de acceso."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "-G_yv9"
+msgid "Delete passkey"
+msgstr "Eliminar llave de acceso"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "AadXSK"
+msgid "This device already has a passkey for your account."
+msgstr "Este dispositivo ya tiene una llave de acceso para tu cuenta."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(instant)/plan-link/[planId]/start-plan-form.tsx
+msgctxt "kaDIbJ"
+msgid "That didn't work. Try again in a moment."
+msgstr "No funcionó. Inténtalo de nuevo en un momento."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "Cuv8_X"
+msgid "That wasn't confirmed with one of your passkeys. Try again."
+msgstr "No se confirmó la acción con una de tus llaves de acceso. Inténtalo de nuevo."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "jUqYir"
+msgid "Added {date}"
+msgstr "Agregada el {date}"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "_IFxIZ"
+msgid "Options for “{name}”"
+msgstr "Opciones para “{name}”"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "Cambiar nombre"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "Eliminar"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "7r5z0J"
+msgid "You'll confirm with one of your passkeys first"
+msgstr "Primero confirmarás tu identidad con una de tus llaves de acceso"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "guwku_"
+msgid "Your fingerprint, face or screen lock on this device"
+msgstr "Tu huella digital, tu rostro o el bloqueo de pantalla de este dispositivo"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "Ck5euH"
+msgid "Add a passkey"
+msgstr "Agregar una llave de acceso"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "Agregar"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "QnlAGt"
+msgid "For your security, log in again, then add your passkey."
+msgstr "Por tu seguridad, vuelve a iniciar sesión y agrega tu llave de acceso."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkeys-section.tsx
+msgctxt "ASrBq8"
+msgid "Passkeys"
+msgstr "Llaves de acceso"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkeys-section.tsx
+msgctxt "G9nqiW"
+msgid "You approve content fixes in Admin with a passkey."
+msgstr "Apruebas correcciones de contenido en Admin con una llave de acceso."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "1SvspN"
+msgid "Checking..."
+msgstr "Verificando…"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr "{username} está disponible"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr "{username} ya está en uso"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr "De 3 a 30 caracteres. Solo letras a–z, números y guiones bajos."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "GrnZDN"
+msgid "Saved."
+msgstr "Guardado."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "D4cYHr"
+msgid "Use 150 characters or fewer."
+msgstr "Usa 150 caracteres o menos."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "Guardar"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/about-you-list.tsx
+msgctxt "T4HBHi"
+msgid "Your answers shape your examples and your buddy."
+msgstr "Tus respuestas determinan tus ejemplos y tu compa."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/page.tsx
+msgctxt "40quiV"
+msgid "Your answers shape your examples and your buddy. Everything is optional."
+msgstr "Tus respuestas nos ayudan a personalizar los ejemplos y tu compa. Todo es opcional."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/memory/page.tsx
+msgctxt "LCU3Qs"
+msgid "See, correct or delete what Zoonk remembers about you."
+msgstr "Consulta, corrige o elimina lo que Zoonk recuerda sobre ti."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "wyxJrL"
+msgid "Delete account"
+msgstr "Eliminar cuenta"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "lNbJX1"
+msgid "Delete…"
+msgstr "Eliminar…"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "TcCxtt"
+msgid "Delete your account?"
+msgstr "¿Eliminar tu cuenta?"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "yF2UF2"
+msgid "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone."
+msgstr "Tus objetivos, planes, progreso, memoria y archivos subidos se eliminan para siempre. Esto no se puede deshacer."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "OR6zpA"
+msgid "We couldn't delete your account. Try again or email hello@zoonk.com."
+msgstr "No pudimos eliminar tu cuenta. Inténtalo de nuevo o escribe a contacto@zoonk.com."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "Sk9SL5"
+msgid "Delete my account"
+msgstr "Eliminar mi cuenta"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "RpdJZF"
+msgid "For your security, log in again, then delete your account."
+msgstr "Por tu seguridad, vuelve a iniciar sesión y luego elimina tu cuenta."
+
+#. Shown only to subscribers, in the box that deletes their account.
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "B62Z1j"
+msgid "Deleting your account ends Plus right away."
+msgstr "Al eliminar tu cuenta, dejas de tener Plus de inmediato."
+
+#. Shown only to subscribers, in the box that deletes their account.
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "4NWY-o"
+msgid "Deleting your account doesn't cancel Plus from the App Store. Cancel it there."
+msgstr "Eliminar tu cuenta no cancela Plus del App Store. Cancela la suscripción ahí."
+
+#. Shown only to subscribers, in the box that deletes their account.
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "2ZLZD5"
+msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it there."
+msgstr "Eliminar tu cuenta no cancela Plus de Google Play. Cancela la suscripción ahí."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/export-data-row.tsx
+msgctxt "y8jK2R"
+msgid "A copy of your data"
+msgstr "Una copia de tus datos"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/page.tsx
+msgctxt "s8-igB"
+msgid "Your usage data, a copy of your data, and deleting your account."
+msgstr "Tus datos de uso, una copia de tus datos y la eliminación de tu cuenta."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/page.tsx
+msgctxt "ZTyMjO"
+msgid "Your data"
+msgstr "Tus datos"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/reminders/page.tsx
+msgctxt "cwph5l"
+msgid "Choose when Zoonk reminds you to study, by email or push notification."
+msgstr "Elige cuándo quieres que Zoonk te recuerde estudiar, por correo electrónico o con una notificación en tu dispositivo."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "wBf7zr"
+msgid "We couldn't cancel Plus. Try again or email {email}."
+msgstr "No pudimos cancelar Plus. Inténtalo de nuevo o escríbenos a {email}."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "ieflON"
+msgid "hello@zoonk.com"
+msgstr "contacto@zoonk.com"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "cEOHN2"
+msgid "Cancel Plus"
+msgstr "Cancelar Plus"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "2LA7kt"
+msgid "Cancel Plus?"
+msgstr "¿Cancelar Plus?"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "nPxPkN"
+msgid "Plus ends right away, and you won't be charged again."
+msgstr "Plus termina de inmediato y no se te volverá a cobrar."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "MUSFX9"
+msgid "You have Plus until <mono>{date}</mono>."
+msgstr "Tienes Plus hasta el <mono>{date}</mono>."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "ZwO-lB"
+msgid "You keep Plus until the end of the period you already paid for."
+msgstr "Conservarás Plus hasta que termine el periodo que ya pagaste."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/keep-plus-button.tsx
+msgctxt "KLKQ8N"
+msgid "Keep Plus"
+msgstr "Conservar Plus"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "3a5wL8"
+msgid "Active"
+msgstr "Activa"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "1y_a8B"
+msgid "Ending"
+msgstr "Por terminar"
+
+#. Beside Plus on the subscription page when the last renewal payment didn't go through.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "qV-TFm"
+msgid "Payment failed"
+msgstr "Pago fallido"
+
+#. At the end of the “Through the website” row on the subscription page, once the learner canceled Plus and it runs to its end date.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "PFtMy9"
+msgid "Canceled"
+msgstr "Cancelado"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/subscription-plans.tsx
+#: src/components/pricing/pricing-words.ts
+#: src/components/pricing/studio-month.tsx
+msgctxt "lOdoIb"
+msgid "Plus"
+msgstr "Plus"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/subscription-plans.tsx
+msgctxt "HkeWp4"
+msgid "Your last renewal payment failed."
+msgstr "No pudimos procesar tu último pago de renovación."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "oESc06"
+msgid "What's included"
+msgstr "Qué incluye"
+
+#. On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+msgctxt "7ZqfhJ"
+msgid "{left, number} of {total, number} left"
+msgstr "Quedan {left, number} de {total, number}"
+
+#. On the Free card of the subscription page, names how many goals a learner can follow at the same time.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+msgctxt "P6Ufj7"
+msgid "Goals at once"
+msgstr "Objetivos a la vez"
+
+#. On the Free card of the subscription page, names the files a learner can upload today.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+msgctxt "2mLJuF"
+msgid "Uploads today"
+msgstr "Archivos que puedes subir hoy"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+#: src/components/pricing/pricing-words.ts
+#: src/components/pricing/studio-month.tsx
+msgctxt "tf1lIh"
+msgid "Free"
+msgstr "Gratis"
+
+#. On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+#: src/components/pricing/free-plan.tsx
+msgctxt "RRkxkO"
+msgid "What you have now"
+msgstr "Lo que tienes ahora"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/keep-plus-button.tsx
+msgctxt "S4ds_U"
+msgid "We couldn't keep Plus. Try again or email hello@zoonk.com."
+msgstr "No pudimos conservar tu suscripción a Plus. Inténtalo de nuevo o escribe a contacto@zoonk.com."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "YrbiTE"
+msgid "Plus ends on <mono>{date}</mono>."
+msgstr "Plus termina el <mono>{date}</mono>."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "AucmVG"
+msgid "Renews on <mono>{date}</mono>."
+msgstr "Se renueva el <mono>{date}</mono>."
+
+#. Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "LYjoKj"
+msgid "renews"
+msgstr "Se renueva"
+
+#. Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "8GUGZj"
+msgid "until"
+msgstr "Hasta"
+
+#. On the Plus card of the subscription page, beside the big date: how many days are left until it.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "khvvt9"
+msgid "{count, plural, one {# day left} other {# days left}}"
+msgstr "{count, plural, one {Queda # día} other {Quedan # días}}"
+
+#. On the subscription page, labels Plus bought in the App Store, where it's managed.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "eHa_2N"
+msgid "Through the App Store"
+msgstr "A través del App Store"
+
+#. On the subscription page, labels Plus bought in Google Play, where it's managed.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "4n7IeB"
+msgid "Through Google Play"
+msgstr "A través de Google Play"
+
+#. On the subscription page, labels Plus that Zoonk added to the learner's account for free.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "DAp_NJ"
+msgid "Added by Zoonk"
+msgstr "Agregado por Zoonk"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "2OvvJx"
+msgid "Write to us"
+msgstr "Escribirnos"
+
+#. On the subscription page, labels Plus bought on the Zoonk website, where it's managed.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "gTWrWX"
+msgid "Through the website"
+msgstr "A través del sitio web"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "kRo_Bd"
+msgid "Turning on Plus"
+msgstr "Activando Plus"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "IKKpDh"
+msgid "Still working on it"
+msgstr "Aún estamos activando Plus"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "keMwvL"
+msgid "This takes a few seconds."
+msgstr "Esto tarda unos segundos."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "rZZrf-"
+msgid "Plus will show up here once your payment is confirmed."
+msgstr "Plus aparecerá aquí cuando se confirme tu pago."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "n1-iuP"
+msgid "Confirming your payment…"
+msgstr "Confirmando tu pago…"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "1A8Z_l"
+msgid "Check again"
+msgstr "Volver a comprobar"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/support/page.tsx
+msgctxt "e60J1V"
+msgid "Ask a question, report a problem or share an idea. We answer by email."
+msgstr "Haz una pregunta, reporta un problema o comparte una idea. Respondemos por correo electrónico."
+
+#: src/app/[lang]/(instant)/(app)/(settings)/support/support-content.tsx
+msgctxt "KnyiLt"
+msgid "We answer by email."
+msgstr "Respondemos por correo electrónico."
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/progress-empty-state.tsx
+msgctxt "40z5xB"
+msgid "No statistics yet"
+msgstr "Aún no hay estadísticas"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/progress-empty-state.tsx
+msgctxt "EpdL-z"
+msgid "They show up after your first lesson."
+msgstr "Aparecerán después de tu primera lección."
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "Últimos 12 meses"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "Últimos 6 meses"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-nav.tsx
+#: src/lib/public/public-labels.ts
+msgctxt "9uOFF3"
+msgid "Overview"
+msgstr "Panorama general"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-nav.tsx
+msgctxt "QbGIBZ"
+msgid "Your stats"
+msgstr "Tus estadísticas"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/level/page.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "Nivel"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/page.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "Energía"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/page.tsx
+msgctxt "ZmlNQ3"
+msgid "Activity"
+msgstr "Actividad"
+
+#. [accuracy-rate] The share of answers that were correct.
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/score/page.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "yQlMuI"
+msgid "Right answers"
+msgstr "Respuestas correctas"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/page.tsx
+msgctxt "BCauSf"
+msgid "Patterns"
+msgstr "Patrones"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "eos-eP"
+msgid "No study"
+msgstr "Sin estudio"
+
+#. At the end of the free plan's row in a picture of a month of study: its lessons.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-stats.tsx
+#: src/components/catalog-site/course-outline-section.tsx
+#: src/components/catalog-site/course-place.tsx
+#: src/components/pricing/studio-month.tsx
+#: src/lib/metadata/course-opengraph-image.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# lección} other {# lecciones}}"
+
+#. [activity-legend] The dark end of a heatmap's legend: more activity.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "activityLegend.I5NMJ8"
+msgid "More"
+msgstr "Más"
+
+#. Legend of a heatmap, from the lightest to the darkest squares.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "activityLegend.Xsvev8"
+msgid "Activity from less to more"
+msgstr "Actividad de menos a más"
+
+#. The light end of a heatmap's legend: less activity.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "activityLegend.mFYgAX"
+msgid "Less"
+msgstr "Menos"
+
+#. [activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "activityLegendStudyTime"
+msgid "Study time"
+msgstr "Tiempo de estudio"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "MnYAxL"
+msgid "Activity by day"
+msgstr "Actividad por día"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-stats.tsx
+msgctxt "1e-UpX"
+msgid "{count, plural, one {# day studied} other {# days studied}}"
+msgstr "{count, plural, =0 {# días de estudio} one {# día de estudio} other {# días de estudio}}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/page.tsx
+msgctxt "HvTZOc"
+msgid "The days you studied, lessons finished and time spent learning."
+msgstr "Los días que estudiaste, las lecciones que completaste y el tiempo que dedicaste a aprender."
+
+#. A chart day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "VmQeBl"
+msgid "No Energy recorded"
+msgstr "Sin registro de Energía"
+
+#. A chart day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "J89SkG"
+msgid "{percentage} Energy"
+msgstr "{percentage} de Energía"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "OIM20v"
+msgid "Past 30 days"
+msgstr "Últimos 30 días"
+
+#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "ayzwJ0"
+msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
+msgstr "{count, plural, =0 {Nunca llegó al 100%} one {Llegó al 100% durante # día} other {Llegó al 100% durante # días}}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "0i1UHO"
+msgid "Energy by day"
+msgstr "Energía por día"
+
+#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-today.tsx
+msgctxt "FTi3b8"
+msgid "{percentage} today"
+msgstr "{percentage} hoy"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/page.tsx
+msgctxt "wSjCCg"
+msgid "Your Energy now and over the past 12 months."
+msgstr "Tu Energía actual y a lo largo de los últimos 12 meses."
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/belt-rack.tsx
+msgctxt "CIQa5T"
+msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
+msgstr "{color, select, white {Blanco} yellow {Amarillo} orange {Naranja} green {Verde} blue {Azul} purple {Morado} brown {Café} red {Rojo} gray {Gris} black {Negro} other {Cinturón}}"
+
+#. [belt-status] Indicates that the learner has earned the belt.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/belt-rack.tsx
+msgctxt "Ysr8td"
+msgid "Earned"
+msgstr "Obtenido"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/belt-rack.tsx
+msgctxt "6_aEFZ"
+msgid "Upcoming"
+msgstr "Por conseguir"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "SeonFl"
+msgid "Every belt earned"
+msgstr "Conseguiste todos los cinturones"
+
+#. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "CBM6im"
+msgid "{points} BP to go"
+msgstr "{points} PM para subir de nivel"
+
+#. [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "3q3PUS"
+msgid "{level} {belt}"
+msgstr "{level} {belt}"
+
+#. The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "fcfkWl"
+msgid "{points} BP"
+msgstr "{points} PM"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "GfOLmq"
+msgid "Belts"
+msgstr "Cinturones"
+
+#. Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "LgO7Yb"
+msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Next}} at {points} BP"
+msgstr "{color, select, white {Blanco} yellow {Amarillo} orange {Naranja} green {Verde} blue {Azul} purple {Morado} brown {Café} red {Rojo} gray {Gris} black {Negro} other {Siguiente}} a {points} PM"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/page.tsx
+msgctxt "Wzw2i9"
+msgid "Your belt, level and Brain Power."
+msgstr "Tu cinturón, nivel y Poder Mental."
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/page.tsx
+msgctxt "eBJm5e"
+msgid "See when you perform best over the past 90 days."
+msgstr "Consulta en qué momentos te fue mejor en los últimos 90 días."
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "yJxUpG"
+msgid "Not enough answers yet"
+msgstr "Aún no hay suficientes respuestas"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "VcCKQU"
+msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
+msgstr "{count, plural, =0 {Sin respuestas} one {# respuesta} other {# respuestas}}"
+
+#. A chart tooltip's last line for a weekday or a time of day with fewer answers than it needs before its score counts as a pattern, such as “7 answers, needs 10 to count”.
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "l0d7rx"
+msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number} to count"
+msgstr "{count, plural, one {# respuesta} other {# respuestas}}, se necesitan {minimum, number} para detectar un patrón"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-charts.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/patterns-content.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "HHFpcy"
+msgid "Best day"
+msgstr "Mejor día"
+
+#. Says what a chart's bars measure and over how long: the share of answers right in the past 90 days.
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-charts.tsx
+msgctxt "43rSSh"
+msgid "% right · 90 days"
+msgstr "% de respuestas correctas · 90 días"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-charts.tsx
+msgctxt "6zhrlX"
+msgid "By day"
+msgstr "Por día"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-names.ts
+msgctxt "00_IyC"
+msgid "Night"
+msgstr "Madrugada"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-names.ts
+msgctxt "_kzk_m"
+msgid "Morning"
+msgstr "Mañana"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-names.ts
+msgctxt "mF-J9o"
+msgid "Afternoon"
+msgstr "Tarde"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-names.ts
+msgctxt "mPEpnN"
+msgid "Evening"
+msgstr "Noche"
+
+#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/patterns-content.tsx
+msgctxt "7TFSMr"
+msgid "<big>Same</big><small> every day</small>"
+msgstr "<big>Igual</big><small> cada día</small>"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/patterns-content.tsx
+msgctxt "IrWIWh"
+msgid "Answer more questions to see when you do best."
+msgstr "Responde más preguntas para ver cuándo te va mejor."
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "Vs3Dde"
+msgid "By time of day"
+msgstr "Según la hora del día"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "dFW9lU"
+msgid "Best time"
+msgstr "Mejor momento"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/page.tsx
+msgctxt "-JqpHp"
+msgid "See your answer accuracy and weekly trend over the past 90 days."
+msgstr "Consulta tu porcentaje de aciertos y su evolución semanal en los últimos 90 días."
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart-figure.tsx
+msgctxt "33eat_"
+msgid "Weekly score trend"
+msgstr "Evolución semanal del puntaje"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart-figure.tsx
+msgctxt "i2_Jga"
+msgid "{score} across {count, plural, one {# answer} other {# answers}}"
+msgstr "{score} en {count, plural, one {# respuesta} other {# respuestas}}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart-figure.tsx
+msgctxt "l-oCrn"
+msgid "{label}: {score} across {count, plural, one {# answer} other {# answers}}"
+msgstr "{label}: {score} en {count, plural, one {# respuesta} other {# respuestas}}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart-plot.tsx
+msgctxt "q9WSEF"
+msgid "{count, plural, one {# answer} other {# answers}}"
+msgstr "{count, plural, one {# respuesta} other {# respuestas}}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart.tsx
+msgctxt "kUPk1B"
+msgid "Your trend shows after two weeks of study"
+msgstr "Verás tu tendencia después de dos semanas de estudio"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-stats.tsx
+msgctxt "ElicHU"
+msgid "{correct} of {total} right in the last {days} days"
+msgstr "Acertaste {correct} de {total} en los últimos {days} días"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/page.tsx
+msgctxt "XkGvpG"
+msgid "Your belt, Energy, days studied, right answers and when you do best."
+msgstr "Tu cinturón, Energy, los días que estudiaste, las respuestas correctas y cuándo te va mejor."
+
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "CjJYVQ"
+msgid "Days studied"
+msgstr "Días de estudio"
+
+#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "7glvtK"
+msgid "Same"
+msgstr "Igual"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "mv7893"
+msgid "Start a lesson"
+msgstr "Empezar una lección"
 
 #. The home page's description for search results.
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "MhXxUu"
 msgid "Say what you want to learn or pass: an exam, a language, a new career, your business. Zoonk builds a plan of short lessons and gives you a few at a time. Start free, no account needed."
 msgstr "Dinos qué quieres aprender o aprobar: un examen, un idioma, una nueva carrera o algo para tu negocio. Zoonk prepara un plan de lecciones cortas y te da unas cuantas a la vez. Empieza gratis, sin necesidad de una cuenta."
 
 #. The home page's title in search results and the browser tab.
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "__jpYt"
 msgid "Zoonk: tell us your goal, get your study plan"
 msgstr "Zoonk: cuéntanos tu objetivo y obtén tu plan de estudio"
 
 #. The home page's one question. <em> marks the highlighted word, drawn in the accent color. Portuguese says “objetivo” for goal.
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "O-0kQs"
 msgid "What's your <em>goal?</em>"
 msgstr "¿Cuál es tu <em>objetivo?</em>"
 
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "3GLH-d"
 msgid "Examples"
 msgstr "Ejemplos"
 
 #. The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "LxmFpq"
 msgid "<ink>You already know what you want to learn.</ink> What to study first, what to skip and how to tell you're ready: that's the hard part. <ink>We do that part.</ink>"
 msgstr "<ink>Ya sabes qué quieres aprender.</ink> Lo difícil es saber qué estudiar primero, qué saltarte y cómo saber si ya puedes avanzar. <ink>De eso nos encargamos.</ink>"
 
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "Mfk1bt"
 msgid "So, what's your goal?"
 msgstr "Entonces, ¿cuál es tu objetivo?"
+
+#: src/app/[lang]/(instant)/c/[code]/certificate-not-found.tsx
+#: src/app/[lang]/(instant)/c/[code]/page.tsx
+msgctxt "kgqbTN"
+msgid "We couldn't find this certificate"
+msgstr "No pudimos encontrar este certificado"
+
+#: src/app/[lang]/(instant)/c/[code]/certificate-not-found.tsx
+msgctxt "_knGOK"
+msgid "Check the link. It ends in a code like {example}."
+msgstr "Revisa el enlace. Termina en un código como {example}."
+
+#: src/app/[lang]/(instant)/c/[code]/page.tsx
+msgctxt "4566_7"
+msgid "A certificate issued by Zoonk. Anyone with its link can check it."
+msgstr "Un certificado emitido por Zoonk. Cualquier persona con el enlace puede verificarlo."
+
+#: src/app/[lang]/(instant)/challenge/[planItemId]/page.tsx
+#: src/app/[lang]/(instant)/checkpoint/[blockId]/page.tsx
+msgctxt "9MidH4"
+msgid "Challenge"
+msgstr "Desafío"
+
+#: src/app/[lang]/(instant)/conversation/[conversationId]/page.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "Conversación"
+
+#: src/app/[lang]/(instant)/courses/page.tsx
+msgctxt "eaiDoo"
+msgid "Online courses to learn with AI: science, math, languages, exam prep and more. Pick one and get your own study plan, in short interactive lessons. Start free."
+msgstr "Cursos en línea para aprender con IA: ciencias, matemáticas, idiomas, preparación para exámenes y más. Elige uno y obtén tu propio plan de estudio con lecciones interactivas cortas. Empieza gratis."
+
+#. A search result's title for the list of every course.
+#: src/app/[lang]/(instant)/courses/page.tsx
+msgctxt "kSPTko"
+msgid "Online courses with your own study plan"
+msgstr "Cursos en línea con tu propio plan de estudio"
+
+#. The title of a page showing an example certificate, read by screen readers.
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "marketing.SKaj3y"
+msgid "An example certificate"
+msgstr "Un certificado de ejemplo"
+
+#. The title of a page showing an example conversation with the study buddy, read by screen readers.
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "marketing.DyqSch"
+msgid "A conversation with your buddy"
+msgstr "Un chat con tu compa"
+
+#. The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "marketing.RDdQQf"
+msgid "What we understood from your file"
+msgstr "Lo que entendimos de tu archivo"
+
+#. Read aloud for the ✕ that leaves an example of the app and goes back to the page {page}.
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "marketing.KeiV4d"
+msgid "Back to {page}"
+msgstr "Volver a {page}"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.v_s6ET"
+msgid "Check that it matches the code in your terminal."
+msgstr "Comprueba que coincida con el código de tu terminal."
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.BuQX_w"
+msgid "Code from your terminal"
+msgstr "Código de tu terminal"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.htvX-Z"
+msgid "Deny"
+msgstr "Denegar"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.WCaf5C"
+msgid "Approve"
+msgstr "Aprobar"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.R-mNZZ"
+msgid "This code has expired. Run {command} again for a new one."
+msgstr "Este código expiró. Vuelve a ejecutar {command} para obtener uno nuevo."
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.kaDIbJ"
+msgid "That didn't work. Try again in a moment."
+msgstr "No funcionó. Inténtalo de nuevo en un momento."
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.rl-7PV"
+msgid "Too many tries from this network. Wait 30 minutes, then run {command} again."
+msgstr "Demasiados intentos desde esta red. Espera 30 minutos y vuelve a ejecutar {command}."
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.Wi5pqV"
+msgid "This code was already used. Run {command} again for a new one."
+msgstr "Este código ya se usó. Vuelve a ejecutar {command} para obtener uno nuevo."
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.t8Dpvt"
+msgid "No login is waiting for this code. Check it against your terminal, or run {command} again."
+msgstr "No hay ningún inicio de sesión pendiente para este código. Comprueba que coincida con el de tu terminal o vuelve a ejecutar {command}."
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.4SuH6v"
+msgid "Go back to your terminal. The CLI is ready to use."
+msgstr "Vuelve a tu terminal. Ya puedes usar la CLI."
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.bz2dE8"
+msgid "You're logged in"
+msgstr "Sesión iniciada"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.NHsIWj"
+msgid "The CLI got no access. You can close this page."
+msgstr "La CLI no obtuvo acceso. Puedes cerrar esta página."
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.lsi4Oy"
+msgid "Login denied"
+msgstr "Inicio de sesión denegado"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.5hsJWP"
+msgid "The CLI got no access, because {email} isn't a staff account. Log in with your staff account, then run {command} again."
+msgstr "La CLI no pudo acceder porque {email} no es una cuenta del personal. Inicia sesión con tu cuenta del personal y vuelve a ejecutar {command}."
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.kGLcEt"
+msgid "This login needs a Zoonk staff account"
+msgstr "Este inicio de sesión requiere una cuenta del personal de Zoonk"
+
+#. The warning above Deny and Approve on the CLI login page: someone may have sent the learner this link to get into their account.
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.WqpdAH"
+msgid "Didn't start this login? Deny it."
+msgstr "¿No intentaste iniciar sesión? Recházalo."
+
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.v6Rcfx"
+msgid "If you approve"
+msgstr "Si lo apruebas"
+
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.ithLYC"
+msgid "Read production data"
+msgstr "Leer datos de producción"
+
+#. At the end of the Read production data row on the CLI login page: the CLI reads it as the person approving.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.mfReKm"
+msgid "as you"
+msgstr "en tu nombre"
+
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.7njD2Z"
+msgid "The CLI reads production data as {email}, such as accounts, plans and answers."
+msgstr "La CLI usa la cuenta {email} para leer datos de producción, como cuentas, planes y respuestas."
+
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.deulsC"
+msgid "Propose content fixes"
+msgstr "Proponer correcciones de contenido"
+
+#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.Ygnj_F"
+msgid "you approve"
+msgstr "que tú apruebas"
+
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.IpYj6L"
+msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
+msgstr "Puede proponer correcciones al contenido de los cursos. Cada una queda pendiente hasta que una persona la apruebe en Admin con una llave de acceso."
+
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.KWweZc"
+msgid "Repair plans"
+msgstr "Reparar planes"
+
+#. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.vA7UyT"
+msgid "after a release"
+msgstr "después de una actualización"
+
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.K3qArd"
+msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
+msgstr "Puede ejecutar las reparaciones que una versión agrega a los planes y al progreso de los estudiantes. Cada reparación queda registrada a tu nombre."
+
+#. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.hTEHLL"
+msgid "Stays logged in"
+msgstr "Mantiene la sesión iniciada"
+
+#. At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.jgHmoe"
+msgid "{count, plural, one {# day unused} other {# days unused}}"
+msgstr "{count, plural, one {# día sin uso} other {# días sin uso}}"
+
+#: src/app/[lang]/(instant)/device/page.tsx
+msgctxt "xLjanC"
+msgid "Log in to the Zoonk CLI"
+msgstr "Iniciar sesión en la CLI de Zoonk"
+
+#: src/app/[lang]/(instant)/device/page.tsx
+msgctxt "cLTMYs"
+msgid "Log in with your Zoonk staff account first. You'll come back here to approve it."
+msgstr "Primero inicia sesión con tu cuenta del personal de Zoonk. Luego volverás aquí para aprobar el acceso."
+
+#: src/app/[lang]/(instant)/essay/[blockId]/page.tsx
+msgctxt "Jo0iJd"
+msgid "Writing practice"
+msgstr "Práctica de redacción"
+
+#: src/app/[lang]/(instant)/essay/answers/[attemptId]/page.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Tu respuesta"
+
+#: src/app/[lang]/(instant)/explain/[goalId]/explain-client.tsx
+msgctxt "UOYMne"
+msgid "Build a plan for {course}"
+msgstr "Crear un plan para {course}"
+
+#: src/app/[lang]/(instant)/explain/[goalId]/explain-client.tsx
+msgctxt "CJ4yhP"
+msgid "Build a plan for the whole subject"
+msgstr "Crear un plan para toda la materia"
+
+#: src/app/[lang]/(instant)/explain/[goalId]/explain-client.tsx
+msgctxt "xuyfqZ"
+msgid "I want to understand {topic} in depth"
+msgstr "Quiero entender {topic} a fondo"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+#: src/app/auth/callback/route.ts
+#: src/components/public/course-start-failure.tsx
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Reintentar"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/components/public/start-lesson-button.tsx
+msgctxt "K6x1SC"
+msgid "We couldn't open the lesson. Try again, or log in to keep going."
+msgstr "No pudimos abrir la lección. Inténtalo de nuevo o inicia sesión para seguir."
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/components/public/start-lesson-button.tsx
+msgctxt "ZGpU-B"
+msgid "Opening your lesson"
+msgstr "Abriendo tu lección"
+
+#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-ready-alternative.tsx
+msgctxt "9VWjJv"
+msgid "Ready to start now"
+msgstr "Puedes empezar ahora"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-ready-alternative.tsx
+msgctxt "P0sSfc"
+msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
+msgstr "{count, plural, one {Repasar # idea} other {Repasar # ideas}}"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-route-frame.tsx
+msgctxt "A6lEGi"
+msgid "About this lesson"
+msgstr "Sobre esta lección"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "FxoA1t"
+msgid "Getting your challenge ready"
+msgstr "Preparando tu desafío"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "Hi1o2F"
+msgid "This challenge isn't ready yet"
+msgstr "Este desafío aún no está listo"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "KPgx8T"
+msgid "Your challenge is ready"
+msgstr "Tu desafío está listo"
+
+#. [start-button] Button to start a lesson or challenge once it is ready.
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Empezar"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "NEAV17"
+msgid "We couldn't get this challenge ready"
+msgstr "No pudimos preparar este desafío"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "uaZ--2"
+msgid "Getting your lesson ready"
+msgstr "Preparando tu lección"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "zvNRS6"
+msgid "This lesson isn't ready yet"
+msgstr "Esta lección aún no está lista"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "4Wktrz"
+msgid "Your lesson is ready"
+msgstr "Tu lección está lista"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "_LfrbS"
+msgid "We couldn't get this lesson ready"
+msgstr "No pudimos preparar esta lección"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "UjSkiv"
+msgid "Getting it ready takes a few minutes."
+msgstr "La preparación toma unos minutos."
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "3x95yN"
+msgid "It takes a few minutes, and keeps going if you leave."
+msgstr "Tarda unos minutos y seguimos preparándola aunque salgas."
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "SSl2nr"
+msgid "Prepare"
+msgstr "Preparar"
+
+#: src/app/[lang]/(instant)/m/[code]/page.tsx
+msgctxt "mindMapMaker.XZfQsi"
+msgid "A mind map shared with you"
+msgstr "Un mapa mental compartido contigo"
+
+#: src/app/[lang]/(instant)/m/[code]/page.tsx
+msgctxt "mindMapMaker.CO3D3S"
+msgid "This map isn't shared anymore"
+msgstr "Este mapa ya no está compartido"
+
+#. A public mind map page's title in search results and the browser tab. {title} is the map's title.
+#: src/app/[lang]/(instant)/map/[slug]/page.tsx
+msgctxt "mindMapMaker.ZNXpkZ"
+msgid "{title}: a mind map"
+msgstr "{title}: un mapa mental"
+
+#: src/app/[lang]/(instant)/mistakes/practice/page.tsx
+msgctxt "HGnX5e"
+msgid "Practice mistakes"
+msgstr "Practicar errores"
+
+#: src/app/[lang]/(instant)/pattern/[patternId]/page.tsx
+msgctxt "KS_o38"
+msgid "Mistake pattern"
+msgstr "Error recurrente"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "2p3fev"
+msgid "{count, plural, one {<strong>#</strong> lesson} other {<strong>#</strong> lessons}}"
+msgstr "{count, plural, one {<strong>#</strong> lección} other {<strong>#</strong> lecciones}}"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "616uX5"
+msgid "{count, plural, one {<strong>#</strong> phase} other {<strong>#</strong> phases}}"
+msgstr "{count, plural, one {<strong>#</strong> fase} other {<strong>#</strong> fases}}"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "A-ZnsR"
+msgid "A plan for {subject}"
+msgstr "Un plan para {subject}"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "ILuHAq"
+msgid "A study plan"
+msgstr "Un plan de estudio"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "3F537J"
+msgid "You get your own plan for the same goal. It starts from what you already know."
+msgstr "Tendrás tu propio plan para el mismo objetivo. Empezará con lo que ya sabes."
+
+#. Over the title of a study plan someone else shared with the reader.
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "cEWf-F"
+msgid "Shared plan"
+msgstr "Plan compartido"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "B86AAq"
+msgid "We build you your own study plan for the same goal, from what you already know. Start free, no account needed."
+msgstr "Te preparamos tu propio plan de estudio para ese mismo objetivo, a partir de lo que ya sabes. Empieza gratis, sin necesidad de una cuenta."
+
+#. Button under a study plan someone else shared: the reader gets a plan of their own for the same goal.
+#. Button under a study plan someone else shared: the reader gets a plan of their own for the same subject.
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+#: src/app/[lang]/(instant)/plan-link/[planId]/start-plan-form.tsx
+msgctxt "_vV4SU"
+msgid "Start my own plan"
+msgstr "Crear mi propio plan"
+
+#. Heading over the list of a shared study plan's parts. “it” is the plan.
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "3g1S8B"
+msgid "What's in it"
+msgstr "Qué incluye"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "TRZ5tN"
+msgid "{held} of {total}"
+msgstr "{held} de {total}"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "woJ8V6"
+msgid "This plan"
+msgstr "Este plan"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+#: src/components/pricing/plus-plan.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "Suscribirte"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "2JMqAA"
+msgid "Make room"
+msgstr "Hacer espacio"
+
+#: src/app/[lang]/(instant)/privacy/page.tsx
+msgctxt "afKQHy"
+msgid "Read Zoonk's privacy policy to understand how we use and protect your personal information."
+msgstr "Lee la política de privacidad de Zoonk para saber cómo usamos y protegemos tu información personal."
+
+#: src/app/[lang]/(instant)/privacy/page.tsx
+msgctxt "vx0nkZ"
+msgid "Privacy Policy"
+msgstr "Política de privacidad"
+
+#: src/app/[lang]/(instant)/pronunciation/page.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr "Dilo otra vez"
+
+#: src/app/[lang]/(instant)/share-card/route.tsx
+#: src/components/marketing/home-chapters.tsx
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr "Quiero"
+
+#. The home page's one question. Portuguese says “objetivo” for goal.
+#: src/app/[lang]/(instant)/share-card/route.tsx
+msgctxt "AaFZIp"
+msgid "What's your goal?"
+msgstr "¿Cuál es tu objetivo?"
+
+#. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
+#: src/app/[lang]/(instant)/share-card/route.tsx
+msgctxt "SBEyRG"
+msgid "learn to draw portraits"
+msgstr "aprender a dibujar retratos"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/page.tsx
+msgctxt "QacXkK"
+msgid "Email reminders"
+msgstr "Recordatorios por correo electrónico"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.MXXJ7_"
+msgid "Nothing was changed."
+msgstr "No se cambió nada."
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.22mt47"
+msgid "Email reminders are off"
+msgstr "Recordatorios por correo electrónico desactivados"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.hvjqbs"
+msgid "This link is no longer active"
+msgstr "Este enlace ya no está activo"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.DekliR"
+msgid "Manage reminders"
+msgstr "Administrar recordatorios"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.DxPDlc"
+msgid "That didn't save. Try again."
+msgstr "No se guardó. Inténtalo de nuevo."
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.Ih9a17"
+msgid "They can be turned back on in Settings."
+msgstr "Puedes volver a activarlos en Configuración."
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.YvVUvF"
+msgid "Turn off email reminders"
+msgstr "Desactivar los recordatorios por correo"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.XZ-Fx6"
+msgid "Turn off"
+msgstr "Desactivar"
+
+#: src/app/[lang]/(instant)/terms/page.tsx
+msgctxt "DaGtoz"
+msgid "Read Zoonk's terms of use to understand the rules and conditions for using our platform and services"
+msgstr "Lee los términos de uso de Zoonk para conocer las reglas y condiciones de uso de nuestra plataforma y nuestros servicios"
+
+#: src/app/[lang]/(instant)/terms/page.tsx
+msgctxt "UhkSyx"
+msgid "Terms of Use"
+msgstr "Términos de uso"
+
+#. [step-kind] A test-out page's title in the browser.
+#: src/app/[lang]/(instant)/test-out/[testOutId]/page.tsx
+msgctxt "stepKinds.xu6eM8"
+msgid "Test"
+msgstr "Prueba"
+
+#: src/app/[lang]/(instant)/test-out/[testOutId]/page.tsx
+#: src/components/catalog-site/course-place.tsx
+msgctxt "KGN7UU"
+msgid "This chapter"
+msgstr "Este capítulo"
+
+#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
+#: src/app/[lang]/(instant)/test-out/[testOutId]/page.tsx
+msgctxt "ZP9lOu"
+msgid "{language} {level}"
+msgstr "{language} {level}"
 
 #: src/app/[lang]/account-deleted-toast.tsx
 msgctxt "shell.H30ctc"
@@ -1984,548 +2521,11 @@ msgctxt "shell.vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "Atajos de teclado"
 
-#: src/app/[lang]/c/[code]/certificate-not-found.tsx
-#: src/app/[lang]/c/[code]/page.tsx
-msgctxt "kgqbTN"
-msgid "We couldn't find this certificate"
-msgstr "No pudimos encontrar este certificado"
-
-#: src/app/[lang]/c/[code]/certificate-not-found.tsx
-msgctxt "_knGOK"
-msgid "Check the link. It ends in a code like {example}."
-msgstr "Revisa el enlace. Termina en un código como {example}."
-
-#: src/app/[lang]/c/[code]/page.tsx
-msgctxt "4566_7"
-msgid "A certificate issued by Zoonk. Anyone with its link can check it."
-msgstr "Un certificado emitido por Zoonk. Cualquier persona con el enlace puede verificarlo."
-
-#: src/app/[lang]/challenge/[planItemId]/page.tsx
-#: src/app/[lang]/checkpoint/[blockId]/page.tsx
-msgctxt "9MidH4"
-msgid "Challenge"
-msgstr "Desafío"
-
-#: src/app/[lang]/conversation/[conversationId]/page.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "Conversación"
-
-#. The title of a page showing an example certificate, read by screen readers.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.SKaj3y"
-msgid "An example certificate"
-msgstr "Un certificado de ejemplo"
-
-#. The title of a page showing an example conversation with the study buddy, read by screen readers.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.DyqSch"
-msgid "A conversation with your buddy"
-msgstr "Un chat con tu compa"
-
-#. The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.RDdQQf"
-msgid "What we understood from your file"
-msgstr "Lo que entendimos de tu archivo"
-
-#. Read aloud for the ✕ that leaves an example of the app and goes back to the page {page}.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.KeiV4d"
-msgid "Back to {page}"
-msgstr "Volver a {page}"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.v_s6ET"
-msgid "Check that it matches the code in your terminal."
-msgstr "Comprueba que coincida con el código de tu terminal."
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.BuQX_w"
-msgid "Code from your terminal"
-msgstr "Código de tu terminal"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.htvX-Z"
-msgid "Deny"
-msgstr "Denegar"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.WCaf5C"
-msgid "Approve"
-msgstr "Aprobar"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.R-mNZZ"
-msgid "This code has expired. Run {command} again for a new one."
-msgstr "Este código expiró. Vuelve a ejecutar {command} para obtener uno nuevo."
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.kaDIbJ"
-msgid "That didn't work. Try again in a moment."
-msgstr "No funcionó. Inténtalo de nuevo en un momento."
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.rl-7PV"
-msgid "Too many tries from this network. Wait 30 minutes, then run {command} again."
-msgstr "Demasiados intentos desde esta red. Espera 30 minutos y vuelve a ejecutar {command}."
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.Wi5pqV"
-msgid "This code was already used. Run {command} again for a new one."
-msgstr "Este código ya se usó. Vuelve a ejecutar {command} para obtener uno nuevo."
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.t8Dpvt"
-msgid "No login is waiting for this code. Check it against your terminal, or run {command} again."
-msgstr "No hay ningún inicio de sesión pendiente para este código. Comprueba que coincida con el de tu terminal o vuelve a ejecutar {command}."
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.4SuH6v"
-msgid "Go back to your terminal. The CLI is ready to use."
-msgstr "Vuelve a tu terminal. Ya puedes usar la CLI."
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.bz2dE8"
-msgid "You're logged in"
-msgstr "Sesión iniciada"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.NHsIWj"
-msgid "The CLI got no access. You can close this page."
-msgstr "La CLI no obtuvo acceso. Puedes cerrar esta página."
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.lsi4Oy"
-msgid "Login denied"
-msgstr "Inicio de sesión denegado"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.5hsJWP"
-msgid "The CLI got no access, because {email} isn't a staff account. Log in with your staff account, then run {command} again."
-msgstr "La CLI no pudo acceder porque {email} no es una cuenta del personal. Inicia sesión con tu cuenta del personal y vuelve a ejecutar {command}."
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.kGLcEt"
-msgid "This login needs a Zoonk staff account"
-msgstr "Este inicio de sesión requiere una cuenta del personal de Zoonk"
-
-#. The warning above Deny and Approve on the CLI login page: someone may have sent the learner this link to get into their account.
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.WqpdAH"
-msgid "Didn't start this login? Deny it."
-msgstr "¿No intentaste iniciar sesión? Recházalo."
-
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.v6Rcfx"
-msgid "If you approve"
-msgstr "Si lo apruebas"
-
-#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.ithLYC"
-msgid "Read production data"
-msgstr "Leer datos de producción"
-
-#. At the end of the Read production data row on the CLI login page: the CLI reads it as the person approving.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.mfReKm"
-msgid "as you"
-msgstr "en tu nombre"
-
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.7njD2Z"
-msgid "The CLI reads production data as {email}, such as accounts, plans and answers."
-msgstr "La CLI usa la cuenta {email} para leer datos de producción, como cuentas, planes y respuestas."
-
-#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.deulsC"
-msgid "Propose content fixes"
-msgstr "Proponer correcciones de contenido"
-
-#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.Ygnj_F"
-msgid "you approve"
-msgstr "que tú apruebas"
-
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.IpYj6L"
-msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
-msgstr "Puede proponer correcciones al contenido de los cursos. Cada una queda pendiente hasta que una persona la apruebe en Admin con una llave de acceso."
-
-#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.KWweZc"
-msgid "Repair plans"
-msgstr "Reparar planes"
-
-#. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.vA7UyT"
-msgid "after a release"
-msgstr "después de una actualización"
-
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.K3qArd"
-msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
-msgstr "Puede ejecutar las reparaciones que una versión agrega a los planes y al progreso de los estudiantes. Cada reparación queda registrada a tu nombre."
-
-#. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.hTEHLL"
-msgid "Stays logged in"
-msgstr "Mantiene la sesión iniciada"
-
-#. At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.jgHmoe"
-msgid "{count, plural, one {# day unused} other {# days unused}}"
-msgstr "{count, plural, one {# día sin uso} other {# días sin uso}}"
-
-#: src/app/[lang]/device/page.tsx
-msgctxt "xLjanC"
-msgid "Log in to the Zoonk CLI"
-msgstr "Iniciar sesión en la CLI de Zoonk"
-
-#: src/app/[lang]/device/page.tsx
-msgctxt "cLTMYs"
-msgid "Log in with your Zoonk staff account first. You'll come back here to approve it."
-msgstr "Primero inicia sesión con tu cuenta del personal de Zoonk. Luego volverás aquí para aprobar el acceso."
-
 #: src/app/[lang]/error.tsx
 #: src/components/errors/global-error-content.tsx
 msgctxt "shell.mShMz9"
 msgid "Go to the home page"
 msgstr "Ir a la página de inicio"
-
-#: src/app/[lang]/essay/[blockId]/page.tsx
-msgctxt "Jo0iJd"
-msgid "Writing practice"
-msgstr "Práctica de redacción"
-
-#: src/app/[lang]/essay/answers/[attemptId]/page.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Tu respuesta"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "UOYMne"
-msgid "Build a plan for {course}"
-msgstr "Crear un plan para {course}"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "CJ4yhP"
-msgid "Build a plan for the whole subject"
-msgstr "Crear un plan para toda la materia"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "xuyfqZ"
-msgid "I want to understand {topic} in depth"
-msgstr "Quiero entender {topic} a fondo"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/app/auth/callback/route.ts
-#: src/components/public/course-start-failure.tsx
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Reintentar"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "K6x1SC"
-msgid "We couldn't open the lesson. Try again, or log in to keep going."
-msgstr "No pudimos abrir la lección. Inténtalo de nuevo o inicia sesión para seguir."
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "ZGpU-B"
-msgid "Opening your lesson"
-msgstr "Abriendo tu lección"
-
-#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
-#: src/app/[lang]/learn/[lessonId]/lesson-ready-alternative.tsx
-msgctxt "9VWjJv"
-msgid "Ready to start now"
-msgstr "Puedes empezar ahora"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-ready-alternative.tsx
-msgctxt "P0sSfc"
-msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
-msgstr "{count, plural, one {Repasar # idea} other {Repasar # ideas}}"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-route-frame.tsx
-msgctxt "A6lEGi"
-msgid "About this lesson"
-msgstr "Sobre esta lección"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "FxoA1t"
-msgid "Getting your challenge ready"
-msgstr "Preparando tu desafío"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "Hi1o2F"
-msgid "This challenge isn't ready yet"
-msgstr "Este desafío aún no está listo"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "KPgx8T"
-msgid "Your challenge is ready"
-msgstr "Tu desafío está listo"
-
-#. [start-button] Button to start a lesson or challenge once it is ready.
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Empezar"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "NEAV17"
-msgid "We couldn't get this challenge ready"
-msgstr "No pudimos preparar este desafío"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "uaZ--2"
-msgid "Getting your lesson ready"
-msgstr "Preparando tu lección"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "zvNRS6"
-msgid "This lesson isn't ready yet"
-msgstr "Esta lección aún no está lista"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "4Wktrz"
-msgid "Your lesson is ready"
-msgstr "Tu lección está lista"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "_LfrbS"
-msgid "We couldn't get this lesson ready"
-msgstr "No pudimos preparar esta lección"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "UjSkiv"
-msgid "Getting it ready takes a few minutes."
-msgstr "La preparación toma unos minutos."
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "3x95yN"
-msgid "It takes a few minutes, and keeps going if you leave."
-msgstr "Tarda unos minutos y seguimos preparándola aunque salgas."
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "SSl2nr"
-msgid "Prepare"
-msgstr "Preparar"
-
-#: src/app/[lang]/m/[code]/page.tsx
-msgctxt "mindMapMaker.XZfQsi"
-msgid "A mind map shared with you"
-msgstr "Un mapa mental compartido contigo"
-
-#: src/app/[lang]/m/[code]/page.tsx
-msgctxt "mindMapMaker.CO3D3S"
-msgid "This map isn't shared anymore"
-msgstr "Este mapa ya no está compartido"
-
-#. A public mind map page's title in search results and the browser tab. {title} is the map's title.
-#: src/app/[lang]/map/[slug]/page.tsx
-msgctxt "mindMapMaker.ZNXpkZ"
-msgid "{title}: a mind map"
-msgstr "{title}: un mapa mental"
-
-#: src/app/[lang]/mistakes/practice/page.tsx
-msgctxt "HGnX5e"
-msgid "Practice mistakes"
-msgstr "Practicar errores"
-
-#: src/app/[lang]/pattern/[patternId]/page.tsx
-msgctxt "KS_o38"
-msgid "Mistake pattern"
-msgstr "Error recurrente"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "2p3fev"
-msgid "{count, plural, one {<strong>#</strong> lesson} other {<strong>#</strong> lessons}}"
-msgstr "{count, plural, one {<strong>#</strong> lección} other {<strong>#</strong> lecciones}}"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "616uX5"
-msgid "{count, plural, one {<strong>#</strong> phase} other {<strong>#</strong> phases}}"
-msgstr "{count, plural, one {<strong>#</strong> fase} other {<strong>#</strong> fases}}"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "A-ZnsR"
-msgid "A plan for {subject}"
-msgstr "Un plan para {subject}"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "ILuHAq"
-msgid "A study plan"
-msgstr "Un plan de estudio"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "3F537J"
-msgid "You get your own plan for the same goal. It starts from what you already know."
-msgstr "Tendrás tu propio plan para el mismo objetivo. Empezará con lo que ya sabes."
-
-#. Over the title of a study plan someone else shared with the reader.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "cEWf-F"
-msgid "Shared plan"
-msgstr "Plan compartido"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "B86AAq"
-msgid "We build you your own study plan for the same goal, from what you already know. Start free, no account needed."
-msgstr "Te preparamos tu propio plan de estudio para ese mismo objetivo, a partir de lo que ya sabes. Empieza gratis, sin necesidad de una cuenta."
-
-#. Button under a study plan someone else shared: the reader gets a plan of their own for the same goal.
-#. Button under a study plan someone else shared: the reader gets a plan of their own for the same subject.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-#: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
-msgctxt "_vV4SU"
-msgid "Start my own plan"
-msgstr "Crear mi propio plan"
-
-#. Heading over the list of a shared study plan's parts. “it” is the plan.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "3g1S8B"
-msgid "What's in it"
-msgstr "Qué incluye"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "TRZ5tN"
-msgid "{held} of {total}"
-msgstr "{held} de {total}"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "woJ8V6"
-msgid "This plan"
-msgstr "Este plan"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-#: src/components/pricing/plus-plan.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "gczcC5"
-msgid "Subscribe"
-msgstr "Suscribirte"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "2JMqAA"
-msgid "Make room"
-msgstr "Hacer espacio"
-
-#: src/app/[lang]/privacy/page.tsx
-msgctxt "afKQHy"
-msgid "Read Zoonk's privacy policy to understand how we use and protect your personal information."
-msgstr "Lee la política de privacidad de Zoonk para saber cómo usamos y protegemos tu información personal."
-
-#: src/app/[lang]/privacy/page.tsx
-msgctxt "vx0nkZ"
-msgid "Privacy Policy"
-msgstr "Política de privacidad"
-
-#: src/app/[lang]/pronunciation/page.tsx
-msgctxt "mSmk6Q"
-msgid "Say it again"
-msgstr "Dilo otra vez"
-
-#: src/app/[lang]/share-card/route.tsx
-#: src/components/marketing/home-chapters.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr "Quiero"
-
-#. The home page's one question. Portuguese says “objetivo” for goal.
-#: src/app/[lang]/share-card/route.tsx
-msgctxt "AaFZIp"
-msgid "What's your goal?"
-msgstr "¿Cuál es tu objetivo?"
-
-#. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
-#: src/app/[lang]/share-card/route.tsx
-msgctxt "SBEyRG"
-msgid "learn to draw portraits"
-msgstr "aprender a dibujar retratos"
-
-#: src/app/[lang]/study-reminders/unsubscribe/page.tsx
-msgctxt "QacXkK"
-msgid "Email reminders"
-msgstr "Recordatorios por correo electrónico"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.MXXJ7_"
-msgid "Nothing was changed."
-msgstr "No se cambió nada."
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.22mt47"
-msgid "Email reminders are off"
-msgstr "Recordatorios por correo electrónico desactivados"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.hvjqbs"
-msgid "This link is no longer active"
-msgstr "Este enlace ya no está activo"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.DekliR"
-msgid "Manage reminders"
-msgstr "Administrar recordatorios"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.DxPDlc"
-msgid "That didn't save. Try again."
-msgstr "No se guardó. Inténtalo de nuevo."
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.Ih9a17"
-msgid "They can be turned back on in Settings."
-msgstr "Puedes volver a activarlos en Configuración."
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.YvVUvF"
-msgid "Turn off email reminders"
-msgstr "Desactivar los recordatorios por correo"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.XZ-Fx6"
-msgid "Turn off"
-msgstr "Desactivar"
-
-#: src/app/[lang]/terms/page.tsx
-msgctxt "DaGtoz"
-msgid "Read Zoonk's terms of use to understand the rules and conditions for using our platform and services"
-msgstr "Lee los términos de uso de Zoonk para conocer las reglas y condiciones de uso de nuestra plataforma y nuestros servicios"
-
-#: src/app/[lang]/terms/page.tsx
-msgctxt "UhkSyx"
-msgid "Terms of Use"
-msgstr "Términos de uso"
-
-#. [step-kind] A test-out page's title in the browser.
-#: src/app/[lang]/test-out/[testOutId]/page.tsx
-msgctxt "stepKinds.xu6eM8"
-msgid "Test"
-msgstr "Prueba"
-
-#: src/app/[lang]/test-out/[testOutId]/page.tsx
-#: src/components/catalog-site/course-place.tsx
-msgctxt "KGN7UU"
-msgid "This chapter"
-msgstr "Este capítulo"
-
-#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
-#: src/app/[lang]/test-out/[testOutId]/page.tsx
-msgctxt "ZP9lOu"
-msgid "{language} {level}"
-msgstr "{language} {level}"
 
 #: src/app/[lang]/usage-data-notice.tsx
 msgctxt "publicFrame.zNLs8L"

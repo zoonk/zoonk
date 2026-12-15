@@ -6,1711 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
-#: src/app/[lang]/device/page.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/auth-gate.tsx
-#: src/components/login-bar-link.tsx
-#: src/components/public/public-header.tsx
-#: src/components/public/public-visitor-actions.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "ログイン"
-
-#: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
-#: src/components/auth-gate.tsx
-#: src/components/pricing/free-plan.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "d82w2J"
-msgid "Create a free account"
-msgstr "無料アカウントを作成する"
-
-#: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "PlBReU"
-msgid "Log out"
-msgstr "ログアウト"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "C81_uG"
-msgid "Logout"
-msgstr "ログアウト"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "U3l-Q9"
-msgid "Home page"
-msgstr "ホーム"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/components/catalog/catalog-not-found.tsx
-#: src/lib/categories/category.ts
-msgctxt "s-Ncqj"
-msgid "Explore courses"
-msgstr "コースを探す"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "ng8fsM"
-msgid "Start a goal"
-msgstr "目標を始める"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/pricing/pricing-words.ts
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "5Wwopw"
-msgid "Pricing"
-msgstr "料金"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "xIoGG9"
-msgid "Go to"
-msgstr "移動先"
-
-#. Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "CbsWrd"
-msgid "bug, problem, report, idea, suggestion, feature request, contact"
-msgstr "bug, バグ, 不具合, 問題, 報告, アイデア, 提案, 機能リクエスト, 要望, 問い合わせ"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
-msgctxt "G5YSJR"
-msgid "Send feedback"
-msgstr "フィードバックを送る"
-
-#. Words people type to find Keyboard shortcuts in the search, never shown. Add the words people use in this language.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "zK0l0A"
-msgid "keys, hotkeys, keyboard"
-msgstr "キー, ホットキー, キーボード, ショートカット, ショートカットキー"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "vzYPVX"
-msgid "Keyboard shortcuts"
-msgstr "キーボードショートカット"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
-#: src/components/public/public-footer.tsx
-msgctxt "tv5FG3"
-msgid "Blog"
-msgstr "ブログ"
-
-#. [support] The help area for contacting Zoonk.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/support/page.tsx
-#: src/app/[lang]/(app)/(settings)/support/support-content.tsx
-#: src/components/public/public-footer.tsx
-msgctxt "SENRqu"
-msgid "Help"
-msgstr "ヘルプ"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
-msgctxt "ChuNUI"
-msgid "Your plan"
-msgstr "学習計画"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "dXSivY"
-msgid "My account"
-msgstr "アカウント"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "y7pLO8"
-msgid "Mock exam {number}"
-msgstr "模試{number}"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "zP4GPk"
-msgid "Mock exams"
-msgstr "模試"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "42u92h"
-msgid "In the catalog"
-msgstr "カタログ内"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "zMX-mq"
-msgid "Ask {buddy}: “{question}”"
-msgstr "{buddy}に「{question}」と聞く"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "t-HGE_"
-msgid "opens the chat"
-msgstr "チャットが開きます"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "Q7LVft"
-msgid "Start a new goal: “{goal}”"
-msgstr "新しい目標「{goal}」を始める"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "MA35Hh"
-msgid "Start a goal: “{goal}”"
-msgstr "目標「{goal}」を始める"
-
-#. Heading over the option to ask the buddy the typed question.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-msgctxt "ZT0z9z"
-msgid "Ask"
-msgstr "質問する"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "Q25Oon"
-msgid "New goal"
-msgstr "新しい目標"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "レッスン一覧"
-
-#. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "hdvDgN"
-msgid "whole exam or one part"
-msgstr "模試全体または一部"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "g5EneG"
-msgid "Take a mock exam"
-msgstr "模試を受ける"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "AFQMLq"
-msgid "Practice your mistakes"
-msgstr "間違えた問題を練習する"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "z6HKe1"
-msgid "Ask {buddy}…"
-msgstr "{buddy}に聞く…"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "QTg-WT"
-msgid "Start a new goal"
-msgstr "新しい目標を始める"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-#: src/app/[lang]/session/page.tsx
-#: src/components/public/not-found-message.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "今日"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
-#: src/components/learn/journey-page-bar.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "学習計画"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "1L2nnA"
-msgid "Buddy"
-msgstr "相棒"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "T9w4Km"
-msgid "Glasses"
-msgstr "メガネ"
-
-#. Words people type to find the Collection in the search, never shown. Add the words people use in this language.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "rSFhKv"
-msgid "badges, trophy, medal"
-msgstr "バッジ、トロフィー、メダル"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/collection/page.tsx
-msgctxt "phAZoj"
-msgid "Collection"
-msgstr "コレクション"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
-msgctxt "g3GlDw"
-msgid "Mistakes notebook"
-msgstr "間違いノート"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "lX2csU"
-msgid "Certificates"
-msgstr "証明書"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/exam/page.tsx
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "試験"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "ONqlu6"
-msgid "Speaking"
-msgstr "スピーキング"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
-#: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-#: src/app/[lang]/mind-maps/study/page.tsx
-msgctxt "Z9Sg5E"
-msgid "Mind maps"
-msgstr "マインドマップ"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/logbook/page.tsx
-msgctxt "ca-yU-"
-msgid "Weekly summary"
-msgstr "週間まとめ"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/layout.tsx
-#: src/app/[lang]/(app)/(stats)/stats/page.tsx
-msgctxt "H3eDAS"
-msgid "Statistics"
-msgstr "統計"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "Ie60UL"
-msgid "Switch to {goal}"
-msgstr "{goal}に切り替える"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "wL7VAE"
-msgid "Actions"
-msgstr "操作"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "OXDyuT"
-msgid "Your goals"
-msgstr "目標"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "eclXxO"
-msgid "Quick explanations"
-msgstr "クイック解説"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/page.tsx
-msgctxt "D3idYv"
-msgid "Settings"
-msgstr "設定"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/profile/page.tsx
-msgctxt "itPgxd"
-msgid "Profile"
-msgstr "プロフィール"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/about-you/[question]/page.tsx
-#: src/app/[lang]/(app)/(settings)/settings/about-you/about-you-list.tsx
-#: src/app/[lang]/(app)/(settings)/settings/about-you/page.tsx
-msgctxt "c2z6MR"
-msgid "About you"
-msgstr "自分について"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "dVx3yz"
-msgid "Memory"
-msgstr "メモリ"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-msgctxt "R_6nsx"
-msgid "Subscription"
-msgstr "サブスクリプション"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-msgctxt "2GURQY"
-msgid "Appearance"
-msgstr "外観"
-
-#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
-#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
-msgctxt "PCSt5T"
-msgid "Preferences"
-msgstr "環境設定"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/reminders/page.tsx
-msgctxt "-vBFap"
-msgid "Reminders"
-msgstr "リマインダー"
-
-#. [language-label] Label for choosing the app language.
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-msgctxt "y1Z3or"
-msgid "Language"
-msgstr "言語"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "4tfrGE"
-msgid "Couldn't open your next step. Try again."
-msgstr "次のステップを開けませんでした。もう一度お試しください。"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-#: src/components/catalog/course-progress.tsx
-msgctxt "JIzivc"
-msgid "We couldn't switch goals. Try again."
-msgstr "目標を切り替えられませんでした。もう一度試してください。"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "検索・質問"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "z5av6z"
-msgid "Go to a page, run an action or ask a question."
-msgstr "ページを開いたり、操作を実行したり、質問したりできます。"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "キャンセル"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(catalog)/_components/search-dropdown-item.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
-#: src/components/public/not-found-search.tsx
-msgctxt "qpMObd"
-msgid "Search or ask…"
-msgstr "検索・質問…"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "閉じる"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "移動"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "開く"
-
-#: src/app/[lang]/(app)/(catalog)/_components/user-avatar-menu.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "6b2CRH"
-msgid "User menu"
-msgstr "ユーザーメニュー"
-
-#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "subscriberPlanName"
-msgid "Plus"
-msgstr "Plus"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx
-msgctxt "ZKtRoA"
-msgid "Skip to content"
-msgstr "本文に移動する"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "目標を決めて始める"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "_Zh44b"
-msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
-msgstr "学びたいことを教えてください。目標にたどり着くまでのレッスンを計画します。"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/mock/[blockId]/page.tsx
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "模試"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "学習"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "tKMlOc"
-msgid "Menu"
-msgstr "メニュー"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-#: src/components/catalog-site/catalog-index.tsx
-#: src/components/catalog-site/catalog-list.tsx
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "コース"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}、レベル{level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "レベル{level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "zF7Cth"
-msgid "Guest"
-msgstr "ゲスト"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "検索"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "JZy6jo"
-msgid "Sidebar"
-msgstr "サイドバー"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "eOJ4QU"
-msgid "Collapse sidebar"
-msgstr "サイドバーを折りたたむ"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar.tsx
-msgctxt "1JgBls"
-msgid "Expand sidebar"
-msgstr "サイドバーを展開する"
-
-#: src/app/[lang]/(app)/(learn)/buddy/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
-msgctxt "FRwDt3"
-msgid "Your buddy"
-msgstr "相棒"
-
-#: src/app/[lang]/(app)/(learn)/buddy/layout.tsx
-msgctxt "6YPtag"
-msgid "Your buddy answers your questions and adjusts your plan."
-msgstr "相棒が質問に答え、学習計画を調整します。"
-
-#: src/app/[lang]/(app)/(learn)/collection/page.tsx
-msgctxt "7Cr6_0"
-msgid "Glasses for your buddy and a medal for every challenge you win."
-msgstr "相棒用のメガネと、チャレンジに勝つたびにもらえるメダルです。"
-
-#: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
-msgctxt "dOgCSN"
-msgid "Chapter"
-msgstr "章"
-
-#: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
-msgctxt "LzFnTo"
-msgid "A chapter of your plan, with its lessons and how far you are."
-msgstr "学習計画に含まれる章のレッスンと進み具合を確認できます。"
-
-#: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
-msgctxt "xkB-8Z"
-msgid "Unit"
-msgstr "ユニット"
-
-#: src/app/[lang]/(app)/(learn)/content/units/[chapterId]/page.tsx
-msgctxt "9dC4eV"
-msgid "A unit of your language plan, with its lessons and how far you are."
-msgstr "語学の学習計画に含まれるユニットのレッスンと進み具合を確認できます。"
-
-#: src/app/[lang]/(app)/(learn)/exam/page.tsx
-msgctxt "KixPd0"
-msgid "Your exam's areas, how ready you are for each, and its mock exams."
-msgstr "試験の各分野とその準備状況、模試を確認できます。"
-
-#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
-msgctxt "6i9xFK"
-msgid "The lessons you finish and save, ready to do again anytime."
-msgstr "完了して保存したレッスンは、いつでももう一度学べます。"
-
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.tWUh3C"
-msgid "learn about “{title}”"
-msgstr "「{title}」について学ぶ"
-
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.k6e1HA"
-msgid "understand {title}"
-msgstr "{title}を理解する"
-
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "マインドマップ"
-
-#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
-msgctxt "kyte9_"
-msgid "We couldn't find this map"
-msgstr "このマインドマップが見つかりませんでした"
-
-#: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-msgctxt "JKdNG-"
-msgid "Each chapter's ideas on one map, to review how they connect."
-msgstr "章ごとにポイントを1枚のマップで見渡し、つながりを復習できます。"
-
-#: src/app/[lang]/(app)/(learn)/mistakes/page.tsx
-msgctxt "iY3_pj"
-msgid "The questions you got wrong, why, and practice until you get them right."
-msgstr "間違えた問題とその理由を振り返り、正解できるまで練習できます。"
-
-#: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
-msgctxt "OsH_hN"
-msgid "Mock exam, timed like the real one"
-msgstr "本番と同じ制限時間の模試"
-
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "Y32WR7"
-msgid "What you'll study until your goal, and what it covers."
-msgstr "目標に向けて学ぶことと、その範囲。"
-
-#: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
-#: src/app/[lang]/share-card/route.tsx
-#: src/components/auth-gate.tsx
-#: src/components/pricing/free-plan.tsx
-#: src/components/public/public-header.tsx
-#: src/components/public/public-start-bar.tsx
-#: src/components/public/public-visitor-actions.tsx
-#: src/components/public/visitor-start.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "学習計画を作る"
-
-#: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
-msgctxt "wRaHK-"
-msgid "Your plan at a glance"
-msgstr "学習計画の概要"
-
-#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
-msgctxt "LdUCtG"
-msgid "Speaking practice"
-msgstr "スピーキングの練習"
-
-#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
-msgctxt "wxCaBV"
-msgid "Calls in the language you're learning, at your level."
-msgstr "学習中の言語で、レベルに合った会話練習ができます。"
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "クイック解説"
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "続ける"
-
-#: src/app/[lang]/(app)/(learn)/today/page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "目標に向けた次のレッスン、復習、練習。"
-
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-msgctxt "GdIZ3t"
-msgid "Your study reminder was for {goal}."
-msgstr "「{goal}」の学習リマインダーでした。"
-
-#: src/app/[lang]/(app)/(learn)/today/reminder-goal-notice.tsx
-msgctxt "n1Whvj"
-msgid "Switch"
-msgstr "切り替える"
-
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "PcSnMu"
-msgid "You finished your {goal} goal."
-msgstr "目標「{goal}」を達成しました。"
-
-#. [status] Today's title while the learner's goal is paused.
-#: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
-msgctxt "C2iTEH"
-msgid "Paused"
-msgstr "一時停止中"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "学習計画ができました"
-
-#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Bk6B6r"
-msgid "Almost there"
-msgstr "もう少しです"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "8hg4ei"
-msgid "{count, plural, one {# question left} other {# questions left}}"
-msgstr "{count, plural, other {残り#問}}"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "学習計画を見る"
-
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-msgctxt "_pSoTA"
-msgid "A goal you started"
-msgstr "設定を始めた目標"
-
-#: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
-msgctxt "jAiADb"
-msgid "You didn't finish setting this up."
-msgstr "この目標の設定がまだ終わっていません。"
-
-#: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
-msgctxt "-3M8u-"
-msgid "Focus test"
-msgstr "重点診断"
-
-#: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
-msgctxt "ko7e4v"
-msgid "Quick questions that find where your study time should go"
-msgstr "いくつかの問題に答えるだけで、重点的に学ぶ分野がわかります"
-
-#: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "2n6ZiC"
-msgid "Language level test"
-msgstr "語学レベル診断テスト"
-
-#: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "Ye4GUJ"
-msgid "Find your level and skip what you know"
-msgstr "レベルを診断して、知っている内容をスキップ"
-
-#: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
-msgctxt "QZI9sA"
-msgid "Test what you know"
-msgstr "知っていることをテストする"
-
-#: src/app/[lang]/(app)/(onboarding)/placement-test/page.tsx
-msgctxt "42QSqg"
-msgid "Skip lessons you already know"
-msgstr "すでに知っているレッスンをスキップ"
-
-#: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
-msgctxt "5IXcDF"
-msgid "Your lessons in order, a few at a time."
-msgstr "レッスンを順番に、いくつかずつ。"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "8Dn3GJ"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
-msgstr "{chapters, plural, other {#章}} · {lessons, plural, other {#レッスン}}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "Cr5XrH"
-msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
-msgstr "{count, plural, other {ほかに#章}}"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "vdOiSM"
-msgid "Your plan starts at this chapter and follows the course from there."
-msgstr "学習計画はこの章から始まり、そこからコースに沿って進みます。"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "どのくらい知っていますか？"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "Vkso7b"
-msgid "Your plan follows this course."
-msgstr "学習計画はこのコースに沿って進みます。"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
-msgctxt "1bImNc"
-msgid "Starting your plan…"
-msgstr "学習計画を準備しています…"
-
-#. [course-heading] Page title for starting the named course as a learning goal.
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "6e3fLf"
-msgid "Start {course}"
-msgstr "「{course}」を始める"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "9m9h0p"
-msgid "Start a course"
-msgstr "コースを始める"
-
-#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-msgctxt "qHRoxo"
-msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
-msgstr "このコースの言語は{courseLanguage}です。レッスンは{language}で行います。"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/app/[lang]/(home)/page.tsx
-#: src/components/catalog-site/catalog-index.tsx
-#: src/components/public/start-free-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "アカウントなしで、無料で始められます。"
-
-#: src/app/[lang]/(app)/(onboarding)/start/page.tsx
-msgctxt "7cVzsA"
-msgid "Write what you want to achieve in your own words. Zoonk asks only what's missing and builds your plan. Start free, no account needed."
-msgstr "達成したいことを自分の言葉で書いてください。Zoonkは足りないことだけを尋ね、学習計画を作ります。無料で始められ、アカウントも必要ありません。"
-
-#: src/app/[lang]/(app)/(onboarding)/start/page.tsx
-msgctxt "G4ZsrK"
-msgid "Start with your goal"
-msgstr "目標から始める"
-
-#: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
-msgctxt "l1XTI5"
-msgid "Follow us"
-msgstr "フォローする"
-
-#. A row on the Help page that opens the list of Zoonk's blog and social media profiles.
-#: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
-msgctxt "IeZwYU"
-msgid "Follow Zoonk"
-msgstr "Zoonkをフォロー"
-
-#. At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists.
-#: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
-msgctxt "f2NTZG"
-msgid "{count, plural, one {# place} other {# places}}"
-msgstr "{count, plural, other {#件}}"
-
-#: src/app/[lang]/(app)/(settings)/_components/settings-aside.tsx
-#: src/app/[lang]/(app)/(settings)/layout.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "95pnlV"
-msgid "Your account"
-msgstr "アカウント"
-
-#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
-msgctxt "settingsPrivacy"
-msgid "Privacy"
-msgstr "プライバシー"
-
-#. Study reminders are off: the value beside the Reminders row in Settings
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "remindersOff"
-msgid "Off"
-msgstr "オフ"
-
-#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
-#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-msgctxt "v9voib"
-msgid "{answered} of {total}"
-msgstr "{answered}/{total}"
-
-#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
-msgctxt "IPuXf7"
-msgid "Log in again"
-msgstr "もう一度ログインする"
-
-#. Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty.
-#. Shown on a certificate where the learner's name goes, until they add one to their profile.
-#: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
-#: src/lib/certificates/certificate-view.ts
-msgctxt "vlKhIl"
-msgid "Your name"
-msgstr "氏名"
-
-#: src/app/[lang]/(app)/(settings)/profile/page.tsx
-msgctxt "I4oZQq"
-msgid "Your name, username and account on Zoonk."
-msgstr "Zoonkでの名前、ユーザー名、アカウントの設定です。"
-
-#. [profile-or-buddy-name] Label for the learner’s profile name.
-#: src/app/[lang]/(app)/(settings)/profile/page.tsx
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "名前"
-
-#: src/app/[lang]/(app)/(settings)/profile/page.tsx
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "JCIgkj"
-msgid "Username"
-msgstr "ユーザー名"
-
-#. The name of a passkey the person hasn't named yet, in their list of passkeys.
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "unnamedPasskey"
-msgid "Passkey"
-msgstr "パスキー"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "IKuKBl"
-msgid "Passkey name"
-msgstr "パスキー名"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "0gDM9C"
-msgid "Such as “MacBook” or “Phone”"
-msgstr "「MacBook」や「スマートフォン」など"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "2Hinlp"
-msgid "Rename passkey"
-msgstr "パスキー名の変更"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "YhaU4B"
-msgid "Delete “{name}”?"
-msgstr "「{name}」を削除しますか？"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "JrYshd"
-msgid "It won't approve content fixes anymore. You'll confirm with one of your passkeys first."
-msgstr "このパスキーではコンテンツの修正を承認できなくなります。削除する前に、登録済みのパスキーで本人確認を行います。"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "-G_yv9"
-msgid "Delete passkey"
-msgstr "パスキーを削除する"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "AadXSK"
-msgid "This device already has a passkey for your account."
-msgstr "この端末には、すでにアカウントのパスキーが登録されています。"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-#: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
-msgctxt "kaDIbJ"
-msgid "That didn't work. Try again in a moment."
-msgstr "うまくいきませんでした。少し待ってからもう一度お試しください。"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "Cuv8_X"
-msgid "That wasn't confirmed with one of your passkeys. Try again."
-msgstr "登録済みのパスキーで本人確認ができませんでした。もう一度お試しください。"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "jUqYir"
-msgid "Added {date}"
-msgstr "{date}に追加"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "_IFxIZ"
-msgid "Options for “{name}”"
-msgstr "「{name}」の操作"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "iXNbPf"
-msgid "Rename"
-msgstr "名前を変更する"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "削除"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "7r5z0J"
-msgid "You'll confirm with one of your passkeys first"
-msgstr "まず、登録済みのパスキーのいずれかで認証します"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "guwku_"
-msgid "Your fingerprint, face or screen lock on this device"
-msgstr "この端末の指紋認証、顔認証、画面ロック"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "Ck5euH"
-msgid "Add a passkey"
-msgstr "パスキーを追加する"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "追加"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "QnlAGt"
-msgid "For your security, log in again, then add your passkey."
-msgstr "セキュリティ保護のため、もう一度ログインしてからパスキーを追加してください。"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
-msgctxt "ASrBq8"
-msgid "Passkeys"
-msgstr "パスキー"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
-msgctxt "G9nqiW"
-msgid "You approve content fixes in Admin with a passkey."
-msgstr "Adminでは、パスキーを使ってコンテンツの修正を承認します。"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "1SvspN"
-msgid "Checking..."
-msgstr "確認しています…"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "9N4_rz"
-msgid "{username} is available"
-msgstr "{username}は使えます"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "R76cpj"
-msgid "{username} is already taken"
-msgstr "{username}はすでに使われています"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "dJOFyo"
-msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr "3〜30文字。半角の英小文字（a–z）、数字、アンダースコアのみ使えます。"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "GrnZDN"
-msgid "Saved."
-msgstr "保存しました。"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "D4cYHr"
-msgid "Use 150 characters or fewer."
-msgstr "150文字以内で入力してください。"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "jvo0vs"
-msgid "Save"
-msgstr "保存"
-
-#: src/app/[lang]/(app)/(settings)/settings/about-you/about-you-list.tsx
-msgctxt "T4HBHi"
-msgid "Your answers shape your examples and your buddy."
-msgstr "回答内容によって、例や相棒が変わります。"
-
-#: src/app/[lang]/(app)/(settings)/settings/about-you/page.tsx
-msgctxt "40quiV"
-msgid "Your answers shape your examples and your buddy. Everything is optional."
-msgstr "回答は、学習で使う例や相棒に反映されます。回答はすべて任意です。"
-
-#: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
-msgctxt "LCU3Qs"
-msgid "See, correct or delete what Zoonk remembers about you."
-msgstr "Zoonkが覚えている情報を確認、修正、削除できます。"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "wyxJrL"
-msgid "Delete account"
-msgstr "アカウントを削除する"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "lNbJX1"
-msgid "Delete…"
-msgstr "削除…"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "TcCxtt"
-msgid "Delete your account?"
-msgstr "アカウントを削除しますか？"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "yF2UF2"
-msgid "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone."
-msgstr "目標、学習計画、進捗、メモリ、アップロードしたファイルが完全に削除されます。元には戻せません。"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "OR6zpA"
-msgid "We couldn't delete your account. Try again or email hello@zoonk.com."
-msgstr "アカウントを削除できませんでした。もう一度試すか、hello@zoonk.comまでメールでご連絡ください。"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "Sk9SL5"
-msgid "Delete my account"
-msgstr "アカウントを削除する"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-msgctxt "RpdJZF"
-msgid "For your security, log in again, then delete your account."
-msgstr "安全のため、もう一度ログインしてからアカウントを削除してください。"
-
-#. Shown only to subscribers, in the box that deletes their account.
-#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
-msgctxt "B62Z1j"
-msgid "Deleting your account ends Plus right away."
-msgstr "アカウントを削除すると、Plusもすぐに終了します。"
-
-#. Shown only to subscribers, in the box that deletes their account.
-#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
-msgctxt "4NWY-o"
-msgid "Deleting your account doesn't cancel Plus from the App Store. Cancel it there."
-msgstr "アカウントを削除しても、App Storeで購入したPlusは解約されません。App Storeで解約してください。"
-
-#. Shown only to subscribers, in the box that deletes their account.
-#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
-msgctxt "2ZLZD5"
-msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it there."
-msgstr "アカウントを削除しても、Google Playで購入したPlusは解約されません。Google Playで解約してください。"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/export-data-row.tsx
-msgctxt "y8jK2R"
-msgid "A copy of your data"
-msgstr "データのコピー"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
-msgctxt "s8-igB"
-msgid "Your usage data, a copy of your data, and deleting your account."
-msgstr "利用状況のデータ、データのコピー、アカウントの削除について。"
-
-#: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
-msgctxt "ZTyMjO"
-msgid "Your data"
-msgstr "データ"
-
-#: src/app/[lang]/(app)/(settings)/settings/reminders/page.tsx
-msgctxt "cwph5l"
-msgid "Choose when Zoonk reminds you to study, by email or push notification."
-msgstr "Zoonkからメールやプッシュ通知で学習のお知らせを受け取る時刻を設定できます。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "wBf7zr"
-msgid "We couldn't cancel Plus. Try again or email {email}."
-msgstr "Plusを解約できませんでした。もう一度試すか、{email}までメールでご連絡ください。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "ieflON"
-msgid "hello@zoonk.com"
-msgstr "hello@zoonk.com"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "cEOHN2"
-msgid "Cancel Plus"
-msgstr "Plusの解約"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "2LA7kt"
-msgid "Cancel Plus?"
-msgstr "Plusを解約しますか？"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "nPxPkN"
-msgid "Plus ends right away, and you won't be charged again."
-msgstr "Plusはすぐに終了し、それ以降は請求されません。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "MUSFX9"
-msgid "You have Plus until <mono>{date}</mono>."
-msgstr "Plusは<mono>{date}</mono>まで利用できます。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-msgctxt "ZwO-lB"
-msgid "You keep Plus until the end of the period you already paid for."
-msgstr "お支払い済みの期間が終わるまで、引き続きPlusを利用できます。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/cancel-plus-button.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/keep-plus-button.tsx
-msgctxt "KLKQ8N"
-msgid "Keep Plus"
-msgstr "Plusを継続する"
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "3a5wL8"
-msgid "Active"
-msgstr "有効"
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "1y_a8B"
-msgid "Ending"
-msgstr "終了予定"
-
-#. Beside Plus on the subscription page when the last renewal payment didn't go through.
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "qV-TFm"
-msgid "Payment failed"
-msgstr "支払いに失敗しました"
-
-#. At the end of the “Through the website” row on the subscription page, once the learner canceled Plus and it runs to its end date.
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "PFtMy9"
-msgid "Canceled"
-msgstr "解約済み"
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-#: src/components/pricing/pricing-words.ts
-#: src/components/pricing/studio-month.tsx
-msgctxt "lOdoIb"
-msgid "Plus"
-msgstr "Plus"
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-msgctxt "HkeWp4"
-msgid "Your last renewal payment failed."
-msgstr "前回の更新料金を決済できませんでした。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-msgctxt "oESc06"
-msgid "What's included"
-msgstr "プランの内容"
-
-#. On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-msgctxt "7ZqfhJ"
-msgid "{left, number} of {total, number} left"
-msgstr "残り{left, number}/{total, number}"
-
-#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "レッスン"
-
-#. On the Free card of the subscription page, names how many goals a learner can follow at the same time.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-msgctxt "P6Ufj7"
-msgid "Goals at once"
-msgstr "同時に設定できる目標数"
-
-#. On the Free card of the subscription page, names the files a learner can upload today.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-msgctxt "2mLJuF"
-msgid "Uploads today"
-msgstr "今日のアップロード数"
-
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-#: src/components/pricing/pricing-words.ts
-#: src/components/pricing/studio-month.tsx
-msgctxt "tf1lIh"
-msgid "Free"
-msgstr "無料プラン"
-
-#. On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan.
-#: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
-#: src/components/pricing/free-plan.tsx
-msgctxt "RRkxkO"
-msgid "What you have now"
-msgstr "現在利用中"
-
-#: src/app/[lang]/(app)/(settings)/subscription/keep-plus-button.tsx
-msgctxt "S4ds_U"
-msgid "We couldn't keep Plus. Try again or email hello@zoonk.com."
-msgstr "Plusを継続できませんでした。もう一度試すか、hello@zoonk.comまでメールでご連絡ください。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "YrbiTE"
-msgid "Plus ends on <mono>{date}</mono>."
-msgstr "Plusは<mono>{date}</mono>に終了します。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "AucmVG"
-msgid "Renews on <mono>{date}</mono>."
-msgstr "<mono>{date}</mono>に更新されます。"
-
-#. Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "LYjoKj"
-msgid "renews"
-msgstr "更新"
-
-#. Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "8GUGZj"
-msgid "until"
-msgstr "まで"
-
-#. On the Plus card of the subscription page, beside the big date: how many days are left until it.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-date-line.tsx
-msgctxt "khvvt9"
-msgid "{count, plural, one {# day left} other {# days left}}"
-msgstr "{count, plural, other {残り#日}}"
-
-#. On the subscription page, labels Plus bought in the App Store, where it's managed.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "eHa_2N"
-msgid "Through the App Store"
-msgstr "App Store経由"
-
-#. On the subscription page, labels Plus bought in Google Play, where it's managed.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "4n7IeB"
-msgid "Through Google Play"
-msgstr "Google Play経由"
-
-#. On the subscription page, labels Plus that Zoonk added to the learner's account for free.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "DAp_NJ"
-msgid "Added by Zoonk"
-msgstr "Zoonkから追加"
-
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "2OvvJx"
-msgid "Write to us"
-msgstr "問い合わせる"
-
-#. On the subscription page, labels Plus bought on the Zoonk website, where it's managed.
-#: src/app/[lang]/(app)/(settings)/subscription/plan-source-row.tsx
-msgctxt "gTWrWX"
-msgid "Through the website"
-msgstr "ウェブサイト経由"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "kRo_Bd"
-msgid "Turning on Plus"
-msgstr "Plusを有効にしています"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "IKKpDh"
-msgid "Still working on it"
-msgstr "引き続き処理しています"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "keMwvL"
-msgid "This takes a few seconds."
-msgstr "数秒かかります。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "rZZrf-"
-msgid "Plus will show up here once your payment is confirmed."
-msgstr "お支払いが確認でき次第、ここにPlusが表示されます。"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "n1-iuP"
-msgid "Confirming your payment…"
-msgstr "お支払いを確認しています…"
-
-#: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
-msgctxt "1A8Z_l"
-msgid "Check again"
-msgstr "もう一度確認する"
-
-#: src/app/[lang]/(app)/(settings)/support/page.tsx
-msgctxt "e60J1V"
-msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "質問や問題の報告、アイデアをお寄せください。メールでお返事します。"
-
-#: src/app/[lang]/(app)/(settings)/support/support-content.tsx
-msgctxt "KnyiLt"
-msgid "We answer by email."
-msgstr "メールで回答します。"
-
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-msgctxt "40z5xB"
-msgid "No statistics yet"
-msgstr "まだ統計データがありません"
-
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-msgctxt "EpdL-z"
-msgid "They show up after your first lesson."
-msgstr "最初のレッスンを終えると表示されます。"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "過去12か月"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "過去6か月"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
-#: src/lib/public/public-labels.ts
-msgctxt "9uOFF3"
-msgid "Overview"
-msgstr "概要"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
-msgctxt "QbGIBZ"
-msgid "Your stats"
-msgstr "学習データ"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/level/page.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "y1Qr81"
-msgid "Level"
-msgstr "レベル"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/energy/page.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "cVpmV7"
-msgid "Energy"
-msgstr "エネルギー"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/activity/page.tsx
-msgctxt "ZmlNQ3"
-msgid "Activity"
-msgstr "学習量"
-
-#. [accuracy-rate] The share of answers that were correct.
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/score/page.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "yQlMuI"
-msgid "Right answers"
-msgstr "正解率"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/patterns/page.tsx
-msgctxt "BCauSf"
-msgid "Patterns"
-msgstr "傾向"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "eos-eP"
-msgid "No study"
-msgstr "学習なし"
-
-#. At the end of the free plan's row in a picture of a month of study: its lessons.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-#: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/components/catalog-site/course-outline-section.tsx
-#: src/components/catalog-site/course-place.tsx
-#: src/components/pricing/studio-month.tsx
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {#レッスン}}"
-
-#. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "activityLegend.I5NMJ8"
-msgid "More"
-msgstr "多い"
-
-#. Legend of a heatmap, from the lightest to the darkest squares.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "activityLegend.Xsvev8"
-msgid "Activity from less to more"
-msgstr "活動量の少ない順"
-
-#. The light end of a heatmap's legend: less activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "activityLegend.mFYgAX"
-msgid "Less"
-msgstr "少ない"
-
-#. [activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "activityLegendStudyTime"
-msgid "Study time"
-msgstr "学習時間"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "MnYAxL"
-msgid "Activity by day"
-msgstr "日ごとの学習量"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-msgctxt "1e-UpX"
-msgid "{count, plural, one {# day studied} other {# days studied}}"
-msgstr "{count, plural, other {#日学習}}"
-
-#: src/app/[lang]/(app)/(stats)/activity/page.tsx
-msgctxt "HvTZOc"
-msgid "The days you studied, lessons finished and time spent learning."
-msgstr "勉強した日、完了したレッスン、学習にかけた時間。"
-
-#. A chart day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "VmQeBl"
-msgid "No Energy recorded"
-msgstr "エネルギーの記録なし"
-
-#. A chart day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "J89SkG"
-msgid "{percentage} Energy"
-msgstr "エネルギー{percentage}"
-
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "OIM20v"
-msgid "Past 30 days"
-msgstr "過去30日間"
-
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "ayzwJ0"
-msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, =0 {満タンの日なし} other {満タンの日は#日}}"
-
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "0i1UHO"
-msgid "Energy by day"
-msgstr "日別のエネルギー"
-
-#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "FTi3b8"
-msgid "{percentage} today"
-msgstr "今日：{percentage}"
-
-#: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "wSjCCg"
-msgid "Your Energy now and over the past 12 months."
-msgstr "現在と過去12か月のエネルギーを確認できます。"
-
-#: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
-msgctxt "CIQa5T"
-msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
-msgstr "{color, select, white {白帯} yellow {黄帯} orange {オレンジ帯} green {緑帯} blue {青帯} purple {紫帯} brown {茶帯} red {赤帯} gray {グレー帯} black {黒帯} other {帯}}"
-
-#. [belt-status] Indicates that the learner has earned the belt.
-#: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
-msgctxt "Ysr8td"
-msgid "Earned"
-msgstr "獲得済み"
-
-#: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
-msgctxt "6_aEFZ"
-msgid "Upcoming"
-msgstr "これから"
-
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "SeonFl"
-msgid "Every belt earned"
-msgstr "すべての帯を獲得済み"
-
-#. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "CBM6im"
-msgid "{points} BP to go"
-msgstr "次のレベルまで{points}脳力"
-
-#. [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "3q3PUS"
-msgid "{level} {belt}"
-msgstr "{level} {belt}"
-
-#. The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "fcfkWl"
-msgid "{points} BP"
-msgstr "{points}脳力"
-
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "GfOLmq"
-msgid "Belts"
-msgstr "帯一覧"
-
-#. Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”.
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "LgO7Yb"
-msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Next}} at {points} BP"
-msgstr "{color, select, white {白帯} yellow {黄帯} orange {オレンジ帯} green {緑帯} blue {青帯} purple {紫帯} brown {茶帯} red {赤帯} gray {グレー帯} black {黒帯} other {次}}は{points}脳力から"
-
-#: src/app/[lang]/(app)/(stats)/level/page.tsx
-msgctxt "Wzw2i9"
-msgid "Your belt, level and Brain Power."
-msgstr "帯・レベル・脳力を確認できます。"
-
-#: src/app/[lang]/(app)/(stats)/patterns/page.tsx
-msgctxt "eBJm5e"
-msgid "See when you perform best over the past 90 days."
-msgstr "過去90日間で、正答率が最も高かった曜日や時間帯を確認できます。"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-msgctxt "yJxUpG"
-msgid "Not enough answers yet"
-msgstr "まだ回答数が足りません"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-msgctxt "VcCKQU"
-msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
-msgstr "{count, plural, =0 {回答なし} other {#件の回答}}"
-
-#. A chart tooltip's last line for a weekday or a time of day with fewer answers than it needs before its score counts as a pattern, such as “7 answers, needs 10 to count”.
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
-msgctxt "l0d7rx"
-msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number} to count"
-msgstr "{count, plural, other {#件の回答}}、傾向の判定には{minimum, number}件必要"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "HHFpcy"
-msgid "Best day"
-msgstr "正答率が最も高い曜日"
-
-#. Says what a chart's bars measure and over how long: the share of answers right in the past 90 days.
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-msgctxt "43rSSh"
-msgid "% right · 90 days"
-msgstr "正答率％ · 90日間"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-charts.tsx
-msgctxt "6zhrlX"
-msgid "By day"
-msgstr "日別"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "00_IyC"
-msgid "Night"
-msgstr "深夜・早朝"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "_kzk_m"
-msgid "Morning"
-msgstr "朝"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mF-J9o"
-msgid "Afternoon"
-msgstr "午後"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mPEpnN"
-msgid "Evening"
-msgstr "夜"
-
-#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "7TFSMr"
-msgid "<big>Same</big><small> every day</small>"
-msgstr "<big>同じ</big><small>毎日</small>"
-
-#: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "IrWIWh"
-msgid "Answer more questions to see when you do best."
-msgstr "問題にもっと答えると、いちばん成績がよい曜日や時間帯がわかります。"
-
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
-msgctxt "Vs3Dde"
-msgid "By time of day"
-msgstr "時間帯別"
-
-#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
-msgctxt "dFW9lU"
-msgid "Best time"
-msgstr "調子のよい時間帯"
-
-#: src/app/[lang]/(app)/(stats)/score/page.tsx
-msgctxt "-JqpHp"
-msgid "See your answer accuracy and weekly trend over the past 90 days."
-msgstr "過去90日間の正答率と週ごとの変化を確認できます。"
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart-figure.tsx
-msgctxt "33eat_"
-msgid "Weekly score trend"
-msgstr "週ごとのスコアの推移"
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart-figure.tsx
-msgctxt "i2_Jga"
-msgid "{score} across {count, plural, one {# answer} other {# answers}}"
-msgstr "{score}（{count, plural, other {#問に回答}}）"
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart-figure.tsx
-msgctxt "l-oCrn"
-msgid "{label}: {score} across {count, plural, one {# answer} other {# answers}}"
-msgstr "{label}：{score}（{count, plural, other {#問に回答}}）"
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart-plot.tsx
-msgctxt "q9WSEF"
-msgid "{count, plural, one {# answer} other {# answers}}"
-msgstr "{count, plural, other {#問に回答}}"
-
-#: src/app/[lang]/(app)/(stats)/score/score-chart.tsx
-msgctxt "kUPk1B"
-msgid "Your trend shows after two weeks of study"
-msgstr "2週間学習するとスコアの推移が表示されます"
-
-#: src/app/[lang]/(app)/(stats)/score/score-stats.tsx
-msgctxt "ElicHU"
-msgid "{correct} of {total} right in the last {days} days"
-msgstr "{correct}／{total}問正解（過去{days}日間）"
-
-#: src/app/[lang]/(app)/(stats)/stats/page.tsx
-msgctxt "XkGvpG"
-msgid "Your belt, Energy, days studied, right answers and when you do best."
-msgstr "帯、脳力、勉強した日、正解数、調子のよい時間帯。"
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "CjJYVQ"
-msgid "Days studied"
-msgstr "学習した日数"
-
-#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "7glvtK"
-msgid "Same"
-msgstr "同じ"
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "mv7893"
-msgid "Start a lesson"
-msgstr "レッスンを始める"
-
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "kvjzxh"
@@ -1750,6 +45,14 @@ msgctxt "BGwIJy"
 msgid "Chapter {number} of {total}"
 msgstr "第{number}章（全{total}章）"
 
+#. On the Free card of the subscription page, names the lessons a learner can start in 30 days.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "レッスン"
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "xdVKg5"
 msgid "This chapter's lessons are prepared when you start."
@@ -1769,6 +72,12 @@ msgstr "このコースは{language}でも学べます。"
 msgctxt "marketing.o9QvTP"
 msgid "Before you start"
 msgstr "始める前に"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "8Dn3GJ"
+msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
+msgstr "{chapters, plural, other {#章}} · {lessons, plural, other {#レッスン}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.m7iCH6"
@@ -1817,6 +126,16 @@ msgid "Lesson {number} · {duration}"
 msgstr "レッスン{number} · {duration}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/components/catalog-site/catalog-index.tsx
+#: src/components/catalog-site/catalog-list.tsx
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "コース"
+
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.es-KvT"
 msgid "A plan of short lessons, starting at your level"
 msgstr "自分に合ったレベルから始められる、短いレッスンの学習計画"
@@ -1853,50 +172,2268 @@ msgctxt "_qSEiw"
 msgid "Learn {course}: online course"
 msgstr "{course}を学ぶオンライン講座"
 
-#: src/app/[lang]/(courses)/courses/page.tsx
-msgctxt "eaiDoo"
-msgid "Online courses to learn with AI: science, math, languages, exam prep and more. Pick one and get your own study plan, in short interactive lessons. Start free."
-msgstr "AIと学べるオンラインコース：科学、数学、語学、試験対策など。コースを選ぶと、自分に合った学習計画を短い対話型レッスンで進められます。無料で始められます。"
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/account-dropdown-item.tsx
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-account-button.tsx
+#: src/app/[lang]/(instant)/device/page.tsx
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/components/auth-gate.tsx
+#: src/components/login-bar-link.tsx
+#: src/components/public/public-header.tsx
+#: src/components/public/public-visitor-actions.tsx
+#: src/components/public/start-lesson-button.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "ログイン"
 
-#. A search result's title for the list of every course.
-#: src/app/[lang]/(courses)/courses/page.tsx
-msgctxt "kSPTko"
-msgid "Online courses with your own study plan"
-msgstr "自分に合った学習計画で学べるオンラインコース"
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/account-dropdown-item.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-account-button.tsx
+#: src/components/auth-gate.tsx
+#: src/components/pricing/free-plan.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "d82w2J"
+msgid "Create a free account"
+msgstr "無料アカウントを作成する"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/account-dropdown-item.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "ログアウト"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "C81_uG"
+msgid "Logout"
+msgstr "ログアウト"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "U3l-Q9"
+msgid "Home page"
+msgstr "ホーム"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/components/catalog/catalog-not-found.tsx
+#: src/lib/categories/category.ts
+msgctxt "s-Ncqj"
+msgid "Explore courses"
+msgstr "コースを探す"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "目標を始める"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/components/pricing/pricing-words.ts
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr "料金"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "xIoGG9"
+msgid "Go to"
+msgstr "移動先"
+
+#. Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "CbsWrd"
+msgid "bug, problem, report, idea, suggestion, feature request, contact"
+msgstr "bug, バグ, 不具合, 問題, 報告, アイデア, 提案, 機能リクエスト, 要望, 問い合わせ"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-links.tsx
+msgctxt "G5YSJR"
+msgid "Send feedback"
+msgstr "フィードバックを送る"
+
+#. Words people type to find Keyboard shortcuts in the search, never shown. Add the words people use in this language.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "zK0l0A"
+msgid "keys, hotkeys, keyboard"
+msgstr "キー, ホットキー, キーボード, ショートカット, ショートカットキー"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "vzYPVX"
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/follow-us.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "tv5FG3"
+msgid "Blog"
+msgstr "ブログ"
+
+#. [support] The help area for contacting Zoonk.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/support/page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/support/support-content.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "SENRqu"
+msgid "Help"
+msgstr "ヘルプ"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/[goalId]/page.tsx
+msgctxt "ChuNUI"
+msgid "Your plan"
+msgstr "学習計画"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "dXSivY"
+msgid "My account"
+msgstr "アカウント"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "y7pLO8"
+msgid "Mock exam {number}"
+msgstr "模試{number}"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/mock/new/page.tsx
+msgctxt "zP4GPk"
+msgid "Mock exams"
+msgstr "模試"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "42u92h"
+msgid "In the catalog"
+msgstr "カタログ内"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "zMX-mq"
+msgid "Ask {buddy}: “{question}”"
+msgstr "{buddy}に「{question}」と聞く"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "t-HGE_"
+msgid "opens the chat"
+msgstr "チャットが開きます"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "Q7LVft"
+msgid "Start a new goal: “{goal}”"
+msgstr "新しい目標「{goal}」を始める"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "MA35Hh"
+msgid "Start a goal: “{goal}”"
+msgstr "目標「{goal}」を始める"
+
+#. Heading over the option to ask the buddy the typed question.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+msgctxt "ZT0z9z"
+msgid "Ask"
+msgstr "質問する"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-no-goal.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-goal-paused.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "新しい目標"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/lessons/page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "レッスン一覧"
+
+#. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "hdvDgN"
+msgid "whole exam or one part"
+msgstr "模試全体または一部"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/mock/new/page.tsx
+msgctxt "g5EneG"
+msgid "Take a mock exam"
+msgstr "模試を受ける"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "AFQMLq"
+msgid "Practice your mistakes"
+msgstr "間違えた問題を練習する"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "z6HKe1"
+msgid "Ask {buddy}…"
+msgstr "{buddy}に聞く…"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "QTg-WT"
+msgid "Start a new goal"
+msgstr "新しい目標を始める"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/today/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-goal-paused.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/progress-empty-state.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+#: src/app/[lang]/(instant)/session/page.tsx
+#: src/components/public/not-found-message.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "今日"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/[subject]/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-no-goal.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-skeleton.tsx
+#: src/components/learn/journey-page-bar.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "学習計画"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "1L2nnA"
+msgid "Buddy"
+msgstr "相棒"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "T9w4Km"
+msgid "Glasses"
+msgstr "メガネ"
+
+#. Words people type to find the Collection in the search, never shown. Add the words people use in this language.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "rSFhKv"
+msgid "badges, trophy, medal"
+msgstr "バッジ、トロフィー、メダル"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/collection/page.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "コレクション"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/mistakes/page.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "間違いノート"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/certificates/page.tsx
+msgctxt "lX2csU"
+msgid "Certificates"
+msgstr "証明書"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/exam/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/mock/new/page.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "試験"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "スピーキング"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/page.tsx
+#: src/app/[lang]/(instant)/mind-maps/study/page.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "マインドマップ"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/logbook/page.tsx
+msgctxt "ca-yU-"
+msgid "Weekly summary"
+msgstr "週間まとめ"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/page.tsx
+msgctxt "H3eDAS"
+msgid "Statistics"
+msgstr "統計"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "Ie60UL"
+msgid "Switch to {goal}"
+msgstr "{goal}に切り替える"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "wL7VAE"
+msgid "Actions"
+msgstr "操作"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "OXDyuT"
+msgid "Your goals"
+msgstr "目標"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "eclXxO"
+msgid "Quick explanations"
+msgstr "クイック解説"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/page.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "設定"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/page.tsx
+msgctxt "itPgxd"
+msgid "Profile"
+msgstr "プロフィール"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/[question]/page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/about-you-list.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/page.tsx
+msgctxt "c2z6MR"
+msgid "About you"
+msgstr "自分について"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/memory/page.tsx
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "dVx3yz"
+msgid "Memory"
+msgstr "メモリ"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/subscription-plans.tsx
+msgctxt "R_6nsx"
+msgid "Subscription"
+msgstr "サブスクリプション"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+msgctxt "2GURQY"
+msgid "Appearance"
+msgstr "外観"
+
+#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
+#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/appearance/page.tsx
+msgctxt "PCSt5T"
+msgid "Preferences"
+msgstr "環境設定"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/reminders/page.tsx
+msgctxt "-vBFap"
+msgid "Reminders"
+msgstr "リマインダー"
+
+#. [language-label] Label for choosing the app language.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-settings.ts
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "言語"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "4tfrGE"
+msgid "Couldn't open your next step. Try again."
+msgstr "次のステップを開けませんでした。もう一度お試しください。"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/reminder-goal-notice.tsx
+#: src/components/catalog/course-progress.tsx
+msgctxt "JIzivc"
+msgid "We couldn't switch goals. Try again."
+msgstr "目標を切り替えられませんでした。もう一度試してください。"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "検索・質問"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "z5av6z"
+msgid "Go to a page, run an action or ask a question."
+msgstr "ページを開いたり、操作を実行したり、質問したりできます。"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/sign-in-again-dialog.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/search-dropdown-item.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-links.tsx
+#: src/components/public/not-found-search.tsx
+msgctxt "qpMObd"
+msgid "Search or ask…"
+msgstr "検索・質問…"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "閉じる"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "移動"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "開く"
+
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-avatar-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "6b2CRH"
+msgid "User menu"
+msgstr "ユーザーメニュー"
+
+#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
+#: src/app/[lang]/(instant)/(app)/(catalog)/_components/user-dropdown-menu.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+msgctxt "subscriberPlanName"
+msgid "Plus"
+msgstr "Plus"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "本文に移動する"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "目標を決めて始める"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-no-goal.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-no-goal.tsx
+msgctxt "_Zh44b"
+msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
+msgstr "学びたいことを教えてください。目標にたどり着くまでのレッスンを計画します。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/mock/[blockId]/page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "模試"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "学習"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "メニュー"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}、レベル{level}"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "レベル{level}"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-learner.tsx
+msgctxt "zF7Cth"
+msgid "Guest"
+msgstr "ゲスト"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "検索"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "サイドバー"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar.tsx
+msgctxt "eOJ4QU"
+msgid "Collapse sidebar"
+msgstr "サイドバーを折りたたむ"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/_components/learn-sidebar.tsx
+msgctxt "1JgBls"
+msgid "Expand sidebar"
+msgstr "サイドバーを展開する"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/buddy/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/appearance/page.tsx
+msgctxt "FRwDt3"
+msgid "Your buddy"
+msgstr "相棒"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/buddy/layout.tsx
+msgctxt "6YPtag"
+msgid "Your buddy answers your questions and adjusts your plan."
+msgstr "相棒が質問に答え、学習計画を調整します。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/collection/page.tsx
+msgctxt "7Cr6_0"
+msgid "Glasses for your buddy and a medal for every challenge you win."
+msgstr "相棒用のメガネと、チャレンジに勝つたびにもらえるメダルです。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/content/chapters/[chapterId]/page.tsx
+msgctxt "dOgCSN"
+msgid "Chapter"
+msgstr "章"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/content/chapters/[chapterId]/page.tsx
+msgctxt "LzFnTo"
+msgid "A chapter of your plan, with its lessons and how far you are."
+msgstr "学習計画に含まれる章のレッスンと進み具合を確認できます。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/content/units/[chapterId]/page.tsx
+msgctxt "xkB-8Z"
+msgid "Unit"
+msgstr "ユニット"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/content/units/[chapterId]/page.tsx
+msgctxt "9dC4eV"
+msgid "A unit of your language plan, with its lessons and how far you are."
+msgstr "語学の学習計画に含まれるユニットのレッスンと進み具合を確認できます。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/exam/page.tsx
+msgctxt "KixPd0"
+msgid "Your exam's areas, how ready you are for each, and its mock exams."
+msgstr "試験の各分野とその準備状況、模試を確認できます。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/lessons/page.tsx
+msgctxt "6i9xFK"
+msgid "The lessons you finish and save, ready to do again anytime."
+msgstr "完了して保存したレッスンは、いつでももう一度学べます。"
+
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+msgctxt "mindMapMaker.tWUh3C"
+msgid "learn about “{title}”"
+msgstr "「{title}」について学ぶ"
+
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+msgctxt "mindMapMaker.k6e1HA"
+msgid "understand {title}"
+msgstr "{title}を理解する"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/page.tsx
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "マインドマップ"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/[id]/page.tsx
+msgctxt "kyte9_"
+msgid "We couldn't find this map"
+msgstr "このマインドマップが見つかりませんでした"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mind-maps/page.tsx
+msgctxt "JKdNG-"
+msgid "Each chapter's ideas on one map, to review how they connect."
+msgstr "章ごとにポイントを1枚のマップで見渡し、つながりを復習できます。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mistakes/page.tsx
+msgctxt "iY3_pj"
+msgid "The questions you got wrong, why, and practice until you get them right."
+msgstr "間違えた問題とその理由を振り返り、正解できるまで練習できます。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/mock/new/page.tsx
+msgctxt "OsH_hN"
+msgid "Mock exam, timed like the real one"
+msgstr "本番と同じ制限時間の模試"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/[subject]/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-no-goal.tsx
+msgctxt "Y32WR7"
+msgid "What you'll study until your goal, and what it covers."
+msgstr "目標に向けて学ぶことと、その範囲。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-goal-start.tsx
+#: src/app/[lang]/(instant)/learn/[lessonId]/guest-plan-start.tsx
+#: src/app/[lang]/(instant)/share-card/route.tsx
+#: src/components/auth-gate.tsx
+#: src/components/pricing/free-plan.tsx
+#: src/components/public/public-header.tsx
+#: src/components/public/public-start-bar.tsx
+#: src/components/public/public-visitor-actions.tsx
+#: src/components/public/visitor-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "学習計画を作る"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/plan/plan-skeleton.tsx
+msgctxt "wRaHK-"
+msgid "Your plan at a glance"
+msgstr "学習計画の概要"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/speaking/page.tsx
+msgctxt "LdUCtG"
+msgid "Speaking practice"
+msgstr "スピーキングの練習"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/speaking/page.tsx
+msgctxt "wxCaBV"
+msgid "Calls in the language you're learning, at your level."
+msgstr "学習中の言語で、レベルに合った会話練習ができます。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "クイック解説"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/page.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(instant)/(app)/(learn)/today/unfinished-goal-notice.tsx
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "続ける"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/page.tsx
+msgctxt "NXFDdl"
+msgid "Your next lessons, reviews and practice for your goal."
+msgstr "目標に向けた次のレッスン、復習、練習。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "「{goal}」の学習リマインダーでした。"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "切り替える"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "目標「{goal}」を達成しました。"
+
+#. [status] Today's title while the learner's goal is paused.
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "一時停止中"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "Tezxsy"
+msgid "Your plan is ready"
+msgstr "学習計画ができました"
+
+#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "Bk6B6r"
+msgid "Almost there"
+msgstr "もう少しです"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "8hg4ei"
+msgid "{count, plural, one {# question left} other {# questions left}}"
+msgstr "{count, plural, other {残り#問}}"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "学習計画を見る"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/unfinished-goal-notice.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "設定を始めた目標"
+
+#: src/app/[lang]/(instant)/(app)/(learn)/today/unfinished-goal-notice.tsx
+msgctxt "jAiADb"
+msgid "You didn't finish setting this up."
+msgstr "この目標の設定がまだ終わっていません。"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/focus-test/page.tsx
+msgctxt "-3M8u-"
+msgid "Focus test"
+msgstr "重点診断"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/focus-test/page.tsx
+msgctxt "ko7e4v"
+msgid "Quick questions that find where your study time should go"
+msgstr "いくつかの問題に答えるだけで、重点的に学ぶ分野がわかります"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/level-test/page.tsx
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr "語学レベル診断テスト"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/level-test/page.tsx
+msgctxt "Ye4GUJ"
+msgid "Find your level and skip what you know"
+msgstr "レベルを診断して、知っている内容をスキップ"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/placement-test/page.tsx
+msgctxt "QZI9sA"
+msgid "Test what you know"
+msgstr "知っていることをテストする"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/placement-test/page.tsx
+msgctxt "42QSqg"
+msgid "Skip lessons you already know"
+msgstr "すでに知っているレッスンをスキップ"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/[goalId]/page.tsx
+msgctxt "5IXcDF"
+msgid "Your lessons in order, a few at a time."
+msgstr "レッスンを順番に、いくつかずつ。"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "Cr5XrH"
+msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
+msgstr "{count, plural, other {ほかに#章}}"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "vdOiSM"
+msgid "Your plan starts at this chapter and follows the course from there."
+msgstr "学習計画はこの章から始まり、そこからコースに沿って進みます。"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "8s-b4U"
+msgid "How much do you already know?"
+msgstr "どのくらい知っていますか？"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+msgctxt "Vkso7b"
+msgid "Your plan follows this course."
+msgstr "学習計画はこのコースに沿って進みます。"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+#: src/app/[lang]/(instant)/learn/[lessonId]/guest-plan-start.tsx
+msgctxt "1bImNc"
+msgid "Starting your plan…"
+msgstr "学習計画を準備しています…"
+
+#. [course-heading] Page title for starting the named course as a learning goal.
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/page.tsx
+msgctxt "6e3fLf"
+msgid "Start {course}"
+msgstr "「{course}」を始める"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/page.tsx
+msgctxt "9m9h0p"
+msgid "Start a course"
+msgstr "コースを始める"
+
+#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/page.tsx
+msgctxt "qHRoxo"
+msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
+msgstr "このコースの言語は{courseLanguage}です。レッスンは{language}で行います。"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/course/[courseId]/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
+#: src/components/catalog-site/catalog-index.tsx
+#: src/components/public/start-free-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "アカウントなしで、無料で始められます。"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/page.tsx
+msgctxt "7cVzsA"
+msgid "Write what you want to achieve in your own words. Zoonk asks only what's missing and builds your plan. Start free, no account needed."
+msgstr "達成したいことを自分の言葉で書いてください。Zoonkは足りないことだけを尋ね、学習計画を作ります。無料で始められ、アカウントも必要ありません。"
+
+#: src/app/[lang]/(instant)/(app)/(onboarding)/start/page.tsx
+msgctxt "G4ZsrK"
+msgid "Start with your goal"
+msgstr "目標から始める"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/follow-us.tsx
+msgctxt "l1XTI5"
+msgid "Follow us"
+msgstr "フォローする"
+
+#. A row on the Help page that opens the list of Zoonk's blog and social media profiles.
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/follow-us.tsx
+msgctxt "IeZwYU"
+msgid "Follow Zoonk"
+msgstr "Zoonkをフォロー"
+
+#. At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists.
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/follow-us.tsx
+msgctxt "f2NTZG"
+msgid "{count, plural, one {# place} other {# places}}"
+msgstr "{count, plural, other {#件}}"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-aside.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/layout.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "95pnlV"
+msgid "Your account"
+msgstr "アカウント"
+
+#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/page.tsx
+msgctxt "settingsPrivacy"
+msgid "Privacy"
+msgstr "プライバシー"
+
+#. Study reminders are off: the value beside the Reminders row in Settings
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+msgctxt "remindersOff"
+msgid "Off"
+msgstr "オフ"
+
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-links.tsx
+msgctxt "v9voib"
+msgid "{answered} of {total}"
+msgstr "{answered}/{total}"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/_components/sign-in-again-dialog.tsx
+msgctxt "IPuXf7"
+msgid "Log in again"
+msgstr "もう一度ログインする"
+
+#. Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty.
+#. Shown on a certificate where the learner's name goes, until they add one to their profile.
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/certificate-name-preview.tsx
+#: src/lib/certificates/certificate-view.ts
+msgctxt "vlKhIl"
+msgid "Your name"
+msgstr "氏名"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/page.tsx
+msgctxt "I4oZQq"
+msgid "Your name, username and account on Zoonk."
+msgstr "Zoonkでの名前、ユーザー名、アカウントの設定です。"
+
+#. [profile-or-buddy-name] Label for the learner’s profile name.
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "名前"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/page.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr "ユーザー名"
+
+#. The name of a passkey the person hasn't named yet, in their list of passkeys.
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "unnamedPasskey"
+msgid "Passkey"
+msgstr "パスキー"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "IKuKBl"
+msgid "Passkey name"
+msgstr "パスキー名"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "0gDM9C"
+msgid "Such as “MacBook” or “Phone”"
+msgstr "「MacBook」や「スマートフォン」など"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "2Hinlp"
+msgid "Rename passkey"
+msgstr "パスキー名の変更"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "YhaU4B"
+msgid "Delete “{name}”?"
+msgstr "「{name}」を削除しますか？"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "JrYshd"
+msgid "It won't approve content fixes anymore. You'll confirm with one of your passkeys first."
+msgstr "このパスキーではコンテンツの修正を承認できなくなります。削除する前に、登録済みのパスキーで本人確認を行います。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-dialogs.tsx
+msgctxt "-G_yv9"
+msgid "Delete passkey"
+msgstr "パスキーを削除する"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "AadXSK"
+msgid "This device already has a passkey for your account."
+msgstr "この端末には、すでにアカウントのパスキーが登録されています。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(instant)/plan-link/[planId]/start-plan-form.tsx
+msgctxt "kaDIbJ"
+msgid "That didn't work. Try again in a moment."
+msgstr "うまくいきませんでした。少し待ってからもう一度お試しください。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "Cuv8_X"
+msgid "That wasn't confirmed with one of your passkeys. Try again."
+msgstr "登録済みのパスキーで本人確認ができませんでした。もう一度お試しください。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "jUqYir"
+msgid "Added {date}"
+msgstr "{date}に追加"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "_IFxIZ"
+msgid "Options for “{name}”"
+msgstr "「{name}」の操作"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "名前を変更する"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "削除"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "7r5z0J"
+msgid "You'll confirm with one of your passkeys first"
+msgstr "まず、登録済みのパスキーのいずれかで認証します"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "guwku_"
+msgid "Your fingerprint, face or screen lock on this device"
+msgstr "この端末の指紋認証、顔認証、画面ロック"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "Ck5euH"
+msgid "Add a passkey"
+msgstr "パスキーを追加する"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "追加"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "QnlAGt"
+msgid "For your security, log in again, then add your passkey."
+msgstr "セキュリティ保護のため、もう一度ログインしてからパスキーを追加してください。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkeys-section.tsx
+msgctxt "ASrBq8"
+msgid "Passkeys"
+msgstr "パスキー"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/passkeys-section.tsx
+msgctxt "G9nqiW"
+msgid "You approve content fixes in Admin with a passkey."
+msgstr "Adminでは、パスキーを使ってコンテンツの修正を承認します。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "1SvspN"
+msgid "Checking..."
+msgstr "確認しています…"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr "{username}は使えます"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr "{username}はすでに使われています"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr "3〜30文字。半角の英小文字（a–z）、数字、アンダースコアのみ使えます。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "GrnZDN"
+msgid "Saved."
+msgstr "保存しました。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "D4cYHr"
+msgid "Use 150 characters or fewer."
+msgstr "150文字以内で入力してください。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/profile/profile-form.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "保存"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/about-you-list.tsx
+msgctxt "T4HBHi"
+msgid "Your answers shape your examples and your buddy."
+msgstr "回答内容によって、例や相棒が変わります。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/about-you/page.tsx
+msgctxt "40quiV"
+msgid "Your answers shape your examples and your buddy. Everything is optional."
+msgstr "回答は、学習で使う例や相棒に反映されます。回答はすべて任意です。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/memory/page.tsx
+msgctxt "LCU3Qs"
+msgid "See, correct or delete what Zoonk remembers about you."
+msgstr "Zoonkが覚えている情報を確認、修正、削除できます。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "wyxJrL"
+msgid "Delete account"
+msgstr "アカウントを削除する"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "lNbJX1"
+msgid "Delete…"
+msgstr "削除…"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "TcCxtt"
+msgid "Delete your account?"
+msgstr "アカウントを削除しますか？"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "yF2UF2"
+msgid "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone."
+msgstr "目標、学習計画、進捗、メモリ、アップロードしたファイルが完全に削除されます。元には戻せません。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "OR6zpA"
+msgid "We couldn't delete your account. Try again or email hello@zoonk.com."
+msgstr "アカウントを削除できませんでした。もう一度試すか、hello@zoonk.comまでメールでご連絡ください。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "Sk9SL5"
+msgid "Delete my account"
+msgstr "アカウントを削除する"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/delete-account-row.tsx
+msgctxt "RpdJZF"
+msgid "For your security, log in again, then delete your account."
+msgstr "安全のため、もう一度ログインしてからアカウントを削除してください。"
+
+#. Shown only to subscribers, in the box that deletes their account.
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "B62Z1j"
+msgid "Deleting your account ends Plus right away."
+msgstr "アカウントを削除すると、Plusもすぐに終了します。"
+
+#. Shown only to subscribers, in the box that deletes their account.
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "4NWY-o"
+msgid "Deleting your account doesn't cancel Plus from the App Store. Cancel it there."
+msgstr "アカウントを削除しても、App Storeで購入したPlusは解約されません。App Storeで解約してください。"
+
+#. Shown only to subscribers, in the box that deletes their account.
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "2ZLZD5"
+msgid "Deleting your account doesn't cancel Plus from Google Play. Cancel it there."
+msgstr "アカウントを削除しても、Google Playで購入したPlusは解約されません。Google Playで解約してください。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/export-data-row.tsx
+msgctxt "y8jK2R"
+msgid "A copy of your data"
+msgstr "データのコピー"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/page.tsx
+msgctxt "s8-igB"
+msgid "Your usage data, a copy of your data, and deleting your account."
+msgstr "利用状況のデータ、データのコピー、アカウントの削除について。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/privacy/page.tsx
+msgctxt "ZTyMjO"
+msgid "Your data"
+msgstr "データ"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/settings/reminders/page.tsx
+msgctxt "cwph5l"
+msgid "Choose when Zoonk reminds you to study, by email or push notification."
+msgstr "Zoonkからメールやプッシュ通知で学習のお知らせを受け取る時刻を設定できます。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "wBf7zr"
+msgid "We couldn't cancel Plus. Try again or email {email}."
+msgstr "Plusを解約できませんでした。もう一度試すか、{email}までメールでご連絡ください。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "ieflON"
+msgid "hello@zoonk.com"
+msgstr "hello@zoonk.com"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "cEOHN2"
+msgid "Cancel Plus"
+msgstr "Plusの解約"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "2LA7kt"
+msgid "Cancel Plus?"
+msgstr "Plusを解約しますか？"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "nPxPkN"
+msgid "Plus ends right away, and you won't be charged again."
+msgstr "Plusはすぐに終了し、それ以降は請求されません。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "MUSFX9"
+msgid "You have Plus until <mono>{date}</mono>."
+msgstr "Plusは<mono>{date}</mono>まで利用できます。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+msgctxt "ZwO-lB"
+msgid "You keep Plus until the end of the period you already paid for."
+msgstr "お支払い済みの期間が終わるまで、引き続きPlusを利用できます。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/cancel-plus-button.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/keep-plus-button.tsx
+msgctxt "KLKQ8N"
+msgid "Keep Plus"
+msgstr "Plusを継続する"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "3a5wL8"
+msgid "Active"
+msgstr "有効"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "1y_a8B"
+msgid "Ending"
+msgstr "終了予定"
+
+#. Beside Plus on the subscription page when the last renewal payment didn't go through.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "qV-TFm"
+msgid "Payment failed"
+msgstr "支払いに失敗しました"
+
+#. At the end of the “Through the website” row on the subscription page, once the learner canceled Plus and it runs to its end date.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "PFtMy9"
+msgid "Canceled"
+msgstr "解約済み"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/subscription-plans.tsx
+#: src/components/pricing/pricing-words.ts
+#: src/components/pricing/studio-month.tsx
+msgctxt "lOdoIb"
+msgid "Plus"
+msgstr "Plus"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/subscription-plans.tsx
+msgctxt "HkeWp4"
+msgid "Your last renewal payment failed."
+msgstr "前回の更新料金を決済できませんでした。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/current-plan.tsx
+msgctxt "oESc06"
+msgid "What's included"
+msgstr "プランの内容"
+
+#. On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+msgctxt "7ZqfhJ"
+msgid "{left, number} of {total, number} left"
+msgstr "残り{left, number}/{total, number}"
+
+#. On the Free card of the subscription page, names how many goals a learner can follow at the same time.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+msgctxt "P6Ufj7"
+msgid "Goals at once"
+msgstr "同時に設定できる目標数"
+
+#. On the Free card of the subscription page, names the files a learner can upload today.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+msgctxt "2mLJuF"
+msgid "Uploads today"
+msgstr "今日のアップロード数"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+#: src/components/pricing/pricing-words.ts
+#: src/components/pricing/studio-month.tsx
+msgctxt "tf1lIh"
+msgid "Free"
+msgstr "無料プラン"
+
+#. On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/free-allowance.tsx
+#: src/components/pricing/free-plan.tsx
+msgctxt "RRkxkO"
+msgid "What you have now"
+msgstr "現在利用中"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/keep-plus-button.tsx
+msgctxt "S4ds_U"
+msgid "We couldn't keep Plus. Try again or email hello@zoonk.com."
+msgstr "Plusを継続できませんでした。もう一度試すか、hello@zoonk.comまでメールでご連絡ください。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "YrbiTE"
+msgid "Plus ends on <mono>{date}</mono>."
+msgstr "Plusは<mono>{date}</mono>に終了します。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "AucmVG"
+msgid "Renews on <mono>{date}</mono>."
+msgstr "<mono>{date}</mono>に更新されます。"
+
+#. Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "LYjoKj"
+msgid "renews"
+msgstr "更新"
+
+#. Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "8GUGZj"
+msgid "until"
+msgstr "まで"
+
+#. On the Plus card of the subscription page, beside the big date: how many days are left until it.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-date-line.tsx
+msgctxt "khvvt9"
+msgid "{count, plural, one {# day left} other {# days left}}"
+msgstr "{count, plural, other {残り#日}}"
+
+#. On the subscription page, labels Plus bought in the App Store, where it's managed.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "eHa_2N"
+msgid "Through the App Store"
+msgstr "App Store経由"
+
+#. On the subscription page, labels Plus bought in Google Play, where it's managed.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "4n7IeB"
+msgid "Through Google Play"
+msgstr "Google Play経由"
+
+#. On the subscription page, labels Plus that Zoonk added to the learner's account for free.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "DAp_NJ"
+msgid "Added by Zoonk"
+msgstr "Zoonkから追加"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "2OvvJx"
+msgid "Write to us"
+msgstr "問い合わせる"
+
+#. On the subscription page, labels Plus bought on the Zoonk website, where it's managed.
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/plan-source-row.tsx
+msgctxt "gTWrWX"
+msgid "Through the website"
+msgstr "ウェブサイト経由"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "kRo_Bd"
+msgid "Turning on Plus"
+msgstr "Plusを有効にしています"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "IKKpDh"
+msgid "Still working on it"
+msgstr "引き続き処理しています"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "keMwvL"
+msgid "This takes a few seconds."
+msgstr "数秒かかります。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "rZZrf-"
+msgid "Plus will show up here once your payment is confirmed."
+msgstr "お支払いが確認でき次第、ここにPlusが表示されます。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "n1-iuP"
+msgid "Confirming your payment…"
+msgstr "お支払いを確認しています…"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+msgctxt "1A8Z_l"
+msgid "Check again"
+msgstr "もう一度確認する"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/support/page.tsx
+msgctxt "e60J1V"
+msgid "Ask a question, report a problem or share an idea. We answer by email."
+msgstr "質問や問題の報告、アイデアをお寄せください。メールでお返事します。"
+
+#: src/app/[lang]/(instant)/(app)/(settings)/support/support-content.tsx
+msgctxt "KnyiLt"
+msgid "We answer by email."
+msgstr "メールで回答します。"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/progress-empty-state.tsx
+msgctxt "40z5xB"
+msgid "No statistics yet"
+msgstr "まだ統計データがありません"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/progress-empty-state.tsx
+msgctxt "EpdL-z"
+msgid "They show up after your first lesson."
+msgstr "最初のレッスンを終えると表示されます。"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "過去12か月"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "過去6か月"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-nav.tsx
+#: src/lib/public/public-labels.ts
+msgctxt "9uOFF3"
+msgid "Overview"
+msgstr "概要"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-nav.tsx
+msgctxt "QbGIBZ"
+msgid "Your stats"
+msgstr "学習データ"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/level/page.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "レベル"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/page.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "エネルギー"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/page.tsx
+msgctxt "ZmlNQ3"
+msgid "Activity"
+msgstr "学習量"
+
+#. [accuracy-rate] The share of answers that were correct.
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/score/page.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "yQlMuI"
+msgid "Right answers"
+msgstr "正解率"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/_components/stats-pages.ts
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/page.tsx
+msgctxt "BCauSf"
+msgid "Patterns"
+msgstr "傾向"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "eos-eP"
+msgid "No study"
+msgstr "学習なし"
+
+#. At the end of the free plan's row in a picture of a month of study: its lessons.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-stats.tsx
+#: src/components/catalog-site/course-outline-section.tsx
+#: src/components/catalog-site/course-place.tsx
+#: src/components/pricing/studio-month.tsx
+#: src/lib/metadata/course-opengraph-image.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {#レッスン}}"
+
+#. [activity-legend] The dark end of a heatmap's legend: more activity.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "activityLegend.I5NMJ8"
+msgid "More"
+msgstr "多い"
+
+#. Legend of a heatmap, from the lightest to the darkest squares.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "activityLegend.Xsvev8"
+msgid "Activity from less to more"
+msgstr "活動量の少ない順"
+
+#. The light end of a heatmap's legend: less activity.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "activityLegend.mFYgAX"
+msgid "Less"
+msgstr "少ない"
+
+#. [activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "activityLegendStudyTime"
+msgid "Study time"
+msgstr "学習時間"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-chart.tsx
+msgctxt "MnYAxL"
+msgid "Activity by day"
+msgstr "日ごとの学習量"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/activity-stats.tsx
+msgctxt "1e-UpX"
+msgid "{count, plural, one {# day studied} other {# days studied}}"
+msgstr "{count, plural, other {#日学習}}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/activity/page.tsx
+msgctxt "HvTZOc"
+msgid "The days you studied, lessons finished and time spent learning."
+msgstr "勉強した日、完了したレッスン、学習にかけた時間。"
+
+#. A chart day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "VmQeBl"
+msgid "No Energy recorded"
+msgstr "エネルギーの記録なし"
+
+#. A chart day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "J89SkG"
+msgid "{percentage} Energy"
+msgstr "エネルギー{percentage}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "OIM20v"
+msgid "Past 30 days"
+msgstr "過去30日間"
+
+#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "ayzwJ0"
+msgid "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}"
+msgstr "{count, plural, =0 {満タンの日なし} other {満タンの日は#日}}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "0i1UHO"
+msgid "Energy by day"
+msgstr "日別のエネルギー"
+
+#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/energy-today.tsx
+msgctxt "FTi3b8"
+msgid "{percentage} today"
+msgstr "今日：{percentage}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/energy/page.tsx
+msgctxt "wSjCCg"
+msgid "Your Energy now and over the past 12 months."
+msgstr "現在と過去12か月のエネルギーを確認できます。"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/belt-rack.tsx
+msgctxt "CIQa5T"
+msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
+msgstr "{color, select, white {白帯} yellow {黄帯} orange {オレンジ帯} green {緑帯} blue {青帯} purple {紫帯} brown {茶帯} red {赤帯} gray {グレー帯} black {黒帯} other {帯}}"
+
+#. [belt-status] Indicates that the learner has earned the belt.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/belt-rack.tsx
+msgctxt "Ysr8td"
+msgid "Earned"
+msgstr "獲得済み"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/belt-rack.tsx
+msgctxt "6_aEFZ"
+msgid "Upcoming"
+msgstr "これから"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "SeonFl"
+msgid "Every belt earned"
+msgstr "すべての帯を獲得済み"
+
+#. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "CBM6im"
+msgid "{points} BP to go"
+msgstr "次のレベルまで{points}脳力"
+
+#. [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "3q3PUS"
+msgid "{level} {belt}"
+msgstr "{level} {belt}"
+
+#. The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "fcfkWl"
+msgid "{points} BP"
+msgstr "{points}脳力"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "GfOLmq"
+msgid "Belts"
+msgstr "帯一覧"
+
+#. Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”.
+#: src/app/[lang]/(instant)/(app)/(stats)/level/level-progression.tsx
+msgctxt "LgO7Yb"
+msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Next}} at {points} BP"
+msgstr "{color, select, white {白帯} yellow {黄帯} orange {オレンジ帯} green {緑帯} blue {青帯} purple {紫帯} brown {茶帯} red {赤帯} gray {グレー帯} black {黒帯} other {次}}は{points}脳力から"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/level/page.tsx
+msgctxt "Wzw2i9"
+msgid "Your belt, level and Brain Power."
+msgstr "帯・レベル・脳力を確認できます。"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/page.tsx
+msgctxt "eBJm5e"
+msgid "See when you perform best over the past 90 days."
+msgstr "過去90日間で、正答率が最も高かった曜日や時間帯を確認できます。"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "yJxUpG"
+msgid "Not enough answers yet"
+msgstr "まだ回答数が足りません"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "VcCKQU"
+msgid "{count, plural, =0 {No answers} one {# answer} other {# answers}}"
+msgstr "{count, plural, =0 {回答なし} other {#件の回答}}"
+
+#. A chart tooltip's last line for a weekday or a time of day with fewer answers than it needs before its score counts as a pattern, such as “7 answers, needs 10 to count”.
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-chart.tsx
+msgctxt "l0d7rx"
+msgid "{count, plural, one {# answer} other {# answers}}, needs {minimum, number} to count"
+msgstr "{count, plural, other {#件の回答}}、傾向の判定には{minimum, number}件必要"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-charts.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/patterns-content.tsx
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "HHFpcy"
+msgid "Best day"
+msgstr "正答率が最も高い曜日"
+
+#. Says what a chart's bars measure and over how long: the share of answers right in the past 90 days.
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-charts.tsx
+msgctxt "43rSSh"
+msgid "% right · 90 days"
+msgstr "正答率％ · 90日間"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-charts.tsx
+msgctxt "6zhrlX"
+msgid "By day"
+msgstr "日別"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-names.ts
+msgctxt "00_IyC"
+msgid "Night"
+msgstr "深夜・早朝"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-names.ts
+msgctxt "_kzk_m"
+msgid "Morning"
+msgstr "朝"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-names.ts
+msgctxt "mF-J9o"
+msgid "Afternoon"
+msgstr "午後"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/pattern-names.ts
+msgctxt "mPEpnN"
+msgid "Evening"
+msgstr "夜"
+
+#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/patterns-content.tsx
+msgctxt "7TFSMr"
+msgid "<big>Same</big><small> every day</small>"
+msgstr "<big>同じ</big><small>毎日</small>"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/patterns-content.tsx
+msgctxt "IrWIWh"
+msgid "Answer more questions to see when you do best."
+msgstr "問題にもっと答えると、いちばん成績がよい曜日や時間帯がわかります。"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "Vs3Dde"
+msgid "By time of day"
+msgstr "時間帯別"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "dFW9lU"
+msgid "Best time"
+msgstr "調子のよい時間帯"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/page.tsx
+msgctxt "-JqpHp"
+msgid "See your answer accuracy and weekly trend over the past 90 days."
+msgstr "過去90日間の正答率と週ごとの変化を確認できます。"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart-figure.tsx
+msgctxt "33eat_"
+msgid "Weekly score trend"
+msgstr "週ごとのスコアの推移"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart-figure.tsx
+msgctxt "i2_Jga"
+msgid "{score} across {count, plural, one {# answer} other {# answers}}"
+msgstr "{score}（{count, plural, other {#問に回答}}）"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart-figure.tsx
+msgctxt "l-oCrn"
+msgid "{label}: {score} across {count, plural, one {# answer} other {# answers}}"
+msgstr "{label}：{score}（{count, plural, other {#問に回答}}）"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart-plot.tsx
+msgctxt "q9WSEF"
+msgid "{count, plural, one {# answer} other {# answers}}"
+msgstr "{count, plural, other {#問に回答}}"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-chart.tsx
+msgctxt "kUPk1B"
+msgid "Your trend shows after two weeks of study"
+msgstr "2週間学習するとスコアの推移が表示されます"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/score/score-stats.tsx
+msgctxt "ElicHU"
+msgid "{correct} of {total} right in the last {days} days"
+msgstr "{correct}／{total}問正解（過去{days}日間）"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/page.tsx
+msgctxt "XkGvpG"
+msgid "Your belt, Energy, days studied, right answers and when you do best."
+msgstr "帯、脳力、勉強した日、正解数、調子のよい時間帯。"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "CjJYVQ"
+msgid "Days studied"
+msgstr "学習した日数"
+
+#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "7glvtK"
+msgid "Same"
+msgstr "同じ"
+
+#: src/app/[lang]/(instant)/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "mv7893"
+msgid "Start a lesson"
+msgstr "レッスンを始める"
 
 #. The home page's description for search results.
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "MhXxUu"
 msgid "Say what you want to learn or pass: an exam, a language, a new career, your business. Zoonk builds a plan of short lessons and gives you a few at a time. Start free, no account needed."
 msgstr "学びたいことや合格したい試験を教えてください。語学、新しい仕事、自分のビジネスなど、何でも大丈夫です。Zoonkが短いレッスンの学習計画を作り、いくつかずつ届けます。無料で始められ、アカウントも必要ありません。"
 
 #. The home page's title in search results and the browser tab.
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "__jpYt"
 msgid "Zoonk: tell us your goal, get your study plan"
 msgstr "Zoonk：目標を伝えて、学習計画を始めよう"
 
 #. The home page's one question. <em> marks the highlighted word, drawn in the accent color. Portuguese says “objetivo” for goal.
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "O-0kQs"
 msgid "What's your <em>goal?</em>"
 msgstr "<em>目標</em>は何ですか？"
 
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "3GLH-d"
 msgid "Examples"
 msgstr "例"
 
 #. The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "LxmFpq"
 msgid "<ink>You already know what you want to learn.</ink> What to study first, what to skip and how to tell you're ready: that's the hard part. <ink>We do that part.</ink>"
 msgstr "<ink>学びたいことは、もう決まっています。</ink>何から学ぶか、何をスキップするか、準備ができたかをどう判断するか。そこが難しいところです。<ink>その部分は私たちが担います。</ink>"
 
-#: src/app/[lang]/(home)/page.tsx
+#: src/app/[lang]/(instant)/(home)/page.tsx
 msgctxt "Mfk1bt"
 msgid "So, what's your goal?"
 msgstr "それで、目標は何ですか？"
+
+#: src/app/[lang]/(instant)/c/[code]/certificate-not-found.tsx
+#: src/app/[lang]/(instant)/c/[code]/page.tsx
+msgctxt "kgqbTN"
+msgid "We couldn't find this certificate"
+msgstr "この証明書が見つかりませんでした"
+
+#: src/app/[lang]/(instant)/c/[code]/certificate-not-found.tsx
+msgctxt "_knGOK"
+msgid "Check the link. It ends in a code like {example}."
+msgstr "リンクを確認してください。末尾は{example}のようなコードです。"
+
+#: src/app/[lang]/(instant)/c/[code]/page.tsx
+msgctxt "4566_7"
+msgid "A certificate issued by Zoonk. Anyone with its link can check it."
+msgstr "Zoonkが発行した証明書です。リンクがあれば誰でも確認できます。"
+
+#: src/app/[lang]/(instant)/challenge/[planItemId]/page.tsx
+#: src/app/[lang]/(instant)/checkpoint/[blockId]/page.tsx
+msgctxt "9MidH4"
+msgid "Challenge"
+msgstr "チャレンジ"
+
+#: src/app/[lang]/(instant)/conversation/[conversationId]/page.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "会話"
+
+#: src/app/[lang]/(instant)/courses/page.tsx
+msgctxt "eaiDoo"
+msgid "Online courses to learn with AI: science, math, languages, exam prep and more. Pick one and get your own study plan, in short interactive lessons. Start free."
+msgstr "AIと学べるオンラインコース：科学、数学、語学、試験対策など。コースを選ぶと、自分に合った学習計画を短い対話型レッスンで進められます。無料で始められます。"
+
+#. A search result's title for the list of every course.
+#: src/app/[lang]/(instant)/courses/page.tsx
+msgctxt "kSPTko"
+msgid "Online courses with your own study plan"
+msgstr "自分に合った学習計画で学べるオンラインコース"
+
+#. The title of a page showing an example certificate, read by screen readers.
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "marketing.SKaj3y"
+msgid "An example certificate"
+msgstr "証明書の例"
+
+#. The title of a page showing an example conversation with the study buddy, read by screen readers.
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "marketing.DyqSch"
+msgid "A conversation with your buddy"
+msgstr "相棒とのチャット"
+
+#. The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "marketing.RDdQQf"
+msgid "What we understood from your file"
+msgstr "ファイルから読み取った内容"
+
+#. Read aloud for the ✕ that leaves an example of the app and goes back to the page {page}.
+#: src/app/[lang]/(instant)/demo/[screen]/page.tsx
+msgctxt "marketing.KeiV4d"
+msgid "Back to {page}"
+msgstr "{page}に戻る"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.v_s6ET"
+msgid "Check that it matches the code in your terminal."
+msgstr "ターミナルに表示されたコードと一致しているか確認してください。"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.BuQX_w"
+msgid "Code from your terminal"
+msgstr "ターミナルに表示されたコード"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.htvX-Z"
+msgid "Deny"
+msgstr "拒否する"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.WCaf5C"
+msgid "Approve"
+msgstr "承認する"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.R-mNZZ"
+msgid "This code has expired. Run {command} again for a new one."
+msgstr "このコードの有効期限が切れています。{command}をもう一度実行して、新しいコードを取得してください。"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.kaDIbJ"
+msgid "That didn't work. Try again in a moment."
+msgstr "うまくいきませんでした。少し待ってからもう一度お試しください。"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.rl-7PV"
+msgid "Too many tries from this network. Wait 30 minutes, then run {command} again."
+msgstr "このネットワークからの試行回数が上限に達しました。30分待ってから、{command}をもう一度実行してください。"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.Wi5pqV"
+msgid "This code was already used. Run {command} again for a new one."
+msgstr "このコードは使用済みです。{command}をもう一度実行して、新しいコードを取得してください。"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.t8Dpvt"
+msgid "No login is waiting for this code. Check it against your terminal, or run {command} again."
+msgstr "このコードで承認を待っているログインはありません。ターミナルのコードと見比べるか、{command}をもう一度実行してください。"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.4SuH6v"
+msgid "Go back to your terminal. The CLI is ready to use."
+msgstr "ターミナルに戻ってください。CLIを使えるようになりました。"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.bz2dE8"
+msgid "You're logged in"
+msgstr "ログインしました"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.NHsIWj"
+msgid "The CLI got no access. You can close this page."
+msgstr "CLIからのアクセスは許可されませんでした。このページは閉じても大丈夫です。"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.lsi4Oy"
+msgid "Login denied"
+msgstr "ログインを拒否しました"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.5hsJWP"
+msgid "The CLI got no access, because {email} isn't a staff account. Log in with your staff account, then run {command} again."
+msgstr "{email}はスタッフ用アカウントではないため、CLIにアクセス権を付与できませんでした。スタッフ用アカウントでログインしてから、{command}をもう一度実行してください。"
+
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.kGLcEt"
+msgid "This login needs a Zoonk staff account"
+msgstr "このログインにはZoonkのスタッフアカウントが必要です"
+
+#. The warning above Deny and Approve on the CLI login page: someone may have sent the learner this link to get into their account.
+#: src/app/[lang]/(instant)/device/cli-login-form.tsx
+msgctxt "deviceLogin.WqpdAH"
+msgid "Didn't start this login? Deny it."
+msgstr "このログインを開始していない場合は、拒否してください。"
+
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.v6Rcfx"
+msgid "If you approve"
+msgstr "承認すると"
+
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.ithLYC"
+msgid "Read production data"
+msgstr "本番データを読み取る"
+
+#. At the end of the Read production data row on the CLI login page: the CLI reads it as the person approving.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.mfReKm"
+msgid "as you"
+msgstr "本人として"
+
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.7njD2Z"
+msgid "The CLI reads production data as {email}, such as accounts, plans and answers."
+msgstr "CLIは{email}のアカウントで、アカウントや学習計画、回答などの本番環境のデータを読み取ります。"
+
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.deulsC"
+msgid "Propose content fixes"
+msgstr "コンテンツの修正を提案する"
+
+#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.Ygnj_F"
+msgid "you approve"
+msgstr "承認が必要"
+
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.IpYj6L"
+msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
+msgstr "コース内容の修正を提案できます。修正案は、Adminで人がパスキーを使って承認するまで反映されません。"
+
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.KWweZc"
+msgid "Repair plans"
+msgstr "計画を修復"
+
+#. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.vA7UyT"
+msgid "after a release"
+msgstr "リリース後に"
+
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.K3qArd"
+msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
+msgstr "リリースで追加される、学習者の学習計画や進捗の修復処理を実行できます。実行した修復はすべて、許可したユーザーの操作として記録されます。"
+
+#. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.hTEHLL"
+msgid "Stays logged in"
+msgstr "ログイン状態を維持"
+
+#. At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.
+#: src/app/[lang]/(instant)/device/cli-login-grant.tsx
+msgctxt "deviceLogin.jgHmoe"
+msgid "{count, plural, one {# day unused} other {# days unused}}"
+msgstr "{count, plural, other {#日間未使用}}"
+
+#: src/app/[lang]/(instant)/device/page.tsx
+msgctxt "xLjanC"
+msgid "Log in to the Zoonk CLI"
+msgstr "Zoonk CLIにログイン"
+
+#: src/app/[lang]/(instant)/device/page.tsx
+msgctxt "cLTMYs"
+msgid "Log in with your Zoonk staff account first. You'll come back here to approve it."
+msgstr "まずZoonkのスタッフアカウントでログインしてください。ログイン後、このページに戻ってCLIへのログインを承認できます。"
+
+#: src/app/[lang]/(instant)/essay/[blockId]/page.tsx
+msgctxt "Jo0iJd"
+msgid "Writing practice"
+msgstr "文章を書く練習"
+
+#: src/app/[lang]/(instant)/essay/answers/[attemptId]/page.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "答え"
+
+#: src/app/[lang]/(instant)/explain/[goalId]/explain-client.tsx
+msgctxt "UOYMne"
+msgid "Build a plan for {course}"
+msgstr "{course}の学習計画を立てる"
+
+#: src/app/[lang]/(instant)/explain/[goalId]/explain-client.tsx
+msgctxt "CJ4yhP"
+msgid "Build a plan for the whole subject"
+msgstr "科目全体の学習計画を立てる"
+
+#: src/app/[lang]/(instant)/explain/[goalId]/explain-client.tsx
+msgctxt "xuyfqZ"
+msgid "I want to understand {topic} in depth"
+msgstr "{topic}を深く理解したいです"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+#: src/app/auth/callback/route.ts
+#: src/components/public/course-start-failure.tsx
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "もう一度試す"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/components/public/start-lesson-button.tsx
+msgctxt "K6x1SC"
+msgid "We couldn't open the lesson. Try again, or log in to keep going."
+msgstr "レッスンを開けませんでした。もう一度試すか、ログインして続けてください。"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-guest-gate.tsx
+#: src/components/public/start-lesson-button.tsx
+msgctxt "ZGpU-B"
+msgid "Opening your lesson"
+msgstr "レッスンを開いています"
+
+#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-ready-alternative.tsx
+msgctxt "9VWjJv"
+msgid "Ready to start now"
+msgstr "今すぐ始められます"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-ready-alternative.tsx
+msgctxt "P0sSfc"
+msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
+msgstr "{count, plural, other {ポイントを#個復習する}}"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-route-frame.tsx
+msgctxt "A6lEGi"
+msgid "About this lesson"
+msgstr "このレッスンについて"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "FxoA1t"
+msgid "Getting your challenge ready"
+msgstr "チャレンジを準備しています"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "Hi1o2F"
+msgid "This challenge isn't ready yet"
+msgstr "このチャレンジはまだ準備ができていません"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "KPgx8T"
+msgid "Your challenge is ready"
+msgstr "チャレンジの準備ができました"
+
+#. [start-button] Button to start a lesson or challenge once it is ready.
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "始める"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "NEAV17"
+msgid "We couldn't get this challenge ready"
+msgstr "このチャレンジの準備ができませんでした"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "uaZ--2"
+msgid "Getting your lesson ready"
+msgstr "レッスンを準備しています"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "zvNRS6"
+msgid "This lesson isn't ready yet"
+msgstr "このレッスンはまだ準備ができていません"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "4Wktrz"
+msgid "Your lesson is ready"
+msgstr "レッスンの準備ができました"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "_LfrbS"
+msgid "We couldn't get this lesson ready"
+msgstr "このレッスンを準備できませんでした"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "UjSkiv"
+msgid "Getting it ready takes a few minutes."
+msgstr "準備には数分かかります。"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "3x95yN"
+msgid "It takes a few minutes, and keeps going if you leave."
+msgstr "数分かかります。この画面を離れても準備は続きます。"
+
+#: src/app/[lang]/(instant)/learn/[lessonId]/lesson-wait-note.tsx
+msgctxt "SSl2nr"
+msgid "Prepare"
+msgstr "準備する"
+
+#: src/app/[lang]/(instant)/m/[code]/page.tsx
+msgctxt "mindMapMaker.XZfQsi"
+msgid "A mind map shared with you"
+msgstr "共有されたマインドマップ"
+
+#: src/app/[lang]/(instant)/m/[code]/page.tsx
+msgctxt "mindMapMaker.CO3D3S"
+msgid "This map isn't shared anymore"
+msgstr "このマインドマップは共有されていません"
+
+#. A public mind map page's title in search results and the browser tab. {title} is the map's title.
+#: src/app/[lang]/(instant)/map/[slug]/page.tsx
+msgctxt "mindMapMaker.ZNXpkZ"
+msgid "{title}: a mind map"
+msgstr "{title}：マインドマップ"
+
+#: src/app/[lang]/(instant)/mistakes/practice/page.tsx
+msgctxt "HGnX5e"
+msgid "Practice mistakes"
+msgstr "間違えたところの練習"
+
+#: src/app/[lang]/(instant)/pattern/[patternId]/page.tsx
+msgctxt "KS_o38"
+msgid "Mistake pattern"
+msgstr "ミスの傾向"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "2p3fev"
+msgid "{count, plural, one {<strong>#</strong> lesson} other {<strong>#</strong> lessons}}"
+msgstr "{count, plural, other {<strong>#</strong>レッスン}}"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "616uX5"
+msgid "{count, plural, one {<strong>#</strong> phase} other {<strong>#</strong> phases}}"
+msgstr "{count, plural, other {<strong>#</strong>フェーズ}}"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "A-ZnsR"
+msgid "A plan for {subject}"
+msgstr "{subject}の学習計画"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "ILuHAq"
+msgid "A study plan"
+msgstr "学習計画"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "3F537J"
+msgid "You get your own plan for the same goal. It starts from what you already know."
+msgstr "同じ目標で、自分用の学習計画を作成できます。すでに知っていることから始められます。"
+
+#. Over the title of a study plan someone else shared with the reader.
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "cEWf-F"
+msgid "Shared plan"
+msgstr "共有された学習計画"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "B86AAq"
+msgid "We build you your own study plan for the same goal, from what you already know. Start free, no account needed."
+msgstr "同じ目標に向けて、すでに知っていることから始まる学習計画を作ります。無料で始められ、アカウントも必要ありません。"
+
+#. Button under a study plan someone else shared: the reader gets a plan of their own for the same goal.
+#. Button under a study plan someone else shared: the reader gets a plan of their own for the same subject.
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+#: src/app/[lang]/(instant)/plan-link/[planId]/start-plan-form.tsx
+msgctxt "_vV4SU"
+msgid "Start my own plan"
+msgstr "自分の学習計画を始める"
+
+#. Heading over the list of a shared study plan's parts. “it” is the plan.
+#: src/app/[lang]/(instant)/plan-link/[planId]/page.tsx
+msgctxt "3g1S8B"
+msgid "What's in it"
+msgstr "学習計画の内容"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "TRZ5tN"
+msgid "{held} of {total}"
+msgstr "{held}/{total}"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "woJ8V6"
+msgid "This plan"
+msgstr "この学習計画"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+#: src/components/pricing/plus-plan.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "登録する"
+
+#: src/app/[lang]/(instant)/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "2JMqAA"
+msgid "Make room"
+msgstr "空きを作る"
+
+#: src/app/[lang]/(instant)/privacy/page.tsx
+msgctxt "afKQHy"
+msgid "Read Zoonk's privacy policy to understand how we use and protect your personal information."
+msgstr "個人情報の利用方法と保護については、Zoonkのプライバシーポリシーをご覧ください。"
+
+#: src/app/[lang]/(instant)/privacy/page.tsx
+msgctxt "vx0nkZ"
+msgid "Privacy Policy"
+msgstr "プライバシーポリシー"
+
+#: src/app/[lang]/(instant)/pronunciation/page.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr "もう一度声に出して言う"
+
+#: src/app/[lang]/(instant)/share-card/route.tsx
+#: src/components/marketing/home-chapters.tsx
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr "やりたいこと"
+
+#. The home page's one question. Portuguese says “objetivo” for goal.
+#: src/app/[lang]/(instant)/share-card/route.tsx
+msgctxt "AaFZIp"
+msgid "What's your goal?"
+msgstr "目標は何ですか？"
+
+#. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
+#: src/app/[lang]/(instant)/share-card/route.tsx
+msgctxt "SBEyRG"
+msgid "learn to draw portraits"
+msgstr "人物画を描けるようになる"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/page.tsx
+msgctxt "QacXkK"
+msgid "Email reminders"
+msgstr "メールでのリマインダー"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.MXXJ7_"
+msgid "Nothing was changed."
+msgstr "何も変更されませんでした。"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.22mt47"
+msgid "Email reminders are off"
+msgstr "メールでのリマインダーはオフです"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.hvjqbs"
+msgid "This link is no longer active"
+msgstr "このリンクはもう使えません"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.DekliR"
+msgid "Manage reminders"
+msgstr "リマインダーを管理する"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.DxPDlc"
+msgid "That didn't save. Try again."
+msgstr "保存できませんでした。もう一度お試しください。"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.Ih9a17"
+msgid "They can be turned back on in Settings."
+msgstr "設定からオンに戻せます。"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.YvVUvF"
+msgid "Turn off email reminders"
+msgstr "メールのリマインダーをオフにする"
+
+#: src/app/[lang]/(instant)/study-reminders/unsubscribe/unsubscribe-form.tsx
+msgctxt "unsubscribe.XZ-Fx6"
+msgid "Turn off"
+msgstr "オフにする"
+
+#: src/app/[lang]/(instant)/terms/page.tsx
+msgctxt "DaGtoz"
+msgid "Read Zoonk's terms of use to understand the rules and conditions for using our platform and services"
+msgstr "Zoonkの利用規約で、プラットフォームやサービスの利用に関するルールや条件をご確認ください"
+
+#: src/app/[lang]/(instant)/terms/page.tsx
+msgctxt "UhkSyx"
+msgid "Terms of Use"
+msgstr "利用規約"
+
+#. [step-kind] A test-out page's title in the browser.
+#: src/app/[lang]/(instant)/test-out/[testOutId]/page.tsx
+msgctxt "stepKinds.xu6eM8"
+msgid "Test"
+msgstr "テスト"
+
+#: src/app/[lang]/(instant)/test-out/[testOutId]/page.tsx
+#: src/components/catalog-site/course-place.tsx
+msgctxt "KGN7UU"
+msgid "This chapter"
+msgstr "この章"
+
+#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
+#: src/app/[lang]/(instant)/test-out/[testOutId]/page.tsx
+msgctxt "ZP9lOu"
+msgid "{language} {level}"
+msgstr "{language} {level}"
 
 #: src/app/[lang]/account-deleted-toast.tsx
 msgctxt "shell.H30ctc"
@@ -1984,548 +2521,11 @@ msgctxt "shell.vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
 
-#: src/app/[lang]/c/[code]/certificate-not-found.tsx
-#: src/app/[lang]/c/[code]/page.tsx
-msgctxt "kgqbTN"
-msgid "We couldn't find this certificate"
-msgstr "この証明書が見つかりませんでした"
-
-#: src/app/[lang]/c/[code]/certificate-not-found.tsx
-msgctxt "_knGOK"
-msgid "Check the link. It ends in a code like {example}."
-msgstr "リンクを確認してください。末尾は{example}のようなコードです。"
-
-#: src/app/[lang]/c/[code]/page.tsx
-msgctxt "4566_7"
-msgid "A certificate issued by Zoonk. Anyone with its link can check it."
-msgstr "Zoonkが発行した証明書です。リンクがあれば誰でも確認できます。"
-
-#: src/app/[lang]/challenge/[planItemId]/page.tsx
-#: src/app/[lang]/checkpoint/[blockId]/page.tsx
-msgctxt "9MidH4"
-msgid "Challenge"
-msgstr "チャレンジ"
-
-#: src/app/[lang]/conversation/[conversationId]/page.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "会話"
-
-#. The title of a page showing an example certificate, read by screen readers.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.SKaj3y"
-msgid "An example certificate"
-msgstr "証明書の例"
-
-#. The title of a page showing an example conversation with the study buddy, read by screen readers.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.DyqSch"
-msgid "A conversation with your buddy"
-msgstr "相棒とのチャット"
-
-#. The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.RDdQQf"
-msgid "What we understood from your file"
-msgstr "ファイルから読み取った内容"
-
-#. Read aloud for the ✕ that leaves an example of the app and goes back to the page {page}.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.KeiV4d"
-msgid "Back to {page}"
-msgstr "{page}に戻る"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.v_s6ET"
-msgid "Check that it matches the code in your terminal."
-msgstr "ターミナルに表示されたコードと一致しているか確認してください。"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.BuQX_w"
-msgid "Code from your terminal"
-msgstr "ターミナルに表示されたコード"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.htvX-Z"
-msgid "Deny"
-msgstr "拒否する"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.WCaf5C"
-msgid "Approve"
-msgstr "承認する"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.R-mNZZ"
-msgid "This code has expired. Run {command} again for a new one."
-msgstr "このコードの有効期限が切れています。{command}をもう一度実行して、新しいコードを取得してください。"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.kaDIbJ"
-msgid "That didn't work. Try again in a moment."
-msgstr "うまくいきませんでした。少し待ってからもう一度お試しください。"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.rl-7PV"
-msgid "Too many tries from this network. Wait 30 minutes, then run {command} again."
-msgstr "このネットワークからの試行回数が上限に達しました。30分待ってから、{command}をもう一度実行してください。"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.Wi5pqV"
-msgid "This code was already used. Run {command} again for a new one."
-msgstr "このコードは使用済みです。{command}をもう一度実行して、新しいコードを取得してください。"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.t8Dpvt"
-msgid "No login is waiting for this code. Check it against your terminal, or run {command} again."
-msgstr "このコードで承認を待っているログインはありません。ターミナルのコードと見比べるか、{command}をもう一度実行してください。"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.4SuH6v"
-msgid "Go back to your terminal. The CLI is ready to use."
-msgstr "ターミナルに戻ってください。CLIを使えるようになりました。"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.bz2dE8"
-msgid "You're logged in"
-msgstr "ログインしました"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.NHsIWj"
-msgid "The CLI got no access. You can close this page."
-msgstr "CLIからのアクセスは許可されませんでした。このページは閉じても大丈夫です。"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.lsi4Oy"
-msgid "Login denied"
-msgstr "ログインを拒否しました"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.5hsJWP"
-msgid "The CLI got no access, because {email} isn't a staff account. Log in with your staff account, then run {command} again."
-msgstr "{email}はスタッフ用アカウントではないため、CLIにアクセス権を付与できませんでした。スタッフ用アカウントでログインしてから、{command}をもう一度実行してください。"
-
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.kGLcEt"
-msgid "This login needs a Zoonk staff account"
-msgstr "このログインにはZoonkのスタッフアカウントが必要です"
-
-#. The warning above Deny and Approve on the CLI login page: someone may have sent the learner this link to get into their account.
-#: src/app/[lang]/device/cli-login-form.tsx
-msgctxt "deviceLogin.WqpdAH"
-msgid "Didn't start this login? Deny it."
-msgstr "このログインを開始していない場合は、拒否してください。"
-
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.v6Rcfx"
-msgid "If you approve"
-msgstr "承認すると"
-
-#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.ithLYC"
-msgid "Read production data"
-msgstr "本番データを読み取る"
-
-#. At the end of the Read production data row on the CLI login page: the CLI reads it as the person approving.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.mfReKm"
-msgid "as you"
-msgstr "本人として"
-
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.7njD2Z"
-msgid "The CLI reads production data as {email}, such as accounts, plans and answers."
-msgstr "CLIは{email}のアカウントで、アカウントや学習計画、回答などの本番環境のデータを読み取ります。"
-
-#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.deulsC"
-msgid "Propose content fixes"
-msgstr "コンテンツの修正を提案する"
-
-#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.Ygnj_F"
-msgid "you approve"
-msgstr "承認が必要"
-
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.IpYj6L"
-msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
-msgstr "コース内容の修正を提案できます。修正案は、Adminで人がパスキーを使って承認するまで反映されません。"
-
-#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.KWweZc"
-msgid "Repair plans"
-msgstr "計画を修復"
-
-#. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.vA7UyT"
-msgid "after a release"
-msgstr "リリース後に"
-
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.K3qArd"
-msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
-msgstr "リリースで追加される、学習者の学習計画や進捗の修復処理を実行できます。実行した修復はすべて、許可したユーザーの操作として記録されます。"
-
-#. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.hTEHLL"
-msgid "Stays logged in"
-msgstr "ログイン状態を維持"
-
-#. At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.jgHmoe"
-msgid "{count, plural, one {# day unused} other {# days unused}}"
-msgstr "{count, plural, other {#日間未使用}}"
-
-#: src/app/[lang]/device/page.tsx
-msgctxt "xLjanC"
-msgid "Log in to the Zoonk CLI"
-msgstr "Zoonk CLIにログイン"
-
-#: src/app/[lang]/device/page.tsx
-msgctxt "cLTMYs"
-msgid "Log in with your Zoonk staff account first. You'll come back here to approve it."
-msgstr "まずZoonkのスタッフアカウントでログインしてください。ログイン後、このページに戻ってCLIへのログインを承認できます。"
-
 #: src/app/[lang]/error.tsx
 #: src/components/errors/global-error-content.tsx
 msgctxt "shell.mShMz9"
 msgid "Go to the home page"
 msgstr "ホームに戻る"
-
-#: src/app/[lang]/essay/[blockId]/page.tsx
-msgctxt "Jo0iJd"
-msgid "Writing practice"
-msgstr "文章を書く練習"
-
-#: src/app/[lang]/essay/answers/[attemptId]/page.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "答え"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "UOYMne"
-msgid "Build a plan for {course}"
-msgstr "{course}の学習計画を立てる"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "CJ4yhP"
-msgid "Build a plan for the whole subject"
-msgstr "科目全体の学習計画を立てる"
-
-#: src/app/[lang]/explain/[goalId]/explain-client.tsx
-msgctxt "xuyfqZ"
-msgid "I want to understand {topic} in depth"
-msgstr "{topic}を深く理解したいです"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/app/auth/callback/route.ts
-#: src/components/public/course-start-failure.tsx
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "もう一度試す"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "K6x1SC"
-msgid "We couldn't open the lesson. Try again, or log in to keep going."
-msgstr "レッスンを開けませんでした。もう一度試すか、ログインして続けてください。"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/public/start-lesson-button.tsx
-msgctxt "ZGpU-B"
-msgid "Opening your lesson"
-msgstr "レッスンを開いています"
-
-#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
-#: src/app/[lang]/learn/[lessonId]/lesson-ready-alternative.tsx
-msgctxt "9VWjJv"
-msgid "Ready to start now"
-msgstr "今すぐ始められます"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-ready-alternative.tsx
-msgctxt "P0sSfc"
-msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
-msgstr "{count, plural, other {ポイントを#個復習する}}"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-route-frame.tsx
-msgctxt "A6lEGi"
-msgid "About this lesson"
-msgstr "このレッスンについて"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "FxoA1t"
-msgid "Getting your challenge ready"
-msgstr "チャレンジを準備しています"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "Hi1o2F"
-msgid "This challenge isn't ready yet"
-msgstr "このチャレンジはまだ準備ができていません"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "KPgx8T"
-msgid "Your challenge is ready"
-msgstr "チャレンジの準備ができました"
-
-#. [start-button] Button to start a lesson or challenge once it is ready.
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "始める"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "NEAV17"
-msgid "We couldn't get this challenge ready"
-msgstr "このチャレンジの準備ができませんでした"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "uaZ--2"
-msgid "Getting your lesson ready"
-msgstr "レッスンを準備しています"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "zvNRS6"
-msgid "This lesson isn't ready yet"
-msgstr "このレッスンはまだ準備ができていません"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "4Wktrz"
-msgid "Your lesson is ready"
-msgstr "レッスンの準備ができました"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "_LfrbS"
-msgid "We couldn't get this lesson ready"
-msgstr "このレッスンを準備できませんでした"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "UjSkiv"
-msgid "Getting it ready takes a few minutes."
-msgstr "準備には数分かかります。"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "3x95yN"
-msgid "It takes a few minutes, and keeps going if you leave."
-msgstr "数分かかります。この画面を離れても準備は続きます。"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "SSl2nr"
-msgid "Prepare"
-msgstr "準備する"
-
-#: src/app/[lang]/m/[code]/page.tsx
-msgctxt "mindMapMaker.XZfQsi"
-msgid "A mind map shared with you"
-msgstr "共有されたマインドマップ"
-
-#: src/app/[lang]/m/[code]/page.tsx
-msgctxt "mindMapMaker.CO3D3S"
-msgid "This map isn't shared anymore"
-msgstr "このマインドマップは共有されていません"
-
-#. A public mind map page's title in search results and the browser tab. {title} is the map's title.
-#: src/app/[lang]/map/[slug]/page.tsx
-msgctxt "mindMapMaker.ZNXpkZ"
-msgid "{title}: a mind map"
-msgstr "{title}：マインドマップ"
-
-#: src/app/[lang]/mistakes/practice/page.tsx
-msgctxt "HGnX5e"
-msgid "Practice mistakes"
-msgstr "間違えたところの練習"
-
-#: src/app/[lang]/pattern/[patternId]/page.tsx
-msgctxt "KS_o38"
-msgid "Mistake pattern"
-msgstr "ミスの傾向"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "2p3fev"
-msgid "{count, plural, one {<strong>#</strong> lesson} other {<strong>#</strong> lessons}}"
-msgstr "{count, plural, other {<strong>#</strong>レッスン}}"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "616uX5"
-msgid "{count, plural, one {<strong>#</strong> phase} other {<strong>#</strong> phases}}"
-msgstr "{count, plural, other {<strong>#</strong>フェーズ}}"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "A-ZnsR"
-msgid "A plan for {subject}"
-msgstr "{subject}の学習計画"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "ILuHAq"
-msgid "A study plan"
-msgstr "学習計画"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "3F537J"
-msgid "You get your own plan for the same goal. It starts from what you already know."
-msgstr "同じ目標で、自分用の学習計画を作成できます。すでに知っていることから始められます。"
-
-#. Over the title of a study plan someone else shared with the reader.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "cEWf-F"
-msgid "Shared plan"
-msgstr "共有された学習計画"
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "B86AAq"
-msgid "We build you your own study plan for the same goal, from what you already know. Start free, no account needed."
-msgstr "同じ目標に向けて、すでに知っていることから始まる学習計画を作ります。無料で始められ、アカウントも必要ありません。"
-
-#. Button under a study plan someone else shared: the reader gets a plan of their own for the same goal.
-#. Button under a study plan someone else shared: the reader gets a plan of their own for the same subject.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-#: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
-msgctxt "_vV4SU"
-msgid "Start my own plan"
-msgstr "自分の学習計画を始める"
-
-#. Heading over the list of a shared study plan's parts. “it” is the plan.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "3g1S8B"
-msgid "What's in it"
-msgstr "学習計画の内容"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "TRZ5tN"
-msgid "{held} of {total}"
-msgstr "{held}/{total}"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "woJ8V6"
-msgid "This plan"
-msgstr "この学習計画"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-#: src/components/pricing/plus-plan.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "gczcC5"
-msgid "Subscribe"
-msgstr "登録する"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "2JMqAA"
-msgid "Make room"
-msgstr "空きを作る"
-
-#: src/app/[lang]/privacy/page.tsx
-msgctxt "afKQHy"
-msgid "Read Zoonk's privacy policy to understand how we use and protect your personal information."
-msgstr "個人情報の利用方法と保護については、Zoonkのプライバシーポリシーをご覧ください。"
-
-#: src/app/[lang]/privacy/page.tsx
-msgctxt "vx0nkZ"
-msgid "Privacy Policy"
-msgstr "プライバシーポリシー"
-
-#: src/app/[lang]/pronunciation/page.tsx
-msgctxt "mSmk6Q"
-msgid "Say it again"
-msgstr "もう一度声に出して言う"
-
-#: src/app/[lang]/share-card/route.tsx
-#: src/components/marketing/home-chapters.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr "やりたいこと"
-
-#. The home page's one question. Portuguese says “objetivo” for goal.
-#: src/app/[lang]/share-card/route.tsx
-msgctxt "AaFZIp"
-msgid "What's your goal?"
-msgstr "目標は何ですか？"
-
-#. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
-#: src/app/[lang]/share-card/route.tsx
-msgctxt "SBEyRG"
-msgid "learn to draw portraits"
-msgstr "人物画を描けるようになる"
-
-#: src/app/[lang]/study-reminders/unsubscribe/page.tsx
-msgctxt "QacXkK"
-msgid "Email reminders"
-msgstr "メールでのリマインダー"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.MXXJ7_"
-msgid "Nothing was changed."
-msgstr "何も変更されませんでした。"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.22mt47"
-msgid "Email reminders are off"
-msgstr "メールでのリマインダーはオフです"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.hvjqbs"
-msgid "This link is no longer active"
-msgstr "このリンクはもう使えません"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.DekliR"
-msgid "Manage reminders"
-msgstr "リマインダーを管理する"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.DxPDlc"
-msgid "That didn't save. Try again."
-msgstr "保存できませんでした。もう一度お試しください。"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.Ih9a17"
-msgid "They can be turned back on in Settings."
-msgstr "設定からオンに戻せます。"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.YvVUvF"
-msgid "Turn off email reminders"
-msgstr "メールのリマインダーをオフにする"
-
-#: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
-msgctxt "unsubscribe.XZ-Fx6"
-msgid "Turn off"
-msgstr "オフにする"
-
-#: src/app/[lang]/terms/page.tsx
-msgctxt "DaGtoz"
-msgid "Read Zoonk's terms of use to understand the rules and conditions for using our platform and services"
-msgstr "Zoonkの利用規約で、プラットフォームやサービスの利用に関するルールや条件をご確認ください"
-
-#: src/app/[lang]/terms/page.tsx
-msgctxt "UhkSyx"
-msgid "Terms of Use"
-msgstr "利用規約"
-
-#. [step-kind] A test-out page's title in the browser.
-#: src/app/[lang]/test-out/[testOutId]/page.tsx
-msgctxt "stepKinds.xu6eM8"
-msgid "Test"
-msgstr "テスト"
-
-#: src/app/[lang]/test-out/[testOutId]/page.tsx
-#: src/components/catalog-site/course-place.tsx
-msgctxt "KGN7UU"
-msgid "This chapter"
-msgstr "この章"
-
-#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
-#: src/app/[lang]/test-out/[testOutId]/page.tsx
-msgctxt "ZP9lOu"
-msgid "{language} {level}"
-msgstr "{language} {level}"
 
 #: src/app/[lang]/usage-data-notice.tsx
 msgctxt "publicFrame.zNLs8L"

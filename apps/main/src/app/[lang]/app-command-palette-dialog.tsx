@@ -1,11 +1,11 @@
 "use client";
 
-import { CommandPalette } from "@/app/[lang]/(app)/(catalog)/_components/command-palette";
+import { CommandPalette } from "@/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette";
 import {
   type LearnerPalette,
   UNREAD_LEARNER_PALETTE,
-} from "@/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups";
-import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
+} from "@/app/[lang]/(instant)/(app)/(catalog)/_components/command-palette-learner-groups";
+import { switchGoal } from "@/app/[lang]/(instant)/(app)/(learn)/_components/switch-goal";
 import { InheritedLearnMessages } from "@/i18n/learn-messages/learn-messages";
 import { hasSessionHint } from "@/lib/learner/session-hint";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";

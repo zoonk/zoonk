@@ -10,8 +10,8 @@ const run = promisify(execFile);
 const script = resolve(import.meta.dirname, "check-traced-files.mts");
 const MIB = 1024 * 1024;
 const LARGE = 64 * MIB;
-const CERTIFICATE_IMAGE = "app/[lang]/c/[code]/image/[variant]/route.js";
-const SHARE_CARD = "app/[lang]/share-card/route.js";
+const CERTIFICATE_IMAGE = "app/[lang]/(instant)/c/[code]/image/[variant]/route.js";
+const SHARE_CARD = "app/[lang]/(instant)/share-card/route.js";
 const HEALTH = "app/api/health/route.js";
 const FONTS = "apps/main/src/lib/certificates/fonts";
 
@@ -94,7 +94,7 @@ describe("traced files gate", () => {
       await assert.rejects(repo.check(), {
         code: 1,
         stderr:
-          /64\.00 MiB {2}apps\/main\/src\/fonts\/Big\.ttf {2}\(app\/\[lang\]\/share-card\/route\.js\)/u,
+          /64\.00 MiB {2}apps\/main\/src\/fonts\/Big\.ttf {2}\(app\/\[lang\]\/\(instant\)\/share-card\/route\.js\)/u,
       });
     } finally {
       await rm(repo.root, { recursive: true });
@@ -120,7 +120,7 @@ describe("traced files gate", () => {
 
       await assert.rejects(repo.check(), {
         code: 1,
-        stderr: /NotoSansCJK-650\.otf {2}\(app\/\[lang\]\/share-card\/route\.js\)/u,
+        stderr: /NotoSansCJK-650\.otf {2}\(app\/\[lang\]\/\(instant\)\/share-card\/route\.js\)/u,
       });
 
       await repo.trace(SHARE_CARD, []);

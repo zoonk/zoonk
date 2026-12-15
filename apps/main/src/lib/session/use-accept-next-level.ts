@@ -3,7 +3,7 @@
 import {
   changePlanAction,
   continueNextLevelAction,
-} from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
+} from "@/app/[lang]/(instant)/(app)/(learn)/plan/journey-actions";
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type NextLevel } from "@zoonk/learn/session/story/story-next-level";

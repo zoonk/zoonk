@@ -22,7 +22,7 @@ async function sendHomeGoal({
   language: string;
 }): Promise<StartUnderstandingOutcome> {
   const { data: actions } = await safeAsync(
-    () => import("@/app/[lang]/(app)/(onboarding)/start/understanding-client-actions"),
+    () => import("@/app/[lang]/(instant)/(app)/(onboarding)/start/understanding-client-actions"),
   );
 
   if (!actions) {

@@ -13,8 +13,8 @@ const WORKSPACES: Workspace[] = [
 ];
 
 const PAGES = [
-  "apps/main/src/app/[lang]/(app)/today/page.tsx",
-  "apps/main/src/app/[lang]/(app)/(catalog)/b/[brandSlug]/page.tsx",
+  "apps/main/src/app/[lang]/(instant)/(app)/today/page.tsx",
+  "apps/main/src/app/[lang]/(instant)/(app)/(catalog)/b/[brandSlug]/page.tsx",
 ];
 
 function file(path: string, lines: string[] = ["const a = 1;"], created = false): ChangedFile {
@@ -59,8 +59,8 @@ describe("planning the checks a diff needs", () => {
   });
 
   it("quotes paths a shell would read, so each planned command runs as printed", () => {
-    const route = "apps/main/src/app/[lang]/(app)/(learn)/plan/journey-client.tsx";
-    const test = "apps/main/src/app/[lang]/(app)/(learn)/plan/journey-client.test.tsx";
+    const route = "apps/main/src/app/[lang]/(instant)/(app)/(learn)/plan/journey-client.tsx";
+    const test = "apps/main/src/app/[lang]/(instant)/(app)/(learn)/plan/journey-client.test.tsx";
     const script = "scripts/verify/it's.mts";
 
     const result = plan([file(route), file(script)], {
@@ -71,7 +71,7 @@ describe("planning the checks a diff needs", () => {
     assert.deepEqual(words(commands(result).lint, "pnpm lint "), [route, script]);
 
     assert.deepEqual(words(commands(result)["test:main"], "pnpm --filter main test "), [
-      "src/app/[lang]/(app)/(learn)/plan/journey-client.test.tsx",
+      "src/app/[lang]/(instant)/(app)/(learn)/plan/journey-client.test.tsx",
     ]);
 
     assert.deepEqual(words(commands(result)["test:scripts"], "pnpm exec vitest run "), [
@@ -234,8 +234,8 @@ describe("planning the checks a diff needs", () => {
   it("measures the pages a route file belongs to and asks what only a reader can tell", () => {
     const result = plan(
       [
-        file("apps/main/src/app/[lang]/(app)/today/today-header.tsx"),
-        file("apps/main/src/app/[lang]/(app)/(catalog)/b/[brandSlug]/page.tsx"),
+        file("apps/main/src/app/[lang]/(instant)/(app)/today/today-header.tsx"),
+        file("apps/main/src/app/[lang]/(instant)/(app)/(catalog)/b/[brandSlug]/page.tsx"),
       ],
       {
         flags: [
@@ -273,7 +273,7 @@ describe("planning the checks a diff needs", () => {
   });
 
   it("finds the pages under a changed layout", () => {
-    assert.deepEqual(pagesOf("apps/main/src/app/[lang]/(app)/layout.tsx", PAGES), {
+    assert.deepEqual(pagesOf("apps/main/src/app/[lang]/(instant)/(app)/layout.tsx", PAGES), {
       app: "main",
       urls: ["/today", "/b/<brandSlug>"],
     });

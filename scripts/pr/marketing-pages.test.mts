@@ -62,10 +62,10 @@ test("a marketing pages section with only comments or subheadings doesn't count"
 test("a learner feature that changes any marketing page's entry point or content passes", () => {
   const pages = [
     "apps/main/src/components/pricing/plus-benefits.tsx",
-    "apps/main/src/app/[lang]/(home)/page.tsx",
-    "apps/main/src/app/[lang]/features/[slug]/page.tsx",
-    "apps/main/src/app/[lang]/solutions/[slug]/page.tsx",
-    "apps/main/src/app/[lang]/(courses)/courses/page.tsx",
+    "apps/main/src/app/[lang]/(instant)/(home)/page.tsx",
+    "apps/main/src/app/[lang]/(instant)/features/[slug]/page.tsx",
+    "apps/main/src/app/[lang]/(instant)/solutions/[slug]/page.tsx",
+    "apps/main/src/app/[lang]/(instant)/courses/page.tsx",
     "apps/main/src/components/catalog-site/course-intro.tsx",
     "apps/main/src/components/tools/tool-heroes.tsx",
     "apps/main/src/lib/public/examples/mind-maps/outlines.json",

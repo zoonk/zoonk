@@ -8,7 +8,7 @@ import json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = json.load(open(os.path.join(HERE, "../../studio.json")))["repo"]
-STATS = f"{R}/apps/main/src/app/[lang]/(app)/(stats)"
+STATS = f"{R}/apps/main/src/app/[lang]/(instant)/(app)/(stats)"
 MAIN = f"{R}/apps/main/src"
 
 # source file -> copy name (without the buddy-main- prefix)

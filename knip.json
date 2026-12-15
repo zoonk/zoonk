@@ -46,8 +46,8 @@
       "entry": [
         ".eloqnt/config.ts",
         "e2e/prepare-data.ts",
-        "src/app/*/privacy/*.mdx",
-        "src/app/*/terms/*.mdx"
+        "src/app/*/*/privacy/*.mdx",
+        "src/app/*/*/terms/*.mdx"
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },

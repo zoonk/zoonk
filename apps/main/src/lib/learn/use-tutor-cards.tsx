@@ -3,9 +3,9 @@
 import {
   applyGoalContentCountryAction,
   applyGoalCountryAction,
-} from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
-import { answerPlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
-import { applyHomeCountryAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
+} from "@/app/[lang]/(instant)/(app)/(learn)/_components/goal-status-action";
+import { answerPlanChangeAction } from "@/app/[lang]/(instant)/(app)/(learn)/plan/journey-actions";
+import { applyHomeCountryAction } from "@/app/[lang]/(instant)/(app)/(settings)/settings/appearance/actions";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { getCourseHref } from "@/data/courses/course-href";

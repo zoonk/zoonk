@@ -1,6 +1,6 @@
 "use client";
 
-import { undoMemoryChangesAction } from "@/app/[lang]/(app)/(settings)/settings/memory/actions";
+import { undoMemoryChangesAction } from "@/app/[lang]/(instant)/(app)/(settings)/settings/memory/actions";
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { Link } from "@/i18n/navigation";
 import { getBrowserApiUrl } from "@/lib/browser-api-url";

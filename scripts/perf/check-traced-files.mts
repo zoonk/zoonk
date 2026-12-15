@@ -6,12 +6,12 @@ import { parseArgs } from "node:util";
 const MIB = 1024 * 1024;
 const LISTED_FILES = 10;
 
-const MAIN_CERTIFICATE_IMAGE = "app/[lang]/c/[code]/image/[variant]/route.js";
+const MAIN_CERTIFICATE_IMAGE = "app/[lang]/(instant)/c/[code]/image/[variant]/route.js";
 const MAIN_CERTIFICATE_FONTS = "apps/main/src/lib/certificates/fonts/";
 
 const MAIN_SHARE_CARDS = [
-  "app/[lang]/share-card/route.js",
-  "app/[lang]/share-card/[...page]/route.js",
+  "app/[lang]/(instant)/share-card/route.js",
+  "app/[lang]/(instant)/share-card/[...page]/route.js",
   "app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/share-card/route.js",
 ];
 

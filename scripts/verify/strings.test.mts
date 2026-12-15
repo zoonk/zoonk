@@ -158,11 +158,11 @@ describe("questioning a change's strings", () => {
       "Tell us what you want to learn and we plan your lessons until you get there, so you always know what to study next";
 
     const catalog = po([
-      ["#: src/app/[lang]/(home)/page.tsx", `msgid "${pitch}"`],
+      ["#: src/app/[lang]/(instant)/(home)/page.tsx", `msgid "${pitch}"`],
       ["#: src/components/pricing/plus-plan.tsx", 'msgid "Cancel for now, any time"'],
       [
-        "#: src/app/[lang]/(home)/page.tsx",
-        "#: src/app/[lang]/(app)/(learn)/today/page.tsx",
+        "#: src/app/[lang]/(instant)/(home)/page.tsx",
+        "#: src/app/[lang]/(instant)/(app)/(learn)/today/page.tsx",
         `msgid "${pitch}!"`,
       ],
     ]);

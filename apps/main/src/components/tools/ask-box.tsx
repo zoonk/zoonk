@@ -1,6 +1,6 @@
 "use client";
 
-import { createOnboardingGoalsAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
+import { createOnboardingGoalsAction } from "@/app/[lang]/(instant)/(app)/(onboarding)/start/onboarding-actions";
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";

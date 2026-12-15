@@ -23,10 +23,11 @@ const NO_LEARNER_SCOPES = new Set([
 
 /** Each marketing page's entry point (home, features and tools, solutions, pricing, the catalog) and the files that hold what it says and shows. */
 const MARKETING_CONTENT = [
-  "apps/main/src/app/[lang]/(home)/",
-  "apps/main/src/app/[lang]/features/",
-  "apps/main/src/app/[lang]/solutions/",
-  "apps/main/src/app/[lang]/pricing/",
+  "apps/main/src/app/[lang]/(instant)/(home)/",
+  "apps/main/src/app/[lang]/(instant)/features/",
+  "apps/main/src/app/[lang]/(instant)/solutions/",
+  "apps/main/src/app/[lang]/(instant)/pricing/",
+  "apps/main/src/app/[lang]/(instant)/courses/",
   "apps/main/src/app/[lang]/(courses)/",
   "apps/main/src/components/marketing/",
   "apps/main/src/components/pricing/",

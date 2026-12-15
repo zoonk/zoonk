@@ -16,7 +16,7 @@ function checkValues(value: unknown, path: string): string[] {
 }
 
 async function checkPage(page: string) {
-  const path = `apps/main/src/app/[lang]/${page}/pl.mdx`;
+  const path = `apps/main/src/app/[lang]/(instant)/${page}/pl.mdx`;
   const source = await readFile(new URL(`../../../../${path}`, import.meta.url), "utf8");
   const prose = source.replaceAll(/<code>[\s\S]*?<\/code>|<[^>]+>|\]\([^)]+\)/gu, " ");
 

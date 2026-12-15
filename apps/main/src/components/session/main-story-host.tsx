@@ -1,6 +1,6 @@
 "use client";
 
-import { wearBuddyGlassesAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
+import { wearBuddyGlassesAction } from "@/app/[lang]/(instant)/(app)/(settings)/settings/appearance/actions";
 import { markCertificateShownAction } from "@/components/learn/certificate-actions";
 import { markMilestoneShownAction } from "@/components/learn/milestone-actions";
 import { getCourseHref } from "@/data/courses/course-href";

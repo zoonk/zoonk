@@ -40,7 +40,7 @@ function exportedConstant(statement, name) {
  * A page static through navigation is one answer written before it's served. A `Suspense` around
  * its params would ship its skeleton in that HTML, which a slow first visit shows, so it reads them
  * outside any boundary, turns validation off, and links prefetch it in full instead. A page's
- * `false` can't: the root layout's `instant` samples come first.
+ * `false` can't: the `(instant)` layout's samples come first.
  */
 function isNavigationStatic(program) {
   return program.body.some((statement) => {

@@ -19,7 +19,7 @@ const OPENING = {
 };
 
 async function startModule() {
-  return import("@/app/[lang]/learn/[lessonId]/start-library-lesson");
+  return import("@/app/[lang]/(instant)/learn/[lessonId]/start-library-lesson");
 }
 
 describe("the lesson adapter's study-start policy", () => {

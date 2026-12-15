@@ -53,16 +53,16 @@ describe("catalog wording checks", () => {
 
   it("keeps the plan's name to where plans are compared and to what only subscribers see", () => {
     const catalog = po([
-      ["#: src/app/[lang]/(app)/(learn)/today/row.tsx", 'msgid "Available with Plus"'],
+      ["#: src/app/[lang]/(instant)/(app)/(learn)/today/row.tsx", 'msgid "Available with Plus"'],
       ["#: src/components/pricing/plus-plan.tsx", 'msgid "What Plus includes"'],
       [
         "#: src/components/pricing/plus-plan.tsx",
-        "#: src/app/[lang]/(home)/_components/exam-section.tsx",
+        "#: src/app/[lang]/(instant)/(home)/_components/exam-section.tsx",
         'msgid "Mock exams, with Plus"',
       ],
       [
         "#. Shown only to subscribers, beside their email.",
-        "#: src/app/[lang]/(app)/(settings)/_components/settings-eyebrow.tsx",
+        "#: src/app/[lang]/(instant)/(app)/(settings)/_components/settings-eyebrow.tsx",
         'msgid "{email} · Plus"',
       ],
       ["#: src/code/symbols.tsx", 'msgid "Plus sign"'],

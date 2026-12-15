@@ -1,5 +1,5 @@
 // The /level and /energy stats pages, from Main's components (copied as client components by buddy-gen.py).
-import { ProgressContent } from "@repo/apps/main/src/app/[lang]/(app)/(stats)/_components/progress-content.tsx";
+import { ProgressContent } from "@repo/apps/main/src/app/[lang]/(instant)/(app)/(stats)/_components/progress-content.tsx";
 import { calculateBeltLevel, getNextBelt } from "@repo/packages/utils/src/belt-level.ts";
 import { getContributionCalendarDateRangeFromEndDate } from "@repo/packages/utils/src/contribution-calendar.ts";
 import { MS_PER_DAY } from "@repo/packages/utils/src/date.ts";

@@ -105,7 +105,7 @@ describe("finding words another feature already says", () => {
 
   it("groups app routes by their first real segment and packages by their first folder", () => {
     assert.equal(
-      featureOf("apps/main/src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx"),
+      featureOf("apps/main/src/app/[lang]/(instant)/(app)/(settings)/profile/passkey-list.tsx"),
       "apps/main/src/profile",
     );
 

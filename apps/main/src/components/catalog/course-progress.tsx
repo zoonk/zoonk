@@ -1,6 +1,6 @@
 "use client";
 
-import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
+import { switchGoal } from "@/app/[lang]/(instant)/(app)/(learn)/_components/switch-goal";
 import {
   getSecondaryStartControlClassName,
   getStartControlClassName,

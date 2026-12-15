@@ -1,7 +1,7 @@
 "use client";
 
-import { preloadToday } from "@/app/[lang]/(app)/(learn)/today/today-client-code";
-import { preloadLessonPlayer } from "@/app/[lang]/explain/[goalId]/lesson-player-code";
+import { preloadToday } from "@/app/[lang]/(instant)/(app)/(learn)/today/today-client-code";
+import { preloadLessonPlayer } from "@/app/[lang]/(instant)/explain/[goalId]/lesson-player-code";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { getLessonWritingHref } from "@/lib/lessons/lesson-writing-href";

@@ -1,6 +1,6 @@
 import { useBeltLabel } from "@repo/apps/main/src/lib/belt-label.ts";
 // The frames Main composes around the learn routes on a phone, with no-op learn adapters
-// (apps/main/src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx, learn-goal-menu.tsx, learn-bar-end.tsx).
+// (apps/main/src/app/[lang]/(instant)/(app)/(learn)/_components/learn-frame.tsx, learn-goal-menu.tsx, learn-bar-end.tsx).
 import { type LearnBuddy } from "@repo/packages/learn/src/buddies/use-buddy-name.ts";
 import {
   type LearnAdapters,
