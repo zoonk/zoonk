@@ -1,6 +1,7 @@
 "use client";
 
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState, useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { useStillMounted } from "../_utils/use-still-mounted";
@@ -35,7 +36,11 @@ export function useToolChoice() {
     setFailed(false);
 
     startTransition(async () => {
-      const { data } = await safeAsync(() => actions.chooseTools(input));
+      const { data } = await safeAsync(() => untilNavigation(actions.chooseTools(input)));
+
+      if (data === LEFT) {
+        return;
+      }
 
       if (data && typeof data === "object" && !afterWrite) {
         setPending({ generationId: data.generationId, input, onDone });

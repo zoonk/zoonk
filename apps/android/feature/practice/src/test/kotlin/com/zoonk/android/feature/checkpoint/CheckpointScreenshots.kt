@@ -313,9 +313,11 @@ class CheckpointScreenshots {
         correct: Pair<String, JsonPrimitive>,
         isCorrect: Boolean,
         explanation: String,
+        given: JsonPrimitive = correct.second,
     ) = JsonObject(
         mapOf(
             "correctAnswer" to JsonObject(mapOf(correct)),
+            "givenAnswer" to JsonObject(mapOf(correct.first to given)),
             "explanation" to JsonPrimitive(explanation),
             "isCorrect" to JsonPrimitive(isCorrect),
             "itemId" to JsonPrimitive(id),
@@ -350,9 +352,15 @@ class CheckpointScreenshots {
         JsonArray(
             listOf(
                 reviewAnswer(M1, "selectedIndex" to JsonPrimitive(0), true, "Fatorando, \$(x - 2)(x - 3) = 0\$."),
-                reviewAnswer(M2, "selectedIndex" to JsonPrimitive(0), false, "É a fórmula de Bhaskara."),
-                reviewAnswer(M3, "number" to JsonPrimitive(60), false, "\$\\\\frac{3}{4} \\\\times 80 = 60\$."),
-                reviewAnswer(M4, "text" to JsonPrimitive("__init__"), false, "O nome tem dois sublinhados de cada lado."),
+                reviewAnswer(M2, "selectedIndex" to JsonPrimitive(0), false, "É a fórmula de Bhaskara.", JsonPrimitive(1)),
+                reviewAnswer(M3, "number" to JsonPrimitive(60), false, "\$\\\\frac{3}{4} \\\\times 80 = 60\$.", JsonPrimitive(50)),
+                reviewAnswer(
+                    M4,
+                    "text" to JsonPrimitive("__init__"),
+                    false,
+                    "O nome tem dois sublinhados de cada lado.",
+                    JsonPrimitive("init"),
+                ),
                 reviewAnswer(M5, "isTrue" to JsonPrimitive(false), true, "\$25\\\\%\$ de \$80\$ é \$20\$."),
             ),
         )
@@ -372,6 +380,25 @@ class CheckpointScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h1600dp-night-xhdpi")
     fun tabletResultMathDark() = showResult("checkpoint-math-tablet-dark", mathRead, dark = true, answers = mathAnswers, openReview = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h3600dp-xxhdpi", fontScale = 2f)
+    fun reopenedResultMath() {
+        val result =
+            JsonObject(
+                mapOf(
+                    "answers" to mathAnswers,
+                    "correct" to JsonPrimitive(2),
+                    "passed" to JsonPrimitive(false),
+                    "total" to JsonPrimitive(5),
+                ),
+            )
+        val saved =
+            checkpoint(
+                fields = arrayOf("status" to "completed", "result" to result),
+            )
+        showResult("checkpoint-math-reopened", saved.copy(questions = mathRead.questions), openReview = true)
+    }
 
     private fun showResult(
         name: String,
@@ -435,7 +462,8 @@ class CheckpointScreenshots {
             }
         val viewModel =
             CheckpointViewModel(read.blockId, CheckpointStore(api, cache) { "UTC" })
-        val duel = Duel(read.read(), DuelState.of(read).finished(completion))
+        val state = DuelState.of(read)
+        val duel = Duel(read.read(), if (state.showsResult) state else state.finished(completion))
         rule.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = dark) {
                 CompositionLocalProvider(LocalLayoutDirection provides if (rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr) {

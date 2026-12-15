@@ -13,34 +13,24 @@ import {
 
 const INITIAL_STATE: ReviewFlagActionState = { error: null, message: null, submissionId: 0 };
 
-type ReviewFlagAction = (
-  state: ReviewFlagActionState,
-  formData: FormData,
-) => Promise<ReviewFlagActionState>;
-
-function sayingWhatItDid(action: ReviewFlagAction): ReviewFlagAction {
-  return async (state, formData) => {
-    const next = await action(state, formData);
-
-    if (next.message) {
-      showSuccessToast(next.message);
-    }
-
-    return next;
-  };
+function sayWhatItDid(next: ReviewFlagActionState) {
+  if (next.message) {
+    showSuccessToast(next.message);
+  }
 }
 
 export function ReviewFlagActions({ flagId }: { flagId: string }) {
   const [, rewriteAction] = useAdminActionState({
-    action: sayingWhatItDid((state, formData) =>
+    action: (state: ReviewFlagActionState, formData: FormData) =>
       submitWithPasskey((data: FormData) => rewriteReviewFlagAction(state, data), formData),
-    ),
     initialState: INITIAL_STATE,
+    onSuccess: sayWhatItDid,
   });
 
   const [, dismissAction] = useAdminActionState({
-    action: sayingWhatItDid(dismissReviewFlagAction),
+    action: dismissReviewFlagAction,
     initialState: INITIAL_STATE,
+    onSuccess: sayWhatItDid,
   });
 
   return (

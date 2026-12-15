@@ -6,6 +6,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getBuddyEnergyState } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import {
   createContext,
@@ -83,7 +84,11 @@ function useBuddyChanges({
 
     startTransition(async () => {
       setCurrent({ ...next, picked: true });
-      const { data: saved } = await safeAsync(() => saveBuddy(next));
+      const { data: saved } = await safeAsync(() => untilNavigation(saveBuddy(next)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       // A toast, not a line on the page, so a failed save moves nothing under it.
       if (request === latestSave.current && !saved) {

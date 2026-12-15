@@ -29,6 +29,7 @@
   "subscription_benefits_summary": "d5033a0370823f8562629bddf498819793abd6115370d7ef833887bc54fcb6a7",
   "subscription_billing_period": "e10c2ca5041f31382b2448d4bfdbe029bbf720014a9e8cc926977bb7defdeae4",
   "subscription_cancel_anytime": "c317b045006d12f286052161e5a88153d35caa6ed8200f2b8ab49f7a960cec9e",
+  "subscription_cancel_plus": "f9b601275ca05fddf2f2792c75acd2653eb01ef8c28af2adf4a84564e504a8b7",
   "subscription_contact_support": "8064f05f931c772f3742264a14010577184faa0e6d2b2463b73ef442933f4e8d",
   "subscription_current_plan": "dcce293baccd0e324ed8b0cfb644fc9a9567452145a19c7cabba2daa3f01c127",
   "subscription_date_renews": "998348f93b6eb5643943f78543f783d0ef3a324bedad7f5381f9689e18b792fa",
@@ -48,6 +49,7 @@
   "subscription_free_plan": "f5d91f33cc22b45d336ffc68824f885b88d7368a526d3b1b1014473b11d97641",
   "subscription_free_summary": "626eabfbc625d0e1249bda58b927f6f69ce0dfafd390fc791dfcab79cc763931",
   "subscription_hide_answer": "43b3a8f01149ff422fe93a58d9907f7bdd16549100b84f9d1622feaabcf655f0",
+  "subscription_keep_plus": "aecef36239ac19d0f3410b0b91c3dda9a190c50f0139cc719d6de27170c0aa1b",
   "subscription_manage_apple": "2089d9b49177a1827441460dcc584e92f83c0ebc1c2983d16c1e2c01ae812719",
   "subscription_manage_google": "66817ecbbc77b214339a036c43f3c92b6f115eafaf3bd0c5b9eef245ae1e74fd",
   "subscription_manage_website": "b5329b016d8d8c1cf3a8fc5a5e2a21b989feb611a8f691e4a9615d10b532d661",
@@ -98,7 +100,10 @@
     <string name="subscription_period_ends_on">Ücreti %1$s tarihine kadar ödendi.</string>
     <string name="subscription_manage_google">Google Play’de yönet</string>
     <string name="subscription_contact_support">Yardım al</string>
-    <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <!-- At the end of the "Through Google Play" row while Plus renews: opens Google Play's dialog that ends it at the period's end. Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <string name="subscription_cancel_plus">Plus’ı iptal et</string>
+    <!-- At the end of the "Through Google Play" row once Plus was canceled: opens Google Play's dialog that keeps it renewing. -->
+    <string name="subscription_keep_plus">Plus’ı koru</string>
     <string name="subscription_renewal_failed">Son yenileme ödemen alınamadı.</string>
     <string name="subscription_deletion_notice">Hesabını sildiğinde Plus hemen sona erer.</string>
     <!-- In the dialog that deletes the account, for Plus bought in the App Store. -->

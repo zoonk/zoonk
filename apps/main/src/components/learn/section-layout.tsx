@@ -47,7 +47,7 @@ export function SectionBarFrame({ end, ...places }: SectionPlaces & { end?: Reac
 
 /** Where the section's bar draws no way back, per place: the same widths the bar gives its row up at. */
 const TITLE_END_CLASS = {
-  hub: "md:[[data-signed-in]_&]:flex",
+  hub: "lg:[[data-signed-in]_&]:flex",
   inside: "xl:in-data-signed-in:flex",
   tab: "md:flex",
 } as const;

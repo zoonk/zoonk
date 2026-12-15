@@ -137,41 +137,6 @@
   }
 }
 
-.st-tabs {
-  display: inline-flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--st-fill);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  color: var(--st-muted);
-
-  & > * {
-    display: flex;
-    align-items: center;
-    height: max(40px, var(--control-height));
-    padding: 0 16px;
-    border-radius: 10px;
-    white-space: nowrap;
-    outline: none;
-  }
-
-  & > [aria-selected="true"],
-  & > [aria-current="true"] {
-    background: var(--st-surface);
-    color: var(--st-ink);
-    box-shadow:
-      0 0 0 1px var(--st-line),
-      0 1px 2px oklch(0.17 0.006 270 / 8%);
-  }
-
-  & > :focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
 .st-tabs > button {
   cursor: pointer;
 }

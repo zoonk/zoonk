@@ -40,7 +40,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
@@ -86,7 +85,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val mapExplorerRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_reasoning_badge_explore_map, R.drawable.ic_map) },
+        badge = { null },
         canvas = { MapExplorerActivity(it) },
         showsData = { true },
     )
@@ -354,19 +353,16 @@ private fun MapDrawing(
     }
 }
 
-/** Main's region tones: soft tints laid over the page, so they stay opaque where shapes meet. */
+/** Main's region tones. */
 @Composable
 private fun regionTones(): Map<RegionTone, Color> {
-    val surface = MaterialTheme.colorScheme.surface
     val viz = MaterialTheme.zoonk
-
-    fun soft(color: Color) = color.copy(alpha = SOFT).compositeOver(surface)
     return mapOf(
         RegionTone.Context to MaterialTheme.colorScheme.surfaceContainerHigh,
-        RegionTone.Focus to surface,
-        RegionTone.GroupA to soft(viz.vizAccent),
-        RegionTone.GroupB to soft(viz.vizHighlight),
-        RegionTone.GroupC to soft(viz.vizSecondary),
+        RegionTone.Focus to MaterialTheme.colorScheme.surface,
+        RegionTone.GroupA to viz.vizAccentSoft,
+        RegionTone.GroupB to viz.vizHighlightSoft,
+        RegionTone.GroupC to viz.vizSecondarySoft,
     )
 }
 
@@ -406,7 +402,7 @@ private fun PlaceNumber(
     val (container, content) =
         when {
             isSelected -> accent to surface
-            isVisited -> accent.copy(alpha = SOFT).compositeOver(surface) to accent
+            isVisited -> MaterialTheme.zoonk.vizAccentSoft to accent
             else -> surface to accent
         }
     Box(
@@ -558,7 +554,6 @@ internal fun baseMapLabel(key: String): Int? =
 
 private const val MAX_MAP_HEIGHT = 440.0
 private const val PIN_SPACING = 48.0
-private const val SOFT = 0.16f
 private const val RING_ALPHA = 0.3f
 
 private val STREET_WIDTH = 9.dp

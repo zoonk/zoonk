@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -128,6 +127,8 @@ import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.WholeWordsText
+import com.zoonk.android.ui.components.fadingVerticalScroll
+import com.zoonk.android.ui.components.layoutAppFrame
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -280,7 +281,7 @@ fun AppShell(
         LocalSnackbarAnchors provides snackbarAnchors,
         LocalNavigationSuiteType provides navigationSuiteType,
     ) {
-        Surface(modifier = modifier) {
+        Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
                 navigationSuite = { AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback) },
                 navigationSuiteType = navigationSuiteType,
@@ -511,7 +512,7 @@ private fun AppNavigationSuite(
                         Modifier
                             .layoutPart(LayoutPart.NAVIGATION, LayoutPart.Part.Group)
                             .weight(1f)
-                            .verticalScroll(rememberScrollState())
+                            .fadingVerticalScroll(rememberScrollState())
                             .padding(vertical = 12.dp),
                 ) {
                     AppTab.entries.forEach { tab ->

@@ -255,7 +255,7 @@ private struct CertificateDetail: View {
             Text(
               "Change", tableName: "Certificates", comment: "Changes the name on the certificates"
             )
-            .underline()
+            .softLink()
             .typeWeight(.semibold)
           }
         }
@@ -561,8 +561,6 @@ private struct CertificateMeaning: View {
     ]
   }
 
-  // The title scrolls with its paragraphs, as main's: a plain list pins a section's header, and
-  // at the largest sizes this one would cover a third of the screen.
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: paragraphSpacing) {

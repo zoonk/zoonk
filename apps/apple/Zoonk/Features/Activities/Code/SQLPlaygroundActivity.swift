@@ -479,7 +479,7 @@ private struct SQLRowsTable: View {
       ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
         let mark = mark(at: index)
 
-        Divider()
+        RowDivider()
 
         GridRow {
           ForEach(Array(row.enumerated()), id: \.offset) { _, value in

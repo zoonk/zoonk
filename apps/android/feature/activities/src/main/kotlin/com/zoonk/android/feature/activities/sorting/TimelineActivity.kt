@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
@@ -88,8 +91,11 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LIFTED_ELEVATION
 import com.zoonk.android.feature.activities.detectLift
-import com.zoonk.android.feature.activities.orderAnswer
+import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.orderIds
+import com.zoonk.android.feature.activities.timelineAnswer
+import com.zoonk.android.feature.activities.timelineHits
+import com.zoonk.android.feature.activities.timelinePlacements
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
@@ -98,6 +104,8 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.ActivityExpectedAnswer
+import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -107,7 +115,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentTimelineFields as 
 
 val timelineRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_sorting_badge_place_in_time, R.drawable.ic_height) },
+        badge = { null },
         canvas = { TimelineActivity(it) },
         explain = ActivityExplain { TimelineExplain(it) },
     )
@@ -138,9 +146,9 @@ private class TrackAxis(
         year: Long,
         density: Float,
     ): Float {
-        val span = (end - start).takeIf { it != 0L } ?: 1L
+        val span = yearsBetween(start, end).takeIf { it != 0L } ?: 1L
         val inset = TRACK_INSET.value * density
-        return inset + (year - start).toFloat() / span * (height.value * density - inset * 2)
+        return inset + yearsBetween(year, start).toFloat() / span * (height.value * density - inset * 2)
     }
 }
 
@@ -165,30 +173,30 @@ private fun TimelineQuestion(props: ActivityProps) {
     val content = (props.content as TimelineContent).value
     val fields = content.fields
     val isQuestion = content.check is ChoiceCheck
-    var placements by rememberSaveable(stateSaver = PlacementsSaver) { mutableStateOf(emptyList<Pair<String, Long>>()) }
+    var draft by rememberSaveable(props.stepId, stateSaver = PlacementsSaver) { mutableStateOf(emptyList<Pair<String, Long>>()) }
+    val placements = props.answer.timelinePlacements ?: draft
     var revealed by rememberSaveable { mutableStateOf(false) }
     var dragId by remember { mutableStateOf<String?>(null) }
     var focusId by remember { mutableStateOf<String?>(null) }
     val focus = remember(fields) { fields.events.associate { it.id to FocusRequester() } }
     val formatYear = rememberYearFormat(fields.start)
     val showTruth = revealed || props.isChecked
-    val order = if (placements.isEmpty()) props.answer.orderIds.orEmpty() else placedOrder(placements)
-    val expected = props.expected.orderIds
+    val legacy = props.answer.orderIds
+    val ordered = fields.events.sortedBy { it.year }.map { it.id }
+    val targets = (props.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedTimelineValue)?.value?.targets
+    val hits = targets?.let { timelineHits(props.answer, it) }
     val unplaced = fields.events.filter { event -> placements.none { it.first == event.id } }
     val trayEvent = fields.events.firstOrNull { it.id == dragId } ?: unplaced.firstOrNull()
 
-    fun place(
-        id: String,
-        year: Long?,
-    ) {
+    val place = { id: String, year: Long? ->
         val next =
             when {
                 year == null -> placements.filter { it.first != id }
                 placements.any { it.first == id } -> placements.map { if (it.first == id) id to year else it }
                 else -> placements + (id to year)
             }
-        placements = next
-        if (!isQuestion) props.onAnswerChange(if (next.size == fields.events.size) orderAnswer(placedOrder(next)) else null)
+        draft = next
+        if (!isQuestion) props.onAnswerChange(if (next.size == fields.events.size) timelineAnswer(next) else null)
     }
 
     LaunchedEffect(focusId) { focusId?.let { focus[it]?.requestFocus() } }
@@ -203,22 +211,17 @@ private fun TimelineQuestion(props: ActivityProps) {
                 guess = guess ?: event.year,
                 year = event.year,
                 isRevealed = showTruth,
-                isRight = expected?.takeIf { props.isChecked }?.let { it.indexOf(event.id) == order.indexOf(event.id) },
+                isRight =
+                    when {
+                        !props.isChecked || isQuestion -> null
+                        legacy != null -> legacy.indexOf(event.id) == ordered.indexOf(event.id)
+                        else -> hits?.contains(event.id)
+                    },
             )
         }
 
     ActivityCanvas {
         var track by remember { mutableStateOf<LayoutCoordinates?>(null) }
-        // Main's count over the line: at a check every event is on it, the learner's or the real date.
-        val total = fields.events.size
-        ActivityCanvasLabel(
-            pluralStringResource(
-                R.plurals.activities_sorting_events_placed,
-                total,
-                if (props.isChecked) total else total - unplaced.size,
-                total,
-            ),
-        )
         TimelineTrack(
             fields = fields,
             anchors = fields.anchors.map { Dated(it.label, it.year) },
@@ -227,7 +230,9 @@ private fun TimelineQuestion(props: ActivityProps) {
             formatYear = formatYear,
             focus = focus,
             onTrack = { track = it },
-            onMove = ::place,
+            onMove = place,
+            activeId = focusId ?: placements.lastOrNull()?.first,
+            onPick = { focusId = it },
         )
 
         // Checked, what was under the line keeps its room, so the line and the page hold still.
@@ -235,9 +240,11 @@ private fun TimelineQuestion(props: ActivityProps) {
             TimelineTray(
                 modifier = if (props.isChecked) Modifier.reservesRoom() else Modifier,
                 label = trayEvent.label,
+                count = placements.size,
+                total = fields.events.size,
                 enabled = !props.isLocked && !props.isChecked,
                 onPlace = {
-                    place(trayEvent.id, snapYear((fields.start + fields.end) / 2.0, fields.start, fields.end))
+                    place(trayEvent.id, snapYear((yearIndex(fields.start) + yearIndex(fields.end)) / 2.0, fields.start, fields.end))
                     focusId = trayEvent.id
                 },
                 onDrag = { trayCoordinates, point, density ->
@@ -249,6 +256,7 @@ private fun TimelineQuestion(props: ActivityProps) {
                 },
                 onDragEnd = { drops ->
                     if (!drops) place(trayEvent.id, null)
+                    if (drops && placements.any { it.first == trayEvent.id }) focusId = trayEvent.id
                     dragId = null
                 },
             )
@@ -285,7 +293,7 @@ private fun yearAtOf(
     val height = track.size.height.toFloat()
     val inset = TRACK_INSET.value * density
     val share = (y - inset) / (height - inset * 2)
-    return snapYear(start + share.toDouble() * (end - start), start, end)
+    return snapYear(yearIndex(start) + share.toDouble() * yearsBetween(start, end), start, end)
 }
 
 /** Where the axis and the cards start: after the widest year on the axis, so its era always shows. */
@@ -327,7 +335,16 @@ private fun rememberYearFormat(start: Long): (Long) -> String {
     val locale = currentLocale()
     val bce = stringResource(R.string.activities_sorting_year_bce)
     val ce = stringResource(R.string.activities_sorting_year_ce)
-    return { year ->
+    return timelineYearFormat(start, locale, bce, ce)
+}
+
+fun timelineYearFormat(
+    start: Long,
+    locale: Locale,
+    bce: String,
+    ce: String,
+): (Long) -> String =
+    { year ->
         val (value, era) = yearLabel(year, start)
         val number = formatNumber(value.toDouble(), locale, grouping = false)
         when (era) {
@@ -336,7 +353,6 @@ private fun rememberYearFormat(start: Long): (Long) -> String {
             null -> number
         }
     }
-}
 
 @Composable
 private fun TimelineTrack(
@@ -347,6 +363,8 @@ private fun TimelineTrack(
     formatYear: (Long) -> String,
     focus: Map<String, FocusRequester> = emptyMap(),
     onTrack: (LayoutCoordinates) -> Unit = {},
+    activeId: String? = null,
+    onPick: (String) -> Unit = {},
     onMove: (String, Long?) -> Unit = { _, _ -> },
 ) = BoxWithConstraints(Modifier.fillMaxWidth()) {
     val gutter = rememberTrackGutter(fields.start, fields.end, formatYear)
@@ -365,6 +383,7 @@ private fun TimelineTrack(
             top = cardGap.value * density / 2,
             bottom = (axis.height.value - cardGap.value / 2) * density,
         )
+    val move by rememberUpdatedState(onMove)
     val colors = trackColors()
     val description = stringResource(R.string.activities_sorting_timeline_from, formatYear(axis.start), formatYear(axis.end))
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -392,6 +411,15 @@ private fun TimelineTrack(
                 maxLines = 1,
             )
         }
+        if (movable && activeId != null) {
+            Box(
+                Modifier.width(gutter.cardLeft).height(axis.height).pointerInput(activeId, axis.height) {
+                    detectTapGestures { point ->
+                        coordinates?.let { move(activeId, yearAtOf(axis.start, axis.end, it, point.y, density)) }
+                    }
+                },
+            )
+        }
         anchors.forEachIndexed { index, anchor ->
             AnchorCard(
                 anchor,
@@ -402,23 +430,18 @@ private fun TimelineTrack(
         events.forEachIndexed { index, event ->
             EventCard(
                 event = event,
+                active = event.id == activeId,
                 start = axis.start,
                 end = axis.end,
                 step = step,
                 movable = movable && !event.isRevealed,
                 formatYear = formatYear,
-                onMove = { onMove(event.id, it) },
-                yearAt = { cardCoordinates, point ->
-                    coordinates?.takeIf { it.isAttached }?.let {
-                        yearAtOf(
-                            axis.start,
-                            axis.end,
-                            it,
-                            it.localPositionOf(cardCoordinates, point).y,
-                            density,
-                        )
-                    }
+                onPick = { onPick(event.id) },
+                onMove = {
+                    onPick(event.id)
+                    onMove(event.id, it)
                 },
+                trackHeight = (axis.height.value - 2 * TRACK_INSET.value) * density,
                 modifier =
                     Modifier
                         .padding(start = gutter.cardLeft)
@@ -541,14 +564,16 @@ private fun AnchorCard(
 /** Main's event card, a slider along the axis: dragged, moved by the arrow keys, or set by TalkBack. */
 @Composable
 private fun EventCard(
+    active: Boolean,
     event: TrackEvent,
     start: Long,
     end: Long,
     step: Long,
     movable: Boolean,
     formatYear: (Long) -> String,
+    onPick: () -> Unit,
     onMove: (Long?) -> Unit,
-    yearAt: (LayoutCoordinates, Offset) -> Long?,
+    trackHeight: Float,
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -564,10 +589,16 @@ private fun EventCard(
         } else {
             formatYear(if (event.isRevealed) event.year else event.guess)
         }
+    val verdict =
+        when (event.isRight) {
+            true -> stringResource(R.string.player_language_correct)
+            false -> stringResource(R.string.player_language_incorrect)
+            null -> null
+        }
     val border =
         when {
             liftedFrom != null || focused -> colors.primary
-            movable -> accent
+            movable && active -> accent
             event.isRight == false -> colors.error
             event.isRight == true -> colors.tertiary
             else -> colors.outlineVariant
@@ -575,9 +606,8 @@ private fun EventCard(
     val moveTo = { year: Long -> if (movable) onMove(year.coerceIn(start, end)) }
     val current by rememberUpdatedState(event)
     val move by rememberUpdatedState(moveTo)
-    val at by rememberUpdatedState(yearAt)
 
-    Row(
+    Column(
         modifier
             .heightIn(min = 48.dp)
             .onGloballyPositioned { card = it }
@@ -589,12 +619,12 @@ private fun EventCard(
             .border(if (liftedFrom != null || focused) 2.dp else 1.dp, border, shape)
             .semantics(mergeDescendants = true) {
                 contentDescription = event.label
-                stateDescription = value
+                stateDescription = verdict?.let { "$value. $it" } ?: value
                 progressBarRangeInfo =
                     ProgressBarRangeInfo(
-                        (if (event.isRevealed) event.year else event.guess).toFloat(),
-                        start.toFloat()..end.toFloat(),
-                        steps = ((end - start) / step - 1).toInt().coerceAtLeast(0),
+                        yearIndex(if (event.isRevealed) event.year else event.guess).toFloat(),
+                        yearIndex(start).toFloat()..yearIndex(end).toFloat(),
+                        steps = (yearsBetween(start, end) / step - 1).toInt().coerceAtLeast(0),
                     )
                 if (movable) {
                     setProgress { target -> true.also { moveTo(snapYear(target.toDouble(), start, end)) } }
@@ -608,21 +638,41 @@ private fun EventCard(
                             if (key.type != KeyEventType.KeyDown) return@onKeyEvent false
                             val next =
                                 when (key.key) {
-                                    Key.MoveHome -> start
-                                    Key.MoveEnd -> end
-                                    else -> KEY_STEPS[key.key]?.let { event.guess + it * step }
+                                    Key.MoveHome -> {
+                                        start
+                                    }
+
+                                    Key.MoveEnd -> {
+                                        end
+                                    }
+
+                                    else -> {
+                                        KEY_STEPS[key.key]?.let {
+                                            yearAtIndex(yearIndex(event.guess) + it * (if (key.isShiftPressed) 1L else step))
+                                        }
+                                    }
                                 } ?: return@onKeyEvent false
                             moveTo(next)
                             true
-                        }.onFocusChanged { focused = it.isFocused }
-                        .focusable()
-                        .pointerInput(event.id) {
+                        }.onFocusChanged {
+                            focused = it.isFocused
+                            if (focused) onPick()
+                        }.focusable()
+                        .pointerInput(event.id) { detectTapGestures { onPick() } }
+                        .pointerInput(event.id, trackHeight) {
+                            var down = 0f
                             detectLift(
-                                onLift = {
+                                onLift = { point ->
+                                    down = card?.localToRoot(point)?.y ?: point.y
                                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     liftedFrom = current.guess
                                 },
-                                onMove = { point -> card?.let { at(it, point) }?.let(move) },
+                                onMove = { point ->
+                                    val y = card?.localToRoot(point)?.y ?: point.y
+                                    val change = (y - down) / trackHeight
+                                    val by = kotlin.math.floor(change.toDouble() * yearsBetween(start, end) / step + 0.5).toLong() * step
+                                    liftedFrom?.let { move(yearAtIndex(yearIndex(it) + by)) }
+                                },
                                 onEnd = { drops ->
                                     if (!drops) liftedFrom?.let(move)
                                     liftedFrom = null
@@ -632,32 +682,50 @@ private fun EventCard(
                 } else {
                     Modifier
                 },
-            ).padding(horizontal = 12.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            ).padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                formatYear(if (event.isRevealed) event.year else event.guess),
-                color = if (event.isRevealed) colors.onSurface else accent,
-                style =
-                    MaterialTheme.typography.labelSmall
-                        .withTabularFigures()
-                        .copy(fontWeight = FontWeight.SemiBold),
-            )
-            Text(event.label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
-            if (event.hasShownGuess) {
-                Text(
-                    stringResource(R.string.activities_sorting_your_guess, formatYear(event.guess)),
-                    color = colors.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelSmall.withTabularFigures(),
-                )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                if (!movable) {
+                    Text(
+                        formatYear(if (event.isRevealed) event.year else event.guess),
+                        color = if (event.isRevealed) colors.onSurface else accent,
+                        style =
+                            MaterialTheme.typography.labelSmall
+                                .withTabularFigures()
+                                .copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
+                Text(event.label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+                if (event.hasShownGuess) {
+                    Text(
+                        stringResource(R.string.activities_sorting_your_guess, formatYear(event.guess)),
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall.withTabularFigures(),
+                    )
+                }
+            }
+            when {
+                movable -> TrackIcon(R.drawable.ic_drag_indicator, colors.onSurfaceVariant)
+                event.isRight == true -> TrackIcon(R.drawable.ic_check, colors.tertiary)
+                event.isRight == false -> TrackIcon(R.drawable.ic_close, colors.error)
             }
         }
-        when {
-            movable -> TrackIcon(R.drawable.ic_drag_indicator, colors.onSurfaceVariant)
-            event.isRight == true -> TrackIcon(R.drawable.ic_check, colors.tertiary)
-            event.isRight == false -> TrackIcon(R.drawable.ic_close, colors.error)
+        if (movable) {
+            val prior = yearAtIndex(yearIndex(event.guess) - 1)
+            val later = yearAtIndex(yearIndex(event.guess) + 1)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                IconButton(enabled = prior >= start, onClick = { moveTo(prior) }) {
+                    Icon(painterResource(R.drawable.ic_remove), contentDescription = event.label + " · " + formatYear(prior))
+                }
+                Text(formatYear(event.guess), color = accent, style = MaterialTheme.typography.labelMedium.withTabularFigures())
+                IconButton(enabled = later <= end, onClick = { moveTo(later) }) {
+                    Icon(painterResource(R.drawable.ic_add), contentDescription = event.label + " · " + formatYear(later))
+                }
+            }
         }
     }
 }
@@ -672,6 +740,8 @@ private fun TrackIcon(
 
 @Composable
 private fun TimelineTray(
+    count: Int,
+    total: Int,
     modifier: Modifier,
     label: String,
     enabled: Boolean,
@@ -727,6 +797,8 @@ private fun TimelineTray(
         ) {
             TrackIcon(R.drawable.ic_drag_indicator, MaterialTheme.colorScheme.onSurfaceVariant)
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+            val progress = pluralStringResource(R.plurals.activities_sorting_events_placed, total, count, total)
+            ActivityCanvasLabel("$count / $total", Modifier.clearAndSetSemantics { contentDescription = progress })
         }
         Text(
             stringResource(R.string.activities_sorting_drag_onto_timeline),
@@ -826,5 +898,5 @@ private val MIN_HEIGHT = 320.dp
 private const val CHARACTER_WIDTH = 7.2f
 private const val CARD_PADDING = 54f
 private const val LINE_HEIGHT = 20f
-private const val CARD_BASE = 34f
+private const val CARD_BASE = 76f
 private const val HALF = 0.5f

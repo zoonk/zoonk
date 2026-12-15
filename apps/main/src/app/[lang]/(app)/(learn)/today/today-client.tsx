@@ -35,6 +35,7 @@ import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { useCallback, useState } from "react";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
@@ -193,9 +194,10 @@ export function TodayClient({
           acceptNextLevel,
           answerInsight: answerMemoryInsightAction,
           archiveGoal: async () => {
+            const here = currentVisit();
             const outcome = await setGoalStatusAction(goalId, "archived");
 
-            if (outcome === "saved") {
+            if (outcome === "saved" && here()) {
               refresh();
             }
 
@@ -205,11 +207,13 @@ export function TodayClient({
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {
+            const here = currentVisit();
+
             const reply = await changePlanAction(goalId, [
               { fullCourse: true, kind: "setFullCourse" },
             ]);
 
-            if (reply?.status === "applied") {
+            if (reply?.status === "applied" && here()) {
               refresh();
             }
 

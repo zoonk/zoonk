@@ -157,7 +157,7 @@ private struct FollowPlace {
       FollowPlace(
         name: String(
           localized: "Blog", table: "Feedback", comment: "Zoonk's blog, in the Follow Zoonk list"),
-        icon: Image(systemName: "newspaper"), url: URL(string: "https://blog.zoonk.com")!),
+        icon: Image(systemName: "newspaper"), url: AccountLinks.blog),
       place("X", asset: "x", "https://x.com/zoonkcom", "https://x.com/zoonkbr"),
       place(
         "LinkedIn", asset: "linkedin", "https://www.linkedin.com/company/zoonk",

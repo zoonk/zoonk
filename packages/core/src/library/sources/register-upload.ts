@@ -9,14 +9,15 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSession } from "../../users/get-session";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
+import { documentStructure } from "./_utils/page-readings";
 import { getUploadClaimId, isOwnUploadPathname } from "./create-upload-token";
 import { toSourceUrl } from "./fetch-document";
 import { type GuestMaterialBound, findGuestMaterialBound } from "./guest-material-bounds";
 import { type AdoptedUpload, linkUpload } from "./link-upload";
 import { type UploadContent, type UploadRead, getDefaultTitle, readUpload } from "./read-upload";
-import { SOURCE_READ_VERSION, type SourceStructure } from "./source-contract";
-import { hasWords, withSourceReadStatus } from "./source-read-status";
-import { deleteUploadedBlob, keepUploadedBlob } from "./upload-blob";
+import { SOURCE_READ_VERSION } from "./source-contract";
+import { withSourceReadStatus } from "./source-read-status";
+import { deleteUploadedBlob, keepUploadedBlob, stagePdf } from "./upload-blob";
 
 type UploadedSource = ReturnType<typeof withSourceReadStatus<Omit<Source, "extractedText">>>;
 
@@ -74,18 +75,6 @@ async function getOwnGoalId({ goalId, userId }: { goalId?: string | null; userId
   return goal?.id ?? null;
 }
 
-function getUploadStructure({ parsed }: UploadContent): SourceStructure {
-  return {
-    images: parsed.images.length,
-    pages: parsed.pages,
-    topic: null,
-    ...(parsed.visualPages && {
-      ...(hasWords(parsed.text) && { mixedPdf: true }),
-      visualPages: parsed.visualPages,
-    }),
-  };
-}
-
 async function createPrivateSource({
   content,
   input,
@@ -132,7 +121,7 @@ async function createPrivateSource({
         ownerId: userId,
         readState: content.parsed.visualPages ? "owed" : null,
         readVersion: SOURCE_READ_VERSION,
-        structure: getUploadStructure(content),
+        structure: documentStructure(content.parsed),
         title,
         url: content.url ?? null,
         visibility: "private",
@@ -238,7 +227,7 @@ async function storeUpload({
       ? {
           blobUrl: content.blobUrl,
           mimeType: content.contentType,
-          structure: getUploadStructure(content),
+          structure: documentStructure(content.parsed),
         }
       : undefined;
 
@@ -350,5 +339,13 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
   const claimsUpload = input.kind === "file" || (input.kind === "text" && session.user.isAnonymous);
   const claimId = claimsUpload ? uploadId : null;
 
-  return sent ?? storeUpload({ claimId, content: read.content, input, uploadId, userId });
+  if (sent) {
+    return sent;
+  }
+
+  const content = read.content.linkedPdf
+    ? { ...read.content, blobUrl: await stagePdf({ bytes: read.content.linkedPdf, userId }) }
+    : read.content;
+
+  return storeUpload({ claimId, content, input, uploadId, userId });
 }

@@ -17,6 +17,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { ChevronDownIcon, LayoutGridIcon, LightbulbIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useOptimistic, useSyncExternalStore, useTransition } from "react";
@@ -226,7 +227,11 @@ export function GoalSwitcher({
 
     startTransition(async () => {
       setSelectedId(goalId);
-      const { data: switched } = await safeAsync(() => onSelect(goalId));
+      const { data: switched } = await safeAsync(() => untilNavigation(onSelect(goalId)));
+
+      if (switched === LEFT) {
+        return;
+      }
 
       // Said in a toast: the menu has closed by then.
       if (!switched) {

@@ -27,6 +27,7 @@ import { MarketingQuestions } from "./marketing-questions";
 import { type MarketingQuestion } from "./pages/shared-questions";
 import { Plate, Statement } from "./site-pieces";
 import "@/components/public/public-site.css";
+import "@/components/public/public-site-solutions.css";
 import "@/components/public/public-site-pages.css";
 
 /** One of a solution page's four ideas: its label, its headline, one sentence and the feature it leads to. */
@@ -53,7 +54,6 @@ export type SolutionContent = {
   /** A third of the row each for three cells, half for two. */
   also: { cells: readonly SolutionCell[]; span: CellSpan };
   description: string;
-  /** Four goals from different lives, the first one in the goal box: the solution's own example. */
   examples: readonly [string, string, string, string];
   ideas: readonly [SolutionIdea, SolutionIdea, SolutionIdea, SolutionIdea];
   /** Zu's face on the closing band. */
@@ -67,6 +67,9 @@ export type SolutionContent = {
 };
 
 const NUMBERS = ["01", "02", "03", "04"] as const;
+
+/** A headline's sentence that starts its own line on a laptop. */
+export const line = (chunks: ReactNode) => <span className="st-line">{chunks}</span>;
 
 /** A statement's ink sentences; the rest of it is faint. */
 export const ink = (chunks: ReactNode) => <b>{chunks}</b>;
@@ -116,11 +119,6 @@ async function AlsoInYourPlan({ also }: { also: SolutionContent["also"] }) {
   );
 }
 
-/**
- * A solution page: its promise over the goal box holding the solution's sentence, four example
- * goals hanging from it, the pain in one statement, four ideas in the order the visitor worries
- * about them (each beside a real scene), more of the plan, three questions and the band.
- */
 export async function SolutionPage({
   content,
   slug,
@@ -163,7 +161,6 @@ export async function SolutionPage({
           label={t("Examples")}
           note={t("Start free, no account needed.")}
           noteId={INDEX_NOTE_ID}
-          placeholder={example}
         />
       </IndexHero>
 

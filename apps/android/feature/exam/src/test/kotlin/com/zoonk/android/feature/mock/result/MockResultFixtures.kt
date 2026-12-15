@@ -98,8 +98,9 @@ private const val ESSAY_WRITING =
 internal fun pendingEssay(
     item: String = ESSAY_ONE,
     unsure: Boolean = false,
+    grading: Boolean = false,
 ) =
-    """{"area":"Writing","context":null,"grade":null,"itemId":"$item","question":"Write about cities.","status":"pending","text":"Cities grow.","unsure":$unsure,
+    """{"area":"Writing","context":null,"grade":null,"grading":$grading,"itemId":"$item","question":"Write about cities.","status":"pending","text":"Cities grow.","unsure":$unsure,
     "writing":$ESSAY_WRITING}"""
 
 internal fun gradedEssay(unsure: Boolean = false) =

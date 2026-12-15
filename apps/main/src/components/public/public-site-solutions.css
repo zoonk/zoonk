@@ -1,0 +1,329 @@
+/*
+ * The solution pages and Pricing, in the public site's own tokens (`public-site.css`), scoped to
+ * its root (`.st`) the same way.
+ */
+
+/* ================= solution pages ================= */
+
+/* A tree of one kind of goal: its words alone under each node, no kind over them. */
+.st .st-tree-t > .st-tree-words:first-child {
+  margin-top: 0;
+}
+
+/* ================= pricing: the two plans hang from the goal box ================= */
+.st .st-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  column-gap: 24px;
+  margin-top: 20px;
+  text-align: left;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 24px;
+    margin-top: 32px;
+  }
+}
+
+/*
+ * A plan: name, price, the next step with its note, and what it includes, on rows the two plans
+ * share, so each part starts on one line in both.
+ */
+.st .st-plan {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-content: start;
+  overflow: visible;
+  padding: 32px;
+
+  /* Where the hairline from the box ends: a node over the plan's middle. */
+  &::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 3.5px);
+    top: -20px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--st-paper);
+    box-shadow: inset 0 0 0 1px var(--st-line2);
+  }
+
+  @media (width < 64rem) {
+    grid-row: auto;
+    grid-template-rows: none;
+    padding: 24px;
+
+    &::before {
+      content: none;
+    }
+  }
+}
+
+.st .st-pn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+
+  & h2 {
+    font-size: 28px;
+    line-height: 32px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+}
+
+.st .st-bill {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--st-fill);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--st-muted);
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  & label:has(:checked) {
+    background: var(--st-surface);
+    color: var(--st-ink);
+    box-shadow:
+      0 0 0 1px var(--st-line),
+      0 1px 2px oklch(0.17 0.006 270 / 8%);
+  }
+
+  & label:has(:focus-visible) {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  & em {
+    font-style: normal;
+    font-weight: 400;
+  }
+}
+
+.st .st-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  margin-top: 20px;
+
+  & .st-price-amount {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  & i {
+    align-self: flex-start;
+    margin-top: 10px;
+    font-style: normal;
+    font-size: 28px;
+    line-height: 32px;
+    font-weight: 500;
+    color: var(--st-muted);
+  }
+
+  & b {
+    font-size: 72px;
+    line-height: 72px;
+    font-weight: 600;
+    letter-spacing: -0.055em;
+
+    @media (width < 64rem) {
+      font-size: 64px;
+      line-height: 64px;
+    }
+  }
+
+  & .st-price-per {
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--st-muted);
+  }
+}
+
+.st .st-price-variant {
+  grid-area: 1 / 1;
+}
+
+.st .st-pnote {
+  margin-top: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--st-muted);
+  text-align: var(--st-align);
+}
+
+.st .st-price-variant .st-pnote {
+  margin-top: 8px;
+  text-align: left;
+}
+
+/* The next step: today's buttons for each reader, in the site's shape. */
+.st .st-plan-next > * {
+  margin-top: 24px;
+  gap: 12px;
+}
+
+.st .st-plan-next :is(a, button):not(.st-pnote a) {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 12px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.st .st-plan-inc {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--st-line);
+
+  & .st-psum {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  & ul {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+/* A month of study, Free against Plus. */
+.st .st-month-chapter {
+  align-items: center;
+
+  & > .st-txt {
+    padding-top: 0;
+  }
+
+  & .st-h2 {
+    margin-top: 0;
+  }
+}
+
+.st .st-month-plate {
+  padding: 24px;
+}
+
+.st .st-month-title {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.st .st-month-note {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--st-muted);
+}
+
+.st .st-month-rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 24px;
+  margin-top: 32px;
+  font-size: 15px;
+  line-height: 22px;
+
+  & b {
+    font-weight: 600;
+  }
+}
+
+.st .st-month {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+
+  & > span {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  & i {
+    height: 10px;
+    border-radius: 3px;
+    background: var(--st-fill2);
+
+    &[data-on] {
+      background: oklch(0.66 0.14 252);
+
+      @media (prefers-color-scheme: dark) {
+        background: oklch(0.72 0.13 252);
+      }
+    }
+  }
+
+  &[data-endless] {
+    mask-image: linear-gradient(to right, black 55%, transparent);
+  }
+}
+
+.st .st-month-amount {
+  min-width: 76px;
+  font: 400 13px/18px var(--font-mono);
+  color: var(--st-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ================= headlines ================= */
+/*
+ * Each sentence of a two-sentence headline starts its own line, and one that has to wrap in a long
+ * language splits evenly, so no word ends up alone under it.
+ */
+.st .st-display .st-line {
+  display: block;
+  text-wrap: balance;
+}
+
+/*
+ * On its side, a tree of words alone draws its rail node to node, so it ends on the last one
+ * however many lines each goal takes.
+ */
+@media (width < 64rem) {
+  .st .st-tree-row:not(:has(.st-tree-kind)) {
+    &::before {
+      content: none;
+    }
+
+    & .st-tree-t:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 13.5px;
+      width: 1px;
+      height: 100%;
+      background: var(--st-line2);
+    }
+  }
+}

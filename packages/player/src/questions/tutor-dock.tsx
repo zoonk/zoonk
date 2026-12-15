@@ -6,6 +6,7 @@ import {
   TASK_ASIDE_HEADER_CLASS,
   TASK_ASIDE_PLACE_CLASS,
   TASK_GUTTER_CLASS,
+  TaskAsideContent,
 } from "@zoonk/learn/_components/task-layout";
 import { focusOnPointer } from "@zoonk/learn/questions/answer-field";
 import { BOTTOM_BAR_ROOM_CLASS } from "@zoonk/ui/components/bottom-bar";
@@ -181,14 +182,16 @@ function Dock({ buddy }: { buddy: TutorBuddy }) {
 
   return (
     <LessonQuestionNavigationContext value={buddy.navigation}>
-      {/* Question material occupies the aside from the task body; a lesson recap sits in the aside itself. */}
-      <TutorWelcome
-        className="not-first:hidden group-has-data-aside-cover/task:invisible group-has-data-[slot=task-aside-content]/task:hidden"
+      <TaskAsideContent
+        className="with-aside:group-data-aside/task:pt-0 not-first:hidden group-has-data-[slot=task-aside-content]/task:hidden"
         data-slot="tutor-intro"
-        identity={buddy.identity}
-        onSelect={buddy.ask}
-        suggestions={suggests ? suggestions : []}
-      />
+      >
+        <TutorWelcome
+          identity={buddy.identity}
+          onSelect={buddy.ask}
+          suggestions={suggests ? suggestions : []}
+        />
+      </TaskAsideContent>
 
       {buddy.docked && <DockedConversation buddy={buddy} />}
 

@@ -25,6 +25,7 @@ import com.zoonk.android.ui.components.DiffKind
 import com.zoonk.android.ui.components.DiffLine
 import com.zoonk.android.ui.components.DiffLines
 import com.zoonk.android.ui.components.FeedbackTone
+import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictCount
@@ -39,7 +40,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMathAnswer
 import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
-import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 
 /** A checked question, as the session's block, the notebook's practice and a duel's review hold it. */
@@ -66,6 +66,8 @@ private fun CheckedQuestion.rightAnswer(): RightAnswer {
     return RightAnswer(answer, answer is Answer.Order || answer is Answer.Matches)
 }
 
+val Question.isBankQuestion: Boolean get() = capsuleKey != "wordMeanings"
+
 private fun CheckedQuestion.hasMatchMisses(): Boolean = (answer as? Answer.Matches)?.misses?.isNotEmpty() == true && question.key != null
 
 /** Worked steps are for a miss: a right answer already took them. */
@@ -80,7 +82,7 @@ fun questionExplains(
     checked: CheckedQuestion?,
     notes: Boolean = false,
 ): Boolean {
-    checked ?: return false
+    if (checked == null || !checked.question.isBankQuestion) return false
     val more = verdictReason(checked.feedback.explanation, currentLocale().toLanguageTag()).more
     return more || checked.rightAnswer().listed || checked.hasMatchMisses() || checked.workedSteps.isNotEmpty() ||
         checked.question.citation != null || notes
@@ -99,7 +101,7 @@ fun QuestionVerdict(
 ) {
     val verdict = checked.verdict()
     val right = checked.rightAnswer()
-    val line = if (right.listed) null else answerText(right.answer, checked.question, checked.words)
+    val line = if (right.listed) null else answerText(right.answer, checked.question, checked.words, checked.feedback.formattedAnswer)
     val reason = verdictReason(checked.feedback.explanation, currentLocale().toLanguageTag()).reason
 
     VerdictBar(verdict.tone) {
@@ -117,7 +119,7 @@ private fun QuestionVerdictEnd(checked: CheckedQuestion) {
     val corrected =
         checked.question.key
             ?.size
-            ?.takeIf { it > 1 && feedback.isCorrect && answer?.misses?.size == 1 }
+            ?.takeIf { it > 1 && checked.question.isBankQuestion && feedback.isCorrect && answer?.misses?.size == 1 }
     corrected?.let { VerdictCount(it - 1, it) }
     val streak = feedback.hyperdrive?.streak ?: 0
     when {
@@ -154,7 +156,7 @@ fun QuestionExplain(
 fun MistakeNote(feedback: AnswerFeedback) {
     val text =
         when {
-            feedback.fixedCount > 1 -> pluralStringResource(R.plurals.questions_mistakes_fixed, feedback.fixedCount, feedback.fixedCount)
+            feedback.fixedCount > 1 -> pluralStringResource(R.plurals.story_mistakes_fixed, feedback.fixedCount, feedback.fixedCount)
             feedback.requiresLaterDay -> stringResource(R.string.mistakes_practice_later_day)
             else -> return
         }
@@ -176,7 +178,7 @@ fun verdict(
     when {
         isCorrect -> Verdict(stringResource(R.string.questions_correct), FeedbackTone.Right)
         blank -> Verdict(stringResource(R.string.questions_left_blank), FeedbackTone.Neutral)
-        notSure -> Verdict(stringResource(R.string.questions_dont_know_yet), FeedbackTone.Neutral)
+        notSure -> Verdict(stringResource(R.string.player_verdict_sample_answer), FeedbackTone.Neutral)
         else -> Verdict(stringResource(R.string.questions_not_quite), FeedbackTone.Wrong)
     }
 
@@ -198,9 +200,25 @@ private fun ListedAnswer(
     }
 }
 
+@Composable
+fun ReviewedAnswerPair(
+    given: Answer,
+    correct: Answer,
+    question: Question,
+    words: TrueFalseWords,
+    formattedAnswer: String?,
+) {
+    for ((answer, right) in listOf(given to false, correct to true)) {
+        val text = answerText(answer, question, words, formattedAnswer.takeIf { right }) ?: continue
+        MistakeAnswer(right = right) {
+            if (answer is Answer.Text) Text(text) else ItemLine(text)
+        }
+    }
+}
+
 /**
  * [label] around an answer, its words muted, as main's checkpoint review draws its "Right answer:" line: picked options,
- * pairs and numbers as item text with their math (a number in mono), and a typed answer exactly as typed, since it's
+ * pairs and numbers as item text with their math, and a typed answer exactly as typed, since it's
  * plain text (`__init__` keeps its underscores).
  */
 @Composable
@@ -210,15 +228,16 @@ fun AnswerLine(
     question: Question,
     words: TrueFalseWords,
     style: TextStyle,
+    formattedAnswer: String? = null,
 ) {
-    val text = answerText(answer, question, words) ?: return
+    val text = answerText(answer, question, words, formattedAnswer) ?: return
     val (before, after) = stringResource(label, ANSWER_MARK).split(ANSWER_MARK).let { it.first() to it.getOrElse(1) { "" } }
     val shown = if (answer is Answer.Text) SpokenText(AnnotatedString(text)) else itemLine(text)
     val muted = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val line =
         buildAnnotatedString {
             withStyle(muted) { append(before) }
-            if (answer is Answer.Numeric) withStyle(SpanStyle(fontFamily = GeistMono)) { append(shown.text) } else append(shown.text)
+            append(shown.text)
             withStyle(muted) { append(after) }
         }
     RichTextLine(SpokenText(line, shown.spoken?.let { before + it + after }), Modifier, style)
@@ -232,9 +251,10 @@ internal fun answerText(
     answer: Answer?,
     question: Question,
     words: TrueFalseWords,
+    formattedAnswer: String? = null,
 ): String? {
     val options = question.options.orEmpty()
-    val locale = currentLocale()
+    val locale = question.entry.numberLocale(currentLocale())
 
     return when (answer) {
         null, Answer.DontKnow -> {
@@ -262,7 +282,7 @@ internal fun answerText(
         }
 
         is Answer.Numeric -> {
-            formatMathAnswer(answer.value, locale, question.unit?.symbol)
+            formattedAnswer ?: formatMathAnswer(answer.value, locale, question.unit?.symbol)
         }
 
         is Answer.Matches -> {

@@ -59,7 +59,7 @@ class RichTextScreenshots {
     }
 
     @Test
-    @Config(qualifiers = "w840dp-h1600dp-xhdpi")
+    @Config(qualifiers = "w840dp-h2400dp-xhdpi")
     fun tablet() = capture("richtext-tablet", dark = false)
 
     private fun capture(

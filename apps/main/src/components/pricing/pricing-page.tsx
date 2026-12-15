@@ -1,4 +1,5 @@
-import { IndexHero, em, line } from "@/components/marketing/index-hero";
+import { IndexHero, em } from "@/components/marketing/index-hero";
+import { line } from "@/components/marketing/solution-page";
 import { PricingQuestions, getPlusPricingMetadata } from "@/components/pricing/plus-pricing";
 import { getPricingName } from "@/components/pricing/pricing-words";
 import { PublicPage } from "@/components/public/public-page";
@@ -14,7 +15,7 @@ import { lang } from "next/root-params";
 import { StudioMonth } from "./studio-month";
 import { StudioPlans } from "./studio-plans";
 import "@/components/public/public-site.css";
-import "./pricing-page.css";
+import "@/components/public/public-site-solutions.css";
 
 /** Every currency variant of the pricing page is the pricing page: one address, `/pricing`. */
 export async function getPricingPageMetadata(): Promise<Metadata> {

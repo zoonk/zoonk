@@ -5,6 +5,7 @@ import { isNameChangeTooLong } from "@zoonk/auth/name-rules";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useId, useState } from "react";
@@ -23,11 +24,16 @@ export function SetupProfileForm({
   const [name, setName] = useState(defaultName);
 
   const [state, formAction] = useActionState<SetupState, FormData>(
-    (previous, formData) =>
-      setupProfileAction(redirectTo, previous, formData).catch((error: unknown): SetupState => {
+    async (previous, formData) => {
+      const result = await untilNavigation(
+        setupProfileAction(redirectTo, previous, formData),
+      ).catch((error: unknown): SetupState => {
         unstable_rethrow(error);
         return { status: "error" };
-      }),
+      });
+
+      return result === LEFT ? { status: "idle" } : result;
+    },
     { status: "idle" },
   );
 

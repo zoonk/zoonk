@@ -11,6 +11,17 @@ extension View {
         isPresented: isPresented, context: context, isReport: isReport, isHelp: false))
   }
 
+  func reportProblemSheet(_ target: Binding<FeedbackContext?>) -> some View {
+    modifier(
+      FeedbackSheetPresenter(
+        isPresented: Binding {
+          target.wrappedValue != nil
+        } set: { shown in
+          if !shown { target.wrappedValue = nil }
+        },
+        context: target.wrappedValue, isReport: true, isHelp: false))
+  }
+
   /// Settings' Help: the learner says whether it's a question, a problem or an idea, and finds
   /// where Zoonk posts.
   func helpSheet(isPresented: Binding<Bool>) -> some View {
@@ -25,7 +36,7 @@ private struct FeedbackSheetPresenter: ViewModifier {
   @Environment(SessionStore.self) private var session
   @Environment(LearnerSummaryStore.self) private var learner
   @Binding var isPresented: Bool
-  let context: FeedbackContext
+  let context: FeedbackContext?
   let isReport: Bool
   let isHelp: Bool
 
@@ -266,14 +277,14 @@ private struct FeedbackForm: View {
   }
 
   private var emailField: some View {
-    TextField(
+    LabeledTextField(
       text: $store.email,
       prompt: Text(
         "you@example.com",
         tableName: "Feedback",
         comment:
           "An example email address in an empty email field. Localize \"you\" and keep example.com."
-      ).fieldPrompt()
+      )
     ) { emailLabel }
     .focused($focusedField, equals: .email)
     .textInputAutocapitalization(.never)
@@ -284,7 +295,6 @@ private struct FeedbackForm: View {
     .onSubmit {
       focusedField = .message
     }
-    .accessibilityLabel(emailLabel)
   }
 
   private var emailLabel: Text {
@@ -333,23 +343,6 @@ private struct FeedbackForm: View {
         table: "Feedback",
         comment: "Feedback form error when the submitted fields are invalid.")
     }
-  }
-}
-
-struct SaveFailureReportButton: View {
-  let action: () -> Void
-
-  var body: some View {
-    Button(action: action) {
-      Label {
-        Text(
-          "Report a problem", tableName: "Feedback")
-      } icon: {
-        Image(systemName: "flag")
-      }
-    }
-    .buttonStyle(.ghost.onEdge(.leading))
-    .controlSize(.small)
   }
 }
 

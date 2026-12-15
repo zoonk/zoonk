@@ -65,6 +65,7 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -75,7 +76,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val sourceComparisonRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_reasoning_badge_compare_sources, R.drawable.ic_view_column_2) },
+        badge = { null },
         canvas = { SourceComparisonActivity(it) },
     )
 
@@ -150,7 +151,10 @@ private fun SourceCard(
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(accent.copy(alpha = SOFT)), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.zoonk.vizAccentSoft),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp), tint = accent)
                 }
                 Column {
@@ -160,13 +164,13 @@ private fun SourceCard(
             }
             Excerpt(source, marked, isChecked, isKey, onToggle)
             val url = citation.url
-            Text(
+            LinkText(
                 if (url == null) {
                     buildAnnotatedString { append(details) }
                 } else {
                     buildAnnotatedString {
                         withLink(
-                            LinkAnnotation.Url(url.toString(), TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))),
+                            LinkAnnotation.Url(url.toString()),
                         ) { append(details) }
                     }
                 },

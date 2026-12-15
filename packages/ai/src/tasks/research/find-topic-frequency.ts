@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import systemPrompt from "./find-topic-frequency.prompt.md";
 import { type ResearchSearchTool } from "./research-search-tools";
 import { runSearchTask } from "./run-search-task";
@@ -102,6 +102,7 @@ export async function findTopicFrequency({
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-topic-frequency"),
     systemPrompt,
     task: "find-topic-frequency",
     useFallback,

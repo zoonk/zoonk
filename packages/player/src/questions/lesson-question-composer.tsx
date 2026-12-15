@@ -68,7 +68,7 @@ const ONE_LINE_PLACEHOLDER_CLASS =
 
 /** 44px at every width: 16px text on touch, so it doesn't zoom, takes 2px less padding. */
 const TEXTAREA_CLASS = cn(
-  "max-h-[min(8rem,25dvh)] min-h-11 min-w-0 py-2.5 pr-2 pl-3 text-base text-wrap pointer-fine:py-3 pointer-fine:text-sm",
+  "whole-lines min-h-11 min-w-0 py-2.5 pr-2 pl-3 text-base text-wrap [--field-limit:min(8rem,25dvh)] [--field-padding:0.625rem] pointer-fine:py-3 pointer-fine:text-sm pointer-fine:[--field-padding:0.75rem]",
   ONE_LINE_PLACEHOLDER_CLASS,
 );
 

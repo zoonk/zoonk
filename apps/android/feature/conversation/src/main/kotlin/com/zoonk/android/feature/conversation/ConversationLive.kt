@@ -77,6 +77,7 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.formatClock
@@ -238,7 +239,13 @@ private fun CallClock(
     talkSeconds: Long,
 ) {
     val started = call.elapsedSeconds > 0 || (call.phase != LiveCallPhase.Connecting && call.phase != LiveCallPhase.Idle)
-    val share = if (talkSeconds > 0) call.elapsedSeconds.toFloat() / talkSeconds else 0f
+    val share =
+        when {
+            !started -> 0f
+            call.ending != null -> 1f
+            talkSeconds > 0 -> call.elapsedSeconds.toFloat() / talkSeconds
+            else -> 0f
+        }
     Column(
         Modifier.callItem().padding(top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -261,7 +268,7 @@ private fun CallClock(
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
         }
-        Meter(if (started) share else 0f, contentDescription = stringResource(R.string.conversation_call_time))
+        Meter(share, contentDescription = stringResource(R.string.conversation_call_time))
     }
 }
 
@@ -290,7 +297,7 @@ private fun Turn(
         val said = spokenAs(stringResource(R.string.conversation_you_said, WORDS_MARK), text, conversation.targetLanguage)
         Box(modifier, contentAlignment = Alignment.CenterEnd) {
             LearnerBubble(Modifier.fillMaxWidth(BUBBLE_SHARE).wrapContentWidth(Alignment.End).clearAndSetSemantics { this.text = said }) {
-                Text(words, style = MaterialTheme.zoonkType.message)
+                ReadingText(words, style = MaterialTheme.zoonkType.message)
             }
         }
     } else {

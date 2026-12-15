@@ -103,9 +103,9 @@ struct OrderSteps<ID: Hashable & LosslessStringConvertible>: View {
       }
     }
     .buttonStyle(ActivityTileStyle(mark: isSelected ? .selected : .plain))
-    .overlay {
+    .background {
       if targetedId == id {
-        RoundedRectangle(cornerRadius: Radius.option).fill(.selectedTint)
+        RoundedRectangle(cornerRadius: Radius.option, style: .continuous).fill(.selectedTint)
       }
     }
     .draggable(ActivityDragItem(id: id.description))
@@ -237,7 +237,7 @@ private struct ProcessStepMarks: View {
     HStack(spacing: 10) {
       Text(position, format: .number)
         .typeStyle(.note.weight(.semibold).monospaced())
-        .foregroundStyle(mark == .plain ? Color.primary : Color(.background))
+        .foregroundStyle(mark == .plain ? Color(.foreground) : Color(.background))
         .frame(width: badge, height: badge)
         .background(fill, in: .circle)
 

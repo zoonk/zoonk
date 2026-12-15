@@ -16,10 +16,12 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { parseFormField } from "@zoonk/utils/form";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CheckIcon, PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
+import { usePageVisit } from "../_utils/use-page-visit";
 import { type ContentFeedbackContextValue, useContentFeedback } from "./feedback-context";
 import { type FeedbackFormContext } from "./feedback-contract";
 import { EmailField, useViewerEmail } from "./feedback-email";
@@ -40,13 +42,11 @@ async function sendMessage({
 }): Promise<FormStatus> {
   const { adapters } = feedback;
 
-  const sent = await adapters
-    .sendMessage({
-      context: { ...context, platform: adapters.platform, url: globalThis.location.pathname },
-      email: email || undefined,
-      message,
-    })
-    .catch(() => false);
+  const sent = await adapters.sendMessage({
+    context: { ...context, platform: adapters.platform, url: globalThis.location.pathname },
+    email: email || undefined,
+    message,
+  });
 
   if (!sent) {
     return "error";
@@ -61,6 +61,31 @@ async function sendMessage({
  */
 function unsentPart({ current, sent }: { current: string; sent: string }): string {
   return current.startsWith(sent) ? current.slice(sent.length).trimStart() : current;
+}
+
+/** Leaving releases the form action, but only delivery can remove the submitted words. */
+function useFeedbackDraft(initial: string) {
+  const [draft, setDraft] = useState(initial);
+  const [sending, setSending] = useState(false);
+  const hydrated = useIsMounted();
+
+  const track = async (request: Promise<FormStatus>, sent: FormDataEntryValue | null) => {
+    setSending(true);
+
+    try {
+      const result = await request;
+
+      if (result === "success" && typeof sent === "string") {
+        setDraft((current) => unsentPart({ current, sent }));
+      }
+
+      return result;
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return { draft, empty: hydrated && draft.trim() === "", sending, setDraft, track };
 }
 
 type FeedbackFormLayout = "dialog" | "page";
@@ -120,19 +145,21 @@ export function FeedbackForm({
   const [topic, setTopic] = useState<FeedbackTopic>("question");
   const placeholder = useTopicPlaceholder(topic);
 
-  const [draft, setDraft] = useState(isSaveReport ? t("I couldn't save my answers.") : "");
+  const { draft, empty, sending, setDraft, track } = useFeedbackDraft(
+    isSaveReport ? t("I couldn't save my answers.") : "",
+  );
   // The required field guards empty sends before hydration, while React queues a filled submit.
-  const hydrated = useIsMounted();
-  const sendDisabled = viewerEmail === undefined || (hydrated && draft.trim() === "");
+  const sendDisabled = viewerEmail === undefined || empty;
 
-  const [edited, setEdited] = useState(false);
+  const { visit, isCurrent } = usePageVisit();
+  const [sentVisit, setSentVisit] = useState<number | null>(null);
 
   const [outcome, formAction, isPending] = useActionState<FormStatus, FormData>(
     async (_state, formData) => {
+      setSentVisit(visit);
       const message = parseFormField(formData, "message") ?? "";
 
       if (!feedback || (!isSaveReport && !email) || !message) {
-        setEdited(false);
         return "error";
       }
 
@@ -140,29 +167,34 @@ export function FeedbackForm({
         ? { ...context, topic: readFeedbackTopic(formData.get("topic")) }
         : context;
 
-      const result = await sendMessage({ context: sentContext, email, feedback, message });
+      const request = sendMessage({ context: sentContext, email, feedback, message });
 
-      const sent = formData.get("message");
+      const result = await untilNavigation(track(request, formData.get("message"))).catch(
+        () => "error" as const,
+      );
 
-      if (result === "success" && typeof sent === "string") {
-        setDraft((current) => unsentPart({ current, sent }));
+      if (result === LEFT || !isCurrent(visit)) {
+        return "idle";
+      }
+
+      if (result === "success") {
         onSent?.();
       }
 
-      setEdited(false);
       return result;
     },
     "idle",
   );
 
-  const status = edited || isPending ? "idle" : outcome;
+  const busy = sending || isPending;
+  const status = sentVisit !== visit || busy ? "idle" : outcome;
 
   const form = (
     <form
       action={formAction}
       className="flex w-full flex-col gap-6"
       id={formId}
-      onChange={() => setEdited(true)}
+      onChange={() => setSentVisit(null)}
     >
       {topics && <FeedbackTopics onChange={setTopic} value={topic} />}
 
@@ -182,7 +214,7 @@ export function FeedbackForm({
             name="message"
             onChange={(event) => setDraft(event.target.value)}
             placeholder={placeholder}
-            readOnly={isPending && layout === "dialog"}
+            readOnly={busy && layout === "dialog"}
             required
             value={draft}
           />
@@ -222,7 +254,7 @@ export function FeedbackForm({
     </form>
   );
 
-  const send = <SendButton busy={isPending} disabled={sendDisabled} form={formId} />;
+  const send = <SendButton busy={busy} disabled={sendDisabled} form={formId} />;
 
   if (layout === "dialog") {
     return (

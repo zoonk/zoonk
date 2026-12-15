@@ -2,7 +2,101 @@ import { describe, expect, it } from "vitest";
 import { sandboxRunError } from "./execute-sandbox-program";
 
 describe(sandboxRunError, () => {
+  it("reports the original TypeScript throw after the compiler erases an interface", () => {
+    const diagnostics =
+      'main.ts:8\n  throw new Error("empty cart");\n  ^\n\nError: empty cart\n    at Object.<anonymous> (main.ts:8:9)';
+
+    expect(sandboxRunError("typescript", diagnostics)).toStrictEqual({
+      line: 8,
+      message: "Error: empty cart",
+    });
+  });
+
   it.each([
+    [
+      "cpp",
+      "terminate called after throwing an instance of 'std::runtime_error'\n  what():  empty cart",
+      "empty cart",
+    ],
+    [
+      "pascal",
+      "An unhandled exception occurred at $00000001001CC77C:\nException: empty cart\n  $00000001001CC77C",
+      "Exception: empty cart",
+    ],
+  ] as const)(
+    "keeps the %s exception message when the runtime gives no location",
+    (language, diagnostics, message) => {
+      expect(sandboxRunError(language, diagnostics)).toStrictEqual({ line: null, message });
+    },
+  );
+
+  it.each([
+    [
+      "lua",
+      "lua5.4: main.lua:3: empty cart\nstack traceback:\n\t[C]: in function 'error'\n\tmain.lua:3: in main chunk",
+      "empty cart",
+    ],
+    [
+      "java",
+      'Exception in thread "main" java.lang.IllegalStateException: empty cart\n\tat Main.reportError(Main.java:3)\n\tat Main.main(Main.java:5)',
+      'Exception in thread "main" java.lang.IllegalStateException: empty cart',
+    ],
+    ["ruby", "main.rb:3:in '<main>': empty cart (RuntimeError)", "empty cart (RuntimeError)"],
+    [
+      "bash",
+      'main.sh: line 3: 1/0: division by 0 (error token is "0")',
+      '1/0: division by 0 (error token is "0")',
+    ],
+    [
+      "erlang",
+      "escript: exception error: empty_cart\n  in function main_erl:main/1 (main.erl:3)",
+      "escript: exception error: empty_cart",
+    ],
+    [
+      "go",
+      "panic: empty cart\n\ngoroutine 1 [running]:\nmain.main()\n\t/tmp/main.go:3 +0x2c",
+      "panic: empty cart",
+    ],
+    [
+      "rust",
+      "thread 'main' (372003180) panicked at main.rs:3:5:\nempty cart\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "empty cart",
+    ],
+    [
+      "kotlin",
+      'Exception in thread "main" java.lang.IllegalStateException: empty cart\n\tat MainKt.main(Main.kt:3)\n\tat MainKt.main(Main.kt)',
+      'Exception in thread "main" java.lang.IllegalStateException: empty cart',
+    ],
+    [
+      "scala",
+      'Exception in thread "main" java.lang.IllegalStateException: empty cart\n\tat Main$.main(Main.scala:3)\n\tat Main.main(Main.scala)',
+      'Exception in thread "main" java.lang.IllegalStateException: empty cart',
+    ],
+    [
+      "csharp",
+      "Unhandled exception. System.InvalidOperationException: empty cart\n   at Program.<Main>$(String[] args) in /tmp/Program.cs:line 3",
+      "Unhandled exception. System.InvalidOperationException: empty cart",
+    ],
+    [
+      "fsharp",
+      "Unhandled exception. System.Exception: empty cart\n   at <StartupCode$main>.$Program.main@() in /tmp/Program.fs:line 3",
+      "Unhandled exception. System.Exception: empty cart",
+    ],
+    [
+      "dart",
+      "Unhandled exception:\nBad state: empty cart\n#0      main (file:///tmp/main.dart:3:3)",
+      "Bad state: empty cart",
+    ],
+    [
+      "haskell",
+      "main: empty cart\nCallStack (from HasCallStack):\n  error, called at Main.hs:3:8 in main:Main",
+      "empty cart",
+    ],
+    [
+      "typescript",
+      'main.ts:3\nthrow "empty cart"\n^\nempty cart\n(Use `node --trace-uncaught ...` to show where the exception was thrown)',
+      "empty cart",
+    ],
     [
       "asm-x86-64-nasm",
       "main.asm:3: error: symbol `missing' not defined",

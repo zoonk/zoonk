@@ -55,12 +55,38 @@ final class TodayStoreTests: XCTestCase {
 
     let waiting = await store.start(request)
     XCTAssertEqual(waiting.destination, .upNext(request.place))
+    XCTAssertEqual(store.sessionState(for: request.place), .loaded(.goal(view)))
     XCTAssertEqual(store.writing(request.place), .writing(.lesson, run: "r1"))
 
     _ = await store.start(request, afterWriting: true)
     XCTAssertNil(store.writing(request.place), "Once it starts, nothing waits")
     let afterWriting = await api.startedAfterWriting
     XCTAssertEqual(afterWriting, [false, true])
+  }
+
+  func testSearchCanStartAStepMissingFromCachedTodayAndRetryOnlyTheRead() async throws {
+    let day = try SetFixtures.today("mid-set")
+    let (next, stop) = try nextStop(of: day)
+    let request = StopRequest(stop, in: next, goalID: day.goal.id)
+    let api = StudyAPIStub(
+      today: .goal(try SetFixtures.today("preparing")),
+      starts: [.success(.waiting(.writing(.lesson, run: "run")))])
+    let store = TodayStore(api: api, cache: signedInCache())
+    await store.today.load()
+
+    let started = await store.start(request)
+    XCTAssertEqual(started.destination, .upNext(request.place))
+    XCTAssertEqual(store.sessionState(for: request.place), .loading)
+
+    await api.failTodayReads()
+    await store.today.show()
+    XCTAssertEqual(store.sessionState(for: request.place), .failed(.network))
+
+    await api.serve(.goal(day))
+    await store.today.refresh()
+    XCTAssertEqual(store.sessionState(for: request.place), .loaded(.goal(day)))
+    let starts = await api.started
+    XCTAssertEqual(starts, [request])
   }
 
   func testAWrittenAnswersTapAlsoAdmitsItsGrading() async throws {
@@ -119,16 +145,32 @@ final class TodayStoreTests: XCTestCase {
     let (next, stop) = try nextStop(of: view)
     let after = try SetFixtures.next("first-set")
     let api = StudyAPIStub(
-      today: .goal(view), skips: StopSkip(next: after, skipped: true, story: nil))
+      today: .goal(view), starts: [.success(.waiting(.writing(.mock, run: "run")))],
+      skips: StopSkip(next: after, skipped: true, story: nil))
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
 
     XCTAssertTrue(stop.isLongTask)
-    _ = await store.skip(StopRequest(stop, in: next, goalID: view.goal.id))
+    let request = StopRequest(stop, in: next, goalID: view.goal.id)
+    _ = await store.start(request)
+    store.today.beginViewing()
+    defer { store.today.endViewing() }
+    await api.holdNextTodayRead()
+    _ = await store.skip(request)
+    await api.waitForHeldTodayRead()
 
     let skipped = await api.skipped
     XCTAssertEqual(skipped.map(\.stopKey), [stop.key])
     XCTAssertEqual(store.view?.next, after)
+    XCTAssertEqual(store.sessionState(for: request.place), store.today.state)
+
+    await api.failTodayReads()
+    store.today.invalidate()
+    await api.releaseTodayRead()
+    await store.today.refresh()
+    XCTAssertEqual(store.today.freshState, .failed(.network))
+    XCTAssertEqual(store.view?.next, after)
+    XCTAssertEqual(store.sessionState(for: request.place), store.today.state)
   }
 
   func testAFinishedStopShowsWhatComesNextOverAReadThatStartedBeforeIt() async throws {

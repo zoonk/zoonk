@@ -981,7 +981,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj materiały z zajęć"
+            "value" : "Dodaj materiały z zajęć"
           }
         },
         "pt" : {
@@ -1158,7 +1158,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o coś. Odpowie %@"
+            "value" : "Zapytaj o coś. Odpowie %@"
           }
         },
         "pt" : {
@@ -1394,7 +1394,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -1577,7 +1577,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie."
+            "value" : "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -3122,7 +3122,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia w dowolnej chwili"
+            "value" : "Ćwiczenia w dowolnej chwili"
           }
         },
         "pt" : {
@@ -4783,7 +4783,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dziękujemy. Właśnie go czytamy, a twój plan zaktualizuje się za kilka minut."
+            "value" : "Dziękujemy. Właśnie go czytamy, a twój plan zaktualizuje się za kilka minut."
           }
         },
         "pt" : {
@@ -5019,7 +5019,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym tygodniu"
+            "value" : "W tym tygodniu"
           }
         },
         "pt" : {
@@ -5497,7 +5497,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prześlij oficjalny informator, żeby twój plan był zgodny z wymaganiami egzaminu."
+            "value" : "Prześlij oficjalny informator, żeby twój plan był zgodny z wymaganiami egzaminu."
           }
         },
         "pt" : {
@@ -5556,7 +5556,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prześlij oficjalny tekst lub informator, z którego się uczysz, żeby dopasować do niego lekcje."
+            "value" : "Prześlij oficjalny tekst lub informator, z którego się uczysz, żeby dopasować do niego lekcje."
           }
         },
         "pt" : {
@@ -6146,7 +6146,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz rozpocząć test w swoim planie."
+            "value" : "Możesz rozpocząć test w swoim planie."
           }
         },
         "pt" : {
@@ -6500,7 +6500,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje kolejne lekcje, powtórki i ćwiczenia związane z celem."
+            "value" : "Twoje kolejne lekcje, powtórki i ćwiczenia związane z celem."
           }
         },
         "pt" : {

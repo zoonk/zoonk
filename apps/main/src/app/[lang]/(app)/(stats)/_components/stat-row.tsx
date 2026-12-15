@@ -2,6 +2,7 @@ import {
   ListRow,
   ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -10,8 +11,8 @@ import {
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 
-/** Narrower in a phone's narrow row, so the drawing stays on its title's line beside the value. */
-const DRAWING_CLASS = "w-20 shrink-0 @max-2xs:w-14";
+/** As on Apple, a stacked value starts under its label and the drawing gives way. */
+const DRAWING_CLASS = "w-20 shrink-0 @max-2xs:w-14 stacked:hidden";
 
 /**
  * A stat on Statistics: its mark, its name, its fact drawn small, and its value, opening its page.
@@ -19,6 +20,7 @@ const DRAWING_CLASS = "w-20 shrink-0 @max-2xs:w-14";
  */
 export function StatRow({
   children,
+  description,
   href,
   mark,
   title,
@@ -26,6 +28,7 @@ export function StatRow({
 }: {
   /** The fact drawn small: a `StatRowMeter`, `StatRowBars` or `StatRowDays`. */
   children?: React.ReactNode;
+  description?: React.ReactNode;
   href?: string;
   mark: React.ReactNode;
   title: React.ReactNode;
@@ -37,22 +40,25 @@ export function StatRow({
       <ListRowLeading className="w-6 [&_.lucide]:size-3.5">{mark}</ListRowLeading>
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle>{title}</ListRowTitle>
+          <ListRowTitle className="[&:lang(ja)]:[word-break:auto-phrase]">{title}</ListRowTitle>
+          {description && <ListRowDescription>{description}</ListRowDescription>}
         </ListRowContent>
-        <ListRowTrailing className="grow justify-end gap-3">
+        <ListRowTrailing className="gap-3">
           {children}
-          <span className="text-foreground w-12 text-end font-medium">{value}</span>
+          <span className="text-foreground stacked:text-start min-w-12 text-end font-medium">
+            {value}
+          </span>
         </ListRowTrailing>
       </ListRowBody>
     </>
   );
 
   return href ? (
-    <ListRowLink href={href} prefetch>
+    <ListRowLink className="@max-2xs:gap-2" href={href} prefetch>
       {content}
     </ListRowLink>
   ) : (
-    <ListRow>{content}</ListRow>
+    <ListRow className="@max-2xs:gap-2">{content}</ListRow>
   );
 }
 
@@ -79,25 +85,20 @@ function barClass({ best, empty }: { best: boolean; empty: boolean }) {
   return best ? "bg-success" : "bg-success/35";
 }
 
-/**
- * Seven bars, one a weekday, scaled from the lowest share to the highest, with the best one solid.
- * With no shares, grey bars stand in for the week to come.
- */
-export function StatRowBars({ best, shares }: { best: number | null; shares: (number | null)[] }) {
-  const known = shares.filter((share) => share !== null);
-  const low = Math.min(...known);
-  const range = Math.max(...known) - low;
-  const empty = known.length === 0;
+export function StatRowBars({ best, shares }: { best: number[]; shares: (number | null)[] }) {
+  const empty = shares.every((share) => share === null);
 
   return (
     <span aria-hidden="true" className={cn(DRAWING_CLASS, "flex h-5 items-end justify-between")}>
       {(empty ? EMPTY_BAR_SHARES : shares).map((share, index) => {
-        const scaled = empty || range === 0 ? (share ?? 0) : ((share ?? low) - low) / range;
-        const height = BAR_FLOOR_PX + scaled * (BAR_HEIGHT_PX - BAR_FLOOR_PX);
+        const height = BAR_FLOOR_PX + (share ?? 0) * (BAR_HEIGHT_PX - BAR_FLOOR_PX);
 
         return (
           <span
-            className={cn("w-1.5 rounded-xs", barClass({ best: index === best, empty }))}
+            className={cn(
+              "w-1.5 rounded-xs",
+              barClass({ best: best.includes(index), empty: empty || share === null }),
+            )}
             // oxlint-disable-next-line react/no-array-index-key -- one bar per weekday, in order
             key={index}
             style={{ height }}

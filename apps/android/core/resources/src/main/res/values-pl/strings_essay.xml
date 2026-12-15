@@ -15,9 +15,9 @@
   "essay_content": "3a769c663f0e2f46a705c9015e9ffb8bcd2df41cfed4080473cb7dd2cf3080a8",
   "essay_continue": "4eb5c01e8245bc00a9049fbb847363a97fe65d65bc2e02f342bd962ad4e19b5e",
   "essay_criteria": "14fed2952392e02c563e153ec0ec59e7b06ee9216496c93197175a8b11d7d9e6",
-  "essay_criteria_complete": "828c098073a87c5c1e5024cf8ac56318c5fab3ae2b8fe3c8b967e09b3cdc9c83",
-  "essay_criteria_from_notice": "8e60f3334a8f605cedeea480e73040c2ab2bcff5b54360a5dc0b32891bbf3204",
-  "essay_criteria_from_notice_practice_key": "550193611c1304de6a1a5678986bb715b37da43f5f0a63d3db4d3f841fb8f2eb",
+  "essay_criteria_complete": "ab7a2e03ca47cba5929f1d449a0613532fcec95784065ce57e5d6dcd8bef6c15",
+  "essay_criteria_from_notice": "425816beada3b412e54d229ca6a0c1e7a33dc54048d54a450797351315c00339",
+  "essay_criteria_from_notice_practice_key": "dae613b298358efad7057ee6e7ac075524f0b7a7d8491f6b5343a215cc74bbd3",
   "essay_criteria_not_counted": "09da4fe107f6377bcb9ab30d7770d464b2bbb7251b415ff5443a12c80b1fd1c7",
   "essay_depends_on_choice": "15cf30e9df50f91ebe8c7a08ccfdc9f41ef6bea1c96c3b90a431783b893311d9",
   "essay_errors": "1193c20d05cb5bb593fe14f5424a23f5a6f2f5cc08c8a4df6fee904a7706ee60",
@@ -26,8 +26,8 @@
   "essay_finish_failed": "d8aa5e673f5038419f9b6697f44cd89ce709dfdec39ba10e55e61da774cfa1dd",
   "essay_fixed": "c1da3a80d82d3d1bb3ccb6f5d0f20e0927847de34b682d0524f3a16b9cb6b769",
   "essay_for_example": "a837f4567d9458da7e2dbeaf4531675e789f8d4ccb94a35eeaab6135170a5ca1",
-  "essay_from_notice": "b44d6cdc4397b6e51a56c8719e4ae6f62bcb20ef1e734b2782c89da71f09ac50",
-  "essay_from_notice_practice_key": "c374a4749dab1abde23fd7ac2a510ded2fe9289329041a43d79b52b8a7e55a34",
+  "essay_from_notice": "5bd333a4ce253a44e8637dce6f8d01e18a9f06f1aed990c91dc3712d4a615bdf",
+  "essay_from_notice_practice_key": "5596921ecb042bab1be528a979bad51ada61943ebfc084fe34fc6ed562277e20",
   "essay_full_marks": "8b4d7424a9a8d19e21388b3ca55e72560daeb5bb882d5c20c8cbbb34355e192d",
   "essay_grade_answer": "c7ddc518c56a740f54b1d49bd205943e0b89335093303d4bbf3c88cf5475f85f",
   "essay_grade_rewrite": "eb9b0b2e65394ef0218fb6f18d05ee04fb9807918e6a2f3c078a8f9528601671",
@@ -47,13 +47,13 @@
   "essay_level_strong": "0f797a4c447d36cae63891876d015c9cada20cf719f14967f040c53e4ba58614",
   "essay_limit_text": "835e09de22ed292a02f6e1d3e0b2f8315d2dc1b439f0cfbb7bd0af6ae0b466af",
   "essay_limit_text_any": "5174e3225fd0cecf948ac7b7fadfda16f195236494c76500e48db6098c912bf2",
-  "essay_limit_title": "2571a425c5dbaa4f97b1599e21eb89519daf3c61299eaca7e757b1eb9acb79bc",
-  "essay_limit_title_any": "1b2b6de4a5a819d9985aedeb36b1480a5e6beca2f5f63c6878c610f456012d80",
-  "essay_lines_empty": "631dd6c383c0f5f6a0e74934110bc1ff518627024377f5857d17d2e979e0645d",
-  "essay_lines_end_unread": "cd361438bdbb31c5050ff81c7836509112607562d36303e04ae1c7cf2486c967",
-  "essay_lines_may_not_fit": "3b6147ec207af4fe1708b0b94a7c1949415d66540426543f22df31279a61bb07",
+  "essay_limit_title": "d52a08f87235b7993a22baa423076549c981fbc14abd990e907c1d53a99a0564",
+  "essay_limit_title_any": "f4ffc594896be1ef71528581096d397803ddbac8075b3522c5f8d257c1a0feed",
+  "essay_lines_empty": "e652fb71b6bf116ba7cea72f51bb6a2a22aabd92665a2f46401f6c61b6cd7aa7",
+  "essay_lines_end_unread": "f21a5227d6b648eda6f94a3caec3a40e0f473760414a9033bfe62273e0c5dbce",
+  "essay_lines_may_not_fit": "f226d0ac6b7004604fe371a99c61445273a81154b7b5c2d52f6f6912a1db909e",
   "essay_lines_question": "f6f288292018f21e45d461b20db249318d7e5d3644eee993065427be5e58d6ee",
-  "essay_lines_used": "d63055ff5b916a05a7e560622d35a61e1d0407a172086c0f4f0597cb055c27bc",
+  "essay_lines_used": "dd28dbf0d261896f70ccd5836fc589ad2361546f0f41e5ab6903483c115a2e7c",
   "essay_minus": "9d608b1ea4ff2ea5f72c30961f555d5156dc695052f4e835bd4b022063ad03f1",
   "essay_minus_range": "b95927f90bfaefbb0c46b72dc04ff98d286b1f173ff3a7cdfa01b6d61f921da6",
   "essay_more_tomorrow": "7747ad86c093dd3a0d1dd1d9287bf298334900e7ba07e1fa37b2590e1a82f6c3",
@@ -66,25 +66,25 @@
   "essay_nothing_lost": "a6994e6904c492697403771f7798a9a3833fda905547d33307ccafaed907685e",
   "essay_part_minimum": "815412eb5eb6f12f2d1838e1377295c162843bb64f5f730006a5ab56057c3f8d",
   "essay_part_minimum_points": "f2910295552df1a1d969b08ead45f311d99fd21fa596d0cd989bf7e87cfb79f1",
-  "essay_part_minimum_total": "840ffeb39aa6a1a741cea04156f426e10aa80f2e9d74a6ca32cdf9a886618ede",
+  "essay_part_minimum_total": "4a27d8e10b4ebcb1dbfd4e86e19bfa02cc206bc138461a1aec600c27787e4f0e",
   "essay_past_limit": "d937a90c76dfece44b47cebe4f04fd2e0f75c1a5be0a92dc636edda4516377e5",
   "essay_past_line": "5afd74eb53cdfe2cc915a66820baede4dcc195f288c41d4477c745f4740ad1fb",
   "essay_points": "ff967b78dfc21bd2c5527103a140d9541be9257c7c17befad9d14a7d1877f82a",
-  "essay_points_of": "75a946fc06fadfc57ff1abbb2740e8f2e93134cfc67b2d154867b275ec20682e",
+  "essay_points_of": "8de1257fe57e6b6c58c37849b5df7ee4ba4b07787db892176c6a9cab3c87668a",
   "essay_points_split": "5c28d20cab9b1a213a9fc2aa9b2b9fdd59e44a82c25e5b26c8a60c7990aefa52",
   "essay_question": "d16a5f501c65ff843fb0e5aa94aa44bb7dadb74a2d76d939e4eab17a419a56ab",
   "essay_question_failed": "0dfbaf6cad08c1dddbb590234f58141cda539b82e92100a67056838f79d93d88",
   "essay_question_number": "c5f7c90766462fe67da74823acffb1a4dc0cf98f98dfa82c24af52d35d9bc3fb",
   "essay_range": "f75083fbaf956484f55fb54dceedd4f1c0b79656f3582e69f63b63cd780327de",
   "essay_removed": "f9f7474cedc5c7aa803f4b2635f8a3a70d6d158db73b1dd609fa01f039ab9d4e",
-  "essay_removed_detail": "4e01b6418b227f1fb049df3dbf7fb5b85602ca510d74da7ff7086380ea83c06b",
+  "essay_removed_detail": "2a2f1b7d06e5240057c521df2831efcf6bc0aa4ffed189f2431e41385a3518b9",
   "essay_rewrite": "3f39de2d2503351a3c5acbd51b7ee2d96272a3448f1807198bff7e45d701b70f",
   "essay_rewrite_label": "c91d7ed459286c0922c3ce193102c48ec98f5e5afa1f02977eeb5d4611e2ea8b",
-  "essay_score_of": "56c8637cff9410b0bdcb31cfa7fc1efd49944d10ed6535a5ef4bdf1dba0fdfc2",
+  "essay_score_of": "fd19c18877e27e20874420308bf23bb87507f3c920e020b939009ee526320dd9",
   "essay_see_comments": "9b6eb352a66df5dd1336ec692ef01da4deb4ee6072b93e3a93a71244db34d721",
   "essay_send_failed": "4448ea0d145c0e1e7d7b0ded2b9d933977467734b1711ce1a4a695b1a230b8ca",
   "essay_short_exercise": "f88ab268793034525413db797bc1e1afe90e32c1eb57fa66f8b344ccdb1f0c46",
-  "essay_short_text": "359f121673e87ba2e29e6639010574f4ffdb6c79e7a46b4b845c85f159ac1ffe",
+  "essay_short_text": "38b095d1f4de07b36ebe93e10d9d363623c9ee1375050d0a7c6ab0c57cefee52",
   "essay_short_title": "2f7b747b3143de2870d784100d262b39c54bfa278128357772e255dc2c2f1433",
   "essay_skip_rewrite": "66e5ffe397640df09d01f52cc1c61575e9e1ff0753f6e31a35e30f86935bc887",
   "essay_skipped": "26466a897c7ff67858c6d43f3b82ca42b7704b8d3f400d1882b24343c78c0dfe",
@@ -94,7 +94,7 @@
   "essay_task_depends_on_choice": "a841596cbf076a8a8cbddafe3a651a999ed52447cbbdde0a4cc980e08248564e",
   "essay_the_question": "0d623530b80c1fcddb61f2410e21f40f2153b493a36f1bb8dce18388b08b04f1",
   "essay_try_again": "888fecbb2e31bea49c615e0e57c9d03e4c1115da0916f3a0cb4a0b2fd65609be",
-  "essay_unsaved_body": "c8d9a3a98d1f8ca1ba714ef7e78d6c27d19369f7961219916dc7457f18a8635d",
+  "essay_unsaved_body": "68791d724e6b97faf32f0619980dba36ee8a947a0ffa5aa596cf9551ff85441a",
   "essay_unsaved_title": "ceb4a8b0f896a27e79e74c2544fcb9cbf046000cd3b52c48f74929a9dda00002",
   "essay_up_to_lines": "aaf254ed21e7409e0992f83695624d16516a1fa38d987da2a31d503f8fe7bd21",
   "essay_what_to_rewrite": "0c01599951d3c1ea42234597ca09f23699859b29620cf6cb718692e986beb27f",
@@ -105,8 +105,8 @@
   "essay_write_question_number": "9dcf224f43cda614867046ce5933430aaef7a5268da72bc182dbccae2ce27cef",
   "essay_write_the_question": "84f20341db2da0a681fb4ae7db1c5e63f64911c99934e2b3744f47604b41f559",
   "essay_writing_exercise": "fc5e80a019ee12e9abc238db7623ac1eaa177280db92a0aab78d4d6288454ccf",
-  "essay_writing_exercise_detail": "2813cd33c00aa7eb24a5eba9c1163bcff5222796d3c28f3984c1b7c5dd8bd994",
-  "essay_writing_practice": "4030b4834ff203ba72c258769614407fe24e42be9c426fcd1320e56434621b25",
+  "essay_writing_exercise_detail": "1c015dee674a4a860038add531621d42bed5468e0660853ef63c81f023f7e29f",
+  "essay_writing_practice": "f18075dda3ef76e4e50f394c7c86a5a3575f3696ee43f7acc5d2df84602bcb29",
   "essay_writing_question": "e21e5f6e5a751cf250b7d0edbdd984d56832764c7efaf5017d2d623f2e1a8e56",
   "essay_writing_question_detail": "15f33d88ae354a0d612dbc5b6c32653f769b362c590a63b0d0fec42f843fe989",
   "essay_written_answer": "8044a7281cbd1f3e414d060701cf1f96e73ecd22f2032c2be3d9784b2b73a3f2",
@@ -120,11 +120,11 @@
   "essay_zero_title": "6ff4a8c3b8b2013729f8d07918f748f9c2a403a0dde95b7524d697f856d7f515",
   "essay_zero_to_minus": "05d11c80ff55bf855f2594ff4303972c1a8cd11056138b8b630881b28dd29c80",
   "essay_zero_too_few_lines_title": "d8e98c36f9e3f16ad0faf61efb5a637cdf8580b70b1bc78c1bca526de2b028da",
-  "essay_zero_wrong_form_title": "393227ca6f3162eca437c995fae132e7366a3e5c33737509ddde0f35e760e2a1"
+  "essay_zero_wrong_form_title": "27c806f03f78a5e5d15a93fa30f29957b597253b00f3d589d25aa995e7bbf03c"
 }
 -->
 <resources>
-    <string name="essay_writing_practice">Ćwiczenia z pisania</string>
+    <string name="essay_writing_practice">Ćwiczenia z pisania</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Krótkie ćwiczenie pisemne</string>
     <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
@@ -152,9 +152,9 @@
     <!-- A score's range, such as "610–680". -->
     <string name="essay_range">%1$s–%2$s</string>
     <!-- Estimated points, like “54–61 of 100”: %1$s is the range, which a readout draws large wherever the sentence puts it. -->
-    <string name="essay_points_of">%1$s z %2$s</string>
+    <string name="essay_points_of">%1$s z %2$s</string>
     <!-- A criterion's score, such as "7.13 of 9.5". -->
-    <string name="essay_score_of">%1$s z %2$s</string>
+    <string name="essay_score_of">%1$s z %2$s</string>
     <string name="essay_not_measured">Jeszcze nie zmierzono</string>
     <plurals name="essay_up_to_lines">
         <item quantity="one">Nie więcej niż %d wiersz</item>
@@ -169,8 +169,8 @@
     <string name="essay_grading_criteria">Kryteria oceniania</string>
     <string name="essay_points_split">Podział %1$s pkt</string>
     <string name="essay_judged_on">Co podlega ocenie</string>
-    <string name="essay_from_notice">Z oficjalnego ogłoszenia.</string>
-    <string name="essay_from_notice_practice_key">Z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń.</string>
+    <string name="essay_from_notice">Z oficjalnego ogłoszenia.</string>
+    <string name="essay_from_notice_practice_key">Z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń.</string>
     <string name="essay_write">Pisz</string>
     <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="essay_start_about_time">Około %1$s</string>
@@ -188,31 +188,31 @@
     </plurals>
     <!-- How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines". -->
     <plurals name="essay_lines_used">
-        <item quantity="one">około %1$d z %2$d wiersza</item>
-        <item quantity="few">około %1$d z %2$d wierszy</item>
-        <item quantity="many">około %1$d z %2$d wierszy</item>
-        <item quantity="other">około %1$d z %2$d wiersza</item>
+        <item quantity="one">około %1$d z %2$d wiersza</item>
+        <item quantity="few">około %1$d z %2$d wierszy</item>
+        <item quantity="many">około %1$d z %2$d wierszy</item>
+        <item quantity="other">około %1$d z %2$d wiersza</item>
     </plurals>
     <!-- An empty answer field's line count, against the question's limit. -->
     <plurals name="essay_lines_empty">
-        <item quantity="one">0 z %1$d linii</item>
-        <item quantity="few">0 z %1$d linii</item>
-        <item quantity="many">0 z %1$d linii</item>
-        <item quantity="other">0 z %1$d linii</item>
+        <item quantity="one">0 z %1$d linii</item>
+        <item quantity="few">0 z %1$d linii</item>
+        <item quantity="many">0 z %1$d linii</item>
+        <item quantity="other">0 z %1$d linii</item>
     </plurals>
     <!-- The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it. -->
     <plurals name="essay_lines_may_not_fit">
-        <item quantity="one">około %1$d z %2$d wiersza · może się nie zmieścić na papierze</item>
-        <item quantity="few">około %1$d z %2$d wierszy · może się nie zmieścić na papierze</item>
-        <item quantity="many">około %1$d z %2$d wierszy · może się nie zmieścić na papierze</item>
-        <item quantity="other">około %1$d z %2$d wiersza · może się nie zmieścić na papierze</item>
+        <item quantity="one">około %1$d z %2$d wiersza · może się nie zmieścić na papierze</item>
+        <item quantity="few">około %1$d z %2$d wierszy · może się nie zmieścić na papierze</item>
+        <item quantity="many">około %1$d z %2$d wierszy · może się nie zmieścić na papierze</item>
+        <item quantity="other">około %1$d z %2$d wiersza · może się nie zmieścić na papierze</item>
     </plurals>
     <!-- The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end. -->
     <plurals name="essay_lines_end_unread">
-        <item quantity="one">około %1$d z %2$d wiersza · końcówka nie będzie sprawdzana</item>
-        <item quantity="few">około %1$d z %2$d wierszy · końcówka nie będzie sprawdzana</item>
-        <item quantity="many">około %1$d z %2$d wierszy · końcówka nie będzie sprawdzana</item>
-        <item quantity="other">około %1$d z %2$d wiersza · końcówka nie będzie sprawdzana</item>
+        <item quantity="one">około %1$d z %2$d wiersza · końcówka nie będzie sprawdzana</item>
+        <item quantity="few">około %1$d z %2$d wierszy · końcówka nie będzie sprawdzana</item>
+        <item quantity="many">około %1$d z %2$d wierszy · końcówka nie będzie sprawdzana</item>
+        <item quantity="other">około %1$d z %2$d wiersza · końcówka nie będzie sprawdzana</item>
     </plurals>
     <string name="essay_conflict_title">Ta odpowiedź została zmieniona na innym urządzeniu</string>
     <string name="essay_conflict_body">Zachowaj wersję, którą piszesz tutaj, albo przełącz się na tę drugą.</string>
@@ -223,7 +223,7 @@
     <string name="essay_graded_earlier_version">Ta ocena dotyczy pierwszej wysłanej wersji. Zmiany zachowaliśmy do ponownego napisania.</string>
     <string name="essay_not_saved">Jeszcze nie zapisano. Odpowiedź jest zachowana na tym urządzeniu.</string>
     <string name="essay_unsaved_title">Odpowiedź nie jest jeszcze zapisana</string>
-    <string name="essay_unsaved_body">Odpowiedź pozostaje na tym urządzeniu i zapisze się, gdy znów będziesz online.</string>
+    <string name="essay_unsaved_body">Odpowiedź pozostaje na tym urządzeniu i zapisze się, gdy znów będziesz online.</string>
     <string name="essay_keep_writing">Pisz dalej</string>
     <string name="essay_send_failed">Nie udało się. Twój tekst nadal tu jest. Spróbuj ponownie za chwilę.</string>
     <string name="essay_grading">Sprawdzamy twoją odpowiedź według poszczególnych kryteriów. Może to potrwać do 30 sekund.</string>
@@ -231,19 +231,19 @@
     <string name="essay_writing_question">Przygotowujemy pytanie…</string>
     <string name="essay_writing_question_detail">Nowe pytanie podobne do tych na twoim egzaminie. Pojawi się tutaj, gdy będzie gotowe.</string>
     <string name="essay_writing_exercise">Przygotowujemy ćwiczenie…</string>
-    <string name="essay_writing_exercise_detail">Krótkie ćwiczenie z tego, czego właśnie się nauczyłeś. Pojawi się tutaj, gdy będzie gotowe.</string>
+    <string name="essay_writing_exercise_detail">Krótkie ćwiczenie z tego, czego właśnie się nauczyłeś. Pojawi się tutaj, gdy będzie gotowe.</string>
     <string name="essay_exercise_failed">Nie udało się przygotować ćwiczenia</string>
     <string name="essay_question_failed">Nie udało się przygotować pytania</string>
     <string name="essay_nothing_lost">Nic nie przepadło. Spróbuj ponownie za chwilę.</string>
     <string name="essay_try_again">Spróbuj ponownie</string>
     <string name="essay_removed">Tego pytania nie ma już na twoim egzaminie</string>
-    <string name="essay_removed_detail">Informator egzaminacyjny się zmienił, więc tego pytania nie ma już w twoim planie. Nie zostało ocenione.</string>
+    <string name="essay_removed_detail">Informator egzaminacyjny się zmienił, więc tego pytania nie ma już w twoim planie. Nie zostało ocenione.</string>
     <string name="essay_no_more_grading">Dziś nie ocenimy już więcej prac</string>
     <string name="essay_more_tomorrow">Jutro będzie można ocenić więcej prac.</string>
     <string name="essay_left_for_tomorrow">Na jutro</string>
     <string name="essay_part_minimum">Minimum do zdania części pisemnej: %1$s punktów</string>
     <string name="essay_part_minimum_points">Minimum do zaliczenia testu pisemnego: %1$s pkt łącznie</string>
-    <string name="essay_part_minimum_total">Minimum punktów potrzebne do zdania egzaminu pisemnego: łącznie %1$s z %2$s pkt</string>
+    <string name="essay_part_minimum_total">Minimum punktów potrzebne do zdania egzaminu pisemnego: łącznie %1$s z %2$s pkt</string>
     <string name="essay_content">Treść</string>
     <string name="essay_language_errors">Błędy językowe</string>
     <plurals name="essay_errors">
@@ -272,31 +272,31 @@
     <string name="essay_nothing_left">Nie ma już nic do poprawy</string>
     <string name="essay_full_marks">Wszystkie kryteria są spełnione.</string>
     <plurals name="essay_limit_title">
-        <item quantity="one">Zmieść to w %1$d linię</item>
-        <item quantity="few">Zmieść to w %1$d linie</item>
-        <item quantity="many">Zmieść to w %1$d linii</item>
-        <item quantity="other">Zmieść to w %1$d linii</item>
+        <item quantity="one">Zmieść to w %1$d linię</item>
+        <item quantity="few">Zmieść to w %1$d linie</item>
+        <item quantity="many">Zmieść to w %1$d linii</item>
+        <item quantity="other">Zmieść to w %1$d linii</item>
     </plurals>
-    <string name="essay_limit_title_any">Zmieszcz się w limicie wierszy</string>
+    <string name="essay_limit_title_any">Zmieszcz się w limicie wierszy</string>
     <string name="essay_limit_text">Oceniający czytają tylko do wiersza %1$d, więc dalsza część nie jest czytana.</string>
     <string name="essay_limit_text_any">Oceniający czytają tylko do limitu wierszy, więc dalsza część nie jest czytana.</string>
     <string name="essay_short_title">Napisz dłuższą odpowiedź</string>
-    <string name="essay_short_text">Ta odpowiedź jest za krótka, żeby ją ocenić. Dopisz więcej i wyślij ją ponownie.</string>
+    <string name="essay_short_text">Ta odpowiedź jest za krótka, żeby ją ocenić. Dopisz więcej i wyślij ją ponownie.</string>
     <string name="essay_zero_title">Odpowiedz na zadane pytanie</string>
     <string name="essay_zero_text">Napisz to ponownie, stosując się do powyższej zasady.</string>
     <string name="essay_zero_blank_title">Napisz odpowiedź</string>
     <!-- The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked. -->
-    <string name="essay_zero_wrong_form_title">Napisz odpowiedź w wymaganej formie</string>
+    <string name="essay_zero_wrong_form_title">Napisz odpowiedź w wymaganej formie</string>
     <!-- The next step of a written answer zeroed for being shorter than the exam's minimum number of lines. -->
     <string name="essay_zero_too_few_lines_title">Osiągnij minimalną długość</string>
     <string name="essay_zero_copied_support_title">Użyj własnych słów</string>
     <string name="essay_zero_identification_title">Pomiń wszystko, co pozwala cię zidentyfikować</string>
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
-        <item quantity="one">%1$d z %2$d ukończone kryterium</item>
-        <item quantity="few">%1$d z %2$d ukończone kryteria</item>
-        <item quantity="many">%1$d z %2$d ukończonych kryteriów</item>
-        <item quantity="other">%1$d z %2$d ukończonego kryterium</item>
+        <item quantity="one">%1$d z %2$d ukończone kryterium</item>
+        <item quantity="few">%1$d z %2$d ukończone kryteria</item>
+        <item quantity="many">%1$d z %2$d ukończonych kryteriów</item>
+        <item quantity="other">%1$d z %2$d ukończonego kryterium</item>
     </plurals>
     <string name="essay_criteria">Kryteria</string>
     <!-- A criterion of a written answer fully met. -->
@@ -308,8 +308,8 @@
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Niespełnione</string>
     <string name="essay_no_points_in_notice">Oficjalne ogłoszenie nie podaje, ile punktów jest warte każde kryterium.</string>
-    <string name="essay_criteria_from_notice">Kryteria i punktacja z oficjalnego ogłoszenia.</string>
-    <string name="essay_criteria_from_notice_practice_key">Kryteria i punktacja z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń.</string>
+    <string name="essay_criteria_from_notice">Kryteria i punktacja z oficjalnego ogłoszenia.</string>
+    <string name="essay_criteria_from_notice_practice_key">Kryteria i punktacja z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń.</string>
     <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
     <string name="essay_criteria_not_counted">nie wlicza się do wyniku</string>
     <string name="essay_graded_by_level_why">Oceniono według poziomów. Szacunkowa liczba punktów za tę odpowiedź nie jest jeszcze dostępna.</string>

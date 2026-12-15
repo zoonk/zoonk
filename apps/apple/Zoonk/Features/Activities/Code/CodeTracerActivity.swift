@@ -158,7 +158,7 @@ private struct CodeTracerCanvas: View {
       .padding(.horizontal, 8)
       .padding(.vertical, 6)
       .background(
-        changed ? Color.vizHighlight.opacity(0.15) : .clear,
+        changed ? Color.vizHighlightSoft : .clear,
         in: .rect(cornerRadius: Radius.xl)
       )
       .accessibilityElement(children: .combine)
@@ -249,7 +249,7 @@ private struct CodeTracerCanvas: View {
             Text(verbatim: option.text)
               .typeStyle(.code)
           }
-          .buttonStyle(ActivityTileStyle(mark: mark, isCompact: columns > 1))
+          .buttonStyle(ActivityTileStyle(mark: mark, isCompact: columns > 1, isGridChoice: true))
           .disabled(isChecked)
           .modifier(PickKey(index: position))
           .accessibilityAddTraits(isSelected ? .isSelected : [])

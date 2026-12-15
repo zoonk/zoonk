@@ -135,13 +135,10 @@ function ConfirmForm({
 
       const { error } = result;
 
-      if (!error) {
-        onConfirmed();
-      }
-
       return { error, submissionId: previous.submissionId + 1 };
     },
     initialState: { error: null, submissionId: 0 },
+    onSuccess: onConfirmed,
     report: "inline",
   });
 
