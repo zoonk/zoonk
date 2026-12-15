@@ -24,9 +24,7 @@ import com.zoonk.android.feature.session.blockId
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.session.studyBlocks
 import com.zoonk.android.navigation.rememberAppNavigator
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.unfoldBook
-import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
@@ -278,7 +276,7 @@ class QuestionBlockScreenshots {
         val completion: StudyBlockCompletion =
             com.zoonk.android.feature.session.decodeFixture(
                 "study-block-completion",
-                "story" to timedStory(mapReview),
+                "story" to blockStory(mapReview),
                 "missions" to missions,
                 "completedMissions" to JsonArray(listOf(JsonPrimitive("practice"))),
                 "reached" to
@@ -321,17 +319,17 @@ class QuestionBlockScreenshots {
         }
         rule.mainClock.advanceTimeBy(10_000)
         if (fold) rule.unfoldBook(folds)
-        rule.onNodeWithText(formatMinutes(if (mapReview) 3 else 1, appLocale())).assertExists()
+        rule.onNodeWithText(appString(if (mapReview) R.string.story_review_complete else R.string.story_practice_complete)).assertExists()
         write(name)
     }
 
-    private fun timedStory(mapReview: Boolean): JsonObject {
+    private fun blockStory(mapReview: Boolean): JsonObject {
         val id = blockId(0)
         val opening =
             if (mapReview) {
-                """{"kind":"done","id":"done:$id","taskKind":"review","brainPower":0,"correct":0,"total":0,"netScore":null,"seconds":150}"""
+                """{"kind":"done","id":"done:$id","taskKind":"review","brainPower":0,"correct":0,"total":0,"netScore":null}"""
             } else {
-                """{"kind":"done","id":"done:$id","taskKind":"practice","brainPower":50,"correct":2,"total":3,"netScore":null,"seconds":40},
+                """{"kind":"done","id":"done:$id","taskKind":"practice","brainPower":50,"correct":2,"total":3,"netScore":null},
                    {"kind":"level","id":"level:$id","color":"yellow","level":3,"brainPower":3501},
                    {"kind":"energy","id":"energy:$id","reached":64},
                    {"kind":"missions","id":"missions:$id","offered":$missions,"completed":["practice"],"bonus":{"amount":20,"paid":true}}"""

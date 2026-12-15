@@ -50,6 +50,7 @@ import com.zoonk.android.feature.onboarding.goalLimitGateWords
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.setup.LevelChoiceList
+import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.setup.StepHeading
 import com.zoonk.android.feature.onboarding.start.CreateAccountButton
@@ -63,7 +64,9 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.languageName
@@ -148,6 +151,7 @@ internal fun CourseStartScreen(
     }
 
     PageScaffold(
+        columnWidth = SETUP_COLUMN_WIDTH,
         onBack = navigator::back,
         actions = {
             if (!signedIn) TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
@@ -258,22 +262,24 @@ private fun CourseStartForm(
             }
             if (!blocked) {
                 val starting = stringResource(R.string.onboarding_course_starting)
-                Button(
-                    busy = vm.isStarting,
-                    onClick = start,
-                    modifier =
-                        Modifier.fillMaxWidth().semantics {
-                            liveRegion = LiveRegionMode.Polite
-                            if (vm.isStarting) stateDescription = starting
-                        },
-                    enabled = chapter != null || vm.level != null,
-                ) { Text(stringResource(R.string.onboarding_continue)) }
+                TaskActions { main ->
+                    Button(
+                        busy = vm.isStarting,
+                        onClick = start,
+                        modifier =
+                            main.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                                if (vm.isStarting) stateDescription = starting
+                            },
+                        enabled = chapter != null || vm.level != null,
+                    ) { Text(stringResource(R.string.onboarding_continue)) }
+                }
                 if (!signedIn && vm.failure == null) {
                     Text(
                         stringResource(R.string.onboarding_course_start_free),
                         modifier = Modifier.fillMaxWidth(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+                        textAlign = if (isWideBar()) TextAlign.End else TextAlign.Center,
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }

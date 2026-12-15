@@ -49,28 +49,33 @@ runs:
         runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&per_page=20" \
           --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id') \
           || miss "Main's runs couldn't be listed"
-        artifact=""
+        # A build listed in the seconds its upload finishes can still answer 404, and from scratch
+        # Gradle downloads everything from Maven Central, which may refuse it with a 429. So a build
+        # that can't be fetched gives way to the one before it, which the prune job keeps.
+        build=""
         for run in $runs; do
           artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=$ARTIFACT" \
             --jq '[.artifacts[] | select(.expired | not)][0].id // empty') \
             || miss "A run's artifacts couldn't be listed"
-          if [[ -n "$artifact" ]]; then break; fi
+          if [[ -z "$artifact" ]]; then continue; fi
+
+          if link=$(curl --fail --silent --show-error --output /dev/null --write-out '%{redirect_url}' \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip") \
+            && aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none \
+              --dir="$RUNNER_TEMP" --out="android-build-$artifact.zip" "$link"; then
+            build="$RUNNER_TEMP/android-build-$artifact.zip"
+            break
+          fi
+          echo "The build run $run saved couldn't be downloaded, so this job tries the one before it."
         done
-        if [[ -z "$artifact" ]]; then miss "Main has saved no $ARTIFACT yet"; fi
+        if [[ -z "$build" ]]; then miss "No $ARTIFACT from main could be downloaded"; fi
 
-        link=$(curl --fail --silent --show-error --output /dev/null --write-out '%{redirect_url}' \
-          --header "Authorization: Bearer $GH_TOKEN" \
-          "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip") \
-          || miss "The last build's link couldn't be read"
-        aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none \
-          --dir="$RUNNER_TEMP" --out=android-build.zip "$link" \
-          || miss "The last build couldn't be downloaded"
-
-        unzip -p "$RUNNER_TEMP/android-build.zip" project.tar.zst | zstd -dc | tar -xf - -C apps/android &
+        unzip -p "$build" project.tar.zst | zstd -dc | tar -xf - -C apps/android &
         project=$!
-        unzip -p "$RUNNER_TEMP/android-build.zip" home.tar.zst | zstd -dc | tar -xf - -C "$HOME"
+        unzip -p "$build" home.tar.zst | zstd -dc | tar -xf - -C "$HOME"
         wait "$project"
-        rm "$RUNNER_TEMP/android-build.zip"
+        rm "$build"
         echo "restored=true" >> "$GITHUB_OUTPUT"
 
     # The project's build state and Gradle's home travel together, because the first names files in

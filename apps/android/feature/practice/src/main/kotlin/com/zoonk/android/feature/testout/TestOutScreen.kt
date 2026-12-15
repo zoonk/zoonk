@@ -252,9 +252,17 @@ internal fun TestOutPreparing(
 ) {
     val run by viewModel.run.collectAsStateWithLifecycle()
     val waiting = ui.writing || ui.startFailed || (ui.starting && ui.testOutId == null)
+    val shown =
+        when {
+            ui.writing -> run
+            ui.startFailed -> GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted)
+            else -> GenerationRun()
+        }
+    val failed = shown.status == GenerationRun.Status.Failed
     val focus =
         rememberPressFocus(
             when {
+                failed -> "retry"
                 waiting -> "wait"
                 ui.refused != null -> "limit"
                 else -> "start"
@@ -269,21 +277,48 @@ internal fun TestOutPreparing(
         viewModel.retryWriting()
     }
 
+    val retry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start
     RunPage(
         onClose = navigator::closeTask,
         title = { LessonTitle(title) },
         bottomBar =
-            if (waiting) {
-                null
-            } else {
-                { TaskActionBar { StartActions(ui, navigator, focus.requester, start) } }
+            when {
+                failed && retry != null -> {
+                    {
+                        TaskActionBar {
+                            TaskActions { width ->
+                                Button(onClick = retry, modifier = width.focusMoveTarget(focus.requester)) {
+                                    Text(
+                                        stringResource(
+                                            if (shown.failure ==
+                                                GenerationFailure.Connection
+                                            ) {
+                                                R.string.generation_reconnect
+                                            } else {
+                                                R.string.generation_try_again
+                                            },
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                waiting -> {
+                    null
+                }
+
+                else -> {
+                    { TaskActionBar { StartActions(ui, navigator, focus.requester, start) } }
+                }
             },
     ) {
         if (waiting) {
             GenerationWait(
                 kind = GenerationKind.TestOutQuestions,
-                run = if (ui.startFailed) GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted) else run,
-                onRetry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start.takeIf { ui.startFailed },
+                run = shown,
+                onRetry = null,
             ) {
                 RunIntro(stringResource(R.string.testout_writing_title), titleFocus = focus.requester)
             }
@@ -445,17 +480,21 @@ internal fun TestOutResult(
         opening = { page ->
             RunFinished(
                 title =
-                    stringResource(
-                        when {
-                            outcome.passed -> R.string.testout_passed
-                            outcome.stoppedEarly -> R.string.testout_stopped
-                            else -> R.string.testout_not_passed
-                        },
-                    ),
+                    if (undone) {
+                        detail
+                    } else {
+                        stringResource(
+                            when {
+                                outcome.passed -> R.string.testout_passed
+                                outcome.stoppedEarly -> R.string.testout_stopped
+                                else -> R.string.testout_not_passed
+                            },
+                        )
+                    },
                 action = stringResource(R.string.testout_continue),
                 saving = false,
                 onClose = onClose,
-                detail = detail,
+                detail = detail.takeUnless { undone },
                 actions = {
                     UndoFailed(ui.undo)
                     TaskActions { width ->

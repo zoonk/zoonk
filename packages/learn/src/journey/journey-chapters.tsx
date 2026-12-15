@@ -227,6 +227,7 @@ export function JourneyChapters({
           <FoldRow
             controls={listId}
             label={showMoreLabel}
+            mark={phaseRail ? "rail" : undefined}
             onToggle={() => setShowAll((open) => !open)}
             open={showAll}
           />

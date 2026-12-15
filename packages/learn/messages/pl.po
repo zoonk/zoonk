@@ -113,6 +113,27 @@ msgctxt "dw3XKv"
 msgid "Still checking. This is taking longer than usual."
 msgstr "Nadal sprawdzamy. Trwa to dłużej niż zwykle."
 
+#: src/_components/checked-order.tsx
+msgctxt "GrWzzA"
+msgid "Step {position}, where you had it:"
+msgstr "Krok {position}, według twojej kolejności:"
+
+#: src/_components/checked-order.tsx
+msgctxt "thuXXq"
+msgid "Step {position}, you had it {had, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}:"
+msgstr "Krok {position}, w twojej kolejności był na {had, selectordinal, other {#.}} miejscu:"
+
+#: src/_components/checked-order.tsx
+msgctxt "--Klds"
+msgid "The right order"
+msgstr "Poprawna kolejność"
+
+#: src/_components/checked-order.tsx
+#: src/session/question-block/order-question.tsx
+msgctxt "YPgZJh"
+msgid "Steps, in your order"
+msgstr "Kroki w twojej kolejności"
+
 #: src/_components/checklist.tsx
 #: src/collection/glasses-preview-sheet.tsx
 msgctxt "hd07WZ"
@@ -582,6 +603,7 @@ msgstr "W twoim planie"
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
+#: src/generation/generation-wait.tsx
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
@@ -2564,11 +2586,6 @@ msgctxt "FxoA1t"
 msgid "Getting your challenge ready"
 msgstr "Przygotowujemy twoje wyzwanie"
 
-#: src/challenge/challenge-screen.tsx
-msgctxt "V7vxze"
-msgid "It starts here when it's ready."
-msgstr "Wyzwanie zacznie się tutaj, gdy będzie gotowe."
-
 #: src/challenge/challenge-status-line.tsx
 msgctxt "rnxGr1"
 msgid "Opens when you finish the lessons before it"
@@ -2997,6 +3014,7 @@ msgstr "Wygrane wyzwania"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
+#: src/onboarding/steps/exam-choice-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
@@ -3861,7 +3879,6 @@ msgstr "Opcje egzaminu"
 
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
-#: src/journey/plan-sections.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/mock/mock-chooser.tsx
 msgctxt "zP4GPk"
@@ -3882,7 +3899,6 @@ msgstr "Nowy egzamin próbny"
 
 #: src/exam/exam-screen.tsx
 #: src/journey/journey-menu.tsx
-#: src/journey/plan-sections.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "Poznaj egzamin"
@@ -4386,26 +4402,6 @@ msgid "Writing the call for your level"
 msgstr "Przygotowujemy rozmowę na twoim poziomie"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "Pk85L5"
-msgid "Choosing who you'll talk to…"
-msgstr "Wybieramy, z kim porozmawiasz…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "hOnJKl"
-msgid "Writing what they say first…"
-msgstr "Przygotowujemy pierwszą wypowiedź rozmówcy…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "wI0IpP"
-msgid "Picking what to get across…"
-msgstr "Wybieramy, co masz przekazać…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "hDIbAm"
-msgid "Adding phrases you can lean on…"
-msgstr "Dodajemy zwroty, które ci pomogą…"
-
-#: src/generation/call-generation-copy.ts
 msgctxt "GClzSd"
 msgid "Writing your mock"
 msgstr "Przygotowujemy twój egzamin próbny"
@@ -4414,21 +4410,6 @@ msgstr "Przygotowujemy twój egzamin próbny"
 msgctxt "Z7TnLw"
 msgid "Writing the examiner's script"
 msgstr "Przygotowujemy scenariusz dla egzaminatora"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "ty-MNI"
-msgid "Choosing your examiner…"
-msgstr "Wybieramy twojego egzaminatora…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "Yl_3vP"
-msgid "Writing the examiner's questions…"
-msgstr "Przygotowujemy pytania egzaminatora…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "bTJras"
-msgid "Fitting the parts into about five minutes…"
-msgstr "Układamy części tak, by całość trwała około pięciu minut…"
 
 #: src/generation/call-generation-copy.ts
 msgctxt "bI13IC"
@@ -4441,21 +4422,6 @@ msgid "Writing a card like the exam's"
 msgstr "Przygotowujemy kartę jak na egzaminie"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "WqHFBJ"
-msgid "Picking a new topic…"
-msgstr "Wybieramy nowy temat…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "ji6cNd"
-msgid "Writing the card's instructions…"
-msgstr "Przygotowujemy polecenia na karcie…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "tGWu02"
-msgid "Preparing what the examiner says…"
-msgstr "Przygotowujemy wypowiedzi egzaminatora…"
-
-#: src/generation/call-generation-copy.ts
 msgctxt "stcnR5"
 msgid "Writing your speaking paper"
 msgstr "Przygotowujemy twój arkusz do części ustnej"
@@ -4465,24 +4431,14 @@ msgctxt "KlQNf-"
 msgid "Writing a card for each task"
 msgstr "Przygotowujemy kartę do każdego zadania"
 
-#: src/generation/call-generation-copy.ts
-msgctxt "62x7Ze"
-msgid "Picking a topic for each task…"
-msgstr "Wybieramy temat do każdego zadania…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "vNw6Rg"
-msgid "Writing each card's instructions…"
-msgstr "Przygotowujemy polecenia do każdej karty…"
-
 #. The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows.
 #: src/generation/generation-failure-notice.tsx
-#: src/generation/generation-wait.tsx
 msgctxt "Yc1thK"
 msgid "Something went wrong on our side"
 msgstr "Coś poszło nie tak po naszej stronie"
 
 #: src/generation/generation-failure-notice.tsx
+#: src/generation/generation-wait.tsx
 msgctxt "Eg11ZY"
 msgid "Reconnect"
 msgstr "Połącz ponownie"
@@ -4517,6 +4473,12 @@ msgctxt "wSt267"
 msgid "not started yet"
 msgstr "jeszcze nie rozpoczęto"
 
+#: src/generation/generation-wait.tsx
+#: src/mock/mock-preparing.tsx
+msgctxt "89t5lc"
+msgid "About {time} left"
+msgstr "Około {time} do końca"
+
 #: src/generation/indeterminate-wait.tsx
 #: src/writing/writing-start.tsx
 msgctxt "EY8lh9"
@@ -4534,17 +4496,6 @@ msgctxt "FXibMW"
 msgid "Drawing the pictures"
 msgstr "Rysujemy ilustracje"
 
-#: src/generation/lesson-generation-copy.ts
-msgctxt "b9LtBx"
-msgid "Drawing what each screen describes…"
-msgstr "Rysujemy to, co opisano na każdym ekranie…"
-
-#. Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4".
-#: src/generation/lesson-generation-copy.ts
-msgctxt "iztB5A"
-msgid "Drawing an icon for each idea…"
-msgstr "Rysujemy ikonę dla każdego zagadnienia…"
-
 #. A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. "Ideas" are the lesson map's ideas, as in "Idea 2 of 4".
 #: src/generation/lesson-generation-copy.ts
 msgctxt "j9wN0e"
@@ -4552,52 +4503,14 @@ msgid "Highlighting the key ideas"
 msgstr "Wyróżniamy najważniejsze zagadnienia"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "SfG70y"
-msgid "Underlining what matters most…"
-msgstr "Podkreślamy to, co najważniejsze…"
-
-#. Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4".
-#: src/generation/lesson-generation-copy.ts
-msgctxt "T2D5Nn"
-msgid "Matching each screen to its idea…"
-msgstr "Przypisujemy każdy ekran do odpowiedniego zagadnienia…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "qE4faw"
 msgid "Planning the lesson"
 msgstr "Planujemy lekcję"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "UfNh0L"
-msgid "Choosing what to cover…"
-msgstr "Wybieramy, co omówić…"
-
-#. Zoonk at work on a lesson. "It" is the lesson's topic.
-#: src/generation/lesson-generation-copy.ts
-msgctxt "0rFPyc"
-msgid "Picking the best way to explain it…"
-msgstr "Wybieramy, jak najlepiej wyjaśnić temat…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "Dwuk2D"
 msgid "Writing the lesson"
 msgstr "Przygotowujemy lekcję"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "EVqGhj"
-msgid "Writing the explanations…"
-msgstr "Przygotowujemy wyjaśnienia…"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "GHfGPv"
-msgid "Writing the questions…"
-msgstr "Przygotowujemy pytania…"
-
-#: src/generation/lesson-generation-copy.ts
-#: src/generation/use-generation-copy.ts
-msgctxt "phPNe2"
-msgid "Checking the answers…"
-msgstr "Sprawdzamy odpowiedzi…"
 
 #: src/generation/lesson-generation-copy.ts
 #: src/generation/use-generation-copy.ts
@@ -4612,44 +4525,14 @@ msgid "Fixing what the check found"
 msgstr "Poprawiamy wykryte błędy"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "411Jv_"
-msgid "Rewriting the parts that didn't add up…"
-msgstr "Poprawiamy niespójne fragmenty…"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "IxN_H4"
-msgid "Checking every path…"
-msgstr "Sprawdzamy każdą ścieżkę…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "mpnHDw"
 msgid "Planning the challenge"
 msgstr "Planujemy wyzwanie"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "OvsNse"
-msgid "Picking the situation…"
-msgstr "Wybieramy sytuację…"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "VNxpbu"
-msgid "Mapping the choices you'll face…"
-msgstr "Ustalamy, przed jakimi wyborami staniesz…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "wFWjvX"
 msgid "Writing the challenge"
 msgstr "Przygotowujemy wyzwanie"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "ZM7ACn"
-msgid "Writing what each choice leads to…"
-msgstr "Przygotowujemy opis skutków każdego wyboru…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "K-ogAc"
-msgid "Writing question {number}…"
-msgstr "Przygotowujemy pytanie {number}…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "289EPU"
@@ -4657,29 +4540,9 @@ msgid "Reading your goal"
 msgstr "Poznajemy twój cel"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "o5XUaf"
-msgid "Reading your answers…"
-msgstr "Czytamy twoje odpowiedzi…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "_HB3B1"
-msgid "Deciding how deep to go…"
-msgstr "Ustalamy, jak głęboko wejść w temat…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "b_5kn-"
 msgid "Reading your material"
 msgstr "Czytamy twoje materiały"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "yYnSiz"
-msgid "Finding the topics it covers…"
-msgstr "Sprawdzamy, jakie tematy obejmują…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "GU1lsY"
-msgid "Putting them in the order it teaches…"
-msgstr "Układamy tematy w takiej samej kolejności jak w materiałach…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "5pxECD"
@@ -4687,49 +4550,9 @@ msgid "Choosing what to learn"
 msgstr "Wybieramy tematy do nauki"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "EWBWPU"
-msgid "Listing what your goal asks for…"
-msgstr "Spisujemy, co trzeba umieć, by osiągnąć twój cel…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "ZPKQvS"
-msgid "Putting the topics in order…"
-msgstr "Ustalamy kolejność tematów…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "CC2CMl"
-msgid "Checking nothing important is missing…"
-msgstr "Sprawdzamy, czy niczego ważnego nie brakuje…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "Groz_v"
 msgid "Checking the exam dates"
 msgstr "Sprawdzamy terminy egzaminu"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "5yLtOp"
-msgid "Looking up the exam calendar…"
-msgstr "Szukamy harmonogramu egzaminu…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "CM2hwx"
-msgid "Finding the dates for your year…"
-msgstr "Szukamy terminów na rok, w którym zdajesz egzamin…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "PbFfVi"
-msgid "Reading what you wrote…"
-msgstr "Czytamy twój tekst…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "lzdso-"
-msgid "Working out what you want to reach…"
-msgstr "Ustalamy, co chcesz osiągnąć…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "VBlFHE"
-msgid "Checking if it's an exam, a language or a subject…"
-msgstr "Sprawdzamy, czy chodzi o egzamin, język czy przedmiot…"
 
 #: src/generation/use-generation-copy.ts
 #: src/onboarding/steps/plan-building.tsx
@@ -4742,21 +4565,6 @@ msgstr "Układamy twój plan"
 msgctxt "kT4ewI"
 msgid "Putting your lessons in order"
 msgstr "Układamy twoje lekcje"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "YSOHV2"
-msgid "Finding lessons for your goal…"
-msgstr "Dobieramy lekcje do twojego celu…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "99ePYa"
-msgid "Ordering the skills so each builds on the last…"
-msgstr "Układamy umiejętności tak, by każda wynikała z poprzedniej…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "6FF6_X"
-msgid "Saving your plan…"
-msgstr "Zapisujemy twój plan…"
 
 #: src/generation/use-generation-copy.ts
 #: src/language/level-test/level-test-preparing.tsx
@@ -4772,11 +4580,6 @@ msgid "Writing your questions"
 msgstr "Przygotowujemy dla ciebie pytania"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "gLVFz1"
-msgid "Picking the skills to ask about…"
-msgstr "Wybieramy umiejętności do sprawdzenia…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "7YvJiU"
 msgid "Getting your first lessons ready"
 msgstr "Przygotowujemy pierwsze lekcje"
@@ -4787,39 +4590,14 @@ msgid "Planning your first lessons"
 msgstr "Planujemy pierwsze lekcje"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "z9QxYJ"
-msgid "Choosing where to start…"
-msgstr "Wybieramy, od czego zacząć…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "jTwBAP"
 msgid "Outlining your courses"
 msgstr "Przygotowujemy zarysy twoich kursów"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "OD2H5p"
-msgid "Starting with the part you'll reach first…"
-msgstr "Zaczynamy od części, do której dotrzesz najpierw…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "KQNDAH"
-msgid "Outlining chapter {number}…"
-msgstr "Przygotowujemy zarys rozdziału {number}…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "D7MjZH"
-msgid "Checking the chapters flow…"
-msgstr "Sprawdzamy, czy rozdziały logicznie się łączą…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "9RBHmp"
 msgid "Choosing your courses"
 msgstr "Dobieramy dla ciebie kursy"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "tHDEoY"
-msgid "Finding courses for your goal…"
-msgstr "Dobieramy kursy do twojego celu…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "rZi01R"
@@ -4832,26 +4610,6 @@ msgid "Getting the questions ready"
 msgstr "Przygotowujemy pytania"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "CUwgbT"
-msgid "Choosing texts from beginner to advanced…"
-msgstr "Wybieramy teksty od poziomu początkującego do zaawansowanego…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "1bbmPn"
-msgid "Writing the reading questions…"
-msgstr "Przygotowujemy pytania do tekstu…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "3D6GEl"
-msgid "Writing the listening questions…"
-msgstr "Przygotowujemy pytania do nagrania…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "Qncy9S"
-msgid "Checking each question has one right answer…"
-msgstr "Sprawdzamy, czy każde pytanie ma dokładnie jedną poprawną odpowiedź…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "nxd0Qw"
 msgid "Writing your explanation"
 msgstr "Przygotowujemy wyjaśnienie dla ciebie"
@@ -4862,40 +4620,15 @@ msgid "Checking if someone asked it before"
 msgstr "Sprawdzamy, czy ktoś już o to pytał"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "--sxIR"
-msgid "Looking for a matching explanation…"
-msgstr "Szukamy pasującego wyjaśnienia…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "qJYz_2"
 msgid "Reading your question"
 msgstr "Czytamy twoje pytanie"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "FzpF_g"
-msgid "Reading your question…"
-msgstr "Czytamy twoje pytanie…"
 
 #: src/generation/use-generation-copy.ts
 #: src/wait/first-lesson-row.tsx
 msgctxt "H2ZUHF"
 msgid "Writing about 5 short screens"
 msgstr "Przygotowujemy krótkie treści na około 5 ekranów"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "RyrI0Q"
-msgid "Writing the explanation…"
-msgstr "Przygotowujemy wyjaśnienie…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "xTdhld"
-msgid "Adding an example…"
-msgstr "Dodajemy przykład…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "hSi5Cg"
-msgid "Checking the facts…"
-msgstr "Sprawdzamy fakty…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
@@ -4937,21 +4670,6 @@ msgstr "Dodajemy lekcję o konfiguracji"
 msgctxt "8Lpa5Z"
 msgid "Writing the setup for your device"
 msgstr "Przygotowujemy instrukcję konfiguracji dla twojego urządzenia"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "C4MPTB"
-msgid "Checking what the tool needs…"
-msgstr "Sprawdzamy, czego wymaga narzędzie…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "E4RZNN"
-msgid "Writing the steps to install it…"
-msgstr "Przygotowujemy instrukcję instalacji…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "7wkXtE"
-msgid "Adding a quick check that it works…"
-msgstr "Dodajemy szybki test działania narzędzia…"
 
 #: src/journey/chapter-row-mark.tsx
 msgctxt "8beg4V"
@@ -5156,11 +4874,6 @@ msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "Zapisano twoje odpowiedzi."
 
-#: src/journey/journey-planless.tsx
-msgctxt "vKk5P_"
-msgid "It usually takes a minute or two. Your plan opens here as soon as it's ready."
-msgstr "Zwykle trwa to minutę lub dwie. Twój plan otworzy się tutaj, gdy tylko będzie gotowy."
-
 #: src/journey/journey-screen.tsx
 #: src/journey/plan-summary.tsx
 msgctxt "wRaHK-"
@@ -5187,6 +4900,13 @@ msgid "More"
 msgstr "Więcej"
 
 #: src/journey/plan-sections.tsx
+#: src/mock/mock-frame.tsx
+#: src/session/use-block-copy.ts
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Egzamin próbny"
+
+#: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
 #: src/topic-outline/far-topic-sheet.tsx
@@ -5204,6 +4924,13 @@ msgstr "Twoje lekcje"
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "Mapy myśli"
+
+#: src/journey/plan-sections.tsx
+#: src/onboarding/steps-flow.tsx
+#: src/today/today-exam-moment.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Twój egzamin"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -5386,6 +5113,7 @@ msgstr "Oceniane według poziomu"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "dau4p7"
 msgid "Not measured yet"
 msgstr "Jeszcze nie zmierzono"
@@ -5992,11 +5720,6 @@ msgstr "Ta rozmowa wymaga subskrypcji"
 msgctxt "rMZfgB"
 msgid "Getting your call ready"
 msgstr "Przygotowujemy twoją rozmowę"
-
-#: src/language/conversation/checkpoint-call-preparing.tsx
-msgctxt "tXuVy9"
-msgid "This takes about half a minute."
-msgstr "Zajmuje nam to około pół minuty."
 
 #: src/language/conversation/checkpoint-call-preparing.tsx
 msgctxt "Qm5B78"
@@ -6768,13 +6491,6 @@ msgstr "Twoje odpowiedzi z czytania wyznaczyły poziom początkowy."
 msgctxt "f6VAT_"
 msgid "Your listening answers set the starting level."
 msgstr "Twoje odpowiedzi ze słuchania wyznaczyły poziom początkowy."
-
-#. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
-#: src/language/level-test/level-test-preparing.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-msgctxt "xBapiR"
-msgid "This takes a minute or two."
-msgstr "Zajmuje to minutę lub dwie."
 
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
@@ -8388,12 +8104,6 @@ msgid "This one doesn't count."
 msgstr "Ten egzamin próbny się nie liczy."
 
 #: src/mock/mock-frame.tsx
-#: src/session/use-block-copy.ts
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "Egzamin próbny"
-
-#: src/mock/mock-frame.tsx
 msgctxt "9UlLLH"
 msgid "Still handing it in. This is taking longer than usual."
 msgstr "Nadal oddajemy egzamin. Trwa to dłużej niż zwykle."
@@ -8656,11 +8366,6 @@ msgstr "Zostaw bez odpowiedzi"
 msgctxt "UaRfLh"
 msgid "Come back to this page to start it."
 msgstr "Wróć na tę stronę, żeby go rozpocząć."
-
-#: src/mock/mock-preparing.tsx
-msgctxt "89t5lc"
-msgid "About {time} left"
-msgstr "Około {time} do końca"
 
 #: src/mock/mock-question.tsx
 msgctxt "VqcJmC"
@@ -9581,11 +9286,6 @@ msgctxt "QR4VbB"
 msgid "Understanding your goal"
 msgstr "Analizujemy twój cel"
 
-#: src/onboarding/entry/understanding-wait.tsx
-msgctxt "yN-ccj"
-msgid "Next, we'll show you what we understood."
-msgstr "Następnie pokażemy ci, jak rozumiemy twój cel."
-
 #: src/onboarding/entry/use-clarification.ts
 msgctxt "aqcIzP"
 msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
@@ -9860,12 +9560,6 @@ msgid "Why you're learning it"
 msgstr "Dlaczego uczysz się tego języka"
 
 #: src/onboarding/steps-flow.tsx
-#: src/today/today-exam-moment.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "Twój egzamin"
-
-#: src/onboarding/steps-flow.tsx
 #: src/onboarding/steps/date-step.tsx
 msgctxt "P7PLVj"
 msgid "Date"
@@ -9965,11 +9659,6 @@ msgctxt "K8LmJV"
 msgid "Decide later"
 msgstr "Zdecyduję później"
 
-#: src/onboarding/steps/exam-choice-step.tsx
-msgctxt "y_efbE"
-msgid "{count, plural, one {Which one will you take?} other {Which ones will you take?}}"
-msgstr "{count, plural, one {Który egzamin będziesz zdawać?} other {Które egzaminy będziesz zdawać?}}"
-
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "BY-vT3"
 msgid "I know it well"
@@ -10025,21 +9714,6 @@ msgid "Not sure, give me a short test"
 msgstr "Nie wiem, poproszę krótki test"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "qcCnqJ"
-msgid "{document, select, notice {Finding the subjects and topics on the exam…} other {Finding the parts and topics the official guide lists…}}"
-msgstr "{document, select, notice {Szukamy przedmiotów i tematów objętych egzaminem…} other {Szukamy części i tematów wymienionych w informatorze…}}"
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "IQRPXj"
-msgid "Checking the exam's dates and format…"
-msgstr "Sprawdzamy terminy i formę egzaminu…"
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "33q5Qp"
-msgid "Fitting them into your plan…"
-msgstr "Dopasowujemy je do twojego planu…"
-
-#: src/onboarding/steps/notice-reading.tsx
 msgctxt "WX6JMT"
 msgid "Reading the last edition's official documents"
 msgstr "Czytamy oficjalne dokumenty z poprzedniej edycji egzaminu"
@@ -10050,14 +9724,14 @@ msgid "Reading the exam's official documents"
 msgstr "Czytamy oficjalne dokumenty egzaminu"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "KYgf4_"
-msgid "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes."
-msgstr "Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty. Zwykle potrzebujemy kilku minut na przeczytanie dokumentów."
+msgctxt "04qv7D"
+msgid "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out."
+msgstr "Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty."
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "_Bb7oM"
-msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}} This usually takes a few minutes."
-msgstr "{document, select, notice {Twój plan uwzględni przedmioty, tematy i terminy egzaminu.} other {Twój plan uwzględni części, tematy i terminy z informatora.}} Zwykle zajmuje to kilka minut."
+msgctxt "Ol76dl"
+msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}}"
+msgstr "{document, select, notice {Twój plan uwzględni przedmioty, tematy i terminy egzaminu.} other {W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora.}}"
 
 #: src/onboarding/steps/notice-reading.tsx
 #: src/onboarding/steps/plan-building.tsx
@@ -10067,25 +9741,10 @@ msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Twój plan jest gotowy"
 
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "O9QcuL"
-msgid "Your plan, from what you told us"
-msgstr "Twój plan na podstawie podanych informacji"
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "hToC0O"
-msgid "Reading the official documents"
-msgstr "Czytamy oficjalne dokumenty"
-
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "XoyADp"
 msgid "Let's start with your lessons"
 msgstr "Zacznijmy od twoich lekcji"
-
-#: src/onboarding/steps/placement-waiting.tsx
-msgctxt "MwxYjr"
-msgid "Reading your material takes a few minutes."
-msgstr "Przeczytanie twoich materiałów zajmuje kilka minut."
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "hzXWla"
@@ -10101,11 +9760,6 @@ msgstr "Test możesz zrobić później. Znajdziesz go w swoim planie."
 msgctxt "JoLgk1"
 msgid "See it whenever you're ready."
 msgstr "Zobacz go, kiedy chcesz."
-
-#: src/onboarding/steps/plan-building.tsx
-msgctxt "PslOSw"
-msgid "We're choosing what you learn first. A new subject can take a minute or two."
-msgstr "Wybieramy, czego nauczysz się najpierw. Przygotowanie nowego przedmiotu może zająć minutę lub dwie."
 
 #: src/onboarding/steps/plan-building.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
@@ -10210,6 +9864,12 @@ msgstr "Jakiego wyniku potrzebujesz?"
 msgctxt "22M_i9"
 msgid "Which exam?"
 msgstr "Jaki egzamin?"
+
+#: src/onboarding/steps/reason-step.tsx
+#: src/writing/writing-next-step.tsx
+msgctxt "HiVJjN"
+msgid "For example: {example}"
+msgstr "Na przykład: {example}"
 
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "j4_o5O"
@@ -10781,6 +10441,12 @@ msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Tylko: {part}"
 
+#. Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.
+#: src/plan/plan-focus.tsx
+msgctxt "7Bd2_g"
+msgid "The subjects you pick come first."
+msgstr "Wybrane przedmioty będą pierwsze."
+
 #: src/plan/plan-focus.tsx
 msgctxt "JLgN5q"
 msgid "Subjects to focus on"
@@ -10806,12 +10472,6 @@ msgstr "Usuń priorytety"
 msgctxt "vCf1zw"
 msgid "Where to focus"
 msgstr "Na czym się skupić"
-
-#. Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.
-#: src/plan/plan-focus.tsx
-msgctxt "7Bd2_g"
-msgid "The subjects you pick come first."
-msgstr "Wybrane przedmioty będą pierwsze."
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"
@@ -12238,24 +11898,9 @@ msgid "What the question is about"
 msgstr "Czego dotyczy pytanie"
 
 #: src/session/question-block/order-question.tsx
-msgctxt "NGRcqI"
-msgid "Right place"
-msgstr "Właściwe miejsce"
-
-#: src/session/question-block/order-question.tsx
-msgctxt "PMF4W4"
-msgid "Wrong place"
-msgstr "Niewłaściwe miejsce"
-
-#: src/session/question-block/order-question.tsx
 msgctxt "QE2rXb"
 msgid "Drag the steps into order."
 msgstr "Przeciągnij kroki, by ułożyć je w kolejności."
-
-#: src/session/question-block/order-question.tsx
-msgctxt "YPgZJh"
-msgid "Steps, in your order"
-msgstr "Kroki w twojej kolejności"
 
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"
@@ -12613,11 +12258,6 @@ msgid "New goal"
 msgstr "Nowy cel"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.JIzivc"
-msgid "We couldn't switch goals. Try again."
-msgstr "Nie udało się zmienić celu. Spróbuj ponownie."
-
-#: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.9_0KQP"
 msgid "We couldn't start this goal. Try again."
@@ -12690,6 +12330,11 @@ msgstr "Albo zasubskrybuj, aby uczyć się więcej celów naraz."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Subskrybuj"
+
+#: src/shell/use-goal-switch.ts
+msgctxt "goalSwitcher.JIzivc"
+msgid "We couldn't switch goals. Try again."
+msgstr "Nie udało się zmienić celu. Spróbuj ponownie."
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"
@@ -13226,11 +12871,6 @@ msgctxt "xE9m04"
 msgid "Building your {goal} plan"
 msgstr "Przygotowujemy twój plan: {goal}"
 
-#: src/today/today-preparing.tsx
-msgctxt "OIEga9"
-msgid "It takes a minute or two. Your first lessons open here as soon as they're ready."
-msgstr "To potrwa minutę lub dwie. Pierwsze lekcje pojawią się tutaj, gdy tylko będą gotowe."
-
 #: src/today/today-screen.tsx
 #: src/today/today-shell.tsx
 msgctxt "32z8oG"
@@ -13270,7 +12910,6 @@ msgid "Getting these lessons ready takes about half a minute."
 msgstr "Przygotowanie tych lekcji zajmuje około pół minuty."
 
 #: src/topic-outline/far-topic-sheet.tsx
-#: src/wait/first-lesson-row.tsx
 msgctxt "zbkRbA"
 msgid "Ready to start"
 msgstr "Możesz już zacząć"
@@ -13311,6 +12950,12 @@ msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
 
+#: src/wait/first-lesson-row.tsx
+#: src/wait/wait-status.tsx
+msgctxt "YgBrpA"
+msgid "Your first lesson is ready"
+msgstr "Twoja pierwsza lekcja jest gotowa"
+
 #: src/wait/lesson-wait-status.tsx
 msgctxt "uaZ--2"
 msgid "Getting your lesson ready"
@@ -13348,11 +12993,6 @@ msgstr "To na razie wszystko."
 msgctxt "e4FgxF"
 msgid "Next guess"
 msgstr "Zgaduj dalej"
-
-#: src/wait/wait-status.tsx
-msgctxt "YgBrpA"
-msgid "Your first lesson is ready"
-msgstr "Twoja pierwsza lekcja jest gotowa"
 
 #: src/wait/wait-status.tsx
 msgctxt "FZtFoB"
@@ -13646,11 +13286,6 @@ msgstr "Nie ma już nic do poprawy"
 msgctxt "xpK1rU"
 msgid "Every criterion is complete."
 msgstr "Wszystkie kryteria są spełnione."
-
-#: src/writing/writing-next-step.tsx
-msgctxt "HiVJjN"
-msgid "For example: {example}"
-msgstr "Na przykład: {example}"
 
 #: src/writing/writing-points-header.tsx
 msgctxt "0ZJgEc"

@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -81,6 +82,7 @@ import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
@@ -238,6 +240,8 @@ fun GoalSetupScreen(
     val backBusy = vm.leaving == SetupExit.Back || (vm.leaving == SetupExit.CloseTest && !waysOut.value)
 
     PageScaffold(
+        columnWidth = if (testing == null) SETUP_COLUMN_WIDTH else Dp.Unspecified,
+        supportingPane = testing == null,
         onBack = {
             if (backDispatcher?.hasEnabledCallbacks() == true) backDispatcher.onBackPressed() else back()
         },
@@ -327,7 +331,13 @@ fun GoalSetupScreen(
                             }
                         }
 
-                        else -> {}
+                        LoadState.Idle, LoadState.Loading -> {
+                            PageLoading()
+                        }
+
+                        LoadState.Empty -> {
+                            SetupContent { NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }) }
+                        }
                     }
                 }
             }

@@ -11,6 +11,7 @@ import { completionStorySchema } from "../sessions/completion-story-contract";
 import { progressCelebrationShape } from "../sessions/progress-celebration";
 import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
+import { lessonPlaceSchema } from "./lesson-place-contract";
 
 export const MAX_TYPED_ANSWER_LENGTH = 1000;
 
@@ -188,7 +189,7 @@ export const libraryLessonRunSchema = z
       .array(lessonRunAnswerSchema)
       .meta({
         description:
-          "The lesson's answers so far, oldest first: this run's and those of earlier sittings the learner left unfinished in the last week (since they last finished the lesson). The lesson continues after the screens they answered, each counting with its first answer, and a check missed once comes back at the end. Hyperdrive replays only this run's answers (`answeredAt` at or after `startedAt`) on top of `hyperdrive`",
+          "The lesson's answers so far, oldest first: this run's and those of earlier sittings the learner left unfinished in the last week (since they last finished the lesson). Each screen counts with its first answer. A check missed once comes back at the end. Saved answers take precedence over unscored choices in `place`. Hyperdrive replays only this run's answers (`answeredAt` at or after `startedAt`) on top of `hyperdrive`",
       }),
     clockId: uuidSchema()
       .nullable()
@@ -219,6 +220,7 @@ export const libraryLessonRunSchema = z
       .array(uuidSchema())
       .optional()
       .describe("Questions with late numbered pictures"),
+    place: lessonPlaceSchema.optional(),
     replay: z
       .boolean()
       .meta({

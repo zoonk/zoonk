@@ -12,6 +12,10 @@ import {
   lessonClockInputSchema,
   lessonClockResultSchema,
 } from "@zoonk/core/lesson-player/lesson-clock-contract";
+import {
+  lessonPlaceInputSchema,
+  lessonPlaceResultSchema,
+} from "@zoonk/core/lesson-player/lesson-place-contract";
 import { challengeTeamSchema } from "@zoonk/core/library/challenges/challenge-team";
 import {
   lessonFitSchema,
@@ -142,10 +146,35 @@ export const libraryLessonPaths = {
       tags: ["Library lessons"],
     },
   },
+  "/library/lessons/{lessonId}/place": {
+    post: {
+      description:
+        "Saves the furthest screen and confirmed unscored choices on an unfinished run. Repeated writes merge without moving progress backward. This never grades an answer or finishes a lesson.",
+      operationId: "updateLibraryLessonPlace",
+      requestBody: {
+        content: { "application/json": { schema: lessonPlaceInputSchema } },
+        required: true,
+      },
+      requestParams: { path: lessonPathParamsSchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: lessonPlaceResultSchema } },
+          description:
+            "updated: progress saved; ignored: unchanged or incompatible with the current screens",
+        },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "404": notFoundResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Save a place in a lesson",
+      tags: ["Library lessons"],
+    },
+  },
   "/library/lessons/{lessonId}/progress": {
     get: {
       description:
-        'Whether the learner or guest has started the lesson, for its public page\'s "Continue the lesson" in place of its first question. Starting it (POST /library/lessons/{lessonId}/starts) resumes that sitting with its `answers`. Without a session, nothing is started.',
+        'Whether the learner or guest has started the lesson, for its public page\'s "Continue the lesson" in place of its first question. Starting it (POST /library/lessons/{lessonId}/starts) returns saved answers and the last unfinished `place`, if present. Without a session, nothing is started.',
       operationId: "getLibraryLessonProgress",
       requestParams: { path: lessonPathParamsSchema },
       responses: {
@@ -163,7 +192,7 @@ export const libraryLessonPaths = {
   "/library/lessons/{lessonId}/starts": {
     post: {
       description:
-        "Starts a run of the lesson for the learner or guest. A new lesson counts toward the allowance once; restarting it is free, and a second start within half an hour resumes the same run with its `answers`, where the learner left off. A refused start is `SLOW_DOWN` (429, try again after `Retry-After`) or `USAGE_LIMIT_REACHED` with `details.limit`: 403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later.",
+        "Starts a run of the lesson for the learner or guest. A new lesson counts toward the allowance once; restarting it is free, and a second start within half an hour resumes the same run. Use `place` with `answers` to reopen the furthest screen reached, stopping at any earlier unanswered question. A refused start is `SLOW_DOWN` (429, try again after `Retry-After`) or `USAGE_LIMIT_REACHED` with `details.limit`: 403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later.",
       operationId: "createLibraryLessonStart",
       requestBody: {
         content: { "application/json": { schema: libraryLessonStartInputSchema } },

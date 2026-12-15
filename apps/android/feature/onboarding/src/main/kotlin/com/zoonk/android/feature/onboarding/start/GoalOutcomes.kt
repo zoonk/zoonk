@@ -40,9 +40,9 @@ import com.zoonk.android.feature.onboarding.setup.StepForm
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -211,11 +211,9 @@ internal fun ColumnScope.ExplainGoal(
         stringResource(R.string.onboarding_explain_description),
     )
     GoalFooter(error, onCreateAccount, onOpenPlan, onSubscribe) {
-        Button(
-            busy = isStarting,
-            onClick = onStart,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.onboarding_explain_it)) }
+        TaskActions { main ->
+            Button(busy = isStarting, onClick = onStart, modifier = main) { Text(stringResource(R.string.onboarding_explain_it)) }
+        }
     }
 }
 
@@ -237,7 +235,7 @@ internal fun ColumnScope.DeclinedGoal(
     OutcomeIcon(R.drawable.ic_volunteer_activism)
     OnboardingHeading(stringResource(R.string.onboarding_declined_title), stringResource(R.string.onboarding_declined_description))
     OnboardingActions {
-        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.onboarding_try_another_goal)) }
+        TaskActions { main -> Button(onClick = onRetry, modifier = main) { Text(stringResource(R.string.onboarding_try_another_goal)) } }
     }
 }
 
@@ -328,7 +326,7 @@ internal fun ColumnScope.InstrumentGoal(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = onCreateAccount) { Text(stringResource(R.string.onboarding_create_account)) }
+                LinkButton(stringResource(R.string.onboarding_create_account), onClick = onCreateAccount)
             }
         }
 

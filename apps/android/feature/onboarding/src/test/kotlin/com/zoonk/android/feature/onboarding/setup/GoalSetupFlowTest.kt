@@ -24,6 +24,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -354,8 +355,7 @@ class GoalSetupFlowTest {
         rule.runOnIdle { assertEquals(1, api.answers.size) }
     }
 
-    @Test
-    fun aReasonThatNamesAnExamMovesTheSetupToTheExamGoalAndItsRun() {
+    private fun openExamReason(): CompletableDeferred<Unit> {
         val save = CompletableDeferred<Unit>()
         api.answerGate = save
         api.setup = { setupView(listOf("reason", "plan"), kind = "language", decidesWhatFollows = listOf("reason")) }
@@ -365,6 +365,36 @@ class GoalSetupFlowTest {
 
         rule.onNodeWithText(appString(R.string.onboarding_reason_title)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.onboarding_reason_certificate)).performScrollTo().performClick()
+        return save
+    }
+
+    private fun tapUnknownExamDate() {
+        api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
+        val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_date_dont_know))
+        rule.onNode(unknown).performTouchInput { click() }
+    }
+
+    @Test
+    fun keyboardDoneSendsOneNamedExamAndLeavesTheNextQuestionReadyForATap() {
+        val save = openExamReason()
+        rule.onNode(hasSetTextAction()).performScrollTo().performClick()
+        rule.onNode(hasSetTextAction()).performImeAction()
+        rule.runOnIdle { assertEquals(0, api.answers.size) }
+        rule.onNode(hasSetTextAction()).performTextInput("DELE B2 in May")
+        rule.onNode(hasSetTextAction()).performImeAction()
+        rule.runOnIdle { assertEquals(listOf(GOAL_ID), api.answers.map { it.first }) }
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
+        save.complete(Unit)
+
+        rule.onNodeWithText(appString(R.string.onboarding_date_title_booked)).assertIsDisplayed()
+        tapUnknownExamDate()
+        rule.runOnIdle { assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID), api.answers.map { it.first }) }
+    }
+
+    @Test
+    fun aReasonThatNamesAnExamMovesTheSetupToTheExamGoalAndItsRun() {
+        val save = openExamReason()
         rule.onNode(hasSetTextAction()).performTextInput("DELE B2 in May")
         api.generationReads.clear()
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performTouchInput { click() }
@@ -375,12 +405,10 @@ class GoalSetupFlowTest {
 
         rule.onNodeWithText(appString(R.string.onboarding_date_title_booked)).assertIsDisplayed()
         assertEquals(listOf(EXAM_GOAL_ID), api.generationReads.distinct())
-        api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
-        val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_date_dont_know))
-        rule.onNode(unknown).performTouchInput { click() }
+        tapUnknownExamDate()
         rule.runOnIdle { assertEquals(listOf(GOAL_ID), api.answers.map { it.first }) }
         rule.mainClock.advanceTimeBy(500)
-        rule.onNode(unknown).performTouchInput { click() }
+        tapUnknownExamDate()
         rule.waitForIdle()
 
         assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID), api.answers.map { it.first })

@@ -56,6 +56,7 @@ runs:
         runs=$(gh api "$actions/artifacts?name=$NAME&per_page=100" --jq '
           .artifacts[] | select(.expired == false) | .workflow_run |
           select(.head_branch == "main" and .head_repository_id == .repository_id) | .id')
+        failed=""
         for run in $runs; do
           source=$(gh api "$actions/runs/$run" --jq 'select(.event == "push") | .path')
           [[ "$source" == ".github/workflows/$WORKFLOW" ]] || continue
@@ -63,7 +64,13 @@ runs:
           echo "Restoring $NAME from run $run"
           temp=$(mktemp -d)
           trap 'rm -rf "$temp"' EXIT
-          gh run download "$run" --name "$NAME" --dir "$temp"
+          # A build listed in the seconds its upload finishes can still answer 404, so try the one
+          # before it. A second failure is an outage, and dozens of older builds would fail too.
+          if ! gh run download "$run" --name "$NAME" --dir "$temp"; then
+            if [[ -n "$failed" ]]; then exit 1; fi
+            failed=$run
+            continue
+          fi
           mkdir "$temp/build"
           zstd -dc "$temp/build.tar.zst" | tar -xf - -C "$temp/build"
           directory=${DIRECTORY/#\~/$HOME}

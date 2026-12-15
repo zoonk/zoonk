@@ -259,11 +259,6 @@ private fun WritingScreen(
                         modifier = Modifier.semantics { heading() },
                         style = MaterialTheme.typography.headlineSmall,
                     )
-                    Text(
-                        stringResource(R.string.challenge_writing_detail),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
                 }
             }
         }
