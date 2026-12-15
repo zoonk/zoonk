@@ -124,6 +124,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     let kind: String
     /// Lessons a test or a placement found known.
     let lessonsKnown: Int
+    var skippedLessons: [String]?
     let source: String
     let status: String
   }

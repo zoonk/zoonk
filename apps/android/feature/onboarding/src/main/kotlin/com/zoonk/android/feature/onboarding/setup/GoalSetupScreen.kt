@@ -57,6 +57,7 @@ import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.start.text
 import com.zoonk.android.feature.placementtest.PlacementSetup
 import com.zoonk.android.feature.placementtest.PlacementSetupEnd
+import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.placementtest.TestSegments
 import com.zoonk.android.feature.placementtest.TestTitle
 import com.zoonk.android.feature.placementtest.TestWaysOut
@@ -193,7 +194,7 @@ fun GoalSetupScreen(
         key = run.id,
     ) { store.onboardings[vm.goalId].refreshed() }
     val inQuestions = step != null && step != PathOnboardingStep.PLAN
-    val testing = vm.placementProgress.takeIf { step == PathOnboardingStep.PLACEMENT }
+    val testing = if (step == PathOnboardingStep.PLACEMENT) vm.placementProgress ?: Sitting() else null
     val questionBack = inQuestions && (vm.flow.history.isNotEmpty() || vm.followUpIndex > 0)
     val fromCard = navigator.previousRoute is AppRoute.StartGoal
     val pastCard = fromCard && (step == PathOnboardingStep.PLAN || vm.goalId != route.goalId)
@@ -285,7 +286,8 @@ fun GoalSetupScreen(
                 LocalWaitBeside provides (fold != null || supportingPaneBeside(maxWidth)),
                 LocalSetupLayout provides
                     SetupLayout(
-                        fold,
+                        fold = fold,
+                        previousAnswer = if (questionBack && !vm.answerPending) ({ vm.back() }) else null,
                         supportingPane = fold == null && (testing == null || bookFold == null),
                         foldAside = testing?.asking == null,
                         aside = { view?.let { PlanSoFar(it.goal) } },

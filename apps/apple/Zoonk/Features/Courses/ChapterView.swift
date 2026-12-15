@@ -257,7 +257,7 @@ private struct ChapterStrip: View {
             }
           }
         }
-        .listRowInsets(.vertical, 0)
+        .rowInsets(.all, 0)
         .listRowSeparator(.hidden)
       }
     } header: {

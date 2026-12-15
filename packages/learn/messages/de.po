@@ -653,7 +653,6 @@ msgstr "{count, plural, one {+# Lektion} other {+# Lektionen}}"
 #: src/plan/plan-change-applied.tsx
 #: src/plan/plan-editor-change.tsx
 #: src/plan/plan-suggestion-context.tsx
-#: src/plan/tested-out-change-card.tsx
 #: src/questions/undo-button.tsx
 #: src/today/today-exam-choice.tsx
 msgctxt "JkS37H"
@@ -1435,6 +1434,7 @@ msgstr "{done, number} von {total, number}"
 
 #. A range whose ends carry a minus sign, such as the points language errors take away: "−0.3 to −0.6".
 #: src/_utils/range.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "zi1f8F"
 msgid "{low} to {high}"
 msgstr "{low} bis {high}"
@@ -3476,16 +3476,19 @@ msgid "Overview"
 msgstr "Überblick"
 
 #: src/course/use-level-name.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "0H9Fkb"
 msgid "Beginner"
 msgstr "Anfänger"
 
 #: src/course/use-level-name.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "Mittelstufe"
 
 #: src/course/use-level-name.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "Fortgeschritten"
@@ -4197,14 +4200,15 @@ msgid "None"
 msgstr "Keines"
 
 #: src/focus-test/focus-test-plan-rows.tsx
-msgctxt "cFqwm1"
-msgid "Your plan's focus"
-msgstr "Der Schwerpunkt deines Plans"
-
-#: src/focus-test/focus-test-plan-rows.tsx
 msgctxt "s2lEZy"
 msgid "Change focus"
 msgstr "Schwerpunkte ändern"
+
+#: src/focus-test/focus-test-plan-rows.tsx
+#: src/focus-test/focus-test-subjects.tsx
+msgctxt "cFqwm1"
+msgid "Your plan's focus"
+msgstr "Der Schwerpunkt deines Plans"
 
 #: src/focus-test/focus-test-plan-rows.tsx
 msgctxt "Ko5v76"
@@ -4260,6 +4264,16 @@ msgstr "Nicht in diesem Test"
 msgctxt "896vht"
 msgid "{right} of {total}"
 msgstr "{right} von {total}"
+
+#: src/focus-test/focus-test-subjects.tsx
+msgctxt "zty9hi"
+msgid "Your answers changed the suggested focus."
+msgstr "Deine Antworten haben den vorgeschlagenen Schwerpunkt geändert."
+
+#: src/focus-test/focus-test-subjects.tsx
+msgctxt "VCWjXc"
+msgid "The suggested focus stayed the same."
+msgstr "Der vorgeschlagene Schwerpunkt ist gleich geblieben."
 
 #: src/focus-test/focus-test-subjects.tsx
 msgctxt "_y7g74"
@@ -4318,6 +4332,7 @@ msgid "See my result"
 msgstr "Mein Ergebnis ansehen"
 
 #: src/focus-test/use-focus-test-texts.ts
+#: src/journey/journey-planless.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
 msgstr "Dein Ergebnis ansehen"
@@ -5132,6 +5147,24 @@ msgstr "Bis du dein Ziel fortsetzt, ist nichts geplant."
 msgctxt "gTB3mP"
 msgid "Answer them and we'll plan your lessons until you reach your goal."
 msgstr "Beantworte sie, dann planen wir deine Lektionen, bis du dein Ziel erreichst."
+
+#: src/journey/journey-planless.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Dein Testergebnis ist fertig"
+
+#: src/journey/journey-planless.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Test fortsetzen"
+
+#: src/journey/journey-planless.tsx
+#: src/mock/mock-screen.tsx
+#: src/onboarding/steps/plan-building.tsx
+#: src/onboarding/steps/plan-start-notice.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "Deine Antworten sind gespeichert."
 
 #: src/journey/journey-planless.tsx
 msgctxt "vKk5P_"
@@ -6684,7 +6717,6 @@ msgstr "Korrekte Version"
 
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-results.tsx
 #: src/session/level-check-offer.tsx
 msgctxt "h5ZSCC"
 msgid "Test out of {level}"
@@ -6722,6 +6754,31 @@ msgctxt "fFePx9"
 msgid "Listening {range}"
 msgstr "Hören {range}"
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "FIufsX"
+msgid "Elementary"
+msgstr "Grundlegende Kenntnisse"
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "QEW-o0"
+msgid "Upper intermediate"
+msgstr "Obere Mittelstufe"
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "VZd78I"
+msgid "Proficient"
+msgstr "Fachkundige Sprachverwendung"
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "QKRRdJ"
+msgid "Your reading answers set the starting level."
+msgstr "Deine Antworten zum Lesen haben das Startlevel festgelegt."
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "f6VAT_"
+msgid "Your listening answers set the starting level."
+msgstr "Deine Antworten zum Hören haben das Startlevel festgelegt."
+
 #. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
 #: src/language/level-test/level-test-preparing.tsx
 #: src/onboarding/steps/placement-waiting.tsx
@@ -6731,9 +6788,9 @@ msgstr "Das dauert ein bis zwei Minuten."
 
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
-msgctxt "KjCRMy"
-msgid "Can't listen now"
-msgstr "Ohne Hören fortfahren"
+msgctxt "rO0aqI"
+msgid "Skip listening"
+msgstr "Hören überspringen"
 
 #. Button on a listening question, after the learner played the message: they heard it and didn't understand it.
 #: src/language/level-test/level-test-questions.tsx
@@ -6746,16 +6803,22 @@ msgctxt "H4wCrn"
 msgid "Use the app in {language}"
 msgstr "App auf {language} verwenden"
 
-#. On a level test's result when listening wasn't tested, such as after the learner said they can't listen now.
 #: src/language/level-test/level-test-results.tsx
-msgctxt "8txltA"
-msgid "You can take the test again later, from your plan."
-msgstr "Du kannst den Test später noch einmal in deinem Plan machen."
+msgctxt "1JUjrI"
+msgid "Start at {level}"
+msgstr "Start bei {level}"
 
 #: src/language/level-test/level-test-results.tsx
-msgctxt "pdcoIY"
-msgid "Your lessons keep adjusting as you answer."
-msgstr "Deine Lektionen passen sich deinen Antworten an."
+msgctxt "8Wn8kL"
+msgid "Take a test to skip {level}"
+msgstr "Test machen, um {level} zu überspringen"
+
+#. A quiet action on the result of a placement test opened again from the plan: it offers a new test.
+#: src/language/level-test/level-test-results.tsx
+#: src/placement-test/placement-test-screens.tsx
+msgctxt "p9JOZc"
+msgid "Take the test again"
+msgstr "Test noch einmal machen"
 
 #. The test that finds a learner's level in a language, such as "English level test".
 #: src/language/level-test/use-level-test-name.ts
@@ -9023,13 +9086,6 @@ msgid "Mock exam handed in"
 msgstr "Probeprüfung abgegeben"
 
 #: src/mock/mock-screen.tsx
-#: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-start-notice.tsx
-msgctxt "ni-x13"
-msgid "Your answers are saved."
-msgstr "Deine Antworten sind gespeichert."
-
-#: src/mock/mock-screen.tsx
 msgctxt "J4nOaT"
 msgid "Checking your answers"
 msgstr "Wir prüfen deine Antworten"
@@ -10473,16 +10529,16 @@ msgctxt "SGu5bG"
 msgid "You start here"
 msgstr "Hier startest du"
 
-#. A quiet action on the result of a placement test opened again from the plan: it offers a new test.
-#: src/placement-test/placement-test-screens.tsx
-msgctxt "p9JOZc"
-msgid "Take the test again"
-msgstr "Test noch einmal machen"
+#: src/placement-test/test-offer.tsx
+#: src/syllabus/subject-written-score.tsx
+msgctxt "5m07cc"
+msgid "Your answers"
+msgstr "Deine Antworten"
 
 #: src/placement-test/use-test-facts.ts
-msgctxt "HUvYmi"
-msgid "Question {number, number} of {total, number}"
-msgstr "Frage {number, number} von {total, number}"
+msgctxt "S0T9Bj"
+msgid "Question {number, number} of up to {total, number}"
+msgstr "Frage {number, number} von bis zu {total, number}"
 
 #. The most questions a test asks. It can end sooner.
 #: src/placement-test/use-test-facts.ts
@@ -10908,6 +10964,12 @@ msgstr "Apps und Tools"
 msgctxt "cTvbeT"
 msgid "Plan updated"
 msgstr "Plan aktualisiert"
+
+#: src/plan/tested-out-change-card.tsx
+#: src/questions/undo-button.tsx
+msgctxt "Rr9Oxk"
+msgid "Restore lessons"
+msgstr "Lektionen wiederherstellen"
 
 #. In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own.
 #: src/plan/undo-refused-note.tsx
@@ -13004,11 +13066,6 @@ msgstr "{complete} von {total} Kriterien erfüllt"
 msgctxt "a0Vmlb"
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, one {# Version} other {# Versionen}}"
-
-#: src/syllabus/subject-written-score.tsx
-msgctxt "5m07cc"
-msgid "Your answers"
-msgstr "Deine Antworten"
 
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
