@@ -336,7 +336,7 @@ describe("D5 sibling writer admission", () => {
     );
   });
 
-  it("marks each batch insertion once and rolls back every duplicate batch attempt", async () => {
+  it("marks a batch's plans once and leaves them alone when a retry finds every lesson", async () => {
     const scope = await selectionScope();
     const inputs = [creationInput(scope), creationInput(scope)];
     const before = await versions(scope);
@@ -349,7 +349,7 @@ describe("D5 sibling writer admission", () => {
     expect(first.every(({ created }) => created)).toBe(true);
 
     await expect(versions(scope)).resolves.toStrictEqual(
-      changedVersions({ before, scope, writes: inputs.length }),
+      changedVersions({ before, scope, writes: 1 }),
     );
 
     const retry = await write();
@@ -359,7 +359,7 @@ describe("D5 sibling writer admission", () => {
     );
 
     await expect(versions(scope)).resolves.toStrictEqual(
-      changedVersions({ before, scope, writes: inputs.length }),
+      changedVersions({ before, scope, writes: 1 }),
     );
   });
 

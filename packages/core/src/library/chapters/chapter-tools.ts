@@ -5,7 +5,7 @@ const chapterToolSchema = z.object({ essential: z.boolean(), name: z.string().tr
 
 const chapterToolsSchema = z.array(chapterToolSchema);
 
-type ChapterTool = z.infer<typeof chapterToolSchema>;
+export type ChapterTool = z.infer<typeof chapterToolSchema>;
 
 export function parseChapterTools(value: unknown): ChapterTool[] {
   const parsed = chapterToolsSchema.safeParse(value);
