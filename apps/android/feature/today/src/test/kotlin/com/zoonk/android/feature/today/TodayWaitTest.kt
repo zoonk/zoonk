@@ -29,6 +29,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -52,7 +54,11 @@ class TodayWaitTest {
         api = FakeTodayApi(listOf(today))
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), scope)
-        val store = TodayStore(api, cache, scope, { "UTC" })
+        val dayStart =
+            today.week.today
+                .atStartOfDayIn(TimeZone.UTC)
+                .toEpochMilliseconds()
+        val store = TodayStore(api, cache, scope, { "UTC" }, now = { dayStart + rule.mainClock.currentTime })
         runBlocking(Dispatchers.Main.immediate) { store.today.refresh() }
         val viewModel = todayViewModel(cache, store)
         val skips = StopSkipViewModel(GoalStopStore(FakeGoalStopApi(), cache, store) { "UTC" }, EventTracker {})
