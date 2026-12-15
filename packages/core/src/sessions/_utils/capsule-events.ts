@@ -16,7 +16,11 @@ export function trackCapsulesOpened({
   payload: BlockPayload;
   session: StudySessionRow;
 }): void {
-  if (payload.capsules.length === 0) {
+  const opened = payload.capsules.filter((capsule) =>
+    answers.some((answer) => answer.itemId && capsule.itemIds.includes(answer.itemId)),
+  );
+
+  if (opened.length === 0) {
     return;
   }
 
@@ -24,30 +28,26 @@ export function trackCapsulesOpened({
 
   after(async () => {
     const earlier = await loadCapsuleHistory({
-      itemIds: payload.capsules.flatMap((capsule) => capsule.itemIds),
+      itemIds: opened.flatMap((capsule) => capsule.itemIds),
       sessionId: session.id,
       userId: session.userId,
     });
 
     await trackLearnerEvents({
-      events: payload.capsules
-        .filter((capsule) =>
-          answers.some((answer) => answer.itemId && capsule.itemIds.includes(answer.itemId)),
-        )
-        .map((capsule) => {
-          const sealed = earlier
-            .filter((answer) => answer.itemId && capsule.itemIds.includes(answer.itemId))
-            .map((answer) => answer.answeredAt.getTime());
+      events: opened.map((capsule) => {
+        const sealed = earlier
+          .filter((answer) => answer.itemId && capsule.itemIds.includes(answer.itemId))
+          .map((answer) => answer.answeredAt.getTime());
 
-          return {
-            name: "Capsule Opened" as const,
-            properties: {
-              days_since_sealed:
-                sealed.length > 0 ? Math.floor((now - Math.max(...sealed)) / MS_PER_DAY) : 0,
-              lesson_id: capsule.lessonId,
-            },
-          };
-        }),
+        return {
+          name: "Capsule Opened" as const,
+          properties: {
+            days_since_sealed:
+              sealed.length > 0 ? Math.floor((now - Math.max(...sealed)) / MS_PER_DAY) : 0,
+            lesson_id: capsule.lessonId,
+          },
+        };
+      }),
       goalId: session.goalId,
       userId: session.userId,
     });

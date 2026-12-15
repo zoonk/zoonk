@@ -61,6 +61,12 @@ export async function getExamChoiceOperations({
     return [];
   }
 
-  const offered = await findOfferedChoices({ choices: input.choices, db: tx, goal });
+  const offered = await findOfferedChoices({
+    choices: input.choices,
+    db: tx,
+    goal,
+    picks: state.settings,
+  });
+
   return offered && offered.map((choice) => ({ kind: "setExamChoice" as const, ...choice }));
 }

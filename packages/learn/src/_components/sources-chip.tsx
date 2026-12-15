@@ -55,7 +55,7 @@ export function SourcesChip({ citation }: { citation: SourceCitation }) {
 
         {citation.url && (
           <a
-            className="inline-flex w-fit items-center gap-1.5 font-medium underline underline-offset-4"
+            className="soft-link inline-flex w-fit items-center gap-1.5 font-medium"
             href={citation.url}
             rel="noopener noreferrer"
             target="_blank"

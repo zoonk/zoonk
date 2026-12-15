@@ -6,9 +6,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 /**
  * What the section's aside holds, page by page: what one page adds, which is the same for
  * everyone, and under it the account where it matters, so an account that arrives late or turns
- * out to be nobody's moves nothing. A page with neither leaves it empty, as a visitor's account
- * does, and the aside then shows only for what the page itself says beside its rows
- * (`PageAsideNote`).
+ * out to be nobody's moves nothing.
  */
 export function SettingsAsideSlot({
   accountOn,

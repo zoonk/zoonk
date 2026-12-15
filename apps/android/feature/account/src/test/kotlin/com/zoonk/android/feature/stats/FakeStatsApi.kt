@@ -12,14 +12,25 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 
-/** [dayVerdict] is the API's `dayVerdict`: "best" names Tuesday, "even" says no day stands out. */
+/** Tuesday and Sunday share the lead unless the whole week scores alike. */
 internal class FakeStatsApi(
     val studied: Boolean,
-    private val dayVerdict: String = """{"kind":"best","points":null}""",
+    private val evenWeek: Boolean = false,
 ) : StatsApi {
+    private val dayVerdict = if (evenWeek) """{"kind":"even","points":4}""" else """{"kind":"best","points":null}"""
     private val verdicts =
         """"dayVerdict":$dayVerdict,"minimumAnswers":10,"timeVerdict":{"kind":"best","points":null},""" +
-            """"weekSpread":{"high":92,"low":74}"""
+            """"weekSpread":{"high":92,"low":${if (evenWeek) 88 else 74}}"""
+
+    private fun weekday(
+        day: String,
+        correct: Int,
+    ): String {
+        val right = if (evenWeek) correct.coerceAtLeast(44) else correct
+        val percent = right * 2
+        return """{"correctAnswers":$right,"incorrectAnswers":${50 - right},"best":${!evenWeek && right == 46},
+            "percent":$percent,"score":$percent,"totalAnswers":50,"dayOfWeek":"$day"}"""
+    }
 
     private val completionsByDay =
         (0 until 60).map { ago ->
@@ -86,18 +97,15 @@ internal class FakeStatsApi(
             ApiJson.decodeFromString(
                 """{$verdicts,
                 "strongestWeekday":{"correctAnswers":46,"incorrectAnswers":4,"score":92,"totalAnswers":50,"dayOfWeek":"tuesday"},
-                "weekdays":[{"correctAnswers":39,"incorrectAnswers":11,"score":78,"totalAnswers":50,"dayOfWeek":"sunday"},
-                {"correctAnswers":42,"incorrectAnswers":8,"score":84,"totalAnswers":50,"dayOfWeek":"monday"},
-                {"correctAnswers":46,"incorrectAnswers":4,"score":92,"totalAnswers":50,"dayOfWeek":"tuesday"},
-                {"correctAnswers":40,"incorrectAnswers":10,"score":80,"totalAnswers":50,"dayOfWeek":"wednesday"},
-                {"correctAnswers":37,"incorrectAnswers":13,"score":74,"totalAnswers":50,"dayOfWeek":"thursday"},
-                {"correctAnswers":5,"incorrectAnswers":2,"score":71.4,"totalAnswers":7,"dayOfWeek":"friday"},
-                {"correctAnswers":0,"incorrectAnswers":0,"score":0,"totalAnswers":0,"dayOfWeek":"saturday"}],
+                "weekdays":[${weekday("sunday", 46)}, ${weekday("monday", 42)}, ${weekday("tuesday", 46)},
+                ${weekday("wednesday", 40)}, ${weekday("thursday", 37)},
+                {"correctAnswers":7,"incorrectAnswers":0,"best":false,"percent":100,"score":100,"totalAnswers":7,"dayOfWeek":"friday"},
+                {"correctAnswers":0,"incorrectAnswers":0,"best":false,"percent":0,"score":0,"totalAnswers":0,"dayOfWeek":"saturday"}],
                 "strongestTime":{"correctAnswers":91,"incorrectAnswers":9,"score":91,"totalAnswers":100,"period":"morning"},
-                "times":[{"correctAnswers":0,"incorrectAnswers":0,"score":0,"totalAnswers":0,"period":"night"},
-                {"correctAnswers":91,"incorrectAnswers":9,"score":91,"totalAnswers":100,"period":"morning"},
-                {"correctAnswers":79,"incorrectAnswers":21,"score":79,"totalAnswers":100,"period":"afternoon"},
-                {"correctAnswers":4,"incorrectAnswers":2,"score":66.7,"totalAnswers":6,"period":"evening"}]}""",
+                "times":[{"correctAnswers":0,"incorrectAnswers":0,"best":false,"percent":0,"score":0,"totalAnswers":0,"period":"night"},
+                {"correctAnswers":91,"incorrectAnswers":9,"best":true,"percent":91,"score":91,"totalAnswers":100,"period":"morning"},
+                {"correctAnswers":79,"incorrectAnswers":21,"best":false,"percent":79,"score":79,"totalAnswers":100,"period":"afternoon"},
+                {"correctAnswers":4,"incorrectAnswers":2,"best":false,"percent":67,"score":66.7,"totalAnswers":6,"period":"evening"}]}""",
             )
         }
 }

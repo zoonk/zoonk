@@ -37,7 +37,6 @@ export function LessonMoment({
   buddy,
   completion,
   exitHref,
-  headerEnd,
   lessonId,
   offer = null,
   onContinue,
@@ -47,7 +46,6 @@ export function LessonMoment({
   buddy: LearnBuddy | null;
   completion: LessonMomentCompletion;
   exitHref: string;
-  headerEnd?: ReactNode;
   lessonId: string;
   /** An offer to check the learner's level, after a run of easy lessons. */
   offer?: ReactNode;
@@ -79,7 +77,6 @@ export function LessonMoment({
           goalId: result.finishedChapter?.goalId ?? null,
           testedOut: completion.testedOut,
         }}
-        headerEnd={headerEnd}
         hosted
         live
         onDone={() => onContinue()}
@@ -94,7 +91,6 @@ export function LessonMoment({
       beats={beats}
       buddy={buddy}
       exitHref={exitHref}
-      headerEnd={headerEnd}
       hosted
       moment={moment}
       offer={offer}

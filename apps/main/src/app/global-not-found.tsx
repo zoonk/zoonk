@@ -11,7 +11,7 @@ import { Suspense } from "react";
 import { LearnerSummarySync } from "./[lang]/learner-summary-sync";
 import { SignedInHintScript } from "./[lang]/signed-in-hint-script";
 import { UsageNoticeScript } from "./[lang]/usage-notice-script";
-import "./globals.css";
+import "./base.css";
 import "@/components/public/public-site.css";
 
 export async function generateMetadata(): Promise<Metadata> {

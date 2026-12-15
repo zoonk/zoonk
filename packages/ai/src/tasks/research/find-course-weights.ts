@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { toCourseWeightsFinding } from "./course-weights-finding";
 import systemPrompt from "./find-course-weights.prompt.md";
 import { type ResearchSearchTool } from "./research-search-tools";
@@ -19,8 +19,6 @@ const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
-
-const MAX_STEPS = 5;
 
 const schema = z.object({
   edition: z.string().nullable(),
@@ -72,11 +70,11 @@ export async function findCourseWeights({
   const { isSearched, output, provenance, usage } = await runSearchTask({
     analytics,
     fallbackModels,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-course-weights"),
     systemPrompt,
     task: "find-course-weights",
     useFallback,

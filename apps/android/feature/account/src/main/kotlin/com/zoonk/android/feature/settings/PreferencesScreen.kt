@@ -19,7 +19,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
@@ -80,6 +80,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Switch
@@ -167,7 +168,8 @@ fun PreferencesScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val profile by app.learningProfile.profile.collectShown()
+    val session by app.sessions.state.collectAsStateWithLifecycle()
+    val profile = app.learningProfile.profile.accountSetting(session)
     val summary by app.learnerSummary.summary.collectShown()
     val preferences = viewModel { PreferencesViewModel(app.learningProfile, createSavedStateHandle()) }
     VisitOf(preferences.visit)
@@ -203,7 +205,7 @@ fun PreferencesScreen(
                     }
 
                     LoadState.Loading -> {
-                        CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+                        PageLoading()
                     }
 
                     LoadState.Idle, LoadState.Empty -> {}

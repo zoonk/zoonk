@@ -3,10 +3,18 @@ import { getSectionName } from "../../library/exams/written-tasks";
 import { namesMatch } from "./name-match";
 
 function subjectNamesSection(
-  { group, name }: { group?: string | null; name: string },
+  {
+    group,
+    name,
+    choiceGroup,
+  }: { group?: string | null; name: string; choiceGroup?: string | null },
   section: string,
 ): boolean {
-  return namesMatch(section, name) || (typeof group === "string" && namesMatch(section, group));
+  return (
+    section === choiceGroup ||
+    namesMatch(section, name) ||
+    (typeof group === "string" && namesMatch(section, group))
+  );
 }
 
 /** A paper named as a subject is planned under that subject, its written part included. */

@@ -247,10 +247,8 @@ private struct NotationPlayerCanvas: View {
           Image(systemName: playback.isPlaying ? "stop.fill" : "play.fill")
         }
         .labelStyle(.iconOnly)
-        .frame(minWidth: 24, minHeight: 24)
       }
-      .buttonStyle(.mainAction)
-      .buttonBorderShape(.circle)
+      .buttonStyle(.outline.icon)
       .controlSize(.large)
 
       VStack(alignment: .leading, spacing: 6) {

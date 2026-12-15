@@ -9,8 +9,8 @@ import {
   runningMock,
   scheduledMockSetup,
 } from "../exams/mocks/_test-utils/scheduled-mock";
+import { finishAndSettle } from "../exams/mocks/_test-utils/settle-handed-in";
 import { startMock } from "../exams/mocks/_test-utils/start-mock-block";
-import { finishMock } from "../exams/mocks/finish-mock";
 import { getMock } from "../exams/mocks/get-mock";
 import { saveMockAnswer } from "../exams/mocks/save-mock-answer";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
@@ -71,7 +71,9 @@ describe("mock answers in preparation's mastery evidence", () => {
       },
     });
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
+    await expect(finishAndSettle({ blockId, input: {} })).resolves.toMatchObject({
+      status: "finished",
+    });
 
     await expect(getMock(blockId)).resolves.toMatchObject({
       mock: { result: { blank: 3, correct: 5, total: 9 }, status: "finished" },
@@ -102,7 +104,9 @@ describe("mock answers in preparation's mastery evidence", () => {
     const running = await runningMock(blockId);
     const question = running.current?.questions[0];
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
+    await expect(finishAndSettle({ blockId, input: {} })).resolves.toMatchObject({
+      status: "finished",
+    });
 
     const blank = await getPathGoalPreparation(goal.id);
 

@@ -13,7 +13,7 @@ async function findCharacter(where: PracticeScenarioKey) {
   return scenario ? { name: scenario.character.name, role: scenario.character.role } : null;
 }
 
-async function loadCallLengths(): Promise<PracticeCallLengths & { paused: boolean }> {
+export async function loadCallLengths(): Promise<PracticeCallLengths & { paused: boolean }> {
   const allowance = await getAllowance();
   const tier = allowance?.tier ?? "guest";
 
