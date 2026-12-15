@@ -22,7 +22,12 @@ import {
   type LevelTestQuestion,
   levelTestProgressSchema,
 } from "../level-test-contract";
-import { getLevelTestFloors, getNextLevelTestStep, listLevelTestLevels } from "../level-test-rules";
+import {
+  countAsked,
+  getLevelTestFloors,
+  getNextLevelTestStep,
+  listLevelTestLevels,
+} from "../level-test-rules";
 import {
   readLevelTestAttempts,
   readLevelTestDetails,
@@ -33,9 +38,6 @@ import { withLevelTestChange } from "./level-test-result-change";
 import { showLevelTestOptions } from "./level-test-shown-order";
 import { getLevelTestStart } from "./level-test-start-score";
 
-/** About how long the bank's run takes to voice its clips, retries included, after the questions. */
-const AUDIO_PENDING_MS = 90_000;
-
 type LevelTestGoal = { goal: Goal & { targetLanguage: string }; userId: string };
 
 export type LevelTestContext =
@@ -44,7 +46,7 @@ export type LevelTestContext =
       bankId: string | null;
       bankRunId: string | null;
       bankStartedAt: Date | null;
-      bankWrittenAt: Date | null;
+      bankVoicing: boolean;
       owned: LevelTestGoal;
       progress: LevelTestProgress;
       status: "ready";
@@ -174,7 +176,7 @@ export async function loadLevelTestContext(
     bankId: state.status === "ready" ? state.id : null,
     bankRunId: state.status === "ready" ? state.runId : null,
     bankStartedAt: state.status === "preparing" ? state.startedAt : null,
-    bankWrittenAt: state.status === "ready" ? state.writtenAt : null,
+    bankVoicing: state.status === "ready" && state.voicing,
     owned: { goal: { ...goal, targetLanguage }, userId },
     progress,
     status: "ready",
@@ -182,11 +184,11 @@ export async function loadLevelTestContext(
 }
 
 async function findQuestionAudio({
-  bankWrittenAt,
+  bankVoicing,
   language,
   question,
 }: {
-  bankWrittenAt: Date | null;
+  bankVoicing: boolean;
   language: string;
   question: LevelTestQuestion | LevelTestConfirmation;
 }): Promise<{ audio: SpeechClip | null; audioPending: boolean }> {
@@ -200,18 +202,13 @@ async function findQuestionAudio({
     return { audio: toSpeechClip(clip), audioPending: false };
   }
 
-  const writtenAt =
-    "addedAt" in question && question.addedAt
-      ? Date.parse(question.addedAt)
-      : (bankWrittenAt?.getTime() ?? 0);
-
-  return { audio: null, audioPending: Date.now() - writtenAt < AUDIO_PENDING_MS };
+  return { audio: null, audioPending: bankVoicing };
 }
 
 type LevelTestViewInput = {
   bank: LevelTestBank | null;
   bankStartedAt?: Date | null;
-  bankWrittenAt: Date | null;
+  bankVoicing: boolean;
   goal: LevelTestGoal["goal"];
   lastCorrect?: boolean | null;
   progress: LevelTestProgress;
@@ -234,7 +231,7 @@ export async function toLevelTestView(input: LevelTestViewInput): Promise<Langua
 async function toStoredLevelTestView({
   bank,
   bankStartedAt = null,
-  bankWrittenAt,
+  bankVoicing,
   goal,
   lastCorrect = null,
   progress,
@@ -272,7 +269,7 @@ async function toStoredLevelTestView({
           kind: step.kind,
           question: {
             ...(await findQuestionAudio({
-              bankWrittenAt,
+              bankVoicing,
               language: goal.targetLanguage,
               question: step.question,
             })),
@@ -293,7 +290,7 @@ async function toStoredLevelTestView({
   return {
     ...attempt,
     ...LANGUAGE_LEVEL_TEST_OFFER,
-    answered: progress.answers.length + (progress.speaking ? 1 : 0),
+    answered: countAsked(progress.answers) + (progress.speaking ? 1 : 0),
     canStop:
       !progress.result &&
       !progress.placement &&

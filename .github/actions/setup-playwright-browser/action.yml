@@ -13,9 +13,9 @@ runs:
         version=$(node -p "require('./node_modules/@playwright/test/package.json').version")
         echo "version=$version" >> "$GITHUB_OUTPUT"
 
-    - name: Cache Playwright headless shell
+    - name: Restore Playwright headless shell
       id: cache
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.cache/ms-playwright
         key: playwright-headless-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
@@ -24,3 +24,10 @@ runs:
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: pnpm exec playwright install chromium-headless-shell
+
+    - name: Save Playwright headless shell
+      if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ steps.cache.outputs.cache-primary-key }}

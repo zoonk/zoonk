@@ -22,9 +22,11 @@ import {
   type GoalSkillGraph,
   linkGoalSkillPrerequisites,
   planGoalSkills,
+  readSkillLevels,
   storeGoalSkills,
 } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
+import { type CourseLevel } from "@zoonk/db";
 import { resolveIdentities } from "../../_shared/library-identity";
 
 type GraphProvenance = Awaited<ReturnType<typeof generateSkillGraph>>["provenance"];
@@ -82,6 +84,14 @@ export async function pruneNoticeGraphStep(input: Parameters<typeof pruneGoalNot
   "use step";
 
   return pruneGoalNoticeGraph(input);
+}
+
+export async function readSkillLevelsStep(
+  skillIds: string[],
+): Promise<Record<string, CourseLevel>> {
+  "use step";
+
+  return readSkillLevels(skillIds);
 }
 
 async function planGoalSkillsStep({

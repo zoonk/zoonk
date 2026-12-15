@@ -176,6 +176,27 @@ async function setup({ objectiveCount = 0, plus = true, shortOnly = false, struc
   return { blueprint, goal, long, objective, prompt, short, user, writing };
 }
 
+/** The notice with a short objective test, so a full mock's hand-in stays quick to grade. */
+function shortObjective(questions: number): ExamStructure {
+  const structure = structuredClone(CGU);
+
+  if (!structure.mock?.scoring) {
+    throw new Error("Expected an exam notice");
+  }
+
+  structure.mock.totalQuestions = questions;
+
+  for (const entry of [
+    ...structure.mock.sections,
+    ...(structure.mock.scoring.parts ?? []),
+    ...structure.subjects,
+  ]) {
+    entry.questions &&= questions;
+  }
+
+  return structure;
+}
+
 /** The notice with only its written test, so a full mock is the essays alone. */
 function writtenOnly(): ExamStructure {
   const structure = structuredClone(CGU);
@@ -809,12 +830,16 @@ describe("written mock sittings", () => {
   });
 
   it("starts a full mock with both assigned essays, and retries a failed answer without regrading the saved answer", async () => {
-    const { blueprint, goal, long, short, user } = await setup({ objectiveCount: 170 });
+    const { blueprint, goal, long, short, user } = await setup({
+      objectiveCount: 30,
+      structure: shortObjective(30),
+    });
+
     const id = await start(goal.id, FULL);
     const started = await view(id);
 
     expect(started.sections).toMatchObject([
-      { questions: 170 },
+      { questions: 30 },
       { essays: 2, minutes: 210, questions: 0 },
     ]);
 
@@ -869,7 +894,7 @@ describe("written mock sittings", () => {
         { grading: true, status: "pending" },
         { grading: true, status: "pending" },
       ],
-      result: { points: { written: [{ pending: true, range: null }] }, total: 170 },
+      result: { points: { written: [{ pending: true, range: null }] }, total: 30 },
       status: "finished",
     });
 

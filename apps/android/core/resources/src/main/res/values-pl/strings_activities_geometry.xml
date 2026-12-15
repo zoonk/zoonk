@@ -60,9 +60,11 @@
   "activities_geometry_molecule_atom": "8be212d7afa214c2f4452a8ddc4708e99d9a9eef54b5d4b666174f9f2fd014a0",
   "activities_geometry_molecule_atom_bonds": "725ce92363ea25b76eab926c91c3616d57704dfc9978ed1a3d320eafcf41cafc",
   "activities_geometry_molecule_bonds": "a22b58724b0d2256a9088dbdf87b8f8dcb8a3d4f8c2da2d55d7d62e711f0afdd",
-  "activities_geometry_molecule_bonds_in_all": "79b25a59d5d49e47594b349b0f5e2fcec4224f84d66b619820cc86658a191297",
+  "activities_geometry_molecule_bonds_in_all": "9bc7a0987e1286c9377bd2608417e5c19777061fd099fca825db679b7e949e33",
   "activities_geometry_molecule_build": "6b78f5128f9147d2b128f2ab62764e1efdaaa46a2c34a959b63ff8f4d5776bb5",
   "activities_geometry_molecule_built": "42bda13734fd02cf994e9ac4590f7f55a31ae0388fd70fa527e0bf62a7826e7c",
+  "activities_geometry_molecule_count_double": "c89d47690c8666b6b59fd6b87a156cc9a9eef51cf835a1b9e318779e536545df",
+  "activities_geometry_molecule_count_triple": "c0287f79649d149bd8ea8618abc4615f47d958041988007cb30d7bcd15e03863",
   "activities_geometry_molecule_double_bond": "4034208bb638c2ccab4a5db9193ef456f1a30f68ac17e464e8333d417208b075",
   "activities_geometry_molecule_example": "1fcb50fa2f4e80489e5b549b2d9fb39c6a2e5592b933fd5684b1ce1ff77c12b1",
   "activities_geometry_molecule_full": "89fd8054a795718448cc653c103976847521b529e5dadcc6c318532da01686b2",
@@ -202,11 +204,13 @@
     <string name="activities_geometry_molecule_loose">%1$s nie ma wiązań.</string>
     <string name="activities_geometry_molecule_example">Przykład poprawnej cząsteczki</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">Łącznie %1$d wiązanie, licząc wiązanie podwójne jako dwa.</item>
-        <item quantity="few">Łącznie %1$d wiązania, licząc wiązanie podwójne jako dwa.</item>
-        <item quantity="many">Łącznie %1$d wiązań, licząc wiązanie podwójne jako dwa.</item>
-        <item quantity="other">Łącznie %1$d wiązania, licząc wiązanie podwójne jako dwa.</item>
+        <item quantity="one">%1$d wiązanie łącznie.</item>
+        <item quantity="few">%1$d wiązania łącznie.</item>
+        <item quantity="many">%1$d wiązań łącznie.</item>
+        <item quantity="other">%1$d wiązania łącznie.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">Wiązanie podwójne liczy się jako dwa.</string>
+    <string name="activities_geometry_molecule_count_triple">Wiązanie potrójne liczy się jako trzy.</string>
     <string name="activities_geometry_badge_move_curve">Przesuń linię</string>
     <string name="activities_geometry_line_move">Przesuń linię: %1$s</string>
     <string name="activities_geometry_line_unmoved_line">%1$s pozostaje w tym samym miejscu.</string>

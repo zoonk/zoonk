@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -9,6 +10,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
+import { awardMilestones } from "../../milestones/award-milestones";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
@@ -22,6 +24,11 @@ import { type MockShape, type MockView, mockConditionsSchema } from "./mock-cont
 import { checkMockSupply, listDueMockGoals, listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
+
+vi.mock(import("../../milestones/award-milestones"), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, awardMilestones: vi.fn(actual.awardMilestones) };
+});
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
 const AREAS = ["Mathematics", "Languages"] as const;
@@ -165,6 +172,33 @@ async function startMath(goalId: string) {
   }
 
   return started.id;
+}
+
+/** A learner a few answers short of an Energy step, every topic studied once, with a mock answered right. */
+async function answeredMathMock(): Promise<string> {
+  const { goal, skills, user } = await anytimeSetup();
+
+  await Promise.all([
+    userProgressFixture({ currentEnergy: 59.5, lastActiveAt: SESSION_NOW, userId: user.id }),
+    ...skills.map((skill) =>
+      attemptFixture({
+        answeredAt: daysAgo(1),
+        fromLesson: true,
+        skillId: skill.id,
+        userId: user.id,
+      }),
+    ),
+  ]);
+
+  const id = await startMath(goal.id);
+  await answerSection({ id, rightOn: new Set(skills.map((skill) => skill.id)) });
+
+  return id;
+}
+
+async function readChange(id: string) {
+  const { reached, result } = await readMock(id);
+  return { preparation: result?.preparation, reached };
 }
 
 describe("mocks taken any time", () => {
@@ -378,6 +412,32 @@ describe("mocks taken any time", () => {
     expect(first.result?.previous).toBeNull();
     expect(other.result?.previous).toBeNull();
     expect(second.result?.previous).toBe(100);
+  });
+
+  it("shows the Energy its credit reached on a retry after the milestones failed", async () => {
+    const clean = await answeredMathMock();
+
+    await expect(finishMock({ blockId: clean, input: { timeZone: UTC } })).resolves.toStrictEqual({
+      status: "finished",
+    });
+
+    const once = await readChange(clean);
+
+    expect(once.reached.energy).toBe(60);
+    expect(once.preparation?.after).toBeGreaterThan(once.preparation?.before ?? 1);
+
+    const retried = await answeredMathMock();
+    vi.mocked(awardMilestones).mockRejectedValueOnce(new Error("Connection lost"));
+
+    await expect(finishMock({ blockId: retried, input: { timeZone: UTC } })).rejects.toThrow(
+      "Connection lost",
+    );
+
+    await expect(finishMock({ blockId: retried, input: { timeZone: UTC } })).resolves.toStrictEqual(
+      { status: "finished" },
+    );
+
+    await expect(readChange(retried)).resolves.toStrictEqual(once);
   });
 
   it("grades it on its own, then offers to skip the lessons of topics it showed the learner knows", async () => {

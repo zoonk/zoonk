@@ -1,5 +1,12 @@
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+
+export async function getNotFoundMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { robots: { follow: false, index: false }, title: t("Page not found") };
+}
 
 function NotFoundStatus(): never {
   notFound();

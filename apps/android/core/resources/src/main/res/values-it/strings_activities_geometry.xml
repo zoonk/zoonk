@@ -60,9 +60,11 @@
   "activities_geometry_molecule_atom": "6ab3fd828d7beabbdc0d0f32ec22be22ae644ba88fdeb76882174ca4620e1618",
   "activities_geometry_molecule_atom_bonds": "935d782266b3b6b428c72c2e6114e3866f4a0b10a4ff82cabfa11588f4affcaf",
   "activities_geometry_molecule_bonds": "c8c925753c44fab4203eccd97202b8c93064f7126f1b21bdbb923dfa8fe21e27",
-  "activities_geometry_molecule_bonds_in_all": "1492bb211e519a1feeb1c0a4c5941a3da6f2821b6ad899e473df9baec31db4a5",
+  "activities_geometry_molecule_bonds_in_all": "ba9136dc1bb6de4287b12461f2bb23bc2aa3c3d7dc268f4e7115cd0dba894018",
   "activities_geometry_molecule_build": "ebaff92b9bb8ea20d49a083bcf1fbcd39068c50185b48d0aa1638f865cdf1def",
   "activities_geometry_molecule_built": "2ce3f57eedf7e44bb182d8a637ef06436aa94b04eb3834301d2113cb80fc54ed",
+  "activities_geometry_molecule_count_double": "36b8392f923356228cca3391c8216b79d936d726060d34fc7e0ae71b7cc8c376",
+  "activities_geometry_molecule_count_triple": "745d135df85b06bd01b1dfadaeb5d28e834a19b0e79f53473fc59ff20642d95f",
   "activities_geometry_molecule_double_bond": "09a8eca7865115393192446794da517fe5020f8e16d4f49cf7ce3302fee7491e",
   "activities_geometry_molecule_example": "a4a1ac19e21a703634745bc9abecea2b261cac21faf3c2bbe009052a4cd773a0",
   "activities_geometry_molecule_full": "bc4f0cab41157cc2c470a5504544d30d3970bf4d7627c0344c9766dc3fa547a4",
@@ -197,10 +199,12 @@
     <string name="activities_geometry_molecule_loose">%1$s non ha legami.</string>
     <string name="activities_geometry_molecule_example">Una struttura corretta</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">%1$d legame in tutto, contando un legame doppio come due.</item>
-        <item quantity="many">%1$d legami in tutto, contando un legame doppio come due.</item>
-        <item quantity="other">%1$d legami in tutto, contando un legame doppio come due.</item>
+        <item quantity="one">%1$d legame in totale.</item>
+        <item quantity="many">%1$d legami in totale.</item>
+        <item quantity="other">%1$d legami in totale.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">Un doppio legame vale due.</string>
+    <string name="activities_geometry_molecule_count_triple">Un triplo legame vale tre.</string>
     <string name="activities_geometry_badge_move_curve">Sposta una linea</string>
     <string name="activities_geometry_line_move">Sposta la linea %1$s</string>
     <string name="activities_geometry_line_unmoved_line">La linea %1$s non si è spostata.</string>

@@ -146,7 +146,7 @@ struct CourseStartScreen: View {
       GoalErrorSection(error: error, replacesStart: true)
     }
 
-    if session.authenticatedSession == nil {
+    if session.state.isSignedOut {
       Text(
         "Start free, no account needed.", tableName: "Onboarding",
         comment: "Under a course's level choices for a visitor"

@@ -23,11 +23,51 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.EmptyState
+import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
+
+@Composable
+fun AccountUnavailable(
+    app: AppContainer,
+    modifier: Modifier = Modifier,
+) {
+    BeforeFold(modifier) { beforeFold ->
+        Column(
+            modifier = beforeFold.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            AccountUnavailableNotice(app, Modifier.taskColumn())
+        }
+    }
+}
+
+@Composable
+fun AccountUnavailableNotice(
+    app: AppContainer,
+    modifier: Modifier = Modifier,
+    inBar: Boolean = true,
+) {
+    if (app.sessions.current == null) {
+        LoadFailedMessage(onRetry = app::retrySessionRestore, modifier = modifier, inBar = inBar)
+        return
+    }
+    EmptyState(
+        title = stringResource(R.string.account_unavailable),
+        description = stringResource(R.string.account_unavailable_description),
+        modifier = modifier,
+        icon = R.drawable.ic_wifi_off,
+    ) {
+        LoadFailureRetry(app::retrySessionRestore, inBar = inBar)
+    }
+}
 
 @Composable
 fun SignInGate(

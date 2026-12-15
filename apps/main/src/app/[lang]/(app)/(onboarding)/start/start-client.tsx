@@ -46,6 +46,7 @@ export function StartClient({
   canAttach,
   defaultGoal,
   embedded = false,
+  entryNotice,
   goalLimit,
   header,
   initialDraft,
@@ -58,6 +59,7 @@ export function StartClient({
   canAttach: boolean;
   defaultGoal: string;
   embedded?: boolean;
+  entryNotice?: React.ReactNode;
   goalLimit: GoalLimit | null;
   header?: React.ReactNode;
   initialDraft: OnboardingDraftView | null;
@@ -94,6 +96,7 @@ export function StartClient({
           buddy={buddy}
           canAttach={canAttach}
           defaultGoal={opensEmpty ? "" : defaultGoal}
+          entryNotice={entryNotice}
           fromSharedPlan={planId !== null}
           goalLimit={goalLimit}
           initialDraft={opensEmpty ? null : initialDraft}

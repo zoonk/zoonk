@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
@@ -167,7 +168,8 @@ fun PreferencesScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val profile by app.learningProfile.profile.collectShown()
+    val session by app.sessions.state.collectAsStateWithLifecycle()
+    val profile = app.learningProfile.profile.accountSetting(session)
     val summary by app.learnerSummary.summary.collectShown()
     val preferences = viewModel { PreferencesViewModel(app.learningProfile, createSavedStateHandle()) }
     VisitOf(preferences.visit)

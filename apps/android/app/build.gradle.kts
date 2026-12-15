@@ -105,6 +105,21 @@ android {
 }
 
 androidComponents {
+    onVariants { variant ->
+        val suffix = variant.name.replaceFirstChar { it.uppercase() }
+        val manifestMerge = tasks.named { it == "process${suffix}MainManifest" }
+
+        // AGP writes absolute source paths into the merge report and blame file (zoonk/zoonk#2318).
+        manifestMerge.configureEach {
+            inputs.property("manifestSourceRoot", layout.projectDirectory.asFile.absolutePath)
+        }
+
+        // AGP 9.5 tracks only the paths to the merged manifest and report. https://issuetracker.google.com/issues/582928429
+        tasks.named { it == "lintReport$suffix" || it == "lintVitalReport$suffix" }.configureEach {
+            inputs.files(manifestMerge).withPropertyName("manifestMergeOutputs")
+        }
+    }
+
     onVariants(selector().withBuildType("debug")) { variant ->
         val writeLocalApiBaseUrl =
             tasks.register<WriteLocalApiBaseUrlTask>("write${variant.name.replaceFirstChar(Char::uppercase)}LocalApiBaseUrl") {

@@ -1,5 +1,5 @@
 import { LazyLessonPlayer } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
-import { getCatalogNotFoundMetadata } from "@/components/catalog/catalog-not-found";
+import { getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lesson = await getLibraryLessonOutline({ lessonId });
 
   if (!lesson) {
-    return getCatalogNotFoundMetadata();
+    return getNotFoundMetadata();
   }
 
   // The player is the app, not a page to find: the public lesson page is the one search indexes.

@@ -10,15 +10,10 @@ import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { restorePathLessons } from "../../../learner/_utils/restore-path-lessons";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
-import { awardMilestones } from "../../../milestones/award-milestones";
 import { grantGlasses } from "../../../milestones/grant-glasses";
-import { readPreparationInputs } from "../../../preparation/_utils/load-preparation-inputs";
-import { loadPreparationFacts } from "../../../preparation/_utils/preparation-facts";
-import { measurePreparation } from "../../../preparation/section-preparation";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { finishStudyBlock } from "../../../sessions/finish-study-block";
 import { NOTHING_REACHED, type Reached, getReached } from "../../../sessions/reached";
-import { type ProgressChange } from "../../../stats/credit-activity";
 import { type GradedMockAnswer, analyzeMock, getMockMeasure } from "../mock-analysis";
 import {
   type MockConditions,
@@ -27,34 +22,13 @@ import {
   readStoredMockResult,
 } from "../mock-contract";
 import { gradeMock, loadMockGrading } from "./grade-mock";
+import { measureHandInPreparation } from "./hand-in-preparation";
 import { readMockEssayText } from "./mock-answers";
 import { loadSkillAreas } from "./mock-candidates";
 import { MOCK_BLANK_ANSWER } from "./mock-item-grading";
 import { getAskedItemIds, getEssayItemIds } from "./mock-sections";
 import { type MockSitting, type OwnedMock } from "./owned-mock";
 import { settleAnytimeMock } from "./settle-anytime-mock";
-
-type PreparationFacts = Awaited<ReturnType<typeof loadPreparationFacts>>;
-
-/** Before and after a hand-in, from the same plan facts: only the learner's evidence is read again. */
-async function measureGoalPreparation(facts: PreparationFacts | null) {
-  if (!facts) {
-    return null;
-  }
-
-  const now = new Date();
-  const inputs = await readPreparationInputs({ facts, now });
-
-  return measurePreparation({ ...inputs, asOf: now }).value;
-}
-
-async function measureBeforeHandIn(mock: MockSitting) {
-  const facts = mock.goalId
-    ? await loadPreparationFacts({ goalId: mock.goalId, userId: mock.userId })
-    : null;
-
-  return { before: await measureGoalPreparation(facts), facts };
-}
 
 /** Only a placement mock reads these here; any other mock's path refresh reads its own. */
 async function loadMockSkillsToRelearn(mock: MockSitting): Promise<Set<string>> {
@@ -142,27 +116,27 @@ async function settleMock({
   mock: MockSitting;
   owned: OwnedMock;
   timeZone: string;
-}): Promise<{ brainPower: ProgressChange | null; reached: Reached }> {
+}): Promise<Reached> {
   if (!owned.block) {
-    const progress = await settleAnytimeMock({ graded, mock, timeZone });
-
-    return progress
-      ? { brainPower: progress.brainPower, reached: getReached(progress) }
-      : { brainPower: null, reached: NOTHING_REACHED };
+    return settleAnytimeMock({ graded, mock, timeZone });
   }
 
   await keepAskedQuestions({ blockId: owned.block.id, mock });
 
-  const finished = await finishStudyBlock({
+  await finishStudyBlock({
     blockId: owned.block.id,
     input: { timeZone },
     sessionId: owned.block.sessionId,
   });
 
-  return {
-    brainPower: null,
-    reached: finished.status === "ready" ? finished.completion.reached : NOTHING_REACHED,
-  };
+  // A retried finish replays without its moment; the facts its settlement saved still hold it.
+  const settled = await prisma.studySessionBlock.findUniqueOrThrow({
+    select: { payload: true },
+    where: { id: owned.block.id },
+  });
+
+  const facts = readBlockPayload(settled).storyFacts;
+  return facts ? getReached(facts) : NOTHING_REACHED;
 }
 
 async function trackCompletion({
@@ -225,7 +199,6 @@ async function restorePlacementLessons({
 export function readHandIn(mock: MockSitting) {
   return Promise.all([
     mock.goalId ? loadSkillAreas(mock.goalId) : new Map<string, string>(),
-    measureBeforeHandIn(mock),
     loadPreviousMeasure(mock),
     loadMockSkillsToRelearn(mock),
     loadMockGrading(mock),
@@ -244,7 +217,8 @@ export async function completeMock({
   reads?: ReturnType<typeof readHandIn>;
   timeZone: string;
 }): Promise<MockResult> {
-  const [areas, { before, facts }, previous, toRelearn, grading] = await reads;
+  const [areas, previous, toRelearn, grading] = await reads;
+  const before = await measureHandInPreparation({ mock, moment: "before" });
 
   const graded = await gradeMock({
     areas,
@@ -255,12 +229,8 @@ export async function completeMock({
     timeZone,
   });
 
-  const { brainPower, reached } = await settleMock({ graded, mock, owned, timeZone });
-
-  const [measured] = await Promise.all([
-    measureGoalPreparation(facts),
-    brainPower && awardMilestones({ brainPower, userId: mock.userId }),
-  ]);
+  const reached = await settleMock({ graded, mock, owned, timeZone });
+  const measured = await measureHandInPreparation({ mock, moment: "after" });
 
   const spentMs = graded.reduce((sum, answer) => sum + answer.durationMs, 0);
 

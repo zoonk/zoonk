@@ -3440,6 +3440,7 @@ msgid "Advanced"
 msgstr "Avancé"
 
 #: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
@@ -6685,11 +6686,6 @@ msgstr "Je ne peux pas écouter maintenant"
 msgctxt "DxEIkj"
 msgid "I didn't understand"
 msgstr "Je n’ai pas compris"
-
-#: src/language/level-test/level-test-questions.tsx
-msgctxt "-JyB5g"
-msgid "Skip this question"
-msgstr "Sauter cette question"
 
 #: src/language/level-test/level-test-results.tsx
 msgctxt "H4wCrn"

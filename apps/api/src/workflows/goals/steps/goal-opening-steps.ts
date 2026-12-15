@@ -13,6 +13,7 @@ import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import {
   findReusableGoalOpening,
+  withGoalOpeningBand,
   writeGoalOpening,
 } from "@zoonk/core/library/curriculum/goal-opening";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
@@ -63,6 +64,16 @@ export async function findReusableGoalOpeningStep(
   "use step";
 
   return findReusableGoalOpening(input);
+}
+
+export async function withOpeningBandStep(input: {
+  inputs: GoalCurriculumInputs;
+  opening: GoalOpeningSkill;
+  scope: CurriculumScope;
+}): Promise<GoalOpeningSkill> {
+  "use step";
+
+  return withGoalOpeningBand(input);
 }
 
 export async function findOpeningStartStep(input: {

@@ -11,7 +11,11 @@ struct SubscriptionScreen: View {
   var body: some View {
     NavigationStack {
       Group {
-        if !isGuest, let account = session.account,
+        if session.state == .unavailable {
+          AccountUnavailable()
+        } else if session.state == .restoring {
+          ProgressView()
+        } else if !isGuest, let account = session.account,
           let appAccountToken = UUID(uuidString: account.user.id)
         {
           SubscriptionView(appAccountToken: appAccountToken, restorePlacement: .topBarLeading)

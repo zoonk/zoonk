@@ -2589,7 +2589,7 @@
         }
       }
     },
-    "%lld bonds in all, counting a double bond as two." : {
+    "%lld bonds in all." : {
       "comment" : "How many bonds a complete molecule has",
       "localizations" : {
         "de" : {
@@ -2598,13 +2598,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Insgesamt %lld Bindung, wobei eine Doppelbindung als zwei zählt."
+                  "value" : "%lld Bindung insgesamt."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Insgesamt %lld Bindungen, wobei eine Doppelbindung als zwei zählt."
+                  "value" : "%lld Bindungen insgesamt."
                 }
               }
             }
@@ -2616,13 +2616,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld bond in all, counting a double bond as two."
+                  "value" : "%lld bond in all."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld bonds in all, counting a double bond as two."
+                  "value" : "%lld bonds in all."
                 }
               }
             }
@@ -2634,13 +2634,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld enlace en total, contando cada enlace doble como dos."
+                  "value" : "%lld enlace en total."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld enlaces en total, contando cada enlace doble como dos."
+                  "value" : "%lld enlaces en total."
                 }
               }
             }
@@ -2652,13 +2652,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld liaison au total, une liaison double comptant pour deux."
+                  "value" : "%lld liaison au total."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld liaisons au total, une liaison double comptant pour deux."
+                  "value" : "%lld liaisons au total."
                 }
               }
             }
@@ -2670,13 +2670,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld legame in tutto, contando un legame doppio come due."
+                  "value" : "%lld legame in totale."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld legami in tutto, contando un legame doppio come due."
+                  "value" : "%lld legami in totale."
                 }
               }
             }
@@ -2688,7 +2688,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "結合は全部で%lld本です。二重結合は2本と数えます。"
+                  "value" : "結合は全部で%lld本です。"
                 }
               }
             }
@@ -2700,7 +2700,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "이중 결합을 두 개로 세면 결합은 모두 %lld개예요."
+                  "value" : "총 %lld개의 결합이 있어요."
                 }
               }
             }
@@ -2712,25 +2712,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Łącznie %lld wiązania, licząc wiązanie podwójne jako dwa."
+                  "value" : "%lld wiązania łącznie."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Łącznie %lld wiązań, licząc wiązanie podwójne jako dwa."
+                  "value" : "%lld wiązań łącznie."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Łącznie %lld wiązanie, licząc wiązanie podwójne jako dwa."
+                  "value" : "%lld wiązanie łącznie."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Łącznie %lld wiązania, licząc wiązanie podwójne jako dwa."
+                  "value" : "%lld wiązania łącznie."
                 }
               }
             }
@@ -2742,13 +2742,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld ligação no total, contando uma ligação dupla como duas."
+                  "value" : "Ao todo, %lld ligação."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld ligações no total, contando uma ligação dupla como duas."
+                  "value" : "Ao todo, %lld ligações."
                 }
               }
             }
@@ -2760,7 +2760,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Çift bağı iki bağ sayınca toplam %lld bağ var."
+                  "value" : "Toplam %lld bağ."
                 }
               }
             }
@@ -3899,6 +3899,65 @@
         }
       }
     },
+    "A double bond counts as two." : {
+      "comment" : "How to count the double bonds in the drawing",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Doppelbindung zählt als zwei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enlace doble cuenta como dos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une liaison double compte pour deux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un doppio legame vale due."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "二重結合は結合2本分として数えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이중 결합은 결합 2개로 계산돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiązanie podwójne liczy się jako dwa."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma ligação dupla conta como duas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çift bağ, iki bağ sayılır."
+          }
+        }
+      }
+    },
     "A flat distribution of %@, from %@ to %@." : {
       "localizations" : {
         "de" : {
@@ -4772,6 +4831,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hesap tablosu formülünü örnek hücrelerle anında test eden bir metin kutusu."
+          }
+        }
+      }
+    },
+    "A triple bond counts as three." : {
+      "comment" : "How to count the triple bonds in the drawing",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Dreifachbindung zählt als drei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enlace triple cuenta como tres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une liaison triple compte pour trois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un triplo legame vale tre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三重結合は結合3本分として数えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삼중 결합은 결합 3개로 계산돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiązanie potrójne liczy się jako trzy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma ligação tripla conta como três."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üçlü bağ, üç bağ sayılır."
           }
         }
       }

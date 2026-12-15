@@ -12,28 +12,36 @@ import { DemoNotebook, DemoReminders, DemoUnderstood } from "@/components/demo/d
 import { DEMO_NOTEBOOK_CLOCK } from "@/components/demo/demo-study-story";
 import { DemoMemory, DemoTutor } from "@/components/demo/demo-tutor";
 import { DemoCriterion, DemoWritingResult } from "@/components/demo/demo-writing";
+import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { getMarketingName } from "@/components/marketing/marketing-names";
+import { PublicNotFound } from "@/components/public/public-not-found";
 import { getAppLocale } from "@/i18n/locale";
 import { DEMO_SCREENS, DEMO_SCREEN_IDS, isDemoScreen } from "@/lib/public/demo-screens";
 import { getMarketingHref } from "@/lib/public/marketing-pages";
 import { LearnerClockProvider } from "@zoonk/learn/_utils/learner-clock";
+import { getEnvironment } from "@zoonk/utils/environment";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { NotFoundFrame } from "./not-found-frame";
 
 type Props = PageProps<"/[lang]/demo/[screen]">;
 
-/** One static page per screen, so an unknown one is a real 404 and nothing here runs per visit. */
+/** Wait for a complete static screen on its first request, including a real 404 for unknown screens. */
 export const ensureStatic = "navigation";
 
 export const instant = { unstable_disableValidation: true };
 
 export function generateStaticParams() {
-  return DEMO_SCREEN_IDS.map((screen) => ({ screen }));
+  // Marketing pages use captured stills. Only the E2E build needs to validate every screen up front.
+  const screens = getEnvironment() === "e2e" ? DEMO_SCREEN_IDS : DEMO_SCREEN_IDS.slice(0, 1);
+  return screens.map((screen) => ({ screen }));
 }
 
 /** An example of the product, not a page to find: kept out of search and the sitemap. */
-export const metadata: Metadata = { robots: { follow: false, index: false } };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { screen } = await params;
+  return isDemoScreen(screen) ? { robots: { follow: false, index: false } } : getNotFoundMetadata();
+}
 
 function DemoContent({
   back,
@@ -113,7 +121,13 @@ export default async function Demo({ params }: Props) {
   const { screen } = await params;
 
   if (!isDemoScreen(screen)) {
-    notFound();
+    return (
+      <NotFoundPage>
+        <NotFoundFrame>
+          <PublicNotFound />
+        </NotFoundFrame>
+      </NotFoundPage>
+    );
   }
 
   const origin = DEMO_SCREENS[screen];
