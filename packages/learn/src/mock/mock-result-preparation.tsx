@@ -2,6 +2,7 @@
 
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { GainMeter } from "../_components/gain-meter";
@@ -64,4 +65,9 @@ export function PreparationMeter({ change }: { change: Preparation }) {
       size="line"
     />
   );
+}
+
+/** The meter's place while the settlement measures the preparation. */
+export function PreparationMeterPending() {
+  return <Skeleton className="h-2 w-full rounded-full" />;
 }

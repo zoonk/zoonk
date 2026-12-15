@@ -47,7 +47,11 @@ function MockGrading() {
       <StepCard>
         <StepHeader>
           <StepTitle>{t("Mock exam handed in")}</StepTitle>
-          <StepDetail>{t("Your answers are saved.")}</StepDetail>
+          <StepDetail>
+            {runner.view.status === "handedIn"
+              ? t("Checking your answers. Your score appears here in a moment.")
+              : t("Your answers are saved.")}
+          </StepDetail>
         </StepHeader>
       </StepCard>
     </MockFrame>

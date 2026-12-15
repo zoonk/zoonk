@@ -1,18 +1,18 @@
 "use client";
 
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
-import { Spinner } from "@zoonk/ui/components/spinner";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useState } from "react";
-import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
-import { Steps, type StepsItem, useStepsShown } from "../_components/steps";
+import { useState } from "react";
+import { StepCard } from "../_components/step-card";
+import { Steps, type StepsItem } from "../_components/steps";
 import { TaskAsideSection } from "../_components/task-layout";
-import { type ResultPage, ResultStory } from "../session/story/result-story";
+import { ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
-import { type TaskFrameAside, TaskMainButton, TaskMainLink } from "../shell/task-frame";
+import { type TaskFrameAside } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
 import { useMockTitle } from "./mock-labels";
-import { MockResultActions, MockResultContinue } from "./mock-result-actions";
+import { MockFinalAction, MockResultActions, MockResultContinue } from "./mock-result-actions";
 import { MockResultAnswers, hasAnswerCounts } from "./mock-result-answers";
 import { MockResultBreakdown, hasBreakdown } from "./mock-result-breakdown";
 import { MockResultDetails } from "./mock-result-details";
@@ -27,7 +27,11 @@ import {
   hasPlanChange,
   usePlanChange,
 } from "./mock-result-plan";
-import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
+import {
+  PreparationMeter,
+  PreparationMeterPending,
+  PreparationReadout,
+} from "./mock-result-preparation";
 import { ScoreHeading, ScoreTests } from "./mock-result-score";
 import { ResultSection } from "./mock-result-section";
 import { useSpeakingItems } from "./mock-result-speaking";
@@ -168,7 +172,8 @@ function useResultAside({
 
         {runner.view.settling && runner.view.goalId && (
           <TaskAsideSection title={t("Your preparation")}>
-            <Spinner aria-hidden="true" />
+            <Skeleton className="h-10 w-1/2" />
+            <PreparationMeterPending />
           </TaskAsideSection>
         )}
 
@@ -193,21 +198,6 @@ function useResultAside({
     label: review ? title(runner.view) : t("After this mock exam"),
     title: review ? undefined : t("After this mock exam"),
   };
-}
-
-/** The plan step's place while the hand-in's settlement measures the preparation. */
-function MockPlanPending() {
-  const t = useExtracted();
-
-  return (
-    <StepCard>
-      <StepHeader className="w-full gap-3">
-        <StepTitle className="w-full">
-          <Spinner aria-label={t("Your preparation")} className="size-6" />
-        </StepTitle>
-      </StepHeader>
-    </StepCard>
-  );
 }
 
 /**
@@ -239,12 +229,11 @@ function useResultSteps(result: MockResult) {
     essays,
     plan: [
       {
-        content: view.settling ? (
-          <MockPlanPending />
-        ) : (
+        content: (
           <MockPlanStep
             change={change}
             movedTopics={result.movedTopics}
+            pending={view.settling && view.goalId !== null}
             preparation={result.preparation}
           />
         ),
@@ -266,45 +255,12 @@ function useResultSteps(result: MockResult) {
   return { aside, items };
 }
 
-/**
- * The report's way on. Continue pressed while the mock still settles waits, then goes on by itself
- * to what it earned; with nothing earned it stays Continue, so the button never turns into another
- * action under the learner's finger.
- */
-function MockFinalAction({ page }: { page: ResultPage }) {
-  const t = useExtracted();
-  const { hrefs, runner } = useMockScreen();
-  const shown = useStepsShown();
-  const [queued, setQueued] = useState(false);
-  const { settling } = runner.view;
-  const goOn = useEffectEvent(() => page.advance?.(shown));
-
-  useEffect(() => {
-    if (queued && !settling && page.advance) {
-      goOn();
-    }
-  }, [page.advance, queued, settling]);
-
-  if (settling || (queued && page.advance)) {
-    return (
-      <TaskMainButton busy={queued} onClick={() => setQueued(true)}>
-        {t("Continue")}
-      </TaskMainButton>
-    );
-  }
-
-  if (queued) {
-    return <TaskMainLink href={hrefs.continue}>{t("Continue")}</TaskMainLink>;
-  }
-
-  return page.next ?? <MockResultActions />;
-}
-
 function MockResultSteps({ result }: { result: MockResult }) {
   const title = useMockTitle();
   const { ask, buddy, hrefs, runner } = useMockScreen();
   const { aside, items } = useResultSteps(result);
   const { view } = runner;
+  const [queued, setQueued] = useState(false);
 
   // What it earned is known once it settles; until then the report has nothing after it.
   const earned = view.settling
@@ -334,8 +290,10 @@ function MockResultSteps({ result }: { result: MockResult }) {
           aside={aside}
           ask={ask}
           exitHref={hrefs.exit}
-          finalAction={<MockFinalAction page={page} />}
-          finalSecondAction={page.next || view.settling ? null : <MockResultContinue />}
+          finalAction={
+            <MockFinalAction onQueue={() => setQueued(true)} page={page} queued={queued} />
+          }
+          finalSecondAction={page.next || view.settling || queued ? null : <MockResultContinue />}
           headerEnd={<MockResultDetails result={result} />}
           items={items}
           startAtEnd={page.startAtEnd}
