@@ -64,5 +64,5 @@ fun daysThisWeek(week: StudiedWeek): String =
 
 @Composable
 private fun TodayDot(shown: Boolean) {
-    Box(Modifier.size(3.dp).alpha(if (shown) 1f else 0f).background(MaterialTheme.colorScheme.onSurface, CircleShape))
+    Box(Modifier.size(4.dp).alpha(if (shown) 1f else 0f).background(MaterialTheme.colorScheme.onSurface, CircleShape))
 }

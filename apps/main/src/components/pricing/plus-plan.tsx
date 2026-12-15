@@ -244,7 +244,7 @@ export async function PlusPlan({
             >
               {t("Yearly")}
               {comparison && (
-                <span className="font-normal opacity-70 contrast-more:opacity-100">
+                <span className="font-normal">
                   {t("save {amount}", {
                     amount: formatPrice(
                       comparison.savings.amount,

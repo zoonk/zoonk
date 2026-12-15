@@ -40,7 +40,7 @@ export function withoutFailure(state: SpokenAudioState): SpokenAudioState {
   return state.status === "failed" ? { status: "idle" } : state;
 }
 
-export function canRetrySpeech(limit: HelpLimit | null): boolean {
+function canRetrySpeech(limit: HelpLimit | null): boolean {
   return !limit || limit.status === "slowDown";
 }
 

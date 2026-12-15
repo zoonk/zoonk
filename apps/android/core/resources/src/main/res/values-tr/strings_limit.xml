@@ -12,7 +12,6 @@
   "limit_help_guest": "710ea268e61f8e786efb7c6520750b8cc993dd3981c4da9848ae48552b87c470",
   "limit_help_used": "c992862e10a9ad832699cd7dc0b64a5acc170418c9a5e7e1bfb63a21553a265c",
   "limit_label_call_time": "069e4640f63a4d0353de4d1ca0a8f0e0a095e98e042c116b5b63a1e56f95cf9c",
-  "limit_label_early_lessons": "ece5b3643639158fcf3f8bf0f3a92153ec45b248efea11a52544198657a4ce13",
   "limit_label_explanations": "e9fcf36085bcf3f4eb8dcdf56ecd1441d16f5276d2c9d199aaea3ba3ff4d3afd",
   "limit_label_limit": "3978508ef258b7d987a25462d0463c09c629621e8cabc9a44a60609d25c52b32",
   "limit_label_maps": "fb2c9909bce8b6ee142b719f04904863c45401eb3d2ee9609fc449cae7318e50",
@@ -176,8 +175,6 @@
     <string name="limit_label_maps">Yeni haritalar</string>
     <!-- [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Sohbet süresi</string>
-    <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
-    <string name="limit_label_early_lessons">Erken dersler</string>
     <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
     <string name="limit_label_limit">Limit doldu</string>
     <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->

@@ -277,7 +277,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń %@ z zapisanych lekcji"
+            "value" : "Usuń %@ z zapisanych lekcji"
           }
         },
         "pt" : {
@@ -336,7 +336,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń z zapisanych"
+            "value" : "Usuń z zapisanych"
           }
         },
         "pt" : {
@@ -688,7 +688,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij ikonę zakładki w dowolnej lekcji."
+            "value" : "Stuknij ikonę zakładki w dowolnej lekcji."
           }
         },
         "pt" : {

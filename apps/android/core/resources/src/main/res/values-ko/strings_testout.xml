@@ -22,7 +22,6 @@
   "testout_stopped": "5897378c52b6e3e4189754d225049346bac03bb3bd1848c48b8a9694eddb5370",
   "testout_title": "4d2975c183eebdc1a1afa03f5cf6e94aef21af25ec467782bdf4fb1857d96db8",
   "testout_writing": "97d81b3d9c0f962562ae7e183e93c2c2d4d3dabacb3d46b13909fbaa7066db54",
-  "testout_writing_line": "50b8e6d35ec17071f8a931dd44deb823a52ee3cb2d06cedd8f21e080067de700",
   "testout_writing_title": "d2a974385752c5d381e6b8925b0e2d5aae4ad3173ff6e41e25d2b911824c8b0c"
 }
 -->
@@ -34,7 +33,6 @@
     <string name="testout_intro_detail">%1$s 문제예요. 이미 아는 내용은 계획에서 건너뛰어요.</string>
     <string name="testout_start">테스트 시작하기</string>
     <string name="testout_writing">문제를 만들고 있어요</string>
-    <string name="testout_writing_line">문제로 확인할 스킬을 고르고 있어요…</string>
     <string name="testout_writing_title">테스트를 준비하고 있어요</string>
     <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
     <plurals name="testout_skips_lessons">

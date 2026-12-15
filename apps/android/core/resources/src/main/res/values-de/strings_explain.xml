@@ -10,12 +10,8 @@
   "explain_now_you_know": "befa357606730b936d3e22f756293f02ca13c11d40256d8c31fd94724f378056",
   "explain_one_question": "bdf96fe55e3dfc4ffb4d82a7643ccb1346e34a05fa0e15b5de5b75c1c0caf590",
   "explain_phase_find": "4fa5c3aa6725b8ffcadca0baa9c715130be0b0d31244f96455dda0dd66fdfc24",
-  "explain_phase_find_line": "41409d47772c90546e48e4775ae3339bc0430d70c366626bd53690ddab2f0b4e",
   "explain_phase_read": "9fd4b509e1481ef8e4dc7cf6bd8ed91b5c9e47195dae5cfddbbcefdd4b9c376c",
-  "explain_phase_read_line": "ae8a55843bde04c02deb4b05a18f4394015131214fb29c763dc04be664cf2549",
   "explain_phase_write": "7be09d31cc5e87abe19fd748ce3251547910373bac5d5d505e45ec46f15b9008",
-  "explain_phase_write_line": "2e9f9a26f146c207dc949ee9a7cbedd87df20c2faa471701b25ddee14312920f",
-  "explain_phase_write_review": "b0b9c30ddb3000a15100f5a1020f881fcd1fdb9bbef4d81604d58e67bfa55909",
   "explain_quick": "dd370fa52124b18ee23ad4969b1986bf1853ea717d942f43170ef49e78563da9",
   "explain_recap": "b750361ed8a2fb7721803dc992119444c36e3ffec6076e3bf32400aee83793c0",
   "explain_see": "5920dda630fc5f608818d5b4856384a45bbaebd775acf7ff467cb29466c8c7bf",
@@ -28,12 +24,8 @@
 <resources>
     <string name="explain_writing">Wir erstellen deine Erklärung</string>
     <string name="explain_phase_read">Wir lesen deine Frage</string>
-    <string name="explain_phase_read_line">Wir lesen deine Frage…</string>
     <string name="explain_phase_find">Wir prüfen, ob jemand diese Frage schon gestellt hat</string>
-    <string name="explain_phase_find_line">Wir suchen nach einer passenden Erklärung…</string>
     <string name="explain_phase_write">Wir erstellen etwa 5 kurze Seiten</string>
-    <string name="explain_phase_write_line">Wir erstellen Seite %1$d…</string>
-    <string name="explain_phase_write_review">Wir prüfen die Fakten…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">Kurze Erklärung · %1$s</string>
     <string name="explain_one_question">1 kurze Frage zum Schluss</string>

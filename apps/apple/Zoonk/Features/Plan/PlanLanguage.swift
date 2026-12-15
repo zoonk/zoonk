@@ -83,10 +83,14 @@ struct LanguageLevelSheet: View {
   @Environment(\.dismiss) private var dismiss
   let standing: LanguageStanding
   let assessment: PlacementTestResult?
+  var testRow: PlanTestRow? = nil
 
   var body: some View {
     let ranges = assessment.map { PlacementTestCopy.rangeFacts($0.skillRanges) }
     ZoonkList {
+      if standing.level == nil, assessment == nil, let testRow {
+        Section { testRow }
+      }
       Section {
         LabeledContent {
           Text(standing.levelText(ranges: ranges))

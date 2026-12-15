@@ -65,10 +65,10 @@
   "mock_result_question": "824f18f4ba50d37ae948d20c6a795a915def874b1639e0705b8429ca06bd5ba1",
   "mock_result_range": "01ad869a7062268e7a2ab77e3ac72b2ffe786f7fa5c50d97e4303e20aa2b1e3d",
   "mock_result_range_estimated": "110b95795e320ec13a7976763784f7bb87d0bd80dd26bfd4abda40d75f2750ae",
+  "mock_result_range_help": "a89c98bfc6ee56fb6cfd79563a3731bc7c5ce9d18e7fe8f8d6badf7adfe68119",
   "mock_result_raw_points": "c780f856f1029c1802d0368ced7709e4b5dd4fbe095ba772660a1fbc04ad2870",
   "mock_result_relative": "a9b7e459da82ae989889dbd0f8d1c749df5ee232ee90cf4fca47d4f80babc804",
   "mock_result_repeats": "ed548b0c0701a31352d5021d445c24a2a818fce11c1b8a2b884c830b36c49e5d",
-  "mock_result_review": "742165ee48fe505b8f49539fe2ed3f11afd2db7d7b475cd76e0928fd8cac78de",
   "mock_result_right": "1a340437215b5dc41304857daadf6df08f98ffdba0eab98333a7e9133b688a67",
   "mock_result_right_answers": "b8f37869d7c79efaa5d5b526721e616d38b1a7abeccf172c43a65673f68e26c5",
   "mock_result_right_of": "5167a42ce71475be90fc6131a86f1c729c4c4ae2bb56139c802ef41e0098f895",
@@ -92,8 +92,8 @@
   "mock_result_timing": "e3711f7bd8e864ff475df32dbd8d51ef5ac08cf9c941e1bb265efdd238fe4b2a",
   "mock_result_timing_area": "0513a89b9951a15de712a8242cd1346b1337b9095265091fa1a6a505e239b33d",
   "mock_result_to_pass": "7a306e7545914de08d1afef38db5788a73591bab918dc3146361b46addc18acd",
-  "mock_result_typed_estimate": "aba3bc53185ae3b1f04821d19720b4106af311b43852105f71eb2dcc38cd97d4",
-  "mock_result_typed_no_estimate": "07d011d73b6827dfff827a57134ca7029cea5df54c344b3ec00f519ed71bab3b",
+  "mock_result_typed_estimate": "121c79e6cb7e137e089307fb5927a1698c3c46c24f21d30c19f632c468ce1c23",
+  "mock_result_typed_no_estimate": "316b077db662a6c02212ae267b5182f07365a2f260ef285db8b8efaec5fd2338",
   "mock_result_unjudged_percent": "72db8b26c92296bbc5066d64978bed25e9304fd18021400f7bd142eb190f091f",
   "mock_result_unjudged_points": "beb249f7d13e855853e0c53e59795c4e0eb3a1cc79a08e007787b70e2198f20d",
   "mock_result_unjudged_points_decimal": "8ac0c55f0caf27a485baa66397c85bcad97c9b5a6ce7d4a46c0082685b37be33",
@@ -264,7 +264,6 @@
         <item quantity="other">Emin olmadığın cevapları boş bıraksaydın %1$s puan daha kazanırdın.</item>
     </plurals>
     <string name="mock_result_keep_answering">Emin olmadığın cevaplar da puan kazandırdı, cevaplamaya devam et.</string>
-    <string name="mock_result_review">Gözden geçirilecek sorular</string>
     <string name="mock_result_question">Soru %1$d</string>
     <string name="mock_result_left_blank">Boş bıraktın.</string>
     <string name="mock_result_grading">Sınavın puanlama ölçütlerine göre değerlendiriyoruz. Bu işlem 30 saniyeye kadar sürebilir.</string>
@@ -278,9 +277,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Tahmini puan, 0 ile %1$s arasında</string>
     <string name="mock_result_not_every_task">Tüm bölümler tamamlanmadığı için bu oturumun puan tahmini yok.</string>
-    <string name="mock_result_typed_no_estimate">En az bir bölümde yazarak cevap verdin. Yazılı cevaplar nasıl konuştuğunu göstermediği için konuşma oturumunun puan tahmini yok. Puan tahmini almak için bir dahaki sefere her bölümü sesli cevapla.</string>
+    <string name="mock_result_typed_no_estimate">Yazılı cevaplarına bakarak telaffuzunu ve akıcılığını puanlayamadık. Tahmini puan almak için her bölümde konuş.</string>
     <string name="mock_result_task_not_graded">Bir bölüm değerlendirilemediği için konuşma oturumunun puanı tahmin edilemiyor.</string>
-    <string name="mock_result_typed_estimate">En az bir bölümde yazarak cevap verdin, bu yüzden puan tahmini o bölümde nasıl konuştuğunu hesaba katmıyor.</string>
+    <string name="mock_result_typed_estimate">Sadece yazarak cevap verdiğin bölümlerde telaffuzunu puanlamadık.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">Bu oturum ve dinleme oturumundan toplam en az %1$s / %2$s puan alman gerekiyor.</string>
     <string name="mock_result_pass_paper">Bu oturumdan en az %1$s puan alman gerekiyor.</string>
@@ -309,4 +308,5 @@
     </plurals>
     <string name="mock_result_after">Bu deneme sınavından sonra</string>
     <string name="mock_result_continue">Devam et</string>
+    <string name="mock_result_range_help">Tahmin, cevapladığın soruların zorluk düzeyini dikkate alır. Hepsini doğru cevaplasan bile, daha zor bir testte daha yüksek puan alabilirsin.</string>
 </resources>

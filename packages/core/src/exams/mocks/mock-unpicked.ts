@@ -1,6 +1,6 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listChoiceGroups } from "../choices/choice-groups";
-import { listExamChoiceViews } from "../choices/exam-choice-views";
+import { findOptionsTest, listExamChoiceViews } from "../choices/exam-choice-views";
 import { type ExamPicks } from "../choices/exam-choices";
 import { findSubjectSections, getObjectiveSectionNames } from "./exam-parts";
 import { isQuestionSubject } from "./written-subject";
@@ -46,7 +46,8 @@ export function listUnpickedChoices({
       return [];
     }
 
-    const options = groups.find((group) => group.name === view.group)?.options ?? [];
+    const group = groups.find((item) => item.name === view.group);
+    const options = group?.options ?? [];
     const names = new Set(options.map((option) => option.name));
 
     const tied = structure.subjects.filter((subject) =>
@@ -66,7 +67,12 @@ export function listUnpickedChoices({
       return [];
     }
 
-    return [{ days: findAskedDays({ options: objective, structure }), name: view.leftOut.name }];
+    return [
+      {
+        days: findAskedDays({ options: objective, structure }),
+        name: (group && findOptionsTest({ group, structure })) ?? view.group,
+      },
+    ];
   });
 }
 

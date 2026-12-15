@@ -129,7 +129,7 @@ private struct EditTextSheet: View {
       .lineLimit(3...8)
     } else {
       FittedTextInput(text: $editing.text, limit: editing.limit) { text, selection in
-        TextField(text: text, selection: selection) {
+        LabeledTextField(text: text, selection: selection) {
           editing.label
         }
         .textInputAutocapitalization(.sentences)

@@ -319,65 +319,6 @@
         }
       }
     },
-    "%@ of your plan" : {
-      "comment" : "Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ deines Plans"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ de tu plan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ de ton plan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ del tuo piano"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画の%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획의 %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ twojego planu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ do seu plano"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planının %@ kadarı"
-          }
-        }
-      }
-    },
     "%@, completed on Zoonk" : {
       "localizations" : {
         "de" : {
@@ -419,7 +360,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, kurs ukończony w Zoonku"
+            "value" : "%@, kurs ukończony w Zoonku"
           }
         },
         "pt" : {
@@ -477,7 +418,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni."
+            "value" : "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni."
           }
         },
         "pt" : {
@@ -1789,6 +1730,65 @@
         }
       }
     },
+    "Finish a level or plan" : {
+      "comment" : "A certificate covers a course level or a plan",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Level oder einen Plan abschließen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar un nivel o un plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer un niveau ou un plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa un livello o un piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レベルまたは学習計画を完了する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레벨 또는 계획 완료"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ poziom lub plan"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir um nível ou plano de estudos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir seviyeyi veya planı tamamla"
+          }
+        }
+      }
+    },
     "For finishing every lesson and challenge of this level." : {
       "localizations" : {
         "de" : {
@@ -1830,7 +1830,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za ukończenie wszystkich lekcji i wyzwań na tym poziomie."
+            "value" : "Za ukończenie wszystkich lekcji i wyzwań na tym poziomie."
           }
         },
         "pt" : {
@@ -1888,7 +1888,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za ukończenie wszystkich lekcji i wyzwań w tym planie."
+            "value" : "Za ukończenie wszystkich lekcji i wyzwań w tym planie."
           }
         },
         "pt" : {
@@ -1946,7 +1946,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za ukończenie tego poziomu i przerobienie co najmniej połowy jego lekcji."
+            "value" : "Za ukończenie tego poziomu i przerobienie co najmniej połowy jego lekcji."
           }
         },
         "pt" : {
@@ -2010,7 +2010,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poziom %1$@ (%2$@) w Zoonku już za mną."
+            "value" : "Poziom %1$@ (%2$@) w Zoonku już za mną."
           }
         },
         "pt" : {
@@ -2217,7 +2217,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurs „%1$@” w Zoonku już za mną: %#@lessons@ i mniej więcej %3$@ nauki."
+            "value" : "Kurs „%1$@” w Zoonku już za mną: %#@lessons@ i mniej więcej %3$@ nauki."
           },
           "substitutions" : {
             "lessons" : {
@@ -2490,7 +2490,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurs „%1$@” w Zoonku już za mną: %#@lessons@."
+            "value" : "Kurs „%1$@” w Zoonku już za mną: %#@lessons@."
           },
           "substitutions" : {
             "lessons" : {
@@ -2614,7 +2614,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Właśnie udało mi się ukończyć kurs w Zoonku: %@."
+            "value" : "Właśnie udało mi się ukończyć kurs w Zoonku: %@."
           }
         },
         "pt" : {
@@ -2808,6 +2808,65 @@
         }
       }
     },
+    "Lessons you test out of don’t count as studied." : {
+      "comment" : "Note under the minimum study requirement",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektionen, die du im Test überspringst, zählen nicht als gelernt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las lecciones que la prueba confirma que ya conocías no cuentan como estudiadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les leçons que tu as sautées grâce au test ne comptent pas comme étudiées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lezioni saltate con un test non contano come studiate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テストでスキップしたレッスンは、学習したレッスンに含まれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레벨 테스트에서 건너뛴 레슨은 학습한 것으로 인정되지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcje pominięte w teście nie liczą się jako przerobione."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As aulas que você pulou no teste não contam como estudadas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seviye tespit testinde atlanan dersler çalışılmış sayılmaz."
+          }
+        }
+      }
+    },
     "Level" : {
       "comment" : "A course certificate's level",
       "localizations" : {
@@ -2914,7 +2973,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poziom %1$@ (%2$@), ukończony w Zoonku"
+            "value" : "Poziom %1$@ (%2$@), ukończony w Zoonku"
           }
         },
         "pt" : {
@@ -2972,7 +3031,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poziomy są zgodne z CEFR, czyli Europejskim Systemem Opisu Kształcenia Językowego. To nie jest wynik oficjalnego egzaminu."
+            "value" : "Poziomy są zgodne z CEFR, czyli Europejskim Systemem Opisu Kształcenia Językowego. To nie jest wynik oficjalnego egzaminu."
           }
         },
         "pt" : {
@@ -3148,7 +3207,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "LinkedIn otworzy formularz dodawania licencji lub certyfikatu. Skopiuj do niego dane z każdego pola."
+            "value" : "LinkedIn otworzy formularz dodawania licencji lub certyfikatu. Skopiuj do niego dane z każdego pola."
           }
         },
         "pt" : {
@@ -3273,7 +3332,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię i nazwisko"
+            "value" : "Imię i nazwisko"
           }
         },
         "pt" : {
@@ -3331,7 +3390,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię i nazwisko na certyfikatach"
+            "value" : "Imię i nazwisko na certyfikatach"
           }
         },
         "pt" : {
@@ -3389,7 +3448,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie porównujemy imienia i nazwiska z dokumentem tożsamości."
+            "value" : "Nie porównujemy imienia i nazwiska z dokumentem tożsamości."
           }
         },
         "pt" : {
@@ -3407,6 +3466,7 @@
       }
     },
     "No certificates yet" : {
+      "comment" : "Heading above the requirements for a first certificate",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3741,7 +3801,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobacz certyfikat w pełnym rozmiarze"
+            "value" : "Zobacz certyfikat w pełnym rozmiarze"
           }
         },
         "pt" : {
@@ -3813,6 +3873,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paylaş"
+          }
+        }
+      }
+    },
+    "Study at least half the lessons" : {
+      "comment" : "The minimum share actually studied to earn a certificate",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestens die Hälfte der Lektionen lernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estudiar al menos la mitad de las lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étudier au moins la moitié des leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studia almeno metà delle lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンの半分以上を学習する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨의 절반 이상 학습하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przerób co najmniej połowę lekcji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estudar pelo menos metade das aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerin en az yarısını çalış"
           }
         }
       }
@@ -4109,6 +4228,65 @@
         }
       }
     },
+    "Win the required challenges" : {
+      "comment" : "Challenge requirement to earn a certificate",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die erforderlichen Herausforderungen gewinnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganar los desafíos requeridos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remporter les défis requis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinci le sfide richieste"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "必要なチャレンジに勝つ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필수 챌린지에서 이기기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wygraj wymagane wyzwania"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vencer os desafios necessários"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerekli meydan okumaları kazan"
+          }
+        }
+      }
+    },
     "Your full name" : {
       "localizations" : {
         "de" : {
@@ -4150,7 +4328,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje imię i nazwisko"
+            "value" : "Twoje imię i nazwisko"
           }
         },
         "pt" : {
@@ -4208,7 +4386,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię i nazwisko, które mają widnieć na certyfikacie"
+            "value" : "Imię i nazwisko, które mają widnieć na certyfikacie"
           }
         },
         "pt" : {

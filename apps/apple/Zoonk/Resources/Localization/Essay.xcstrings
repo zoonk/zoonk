@@ -49,7 +49,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**%1$@** z %2$@"
+            "value" : "**%1$@** z %2$@"
           }
         },
         "pt" : {
@@ -179,7 +179,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@"
+            "value" : "%1$@ z %2$@"
           }
         },
         "pt" : {
@@ -906,7 +906,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "0 z %lld wierszy"
+            "value" : "0 z %lld wierszy"
           }
         },
         "pt" : {
@@ -1022,7 +1022,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krótkie ćwiczenie z tego, czego właśnie się nauczyłeś. Pojawi się tutaj, gdy będzie gotowe."
+            "value" : "Krótkie ćwiczenie z tego, czego właśnie się nauczyłeś. Pojawi się tutaj, gdy będzie gotowe."
           }
         },
         "pt" : {
@@ -1388,7 +1388,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "około %1$lld z %2$lld wierszy"
+            "value" : "około %1$lld z %2$lld wierszy"
           }
         },
         "pt" : {
@@ -1453,7 +1453,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "około %1$lld z %2$lld wierszy · może się nie zmieścić na papierze"
+            "value" : "około %1$lld z %2$lld wierszy · może się nie zmieścić na papierze"
           }
         },
         "pt" : {
@@ -1518,7 +1518,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "około %1$lld z %2$lld wierszy · końcówka nie będzie sprawdzana"
+            "value" : "około %1$lld z %2$lld wierszy · końcówka nie będzie sprawdzana"
           }
         },
         "pt" : {
@@ -2042,7 +2042,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kryteria i punktacja z oficjalnego ogłoszenia."
+            "value" : "Kryteria i punktacja z oficjalnego ogłoszenia."
           }
         },
         "pt" : {
@@ -2100,7 +2100,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kryteria i punktacja z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń."
+            "value" : "Kryteria i punktacja z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń."
           }
         },
         "pt" : {
@@ -2333,7 +2333,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmieszcz się w %@ wierszach"
+            "value" : "Zmieszcz się w %@ wierszach"
           }
         },
         "pt" : {
@@ -2391,7 +2391,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmieszcz się w limicie wierszy"
+            "value" : "Zmieszcz się w limicie wierszy"
           }
         },
         "pt" : {
@@ -2566,7 +2566,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z oficjalnego ogłoszenia."
+            "value" : "Z oficjalnego ogłoszenia."
           }
         },
         "pt" : {
@@ -2624,7 +2624,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń."
+            "value" : "Z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń."
           }
         },
         "pt" : {
@@ -3148,7 +3148,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedź pozostaje na tym urządzeniu i zapisze się, gdy znów będziesz online."
+            "value" : "Odpowiedź pozostaje na tym urządzeniu i zapisze się, gdy znów będziesz online."
           }
         },
         "pt" : {
@@ -3619,7 +3619,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minimum punktów potrzebne do zdania egzaminu pisemnego: łącznie %1$@ z %2$@ pkt"
+            "value" : "Minimum punktów potrzebne do zdania egzaminu pisemnego: łącznie %1$@ z %2$@ pkt"
           }
         },
         "pt" : {
@@ -5726,7 +5726,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta odpowiedź jest za krótka, żeby ją ocenić. Dopisz więcej i wyślij ją ponownie."
+            "value" : "Ta odpowiedź jest za krótka, żeby ją ocenić. Dopisz więcej i wyślij ją ponownie."
           }
         },
         "pt" : {
@@ -6784,7 +6784,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Napisz odpowiedź w wymaganej formie"
+            "value" : "Napisz odpowiedź w wymaganej formie"
           }
         },
         "pt" : {
@@ -7017,7 +7017,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia z pisania"
+            "value" : "Ćwiczenia z pisania"
           }
         },
         "pt" : {
@@ -7208,6 +7208,64 @@
         }
       }
     },
+    "You can write your answer tomorrow." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst deine Antwort morgen schreiben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes escribir tu respuesta mañana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux écrire ta réponse demain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi scrivere la tua risposta domani."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日、答えを書けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일 답을 쓰셔도 돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz napisać odpowiedź jutro."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode escrever sua resposta amanhã."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevabını yarın yazabilirsin."
+          }
+        }
+      }
+    },
     "You wrote “%@” (%@)" : {
       "comment" : "Under a correction: what the learner wrote, then the kind of error, like \"grammar\".",
       "localizations" : {
@@ -7269,64 +7327,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” yazdın (%2$@)"
-          }
-        }
-      }
-    },
-    "You’ll have more tomorrow." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Morgen gibt es wieder mehr."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mañana tendrás más."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu pourras en faire corriger d’autres demain."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Domani potrai farne altri."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "明日また採点できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내일 다시 이용할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jutro będzie można ocenić więcej prac."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amanhã você terá mais."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yarın daha fazla değerlendirme yapabileceksin."
           }
         }
       }
@@ -7489,7 +7489,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informator egzaminacyjny się zmienił, więc tego pytania nie ma już w twoim planie. Nie zostało ocenione."
+            "value" : "Informator egzaminacyjny się zmienił, więc tego pytania nie ma już w twoim planie. Nie zostało ocenione."
           }
         },
         "pt" : {

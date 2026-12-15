@@ -1,6 +1,9 @@
 "use client";
 
-import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/program-limits";
+import {
+  MAX_PROGRAM_OUTPUT_LENGTH,
+  PROGRAM_TIME_LIMIT_MS,
+} from "@zoonk/core/library/activities/programs/program-limits";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
@@ -72,10 +75,10 @@ export function SqlPlaygroundActivity({
   const editorId = useId();
   const { fields } = content;
   const isChecked = phase === "checked";
-  // A query written here stays through its check; one reopened later has only its saved result.
   const opensToAnswer = useFirstValue(!isChecked);
+  const savedQuery = answer?.kind === "rows" ? answer.query : null;
   const runtime = useSandboxRuntime("sql");
-  const [query, setQuery] = useState(phase === "explore" ? fields.solution : "");
+  const [query, setQuery] = useState(phase === "explore" ? fields.solution : (savedQuery ?? ""));
   const [state, setState] = useState<QueryState>(() => stateFromAnswer(answer));
   const editorRun = useEditorRun({ isChecked, onAnswerChange });
   const { isRunning, isStale } = editorRun;
@@ -120,7 +123,13 @@ export function SqlPlaygroundActivity({
 
     if (run.status === "done") {
       setState(run);
-      editorRun.show(query, { columns: run.result.columns, kind: "rows", rows: run.result.rows });
+
+      editorRun.show(query, {
+        ...run.result,
+        kind: "rows",
+        ...(query.length <= MAX_PROGRAM_OUTPUT_LENGTH && { query }),
+      });
+
       return;
     }
 

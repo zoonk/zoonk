@@ -36,6 +36,7 @@ function RowsBody(props: BodyProps & { label: string }) {
           picker.toggle(changed);
         }
       }}
+      readOnly={props.readOnly}
       value={draft.picks}
     />
   );

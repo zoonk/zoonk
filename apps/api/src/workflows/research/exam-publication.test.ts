@@ -22,8 +22,51 @@ import {
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { ensureExamWords } from "./exam-words";
 import { publishWithExamWords } from "./publish-exam-words";
+import { recordExamDaysStep } from "./steps/exam-days-step";
 
 describe(publishWithExamWords, () => {
+  it("publishes a provisional lookup with its day named in the registered language", async () => {
+    const date = "2099-06-10";
+    const source = await sourceFixture({ extractedText: `Предварительное расписание\n${date}` });
+
+    const exam = await examBlueprintFixture({
+      ...EGE_ROW,
+      edition: { ...EGE_ROW.edition, dates: [], year: 2099 },
+      sourceId: source.id,
+    });
+
+    const key = { examBlueprintId: exam.id, language: "en" };
+
+    await prisma.examBlueprintWords.create({
+      data: { ...key, registered: true, words: EGE_WORDS },
+    });
+
+    vi.mocked(translateExamWords).mockResolvedValue(
+      taskResult({ words: { "Основной период": "Main sitting" } }),
+    );
+
+    await publishWithExamWords(
+      (deferred) =>
+        recordExamDaysStep({
+          deferred,
+          examBlueprintId: exam.id,
+          finding: {
+            dates: [{ date, label: "Основной период", passage: date }],
+            oneDatePerCandidate: false,
+            source: { title: null, url: source.url! },
+            status: "official",
+          },
+          sourceId: source.id,
+        }),
+      { contentScope: "shared" },
+      "later",
+    );
+
+    await expect(loadLearnerBlueprint({ ...key, wording: "store" })).resolves.toMatchObject({
+      edition: { dates: [], expectedFrom: { dates: [{ date, label: "Main sitting" }] } },
+    });
+  });
+
   it("registers before the first model call and words a racing lookup before it is published", async () => {
     const exam = await examBlueprintFixture(EGE_ROW);
     const key = { examBlueprintId: exam.id, language: "en" };

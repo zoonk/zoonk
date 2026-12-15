@@ -1,4 +1,5 @@
 import {
+  mistakeIdeasInputSchema,
   mistakePracticeAnswerInputSchema,
   mistakePracticeFinishInputSchema,
   mistakePracticeInputSchema,
@@ -24,7 +25,7 @@ export const mistakePaths = {
   "/me/mistake-practice": {
     get: {
       description:
-        "Open, replayable mistakes, with misses from earlier learner-local days before today's. A notebook run has up to 50 original questions. A block scope keeps the remaining entries from that block's frozen list in order. A mock scope includes only a finished mock's mistakes.",
+        "The round's recorded progress in answer order and its remaining original questions. A new notebook round starts with earlier learner-local days before today's misses. A block scope keeps the remaining entries from that block's frozen list in order. A mock scope includes only a finished mock's mistakes.",
       operationId: "getCurrentUserMistakePractice",
       requestParams: { query: mistakePracticeInputSchema },
       responses: {
@@ -62,6 +63,24 @@ export const mistakePaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Finish a mistake practice run",
+      tags: ["Mistakes"],
+    },
+  },
+  "/me/mistake-practice/ideas": {
+    post: {
+      operationId: "acknowledgeMistakeIdeas",
+      requestBody: {
+        content: { "application/json": { schema: mistakeIdeasInputSchema } },
+        required: true,
+      },
+      responses: {
+        "204": { description: "The lesson recap was seen" },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "404": notFoundResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Record a lesson recap during mistake practice",
       tags: ["Mistakes"],
     },
   },

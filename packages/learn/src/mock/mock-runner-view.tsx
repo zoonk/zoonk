@@ -201,8 +201,7 @@ function UnsureButton() {
 function RunnerFooter({ onHandIn }: { onHandIn: () => void }) {
   const t = useExtracted();
   const { runner } = useMockScreen();
-  const total = runner.view.current?.questions.length ?? 0;
-  const isLastQuestion = runner.position >= total - 1;
+  const isLastQuestion = runner.lastQuestion;
   const isLastSection = runner.view.sections.at(-1)?.status === "current";
   const waiting = !runner.moves.canAdvance;
 

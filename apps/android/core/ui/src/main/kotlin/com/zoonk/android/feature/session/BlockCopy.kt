@@ -19,6 +19,7 @@ import com.zoonk.api.models.StudyCheckpointMockUnitCall
 /** A checkpoint's facts whichever of its two shapes the API sent (with or without a mock's identity). */
 private class Checkpoint(
     val weekly: Boolean,
+    val trickster: Boolean,
     val mock: Boolean,
     val rematch: Boolean,
     val call: Boolean,
@@ -29,11 +30,15 @@ private val StudyBlock.checkpointFacts: Checkpoint?
     get() =
         when (val checkpoint = checkpoint) {
             is StudyCheckpoint.StudyCheckpointMockValue -> {
-                with(checkpoint.value) { Checkpoint(kind.value == WEEKLY, mock, rematch, call, unitCall) }
+                with(
+                    checkpoint.value,
+                ) { Checkpoint(kind.value == WEEKLY, weeklyActivity?.value == "trickster", mock, rematch, call, unitCall) }
             }
 
             is StudyCheckpoint.StudyCheckpointLessonValue -> {
-                with(checkpoint.value) { Checkpoint(kind.value == WEEKLY, mock, rematch, call, unitCall) }
+                with(
+                    checkpoint.value,
+                ) { Checkpoint(kind.value == WEEKLY, weeklyActivity?.value == "trickster", mock, rematch, call, unitCall) }
             }
 
             null -> {
@@ -74,6 +79,7 @@ fun blockTitle(block: StudyBlock): String {
                 unitCall != null -> unitCallName(unitCall.characterName, unitCall.scenarioTitle).title
                 checkpoint.weekly && checkpoint.call -> stringResource(R.string.session_block_conversation)
                 checkpoint.call -> stringResource(R.string.session_block_call)
+                checkpoint.weekly && !checkpoint.trickster -> stringResource(R.string.checkpoint_weekly)
                 checkpoint.rematch -> stringResource(R.string.session_block_rematch)
                 else -> stringResource(R.string.checkpoint_trickster)
             }

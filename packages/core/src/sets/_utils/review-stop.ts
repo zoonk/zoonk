@@ -32,27 +32,6 @@ async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) 
   return { lessonDone, record, studied: lessons.length > 0 };
 }
 
-function getAfterKey({
-  lessonDone,
-  stops,
-}: {
-  lessonDone: boolean;
-  stops: readonly GoalStop[];
-}): string | null {
-  const nextLesson = stops.find(
-    (stop) => stop.kind === "lesson" && (stop.status === "todo" || stop.status === "active"),
-  );
-
-  if (!lessonDone) {
-    return nextLesson?.key ?? null;
-  }
-
-  const firstOpen = stops.findIndex((stop) => stop.status === "todo" || stop.status === "active");
-  const before = firstOpen === -1 ? stops.at(-1) : stops[firstOpen - 1];
-
-  return before?.key ?? null;
-}
-
 function toReviewStop({
   afterKey,
   block,
@@ -117,6 +96,22 @@ function toReviewDay({
   };
 }
 
+function reviewPosition({
+  lessonDone,
+  nextIndex,
+  stops,
+}: {
+  lessonDone: boolean;
+  nextIndex: number;
+  stops: readonly GoalStop[];
+}) {
+  const nextLesson = stops[nextIndex]?.kind === "lesson" ? stops[nextIndex] : null;
+  const before = nextIndex === -1 ? stops.at(-1) : stops[nextIndex - 1];
+  const afterKey = (lessonDone ? before : nextLesson)?.key ?? null;
+
+  return { afterKey, waitsForLesson: !lessonDone && nextLesson !== null };
+}
+
 /**
  * The goal's one Review of its local day. Before it's claimed it's worked out from what's due; once
  * started it reads from its block for the rest of the day, and a skipped one is gone.
@@ -126,6 +121,7 @@ export async function loadReviewStop({
   facts,
   goal,
   longTask,
+  nextIndex,
   readReviewClaims,
   readReviewPlan,
   readReviewStructure,
@@ -134,6 +130,7 @@ export async function loadReviewStop({
 }: Omit<NextContext, "now"> & {
   /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
   longTask: boolean;
+  nextIndex: number;
   /**
    * False when only whether there's a Review matters while it waits for the day's lesson: its
    * questions are then left unchosen when a mistake already makes one (`sizeReviewStop`).
@@ -143,7 +140,7 @@ export async function loadReviewStop({
 }): Promise<ReviewStop | null> {
   const { lessonDone, record, studied } = await loadReviewDay({ client, facts, goal });
   const key = getReviewKey(toIsoDate(facts.today));
-  const afterKey = getAfterKey({ lessonDone, stops });
+  const { afterKey, waitsForLesson } = reviewPosition({ lessonDone, nextIndex, stops });
 
   if (record?.reviewClaimedAt) {
     const blocks = await client.studySessionBlock.findMany({
@@ -179,11 +176,7 @@ export async function loadReviewStop({
     return null;
   }
 
-  const hasLessonAhead = stops.some(
-    (stop) => stop.kind === "lesson" && (stop.status === "todo" || stop.status === "active"),
-  );
-
-  const status = lessonDone || !hasLessonAhead ? "todo" : "later";
+  const status = waitsForLesson ? "later" : "todo";
   const day = toReviewDay({ facts, goal, readReviewClaims, readReviewPlan, readReviewStructure });
 
   if (!sized && status === "later") {

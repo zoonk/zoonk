@@ -100,9 +100,11 @@
     <string name="activities_geometry_molecule_loose">%1$s has no bonds.</string>
     <string name="activities_geometry_molecule_example">One correct build</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">%1$d bond in all, counting a double bond as two.</item>
-        <item quantity="other">%1$d bonds in all, counting a double bond as two.</item>
+        <item quantity="one">%1$d bond in all.</item>
+        <item quantity="other">%1$d bonds in all.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">A double bond counts as two.</string>
+    <string name="activities_geometry_molecule_count_triple">A triple bond counts as three.</string>
 
     <string name="activities_geometry_badge_move_curve">Move a line</string>
     <string name="activities_geometry_line_move">Move the line %1$s</string>

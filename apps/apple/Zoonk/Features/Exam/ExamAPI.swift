@@ -37,10 +37,16 @@ struct MockWriting: Equatable, Sendable {
   let status: Status
 }
 
-enum MockStepOutcome: String, Decodable, Sendable {
-  case next
-  case finished
-  case expired
+/// A section handed in or the mock finished: the mock as the step left it, the same as its read.
+struct MockStep: Sendable {
+  enum Outcome: String, Decodable, Sendable {
+    case next
+    case finished
+    case expired
+  }
+
+  let outcome: Outcome?
+  let view: MockView
 }
 
 enum MockPlanOfferOutcome: Equatable, Sendable {
@@ -228,15 +234,13 @@ struct ExamAPI {
     }
   }
 
-  func submitSection(token: String, blockId: String, section: Int) async throws -> MockStepOutcome?
-  {
+  /// Nil for a section already handed in elsewhere: the mock as it stands says where it is.
+  func submitSection(token: String, blockId: String, section: Int) async throws -> MockStep? {
     try await clients.perform(token: token) { client in
       switch try await client.submitMockSection(
         path: .init(blockId: blockId, section: section), body: .json(.init(timeZone: timeZone)))
       {
-      case .ok(let response):
-        return MockStepOutcome(rawValue: try response.body.json.status.rawValue)
-      // A section already handed in elsewhere: the mock as it stands says where it is.
+      case .ok(let response): return try Self.step(try response.body.json)
       case .conflict: return nil
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
@@ -245,19 +249,24 @@ struct ExamAPI {
     }
   }
 
-  func finish(token: String, blockId: String) async throws -> MockStepOutcome? {
+  func finish(token: String, blockId: String) async throws -> MockStep? {
     try await clients.perform(token: token) { client in
       switch try await client.finishMock(
         path: .init(blockId: blockId), body: .json(.init(timeZone: timeZone)))
       {
-      case .ok(let response):
-        return MockStepOutcome(rawValue: try response.body.json.status.rawValue)
+      case .ok(let response): return try Self.step(try response.body.json)
       case .conflict: return nil
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
       }
     }
+  }
+
+  private static func step(_ step: Components.Schemas.MockStep) throws -> MockStep {
+    MockStep(
+      outcome: MockStep.Outcome(rawValue: step.status.rawValue),
+      view: try PracticeJSON.recode(step.mock))
   }
 
   func endBreak(token: String, blockId: String) async throws {

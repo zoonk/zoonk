@@ -60,9 +60,11 @@
   "activities_geometry_molecule_atom": "1291863c4f5a867d28ea67909ff17c891898ea6138396e380c75eff3b5861edb",
   "activities_geometry_molecule_atom_bonds": "31ecf897255d69796cfe9dfc0ab82c8a483b36e80920e86386ade37bd1246e61",
   "activities_geometry_molecule_bonds": "50a78425f1e4ccec476df3280c6a01a55616b37746a459b36ecab1990c471a11",
-  "activities_geometry_molecule_bonds_in_all": "787edfdbc593c4342b73619621941aaf630fa5209bb6e48f8a92168c1c932f43",
+  "activities_geometry_molecule_bonds_in_all": "15bcffca6f6e438c5a85c3bef3d83e505af062967482c1bbc19aa528bbc0a577",
   "activities_geometry_molecule_build": "ce5c07dc1887a58b65fab64d3aae0dbb6a6f97e7071299fe5e911eb313ed4620",
   "activities_geometry_molecule_built": "266efa534027fa64a9884ffe4131554c0977c0dc0b224a734a91090e3aec8dda",
+  "activities_geometry_molecule_count_double": "0e98b0e5c491330cbb8f0889f47834f80ba1a03f8bd19889fb63a8d543c3a219",
+  "activities_geometry_molecule_count_triple": "73ae6f37e6947757361e241a6a906c3cf2c1c1c01a4413077cee10d3de561b86",
   "activities_geometry_molecule_double_bond": "df9cf9d8338a5d292f8a78ae299d118e0ea8d40f59f4dedf3c0c0ac1e6fbf2ce",
   "activities_geometry_molecule_example": "15301e0a3cc6419bce2a21818faf132627c5000c1b8ef4cb01c875003c1b6db0",
   "activities_geometry_molecule_full": "de1ea01336ed37db2b0c06e0249511e7fbd47d7aca1e1a8351e08a46a5a92118",
@@ -197,10 +199,12 @@
     <string name="activities_geometry_molecule_loose">%1$s não tem ligações.</string>
     <string name="activities_geometry_molecule_example">Uma montagem correta</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
-        <item quantity="one">%1$d ligação no total, contando uma ligação dupla como duas.</item>
-        <item quantity="many">%1$d ligações no total, contando uma ligação dupla como duas.</item>
-        <item quantity="other">%1$d ligações no total, contando uma ligação dupla como duas.</item>
+        <item quantity="one">Ao todo, %1$d ligação.</item>
+        <item quantity="many">Ao todo, %1$d ligações.</item>
+        <item quantity="other">Ao todo, %1$d ligações.</item>
     </plurals>
+    <string name="activities_geometry_molecule_count_double">Uma ligação dupla conta como duas.</string>
+    <string name="activities_geometry_molecule_count_triple">Uma ligação tripla conta como três.</string>
     <string name="activities_geometry_badge_move_curve">Mover uma linha</string>
     <string name="activities_geometry_line_move">Mover a linha %1$s</string>
     <string name="activities_geometry_line_unmoved_line">%1$s não se moveu.</string>

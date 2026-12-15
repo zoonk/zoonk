@@ -44,7 +44,7 @@ export function useGoalCreation() {
     onLimit,
     run,
   }: {
-    onCreated: (goalId: string) => void;
+    onCreated: (goalId: string, goalIds?: string[]) => void;
     onLimit?: () => void;
     run: () => Promise<CreateGoalsOutcome>;
   }) => {
@@ -58,7 +58,7 @@ export function useGoalCreation() {
       const outcome: CreateGoalsOutcome = data ?? { status: "failed" };
 
       if (outcome.status === "created") {
-        const open = () => onCreated(outcome.goalId);
+        const open = () => onCreated(outcome.goalId, outcome.goalIds);
 
         if (shown.current?.()) {
           open();
@@ -94,5 +94,12 @@ export function useGoalCreation() {
     }
   };
 
-  return { clearActiveGoalsError, clearError: () => setError(null), create, error, isCreating };
+  return {
+    clearActiveGoalsError,
+    clearError: () => setError(null),
+    create,
+    error,
+    isCreating,
+    setError,
+  };
 }

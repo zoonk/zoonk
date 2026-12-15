@@ -21,8 +21,8 @@ function useTextScale(ref: RefObject<HTMLElement | null>): number {
   return scale;
 }
 
-export function useChartSize() {
-  const { ref, width: boxWidth } = useMeasuredWidth<HTMLDivElement>();
+export function useChartSize(options?: { measureBeforePaint?: boolean }) {
+  const { ref, width: boxWidth } = useMeasuredWidth<HTMLDivElement>(undefined, options);
   const scale = useTextScale(ref);
 
   return { boxWidth, ref, scale, width: boxWidth / scale };

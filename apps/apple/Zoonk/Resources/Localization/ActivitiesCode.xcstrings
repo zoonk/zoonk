@@ -101,7 +101,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się wczytać: %@. Sprawdź połączenie i spróbuj ponownie."
+            "value" : "Nie udało się wczytać: %@. Sprawdź połączenie i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -225,7 +225,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, brak w twoim wyniku"
+            "value" : "%@, brak w twoim wyniku"
           }
         },
         "pt" : {
@@ -349,7 +349,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odczytano %1$lld z %2$lld linii wejściowych."
+            "value" : "Odczytano %1$lld z %2$lld linii wejściowych."
           }
         },
         "pt" : {
@@ -734,7 +734,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Program w języku %1$@ ma %#@lines@. Edytuj swoje wiersze, uruchom program i porównaj to, co wyświetli, z oczekiwanym wynikiem: %3$@"
+            "value" : "Program w języku %1$@ ma %#@lines@. Edytuj swoje wiersze, uruchom program i porównaj to, co wyświetli, z oczekiwanym wynikiem: %3$@"
           },
           "substitutions" : {
             "lines" : {
@@ -1006,7 +1006,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Program w języku %1$@ ma %#@lines@. Uruchom go, aby zobaczyć, co wyświetli."
+            "value" : "Program w języku %1$@ ma %#@lines@. Uruchom go, aby zobaczyć, co wyświetli."
           },
           "substitutions" : {
             "lines" : {
@@ -1306,7 +1306,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie zgadza się z oczekiwanym wynikiem"
+            "value" : "Nie zgadza się z oczekiwanym wynikiem"
           }
         },
         "pt" : {
@@ -1655,7 +1655,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oczekiwany wynik w tej kolejności"
+            "value" : "Oczekiwany wynik w tej kolejności"
           }
         },
         "pt" : {
@@ -1779,7 +1779,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wejście, odczytano %1$lld z %2$lld wierszy"
+            "value" : "Wejście, odczytano %1$lld z %2$lld wierszy"
           }
         },
         "pt" : {
@@ -1966,7 +1966,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiersz %1$lld. Sprawdź interpunkcję i dopasowanie cudzysłowów w tym wierszu. %2$@"
+            "value" : "Wiersz %1$lld. Sprawdź interpunkcję i dopasowanie cudzysłowów w tym wierszu. %2$@"
           }
         },
         "pt" : {
@@ -2025,7 +2025,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zgadza się z oczekiwanym wynikiem"
+            "value" : "Zgadza się z oczekiwanym wynikiem"
           }
         },
         "pt" : {
@@ -2257,7 +2257,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Najpierw przewidź wynik. Potem przejdź o krok dalej i zobacz, co się stanie."
+            "value" : "Najpierw przewidź wynik. Potem przejdź o krok dalej i zobacz, co się stanie."
           }
         },
         "pt" : {
@@ -2433,7 +2433,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odczytano w tym kroku"
+            "value" : "Odczytano w tym kroku"
           }
         },
         "pt" : {
@@ -2723,7 +2723,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do uruchomienia kodu w %@ potrzebujesz połączenia."
+            "value" : "Do uruchomienia kodu w %@ potrzebujesz połączenia."
           }
         },
         "pt" : {
@@ -2956,7 +2956,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Słowa kluczowe SQL, tabele i kolumny"
+            "value" : "Słowa kluczowe SQL, tabele i kolumny"
           }
         },
         "pt" : {
@@ -3137,7 +3137,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krok %1$lld z %2$lld"
+            "value" : "Krok %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -3202,7 +3202,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krok %1$lld z %2$lld. Wykonano linię %3$lld."
+            "value" : "Krok %1$lld z %2$lld. Wykonano linię %3$lld."
           }
         },
         "pt" : {
@@ -3260,7 +3260,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cofnij się o krok"
+            "value" : "Cofnij się o krok"
           }
         },
         "pt" : {
@@ -3318,7 +3318,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejdź o krok dalej"
+            "value" : "Przejdź o krok dalej"
           }
         },
         "pt" : {
@@ -3376,7 +3376,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejdź o krok dalej, by sprawdzić, czy masz rację."
+            "value" : "Przejdź o krok dalej, by sprawdzić, czy masz rację."
           }
         },
         "pt" : {
@@ -3683,7 +3683,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Program został zatrzymany, bo działał zbyt długo. Czy w kodzie jest pętla, która nigdy się nie kończy?"
+            "value" : "Program został zatrzymany, bo działał zbyt długo. Czy w kodzie jest pętla, która nigdy się nie kończy?"
           }
         },
         "pt" : {
@@ -4119,25 +4119,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zapytanie trwało ponad %lld sekundy i zostało przerwane."
+                  "value" : "Zapytanie trwało ponad %lld sekundy i zostało przerwane."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zapytanie trwało ponad %lld sekund i zostało przerwane."
+                  "value" : "Zapytanie trwało ponad %lld sekund i zostało przerwane."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zapytanie trwało ponad %lld sekundę i zostało przerwane."
+                  "value" : "Zapytanie trwało ponad %lld sekundę i zostało przerwane."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zapytanie trwało ponad %lld sekundy i zostało przerwane."
+                  "value" : "Zapytanie trwało ponad %lld sekundy i zostało przerwane."
                 }
               }
             }
@@ -4274,7 +4274,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten program jest zbyt długi, żeby go uruchomić. Skróć go i spróbuj ponownie."
+            "value" : "Ten program jest zbyt długi, żeby go uruchomić. Skróć go i spróbuj ponownie."
           }
         },
         "pt" : {

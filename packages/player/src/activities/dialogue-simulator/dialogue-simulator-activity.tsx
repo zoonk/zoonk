@@ -48,7 +48,7 @@ function ChatLine({
       {isThem && (
         <span
           aria-hidden="true"
-          className="bg-viz-secondary-soft text-viz-secondary flex size-9 shrink-0 items-center justify-center rounded-full"
+          className="bg-viz-secondary-soft text-viz-secondary hidden size-9 shrink-0 items-center justify-center rounded-full @xs:flex"
         >
           <UserRound className="size-4" />
         </span>
@@ -88,47 +88,49 @@ export function DialogueSimulatorActivity({
   const expectedIds = expectedInteraction(expected, "selection")?.ids ?? [];
 
   return (
-    <ActivityCanvas className="gap-4" labelId={labelId}>
-      <div className="flex flex-col gap-3">
-        <p className="text-muted-foreground flex items-start gap-1.5 text-xs">
-          <LineMarker>
-            <MapPin aria-hidden="true" className="size-3.5" />
-          </LineMarker>
-          {fields.scene}
-        </p>
+    <>
+      <ActivityCanvas className="@container gap-4" labelId={labelId}>
+        <div className="flex flex-col gap-3">
+          <p className="text-muted-foreground flex items-start gap-1.5 text-xs">
+            <LineMarker>
+              <MapPin aria-hidden="true" className="size-3.5" />
+            </LineMarker>
+            {fields.scene}
+          </p>
 
-        <ol aria-label={t("The conversation so far")} className="flex flex-col gap-3">
-          {fields.lines.map((line, index) => (
-            <ChatLine
-              canSpeak={canSpeak}
-              key={`${line.speaker}-${line.text}`}
-              line={line}
-              onSpeak={() => speech.toggle(`line-${String(index)}`, [line.text])}
-              speechState={speech.stateFor(`line-${String(index)}`)}
-            />
-          ))}
-        </ol>
-      </div>
+          <ol aria-label={t("The conversation so far")} className="flex flex-col gap-3">
+            {fields.lines.map((line, index) => (
+              <ChatLine
+                canSpeak={canSpeak}
+                key={`${line.speaker}-${line.text}`}
+                line={line}
+                onSpeak={() => speech.toggle(`line-${String(index)}`, [line.text])}
+                speechState={speech.stateFor(`line-${String(index)}`)}
+              />
+            ))}
+          </ol>
+        </div>
 
-      <PlayerChoiceSceneOptions
-        ariaLabel={t("Your reply")}
-        isChecked={isChecked}
-        onSelect={(id) =>
-          onAnswerChange(id === selectedId ? null : { ids: [id], kind: "selection" })
-        }
-        options={fields.replies.map((reply) => ({
-          content: <PlayerChoiceSceneOptionText>{reply.text}</PlayerChoiceSceneOptionText>,
-          isCorrect: expectedIds.includes(reply.id),
-          key: reply.id,
-        }))}
-        selectedKey={selectedId}
-      />
+        <PlayerChoiceSceneOptions
+          ariaLabel={t("Your reply")}
+          isChecked={isChecked}
+          onSelect={(id) =>
+            onAnswerChange(id === selectedId ? null : { ids: [id], kind: "selection" })
+          }
+          options={fields.replies.map((reply) => ({
+            content: <PlayerChoiceSceneOptionText>{reply.text}</PlayerChoiceSceneOptionText>,
+            isCorrect: expectedIds.includes(reply.id),
+            key: reply.id,
+          }))}
+          selectedKey={selectedId}
+        />
 
-      {canSpeak && best && (
-        <div
-          className={cn("flex items-center gap-2", !isChecked && "invisible")}
-          inert={!isChecked}
-        >
+        <ActivityTextAlternative>
+          {t("A conversation: {scene}. Choose the reply that fits.", { scene: fields.scene })}
+        </ActivityTextAlternative>
+      </ActivityCanvas>
+      {isChecked && canSpeak && best && (
+        <div className="flex items-center gap-2">
           <ActivitySpeakButton
             label={t("Hear the best reply")}
             onClick={() => speech.toggle("best", [best.text])}
@@ -137,10 +139,6 @@ export function DialogueSimulatorActivity({
           <span className="text-muted-foreground text-sm">{t("Hear the best reply")}</span>
         </div>
       )}
-
-      <ActivityTextAlternative>
-        {t("A conversation: {scene}. Choose the reply that fits.", { scene: fields.scene })}
-      </ActivityTextAlternative>
-    </ActivityCanvas>
+    </>
   );
 }

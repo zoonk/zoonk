@@ -85,7 +85,7 @@ function UnsavedAnswers() {
 }
 
 /** What the lesson's header ends with on every screen, the story's header at its end included. */
-export function LessonHeaderEnd({ saves }: { saves: LessonSaves | null }) {
+function LessonHeaderEnd({ saves }: { saves: LessonSaves | null }) {
   return (
     <>
       <UnsavedAnswers />

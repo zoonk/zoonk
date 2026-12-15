@@ -29,6 +29,7 @@ import com.zoonk.android.feature.savedlessons.SavedLessons
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -69,7 +70,7 @@ fun LessonsScreen(
                 goalId != null -> {
                     // `finishedOn` is the goal's local day, and the summary is read again at its midnight.
                     val today = LocalDate.now(read.timeZone?.let(ZoneId::of) ?: ZoneId.systemDefault())
-                    Lessons(goalId, today, opensOnSaved, app) { navigator.open(AppRoute.Lesson(it.toString())) }
+                    Lessons(goalId, today, opensOnSaved, app, navigator)
                 }
 
                 summary is LoadState.Failed -> {
@@ -91,9 +92,10 @@ private fun Lessons(
     today: LocalDate,
     opensOnSaved: Boolean,
     app: AppContainer,
-    onOpen: (UUID) -> Unit,
+    navigator: AppNavigator,
 ) {
     var saved by rememberSaveable(goalId) { mutableStateOf(opensOnSaved) }
+    val onOpen = { id: UUID -> navigator.open(AppRoute.Lesson(id.toString())) }
     val saves = rememberLessonSaves(app.savedLessons, goalId, app.snackbars)
     val listState = rememberLazyListState()
     val header = @Composable { LessonsHeader(saved) { saved = it } }
@@ -101,7 +103,7 @@ private fun Lessons(
     if (saved) {
         SavedLessons(goalId, app.savedLessons, app.completedLessons, saves, header, onOpen)
     } else {
-        CompletedLessons(goalId, today, app.completedLessons, saves, listState, header, onOpen)
+        CompletedLessons(goalId, today, app.completedLessons, saves, listState, header, { navigator.showRoot(AppTab.Today) }, onOpen)
     }
 }
 

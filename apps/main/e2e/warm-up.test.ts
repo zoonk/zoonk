@@ -237,17 +237,17 @@ test("a learner who guessed on the session's first lesson wait sees every step d
   await page.context().close();
 });
 
-test("a learner whose first lesson is written before the plan starts it from the wait", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
-  const lesson = await libraryLessonFixture({
-    contentStatus: "completed",
-    title: "Why birds sing at dawn",
-  });
+for (const stopped of [false, true]) {
+  test(`a learner starts lesson 1 while the plan ${stopped ? "has stopped" : "is building"}`, async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const lesson = await libraryLessonFixture({
+      contentStatus: "completed",
+      title: "Why birds sing at dawn",
+    });
 
-  await openPlanWait({
-    events: [
+    const events: StreamEvent[] = [
       {
         lessonId: lesson.id,
         lessonTitle: lesson.title,
@@ -255,18 +255,29 @@ test("a learner whose first lesson is written before the plan starts it from the
         step: "writeFirstLesson",
       },
       { lessonId: lesson.id, status: "completed", step: "firstLessonReady" },
-    ],
-    openingLessonId: lesson.id,
-    page,
-    userId: noProgressUser.id,
+    ];
+
+    if (stopped) {
+      events.push({ reason: "aiGenerationFailed", status: "error", step: "workflowError" });
+    }
+
+    await openPlanWait({ events, openingLessonId: lesson.id, page, userId: noProgressUser.id });
+
+    const note = page.getByText("Your plan will be waiting when you finish.");
+
+    if (stopped) {
+      await expect(page.getByRole("heading", { name: "Building your plan stopped" })).toBeVisible();
+      await expect(page.getByRole("button", { exact: true, name: "Try again" })).toBeVisible();
+      await expect(note).toHaveCount(0);
+    } else {
+      await expect(note).toBeVisible();
+    }
+
+    await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
+
+    await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}`, "u"));
   });
-
-  await expect(page.getByText("Your plan will be waiting when you finish.")).toBeVisible();
-
-  await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
-
-  await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}`, "u"));
-});
+}
 
 test("a failed first lesson stops writing even when the goal replays its start", async ({
   noProgressUser,

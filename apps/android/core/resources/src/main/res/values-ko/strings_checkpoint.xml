@@ -24,8 +24,6 @@
   "checkpoint_right_of": "4ced48c4921c1bb9d827e4401ebcc5733e04e50655003c6de37a9709f9e2197f",
   "checkpoint_right_to_win": "75b559cb7c2c3e24a205b8631f9561a4a89e28d5983d1ce254096d54090d62a8",
   "checkpoint_shield": "8a6e0c0ffdc5467bba037d808bf4c3b0876bfdfdb1c00506bc4f05b5d836b5ae",
-  "checkpoint_shield_broken": "51c3325f3e771922ffc75505f55f6b3f9dd9df7c80124c2a08775be86fa95dbf",
-  "checkpoint_shield_held": "0f7ede17f26bbc1f609e7265d276df3553faf8e6e99915c2b9007cad5c728f0b",
   "checkpoint_shield_value": "bfef6cb0d9937922ff80cfc08f28712a6b54487a6cb2815855c56f048c84637c",
   "checkpoint_trickster": "61a23d1c03a9c7bd98863763aac374f2c66555a97157a67e5cb211c842b459fa",
   "checkpoint_weekly": "7dbc69a96e093d2b62a0e9498b875741b2d5099bfd5038f409d45432ac0fdeea",
@@ -75,10 +73,6 @@
     <plurals name="checkpoint_more_and_he_wins">
         <item quantity="other">%d번 더 틀리면 트릭스터가 이겨요</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
-    <string name="checkpoint_shield_broken">방패가 깨졌어요</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it. -->
-    <string name="checkpoint_shield_held">방패가 버텼어요</string>
     <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
     <string name="checkpoint_misses">오답</string>
     <!-- The misses so far (%1$d), out of the number that loses the duel (%2$d). -->

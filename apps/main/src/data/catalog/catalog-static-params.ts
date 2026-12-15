@@ -46,6 +46,11 @@ export async function getCourseStaticParams(lang: string) {
   );
 }
 
+/** No card is drawn at build: one placeholder makes Next keep each course's card from its first request. */
+export function getCourseShareCardStaticParams() {
+  return [{ brandSlug: UNLISTED_ROUTE.brandSlug, courseSlug: UNLISTED_ROUTE.courseSlug }];
+}
+
 export async function getChapterStaticParams(lang: string) {
   const outlines = await getPrerenderedOutlines(lang);
 

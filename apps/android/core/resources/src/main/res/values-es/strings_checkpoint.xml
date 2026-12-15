@@ -24,8 +24,6 @@
   "checkpoint_right_of": "3fd257346b57fa31e3f30abe82ffbf78dafcb81482208e717d36193bf4ff3bd0",
   "checkpoint_right_to_win": "a9defa2ce0053b9a00f82771019cb150c969086684b14320f272d14226803a97",
   "checkpoint_shield": "11ed5b66d8b2fe3fd6ad664281948d9e84de90d1ce4b1bd7a2ee32317066b4d6",
-  "checkpoint_shield_broken": "36e19db7c0c892db75cc88cf687f3b466e359d868f1954e3912a056da1428a93",
-  "checkpoint_shield_held": "98f199351283dfb04eda0fbfc2559f95888a861bc3f3dc1d0ba3706e84fdf9e1",
   "checkpoint_shield_value": "8db880d9c2d564482d9d9c46af44290d7969c612543e818e6e6cd6efc9371091",
   "checkpoint_trickster": "182ebd2ba38bcb64330c4cba99ab872d60b957e3a1c75b0c2a08f46bdd0fa0df",
   "checkpoint_weekly": "293a3ecad2122ccd51b6cf99d9f1e7f4eb925e68301a193e18994a549d877231",
@@ -85,10 +83,6 @@
         <item quantity="many">Con %d errores más, gana el Tramposo</item>
         <item quantity="other">Con %d errores más, gana el Tramposo</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
-    <string name="checkpoint_shield_broken">Escudo roto</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it. -->
-    <string name="checkpoint_shield_held">Su escudo resistió</string>
     <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
     <string name="checkpoint_misses">Errores</string>
     <!-- The misses so far (%1$d), out of the number that loses the duel (%2$d). -->

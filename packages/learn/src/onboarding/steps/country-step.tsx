@@ -40,7 +40,7 @@ function getRows({
 }
 
 /**
- * Picking doesn't move on, unlike the other one-answer steps: a mis-tap would start a course about
+ * Continue confirms the pick: a mis-tap would start a course about
  * the wrong country. Skip uses the language's own country and is never asked again; an exam's
  * plans from the exam's name alone.
  */
@@ -50,6 +50,7 @@ export function CountryStep({
   language,
   onAnswer,
   pending,
+  picked: initialCountry,
   subject,
   suggested,
 }: {
@@ -59,12 +60,13 @@ export function CountryStep({
   language: string;
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
+  picked: CountryChoice | null;
   subject: string;
   suggested: readonly SuggestedCountry[];
 }) {
   const t = useExtracted();
-  const [other, setOther] = useState<CountryChoice | null>(null);
-  const [code, setCode] = useState<string | null>(null);
+  const [other, setOther] = useState(initialCountry);
+  const [code, setCode] = useState(initialCountry?.code ?? null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const pickedInPicker = useRef(false);

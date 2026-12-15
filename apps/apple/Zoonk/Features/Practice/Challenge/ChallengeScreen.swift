@@ -37,7 +37,7 @@ struct ChallengeScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(.notFound):
           PracticeRedirect { hooks.navigate(.today) }
         case .failed(let error):
@@ -117,19 +117,10 @@ struct ChallengeScreen: View {
       }
 
       if isWriting {
-        HStack(spacing: 12) {
-          ProgressView()
-          VStack(alignment: .leading) {
-            Text(
-              "Getting your challenge ready", tableName: "Practice"
-            )
-            .typeStyle(.body.weight(.semibold))
-            Text(
-              "It starts here when it’s ready.", tableName: "Practice",
-              comment: "A challenge waits for its questions."
-            )
-            .typeStyle(.note).foregroundStyle(.mutedForeground)
-          }
+        let title = Text("Getting your challenge ready", tableName: "Practice")
+        VStack(alignment: .leading, spacing: 12) {
+          title.typeStyle(.sectionTitle).accessibilityAddTraits(.isHeader)
+          QuestionWritingMeter(title: title, seconds: 32)
         }
       }
 
@@ -245,10 +236,6 @@ struct ChallengeScreen: View {
         hooks.navigate(.subscription)
       }
     } else if challenge.status == .done, let blockId = challenge.blockId {
-      if let status = statusLine(challenge) {
-        ChallengeStatusLine(status: status)
-      }
-
       PracticeMainButton(
         title: LocalizedStringResource(
           "See result", table: "Practice")
@@ -470,7 +457,7 @@ struct ChallengeScreen: View {
     if let passMark {
       facts.append(
         String(
-          localized: "\(passMark) to win", table: "Practice", locale: .appLanguage))
+          localized: "\(passMark) goals to win", table: "Practice", locale: .appLanguage))
     }
 
     return facts

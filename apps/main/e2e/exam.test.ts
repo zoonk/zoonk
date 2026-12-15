@@ -63,10 +63,9 @@ test.describe("Exam goal", () => {
       const handingIn = await holdServerActions(page, isHandIn);
       await playMock({ answers: mock.answers, page });
 
-      const handIn = page
-        .getByRole("complementary", { name: "Answer sheet" })
-        .getByRole("button", { name: "Hand in" });
+      const handIn = page.getByRole("button", { exact: true, name: "Hand in" });
 
+      await expect(page.getByRole("alertdialog")).toBeHidden();
       await expect(handIn).toBeDisabled();
 
       const heldHandIn = await handingIn.intercepted;
@@ -110,9 +109,17 @@ test.describe("Exam goal", () => {
 
       const review = page.getByRole("region", { name: "To review" });
 
-      await expect(
-        review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u }),
-      ).toBeVisible();
+      const wrongAnswer = review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u });
+
+      await expect(wrongAnswer).toHaveAttribute("aria-expanded", "false");
+
+      await wrongAnswer.click();
+
+      await expect(wrongAnswer).toHaveAttribute("aria-expanded", "true");
+
+      await wrongAnswer.click();
+
+      await expect(wrongAnswer).toHaveAttribute("aria-expanded", "false");
 
       await expect(
         review.getByRole("button", { name: /Question 2\b.+Right.+Not sure$/u }),

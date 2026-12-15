@@ -118,7 +118,7 @@ export const findTopicFrequencyTask: Task<
     first: "quality",
     reads: "Code: the planner drops the least-asked topics first",
     reason: "Wrong frequencies cut the wrong topics for every learner of the exam",
-    waits: "Nobody: the shared-exam research workflow",
+    waits: "Exam research waits for every subject before it can update the plan",
   },
   score: scoreTopicFrequency,
   testCases: TEST_CASES,

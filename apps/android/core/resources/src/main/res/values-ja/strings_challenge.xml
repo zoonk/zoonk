@@ -11,8 +11,8 @@
   "challenge_call_passed": "e1b9b96c16280a0da4514ce837f8671ce1ff412b38986e3f4a35fb5d65380c79",
   "challenge_call_result": "9a52988808947615849c24ffb540e5f317c2e796662a1ef2a103c05920d81e90",
   "challenge_call_title": "cadc038734ff60da5bb33f9b9aa099e7c62936270b72b25c3a4118aed798a798",
-  "challenge_call_to_win": "2a416cd6e57ee21734a512983479ec57052f06fe5d81244c9007c0a1a512b4c4",
   "challenge_continue": "50e93dbda420ed72d3d5d7f130c81764fe2f1d983bfc224f11abdbbe029dc66f",
+  "challenge_goals_to_win": "c98cc40155f4e8c4789feaffd9fc2682e53165a17fa827ffe8881766a87f7634",
   "challenge_mock_gate": "172c3f4df70146a82262e9ca464f0fcb4433edec5e353d58980171956ae8939f",
   "challenge_opens_after_lessons": "2562f4e266becf99471fb01920e8b7a98b07ac5fac2dcd3421bde8c56d573b19",
   "challenge_prize": "ed077f5a1d467b38ba7ce0711b13df9ca0068bf265d8aac91e4d283167087934",
@@ -30,8 +30,6 @@
   "challenge_win_line_recordings": "c3591687a24d39ee9e204080b45efc47f69cbd87326fefa701082fcd2d9dbbad",
   "challenge_win_line_right": "766a35c405fa3c313fafffa48c7584d674328bfa166d6da1a93f1cbfc65e7a49",
   "challenge_writing": "4a502696f6c0c8146867e662795b7964ae34bc7b169c8e220c67abc46ae34f46",
-  "challenge_writing_detail": "424e328af6877e079c906f7e8137d7658f7e023f69b2262365cfa8994dd9f47e",
-  "challenge_writing_line": "3d476c719dab90f4273dc8298767207aa0c9223c4910b91aaf97a8841b7f17ab",
   "challenge_writing_questions": "60696047270cb46b9dd013ec5714d24fed474a37ee7e4435e1cfb51c915a2989",
   "challenge_writing_title": "172f905563852747b96e6be269c980bec98be1e636dd5c57ee459ee63eb52ff8"
 }
@@ -39,9 +37,7 @@
 <resources>
     <string name="challenge_writing">チャレンジを作成しています</string>
     <string name="challenge_writing_questions">学んだ内容の問題を作成しています</string>
-    <string name="challenge_writing_line">出題するスキルを選んでいます…</string>
     <string name="challenge_writing_title">チャレンジを準備しています</string>
-    <string name="challenge_writing_detail">準備ができたら、ここで始まります。</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">トリックスターに勝つ</string>
     <string name="challenge_weekly_detail">学習した内容の問題です。</string>
@@ -76,7 +72,9 @@
         <item quantity="other">%d個の目標</item>
     </plurals>
     <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">目標を%1$s個達成で勝利</string>
+    <plurals name="challenge_goals_to_win">
+        <item quantity="other">勝利に必要な%d個の目標</item>
+    </plurals>
     <string name="challenge_call_goals_title">伝えること</string>
     <string name="challenge_call_passed">チャレンジクリア</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->

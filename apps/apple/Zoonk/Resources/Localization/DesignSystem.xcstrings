@@ -257,7 +257,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -396,25 +396,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z rzędu bez błędu"
+                  "value" : "%lld z rzędu bez błędu"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z rzędu bez błędu"
+                  "value" : "%lld z rzędu bez błędu"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z rzędu bez błędu"
+                  "value" : "%lld z rzędu bez błędu"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z rzędu bez błędu"
+                  "value" : "%lld z rzędu bez błędu"
                 }
               }
             }
@@ -1253,7 +1253,7 @@
       }
     },
     "Fixed" : {
-      "comment" : "[mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook.",
+      "comment" : "[mistake-status] One word at a verdict's end: this mistake is fixed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1264,7 +1264,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corregidos"
+            "value" : "Corregido"
           }
         },
         "fr" : {
@@ -1276,7 +1276,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corretti"
+            "value" : "Corretto"
           }
         },
         "ja" : {
@@ -1294,7 +1294,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawione"
+            "value" : "Poprawiony"
           }
         },
         "pt" : {
@@ -1412,7 +1412,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie"
+            "value" : "W trakcie"
           }
         },
         "pt" : {
@@ -1723,64 +1723,6 @@
         }
       }
     },
-    "Mistake fixed. It leaves your notebook." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fehler korrigiert. Er wird aus deinem Fehlerheft entfernt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Error corregido. Se elimina de tu cuaderno."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erreur corrigée. Elle est retirée de ton carnet d’erreurs."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Errore corretto. Viene rimosso dal tuo quaderno degli errori."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "間違いを克服しました。間違いノートから外れます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오답을 고쳤어요. 오답 노트에서 지워져요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Błąd poprawiony. Znika z twojego zeszytu błędów."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erro corrigido. Ele sai do seu caderno."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yanlış düzeltildi. Yanlış defterinden çıkarıldı."
-          }
-        }
-      }
-    },
     "No characters left" : {
       "comment" : "VoiceOver: a text field took all the characters it can",
       "localizations" : {
@@ -2058,7 +2000,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisano w zeszycie błędów"
+            "value" : "Zapisano w zeszycie błędów"
           }
         },
         "pt" : {
@@ -2123,7 +2065,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krok %1$lld z %2$lld"
+            "value" : "Krok %1$lld z %2$lld"
           }
         },
         "pt" : {

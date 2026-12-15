@@ -1,3 +1,4 @@
+import { GoalExampleLink } from "@/components/public/goal-form";
 import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type PlateName } from "@/lib/public/plate-stills";
@@ -58,18 +59,22 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
     }),
     hero: (
       <ExampleTabs
-        formId={FEATURE_FORM_ID}
         label={t("Example goals")}
-        tabs={EXAMPLES.map(({ slug }) => ({
-          fill: goals[slug],
-          id: slug,
-          name: solutions[slug].name,
-        }))}
+        tabs={EXAMPLES.map(({ slug }) => ({ id: slug, name: solutions[slug].name }))}
       >
         {EXAMPLES.map(({ plate, slug }) => (
           <div key={slug}>
             <div className="st-asked">
-              <Said lead={t("I want to")} words={goals[slug]} />
+              <Said
+                lead={t("I want to")}
+                words={
+                  <GoalExampleLink
+                    className="st-goal-choice hit-area relative"
+                    formId={FEATURE_FORM_ID}
+                    words={goals[slug]}
+                  />
+                }
+              />
             </div>
             <Stage notes={notesFor(plate)} solo>
               <Plate

@@ -40,7 +40,7 @@
   "conversation_below_level": "df6085ab98d57072b5c863a25ff1e92f1931757b6e99db753660907aaed523f8",
   "conversation_better": "9478d390cb22def63a50fad9e5d2393b7317876b20a182041478973f906ef120",
   "conversation_brain_power": "5242adc7b4fbf59e162235ff66607a72582b7a1fbd41eb7dd38714fa374a7907",
-  "conversation_brief_note": "d23e1f4671f19d4af770225e5b74117fdbafb765aa8d473277cff76dfb3d6fa1",
+  "conversation_brief_note": "dc66c14fab1eb04a31054840706fad2be9d55cd265e58c177ecf409719198669",
   "conversation_by_criterion": "15f5a2a58abb3c82d421f02056a9f8915d3876dccc74cd6cbd61daa7e5f17b58",
   "conversation_call": "baab600f7ca62e174150a4edc026d1489c7c8b8480a430e139c521139a2ae91f",
   "conversation_call_again": "df66222e3136e54551157a85a7181f53ece57d002690dfed03c5ff9c399fbb15",
@@ -82,7 +82,6 @@
   "conversation_estimate": "8ffcce38bcd8537f87ceacac88ab4e483b2dcad805ce2a00e678b295a27dac0a",
   "conversation_every_criterion": "fb8d9657b35bb130633e427ede4982083ba41dcf62654745f3973209f4b2e251",
   "conversation_exam_task_title": "a49e4b8b97a0d70feb3daeb550eb5ac4a168403112ba4ca7776a10c623b4aa8f",
-  "conversation_focus": "b231b6bd8a510c47ec42527b89c0734c82c74f6a548e0228877d255b71525977",
   "conversation_get_across": "4666731528aa12893bb418d511ab702f1b774387cfc1b6760e8f4e88556bcf28",
   "conversation_get_ready": "ef5159c01f27d999d51fe1c4aa6b61ddbf4a5150b7624e50355fff5f57a02682",
   "conversation_get_ready_description": "cf3352ef953d2e80a80dc29ccff53843982a21a554292477246c9939f1a05a92",
@@ -177,7 +176,8 @@
   "conversation_type_instead": "8f04dee3e5d6f6505ef0bd305fa26fc6fa1bbee2a770f25aa704f53c382b4941",
   "conversation_type_reply": "95a84fbff16ebc154383b90c594dc0f7312b5cd482d6a6070cd501706ac81c57",
   "conversation_type_reply_hint": "da16e558cef6817551b2a10979ddd8eacdeafbf39a1a7d92b6bb6b92b9fee570",
-  "conversation_typed_note": "d1dfc8542fcfa0ae97b42c061eb9a6426a49c1ba544f6ce545bca1bb3749ab69",
+  "conversation_typed_fluency": "23e60ccd46f6cc111edf095ab1770757400effe5f95e2acfb7b53abb5fd8ef69",
+  "conversation_typed_note": "51a792c635055eac1ee4ff0657b7b73098e98f7b931988e94860ca2af8bb8dca",
   "conversation_unit_challenge": "be2f467de3625bf94a18fdacc7f157cd215504f41eb482dba0fc85dcdf322ea0",
   "conversation_weekly": "834654e755cc822708ac8c2009b9ece393c92e4ef62889e47da0d091cc51d8f7",
   "conversation_went_well": "af1de03cb819e336a868938dfefafe9c3025e9da82a98f0c22b8552058f06ccb",
@@ -186,18 +186,10 @@
   "conversation_wrap_up_done": "9d46347acdcb3fcf9e7562e901a7d50ed590d8c141134c6ef9557045997caee3",
   "conversation_wrap_up_time": "2d5e2d87f04ba53543602687a7e8fb9f73d815a519b18218d9f302c05ea8e254",
   "conversation_writing_call": "f46a257482e04b874341f9606fb7b473dea95cebbc765bbd9f79c821b55c1562",
-  "conversation_writing_call_line_1": "c3a55597c79a10e1e17d4735259c594a492417e788eaba5328f718ae42d001d9",
-  "conversation_writing_call_line_2": "3a807e651416d5021506d6781a31e192dd9d7f78a7f4985bf7741a12f6886717",
-  "conversation_writing_call_line_3": "3043575e3ddcd36b1a7adb7a89c454f12da763f3de650327c1a027ce91fadaf3",
-  "conversation_writing_call_line_4": "19c4c097c40b505bfc8c7767bcba275211d3e5aca2249dbb55d2332517b03369",
   "conversation_writing_call_phase": "be18bc80cde2d29ccdd952c9722ec0f299e7d64f24f0fa91e5c0feb2dda2cbc2",
   "conversation_writing_feedback": "654faea88cff8b3daf1f598460082bb6d13629b5f7691ac539c5d4e1e8197a4e",
   "conversation_writing_feedback_slow": "4b4bbe8d82f05ffa39ea7ca94b591395b15959ff2461ac355bc360bc2a5bb6a4",
   "conversation_writing_task": "47e44f129d5abe547eedb2c14d6aefbe185c28e21301496e264f55808e8992cf",
-  "conversation_writing_task_line_1": "bdb4cc60d5e5af4d327a468fca0fa8645fa9691ec4f8b04f4f5a4d4ab2f0b655",
-  "conversation_writing_task_line_2": "141168f71590cc181b1a07f7ee9ffdb39bfe09ab5858a7570c137fbdc8075c12",
-  "conversation_writing_task_line_3": "0c249adff03a3353c0b418e9e5b85c91666cf3c3391e2123af8fb0b19c31b40b",
-  "conversation_writing_task_line_4": "a4c1348ce005c0fde450a13ea76fc9d464dd9d5aa2b5012699ccfdd95284b7c2",
   "conversation_writing_task_phase": "5757e30f970fe18f711a985d146a2079e53078c8a89b224be6a2ba9a0d21214f",
   "conversation_you_said": "59a56fbd1a62bfa368aa749a3342918be81d65b1f1d57fdf43219c77c0333c56",
   "conversation_you_said_label": "fca51cb2f4707099ce09c2b8ec95d4017ebdaec4625a43eef69938aaeaf56b8a",
@@ -340,10 +332,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_opens_here">Yaklaşık yarım dakika sürer.</string>
     <string name="conversation_writing_call">Sohbetini hazırlıyoruz</string>
     <string name="conversation_writing_call_phase">Seviyene uygun bir sohbet hazırlıyoruz</string>
-    <string name="conversation_writing_call_line_1">Kiminle konuşacağını seçiyoruz…</string>
-    <string name="conversation_writing_call_line_2">Karşındaki kişinin ilk sözlerini hazırlıyoruz…</string>
-    <string name="conversation_writing_call_line_3">Neler anlatacağını seçiyoruz…</string>
-    <string name="conversation_writing_call_line_4">Yardımcı olacak ifadeler ekliyoruz…</string>
     <!-- Exam speaking tasks: an official exam's speaking task practiced on a call, with an AI in the examiner's place. -->
     <!-- The exam and the task's place in its paper, such as "DELE B2 · Task 2 of 4". -->
     <string name="conversation_exam_task_title">%1$s · Bölüm %2$s / %3$s</string>
@@ -382,9 +370,9 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">%1$s seviyesine yakın</string>
     <string name="conversation_below_level">%1$s seviyesinin altında</string>
     <string name="conversation_level_line">Bu ölçeklerde %1$s puan, %2$s düzeyine karşılık gelir.</string>
-    <string name="conversation_typed_note">Cevaplarını yazarak verdiğin için bu tahminde nasıl konuştuğun değerlendirilmedi.</string>
-    <string name="conversation_brief_note">Cevabın kısa olduğu için bu tahmin pek kesin değil.</string>
-    <string name="conversation_focus">Öncelik</string>
+    <string name="conversation_typed_fluency">Tüm cevaplarını yazdığın için akıcılığını puanlamadık.</string>
+    <string name="conversation_typed_note">Tüm cevaplarını yazarak verdiğin için telaffuzunu puanlamadık.</string>
+    <string name="conversation_brief_note">Cevapların kısa olduğu için bu yalnızca kaba bir tahmin. Resmî bir puan değil.</string>
     <string name="conversation_not_rated">Değerlendirilmedi</string>
     <string name="conversation_estimate">Bu bir tahmin, resmî puan değil.</string>
     <string name="conversation_work_on_first">Önce bunun üzerinde çalış</string>
@@ -406,10 +394,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_mock_repetition">Cümle tekrarı</string>
     <string name="conversation_writing_task">Bölümünü hazırlıyoruz</string>
     <string name="conversation_writing_task_phase">Sınavdaki gibi bir kart hazırlıyoruz</string>
-    <string name="conversation_writing_task_line_1">Yeni bir konu seçiyoruz…</string>
-    <string name="conversation_writing_task_line_2">Kartın yönergelerini hazırlıyoruz…</string>
-    <string name="conversation_writing_task_line_3">Değerlendiricinin söyleyeceklerini hazırlıyoruz…</string>
-    <string name="conversation_writing_task_line_4">Yardımcı olacak ifadeler ekliyoruz…</string>
     <string name="conversation_time_used">%1$s</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_argue_view">Bir bakış açısını savun</string>

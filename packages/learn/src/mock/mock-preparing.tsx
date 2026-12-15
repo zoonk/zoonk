@@ -9,7 +9,6 @@ import { sumOf } from "@zoonk/utils/number";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { GateWords } from "../_components/subscribe-gate";
-import { useAppLocale } from "../_utils/locale";
 import { useFormatDuration } from "../_utils/time-format";
 import { getPhaseProgress } from "../generation/_utils/phase-progress";
 import { FollowedRun } from "../generation/generation-follower";
@@ -74,7 +73,6 @@ export function MockWritingProgress({ run, title }: { run: GenerationRun; title?
 }
 
 function PaperProgress({ name, run }: { name: string; run: GenerationRun }) {
-  const locale = useAppLocale();
   const step = useGenerationStepLabel({ kind: "mockPaper", run });
   const value = useGenerationProgress({ kind: "mockPaper", run });
   const progress = getPhaseProgress({ definition: getGenerationKind("mockPaper"), run });
@@ -88,7 +86,7 @@ function PaperProgress({ name, run }: { name: string; run: GenerationRun }) {
       <div aria-live="off" className="flex flex-col gap-1.5">
         <GenerationTimelineProgress
           aria-label={name}
-          locale={locale}
+          className="*:h-1.5"
           statuses={progress.phases.map((phase) => phase.status)}
           value={value}
           weights={weights}

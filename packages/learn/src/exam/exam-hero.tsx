@@ -167,8 +167,8 @@ function Days() {
     return (
       <>
         <MonthFacts />
-        <Countdown />
         <DateTag />
+        <Countdown />
       </>
     );
   }
@@ -184,8 +184,8 @@ function Days() {
   return (
     <div className="flex flex-col items-start gap-3">
       <DayLeaves />
-      <Countdown />
       <DateTag />
+      <Countdown />
     </div>
   );
 }

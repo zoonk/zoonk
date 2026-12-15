@@ -255,7 +255,7 @@ private struct CertificateDetail: View {
             Text(
               "Change", tableName: "Certificates", comment: "Changes the name on the certificates"
             )
-            .underline()
+            .softLink()
             .typeWeight(.semibold)
           }
         }
@@ -384,7 +384,7 @@ private struct CertificateHeading: View {
         if isIssued {
           // Details' date form, kept on one line.
           Text(
-            "Certificate of completion, issued on \(facts.completedOnDay.replacing(" ", with: "\u{00A0}")).",
+            "Certificate of completion, issued on \(facts.completedOnLong.replacing(" ", with: "\u{00A0}")).",
             tableName: "Certificates",
             comment:
               "Under an issued certificate's heading; the argument is a date like October 28, 2026"
@@ -428,7 +428,7 @@ private struct CertificateDetails<Name: View, Link: View, Footer: View>: View {
         ),
         isData: true
       ) {
-        Text(facts.completedOnDay)
+        Text(facts.completedOnLong)
       }
 
       if let lessons = facts.lessonsStudied, lessons > 0 {
@@ -561,8 +561,6 @@ private struct CertificateMeaning: View {
     ]
   }
 
-  // The title scrolls with its paragraphs, as main's: a plain list pins a section's header, and
-  // at the largest sizes this one would cover a third of the screen.
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: paragraphSpacing) {

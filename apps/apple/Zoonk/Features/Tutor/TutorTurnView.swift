@@ -14,7 +14,7 @@ struct TutorTurnView: View {
       answer
 
       // A card comes with the words that say it, never alone under "Thinking…".
-      if turn.answer != nil || turn.status != .running {
+      if turn.showsCards {
         if let change = turn.planChange {
           TutorPlanChangeCard(change: change, turnID: turn.id, conversation: conversation)
         }
@@ -395,12 +395,8 @@ struct TutorAnswerBlock: Identifiable {
     var parsed = answer.text
     let formulas = answer.formulas
 
-    for run in parsed.runs where run.link != nil {
-      if linksEnabled {
-        parsed[run.range].underlineStyle = .single
-      } else {
-        parsed[run.range].link = nil
-      }
+    if !linksEnabled {
+      parsed.link = nil
     }
 
     var blocks: [TutorAnswerBlock] = []

@@ -7,8 +7,8 @@ import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
-import { finishMock } from "./finish-mock";
 import { mockConditionsSchema } from "./mock-contract";
 
 describe("starting a mock linked to a study block", () => {
@@ -71,7 +71,9 @@ describe("starting a mock linked to a study block", () => {
 
     await answerRight({ blockId, count: picked.length });
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({ status: "finished" });
+    await expect(finishAndSettle({ blockId, input: {} })).resolves.toMatchObject({
+      status: "finished",
+    });
 
     const finished = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
 

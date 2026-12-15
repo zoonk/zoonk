@@ -65,10 +65,10 @@
   "mock_result_question": "f4656bc925827e27795ab38659520e49d2d0a022df00028a95355dd877a74b29",
   "mock_result_range": "8f36ee05597f0fa726cd0d40f04d04d2db81a51e5beef083613d08e57cfb7c0e",
   "mock_result_range_estimated": "7d89dc6ef35d325afe6b144bbc72b73d9649a48e9e55c75f44f305e3cf078662",
+  "mock_result_range_help": "ed1bd68ce140ab9ba0c08a0d9a8b97713b1b565efc921aac2db59ab0136ab418",
   "mock_result_raw_points": "c7044fd8ea85317395179d5bd48bac713f8648c64320bfaf9a7a9e1b9d7094b6",
   "mock_result_relative": "684add3e67132ffc713095fbb4fa2505d0e89c15bff631ea8b95aa9c431ff25e",
   "mock_result_repeats": "6c25a3b8b0e00361f1990d0a74890e312dc9a9d9a35a5fea0523a3fdfde053f3",
-  "mock_result_review": "3cf1715025f3ef563733ae65c0051750ae50e1afd45d5e5384eeefbeeaca312a",
   "mock_result_right": "12d802ad5fcdf78c298f9d7a09db1cb01f8ca904ae79fb7a017f52fd2686dd73",
   "mock_result_right_answers": "ff8122efd37fad4f5d9d678159b4812f2dbc6cc6585e97ccbfce05e7dded9463",
   "mock_result_right_of": "2ca2c78a181f73212375b5a7ed88a8f010dde4222981d0b43b636c7226942d6d",
@@ -92,8 +92,8 @@
   "mock_result_timing": "777a30942dca7105ee772b207f5b8cf16e69d854fcb8c19a42c1f7b2140fe814",
   "mock_result_timing_area": "1544a7cc6b150c9392ad7fc24c21be7f25cff310563845b9b29a661c92ce46e6",
   "mock_result_to_pass": "d980a49d7525bc326ffac981f1636abc3bc06a217ebc9545f6a3fa4679b34194",
-  "mock_result_typed_estimate": "9fc78ef40aedce61d35ffe3aa3c9a4f8c55596d134540916766d037c57b3f53b",
-  "mock_result_typed_no_estimate": "323380b2c2c9492aa595e7aeea5bd6baf8ff0e93fab9320313d249cf58662178",
+  "mock_result_typed_estimate": "77ccec08ba8c64c3eb83f94fb7df17d8717582894ecb2864169d17986cdb4ddd",
+  "mock_result_typed_no_estimate": "8683bd7b3020ccc6ef0bcdfa551f5ee404301746aa46c2df332d3cbf1eefce54",
   "mock_result_unjudged_percent": "095df53ccbd1416593892abf5ff05ddec666b729e9fb9e60d8a8b194d69decd6",
   "mock_result_unjudged_points": "bd21981a4f3b0f1dbcb5b081d76dbd5fea1e403d3f667cb2c0e7088d36371557",
   "mock_result_unjudged_points_decimal": "0586bcf31f3a25faa740554b1c472f2ef107cd2d49bfd3561d0ac750d6311dcd",
@@ -264,7 +264,6 @@
         <item quantity="other">Wenn du die Antworten, bei denen du dir unsicher warst, leer gelassen hättest, hättest du %1$s Punkte mehr bekommen.</item>
     </plurals>
     <string name="mock_result_keep_answering">Mit den Antworten, bei denen du dir unsicher warst, hast du trotzdem Punkte bekommen. Beantworte sie also weiterhin.</string>
-    <string name="mock_result_review">Fragen zum Wiederholen</string>
     <string name="mock_result_question">Frage %1$d</string>
     <string name="mock_result_left_blank">Du hast keine Antwort gegeben.</string>
     <string name="mock_result_grading">Wir bewerten deinen Text nach den Kriterien der Prüfung. Das kann bis zu 30 Sekunden dauern.</string>
@@ -278,9 +277,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Geschätzter Score, von 0 bis %1$s</string>
     <string name="mock_result_not_every_task">Nicht alle Aufgaben wurden bearbeitet, deshalb gibt es für diesen Prüfungsteil keine Schätzung.</string>
-    <string name="mock_result_typed_no_estimate">Du hast bei mindestens einer Aufgabe getippt. Dabei lässt sich nicht beurteilen, wie du sprichst. Deshalb gibt es für den Prüfungsteil Sprechen keine Schätzung. Sprich beim nächsten Mal bei jeder Aufgabe, um eine Schätzung zu erhalten.</string>
+    <string name="mock_result_typed_no_estimate">Anhand getippter Antworten konnten wir weder deine Aussprache noch deinen Redefluss bewerten. Sprich bei jeder Aufgabe, um eine Einschätzung zu bekommen.</string>
     <string name="mock_result_task_not_graded">Eine Aufgabe konnte nicht bewertet werden, deshalb gibt es für den Prüfungsteil Sprechen keine Schätzung.</string>
-    <string name="mock_result_typed_estimate">Du hast bei mindestens einer Aufgabe getippt. Die Schätzung berücksichtigt deshalb nicht, wie du bei dieser Aufgabe gesprochen hast.</string>
+    <string name="mock_result_typed_estimate">Bei Aufgaben, bei denen du nur getippt hast, haben wir deine Aussprache nicht bewertet.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">Für diesen Prüfungsteil und Hören zusammen sind mindestens %1$s von %2$s Punkten nötig.</string>
     <string name="mock_result_pass_paper">Für diesen Prüfungsteil sind mindestens %1$s Punkte nötig.</string>
@@ -309,4 +308,5 @@
     </plurals>
     <string name="mock_result_after">Nach dieser Probeprüfung</string>
     <string name="mock_result_continue">Weiter</string>
+    <string name="mock_result_range_help">Die Schätzung berücksichtigt den Schwierigkeitsgrad der Fragen, die du beantwortet hast. Selbst wenn du alle richtig beantwortest, kannst du bei einem schwierigeren Test noch einen höheren Score erreichen.</string>
 </resources>

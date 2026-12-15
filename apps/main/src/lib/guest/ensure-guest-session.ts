@@ -24,7 +24,7 @@ async function startGuestSession(): Promise<GuestSession> {
     return { learnerId: data.user.id, status: "ready" };
   }
 
-  const { authClient } = await import("@zoonk/auth/client");
+  const { authClient } = await import("@zoonk/auth/client/guest");
   const { data: guest, error } = await authClient.signIn.anonymous();
 
   if (error || !guest) {

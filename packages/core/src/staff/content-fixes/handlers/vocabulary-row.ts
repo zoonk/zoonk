@@ -1,5 +1,6 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
+import { readingSelect, wordReading } from "../../../library/language/_utils/word-reading";
 
 export type VocabularyModel = "Sentence" | "Word";
 
@@ -8,6 +9,8 @@ export const UNIT_KIND = { Sentence: "sentence", Word: "word" } as const;
 export const TABLE = { Sentence: sql`sentences`, Word: sql`words` } as const;
 
 export type VocabularyRow = {
+  reading?: ReturnType<typeof wordReading>;
+  readingKey?: string;
   organization: { slug: string };
   organizationId: string;
   romanization: string | null;
@@ -27,8 +30,12 @@ export async function loadRow(
   } as const;
 
   if (model === "Word") {
-    const word = await db.word.findUnique({ select: { ...select, word: true }, where: { id } });
-    return word && { ...word, text: word.word };
+    const word = await db.word.findUnique({
+      select: { ...select, ...readingSelect, word: true },
+      where: { id },
+    });
+
+    return word && { ...word, reading: wordReading(word), text: word.word };
   }
 
   const sentence = await db.sentence.findUnique({

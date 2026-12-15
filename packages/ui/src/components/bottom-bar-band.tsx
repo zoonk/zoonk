@@ -179,7 +179,7 @@ function useAnswerAboveBar() {
     const observer = new ResizeObserver(() => {
       const height = bar.offsetHeight;
 
-      if (height > last.height) {
+      if (height > last.height && band.current?.childElementCount) {
         getScroller(bar)?.scrollBy({ top: height - last.height });
       }
 

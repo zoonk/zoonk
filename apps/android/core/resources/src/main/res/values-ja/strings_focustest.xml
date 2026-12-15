@@ -5,10 +5,12 @@
   "focustest_answer_more": "aa91eeedcd984c06caa4339176e5114d92aad0d781ab4e7aae04b1e2985dcf1d",
   "focustest_answers_saved_title": "40f34a806d43630fa65ff5e1e0bd70002adfdf41b1c320bd400139ef0b1e10f9",
   "focustest_change_focus": "e51e3c863ce815bffe38b6ec0085f896e8c7dde0f2652f979959d82e7bb1a87e",
+  "focustest_changed": "c55917a951d11485395f1763e2dc808e5374f6c6fcd6a93d738ca90a137f18ee",
   "focustest_chip_current": "08d6744ffbb2100e9daef231ad35d01c6665610d0cb033216ffbb9f08b067025",
   "focustest_chip_current_single": "406cc8abbdf16f4e83a279e720730322cccf09a6132d1f01815511af9e6aa4b8",
   "focustest_chip_declined": "9318ff96daa6841be89ee6b937d0bf770d93fc67ae6cca3c17f8118edc525fdb",
   "focustest_chip_hand_picked": "27ec62e2739521042caa60d1b986fc5d4239257fadb2cc9ca56a8609b438457c",
+  "focustest_confirmed": "b99f13efadfbf9d5e18d278d2935a94dfab54b29642a33338f7f3d806634dda5",
   "focustest_continue": "6bc438b4ec7185210692dfad54a4405461f3b4c345d668bd1292c6929337f215",
   "focustest_done": "3b2296a23999741bfb64e805ca5a95dc09dbc8618728b9a201995a8e3b68eccb",
   "focustest_find_focus": "b7f0560eeba4f27b346cf99f7e7d5afeb12892843b204807095d7e1cf49c91b9",
@@ -140,4 +142,6 @@
     <string name="focustest_chip_declined">なし</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">追加の問題</string>
+    <string name="focustest_changed">回答によって、提案された重点分野が変わりました。</string>
+    <string name="focustest_confirmed">提案された重点分野は変わりませんでした。</string>
 </resources>

@@ -216,7 +216,7 @@ struct LimitNotice: View {
     switch (words.title, words.line) {
     case (let title?, let line?):
       muted
-        ? Text("\(Text(title)) \(Text(line).font(nil).foregroundStyle(.mutedForeground))")
+        ? Text("\(Text(title))\n\(Text(line).font(nil).foregroundStyle(.mutedForeground))")
         : Text("\(Text(title)) \(Text(line))")
     case (let title?, nil): Text(title)
     case (nil, let line?): Text(line)
@@ -272,7 +272,8 @@ extension HelpLimit {
   /// Main's limit words: what ran out as the title, when more comes back as the line. A monthly
   /// cap's day comes from `availableAt`, read at `now` in the learner's own time zone.
   func words(_ kind: Kind? = nil, now: Date = .now, calendar: Calendar = .current) -> LimitWords {
-    switch self {
+    let mentionSubscription = offersSubscription && kind != .previews
+    return switch self {
     case .slowDown(let until):
       LimitWords(line: Self.waitLine(seconds: Int(until.timeIntervalSince(now).rounded(.up))))
     case .signUpRequired:
@@ -289,16 +290,20 @@ extension HelpLimit {
     // Once the day has come nothing ran out, so no title says it did.
     case .usedUp where isOpen(at: now):
       LimitWords(line: Self.tryAgainNow)
-    case .usedUp(let tier, let availableAt):
+    case .usedUp(_, let availableAt):
       LimitWords(
         title: Self.usedUpTitle(kind),
         line: availableAt.flatMap {
-          Self.moreOn(Self.openingDay($0, now: now, calendar: calendar), tier: tier)
+          Self.moreOn(
+            Self.openingDay($0, now: now, calendar: calendar),
+            mentionSubscription: mentionSubscription)
         })
     case .limitReached(.total, _):
       LimitWords(title: Self.usedUpTitle(kind))
-    case .limitReached(.day, let tier):
-      LimitWords(title: Self.todayTitle(kind), line: Self.moreTomorrow(tier))
+    case .limitReached(.day, _):
+      LimitWords(
+        title: Self.todayTitle(kind),
+        line: Self.moreTomorrow(mentionSubscription: mentionSubscription))
     }
   }
 
@@ -394,12 +399,7 @@ extension HelpLimit {
         comment:
           "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
       )
-    case .previews:
-      LocalizedStringResource(
-        "Early lessons", table: "Subscriptions",
-        comment:
-          "On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back."
-      )
+    case .previews: nil
     case .uploads:
       LocalizedStringResource(
         "Uploads", table: "Subscriptions",
@@ -578,9 +578,8 @@ extension HelpLimit {
     }
   }
 
-  /// A day's cap comes back tomorrow; a subscriber has no subscription to offer.
-  private static func moreTomorrow(_ tier: LearnerTier) -> LocalizedStringResource {
-    tier == .plus
+  private static func moreTomorrow(mentionSubscription: Bool) -> LocalizedStringResource {
+    !mentionSubscription
       ? LocalizedStringResource(
         "More tomorrow.", table: "Subscriptions",
         comment: "Under a limit a subscriber reached: it comes back tomorrow")
@@ -590,14 +589,14 @@ extension HelpLimit {
   }
 
   /// A monthly cap's line: the day its next use comes back, by the learner's clock.
-  private static func moreOn(_ day: OpeningDay, tier: LearnerTier) -> LocalizedStringResource {
-    let isPlus = tier == .plus
-
+  private static func moreOn(_ day: OpeningDay, mentionSubscription: Bool)
+    -> LocalizedStringResource
+  {
     switch day {
     case .open:
       return tryAgainNow
     case .today:
-      return isPlus
+      return !mentionSubscription
         ? LocalizedStringResource(
           "More later today.", table: "Subscriptions",
           comment:
@@ -609,9 +608,9 @@ extension HelpLimit {
             "The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back."
         )
     case .tomorrow:
-      return moreTomorrow(tier)
+      return moreTomorrow(mentionSubscription: mentionSubscription)
     case .on(let date):
-      return isPlus
+      return !mentionSubscription
         ? LocalizedStringResource(
           "More on \(date).", table: "Subscriptions",
           comment:
@@ -777,7 +776,7 @@ struct OpeningClock<Content: View>: View {
 /// The clock's wake, kept apart from what it draws: a bar that takes its buttons apart draws nothing
 /// for a gate that hides its action, and a timer on that content would never start.
 @MainActor @Observable
-private final class OpeningAlarm {
+final class OpeningAlarm {
   private var rang = 0
   @ObservationIgnored private var wake: Date?
   @ObservationIgnored private var ringing: Task<Void, Never>?

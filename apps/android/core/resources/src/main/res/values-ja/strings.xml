@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "ae4aeaca02262ac3ac10928190c1d38417effa824a2ecdca65f01c96dd8d4d94",
   "activities_guess_in_unit": "c7fd06efc1faaf3f56342dcba33c934f85f9e7630c1e9f4aeab002e12b748c4a",
   "answer_tag_correct": "ec77020557bc0462e384ac51df0f726fd468a575baa6b02ac7f1378349ed7b28",
   "answer_tag_your_answer": "0b5ea24f0d766c54eba8465498c79dbb43481621beae29523aa2a7cb0b4ced56",
@@ -10,7 +11,6 @@
   "belt_brown": "abe3238d1a001524fc6895e62e675ee3e53b436f4210e1bef190d5b191b5596b",
   "belt_gray": "d76245791e2511a2c437d52779fdc58070556c6c25b101b09429a432a705b02a",
   "belt_green": "346e3855871ed5a785f28a7326328f1bd60b436bedcd54b96c07e11bf3e2b58e",
-  "belt_level_description": "951d7a307ffebb45147c7b642ad3c99aca27039b2af3238eccbf448da8cedcae",
   "belt_level_words": "ec525dbb89dbd8bc8402e67acd89ddc711bcfa6861ea0e4db446ff5316c332d1",
   "belt_orange": "4363c1c5d5b92ac4374d4f667d68ec2904e167a9ff36cc0d2fa4b98424a296d2",
   "belt_purple": "2fc6bc57e27b17379b1809da25a5229cd470e1a0c983055d15c9739b0e4d14b5",
@@ -82,7 +82,6 @@
   "verdict_count_of": "6fa014a9762e4fd02e462f074e2665231d9b6d823b7af23974b74ec519bfec60",
   "verdict_explain": "76d4c4576fd9e83606c2e9f31bf953175f9279108fc39b8dbf39654688ae53b3",
   "verdict_fixed": "5694b6682d603a289a1de80b385cc8d92641b06b5260c5455d93d3c7202fa5a3",
-  "verdict_fixed_said": "7f8523957fcb77106c7c972aeb6caf7a3bd4b42b5a37419ba3722ea42a042374",
   "verdict_missing": "7c0e002092e585244e38c5de4b566289124d1e1b75d77230a136e5910a379009",
   "verdict_right_answer": "eba452c7cd56ff9e4a36c0bcbb30a836968481107ed7c3c561ae5422d6d2363c",
   "verdict_saved": "494693381043b48e24becfd86f80a8b21036186cdcfd927bef6876831aac0b44",
@@ -129,8 +128,7 @@
     <string name="belt_red">赤帯</string>
     <string name="belt_gray">グレー帯</string>
     <string name="belt_black">黒帯</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s、レベル%2$s</string>
+    <string name="account_level">アカウントレベル%1$s</string>
     <string name="belt_level_words">レベル%1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">正解</string>
@@ -198,9 +196,8 @@
     <string name="verdict_saved">保存済み</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">間違いノートに保存しました</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">克服済み</string>
-    <string name="verdict_fixed_said">間違いを克服しました。間違いノートから外れます。</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">解説</string>

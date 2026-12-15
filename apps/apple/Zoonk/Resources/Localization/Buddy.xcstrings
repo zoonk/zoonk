@@ -242,7 +242,7 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld wygrane w wyzwaniach"
+                  "value" : "%lld wygrane w wyzwaniach"
                 }
               },
               "many" : {
@@ -254,7 +254,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld wygrana w wyzwaniu"
+                  "value" : "%lld wygrana w wyzwaniu"
                 }
               },
               "other" : {
@@ -352,7 +352,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -832,7 +832,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o cokolwiek"
+            "value" : "Zapytaj o cokolwiek"
           }
         },
         "pt" : {
@@ -1599,7 +1599,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostajesz je razem z kumplem"
+            "value" : "Dostajesz je razem z kumplem"
           }
         },
         "pt" : {
@@ -1893,7 +1893,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciekawa świata istota z kosmosu"
+            "value" : "Ciekawa świata istota z kosmosu"
           }
         },
         "pt" : {
@@ -2778,7 +2778,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z twoich ostatnich odpowiedzi"
+            "value" : "Z twoich ostatnich odpowiedzi"
           }
         },
         "pt" : {
@@ -2896,7 +2896,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedz poprawnie na wcześniejszy błąd w innym dniu"
+            "value" : "Odpowiedz poprawnie na wcześniejszy błąd w innym dniu"
           }
         },
         "pt" : {
@@ -3014,7 +3014,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary dla twojego Kumpla i medal za każde wygrane wyzwanie."
+            "value" : "Okulary dla twojego Kumpla i medal za każde wygrane wyzwanie."
           }
         },
         "pt" : {
@@ -3427,7 +3427,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie."
+            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie."
           }
         },
         "pt" : {
@@ -3486,7 +3486,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan."
+            "value" : "Cześć! Tu %@, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan."
           }
         },
         "pt" : {
@@ -5138,7 +5138,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mówić na rozmowie o pracę w języku: %@"
+            "value" : "Mówić na rozmowie o pracę w języku: %@"
           }
         },
         "pt" : {
@@ -6377,7 +6377,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wygraj ostatnie wyzwanie w swoim planie"
+            "value" : "Wygraj ostatnie wyzwanie w swoim planie"
           }
         },
         "pt" : {

@@ -70,7 +70,7 @@ func languageReasonLabel(_ reason: String) -> String? {
       localized: "Speak it fluently", table: "Onboarding", comment: "A reason to learn a language")
   case "certificate":
     String(
-      localized: "Pass a certificate", table: "Onboarding", comment: "A reason to learn a language")
+      localized: "Pass an exam", table: "Onboarding", comment: "A reason to learn a language")
   case "other":
     String(localized: "Something else", table: "Onboarding", comment: "Purpose choice")
   default:

@@ -31,7 +31,7 @@ struct MindMapReader: View {
         } else if case .failed = list.state {
           MindMapUnreachable { Task { await list.refresh() } }
         } else {
-          ProgressView()
+          PageLoading()
         }
       }
       .loads(list, refreshable: false)
@@ -211,8 +211,7 @@ struct MindMapReader: View {
     if case .failed = lessons.state {
       MindMapUnreachable { Task { await lessons.refresh() } }
     } else {
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     }
   }
 

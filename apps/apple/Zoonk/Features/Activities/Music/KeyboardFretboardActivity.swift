@@ -363,8 +363,7 @@ private struct GuitarOnlyBoard: View {
       }
       .disabled(firstFret >= Guitar.highestWindow)
     }
-    .buttonStyle(.outline)
-    .buttonBorderShape(.circle)
+    .buttonStyle(.outline.icon)
     .controlSize(.large)
     .disabled(state.isChecked)
     .announcesStatus(fretWindow)

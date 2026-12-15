@@ -4,7 +4,6 @@ struct ChapterScreen: View {
   @Environment(GoalContentStore.self) private var store
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(MindMapsStore.self) private var mindMaps
-  @State private var isReporting = false
 
   let chapterId: String
 
@@ -35,38 +34,14 @@ struct ChapterScreen: View {
             await chapter.refresh()
           }
         case .idle, .loading:
-          ProgressView()
+          PageLoading()
         }
       }
       .barTitleAfterHero(chapter.value?.chapter.title ?? String(localized: untitledChapterTitle))
-      .toolbar {
-        ToolbarItem(placement: .primaryAction) {
-          Menu {
-            Button {
-              isReporting = true
-            } label: {
-              Label {
-                Text(
-                  "Report a problem", tableName: "Plan",
-                  comment: "Opens the feedback form about the chapter page")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Label {
-              Text(
-                "Chapter options", tableName: "Plan",
-                comment: "Spoken label of the chapter's … menu")
-            } icon: {
-              Image(systemName: "ellipsis")
-            }
-          }
-        }
-      }
-      .feedbackSheet(
-        isPresented: $isReporting,
-        context: FeedbackContext(contentID: chapterId, contentKind: .chapter), isReport: true
+      .reportProblemMenu(
+        FeedbackContext(contentID: chapterId, contentKind: .chapter),
+        label: Text(
+          "Chapter options", tableName: "Plan", comment: "Spoken label of the chapter's … menu")
       )
       .loads(chapter, map)
     } else if learner.summary.value != nil {
@@ -103,6 +78,7 @@ struct ChapterScreen: View {
 private struct ChapterContent: View {
   @Environment(AppRouter.self) private var router
   @Environment(GoalContentStore.self) private var store
+  @State private var changingLessons = VisitRequest<Bool>()
   @State private var practicing = VisitRequest<PracticeEnd>()
   /// Above the split, which folding iPhone Duo draws again.
   @State private var showsLeftOut: Bool?
@@ -161,6 +137,7 @@ private struct ChapterContent: View {
       }
     }
     .onDisappear {
+      changingLessons.leave()
       practicing.leave()
     }
   }
@@ -188,7 +165,9 @@ private struct ChapterContent: View {
   @ViewBuilder
   private var lessonsSection: some View {
     if !lessons.isEmpty {
-      LessonListSection(lessons: lessons, showsLeftOut: $showsLeftOut)
+      LessonListSection(
+        lessons: lessons, showsLeftOut: $showsLeftOut, change: chapter.lessonChange,
+        goalId: goal.id, chapterId: chapter.chapter.chapterId, changing: changingLessons)
     }
   }
 

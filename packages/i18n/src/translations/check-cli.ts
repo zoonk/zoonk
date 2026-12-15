@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { readCatalogs } from "./catalogs.ts";
 import { type Notice, type Problem, checkCatalogs } from "./check.ts";
-import { checkEnglishCopy } from "./english-copy.ts";
 import { addressOf } from "./groups.ts";
+import { checkStaticCopy } from "./static-copy.ts";
 
 const SENSE_HELP =
   'If these places need different words, start each one\'s translator comment with the same [sense] tag on every platform, such as "[mission] …" in the web description, the Swift comment and the Android XML comment.';
@@ -31,6 +31,10 @@ function describe(problem: Problem) {
     return `${problem.address}: use ’ in English contractions and possessives in "${problem.english}".`;
   }
 
+  if (problem.kind === "gendered-ready") {
+    return `${problem.address} · ${problem.locale} · ${JSON.stringify(problem.text)} assumes the learner's gender. Use a neutral invitation, then retranslate this string.`;
+  }
+
   if (problem.kind === "wordings") {
     return describeWordings(problem);
   }
@@ -39,6 +43,10 @@ function describe(problem: Problem) {
     const { copy, locale, expected } = problem;
     const actual = copy.native.message.translations[locale] ?? "";
     return `"${copy.native.message.english}" · ${locale}\n  ${addressOf(copy.native)} reads ${JSON.stringify(actual)}, but the web plural it stands for (${addressOf(copy.web)}) reads ${JSON.stringify(expected)} at ${copy.count}.\n      copy the web's: pnpm i18n:align --from "${addressOf(copy.web)}" --locale ${locale}\n      or, if the app's reads better, change that branch in the web catalog first, then run the same command.`;
+  }
+
+  if (problem.kind === "spacing") {
+    return `${problem.address} · ${problem.locale} needs a nonbreaking space. Run pnpm --filter @zoonk/i18n i18n:spacing`;
   }
 
   if (problem.kind === "unmarked") {
@@ -53,8 +61,21 @@ function describeNotice(notice: Notice) {
   return `"${notice.english}" has senses ${notice.senses.map((sense) => `[${sense}]`).join(", ")} that read the same in every language. Keep them only if the places mean different things.`;
 }
 
-const [catalogs, englishProblems] = await Promise.all([readCatalogs(), checkEnglishCopy()]);
+const [catalogs, englishProblems, polishProblems] = await Promise.all([
+  readCatalogs(),
+  checkStaticCopy("en"),
+  checkStaticCopy("pl"),
+]);
+
 const { problems, notices } = checkCatalogs(catalogs);
+
+if (polishProblems.length > 0) {
+  process.stderr.write(
+    `Use nonbreaking spaces after Polish one-letter words in:\n${polishProblems.join("\n")}\n`,
+  );
+
+  process.exitCode = 1;
+}
 
 if (notices.length > 0) {
   process.stdout.write(`${notices.map((notice) => describeNotice(notice)).join("\n")}\n\n`);
@@ -71,11 +92,17 @@ if (englishProblems.length > 0) {
 if (problems.length > 0) {
   const noun = problems.length === 1 ? "problem" : "problems";
 
+  const help = problems.some(
+    (problem) => problem.kind !== "gendered-ready" && problem.kind !== "apostrophe",
+  )
+    ? `\n\n${SENSE_HELP}`
+    : "";
+
   process.stderr.write(
-    `✗ ${problems.length} translation ${noun}. The same English reads the same in every catalog, on web, Apple and Android, in each language.\n\n${problems.map((problem) => describe(problem)).join("\n\n")}\n\n${SENSE_HELP}\n`,
+    `✗ ${problems.length} translation ${noun}.\n\n${problems.map((problem) => describe(problem)).join("\n\n")}${help}\n`,
   );
 
   process.exitCode = 1;
-} else if (englishProblems.length === 0) {
+} else if (englishProblems.length === 0 && polishProblems.length === 0) {
   process.stdout.write("✓ Every string reads the same in every catalog\n");
 }

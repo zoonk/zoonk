@@ -5,14 +5,14 @@ import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { HELD_ASK_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { StatusRegion } from "../../_components/status-region";
 import { SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskActions } from "../../_components/task-layout";
 import { TaskMainButton } from "../../shell/task-frame";
 import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { ChallengeCallGate } from "./challenge-call-gate";
-import { CallReason } from "./conversation-parts";
+import { CallReason, SoundNote } from "./conversation-parts";
 import { loadLiveCallSession } from "./load-live-call-session";
 import { type CallAudio, openCallAudio, openTypedCallAudio } from "./use-call-microphone";
 
@@ -96,7 +96,7 @@ function useMicrophoneAsk({
 /**
  * Its status region is mounted from the start, so a line that replaces a refused Start is read out.
  */
-export function CallIntroFooter({
+export function useCallIntroFooter({
   conversation,
   microphoneProblem = null,
   onStart,
@@ -112,14 +112,25 @@ export function CallIntroFooter({
   const { name } = conversation.character;
   const status = useRef<HTMLDivElement>(null);
 
-  // The message replaces the button the learner pressed: keep their place there, not at the top.
-  useEffect(() => {
+  // Focus the refusal before TaskFrame moves focus from the removed button to the bar.
+  useLayoutEffect(() => {
     if (microphone.problem && document.activeElement === document.body) {
       status.current?.focus();
     }
   }, [microphone.problem]);
 
-  return (
+  const locked = start === "plusRequired";
+
+  const note = (
+    <>
+      <StatusRegion>{locked && <ChallengeCallGate form="words" />}</StatusRegion>
+      {!locked && !microphone.problem && <SoundNote />}
+    </>
+  );
+
+  const footer = locked ? (
+    <SubscribeMainAction />
+  ) : (
     <>
       <StatusRegion className="outline-none" ref={status} tabIndex={-1}>
         {microphone.problem && <MicrophoneOff name={name} problem={microphone.problem} />}
@@ -131,7 +142,7 @@ export function CallIntroFooter({
         )}
       </StatusRegion>
 
-      {microphone.problem && start !== "plusRequired" ? (
+      {microphone.problem ? (
         <TaskActions>
           <Button
             className="shrink-0"
@@ -155,6 +166,8 @@ export function CallIntroFooter({
       )}
     </>
   );
+
+  return { footer, note };
 }
 
 /** What stopped the microphone and what to do, for a call's footer or a dropped call's screen. */
@@ -205,15 +218,6 @@ function CallIntroActions({
   start: CallIntroFooterState;
 }) {
   const t = useExtracted();
-
-  if (start === "plusRequired") {
-    return (
-      <>
-        <ChallengeCallGate form="words" />
-        <SubscribeMainAction />
-      </>
-    );
-  }
 
   const starting = start === "starting";
 
