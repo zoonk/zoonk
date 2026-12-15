@@ -138,9 +138,17 @@ struct PlanSuggestionSection: View {
             } else {
               resultLine(answer, change: applied.change, sentence: applied.sentence)
             }
-          } else if isInline || (item == .finished && context.plan.next != nil) {
+          } else if isInline {
             slot(item)
             answerFailure(item)
+          } else if item == .finished && context.plan.next != nil {
+            // A finished goal's choices show at once in main's card, as its line's card would.
+            VStack(alignment: .leading, spacing: 8) {
+              slot(item)
+              answerFailure(item)
+            }
+            .noticeCard()
+            .layoutBlock(.card)
           } else {
             let summary = summary(item)
 
@@ -663,7 +671,7 @@ private struct PlanFinishedSlot: View {
             related
           }
 
-          ButtonRow(wraps: true) {
+          ButtonRow(wraps: true, fills: true) {
             actions(end.value)
           }
           .buttonStyle(.outline)
