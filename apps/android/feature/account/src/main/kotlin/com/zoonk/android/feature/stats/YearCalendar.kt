@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,7 +53,6 @@ import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import java.time.LocalDate
-import kotlin.math.floor
 
 /** A day's band from 0 (nothing) to its calendar's last shade, and what its tooltip says: its date over its value. */
 internal data class CalendarDay(
@@ -92,7 +90,7 @@ internal fun YearCalendar(
     val chart = remember { Any() }
     val active = inspector.indexIn(chart)?.takeIf { it in days.indices }
 
-    val labelStyle = calendarLabelStyle()
+    val labelStyle = statsAxisStyle()
     val measurer = rememberTextMeasurer()
     val firstWeek = weeks.first()
     val names =
@@ -106,22 +104,17 @@ internal fun YearCalendar(
         val measured = names.values.map { measurer.measure(it, labelStyle, maxLines = 1, softWrap = false).size }
         val density = LocalDensity.current
         val nameWidth = maxOf(WEEKDAYS_WIDTH, with(density) { measured.maxOf { it.width }.toDp() })
-        val beside = calendarSize(maxWidth - nameWidth - WEEKDAYS_GAP, weeks.size)
+        val beside = density.calendarSize(maxWidth - nameWidth - WEEKDAYS_GAP, weeks.size)
         val named = with(density) { measured.maxOf { it.height }.toDp() } <= beside.cell * 2 + GAP
-        val size = if (named) beside else calendarSize(maxWidth, weeks.size)
+        val size = if (named) beside else density.calendarSize(maxWidth, weeks.size)
         val shown = weeks.takeLast(size.weeks)
         val first = (weeks.size - shown.size) * DAYS_PER_WEEK
         val spoken = summary(shown.sumOf { week -> week.count { it.band > 0 } }, if (size.recent) RECENT_MONTHS else YEAR_MONTHS)
         val list = rememberLazyListState(initialFirstVisibleItemIndex = shown.lastIndex)
 
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                SectionHeader(if (size.recent) recentTitle else yearTitle)
+        val calendarWidth = size.width + if (named) nameWidth + WEEKDAYS_GAP else 0.dp
+        Column(Modifier.width(calendarWidth), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionHeader(if (size.recent) recentTitle else yearTitle) {
                 CalendarLegend(stringResource(R.string.stats_study_time), low, high, (0..shades.size).map(::fill))
             }
 
@@ -148,7 +141,7 @@ internal fun YearCalendar(
                         LazyRow(
                             state = list,
                             modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken },
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(GAP),
                         ) {
                             itemsIndexed(shown, key = { _, week -> week.first().date.toEpochDay() }) { weekIndex, week ->
                                 Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
@@ -168,9 +161,9 @@ internal fun YearCalendar(
     }
 }
 
-/** Main's `text-2xs font-mono` for the calendar's months and weekdays. */
+/** Dates and percentages on the chart axes use the small data face. */
 @Composable
-private fun calendarLabelStyle(): TextStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize)
+internal fun statsAxisStyle(): TextStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize)
 
 /** The rows' weekday names, each centered on its row, under a line as tall as the months'. */
 @Composable
@@ -241,6 +234,7 @@ internal class CalendarSize(
     val cell: Dp,
     val weeks: Int,
     val recent: Boolean,
+    val width: Dp,
 )
 
 /**
@@ -248,17 +242,19 @@ internal class CalendarSize(
  * weeks, as main's phone shows, each as wide as the column allows so weeks sit as close as days. That
  * column is under a year at the smallest cell, so a recent week is never wider than about 26 dp.
  */
-internal fun calendarSize(
+internal fun Density.calendarSize(
     available: Dp,
     weeks: Int,
 ): CalendarSize {
-    fun fitted(count: Int) = floor(((available + GAP) / count - GAP).value).dp
+    val gap = GAP.roundToPx()
+
+    fun fitted(count: Int) = ((available.roundToPx() + gap) / count - gap).coerceAtLeast(1)
 
     val year = fitted(weeks)
-    if (year >= FITTED_CELL_MIN) return CalendarSize(minOf(year, FITTED_CELL_MAX), weeks, recent = false)
-
-    val recent = minOf(weeks, RECENT_WEEKS)
-    return CalendarSize(fitted(recent), recent, recent = true)
+    val recent = year < FITTED_CELL_MIN.roundToPx()
+    val count = if (recent) minOf(weeks, RECENT_WEEKS) else weeks
+    val cell = if (recent) fitted(count) else minOf(year, FITTED_CELL_MAX.roundToPx())
+    return CalendarSize(cell.toDp(), count, recent, (cell * count + gap * (count - 1)).toDp())
 }
 
 /**
@@ -307,7 +303,7 @@ private fun MonthLabels(
                 val item = shown[week] ?: return@forEachIndexed
                 val label = labels[index]
                 val x = item.offset.coerceIn(0, (width - label.width).coerceAtLeast(0))
-                if (x < taken + gap) return@forEachIndexed
+                if (label.width > width || x < taken + gap) return@forEachIndexed
                 label.placeRelative(x, 0)
                 taken = x + label.width
             }
@@ -324,20 +320,16 @@ internal fun CalendarLegend(
     fills: List<Color>,
     modifier: Modifier = Modifier,
 ) {
-    FlowRow(
-        modifier = modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+    Row(
+        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = title },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         val tint = MaterialTheme.colorScheme.onSurfaceVariant
         val style = MaterialTheme.typography.labelSmall
-        Text(title, color = tint, style = style)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(low, color = tint, style = style)
-            fills.forEach { Box(Modifier.size(10.dp).background(it, RoundedCornerShape(CELL_CORNER))) }
-            Text(high, color = tint, style = style)
-        }
+        Text(low, color = tint, style = style)
+        fills.forEach { Box(Modifier.size(10.dp).background(it, RoundedCornerShape(CELL_CORNER))) }
+        Text(high, color = tint, style = style)
     }
 }
 

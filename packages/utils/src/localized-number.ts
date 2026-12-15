@@ -4,7 +4,7 @@ const DEFAULT_FRACTION_DIGITS = 2;
 const MINUS_SIGN = "\u2212";
 const TEN = 10;
 const THOUSAND = 1000;
-const MAX_FRACTION_DIGITS = 20;
+export const MAX_FRACTION_DIGITS = 20;
 
 const DECIMAL_SAMPLE = 1.5;
 

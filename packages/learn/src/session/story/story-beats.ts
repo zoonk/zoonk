@@ -21,6 +21,8 @@ type EarnedResult = {
   id: string;
   missions: { completed: Mission["kind"][]; missions: Mission[] } | null;
   reached: Reached;
+  /** The week's rings, when the result made its day studied. */
+  week?: Extract<StoryBeat, { kind: "week" }> | null;
 };
 
 /** What a result said before it carried a story, which a response from an older server still says. */
@@ -72,11 +74,12 @@ function getLegacyMissions({ id, missions }: Pick<EarnedResult, "id" | "missions
   ];
 }
 
-/** What those fields earned, in the story's order: level, Energy, missions, milestone, certificates, chapter. */
+/** What those fields earned, in the story's order: week, level, Energy, missions, milestone, certificates, chapter. */
 function getAwardBeats(result: EarnedResult): StoryBeat[] {
-  const { finishedChapter, id, reached } = result;
+  const { finishedChapter, id, reached, week } = result;
 
   return [
+    ...(week ? [week] : []),
     ...(reached.level ? [{ ...reached.level, id: `level:${id}`, kind: "level" as const }] : []),
     ...(reached.energy === null
       ? []

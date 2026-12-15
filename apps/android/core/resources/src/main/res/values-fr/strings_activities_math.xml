@@ -6,13 +6,7 @@
   "activities_math_area_split_height": "a3b2697c6589ad4124e565b948ca3e8b490641e516e3b1cfe11a39bcd7d5dc4b",
   "activities_math_area_split_width": "310b90128aa1a74b7dc3cf2273efb502b5d382a8c80f1b855bcb6c6a20159524",
   "activities_math_area_total": "62183e38218382f77c56ad3071810ba18b0a592fae1f39bc6c759d7742b393d4",
-  "activities_math_badge_explore": "8d9dadb65a99c9cf577b2df6253dd331444462d9baf6f190e9654ddf444e4522",
-  "activities_math_badge_hands_on": "4e54e674bdad3c6d10c3685a9df83a8b61bb8be9db7168617671673ffc77657f",
-  "activities_math_badge_place_it": "5bce98b9660cbc81099e306d7ea2bf9a8d77a3b41cf2dd0cc1d6a9a908dfa2c1",
   "activities_math_badge_predict_first": "a8ec1e3a41049c9c0b2636f4d73054323e81fe52e42bfde2915afbf604362d2d",
-  "activities_math_badge_simulate": "d2edff0c26f47249e22d2fcc667db8b8529799d0c4e8dc0b5e5dc50ab305b4c2",
-  "activities_math_badge_split_it": "dad4bd3ae32ebb7e5b46616b51884faf64be007c779b1b33e5f979278087a3b9",
-  "activities_math_badge_try_it": "80c88ef2d45d244ec4f4f55637f090402978c9c339c4cb4c5a3edf2963ae99d4",
   "activities_math_balance_description": "723b8bf6c8c3d1c0f8d986c9a1c90c1c6836ffd5e711aef01219f43db44b3b0b",
   "activities_math_balance_done": "d85f78fc06374852f94b05cee8f9c2388e89d01186ba4012862ac0cc076d238e",
   "activities_math_balance_heavier": "71570469251f7b7f4aa653b0bc07e8fea9ae759cd8930dec920a719935e2751c",
@@ -75,26 +69,20 @@
   "activities_math_sampling_running": "30db86bb32b05cfde431a545329364e5b8f6a638f25eb3edccc10a0f1add6a89",
   "activities_math_sampling_shrinks": "5c8b70737a7928beb31bb54fe9350833fa8d725a631c31a3dfaed409cfb6f00c",
   "activities_math_sampling_size": "d19eb9b9e022d94ebce77a04764b45a1b125d9ab84dbac0a07f0fbf63f01bb31",
-  "activities_math_sampling_slider_value": "0f0f1acf7e14641bf1a2f4df24f7f593d94af16c06ec5e780d270b0b1b0a956a",
-  "activities_math_sampling_summary": "f0b5370955c94539dccc5e1dc0e0dcf2ce1f077d55100812c5c5bb925062ea6a",
+  "activities_math_sampling_slider_value": "aca75953e0253174298c07116c5163747d6fd88e2f7e453c9deb4de6aee6513a",
+  "activities_math_sampling_summary": "b7b3525a05ccff8262be8705a53deb10e3f1f2c0aaaa87875b9aab047dcb359c",
   "activities_math_sampling_truth": "4cffdaf4ce6aed92c1c02a27c25ce0612be86b9fc789050ebe889bff7edc4deb",
   "activities_math_sampling_within": "91f66b9a7d4c04adcfb02b3a6d230b8563eab9fc5c2d4ea0d7ecd46a4e43fc85"
 }
 -->
 <resources>
     <!-- A badge on an activity where the learner places a dot along a number line. -->
-    <string name="activities_math_badge_place_it">Place-le</string>
     <!-- A badge on an activity whose sliders change a model's results. -->
-    <string name="activities_math_badge_try_it">Essaie</string>
     <!-- A short badge on an activity where the learner takes blocks off a balance scale by hand. -->
-    <string name="activities_math_badge_hands_on">Manipulation</string>
     <!-- A short badge on an activity where the learner drags handles along a distribution's curve; one word where the language allows. -->
-    <string name="activities_math_badge_explore">Explore</string>
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
-    <string name="activities_math_badge_split_it">Décompose</string>
     <string name="activities_math_badge_predict_first">Fais d’abord une prédiction</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <string name="activities_math_badge_simulate">Simule</string>
     <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
     <string name="activities_math_number_line_label">%1$s en %2$s</string>
     <string name="activities_math_number_line_answer">Ta réponse sur la droite graduée</string>
@@ -172,11 +160,11 @@
     <string name="activities_math_sampling_within">%1$s des échantillons se situent dans une marge de</string>
     <string name="activities_math_sampling_size">Taille de l’échantillon</string>
     <!-- What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%." -->
-    <string name="activities_math_sampling_summary">%1$s échantillons de %2$s issus de %3$s. La valeur réelle est de %4$s ; 95%% des échantillons ont donné une valeur entre %5$s et %6$s.</string>
+    <string name="activities_math_sampling_summary">%1$s échantillons de %2$s issus de %3$s. La valeur réelle est de %4$s ; 95 %% des échantillons ont donné une valeur entre %5$s et %6$s.</string>
     <string name="activities_math_sampling_range">%1$s à %2$s</string>
     <string name="activities_math_sampling_truth">Valeur réelle : %1$s</string>
     <!-- What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points." -->
-    <string name="activities_math_sampling_slider_value">%1$s. 95%% des échantillons se situent dans une marge de %2$s.</string>
+    <string name="activities_math_sampling_slider_value">%1$s. 95 %% des échantillons se situent dans une marge de %2$s.</string>
     <!-- {size} is how many items each sample has. -->
     <string name="activities_math_sampling_done">%1$s échantillons de %2$s</string>
     <string name="activities_math_sampling_running">Tirage de l’échantillon %1$s sur %2$s…</string>

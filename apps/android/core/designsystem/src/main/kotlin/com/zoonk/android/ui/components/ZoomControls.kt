@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -37,16 +36,10 @@ fun ZoomControls(
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val compact = maxWidth < 160.dp
-        val padding = if (compact) PaddingValues(vertical = 8.dp) else ButtonDefaults.ButtonWithIconContentPadding
-        val lineHeight =
-            with(LocalDensity.current) {
-                MaterialTheme.typography.labelLarge.lineHeight
-                    .toDp()
-            }
-        val contentHeight = maxOf(lineHeight, if (compact) 0.dp else ButtonDefaults.IconSize)
-        val height = maxOf(ButtonDefaults.MinHeight, contentHeight + padding.calculateTopPadding() + padding.calculateBottomPadding())
+        val padding = if (compact) PaddingValues(horizontal = 6.dp, vertical = 8.dp) else ButtonDefaults.ButtonWithIconContentPadding
+        val height = largeButtonHeight()
         FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,

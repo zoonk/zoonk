@@ -58,7 +58,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val notationPlayerRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_music_badge_read_listen, R.drawable.ic_music_note) },
+        badge = { null },
         canvas = { NotationPlayerActivity(it) },
     )
 

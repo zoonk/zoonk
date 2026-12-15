@@ -60,7 +60,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplor
 
 val distributionExplorerRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_math_badge_explore, R.drawable.ic_area_chart) },
+        badge = { null },
         canvas = { DistributionExplorerActivity(it) },
         showsData = { true },
     )
@@ -231,6 +231,7 @@ private fun DistributionPlot(
     val curve = densityCurve(distribution, domain)
     val peak = curve.maxOf { it.second } * HEADROOM
     val accent = MaterialTheme.zoonk.vizAccent
+    val soft = MaterialTheme.zoonk.vizAccentSoft
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val axisColor = MaterialTheme.zoonk.vizGrid
     val canvas = activityCanvasColor()
@@ -267,7 +268,7 @@ private fun DistributionPlot(
                         lineTo(x.toPixel(inside.first().first), axis)
                         close()
                     }
-                drawPath(shaded, accent.copy(alpha = SOFT))
+                drawPath(shaded, soft)
             }
             if (distribution is NormalValue) {
                 val mean = x.toPixel(distribution.value.mean)
@@ -385,7 +386,6 @@ private fun DistributionHandle(
 
 private const val PERCENT_DIGITS = 1
 private const val HEADROOM = 1.08
-private const val SOFT = 0.18f
 private const val HALF = 0.5f
 private val SIDE = 12.dp
 private val AREA = 128.dp

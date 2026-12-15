@@ -20,6 +20,7 @@ import { UnitPracticeRows } from "./unit-rows";
 import { UnitGrammarTips, UnitObjectives, UnitWords } from "./unit-sections";
 
 type LanguageUnitActions = {
+  changeLessons?: (quote: string) => Promise<boolean>;
   practice: () => Promise<AreaPracticeOutcome>;
   startConversation: (minutes: number) => Promise<CallStartOutcome>;
   startTestOut: () => Promise<TestOutStart>;
@@ -129,7 +130,9 @@ function UnitPractice({
           conversation={unit.conversation}
           onStart={actions.startConversation}
         />
-        {unit.canTestOut && <TestOutStartRow onStart={actions.startTestOut} />}
+        {unit.canTestOut && (
+          <TestOutStartRow scope="unit" title={unit.unit.title} onStart={actions.startTestOut} />
+        )}
         {unit.mistakes.length > 0 && (
           <Disclosure
             aside={unit.mistakes.length}
@@ -189,7 +192,14 @@ export function LanguageUnitScreen({
 
       <DetailContent>
         {unit.lessons.length > 0 && (
-          <LessonList lessonHref={hrefs.lesson} lessons={unit.lessons} upNext={upNext} />
+          <LessonList
+            change={unit.lessonChange}
+            onChange={actions.changeLessons}
+            unit
+            lessonHref={hrefs.lesson}
+            lessons={unit.lessons}
+            upNext={upNext}
+          />
         )}
         <UnitObjectives view={unit} />
       </DetailContent>

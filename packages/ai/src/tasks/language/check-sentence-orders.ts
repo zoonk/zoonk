@@ -17,7 +17,10 @@ import basePrompt from "./check-sentence-orders.prompt.md";
  * 0.2% but dropped 20.1%, German verb-second orders among them, at $18.06. GPT-6.2 Sol kept 12.7%,
  * and every smaller model kept more. With the clause rule, on eight runs a case (3 Dec 2026), Gemini
  * 3.8 Flash kept 0.9% and dropped 15.7% at $6.67 (59 s p95), and Gemini 4 Carbon kept none but
- * dropped 46.1% at $23.78.
+ * dropped 46.1% at $23.78. Once candidates could leave out a word or use a distractor tile (14 Dec
+ * 2026, eight runs a case), Sonnet 5.5 kept 0.7% of the earlier cases' wrong orders against 0.6%
+ * before and dropped 8.0% against 7.9%, and dropped none of the 72 right answers on the new cases;
+ * Gemini 3.8 Flash kept 0.5% against 0.2% and dropped 13.7% against 15.9%.
  */
 const defaultModel = "anthropic/claude-sonnet-5.5";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

@@ -150,7 +150,7 @@ class LessonLoadTest {
         val lesson =
             """
             {"id":"00000000-0000-4000-8000-000000000001","description":"",
-             "language":"en","title":"Test","level":"beginner","skills":[],"readingScript":null,"scriptChoices":[],"steps":[$check,$unsupported]}
+             "language":"en","title":"Test","level":"beginner","skills":[],"readingScript":null,"scriptChoices":[],"tutorSuggestions":[{"id":"simpler","label":"Explain it more simply"}],"steps":[$check,$unsupported]}
             """.trimIndent()
         val library =
             ApiJson.decodeFromString<PlayableLibraryLessonResponse>(
@@ -160,7 +160,9 @@ class LessonLoadTest {
 
         val opened = (library.toLessonLoad() as LessonLoad.Ready).lesson.steps
         assertEquals(listOf(StepKind.Check, StepKind.Unsupported), opened.map(LessonStep::kind))
-        assertEquals(opened, explanation.toPlayableLesson().steps)
+        val quick = explanation.toPlayableLesson()
+        assertEquals(opened, quick.steps)
+        assertEquals(explanation.tutorSuggestions, quick.tutorSuggestions)
         return opened.last()
     }
 }

@@ -224,7 +224,7 @@ private struct CallReply: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      TextField(text: $reply, prompt: Text(replyPlaceholder).fieldPrompt()) {
+      LabeledTextField(text: $reply, prompt: Text(replyPlaceholder)) {
         Text(replyPlaceholder)
       }
       .textFieldStyle(.plain)
@@ -481,7 +481,7 @@ private struct CallPhrases: View {
       ForEach(conversation.hints, id: \.self) { hint in
         Text(hint)
           .typesettingLanguage(.init(identifier: conversation.targetLanguage))
-        Divider()
+        RowDivider()
       }
     }
   }

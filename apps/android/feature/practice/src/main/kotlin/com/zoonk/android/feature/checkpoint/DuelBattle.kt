@@ -104,6 +104,19 @@ internal fun DuelHeader(
 }
 
 @Composable
+internal fun DecidedTrickster(
+    count: DuelCount,
+    modifier: Modifier,
+) {
+    TricksterArt(
+        modifier,
+        beaten = count.decision == DuelDecision.Won,
+        won = count.decision == DuelDecision.Lost,
+        cracks = shieldCracks(count.broken, count.plates),
+    )
+}
+
+@Composable
 internal fun duelDecisionLine(decision: DuelDecision): String =
     stringResource(if (decision == DuelDecision.Won) R.string.checkpoint_shield_broken else R.string.checkpoint_shield_held)
 
@@ -122,12 +135,17 @@ internal fun DuelBand(
     VerdictBar(if (isCorrect) FeedbackTone.Right else FeedbackTone.Wrong) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (!aside) {
-                TricksterArt(
-                    Modifier.size(if (short) 64.dp else 128.dp).clearAndSetSemantics {},
-                    reacts = arrives,
-                    cracks = shieldCracks(count.broken, count.plates),
-                    act = if (isCorrect) TricksterAct.Flinch else TricksterAct.Smug,
-                )
+                val art = Modifier.size(if (short) 64.dp else 128.dp).clearAndSetSemantics {}
+                if (count.decision != null) {
+                    DecidedTrickster(count, art)
+                } else {
+                    TricksterArt(
+                        art,
+                        reacts = arrives,
+                        cracks = shieldCracks(count.broken, count.plates),
+                        act = if (isCorrect) TricksterAct.Flinch else TricksterAct.Smug,
+                    )
+                }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -179,7 +197,7 @@ internal fun DuelOver(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (!aside) TricksterArt(Modifier.size(128.dp).clearAndSetSemantics {}, cracks = shieldCracks(count.broken, count.plates))
+        if (!aside) DecidedTrickster(count, Modifier.size(128.dp).clearAndSetSemantics {})
         Text(
             duelDecisionLine(decision),
             style = MaterialTheme.typography.titleLarge,

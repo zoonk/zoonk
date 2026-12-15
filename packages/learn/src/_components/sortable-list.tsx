@@ -5,6 +5,8 @@ import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { GripVertical } from "lucide-react";
+import { useCallback, useRef } from "react";
+import { focusWhenLost } from "../_utils/is-focus-lost";
 import { SpokenMath } from "../rich-text/spoken-math";
 
 export type SortableItem = { id: string; label: string };
@@ -93,6 +95,7 @@ export type SortableListProps = {
   items: readonly SortableItem[];
   label: string;
   onReorder: (ids: string[]) => void;
+  ref?: React.Ref<HTMLOListElement>;
   renderItem: (item: SortableItem, index: number) => React.ReactNode;
 };
 
@@ -100,11 +103,17 @@ export function SortableRows({
   disabled,
   items,
   label,
+  ref,
   renderItem,
   row: Row = SortableRow,
 }: Omit<SortableListProps, "onReorder"> & { row?: typeof SortableRow }) {
   return (
-    <ol aria-label={label} className="flex flex-col gap-2" data-slot="activity-sortable-list">
+    <ol
+      aria-label={label}
+      className="flex flex-col gap-2"
+      data-slot="activity-sortable-list"
+      ref={ref}
+    >
       {items.map((item, index) => (
         <Row disabled={disabled} id={item.id} key={item.id}>
           {renderItem(item, index)}
@@ -114,7 +123,28 @@ export function SortableRows({
   );
 }
 
-export function SortableList(props: SortableListProps) {
+export function SortableList(props: Omit<SortableListProps, "ref">) {
   const DraggableList = sortableDrag.useModule({ enabled: useIsMounted() })?.DraggableList;
-  return DraggableList ? <DraggableList {...props} /> : <SortableRows {...props} />;
+  const focusedRow = useRef(-1);
+
+  // The drag code replaces every row, including the one a new question just focused.
+  const keepRow = useCallback((list: HTMLOListElement | null) => {
+    if (!list) {
+      return;
+    }
+
+    focusWhenLost(list.querySelectorAll("button")[focusedRow.current] ?? null);
+
+    return () => {
+      const active = document.activeElement;
+
+      focusedRow.current =
+        active instanceof HTMLButtonElement
+          ? [...list.querySelectorAll("button")].indexOf(active)
+          : -1;
+    };
+  }, []);
+
+  const Rows = DraggableList ?? SortableRows;
+  return <Rows {...props} ref={keepRow} />;
 }

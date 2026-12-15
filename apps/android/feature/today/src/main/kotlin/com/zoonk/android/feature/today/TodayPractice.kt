@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -28,7 +27,6 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.LanguageTodaySpeaking
-import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.MockOptions
 import java.util.UUID
 
@@ -41,10 +39,10 @@ internal fun TodayPractice(
     isExam: Boolean,
     isLanguage: Boolean,
     lessons: Boolean,
+    readyMistakes: Long,
     mockIsNext: Boolean = false,
     navigate: (AppRoute) -> Unit,
 ) {
-    val mistakes by store.mistakes[goalId].collectShown()
     // A mock that is the next stop already sits above as the page's tile, so the row would offer it twice.
     val mocks =
         if (isExam && !mockIsNext) {
@@ -64,26 +62,24 @@ internal fun TodayPractice(
             null
         }
 
-    TodayPracticeRows(mistakes.value?.availability, mocks, speaking, lessons, navigate)
+    TodayPracticeRows(readyMistakes, mocks, speaking, lessons, navigate)
 }
 
 @Composable
 fun TodayPracticeRows(
-    mistakes: MistakeListAvailability?,
+    readyMistakes: Long,
     mocks: MockOptions?,
     speaking: LanguageTodaySpeaking?,
     lessons: Boolean,
     navigate: (AppRoute) -> Unit,
 ) {
     val mock = mocks?.takeIf { it.running != null || it.options.isNotEmpty() }
-    val ready = mistakes?.ready?.toInt() ?: 0
-    if (mock == null && speaking == null && ready == 0 && !lessons) return
 
     val rows =
         buildList<@Composable () -> Unit> {
             mock?.let { add { MockRow(it, navigate) } }
             if (speaking != null) add { SpeakingRow(navigate) }
-            if (ready > 0) add { MistakesRow(ready, navigate) }
+            add { MistakesRow(readyMistakes.toInt(), navigate) }
             if (lessons) {
                 add {
                     PracticeRow(PlaceIcon.Lessons.icon, stringResource(R.string.navigation_lessons)) {
@@ -129,17 +125,21 @@ private fun MistakesRow(
     ready: Int,
     navigate: (AppRoute) -> Unit,
 ) {
-    val countLabel = pluralStringResource(R.plurals.today_mistakes_ready, ready, ready)
-
     PracticeRow(
         icon = PlaceIcon.Mistakes.icon,
         title = stringResource(R.string.today_mistakes_notebook),
-        trailing = {
-            Text(
-                text = formatNumber(ready.toDouble(), currentLocale()),
-                modifier = Modifier.semantics { contentDescription = countLabel },
-            )
-        },
+        trailing =
+            if (ready > 0) {
+                {
+                    val countLabel = pluralStringResource(R.plurals.today_mistakes_ready, ready, ready)
+                    Text(
+                        text = formatNumber(ready.toDouble(), currentLocale()),
+                        modifier = Modifier.semantics { contentDescription = countLabel },
+                    )
+                }
+            } else {
+                null
+            },
     ) { navigate(AppRoute.Mistakes) }
 }
 

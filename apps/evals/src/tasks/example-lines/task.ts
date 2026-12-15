@@ -1,5 +1,6 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import {
   type GenerateExampleLinesParams,
   generateExampleLines,
@@ -28,7 +29,7 @@ export const exampleLinesTask: Task<
       ...input,
       country: input.country ?? null,
       learnerHomeCountry: input.learnerHomeCountry ?? null,
-      wait: "learner",
+      wait: TASK_WAITS["example-lines"],
     }),
   id: "example-lines",
   name: "Example lines",

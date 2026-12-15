@@ -29,6 +29,7 @@
   "subscription_benefits_summary": "473dc7818eb88bbdf74b8452161296d3836b9810146be4e167e669235fd1b663",
   "subscription_billing_period": "bc3a89a3fe251c0b1626350a3459e4be3bab34375abb16e15e5bb4917d886ee2",
   "subscription_cancel_anytime": "c7c206e8bd8b3f503334b3a4695145818cebb085d6c8e117a453294c15d4a0c0",
+  "subscription_cancel_plus": "6e967ba48b2f1c4f0dc5c5c603a98252ad362cfa1dec99101b4a5d7a8c2b1a52",
   "subscription_contact_support": "113f34d5b3304c0384f27e242338c47e4cfb6b46a91f39b38c6fa7b893cf0f10",
   "subscription_current_plan": "eaf94582db29c3921bcd7f8ef57ece1d0a679a9fc9cf3b19e4b8cf9dd7ad7e6d",
   "subscription_date_renews": "85b60a6b7466d361a7c48393241e46f660ccb160666085d718487a2656202f81",
@@ -48,6 +49,7 @@
   "subscription_free_plan": "1476a5d97cc74a721d0d07d09ed78cf4ba629f7512f19d99ff8118f8c653728b",
   "subscription_free_summary": "d9d7c126172838c081355ba26debdbc7d6dabb39af9c766e39edd316fcc923d8",
   "subscription_hide_answer": "6dc13c62d64c74f2654a96a7c0b8dbef17a9ebaf031b422a3d06ec62df0a92b6",
+  "subscription_keep_plus": "db1248ce55f71e830a98825d5650a1504f86d2448c1c80d4b43b1580cd900f56",
   "subscription_manage_apple": "1da7f3e5563ead5d95039546cddaff3ce2af287bff0f65d3543be9586d47cfef",
   "subscription_manage_google": "203f57bf90846fb2ab671556f0c1952e90d3d302de603b542968c5271f99df70",
   "subscription_manage_website": "969e41ecc083136beaa60d88e61adda0a351a50ed294088dd6e2a544a2a8cf81",
@@ -98,7 +100,10 @@
     <string name="subscription_period_ends_on">%1$sまでの料金は支払い済みです。</string>
     <string name="subscription_manage_google">Google Playで管理する</string>
     <string name="subscription_contact_support">問い合わせる</string>
-    <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <!-- At the end of the "Through Google Play" row while Plus renews: opens Google Play's dialog that ends it at the period's end. Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <string name="subscription_cancel_plus">Plusの解約</string>
+    <!-- At the end of the "Through Google Play" row once Plus was canceled: opens Google Play's dialog that keeps it renewing. -->
+    <string name="subscription_keep_plus">Plusを継続する</string>
     <string name="subscription_renewal_failed">前回の更新料金を決済できませんでした。</string>
     <string name="subscription_deletion_notice">アカウントを削除すると、Plusもすぐに終了します。</string>
     <!-- In the dialog that deletes the account, for Plus bought in the App Store. -->

@@ -155,8 +155,10 @@ fun LessonWaitingScreen(
 
                 holding -> {
                     {
+                        val start: () -> Unit = { if (stuck) openRound++ else hold.moveOn() }
+                        hold.MainAction(start)
                         Button(
-                            onClick = { if (stuck) openRound++ else hold.moveOn() },
+                            onClick = start,
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(stringResource(words.start)) }
                     }
@@ -294,20 +296,29 @@ fun LessonWritingProgress(
     note: String?,
     progressShare: Float? = null,
 ) {
-    GenerationWait(kind, run, onRetry, share = progressShare) {
-        if (note != null && run.status != GenerationRun.Status.Failed) {
-            Text(
-                note,
-                modifier =
-                    Modifier.layoutPart(LayoutPart.GENERATION_WAIT, LayoutPart.Part.Note).semantics {
-                        liveRegion =
-                            LiveRegionMode.Polite
-                    },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
+    val shown = note?.takeUnless { run.status == GenerationRun.Status.Failed }
+    GenerationWait(
+        kind,
+        run,
+        onRetry,
+        share = progressShare,
+        header =
+            if (shown == null) {
+                null
+            } else {
+                {
+                    Text(
+                        shown,
+                        modifier =
+                            Modifier.layoutPart(LayoutPart.GENERATION_WAIT, LayoutPart.Part.Note).semantics {
+                                liveRegion = LiveRegionMode.Polite
+                            },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            },
+    )
 }
 
 /**

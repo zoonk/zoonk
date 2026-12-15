@@ -1,14 +1,17 @@
 import {
   type OptionPictureTarget,
   type StepImageOutcome,
-  createStepImage,
-  createStepOptionPicture,
+  finishStepImage,
+  finishStepOptionPicture,
   listLessonImageSteps,
   listLessonOptionPictures,
+  planStepImage,
+  planStepOptionPicture,
   showCheckedStepImage,
 } from "@zoonk/core/library/media/lesson-images";
+import { drawPicture } from "../library-image";
 
-export type ImageAnalytics = Parameters<typeof createStepImage>[0]["analytics"];
+export type ImageAnalytics = Parameters<typeof planStepImage>[0]["analytics"];
 
 export async function listLessonImageStepsStep(lessonId: string): Promise<string[]> {
   "use step";
@@ -16,17 +19,24 @@ export async function listLessonImageStepsStep(lessonId: string): Promise<string
   return listLessonImageSteps({ lessonId });
 }
 
-/** One screen per step, so a failed image retries alone without redrawing the others. */
-export async function createStepImageStep({
-  analytics,
-  stepId,
-}: {
-  analytics?: ImageAnalytics;
-  stepId: string;
-}): Promise<StepImageOutcome> {
+async function planStepImageStep(input: Parameters<typeof planStepImage>[0]) {
   "use step";
+  return planStepImage(input);
+}
 
-  return createStepImage({ analytics, stepId });
+async function finishStepImageStep(input: Parameters<typeof finishStepImage>[0]) {
+  "use step";
+  return finishStepImage(input);
+}
+
+export async function createStepImageStep(
+  input: Parameters<typeof planStepImage>[0],
+): Promise<StepImageOutcome> {
+  const plan = await planStepImageStep(input);
+
+  return plan
+    ? finishStepImageStep({ picture: await drawPicture(plan.input), plan })
+    : { status: "none" };
 }
 
 export async function showCheckedStepImageStep(input: {
@@ -46,13 +56,22 @@ export async function listLessonOptionPicturesStep(
   return listLessonOptionPictures({ lessonId });
 }
 
-/** One picture option per step, so a failed picture retries alone. */
-export async function createStepOptionPictureStep({
-  analytics,
-  optionId,
-  stepId,
-}: OptionPictureTarget & { analytics?: ImageAnalytics }): Promise<StepImageOutcome> {
+async function planStepOptionPictureStep(input: Parameters<typeof planStepOptionPicture>[0]) {
   "use step";
+  return planStepOptionPicture(input);
+}
 
-  return createStepOptionPicture({ analytics, optionId, stepId });
+async function finishStepOptionPictureStep(input: Parameters<typeof finishStepOptionPicture>[0]) {
+  "use step";
+  return finishStepOptionPicture(input);
+}
+
+export async function createStepOptionPictureStep(
+  input: Parameters<typeof planStepOptionPicture>[0],
+): Promise<StepImageOutcome> {
+  const plan = await planStepOptionPictureStep(input);
+
+  return plan
+    ? finishStepOptionPictureStep({ picture: await drawPicture(plan.input), plan })
+    : { status: "none" };
 }

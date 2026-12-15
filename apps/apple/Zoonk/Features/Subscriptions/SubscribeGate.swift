@@ -777,7 +777,7 @@ struct OpeningClock<Content: View>: View {
 /// The clock's wake, kept apart from what it draws: a bar that takes its buttons apart draws nothing
 /// for a gate that hides its action, and a timer on that content would never start.
 @MainActor @Observable
-private final class OpeningAlarm {
+final class OpeningAlarm {
   private var rang = 0
   @ObservationIgnored private var wake: Date?
   @ObservationIgnored private var ringing: Task<Void, Never>?

@@ -16,7 +16,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LineStop
-import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.StopsLine
 
 /**
@@ -54,17 +54,18 @@ fun ShellGate(
             }
 
             LearnerAccess.Unavailable -> {
-                LoadFailedMessage(
-                    onRetry = app::retrySessionRestore,
-                    modifier = Modifier.padding(padding),
-                )
+                AccountUnavailable(app, Modifier.padding(padding))
             }
 
             is LearnerAccess.Learner -> {
                 StartGoalGate(route, navigator, padding)
             }
 
-            LearnerAccess.Restoring, LearnerAccess.SignedIn -> {}
+            LearnerAccess.Restoring -> {
+                PageLoading(Modifier.padding(padding))
+            }
+
+            LearnerAccess.SignedIn -> {}
         }
     }
 }

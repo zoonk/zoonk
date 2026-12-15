@@ -35,6 +35,7 @@ struct GoogleAuthorizationButton: View {
         .fixedSize(horizontal: false, vertical: true)
       }
       .padding(.horizontal, 16)
+      .wholeButtonLabel()
       .authenticationButtonFrame()
       .foregroundStyle(foregroundColor)
       .background(backgroundColor)

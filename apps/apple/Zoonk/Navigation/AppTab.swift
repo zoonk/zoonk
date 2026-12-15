@@ -16,15 +16,14 @@ enum AppTab: Hashable {
   /// A statistics page of its own, from the sidebar's Statistics group.
   case stats(StatsSection)
 
-  /// The sidebar's Study group, in its order. Certificates and the statistics overview aren't in
-  /// the sidebar: the account sheet, the belt mark and search open them.
   static let study: [AppTab] = [
     .mistakes, .mindMaps, .mockExam, .exam, .speaking, .lessons,
   ]
 
-  /// The sidebar's Statistics group, in main's order.
+  /// The tab bar opens the first page of the Statistics group.
   static let stats: [AppTab] = [
-    .stats(.level), .stats(.energy), .stats(.activity), .stats(.score), .stats(.patterns),
+    .statistics, .stats(.level), .stats(.energy), .stats(.activity), .stats(.score),
+    .stats(.patterns),
   ]
 
   static let sidebarPlaces = study + stats

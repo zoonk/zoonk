@@ -154,7 +154,7 @@ export function ArgumentBuilderActivity({
         )}
 
         {openPart === null && (
-          <ActivityCanvasLabel className={cn("text-center", isChecked && "invisible")}>
+          <ActivityCanvasLabel className={isChecked ? "invisible" : undefined}>
             {t("Your argument is ready. Check it, or take a part out to change it.")}
           </ActivityCanvasLabel>
         )}

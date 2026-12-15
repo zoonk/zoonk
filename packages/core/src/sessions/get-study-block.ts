@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import "server-only";
 import { io } from "next/cache";
 import {
+  getAnswerTargets,
   getCheckpointQuestionCount,
   restoreCheckpointAnswers,
 } from "../checkpoints/_utils/checkpoint-answer-evidence";
@@ -25,6 +26,7 @@ import { parseSessionItem, toSessionQuestion } from "./_utils/session-items";
 import { type StudyBlockView, toStudyBlockView } from "./_utils/session-view";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
 import { withoutReviewedSkills } from "./_utils/without-reviewed-skills";
+import { wordBoardItem } from "./_utils/word-board";
 import { getBlueprintWritingTasks } from "./_utils/writing-block-tasks";
 import {
   type BlockPayload,
@@ -152,14 +154,6 @@ function toSayItView({
   return { answered, lesson: readSayItLesson(sayIt), replacesItemIds };
 }
 
-function getAnswerTargets(payload: ReturnType<typeof readBlockPayload>, itemIds: string[]) {
-  const stored = { id: { in: payload.checkpointAnswers.map((answer) => answer.attemptId) } };
-
-  return payload.checkpoint?.weeklyActivity === "trickster"
-    ? [stored]
-    : [{ itemId: { in: itemIds } }, stored];
-}
-
 function coverSayItAnswers({
   answered,
   payload,
@@ -263,11 +257,13 @@ export async function loadStudyBlock(
 
   coverSayItAnswers({ answered, payload, sayItAnswer });
 
-  const items = rows
+  const bank = rows
     .filter((row) => itemIds.includes(row.id))
     .map((row) => parseSessionItem(row))
     .filter((item) => item !== null)
     .filter((item) => isStillAsked({ answered: answered.has(item.id), item }));
+
+  const items = payload.wordBoard ? [...bank, wordBoardItem(payload.wordBoard)] : bank;
 
   // A decided duel ends even when some questions remain unasked.
   const questionCount = payload.checkpoint

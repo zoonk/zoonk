@@ -144,7 +144,7 @@ struct ItemSupportView: View {
     if let context {
       LessonTextBlocks(context)
         .typeStyle(.reading)
-        .foregroundStyle(isMuted ? .mutedForeground : .primary)
+        .foregroundStyle(isMuted ? .mutedForeground : Color(.foreground))
     }
 
     if let image, let url = URL(string: image.url) {

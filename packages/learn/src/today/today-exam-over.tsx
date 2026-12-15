@@ -1,6 +1,7 @@
 "use client";
 
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { ExamOverActions } from "../plan/exam-over-actions";
@@ -14,7 +15,11 @@ export function TodayExamOver() {
 
   const keepStudying = () => {
     startTransition(async () => {
-      const { data: saved } = await safeAsync(actions.keepStudying);
+      const { data: saved } = await safeAsync(() => untilNavigation(actions.keepStudying()));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (!saved) {
         saveFailed();

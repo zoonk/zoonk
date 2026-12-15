@@ -75,7 +75,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val sourceComparisonRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_reasoning_badge_compare_sources, R.drawable.ic_view_column_2) },
+        badge = { null },
         canvas = { SourceComparisonActivity(it) },
     )
 
@@ -150,7 +150,10 @@ private fun SourceCard(
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(accent.copy(alpha = SOFT)), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.zoonk.vizAccentSoft),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp), tint = accent)
                 }
                 Column {

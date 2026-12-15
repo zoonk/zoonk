@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
 import { TaskClose } from "../_components/task-close";
 import {
@@ -12,7 +13,13 @@ import { TaskBody } from "../_components/task-layout";
 import { SessionFrame } from "./session-frame";
 
 /** The session's frame while what's next loads: what it holds depends on the learner's set. */
-export function SessionShell({ exitHref }: { exitHref: string }) {
+export function SessionShell({
+  children,
+  exitHref,
+}: {
+  children?: React.ReactNode;
+  exitHref: string;
+}) {
   const t = useExtracted();
 
   return (
@@ -26,7 +33,12 @@ export function SessionShell({ exitHref }: { exitHref: string }) {
           <TaskHeaderSide align="end" />
         </TaskHeaderBar>
       </TaskHeader>
-      <TaskBody />
+      {children ?? (
+        <TaskBody aria-busy="true">
+          <Skeleton className="h-7 w-3/4" />
+          <Skeleton className="h-5 w-full" />
+        </TaskBody>
+      )}
     </SessionFrame>
   );
 }

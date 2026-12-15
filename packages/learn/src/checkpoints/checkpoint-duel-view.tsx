@@ -6,12 +6,12 @@ import { useExtracted } from "next-intl";
 import { useEffect, useMemo } from "react";
 import { type AnswerFeel, AnswerFeelContext, useCheckSound } from "../_components/answer-feel";
 import { QuestionActions, QuestionMainAction } from "../_components/question-actions";
-import { QuestionTitle } from "../_components/question-title";
+import { QuestionLead } from "../_components/question-title";
 import { TaskHeaderSegments, TaskHeaderTitle } from "../_components/task-header";
 import { TaskActionBar } from "../_components/task-layout";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
+import { focusQuestion } from "../questions/focus-question";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
-import { ItemSupport } from "../questions/item-text";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
 import { TypedAnswerField } from "../questions/typed-answer-field";
 import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
@@ -89,9 +89,8 @@ function QuestionCard({ question }: { question: CheckpointQuestion }) {
   const verdict = feedback?.itemId === question.itemId ? { isCorrect: feedback.isCorrect } : null;
 
   return (
-    <div className="flex flex-col gap-4" data-slot="checkpoint-question">
-      <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-      <QuestionTitle text={question.question} />
+    <div className="flex flex-col gap-4" data-slot="checkpoint-question" ref={focusQuestion}>
+      <QuestionLead question={question} />
 
       <DuelAnswer question={question} verdict={verdict} />
     </div>
@@ -204,7 +203,7 @@ function DuelOver() {
   return (
     <div className="flex flex-col items-center gap-4 py-8 text-center" role="status">
       <span aria-hidden="true" className="with-aside:hidden flex">
-        <TricksterArt cracks={getShieldCracks({ broken, segments: plates })} />
+        <TricksterArt cracks={getShieldCracks({ broken, segments: plates })} outcome={decision} />
       </span>
       <p className="text-xl leading-7 font-semibold tracking-[-0.02em]">
         <DuelDecisionLine decision={decision} />

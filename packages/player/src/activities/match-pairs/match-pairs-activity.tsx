@@ -67,11 +67,15 @@ export function MatchPairsActivity({
       checkWhenAnswered();
       onAnswerChange(matchAnswer(columns, misses));
     },
+    reveal:
+      isChecked && !answer
+        ? left.map((card) => right.findIndex((other) => other.id === card.id))
+        : null,
     rightCount: right.length,
     say: (side, index) => spoken.inline(cardsOf(side)[index]?.text ?? ""),
   });
 
-  const missedWhy = board.missed && whyOf(board.missed);
+  const missedWhy = !isChecked && board.missed && whyOf(board.missed);
 
   return (
     <ActivityCanvas className="gap-4" labelId={labelId}>

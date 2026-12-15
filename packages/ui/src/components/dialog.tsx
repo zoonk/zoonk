@@ -2,10 +2,10 @@
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { useHideElement } from "@zoonk/ui/hooks/use-hide-element";
-import { OVERLAY_DIM_CLASS } from "@zoonk/ui/lib/overlay-dim";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { createContext, useContext } from "react";
 import { PopupShortcutLayer } from "../hooks/_utils/popup-shortcut-layer";
+import { OVERLAY_DIM_CLASS } from "../lib/overlay-dim";
 import { MenuOpenerNotice, useFocusAfterMenuItem } from "./_utils/menu-handoff";
 import { useOpeningFocus } from "./_utils/opening-focus";
 

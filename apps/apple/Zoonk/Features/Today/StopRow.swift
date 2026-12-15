@@ -20,7 +20,6 @@ extension GoalStop {
     return kind.name
   }
 
-  /// How many questions it asks: a long task's chip, a Review's line.
   fileprivate var questionCount: String? {
     questions.map {
       String(
@@ -29,9 +28,8 @@ extension GoalStop {
     }
   }
 
-  /// The tile's one muted line: what a lesson teaches, or how many questions a Review asks.
-  fileprivate var tileLine: String? {
-    summary ?? (kind == .review ? questionCount : nil)
+  var tileLine: String? {
+    summary ?? (kind == .mock || kind == .test ? nil : questionCount)
   }
 
   fileprivate var facts: [String] {

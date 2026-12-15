@@ -12,6 +12,7 @@ import {
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { EnterButton } from "./enter-button";
@@ -71,7 +72,13 @@ export function EditTextDialog({
             event.preventDefault();
 
             startTransition(async () => {
-              const { data: saved, error } = await safeAsync(() => onSave(trimmed));
+              const { data: saved, error } = await safeAsync(() =>
+                untilNavigation(onSave(trimmed)),
+              );
+
+              if (saved === LEFT) {
+                return;
+              }
 
               if (saved) {
                 onClose();

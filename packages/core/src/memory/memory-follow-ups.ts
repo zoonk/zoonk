@@ -18,7 +18,7 @@ export function proposeOnboardingMemory({
   goalId: string;
   userId: string;
 }): Promise<ProposedMemoryUpdate | null> {
-  return proposeMemoryUpdate({ goalId, source: { goalId, kind: "onboarding" }, userId });
+  return proposeMemoryUpdate({ source: { goalId, kind: "onboarding" }, userId });
 }
 
 /** Mocks and exam tasks are standardized tests, so what the learner says there stays out of memory. */

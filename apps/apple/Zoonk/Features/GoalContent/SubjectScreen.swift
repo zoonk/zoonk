@@ -3,7 +3,6 @@ import SwiftUI
 struct SubjectScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
-  @State private var isReporting = false
 
   let subjectKey: String
 
@@ -18,7 +17,7 @@ struct SubjectScreen: View {
         } else {
           switch syllabus.state {
           case .idle, .loading:
-            ProgressView()
+            PageLoading()
           case .failed(let error) where error != .notFound:
             PageLoadFailure {
               Label {
@@ -62,37 +61,12 @@ struct SubjectScreen: View {
         }
       }
       .barTitleAfterHero(subject?.shortName ?? String(localized: AppTab.plan.title))
-      .toolbar {
-        ToolbarItem(placement: .primaryAction) {
-          Menu {
-            Button {
-              isReporting = true
-            } label: {
-              Label {
-                Text(
-                  "Report a problem", tableName: "Plan",
-                  comment: "Opens the feedback form about the subject page")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Label {
-              if goal.kind == .exam {
-                Text(
-                  "Subject options", tableName: "Plan",
-                  comment: "Spoken label of the subject's … menu")
-              } else {
-                Text("Module options", tableName: "Plan")
-              }
-            } icon: {
-              Image(systemName: "ellipsis")
-            }
-          }
-        }
-      }
-      .feedbackSheet(
-        isPresented: $isReporting, context: FeedbackContext(screen: "subject"), isReport: true
+      .reportProblemMenu(
+        FeedbackContext(screen: "subject"),
+        label: goal.kind == .exam
+          ? Text(
+            "Subject options", tableName: "Plan", comment: "Spoken label of the subject's … menu")
+          : Text("Module options", tableName: "Plan")
       )
       .loads(syllabus)
     }
@@ -121,31 +95,26 @@ private struct SubjectContent: View {
   let subject: SyllabusSubject
 
   var body: some View {
-    PaneSplit(primaryShare: 0.55) {
+    PaneBeside(
+      isAvailable: written != nil || subject.hasDetails, paneEdge: .trailing, primaryShare: 0.55
+    ) {
+      ZoonkList {
+        writtenSections
+        if subject.hasDetails {
+          SubjectDetails(subject: subject, edition: syllabus.questionsSource?.edition)
+        }
+      }
+    } content: { beside in
       ZoonkList {
         header
+        if !beside { writtenSections }
         coversSection
         chaptersSection
         moreSection
         cadenceSection
         matrixSection
       }
-    } secondary: {
-      // As on the web, only the side pane holds the written part's standing and the exam's details.
-      ZoonkList {
-        writtenSections
-        SubjectDetails(subject: subject, edition: syllabus.questionsSource?.edition)
-      }
-    } single: {
-      ZoonkList {
-        header
-        writtenSections
-        coversSection
-        chaptersSection
-        moreSection
-        cadenceSection
-        matrixSection
-      }
+      .lonePage(!beside)
     }
     .farTopicSheet($farTopic, goal: goal) { router.open($0) }
     .sheet(isPresented: $showsTopics) {
@@ -672,7 +641,7 @@ private struct FarTopicSheets: ViewModifier {
   }
 }
 
-/// Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40%
+/// Main's `SubjectReadouts`: how far into the subject as the headline ("36% study progress", or "40%
 /// done" where nothing is tested), what it rests on at the line's end ("11 of 15 right"), and the
 /// bar under both. An exam subject out of the plan keeps its preparation, since the exam still
 /// tests it; any other subject out of it has nothing to show.
@@ -730,14 +699,17 @@ private struct SubjectReadouts: View {
     let percent = preparation.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
 
     return AttributedString(
-      localized: "**\(percent)** prepared", table: "Plan",
+      localized: "**\(percent)** study progress", table: "Plan",
       comment:
-        "The exam preparation readout on the Plan, its share drawn large, like \"14% prepared\"")
+        "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
+    )
   }
 }
 
-/// Main's `SubjectDetails`: the subject's questions on the exam, when the plan studies it next and
-/// the lessons it skips.
+extension SyllabusSubject {
+  fileprivate var hasDetails: Bool { (questions ?? 0) > 0 || lessonsKnown > 0 }
+}
+
 private struct SubjectDetails: View {
   let subject: SyllabusSubject
   let edition: String?
@@ -745,29 +717,27 @@ private struct SubjectDetails: View {
   var body: some View {
     let questions = subject.questions ?? 0
 
-    if questions > 0 || subject.lessonsKnown > 0 {
-      Section {
-        if questions > 0 {
-          row(questionsLabel) {
-            Text(questions, format: .number)
-              .typeStyle(.data)
-          }
+    Section {
+      if questions > 0 {
+        row(questionsLabel) {
+          Text(questions, format: .number)
+            .typeStyle(.data)
         }
-
-        if subject.lessonsKnown > 0 {
-          row(
-            Text(
-              "Skipped", tableName: "Plan",
-              comment: "[lesson-count-label] Label of a subject's lessons the learner already knew")
-          ) {
-            Text(
-              "\(subject.lessonsKnown) lessons", tableName: "Plan",
-              comment: "How many lessons a chapter has")
-          }
-        }
-      } header: {
-        SectionTitle(Text("Details", tableName: "Plan"))
       }
+
+      if subject.lessonsKnown > 0 {
+        row(
+          Text(
+            "Skipped", tableName: "Plan",
+            comment: "[lesson-count-label] Label of a subject's lessons the learner already knew")
+        ) {
+          Text(
+            "\(subject.lessonsKnown) lessons", tableName: "Plan",
+            comment: "How many lessons a chapter has")
+        }
+      }
+    } header: {
+      SectionTitle(Text("Details", tableName: "Plan"))
     }
   }
 
@@ -1131,8 +1101,6 @@ private struct TopicGroupRow: View {
     .accessibilityValue(mark?.words ?? Text(verbatim: ""))
   }
 
-  /// Main's `TopicChapters`: a chapter under its topic, its book before its words; one not
-  /// written yet says when it comes, and a far one opens its sheet.
   @ViewBuilder
   private func chapterRow(_ chapter: SyllabusSubject.Chapter) -> some View {
     if let chapterId = chapter.chapterId {
@@ -1164,19 +1132,13 @@ private struct TopicGroupRow: View {
     ListRow(
       Text(chapter.title)
         .typeWeight(.regular, legibility: legibility)
-        .foregroundStyle(.mutedForeground)
+        .foregroundStyle(.mutedForeground),
+      description: chapter.chapterId == nil
+        ? writingLine(far: chapter.far, lessons: chapter.plannedLessons) : nil
     ) {
       Image(systemName: "book")
         .accessibilityHidden(true)
-    } trailing: {
-      if chapter.chapterId == nil,
-        let line = writingLine(far: chapter.far, lessons: chapter.plannedLessons)
-      {
-        line
-          .typeStyle(.meta)
-      }
     }
-    .lineLimit(2)
     .accessibilityElement(children: .combine)
   }
 }
@@ -1274,9 +1236,7 @@ private struct SubjectNotPlannedNotice: View {
     }
     .typeStyle(.note)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, 16)
-    .padding(.vertical, 12)
-    .panel()
+    .noticeCard()
   }
 
   private func restore() {

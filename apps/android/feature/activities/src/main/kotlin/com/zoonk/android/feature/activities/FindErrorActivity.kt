@@ -45,7 +45,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val findErrorRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_badge_find_error, R.drawable.ic_document_search) },
+        badge = { null },
         canvas = { FindErrorActivity(it) },
         keyPick = { content, index ->
             (content as FindErrorContent)

@@ -8,8 +8,8 @@ import { WrittenStanding, getWrittenScale } from "./subject-written-standing";
 import { type SyllabusSubject, type SyllabusView } from "./syllabus-types";
 
 /** Whether Details has a row to show: a written part with no question count or skipped lesson has none. */
-function hasSubjectDetails(subject: SyllabusSubject): boolean {
-  return Boolean(subject.questions || subject.lessonsKnown > 0);
+export function hasSubjectDetails(subject: SyllabusSubject): boolean {
+  return (subject.questions ?? 0) > 0 || subject.lessonsKnown > 0;
 }
 
 function SubjectDetails({
