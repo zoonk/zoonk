@@ -1,12 +1,15 @@
 package com.zoonk.android.feature.mock.result
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -118,22 +121,22 @@ internal fun PlanOffers.open(adapt: MockAdapt?): Offer? = planOffers(adapt).firs
 
 fun planOffers(adapt: MockAdapt?): List<Offer> = listOfNotNull(Offer.SKIP.takeIf { adapt != null })
 
-/** A share the learner would read as unchanged ("41% → 41%") isn't news. */
-internal fun MockResultPreparation.hasMoved(): Boolean = (before * PERCENT).roundToLong() != (after * PERCENT).roundToLong()
-
+/** The preparation it measured, the single value when it didn't move; while [settling], its place is busy. */
 @Composable
 internal fun PlanStep(
     adapt: MockAdapt?,
     preparation: MockResultPreparation?,
     movedTopics: List<String>?,
     offers: PlanOffers,
+    settling: Boolean,
 ) {
     val question = offers.open(adapt) ?: planOffers(adapt).firstOrNull()
     val movedIsTitle = preparation == null && movedTopics != null
 
     Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (preparation == null && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
+        if (preparation == null && !movedIsTitle && !settling) StepLabel(stringResource(R.string.mock_result_your_plan))
         when {
+            settling -> ReadoutBusy(MaterialTheme.typography.displayMedium)
             preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
             movedIsTitle -> StepTitle(stringResource(R.string.mock_result_plan_moved))
             else -> question?.let { StepTitle(offerTitle(it, adapt)) }
@@ -158,6 +161,15 @@ internal fun MovedTopics(
     }
 }
 
+/** A readout's place while its value is still being measured: the line it takes, with the busy spinner. */
+@Composable
+internal fun ReadoutBusy(style: TextStyle) {
+    val height = with(LocalDensity.current) { style.lineHeight.toDp() }
+    Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.CenterStart) {
+        CircularProgressIndicator(Modifier.size(height / 2))
+    }
+}
+
 @Composable
 private fun StepLabel(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
@@ -179,9 +191,10 @@ internal fun PreparationReadout(
     val from =
         stringResource(if (preparation.after < preparation.before) R.string.mock_result_down_from else R.string.mock_result_up_from, before)
     val points = ((preparation.after - preparation.before) * PERCENT).roundToLong()
+    val said = if (points == 0L) shown else "$shown, $from"
 
     FlowRow(
-        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$shown, $from" },
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Readout(shown, Modifier.alignByBaseline(), style = style)
