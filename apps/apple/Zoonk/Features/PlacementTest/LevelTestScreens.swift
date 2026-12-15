@@ -45,7 +45,7 @@ struct LanguageTestResultView: View {
       }
 
       if let onRetake {
-        Button(action: onRetake) { Text(PlacementTestCopy.takeTestAgain).underline() }
+        Button(action: onRetake) { Text(PlacementTestCopy.takeTestAgain).softLink() }
           .resultLinkRow()
           .disabled(pressed != nil || undo?.request.isRunning == true)
       }
@@ -53,7 +53,7 @@ struct LanguageTestResultView: View {
       if let testOutLevel, !onboarding, onRetake == nil, !restored {
         BusyButton(isBusy: pressed == .other, action: onTestOut) {
           Text("Take a test to skip \(testOutLevel)", tableName: "Onboarding")
-            .underline()
+            .softLink()
         }
         .resultLinkRow()
         .disabled(pressed == .main || undo?.request.isRunning == true)

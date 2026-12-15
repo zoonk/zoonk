@@ -1107,7 +1107,7 @@ struct MaterialBoxNotes: View {
 
     for run in line.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
       line[run.range].foregroundColor = Color(.foreground)
-      line[run.range].underlineStyle = .single
+      line[run.range].underlineStyle = .softLink
     }
 
     return line

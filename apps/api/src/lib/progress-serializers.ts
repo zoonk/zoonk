@@ -8,7 +8,11 @@ import {
   type TimeScorePattern,
   type WeekdayScorePattern,
 } from "@zoonk/core/progress/get-score-patterns";
-import { MIN_PATTERN_ANSWERS, type PatternVerdict } from "@zoonk/core/progress/score-performance";
+import {
+  MIN_PATTERN_ANSWERS,
+  type PatternVerdict,
+  patternPercent,
+} from "@zoonk/core/progress/score-performance";
 import { getContributionCalendarDateKey } from "@zoonk/utils/contribution-calendar";
 
 const WEEKDAY_KEYS = [
@@ -63,6 +67,9 @@ function serializeVerdict<Pattern>(verdict: PatternVerdict<Pattern>) {
 }
 
 export function serializeScorePatterns(patterns: ScorePatternsData) {
+  const days = patterns.dayVerdict.kind === "best" ? patterns.dayVerdict.best : [];
+  const times = patterns.timeVerdict.kind === "best" ? patterns.timeVerdict.best : [];
+
   return {
     dayVerdict: serializeVerdict(patterns.dayVerdict),
     minimumAnswers: MIN_PATTERN_ANSWERS,
@@ -71,9 +78,17 @@ export function serializeScorePatterns(patterns: ScorePatternsData) {
       ? serializeWeekdayPattern(patterns.strongestWeekday)
       : null,
     timeVerdict: serializeVerdict(patterns.timeVerdict),
-    times: patterns.times.map(serializeTimePattern),
+    times: patterns.times.map((time) => ({
+      ...serializeTimePattern(time),
+      best: times.some((best) => best.period === time.period),
+      percent: patternPercent(time),
+    })),
     weekSpread: patterns.weekSpread,
-    weekdays: patterns.weekdays.map(serializeWeekdayPattern),
+    weekdays: patterns.weekdays.map((day) => ({
+      ...serializeWeekdayPattern(day),
+      best: days.some((best) => best.dayOfWeek === day.dayOfWeek),
+      percent: patternPercent(day),
+    })),
   };
 }
 

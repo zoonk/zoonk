@@ -10,7 +10,7 @@ import { useExtracted } from "next-intl";
 
 function PrivacyLink(chunks: React.ReactNode) {
   return (
-    <LegalLink className="hover:text-foreground underline underline-offset-3" href="/privacy">
+    <LegalLink className="hover:text-foreground soft-link" href="/privacy">
       {chunks}
     </LegalLink>
   );

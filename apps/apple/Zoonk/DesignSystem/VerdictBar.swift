@@ -243,7 +243,7 @@ struct VerdictBarDispute: View {
   var body: some View {
     BusyButton(isBusy: isBusy, action: action) {
       Text(Self.label)
-        .underline()
+        .softLink()
         .multilineTextAlignment(.trailing)
         .fixedSize(horizontal: false, vertical: true)
         .contentShape(MinimumHitArea())
