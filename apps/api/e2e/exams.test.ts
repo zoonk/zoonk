@@ -383,7 +383,17 @@ test.describe("Exams API", () => {
 
     await api.post(`${path}/sections/0/submissions`, { data: { timeZone: "UTC" } });
 
-    await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
+    // The plan's offer comes once what the mock earned is recorded, a moment after the hand-in.
+    async function isSettling() {
+      const view = await readBody({
+        response: await api.get(path),
+        schema: mockViewResponseSchema,
+      });
+
+      return view.settling;
+    }
+
+    await expect.poll(isSettling, { timeout: 30_000 }).toBe(false);
 
     const skipped = await readBody({
       response: await api.post(`${path}/plan-changes`, {
