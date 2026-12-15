@@ -4,6 +4,15 @@ import XCTest
 
 @MainActor
 final class TodayStoreTests: XCTestCase {
+  func testTodayOnlyLoadsWrittenLessonsThatCanOpen() throws {
+    var today = try SetFixtures.today("first-day")
+    let first = try XCTUnwrap(nextStop(of: today).stop.lessonId)
+    XCTAssertEqual(Set(today.writtenLessonIDs), Set(today.lessonStatus.keys))
+
+    today.next = try SetFixtures.next("lesson-held")
+    XCTAssertEqual(today.writtenLessonIDs, [first])
+  }
+
   func testStartingAStopSendsTheSetTheScreenReadAndOpensWhatCameBack() async throws {
     let view = try SetFixtures.today("mid-set")
     let (next, stop) = try nextStop(of: view)
