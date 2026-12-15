@@ -39,7 +39,6 @@ struct FocusSubjectRows: View {
         }
         .accessibilityElement(children: .combine)
         .listRowSeparator(.hidden)
-        .listRowBackground(Color.clear)
       }
     }
   }

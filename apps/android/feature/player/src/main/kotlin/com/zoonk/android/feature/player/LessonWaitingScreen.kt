@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -54,6 +53,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.freeLessonReady
 import com.zoonk.android.ui.components.layoutPart
@@ -268,7 +268,7 @@ private fun WaitNote(
             WaitMoment.Stopped -> words.stopped
         }
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(title), modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        StepTitle(stringResource(title))
         val note =
             when (moment) {
                 WaitMoment.NotReady -> R.string.player_start_note

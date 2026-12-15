@@ -54,6 +54,7 @@ private fun memory(enabled: Boolean = true): Memory =
 
 private class FakeMemoryApi : MemoryApi {
     var current = memory()
+    val restores = mutableListOf<UUID>()
     var gate: CompletableDeferred<Unit>? = null
     var failure: ApiException? = null
 
@@ -88,7 +89,7 @@ private class FakeMemoryApi : MemoryApi {
         gate?.await()
         failure?.let { throw it }
         val fact = current.facts.single { it.id == id }
-        current = current.copy(facts = emptyList())
+        current = current.copy(facts = current.facts - fact)
         return MemoryFactDeletionChange(MemoryFactDeletionChange.Action.REMOVED, null, fact)
     }
 
@@ -96,6 +97,7 @@ private class FakeMemoryApi : MemoryApi {
         session: AuthenticatedSession,
         changes: List<MemoryChangeReference>,
     ) {
+        restores += requireNotNull(changes.single().previousFactId)
         failure?.let { throw it }
     }
 }
@@ -147,6 +149,69 @@ class MemoryStoreTest {
                     .facts
                     .isEmpty(),
             )
+        }
+
+    @Test
+    fun removingTheLastTwoFactsKeepsEachUndoWithItsFactEvenAfterAFailedRestore() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            try {
+                val second =
+                    api.current.facts
+                        .single()
+                        .copy(id = UUID.randomUUID(), statement = "Studies at night")
+                api.current = api.current.copy(facts = api.current.facts + second)
+                val store = loadedStore()
+                val screen = MemoryViewModel(store, SavedStateHandle())
+                screen.deleteFact(FACT_ID)
+                screen.deleteFact(second.id)
+                advanceUntilIdle()
+                store.memory.load()
+                assertEquals(
+                    emptyList<MemoryFact>(),
+                    store.memory.state.value.value
+                        ?.facts,
+                )
+
+                val latest = requireNotNull(screen.removal)
+                api.failure = ApiException(ApiError.Network)
+                screen.finishRemoval(latest, undo = true)
+                screen.finishRemoval(latest, undo = true)
+                advanceUntilIdle()
+                assertEquals(MemoryUndo.Failed, screen.removal?.status)
+                api.failure = null
+                screen.finishRemoval(requireNotNull(screen.removal), undo = true)
+                advanceUntilIdle()
+                assertEquals(listOf(second.id, second.id), api.restores)
+
+                screen.finishRemoval(latest, undo = true)
+                assertEquals(FACT_ID, screen.removal?.id)
+                screen.finishRemoval(requireNotNull(screen.removal), undo = true)
+                advanceUntilIdle()
+                assertEquals(listOf(second.id, second.id, FACT_ID), api.restores)
+                assertNull(screen.removal)
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
+    fun aDeletionThatFinishesAfterLeavingOffersNoUndoOnReturn() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            try {
+                val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
+                api.gate = CompletableDeferred()
+                screen.deleteFact(FACT_ID)
+                runCurrent()
+                screen.visit.end()
+                api.gate!!.complete(Unit)
+                advanceUntilIdle()
+                assertTrue(api.current.facts.isEmpty())
+                assertNull(screen.removal)
+            } finally {
+                Dispatchers.resetMain()
+            }
         }
 
     @Test

@@ -6,6 +6,7 @@ import { speakingMockExamSchema } from "../../language/conversations/conversatio
 import { speakingPaperViewSchema } from "../../language/exam-speaking/speaking-contract";
 import { LANGUAGE_SKILLS } from "../../language/levels/skill-level-rules";
 import { grammarTipSchema } from "../../library/steps/contract/grammar-tip-schema";
+import { chapterLessonChangeSchema } from "../../plans/chapter-lessons-contract";
 
 const logicalDateSchema = z.iso.date();
 
@@ -169,6 +170,7 @@ export const languageUnitViewSchema = z
         title: z.string(),
       }),
     ),
+    lessonChange: chapterLessonChangeSchema.optional(),
     lessons: z
       .array(
         z.object({

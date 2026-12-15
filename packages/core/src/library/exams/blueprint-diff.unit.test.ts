@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { toExamDays } from "../../exams/_utils/exam-edition-days";
 import { findChosenOptions } from "../../exams/choices/choice-groups";
 import { type BlueprintContent } from "./blueprint-contract";
 import { mergeBlueprintContent } from "./blueprint-diff";
@@ -96,11 +97,42 @@ describe(mergeBlueprintContent, () => {
       },
     });
 
-    const kept = mergeBlueprintContent({ current: testDates(true), next: deadlineOnly });
-    const corrected = mergeBlueprintContent({ current: testDates(false), next: testDates(true) });
+    const confirmed = testDates(true);
+    const kept = mergeBlueprintContent({ current: confirmed, next: deadlineOnly });
+    const corrected = mergeBlueprintContent({ current: testDates(false), next: confirmed });
+
+    const provisional = content({
+      edition: {
+        ...deadlineOnly.edition,
+        dates: [],
+        expectedFrom: {
+          dates: [{ ...confirmed.edition.dates[0]!, citation: NEW_CITATION, date: "2027-02-12" }],
+        },
+        sourceHash: "hash-2",
+      },
+    });
+
+    const updated = mergeBlueprintContent({ current: confirmed, next: provisional });
+
+    const estimates = content({
+      edition: {
+        ...confirmed.edition,
+        dates: [],
+        expectedFrom: { dates: confirmed.edition.dates },
+      },
+    });
+
+    const estimated = mergeBlueprintContent({ current: deadlineOnly, next: estimates });
+    const retained = mergeBlueprintContent({ current: estimated.content, next: provisional });
 
     expect(kept.content.edition.oneDatePerCandidate).toBe(true);
+    expect(estimated.content.edition.oneDatePerCandidate).toBe(true);
+    expect(retained.content.edition.oneDatePerCandidate).toBe(true);
     expect(corrected.content.edition.oneDatePerCandidate).toBe(true);
+
+    expect(
+      toExamDays({ ...updated.content.edition, sittingDays: 1 }).map((day) => day.sitting),
+    ).toStrictEqual([0, 1, 2]);
   });
 
   it("reports nothing when only the passages differ", () => {

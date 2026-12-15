@@ -179,11 +179,14 @@ export function GridBoard({
   const active = activeCell === null ? null : cells[activeCell];
   const columns = cells.filter((cell) => cell.rowIndex === 0);
   const isCompact = columns.length > ROOMY_COLUMNS;
+  const cellWidth = traits ? "5.5rem" : "3rem";
 
   return (
     <div
-      className="grid gap-2"
-      style={{ gridTemplateColumns: `repeat(${columns.length + 1}, minmax(0, 1fr))` }}
+      className="grid gap-2 overflow-x-auto p-0.5"
+      style={{
+        gridTemplateColumns: `minmax(min-content,1fr) repeat(${columns.length}, minmax(${isCompact ? "2rem" : cellWidth},1fr))`,
+      }}
     >
       <span aria-hidden="true" />
       <p

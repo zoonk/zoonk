@@ -14,10 +14,10 @@ import { SparkleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef, useState } from "react";
 import { ListRow, ListRowButton, ListRowContent, ListRowLeading, ListRowTitle } from "./list-group";
+import { NOTICE_SURFACE_CLASS } from "./notice-card";
 import { ChangeSaveError } from "./save-error";
 import { type Answered, useFocusOnAnswer, useFocusOnRemovedControl } from "./suggestion-focus";
 import { type Presentation, PresentationContext } from "./suggestion-presentation";
-import { SURFACE_CLASS } from "./surface";
 
 export { SuggestionAction, SuggestionActions, SuggestionLinkAction } from "./suggestion-actions";
 
@@ -126,11 +126,7 @@ export function SuggestionLine({ children, className, ...props }: React.Componen
   return (
     <PresentationContext value="line">
       <div
-        className={cn(
-          SURFACE_CLASS,
-          "flex min-h-12 items-center px-4 py-2 min-[72rem]:hidden",
-          className,
-        )}
+        className={cn(NOTICE_SURFACE_CLASS, "flex items-center min-[72rem]:hidden", className)}
         data-slot="suggestion-line"
         {...props}
       >
@@ -229,8 +225,8 @@ export function SuggestionContent({
       <PresentationContext value="panel">
         <div
           className={cn(
-            SURFACE_CLASS,
-            "flex-col gap-2.5 p-4",
+            NOTICE_SURFACE_CLASS,
+            "flex-col gap-2.5",
             everyWidth ? "flex" : "hidden min-[72rem]:flex",
             className,
           )}

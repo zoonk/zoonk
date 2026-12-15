@@ -59,14 +59,14 @@ function toLessonData(spec: LessonSpec) {
   };
 }
 
-async function saveSplitLessons({
+function planSplitLessons({
   context,
   specs,
 }: {
   context: SplitContext;
   specs: readonly LessonSpec[];
-}): Promise<(string | null)[]> {
-  return resolveScopeLessons({
+}): Parameters<typeof resolveScopeLessons>[0] {
+  return {
     ...context,
     goalSkills: [],
     lessons: specs.map((spec) => ({
@@ -78,7 +78,7 @@ async function saveSplitLessons({
       specStatus: "pending",
       title: spec.title,
     })),
-  });
+  };
 }
 
 async function placeAfter({
@@ -139,7 +139,7 @@ async function copyLessonSources(
 }
 
 /** Internal workflow bridge: the caller must hold the lesson's spec claim. */
-export async function saveLessonSpecs({
+export async function planLessonSplits({
   analytics,
   homeChapterId,
   lessonId,
@@ -147,10 +147,7 @@ export async function saveLessonSpecs({
   scope,
   specs,
   workflowRunId,
-}: Omit<SplitContext, "course" | "level"> & {
-  lessonId: string;
-  specs: readonly LessonSpec[];
-}): Promise<SavedLessonSpecs> {
+}: Omit<SplitContext, "course" | "level"> & { lessonId: string; specs: readonly LessonSpec[] }) {
   const [first, ...splits] = specs;
 
   const lesson = await prisma.lesson.findUnique({
@@ -162,7 +159,7 @@ export async function saveLessonSpecs({
   });
 
   if (!first || !lesson) {
-    return { status: "notClaimed" };
+    return null;
   }
 
   const context = {
@@ -175,8 +172,36 @@ export async function saveLessonSpecs({
     workflowRunId,
   };
 
-  const splitIds = await saveSplitLessons({ context, specs: splits });
+  return {
+    first,
+    homeChapterId,
+    lessonId,
+    splits: planSplitLessons({ context, specs: splits }),
+    workflowRunId,
+  };
+}
 
+export async function saveLessonSpecs(
+  input: Parameters<typeof planLessonSplits>[0],
+): Promise<SavedLessonSpecs> {
+  const plan = await planLessonSplits(input);
+
+  if (!plan) {
+    return { status: "notClaimed" };
+  }
+
+  return storeLessonSpecs({ ...plan, splitIds: await resolveScopeLessons(plan.splits) });
+}
+
+export async function storeLessonSpecs({
+  first,
+  lessonId,
+  workflowRunId,
+  homeChapterId,
+  splitIds,
+}: Omit<NonNullable<Awaited<ReturnType<typeof planLessonSplits>>>, "splits"> & {
+  splitIds: (string | null)[];
+}): Promise<SavedLessonSpecs> {
   const placedIds = [
     ...new Set(splitIds.filter((id): id is string => id !== null && id !== lessonId)),
   ];

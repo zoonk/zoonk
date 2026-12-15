@@ -86,6 +86,11 @@ val LayoutPageMarginKey = SemanticsPropertyKey<Dp>("ZoonkLayoutPageMargin") { pa
 
 fun Modifier.layoutPageMargin(margin: Dp): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutPageMarginKey] = margin } else this
 
+/** The app's frame (its navigation around the routes), so a capture says whether it drew the screen as the app shows it. */
+val LayoutAppFrameKey = SemanticsPropertyKey<Unit>("ZoonkLayoutAppFrame")
+
+fun Modifier.layoutAppFrame(): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutAppFrameKey] = Unit } else this
+
 val ReservedRoomKey = SemanticsPropertyKey<Unit>("ZoonkReservedRoom") { parent, _ -> parent }
 
 /**

@@ -35,7 +35,7 @@ export function FoldRow({
 }: {
   controls: string;
   label: string;
-  mark?: "done";
+  mark?: "done" | "rail";
   onToggle: () => void;
   open: boolean;
   ref?: React.Ref<HTMLButtonElement>;

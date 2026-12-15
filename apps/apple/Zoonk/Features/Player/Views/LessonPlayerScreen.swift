@@ -83,6 +83,7 @@ struct LessonPlayerScreen: View {
   var activated = false
   var blockId: String?
   var stop: StopRequest?
+  var firstAnswer: String?
   var host: LessonHost?
   var ending: LessonEndSlot?
   @Environment(AppRouter.self) private var router
@@ -104,7 +105,7 @@ struct LessonPlayerScreen: View {
 
     return LessonPlayerStore(
       lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog,
-      activated: activated,
+      firstAnswer: firstAnswer, activated: activated,
       api: player.api, cache: player.cache, preferences: player.preferences,
       saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
       lessonResource: player.lesson(id: lessonId, hostedAs: host),
@@ -137,6 +138,7 @@ private struct LessonPlayerContent: View {
   @State private var isShowingMap = false
   /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
   @State private var reportedStep: FeedbackContext?
+  @State private var soundSave = VisitRequest<Bool>()
   @State private var soundOwner = UUID().uuidString
 
   init(store: LessonPlayerStore, ending: LessonEndSlot?, isHosted: Bool) {
@@ -187,7 +189,7 @@ private struct LessonPlayerContent: View {
         .lessonSaveVisit()
         .studySkipOptions(
           store.state?.phase == .completed ? nil : skipSource,
-          showsOptions: store.screen == .playing && store.state != nil && !isRefused,
+          showsOptions: store.screen == .playing && store.state != nil && !isRefused && !isInStory,
           label: Text("Screen options", tableName: "Player")
         ) {
           if let state = store.state {
@@ -218,25 +220,18 @@ private struct LessonPlayerContent: View {
           .zoonkSheet()
       }
     }
-    .feedbackSheet(
-      isPresented: Binding {
-        reportedStep != nil
-      } set: {
-        if !$0 { reportedStep = nil }
-      },
-      context: reportedStep ?? FeedbackContext(screen: "lesson-step"), isReport: true
-    )
+    .reportProblemSheet($reportedStep)
     .alert(
       Text(
         "Couldn't save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
-      isPresented: $store.scriptSwitchFailed
+      isPresented: settingSaveFailed
     ) {
     } message: {
       Text(
         "Check your connection and try again.", tableName: "Player",
         comment: "Explains a failed save")
     }
-    .reportsShownFailure(.change, when: store.scriptSwitchFailed)
+    .reportsShownFailure(.change, when: settingSaveFailed.wrappedValue)
     // A lesson opened while the saved session is still being checked waits for it, so it reads once.
     .task(id: session.state == .restoring ? nil : session.authenticatedSession?.bearerToken ?? "") {
       guard session.state != .restoring else {
@@ -296,8 +291,20 @@ private struct LessonPlayerContent: View {
     }
     .onDisappear {
       store.setVisible(false)
+      soundSave.leave()
       store.leave()
       store.reportAbandonment()
+    }
+  }
+
+  private var settingSaveFailed: Binding<Bool> {
+    Binding {
+      store.settingSaveFailed || soundSave.outcome == false
+    } set: { isShown in
+      if !isShown {
+        store.settingSaveFailed = false
+        soundSave.outcome = nil
+      }
     }
   }
 
@@ -323,9 +330,7 @@ private struct LessonPlayerContent: View {
           }
           .lonePage()
         case .ready:
-          ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .lonePage()
+          PageLoading()
         }
       } onMoveOn: {
         Task { await store.open() }
@@ -339,9 +344,7 @@ private struct LessonPlayerContent: View {
   private var screen: some View {
     switch store.screen {
     case .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .lonePage()
+      PageLoading()
     case .failed:
       LessonUnavailableView(refusal: .failed) {
         Task { await store.load() }
@@ -351,10 +354,8 @@ private struct LessonPlayerContent: View {
       LessonUnavailableView(refusal: .notFound, retry: {})
         .lonePage()
     case .sessionRequired(let outline):
-      LessonGuestGateView(outline: outline) {
-        Task { await store.load() }
-      }
-      .lonePage()
+      LessonGuestGateView(outline: outline)
+        .lonePage()
     case .waiting(let outline, let writing):
       LessonWaitingView(
         outline: outline, kind: LessonWaitWords(store.writingKind), writing: writing,
@@ -510,7 +511,7 @@ private struct LessonPlayerContent: View {
     // iOS 27's toolbar overflow menu shows a Toggle disabled, so the switch is a button whose
     // speaker says whether sounds are on.
     Button {
-      store.setSoundsEnabled(!store.soundsEnabled)
+      store.setSoundsEnabled(!store.soundsEnabled, in: soundSave)
     } label: {
       Label {
         Text("Sounds", tableName: "Player")
@@ -518,6 +519,7 @@ private struct LessonPlayerContent: View {
         Image(systemName: store.soundsEnabled ? "speaker.wave.2" : "speaker.slash")
       }
     }
+    .disabled(store.savingSounds)
     .accessibilityAddTraits(store.soundsEnabled ? [.isToggle, .isSelected] : .isToggle)
 
     if let scripts = store.lesson?.scripts, let other = scripts.other {
@@ -581,15 +583,9 @@ private struct LessonPlayerContent: View {
     }
 
     if !isHosted, let step = state.currentStep {
-      Button {
+      ReportProblemItem {
         reportedStep = FeedbackContext(
           contentID: step.id, contentKind: .step, screen: "lesson-step")
-      } label: {
-        Label {
-          Text("Report a problem", tableName: "Feedback")
-        } icon: {
-          Image(systemName: "flag")
-        }
       }
     }
   }
@@ -628,7 +624,7 @@ private struct LessonPlayerContent: View {
     return state.segments
   }
 
-  /// Main's bookmark before "…", from the first screen to the end. A save is made from the active
+  /// Main's bookmark before "…", while playing. A save is made from the active
   /// goal, so there's none without one. It holds its place while the run says whether the learner
   /// saved the lesson (`saved` nil), so the bar never moves as it answers.
   private var lessonSave: (target: LessonSaveTarget, goalId: String, saved: Bool?)? {

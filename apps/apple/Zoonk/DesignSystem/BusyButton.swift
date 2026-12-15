@@ -94,7 +94,7 @@ enum ActionIcon: String {
   /// Next, continue, see the result: it moves on. A chevron, never an arrow (main's rule 6).
   case forward = "chevron.forward"
   case lesson = "book"
-  case mindMap = "point.3.connected.trianglepath.dotted"
+  case mindMap = "flowchart"
   case notSure = "questionmark.circle"
   case notify = "bell"
   /// Starts or resumes something: a session, a lesson, a test, a mock, a task.

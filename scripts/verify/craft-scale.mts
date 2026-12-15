@@ -7,7 +7,7 @@ const TENTH = 10;
 /** The shared pieces, which may set a size for themselves, and the type roles (craft T1). */
 const SOURCES = ["apps/playground/src/design-system/type.ts", "packages/ui/src/**/*.{ts,tsx}"];
 
-const GLOBALS = "packages/ui/src/styles/globals.css";
+const THEME = "packages/ui/src/styles/theme.css";
 
 function toPixels(value: string, unit: string) {
   const pixels = unit === "rem" ? Number(value) * ROOT_FONT_PX : Number(value);
@@ -88,7 +88,7 @@ export function typeScale({
 /** The type scale as the checkout being measured defines it, so a prototype's new role counts. */
 export function readTypeScale(root: string): number[] {
   return typeScale({
-    css: readFileSync(join(root, GLOBALS), "utf8"),
+    css: readFileSync(join(root, THEME), "utf8"),
     sources: globSync(SOURCES, { cwd: root }).map((path) => readFileSync(join(root, path), "utf8")),
     theme: readFileSync(join(root, "packages/ui/node_modules/tailwindcss/theme.css"), "utf8"),
   });

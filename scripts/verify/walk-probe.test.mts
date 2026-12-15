@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, test, vi } from "vitest";
+import { tmpdir } from "node:os";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { focusReturned } from "./keys-probe.mts";
 import { type Target } from "./measure.mts";
 import { installPageHelpers } from "./page-helpers.mts";
@@ -43,6 +44,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   document.body.replaceChildren();
 });
 
@@ -52,7 +54,7 @@ function elements(selector: string) {
 
 function fixture(html: string) {
   const origin = "https://fixture.test/";
-  const state = { closed: false, fills: [] as string[], url: origin };
+  const state = { clicks: [] as string[], closed: false, fills: [] as string[], url: origin };
   const requests: { method: string; aborted: boolean; continued: boolean }[] = [];
 
   function locator(selector: string) {
@@ -60,7 +62,12 @@ function fixture(html: string) {
 
     return {
       boundingBox: async () => null,
-      click: async () => element()?.click(),
+      click: async () => {
+        const node = element();
+        assert.ok(node);
+        state.clicks.push(node.id);
+        node.click();
+      },
       count: async () => elements(selector).length,
       evaluate: async (run: (node: HTMLElement) => unknown) => {
         const node = element();
@@ -128,6 +135,7 @@ function fixture(html: string) {
         newPage: async () => page,
       }),
     },
+    out: ".",
     shortcuts: null,
   };
 
@@ -186,21 +194,84 @@ test("counts actions whose controls disappeared as skipped", async () => {
   assert.equal(report.actionsSkipped, 1);
 });
 
-test("counts a marked panel opener and measures its Escape close", async () => {
-  const { page, target } = fixture('<button aria-haspopup="dialog" id="open">Details</button>');
+test("undoes a tab switch in its own list without pressing an active tab twice", async () => {
+  const { state, target } = fixture(`
+    <div role="tablist">
+      <button role="tab" id="language" aria-selected="false"></button>
+      <button role="tab" id="exam" aria-selected="true"></button>
+    </div>
+    <div role="tablist">
+      <button role="tab" id="week" aria-selected="true"></button>
+      <button role="tab" id="month" aria-selected="false"></button>
+    </div>`);
 
+  const report = await walkStates(target, {
+    capture: async (_, step) => {
+      if (step !== "page") {
+        return;
+      }
+
+      for (const tab of elements("[role=tab]")) {
+        tab.addEventListener("click", () => {
+          tab.parentElement
+            ?.querySelector("[aria-selected=true]")
+            ?.setAttribute("aria-selected", "false");
+
+          tab.setAttribute("aria-selected", "true");
+        });
+      }
+    },
+    path: "/",
+    pressIn: target.browser,
+    viewport: "phone",
+  });
+
+  assert.deepEqual(report.findings, []);
+
+  expect(state.clicks).toStrictEqual(["language", "exam", "exam", "week", "month", "week"]);
+});
+
+test("never clicks a link or submit tab when restoring tabs or radio choices", async () => {
+  const { state, target } = fixture(`
+    <input id="radio" type="radio">
+    <div role="tablist">
+      <a role="tab" href="/other" aria-selected="true"></a>
+      <button role="tab" id="preview"></button>
+    </div>
+    <form role="tablist">
+      <button role="tab" aria-selected="true"></button>
+      <button role="tab" id="sample" type="button"></button>
+    </form>`);
+
+  const report = await walkStates(target, {
+    path: "/",
+    pressIn: target.browser,
+    viewport: "phone",
+  });
+
+  assert.deepEqual(report.findings, []);
+  assert.deepEqual(state.clicks, ["radio", "preview", "sample"]);
+});
+
+function openDetailsOnClick() {
   document.addEventListener(
     "click",
     () => {
       document.body.insertAdjacentHTML(
         "beforeend",
-        '<div role="dialog" data-slot="dialog-content" tabindex="-1"><h2>Details</h2><button data-slot="dialog-close">Close</button></div>',
+        '<div role="dialog" aria-label="Details" data-slot="dialog-content" tabindex="-1"><button data-slot="dialog-close" aria-label="Close"></button></div>',
       );
 
       document.querySelector<HTMLElement>("[role=dialog]")?.focus();
     },
     { once: true },
   );
+}
+
+test("counts a marked panel opener and measures its Escape close", async () => {
+  const { page, target } = fixture('<button aria-haspopup="dialog" id="open">Details</button>');
+
+  openDetailsOnClick();
 
   page.keyboard.press = async () => {
     document.querySelector("[role=dialog]")?.remove();
@@ -212,7 +283,6 @@ test("counts a marked panel opener and measures its Escape close", async () => {
   assert.equal(report.panelsOpened, 1);
   assert.equal(report.actionsTried, 1);
   assert.ok(!report.findings.some((finding) => finding.message.includes("focus")));
-  vi.unstubAllGlobals();
 });
 
 test("turns an observed field resize into a lead instead of silently returning no findings", async () => {
@@ -285,6 +355,45 @@ test("opens a menu item's panel and accepts focus on the surviving menu trigger"
     assert.equal(focusReturned({ opener: "2", returnTo: "0" }), false);
   } finally {
     document.removeEventListener("click", menuClick);
-    vi.unstubAllGlobals();
   }
 });
+
+test.each([
+  { closes: true, fails: false, focus: "open" },
+  { closes: true, fails: true, focus: "other" },
+  { closes: false, fails: true, focus: "open" },
+])(
+  "checks Escape before a layout fault reloads the page (closed $closes, focus $focus)",
+  async ({ closes, focus, fails }) => {
+    const { page, target } = fixture(
+      '<button aria-haspopup="dialog" aria-label="Details" id="open"></button><div tabindex="-1" id="other"></div>',
+    );
+
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(CONTROL_HEIGHT);
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+
+    openDetailsOnClick();
+
+    page.keyboard.press = async () => {
+      if (closes) {
+        document.querySelector("[role=dialog]")?.remove();
+      }
+
+      Object.defineProperty(document.querySelector("#other"), "offsetLeft", { value: 10 });
+      document.querySelector<HTMLElement>(`#${focus}`)?.focus();
+    };
+
+    const report = await walkStates(
+      { ...target, out: tmpdir() },
+      { path: "/", pressIn: target.browser, viewport: "laptop" },
+    );
+
+    assert.ok(report.findings.some(({ check }) => check === "Press: not back after undoing it"));
+
+    assert.equal(
+      report.findings.some(({ message }) => message.includes("didn't close on Esc")),
+      fails,
+    );
+  },
+);

@@ -1,7 +1,7 @@
 import { getBuddyConversationGoalId } from "@zoonk/core/lesson-questions/get-buddy-conversation-goal";
 import { getSession } from "@zoonk/core/users/get-session";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LearnNotFound } from "../../_components/learn-not-found";
 import { type BuddyPageRead, handOverBuddyPage } from "../buddy-first-page";
 import { findBuddyGoal, readBuddyConversation } from "../buddy-goal";
 import { BuddyPage } from "../buddy-pages";
@@ -19,7 +19,7 @@ async function readConversationPage(conversationId: string): Promise<BuddyPageRe
   }
 
   if (!goalId) {
-    notFound();
+    return { conversationId, missing: <LearnNotFound bar={null} /> };
   }
 
   // The screen around a conversation (its list, the day's missions) is the active goal's. So one

@@ -1,5 +1,9 @@
 import SwiftUI
 
+var mockRightAnswers: Text {
+  Text("Right answers", tableName: "Exam", comment: "[accuracy-rate] What a mock's column measures")
+}
+
 /// Main's `MockColumnsChart`: the exam's mocks in the order they come, each taken one a column
 /// filled to its share and opening its result, the running one with a play mark, and the exam's
 /// flag at the chart's end edge.
@@ -188,7 +192,8 @@ private struct TakenColumn: View {
     let subject = mock.shape?.kind == .area ? mock.shape?.area : nil
 
     let column = ColumnBody(
-      top: ColumnLabel(text: labeled ? percent : nil, isStrong: true, height: metrics.label),
+      top: ColumnLabel(
+        text: labeled ? percent : nil, isStrong: true, isSans: true, height: metrics.label),
       bottom: ColumnLabel(
         text: axis?.day, year: axis?.year,
         height: metrics.label),

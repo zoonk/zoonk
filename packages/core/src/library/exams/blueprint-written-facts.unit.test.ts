@@ -1,5 +1,5 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { toKeptFacts } from "./blueprint-kept";
 import { toWrittenGrading, writtenRuleFacts } from "./blueprint-written-facts";
 
@@ -9,6 +9,8 @@ type Grading = NonNullable<Task["grading"]>;
 const LINES = {
   argument: "Argument (0–4 marks): how well the essay supports its position.",
   argumentFour: "4 marks: a clear position supported by two developed reasons.",
+  argumentLong:
+    "Full solution: the answer states every law it uses, introduces each symbol, draws the forces on the body, carries out every transformation needed and gives the right answer with its units",
   argumentTwo: "2 marks: a position with one undeveloped reason.",
   argumentZero: "0 marks: no position is taken.",
   average: "The essay mark is the mean of the two criteria, given in half marks.",
@@ -196,5 +198,45 @@ describe("citing a written task's scoring sheet", () => {
     expect(statements(grading).has("zeroing.0")).toBe(false);
     expect(keep({ grading })).toMatchObject({ zeroing: [] });
     expect(keep({ grading })?.totalSuppressed).toBeUndefined();
+  });
+
+  it("checks a sole criterion's points and a long level by its opening words", () => {
+    const long = {
+      ...award({
+        passage: "Full solution: the answer states every law … with its units",
+        points: 2,
+      }),
+      text: LINES.argumentLong,
+    };
+
+    const unread = {
+      ...long,
+      text: LINES.argumentLong.replace("states every law", "states no law"),
+    };
+
+    const [criterion] = sheet().criteria;
+    assert(criterion);
+    const said = statements(sheet({ criteria: [{ ...criterion, awards: [long, unread] }] }));
+
+    expect(said.get("criteria.0")).toContain("the answer is assessed, worth at most 4 points");
+
+    expect(said.get("criteria.0.awards.0")).toContain(
+      'an answer at the level that begins "Full solution: the answer states every law it uses, introduces each symbol," earns 2 points',
+    );
+
+    expect(said.get("criteria.0.awards.1")).toContain(`the level "${unread.text}"`);
+  });
+
+  it("names a criterion its passage only numbers by its place", () => {
+    const [argument, language] = sheet().criteria;
+    assert(argument && language);
+    const numbered = { ...argument, passage: "Argument (0–4 marks)", text: "Building the case" };
+    const said = statements(sheet({ criteria: [numbered, language] }));
+
+    expect(said.get("criteria.0")).toContain(
+      "criterion 1 of 2 is assessed, worth at most 4 points",
+    );
+
+    expect(said.get("criteria.1")).toContain(`"${LINES.language}" is assessed`);
   });
 });

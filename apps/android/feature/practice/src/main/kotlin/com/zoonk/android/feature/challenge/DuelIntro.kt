@@ -23,7 +23,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -34,6 +33,7 @@ import com.zoonk.android.feature.story.ShieldRings
 import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.isShortForText
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -70,10 +70,8 @@ internal fun DuelIntro(
     ) {
         Him(challenge)
         if (challenge.rematch && !won) Eyebrow(stringResource(R.string.session_block_rematch))
-        Text(
+        StepTitle(
             stringResource(if (won) R.string.checkpoint_beat else R.string.challenge_beat_trickster),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )
         Column(

@@ -55,11 +55,15 @@ export async function runImageTaskGeneration<TGeneration extends ImageGeneration
   }): Promise<{ provenance: TaskProvenance; result: TGeneration }> {
   const run = startTaskRun(input);
 
-  const result = await runUnderPromptTrainingRule({
-    contentScope: input.analytics?.contentScope,
-    generate,
-    libraryInput,
-  });
+  const result = await run.attempt(
+    () =>
+      runUnderPromptTrainingRule({
+        contentScope: input.analytics?.contentScope,
+        generate,
+        libraryInput,
+      }),
+    requestedModel,
+  );
 
   const provenance = await run.finish((details) =>
     buildImageTaskProvenance({ ...details, generation: result, requestedModel }),

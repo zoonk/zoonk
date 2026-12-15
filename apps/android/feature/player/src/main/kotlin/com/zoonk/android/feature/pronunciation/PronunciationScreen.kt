@@ -82,6 +82,7 @@ import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.TakeDispute
+import com.zoonk.android.feature.audio.VoiceIssue
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.disputeNote
@@ -118,6 +119,7 @@ import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -126,6 +128,7 @@ import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
@@ -286,6 +289,7 @@ private fun SentenceStep(
     val normal = key(sentence.id) { rememberSpokenAudio(speech, round.language) }
     val slow = key(sentence.id) { rememberSpokenAudio(speech, round.language) }
     val status by model.recorder.state.collectAsStateWithLifecycle()
+    val needsAccount = (round.issue as? VoiceIssue.Limited)?.limit?.needsAccount == true
     val micUnavailable = model.microphoneOff || status == VoiceRecorder.Status.Unavailable
     val listens = status != VoiceRecorder.Status.Acquiring && status !is VoiceRecorder.Status.Recording
     val tapRecord =
@@ -348,7 +352,7 @@ private fun SentenceStep(
                             onReport = onReportSaveFailure,
                         )
                     }
-                    SentenceActions(round, step, model, status, tapRecord)
+                    if (!needsAccount || micUnavailable) SentenceActions(round, step, model, status, tapRecord)
                 }
             },
             note = note,
@@ -393,7 +397,7 @@ private fun SentenceStep(
                     }
                 },
             ) {
-                if (step.grade == null && !micUnavailable) {
+                if (step.grade == null && !micUnavailable && !needsAccount) {
                     SpeakCue(
                         model.recorder,
                         checking = round.pending,
@@ -874,11 +878,7 @@ private fun RoundEnd(
                             NoWordsToSay(nextDay)
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(
-                                    stringResource(R.string.pronunciation_practice_done),
-                                    Modifier.semantics { heading() },
-                                    style = MaterialTheme.typography.headlineSmall,
-                                )
+                                StepTitle(stringResource(R.string.pronunciation_practice_done))
                             }
                             MomentReadouts(
                                 result.brainPower,
