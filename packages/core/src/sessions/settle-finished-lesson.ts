@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { type ProgressChange } from "../stats/credit-activity";
-import { STUDY_SESSION_INCLUDE } from "./_utils/study-session-access";
 import { type StudyBlockCompletion } from "./completion-contract";
 import { finishLessonBlock } from "./finish-study-block";
 
@@ -9,17 +8,19 @@ import { finishLessonBlock } from "./finish-study-block";
 export async function settleFinishedLesson({
   blockId,
   energy,
+  saved,
   timeZone,
   userId,
 }: {
   blockId: string;
   /** Energy before and after the lesson, when its completion just added it (not on a replay). */
   energy?: ProgressChange | null;
+  saved: NonNullable<Parameters<typeof finishLessonBlock>[0]["saved"]>;
   timeZone: string;
   userId: string;
 }): Promise<StudyBlockCompletion | null> {
   const found = await prisma.studySessionBlock.findFirst({
-    include: { session: { include: STUDY_SESSION_INCLUDE } },
+    include: { session: { include: { goal: true } } },
     where: { id: blockId, session: { userId } },
   });
 
@@ -29,7 +30,7 @@ export async function settleFinishedLesson({
 
   const { session, ...block } = found;
 
-  const result = await finishLessonBlock({ block, energy, session, timeZone, userId });
+  const result = await finishLessonBlock({ block, energy, saved, session, timeZone, userId });
 
   return result.status === "ready" ? result.completion : null;
 }

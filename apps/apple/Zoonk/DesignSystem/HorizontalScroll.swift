@@ -1,5 +1,7 @@
 import SwiftUI
 
+func horizontalScrollFade(for width: CGFloat) -> CGFloat { min(64, width / 4) }
+
 /// Main's `HorizontalScroll`: what can be wider than its room, such as a table or a program, scrolls
 /// sideways, and a cut edge fades out, so the learner sees there's more. Content narrower than the
 /// room fills it. The leading fade begins `leadingInset` in, past a column that stays put while the
@@ -15,8 +17,6 @@ struct HorizontalScroll<Content: View>: View {
     var leading = false
     var trailing = false
   }
-
-  private static var fade: CGFloat { 64 }
 
   var body: some View {
     ScrollView(.horizontal) {
@@ -42,10 +42,10 @@ struct HorizontalScroll<Content: View>: View {
         Rectangle()
           .frame(width: cut.leading ? leadingInset : 0)
         LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
-          .frame(width: cut.leading ? Self.fade : 0)
+          .frame(width: cut.leading ? horizontalScrollFade(for: visibleWidth) : 0)
         Rectangle()
         LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
-          .frame(width: cut.trailing ? Self.fade : 0)
+          .frame(width: cut.trailing ? horizontalScrollFade(for: visibleWidth) : 0)
       }
     }
   }

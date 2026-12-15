@@ -104,7 +104,9 @@ async function missingLessonRows(screens: readonly Screen[]): Promise<string[]> 
 export async function findFixedScreenIds({
   screens,
   startedAt,
+  variants: knownVariants,
 }: {
+  variants?: readonly { id: string; stepId: string }[];
   screens: readonly Screen[];
   startedAt: Date;
 }): Promise<Set<string>> {
@@ -112,10 +114,12 @@ export async function findFixedScreenIds({
     return new Set();
   }
 
-  const variants = await prisma.stepVariant.findMany({
-    select: { id: true, stepId: true },
-    where: { stepId: { in: screens.map((screen) => screen.id) } },
-  });
+  const variants =
+    knownVariants ??
+    (await prisma.stepVariant.findMany({
+      select: { id: true, stepId: true },
+      where: { stepId: { in: screens.map((screen) => screen.id) } },
+    }));
 
   const owners = [
     ...screens.flatMap((screen) => rowsOf(screen).map((row) => ({ row, stepId: screen.id }))),

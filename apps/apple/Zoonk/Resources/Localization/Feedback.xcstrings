@@ -404,7 +404,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź adres e-mail i treść wiadomości, a potem spróbuj ponownie."
+            "value" : "Sprawdź adres e-mail i treść wiadomości, a potem spróbuj ponownie."
           }
         },
         "pt" : {
@@ -1462,7 +1462,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyjemy tego adresu e-mail, by się z tobą skontaktować."
+            "value" : "Użyjemy tego adresu e-mail, by się z tobą skontaktować."
           }
         },
         "pt" : {
@@ -1520,7 +1520,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co poszło nie tak i co wtedy robiłeś?"
+            "value" : "Co poszło nie tak i co wtedy robiłeś?"
           }
         },
         "pt" : {

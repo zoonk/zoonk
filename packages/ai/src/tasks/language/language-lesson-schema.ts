@@ -30,6 +30,7 @@ const wordSchema = z.object({
   word: z.string(),
   translation: z.string(),
   pronunciation: z.string(),
+  readingIpa: z.string().nullable().optional(),
   romanization: z.string().nullable(),
   tip: z.string().nullable(),
   note: z.string().nullable(),
@@ -175,7 +176,8 @@ export function buildLessonSchema({
   romanize,
   sameLanguage,
 }: LessonShape): z.ZodType<WrittenLanguageLesson> {
-  const words = romanize ? wordSchema : wordSchema.omit({ romanization: true });
+  const writtenWord = wordSchema.required({ readingIpa: true });
+  const words = romanize ? writtenWord : writtenWord.omit({ romanization: true });
 
   const sentences = sentenceSchema.omit({
     ...(romanize ? {} : { romanization: true }),

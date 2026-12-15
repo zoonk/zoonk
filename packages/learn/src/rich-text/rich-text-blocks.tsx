@@ -134,6 +134,7 @@ export const LESSON_BODY_CLASS = "text-foreground text-lg leading-relaxed";
 export function RichTextBlocks({
   className,
   htmlFor,
+  locale,
   mark,
   markStyle,
   paragraphTag = "p",
@@ -141,13 +142,14 @@ export function RichTextBlocks({
 }: {
   className?: string;
   htmlFor?: string;
+  locale?: string;
   /** A quote of the text to mark where it first appears. */
   mark?: string | null;
   markStyle?: RichMarkStyle;
   paragraphTag?: "p" | "h1" | "h2" | "h3" | "label";
   text: string;
 }) {
-  const locale = useAppLocale();
+  const appLocale = useAppLocale();
   const blocks = parseRichBlocks(text);
 
   return (
@@ -160,7 +162,7 @@ export function RichTextBlocks({
 
         return (
           <RichBlockView
-            block={typesetBlock({ block, locale })}
+            block={typesetBlock({ block, locale: locale ?? appLocale })}
             key={key}
             markStyle={markStyle}
             paragraphTag={paragraphTag}

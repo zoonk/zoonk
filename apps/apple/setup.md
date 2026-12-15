@@ -20,18 +20,19 @@ Build and run the Debug app from the repository root:
 
 Run commands from this directory:
 
-| Command              | Purpose                                                |
-| -------------------- | ------------------------------------------------------ |
-| `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client. |
-| `make build`         | Build the iPhone and iPad app in Debug configuration.  |
-| `make build-ios`     | Build the iPhone and iPad app in Debug configuration.  |
-| `make test`          | Run the unit tests on a free iPhone simulator.         |
-| `make test-mac`      | Run the Mac-compatible unit tests without a simulator. |
-| `make ui-test`       | Run the UI tests on a free iPhone simulator.           |
-| `make format`        | Format Swift source files in place.                    |
-| `make format-check`  | Check Swift formatting without changing files.         |
-| `make strings-check` | Check that built strings are in their catalogs.        |
-| `make check`         | Check formatting and strings, and run the Mac units.   |
+| Command              | Purpose                                                             |
+| -------------------- | ------------------------------------------------------------------- |
+| `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client.              |
+| `make build`         | Build the iPhone and iPad app in Debug configuration.               |
+| `make build-ios`     | Build the iPhone and iPad app in Debug configuration.               |
+| `make test`          | Run the hosted unit tests on a free iPhone simulator.               |
+| `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test` (~seconds).  |
+| `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.       |
+| `make ui-test`       | Run the UI tests on a free iPhone simulator.                        |
+| `make format`        | Format Swift source files in place.                                 |
+| `make format-check`  | Check Swift formatting without changing files.                      |
+| `make strings-check` | Check that built strings are in their catalogs.                     |
+| `make check`         | Check formatting, purity, strings, `ZoonkCore`, and Mac unit tests. |
 
 From the repository root, add `-C apps/apple`, for example `make -C apps/apple check`. The local command `pnpm apple:check` also validates translations.
 
@@ -59,7 +60,7 @@ The type roles live in `Zoonk/DesignSystem/Typography.swift` (Geist and Geist Mo
 
 ## API client
 
-The local `ZoonkAPI` Swift package contains the public Swift API client and the hand-written lesson wire models used by the generator’s type overrides, isolating them from app recompilation. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed.
+The local `ZoonkCore` Swift package holds the hand-written wire models (`ZoonkWire`, including `code-languages.json`) and framework-independent domain logic, parsers, lesson engine, session/data cache, and pure stores (`ZoonkCore`) with zero external dependencies, so `make test-core` runs `ZoonkCoreTests` natively via `swift test`. The local `ZoonkAPI` Swift package contains the generated public Swift API client against `ZoonkWire`'s type overrides, isolating it from app recompilation. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed.
 
 `scripts/api-client.mts` builds the standalone `ZoonkAPIGenerator` package once per toolchain in release mode (`~/.cache/zoonk/api-client-tool`) and caches the generated Swift sources by content hash of `openapi.json`, `openapi-generator-config.yaml`, and `ZoonkAPIGenerator` (`~/.cache/zoonk/api-client`). `make`, `pnpm iphone`, `pnpm ipad`, worktree setup, and the Xcode schemes run it automatically, so fresh worktrees copy the cached Swift files in milliseconds without compiling or running `swift-openapi-generator` during `xcodebuild`. Run `make -C apps/apple api-client` to populate or refresh them directly.
 
@@ -77,7 +78,7 @@ The standalone `ZoonkAPIGenerator` package runs `swift-openapi-generator` and th
 
 ## StoreKit testing
 
-The shared `Zoonk` scheme activates `Zoonk/Resources/StoreKit/Subscriptions.storekit` when the app runs from Xcode. This test-only file contains the Plus monthly and yearly products and is excluded from the app bundle. The `pnpm iphone` and `pnpm ipad` launchers install the built app directly and therefore do not attach the scheme's StoreKit configuration; use Xcode Run when local product data is required.
+The shared `Zoonk` scheme activates `Zoonk/Resources/StoreKit/Subscriptions.storekit` when the app runs from Xcode. This test-only file contains the Plus monthly and yearly products and is excluded from the app bundle. The `pnpm iphone` and `pnpm ipad` launchers install the built app directly and therefore do not attach the scheme's StoreKit configuration; use Xcode Run when local product data is required. To see the store with those products without Xcode, write its pictures: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/SubscriptionStoreShots` (add `TEST_DESTINATION='platform=iOS Simulator,id=<udid>'` for an iPad or iPhone Duo).
 
 Set `APPLE_IAP_ALLOW_XCODE_TRANSACTIONS=true` in `apps/api/.env.local` before testing an end-to-end purchase from Xcode. This opt-in is accepted only outside production, and the Xcode transaction verifier defaults to the Debug bundle identifier `com.zoonk.dev`.
 
@@ -122,4 +123,4 @@ Release builds send usage analytics to the "Zoonk" project in PostHog, the one t
 
 ## Continuous Integration
 
-On a pull request that changes the Apple app, GitHub Actions checks only Swift formatting; run `pnpm apple:check` locally for the Mac unit tests, translations and String Catalogs. After merge, it builds the iPhone and iPad app, checks the String Catalogs and runs the Mac unit tests. The tests that need an iPhone run only when you run them: `make test ONLY_TESTING=ZoonkTests/<Suite>` for the ones a change affects, or the Apple Unit Tests workflow (`gh workflow run apple-tests.yml --ref <branch>`) for the full iPhone suite. Run UI tests locally with `make ui-test`.
+On a pull request that changes the Apple app, GitHub Actions checks Swift formatting, `ZoonkCore` purity, and runs `make -C apps/apple test-core`; run `pnpm apple:check` locally for the hosted Mac unit tests, translations and String Catalogs. After merge, it builds the iPhone and iPad app, checks the String Catalogs and runs the hosted Mac unit tests. The tests that need an iPhone run only when you run them: `make test ONLY_TESTING=ZoonkTests/<Suite>` for the ones a change affects, or the Apple Unit Tests workflow (`gh workflow run apple-tests.yml --ref <branch>`) for the full iPhone suite. Run UI tests locally with `make ui-test`.

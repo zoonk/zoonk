@@ -1,8 +1,8 @@
 import { Link } from "@/i18n/navigation";
 import { BRAND_NAME } from "@/lib/brand";
-import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { type ReactNode } from "react";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
+import { SiteLogo } from "./site-logo";
 
 /** Named by the brand it shows, so screen readers and voice control call it what the page calls it. */
 export function PublicHomeLink() {
@@ -12,7 +12,7 @@ export function PublicHomeLink() {
       className="focus-visible:ring-ring/50 -m-2.5 flex items-center rounded-xl p-2.5 outline-none focus-visible:ring-[3px]"
       href="/"
     >
-      <ZoonkLogo className="size-6" />
+      <SiteLogo className="size-6" />
     </Link>
   );
 }
@@ -21,7 +21,7 @@ export function PublicHomeLink() {
 export function SiteHomeLink() {
   return (
     <Link aria-label={BRAND_NAME} className="st-logo" href="/">
-      <ZoonkLogo />
+      <SiteLogo />
     </Link>
   );
 }

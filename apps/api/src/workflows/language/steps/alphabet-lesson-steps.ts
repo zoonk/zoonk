@@ -1,5 +1,6 @@
 import {
   type WriteAlphabetLessonResult,
+  discardUnsavedAlphabetClips,
   failAlphabetLesson,
   publishAlphabetLesson,
   writeAlphabetLesson,
@@ -27,4 +28,12 @@ export async function failAlphabetLessonStep(
   "use step";
 
   await failAlphabetLesson(input);
+}
+
+export async function discardUnsavedAlphabetClipsStep(
+  input: Parameters<typeof discardUnsavedAlphabetClips>[0],
+): Promise<void> {
+  "use step";
+
+  await discardUnsavedAlphabetClips(input);
 }

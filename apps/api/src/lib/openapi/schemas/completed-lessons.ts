@@ -1,7 +1,6 @@
 import {
-  completedLessonFilterSchema,
   completedLessonListInputSchema,
-  completedLessonSchema,
+  completedLessonPageSchema,
 } from "@zoonk/core/completed-lessons/contract";
 import { COMPLETED_LESSON_PAGE_SIZE } from "@zoonk/core/completed-lessons/page-size";
 import { z } from "zod";
@@ -17,15 +16,12 @@ export const completedLessonListQuerySchema = completedLessonListInputSchema
   })
   .meta({ id: "CompletedLessonListQuery" });
 
-export const completedLessonListResponseSchema = z
-  .object({
-    data: z.array(completedLessonSchema),
-    filter: completedLessonFilterSchema
-      .nullable()
-      .meta({
-        description:
-          "What the list narrows to, the same on every page and for every `group`. Null while the list is short enough to read whole, or has lessons of fewer than two groups",
-      }),
+export const completedLessonListResponseSchema = completedLessonPageSchema
+  .extend({
+    filter: completedLessonPageSchema.shape.filter.meta({
+      description:
+        "What the list narrows to, the same on every page and for every `group`. Null while the list is short enough to read whole, or has lessons of fewer than two groups",
+    }),
     pagination: paginationSchema,
   })
   .meta({ id: "CompletedLessonList" });

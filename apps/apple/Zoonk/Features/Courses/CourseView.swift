@@ -10,8 +10,7 @@ struct CourseView: View {
     Group {
       switch catalog.course(id: course.id).state {
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
           .accessibilityLabel(
             Text(
               "Loading course", tableName: "Courses",
@@ -75,7 +74,7 @@ private struct CourseLandingList: View {
       EditionNotice(edition: edition)
     }
 
-    CourseHeroSection(detail: detail, goal: goal)
+    CourseHeroSection(detail: detail)
 
     if !detail.course.isExam {
       CoursePlanSections(detail: detail)
@@ -91,7 +90,7 @@ private struct CourseLandingList: View {
     CourseOutlineSections(
       detail: detail, example: example, lead: outlineLead,
       learner: OutlineLearner(
-        signedIn: session.authenticatedSession != nil, summary: learner.summary.state,
+        signedIn: !session.state.isSignedOut, summary: learner.summary.state,
         courseID: detail.course.id),
       disclosures: $outline)
 
@@ -135,7 +134,6 @@ private struct EditionNotice: View {
 private struct CourseHeroSection: View {
 
   let detail: CourseDetail
-  let goal: LearnerGoal?
 
   var body: some View {
     Section {
@@ -160,10 +158,11 @@ private struct CourseHeroSection: View {
             forProfessionals: detail.course.audience == "practitioner")
         }
 
-        PlanLine(start: detail.course.isExam ? .examCourse : .course)
+        PlanLine(
+          start: .lessons(detail.chapters.reduce(0) { $0 + ($1.lessonCount ?? $1.lessons.count) }))
 
         CatalogStartActions(
-          courseID: detail.course.id, goal: goal, tryLessonID: detail.course.tryLessonID
+          courseID: detail.course.id, tryLessonID: detail.course.tryLessonID
         )
         .padding(.top, 4)
       }
@@ -229,7 +228,8 @@ private func contentCountryLine(_ name: String) -> String {
 
 struct PlanLine: View {
   enum Start {
-    case chapter, course, examCourse
+    case chapter, course
+    case lessons(Int)
   }
 
   let start: Start
@@ -241,14 +241,14 @@ struct PlanLine: View {
         Text(
           "We build you a study plan that starts at this chapter, a few lessons at a time.",
           tableName: "Courses")
-      case .course:
+      case .lessons(let count) where count > 0:
         Text(
-          "We build you a study plan that starts from what you already know, a few lessons at a time.",
-          tableName: "Courses")
-      case .examCourse:
+          "\(count) lessons, starting at your level", tableName: "Courses",
+          comment: "How many lessons the course offers, starting at the learner's level")
+      case .course, .lessons:
         Text(
-          "We build you a study plan for your exam. It starts from what you already know, a few lessons at a time.",
-          tableName: "Courses")
+          "A plan of short lessons, starting at your level", tableName: "Courses",
+          comment: "Course start when there is no lesson count")
       }
     }
   }
@@ -322,7 +322,7 @@ private struct CourseClosingSection: View {
       ) {
         EmptyView()
       } start: {
-        CatalogStartActions(courseID: courseID, goal: goal, tryLessonID: nil)
+        CatalogStartActions(courseID: courseID, tryLessonID: nil)
       }
     } else {
       CatalogClosing(
@@ -333,7 +333,7 @@ private struct CourseClosingSection: View {
           "A few quick questions, then your plan and your first lesson.", tableName: "Courses",
           comment: "Under a course page's last call")
       } start: {
-        CatalogStartActions(courseID: courseID, goal: goal, tryLessonID: nil)
+        CatalogStartActions(courseID: courseID, tryLessonID: nil)
       }
     }
   }

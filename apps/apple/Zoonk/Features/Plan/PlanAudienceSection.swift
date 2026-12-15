@@ -1,16 +1,5 @@
 import SwiftUI
 
-@MainActor
-struct PlanAudienceVisit {
-  let save = VisitRequest<Bool>()
-  let retry = VisitRequest<Bool>()
-
-  func leave() {
-    save.leave()
-    retry.leave()
-  }
-}
-
 struct PlanAudienceSection: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @State private var asking: GoalAudience.Audience?
@@ -187,7 +176,7 @@ struct PlanAudienceRow: View {
         context.adjust(.audience)
       } label: {
         ListRow(Text(AudienceWords.name(.practitioner))) {
-          Image(systemName: AudienceWords.symbol(.practitioner))
+          RowSymbol(AudienceWords.symbol(.practitioner))
         } trailing: {
           EmptyView()
         }

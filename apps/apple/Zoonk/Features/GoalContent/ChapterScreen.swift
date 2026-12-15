@@ -35,7 +35,7 @@ struct ChapterScreen: View {
             await chapter.refresh()
           }
         case .idle, .loading:
-          ProgressView()
+          PageLoading()
         }
       }
       .barTitleAfterHero(chapter.value?.chapter.title ?? String(localized: untitledChapterTitle))
@@ -200,27 +200,14 @@ private struct ChapterContent: View {
     if chapter.testOut.available || showsMistakes {
       Section {
         if chapter.testOut.available {
-          Button {
+          TestOutRow(title: chapter.chapter.title, scope: .chapter) {
             router.open(.testOut(.start(.chapter(chapter.chapter.chapterId))))
-          } label: {
-            ListRow(
-              Text(
-                "Already know this?", tableName: "Plan", comment: "Offers the chapter's test-out")
-            ) {
-              Image(systemName: "forward")
-                .foregroundStyle(.mutedForeground)
-                .accessibilityHidden(true)
-            } trailing: {
-              Text("Take the test", tableName: "Plan", comment: "What the test-out row opens")
-                .typeStyle(.meta)
-            }
-            .disclosureChevron()
           }
         }
 
         if showsMistakes {
           Button {
-            practice()
+            if !practicing.isRunning { practice() }
           } label: {
             ListRow(
               Text(
@@ -229,9 +216,9 @@ private struct ChapterContent: View {
             ) {
               KindMark(kind: .practice)
             }
-            .disclosureChevron()
+            .disclosureChevron(isBusy: practicing.isRunning)
           }
-          .disabled(practicing.isRunning)
+          .accessibilityBusy(practicing.isRunning)
           .announcesStatus(practiceNote)
           .reportsShownFailure(.line, when: practiceFailed)
 

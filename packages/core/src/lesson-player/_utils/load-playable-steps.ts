@@ -4,8 +4,18 @@ import { isSameLanguage } from "@zoonk/utils/languages";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../../library/language/sentence-orders-constants";
 import { listTargetBankWords } from "../../player/contracts/build-word-bank-options";
+import { type ExerciseResources, serializeStep } from "../../player/contracts/prepare-lesson-data";
 import { type PlayableLibraryStep, type PlayableWordHints } from "../playable-lesson";
-import { type LessonPairResources, type PlayableStepRow, toPlayableSteps } from "./playable-step";
+import {
+  type LessonPairResources,
+  type PlayableStepRow,
+  type ScreenRow,
+  isExerciseRow,
+  isTeachingKind,
+  readTeachingScreen,
+  toExerciseInput,
+  toPlayableSteps,
+} from "./playable-step";
 
 const NO_RESOURCES: LessonPairResources = {
   distractorWords: [],
@@ -32,10 +42,12 @@ type WordRow = {
 
 function toWordData({
   distractors,
+  pronunciation,
   translation,
   word,
 }: {
   distractors: string[];
+  pronunciation: string | null;
   translation: string;
   word: WordRow;
 }) {
@@ -43,7 +55,7 @@ function toWordData({
     audioUrl: word.audioUrl,
     distractors,
     id: word.id,
-    pronunciation: word.pronunciations[0]?.pronunciation ?? null,
+    pronunciation: pronunciation ?? word.pronunciations[0]?.pronunciation ?? null,
     romanization: word.romanization,
     translation,
     word: word.word,
@@ -67,17 +79,23 @@ async function loadTargetWords({
   return tx.word.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { audioUrl: true, id: true, romanization: true, word: true },
-    where: { targetLanguage, word: { in: [...new Set(texts)], mode: "insensitive" } },
+    where: {
+      readingKey: "",
+      targetLanguage,
+      word: { in: [...new Set(texts)], mode: "insensitive" },
+    },
   });
 }
 
 async function loadExerciseResources({
+  forCompletion = false,
   lesson,
   rows,
   tx,
 }: {
   lesson: ExerciseLesson;
-  rows: PlayableStepRow[];
+  forCompletion?: boolean;
+  rows: ScreenRow[];
   tx: TransactionClient;
 }): Promise<LessonPairResources> {
   const { targetLanguage } = lesson;
@@ -104,26 +122,32 @@ async function loadExerciseResources({
       }),
   );
 
-  const bankWords = listTargetBankWords({
-    sentences: new Map(
-      lessonSentences.map((link) => [
-        link.sentenceId,
-        { distractors: link.distractors, sentence: link.sentence.sentence },
-      ]),
-    ),
-    steps: rows,
-  });
+  const bankWords = forCompletion
+    ? []
+    : listTargetBankWords({
+        sentences: new Map(
+          lessonSentences.map((link) => [
+            link.sentenceId,
+            { distractors: link.distractors, sentence: link.sentence.sentence },
+          ]),
+        ),
+        steps: rows,
+      });
 
-  const targetWords = await loadTargetWords({
-    targetLanguage,
-    texts: [...lessonWords.flatMap((link) => link.distractors), ...bankWords],
-    tx,
-  });
+  const targetWords = forCompletion
+    ? []
+    : await loadTargetWords({
+        targetLanguage,
+        texts: [...lessonWords.flatMap((link) => link.distractors), ...bankWords],
+        tx,
+      });
 
   const words = lessonWords.map((link) => toWordData(link));
 
   return {
-    distractorWords: targetWords,
+    distractorWords: targetWords.filter(
+      (target) => !words.some((word) => word.word.toLowerCase() === target.word.toLowerCase()),
+    ),
     lessonSentences: lessonSentences.map((link) => ({
       audioUrl: link.sentence.audioUrl,
       distractors: link.distractors,
@@ -143,11 +167,83 @@ async function loadExerciseResources({
     wordHints: new Map(
       lessonWords.flatMap((link): [string, PlayableWordHints][] => {
         const note = link.note ?? null;
-        const pronunciationTip = link.word.pronunciations[0]?.tip ?? null;
+
+        const pronunciationTip =
+          link.pronunciation === null
+            ? (link.word.pronunciations[0]?.tip ?? null)
+            : link.pronunciationTip;
+
         return note || pronunciationTip ? [[link.wordId, { note, pronunciationTip }]] : [];
       }),
     ),
   };
+}
+
+function isOwnLanguage(lesson: ExerciseLesson) {
+  return lesson.targetLanguage
+    ? isSameLanguage({ learnerLanguage: lesson.language, targetLanguage: lesson.targetLanguage })
+    : false;
+}
+
+export type CompletionStep = Pick<PlayableLibraryStep, "id" | "kind"> & {
+  dictation: boolean;
+  isMatch: boolean;
+};
+
+function completionStep({
+  resources,
+  row,
+  sameLanguage,
+}: {
+  resources: ExerciseResources;
+  row: ScreenRow;
+  sameLanguage: boolean;
+}): CompletionStep | null {
+  const { id, kind } = row;
+
+  if (isTeachingKind(kind)) {
+    const screen = readTeachingScreen(kind, row);
+
+    if (!screen) {
+      return null;
+    }
+
+    const isMatch =
+      kind === "activity" &&
+      "template" in screen.content &&
+      screen.content.template === "matchPairs";
+
+    return { dictation: false, id, isMatch, kind };
+  }
+
+  if (!isExerciseRow(row)) {
+    return null;
+  }
+
+  const [input] = toExerciseInput({ resources, row, sameLanguage });
+  const exercise = input && serializeStep(input);
+
+  return exercise
+    ? {
+        dictation: kind === "listening" && exercise.sentence?.readsItself === true,
+        id,
+        isMatch: kind === "matchColumns",
+        kind,
+      }
+    : null;
+}
+
+export async function loadCompletionScreens(lesson: ExerciseLesson & { steps: ScreenRow[] }) {
+  const resources = await loadExerciseResources({
+    forCompletion: true,
+    lesson,
+    rows: lesson.steps,
+    tx: prisma,
+  });
+
+  const sameLanguage = isOwnLanguage(lesson);
+
+  return lesson.steps.flatMap((row) => completionStep({ resources, row, sameLanguage }) ?? []);
 }
 
 export async function loadPlayableSteps({
@@ -161,9 +257,7 @@ export async function loadPlayableSteps({
 }): Promise<PlayableLibraryStep[]> {
   const resources = await loadExerciseResources({ lesson, rows, tx });
 
-  const sameLanguage = lesson.targetLanguage
-    ? isSameLanguage({ learnerLanguage: lesson.language, targetLanguage: lesson.targetLanguage })
-    : false;
+  const sameLanguage = isOwnLanguage(lesson);
 
   const languages = {
     language: lesson.language,

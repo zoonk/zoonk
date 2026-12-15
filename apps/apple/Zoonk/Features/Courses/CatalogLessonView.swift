@@ -16,8 +16,7 @@ struct CatalogLessonView: View {
     Group {
       switch resource.state {
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       case .loaded(let value):
         CatalogLessonList(
           lesson: lesson, value: value, subject: course.value?.course.subject,
@@ -103,7 +102,7 @@ private struct CatalogLessonList: View {
             }
           }
         } header: {
-          Label {
+          let title =
             if guess {
               Text(
                 "Just a guess, it doesn't count", tableName: "Courses",
@@ -114,12 +113,10 @@ private struct CatalogLessonList: View {
               Text(
                 "Quick question", tableName: "Courses", comment: "Over a lesson's first question")
             }
-          } icon: {
-            Image(systemName: guess ? "dice" : "sparkles")
-              .accessibilityHidden(true)
-          }
-          .sectionTitleStyle()
-          .layoutSectionText()
+          Chip(title, systemImage: guess ? "dice" : "sparkles")
+            .textCase(nil)
+            .accessibilityAddTraits(.isHeader)
+            .layoutSectionText(title)
         } footer: {
           SectionFooter {
             Text(
@@ -146,7 +143,7 @@ private struct CatalogLessonList: View {
         .controlSize(.large)
         .layoutFillsCell()
       } footer: {
-        if session.authenticatedSession == nil {
+        if session.state.isSignedOut {
           SectionFooter {
             Text(
               "No account needed.", tableName: "Courses",
@@ -237,7 +234,7 @@ private struct LessonPlanDay: View {
     } start: {
       CatalogStartActions(
         courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-        goal: goal, tryLessonID: nil)
+        tryLessonID: nil)
     }
   }
 

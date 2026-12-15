@@ -1,5 +1,5 @@
 import { meterAsExtra } from "@zoonk/ai/provenance/billed-calls";
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
 import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
 import {
@@ -28,8 +28,11 @@ import {
 } from "@zoonk/core/library/exams/reading-check";
 import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
+import { type DocumentPin, fetchPinnedDocument } from "./pinned-document";
 
-export type EvalDocument = { title: string; url: string } | { text: string; title: string };
+export type EvalDocument =
+  | { pin?: DocumentPin; title: string; url: string }
+  | { text: string; title: string };
 
 export type ExtractionEvalInput = {
   exam: string;
@@ -51,8 +54,8 @@ export async function loadDocument(document: EvalDocument): Promise<ResearchDocu
     return { file: null, images: [], text: document.text, title: document.title, url: null };
   }
 
-  const { title, url } = document;
-  const fetched = await fetchDocument(url);
+  const { pin, title, url } = document;
+  const fetched = pin ? await fetchPinnedDocument({ pin, url }) : await fetchDocument(url);
 
   const parsed = await parseDocument({
     bytes: fetched.bytes,
@@ -114,7 +117,9 @@ async function keepCheckedFacts({
   const cited = toCitedFacts(facts);
 
   const checks = await Promise.all(
-    toCheckBatches(cited).map((batch) => checkCitedFacts({ facts: batch })),
+    toCheckBatches(cited).map((batch) =>
+      checkCitedFacts({ facts: batch, serviceTier: taskServiceTier("check-cited-facts") }),
+    ),
   );
 
   const supportedIds = checks.flatMap((check) => check.data.supportedIds);
@@ -156,6 +161,7 @@ async function readChecked({
     exam: input.exam,
     model: input.model,
     reasoning: input.reasoning,
+    serviceTier: taskServiceTier("extract-exam-blueprint"),
     useFallback: false,
   });
 
@@ -171,6 +177,7 @@ async function readChecked({
         : checkExamReading({
             documents,
             exam: input.exam,
+            serviceTier: taskServiceTier("check-exam-reading"),
             subjects: checked.subjects.map((subject) => ({
               headings: (subject.topicHeadings ?? []).map((heading) => heading.name),
               name: subject.name,

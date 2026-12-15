@@ -32,17 +32,11 @@ private struct SpokenStepRecorder: View {
       VoiceAnswerRecorder<Components.Schemas.SpokenAnswerGrade>(
         grade: { voice, recording in
           guard await context.waitForRun() else { return .failed }
-          if let target = context.mistake, held?.audio != recording.audio {
-            held = (
-              recording.audio,
-              SpokenMistakeTarget(
-                mistakeId: target.mistakeId,
-                attemptId: UUID().uuidString.lowercased(), goalId: target.goalId,
-                blockId: target.blockId, mockId: target.mockId, answerIds: target.answerIds,
-                questionStartedAt: target.questionStartedAt,
-                practiceDurationMs: Int(Date.now.timeIntervalSince(target.questionStartedAt) * 1000)
-              )
-            )
+          if var target = context.mistake, held?.audio != recording.audio {
+            target.attemptId = UUID().uuidString.lowercased()
+            target.practiceDurationMs = Int(
+              Date.now.timeIntervalSince(target.questionStartedAt) * 1000)
+            held = (recording.audio, target)
           }
           return await voice.gradeSpokenStep(
             stepId: context.stepId, studySessionId: context.studySessionId(), recording: recording,

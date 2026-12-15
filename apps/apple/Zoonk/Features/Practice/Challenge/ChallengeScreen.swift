@@ -37,7 +37,7 @@ struct ChallengeScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(.notFound):
           PracticeRedirect { hooks.navigate(.today) }
         case .failed(let error):

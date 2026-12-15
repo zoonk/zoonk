@@ -5,7 +5,11 @@ const HALO = "shadow-[0_0_0_4px_color-mix(in_oklab,var(--success)_20%,transparen
 
 const SIZE = {
   line: { bar: "h-2", gain: "bg-success/45 h-2", root: "h-2 gap-0.5" },
-  stage: { bar: "h-3", gain: cn("bg-success h-5", HALO), root: "h-5 items-center gap-[3px]" },
+  stage: {
+    bar: "h-3",
+    gain: cn("bg-success h-5 min-w-1.5", HALO),
+    root: "h-5 items-center gap-[3px]",
+  },
 } as const;
 
 /**
@@ -40,7 +44,7 @@ export function GainMeter({
       {gain > 0 && (
         <MeterPart
           as="span"
-          className={cn(look.gain, arrives && "animate-fill origin-left")}
+          className={cn(look.gain, arrives && "animate-fill origin-left rtl:origin-right")}
           data-slot="gain-meter-gain"
           style={arrives ? { animationDelay: `${delayMs}ms` } : undefined}
           weight={gain}

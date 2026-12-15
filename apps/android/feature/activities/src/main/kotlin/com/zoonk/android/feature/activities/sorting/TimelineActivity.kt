@@ -107,7 +107,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentTimelineFields as 
 
 val timelineRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_sorting_badge_place_in_time, R.drawable.ic_height) },
+        badge = { null },
         canvas = { TimelineActivity(it) },
         explain = ActivityExplain { TimelineExplain(it) },
     )

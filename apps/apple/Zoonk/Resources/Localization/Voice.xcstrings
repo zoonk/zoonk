@@ -237,7 +237,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Zadanie %2$lld z %3$lld"
+            "value" : "%1$@ · Zadanie %2$lld z %3$lld"
           }
         },
         "pt" : {
@@ -599,7 +599,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@"
+            "value" : "%1$@ z %2$@"
           }
         },
         "pt" : {
@@ -663,7 +663,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@ pkt"
+            "value" : "%1$@ z %2$@ pkt"
           }
         },
         "pt" : {
@@ -1201,7 +1201,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1406,7 +1406,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld celów"
+                      "value" : "%arg z %2$lld celów"
                     }
                   }
                 }
@@ -1571,7 +1571,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z 3 gwiazdek"
+                  "value" : "%lld z 3 gwiazdek"
                 }
               }
             }
@@ -1982,7 +1982,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krótka rozmowa głosowa z postacią AI o tym dziale."
+            "value" : "Krótka rozmowa głosowa z postacią AI o tym dziale."
           }
         },
         "pt" : {
@@ -2216,7 +2216,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Włącz dostęp do mikrofonu w Ustawieniach, a %@ porozmawia z tobą. Możesz też pisać."
+            "value" : "Włącz dostęp do mikrofonu w Ustawieniach, a %@ porozmawia z tobą. Możesz też pisać."
           }
         },
         "pt" : {
@@ -2275,7 +2275,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach, a potem stuknij „Nagraj”."
+            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach, a potem stuknij „Nagraj”."
           }
         },
         "pt" : {
@@ -2334,7 +2334,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach."
+            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach."
           }
         },
         "pt" : {
@@ -2508,7 +2508,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To wynik szacunkowy, a nie oficjalny."
+            "value" : "To wynik szacunkowy, a nie oficjalny."
           }
         },
         "pt" : {
@@ -2625,7 +2625,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedz na pytania o sobie"
+            "value" : "Odpowiedz na pytania o sobie"
           }
         },
         "pt" : {
@@ -2861,7 +2861,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadawajcie sobie pytania i odpowiadajcie na nie"
+            "value" : "Zadawajcie sobie pytania i odpowiadajcie na nie"
           }
         },
         "pt" : {
@@ -2920,7 +2920,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poproś o informacje i ich udziel"
+            "value" : "Poproś o informacje i ich udziel"
           }
         },
         "pt" : {
@@ -3443,7 +3443,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadzwoń ponownie lub zakończ rozmowę, żeby dostać informację zwrotną o swojej wypowiedzi."
+            "value" : "Zadzwoń ponownie lub zakończ rozmowę, żeby dostać informację zwrotną o swojej wypowiedzi."
           }
         },
         "pt" : {
@@ -3735,7 +3735,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozmowy w języku, którego się uczysz, na twoim poziomie."
+            "value" : "Rozmowy w języku, którego się uczysz, na twoim poziomie."
           }
         },
         "pt" : {
@@ -4217,7 +4217,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weź udział w debacie"
+            "value" : "Weź udział w debacie"
           }
         },
         "pt" : {
@@ -4335,7 +4335,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opisz zdjęcie i opowiedz o nim"
+            "value" : "Opisz zdjęcie i opowiedz o nim"
           }
         },
         "pt" : {
@@ -4744,7 +4744,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szacunkowy wynik w skali od 0 do 9"
+            "value" : "Szacunkowy wynik w skali od 0 do 9"
           }
         },
         "pt" : {
@@ -4802,7 +4802,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szacowany wynik w skali od 1 do 6"
+            "value" : "Szacowany wynik w skali od 1 do 6"
           }
         },
         "pt" : {
@@ -5035,7 +5035,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Płynność i spójność"
+            "value" : "Płynność i spójność"
           }
         },
         "pt" : {
@@ -5048,64 +5048,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Akıcılık ve tutarlılık"
-          }
-        }
-      }
-    },
-    "Focus" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fokus"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prioridad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorité"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重点項目"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "집중할 점"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorytet"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foco"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öncelik"
           }
         }
       }
@@ -5387,7 +5329,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przedstaw swoją opinię o wynikach ankiety"
+            "value" : "Przedstaw swoją opinię o wynikach ankiety"
           }
         },
         "pt" : {
@@ -5561,7 +5503,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gramatyka i słownictwo"
+            "value" : "Gramatyka i słownictwo"
           }
         },
         "pt" : {
@@ -5678,7 +5620,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzamin próbny IELTS z mówienia"
+            "value" : "Egzamin próbny IELTS z mówienia"
           }
         },
         "pt" : {
@@ -5737,7 +5679,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyobraź sobie scenę ze zdjęcia i opowiedz o niej"
+            "value" : "Wyobraź sobie scenę ze zdjęcia i opowiedz o niej"
           }
         },
         "pt" : {
@@ -6152,7 +6094,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnia próba: na poziomie %1$@ w %2$lld z %3$lld kryteriów"
+            "value" : "Ostatnia próba: na poziomie %1$@ w %2$lld z %3$lld kryteriów"
           }
         },
         "pt" : {
@@ -6274,7 +6216,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnia próba: blisko poziomu %1$@ w %2$lld z %3$lld kryteriów"
+            "value" : "Ostatnia próba: blisko poziomu %1$@ w %2$lld z %3$lld kryteriów"
           }
         },
         "pt" : {
@@ -6448,7 +6390,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posłuchaj, a potem odpowiedz."
+            "value" : "Posłuchaj, a potem odpowiedz."
           }
         },
         "pt" : {
@@ -6566,7 +6508,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proś o coś i odpowiadaj na prośby"
+            "value" : "Proś o coś i odpowiadaj na prośby"
           }
         },
         "pt" : {
@@ -6858,7 +6800,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Negocjuj w swobodnej rozmowie"
+            "value" : "Negocjuj w swobodnej rozmowie"
           }
         },
         "pt" : {
@@ -7388,7 +7330,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tych skalach wynik %1$lld odpowiada poziomowi %2$@."
+            "value" : "W tych skalach wynik %1$lld odpowiada poziomowi %2$@."
           }
         },
         "pt" : {
@@ -7681,7 +7623,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nasz zespół może odsłuchać to nagranie i poprawić sposób oceniania odpowiedzi ustnych."
+            "value" : "Nasz zespół może odsłuchać to nagranie i poprawić sposób oceniania odpowiedzi ustnych."
           }
         },
         "pt" : {
@@ -7797,7 +7739,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo i wymowa"
+            "value" : "Tempo i wymowa"
           }
         },
         "pt" : {
@@ -8441,7 +8383,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania i odpowiedzi"
+            "value" : "Pytania i odpowiedzi"
           }
         },
         "pt" : {
@@ -9496,7 +9438,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zdanie %1$lld z %2$lld"
+            "value" : "Zdanie %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -9789,7 +9731,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia z mówienia"
+            "value" : "Ćwiczenia z mówienia"
           }
         },
         "pt" : {
@@ -10548,7 +10490,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weź udział w rozmowie"
+            "value" : "Weź udział w rozmowie"
           }
         },
         "pt" : {
@@ -10665,7 +10607,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opowiedz o temacie"
+            "value" : "Opowiedz o temacie"
           }
         },
         "pt" : {
@@ -10724,7 +10666,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opowiedz o sobie"
+            "value" : "Opowiedz o sobie"
           }
         },
         "pt" : {
@@ -10842,7 +10784,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mów samodzielnie, a potem weź udział w dyskusji"
+            "value" : "Mów samodzielnie, a potem weź udział w dyskusji"
           }
         },
         "pt" : {
@@ -10901,7 +10843,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porozmawiaj z egzaminatorem"
+            "value" : "Porozmawiaj z egzaminatorem"
           }
         },
         "pt" : {
@@ -10966,7 +10908,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadanie %1$lld z %2$lld"
+            "value" : "Zadanie %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -11082,7 +11024,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta rozmowa jest otwarta w innej karcie lub na innym urządzeniu. Rozpoczęcie tej rozmowy zakończy tamtą bez informacji zwrotnej."
+            "value" : "Ta rozmowa jest otwarta w innej karcie lub na innym urządzeniu. Rozpoczęcie tej rozmowy zakończy tamtą bez informacji zwrotnej."
           }
         },
         "pt" : {
@@ -13119,7 +13061,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”."
+            "value" : "Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”."
           }
         },
         "pt" : {
@@ -13469,7 +13411,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „%@”."
+            "value" : "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „%@”."
           }
         },
         "pt" : {
@@ -13644,7 +13586,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oceń propozycje i omów je"
+            "value" : "Oceń propozycje i omów je"
           }
         },
         "pt" : {
@@ -13818,7 +13760,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z egzaminatorem (AI)"
+            "value" : "Z egzaminatorem (AI)"
           }
         },
         "pt" : {
@@ -13876,7 +13818,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z drugim zdającym (AI)"
+            "value" : "Z drugim zdającym (AI)"
           }
         },
         "pt" : {
@@ -14242,64 +14184,6 @@
         }
       }
     },
-    "You didn't say much, so this estimate is rough." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast nicht viel gesagt, deshalb ist diese Einschätzung nur grob."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu respuesta fue breve, así que esta estimación es poco precisa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comme tu as peu parlé, cette estimation est approximative."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai parlato poco, quindi questa stima è approssimativa."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "話した内容が少ないため、スコアは大まかな推定です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "답변이 짧아서 정확하게 추정하기 어려워요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wypowiedź jest krótka, więc to tylko przybliżony wynik."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você falou pouco, então esta estimativa é menos precisa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevabın kısa olduğu için bu tahmin pek kesin değil."
-          }
-        }
-      }
-    },
     "You said" : {
       "comment" : "[correction-label] What the learner said in the call",
       "localizations" : {
@@ -14359,60 +14243,118 @@
         }
       }
     },
-    "You typed your replies, so this estimate leaves out how you sound." : {
+    "You typed all your answers, so we didn't score fluency." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast deine Antworten getippt, deshalb berücksichtigt diese Schätzung nicht, wie du klingst."
+            "value" : "Du hast alle deine Antworten getippt. Deshalb haben wir deinen Redefluss nicht bewertet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribiste tus respuestas, así que esta estimación no toma en cuenta cómo suenas."
+            "value" : "Escribiste todas tus respuestas, así que no te dimos un puntaje en fluidez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as répondu par écrit, donc cette estimation ne tient pas compte de ta façon de parler."
+            "value" : "Tu as donné toutes tes réponses par écrit, donc on n’a pas évalué ton aisance à l’oral."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai scritto le risposte, quindi questa stima non tiene conto di come parli."
+            "value" : "Hai scritto tutte le risposte, quindi non abbiamo valutato la fluidità."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字で返答したため、この推定スコアには発音や話し方の評価は含まれていません。"
+            "value" : "すべての回答を文字で入力したため、流暢さは採点しませんでした。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "답변을 글로 입력해서 이번 예상 점수에는 음성 평가가 포함되지 않아요."
+            "value" : "모든 답변을 글로 입력해서 유창성은 평가하지 않았어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedzi są pisemne, więc szacowany wynik nie uwzględnia tego, jak brzmisz."
+            "value" : "Wszystkie twoje odpowiedzi były pisemne, więc nie oceniliśmy płynności wypowiedzi."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você digitou suas respostas, então esta estimativa não considera como você fala."
+            "value" : "Como você digitou todas as respostas, sua fluência ficou sem pontuação."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cevaplarını yazarak verdiğin için bu tahminde nasıl konuştuğun değerlendirilmedi."
+            "value" : "Tüm cevaplarını yazdığın için akıcılığını puanlamadık."
+          }
+        }
+      }
+    },
+    "You typed all your answers, so we didn't score pronunciation." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast alle Antworten getippt. Deshalb haben wir deine Aussprache nicht bewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como escribiste todas tus respuestas, no evaluamos tu pronunciación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as tapé toutes tes réponses au clavier, donc on n’a pas évalué ta prononciation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai dato tutte le risposte per iscritto, quindi non abbiamo valutato la pronuncia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての回答を文字で入力したため、発音は採点していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 답변을 글로 입력해서 발음은 평가하지 않았어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie twoje odpowiedzi były pisemne, więc nie ocenialiśmy wymowy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como você digitou todas as respostas, a gente não avaliou sua pronúncia."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm cevaplarını yazarak verdiğin için telaffuzunu puanlamadık."
           }
         }
       }
@@ -14530,6 +14472,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başka bir sohbettesin"
+          }
+        }
+      }
+    },
+    "Your answers were short, so this is a rough estimate, not an official score." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Antworten waren kurz. Deshalb ist das nur eine grobe Schätzung und kein offizieller Score."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como tus respuestas fueron breves, este puntaje es solo una estimación y no es oficial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes réponses étaient courtes, donc cette estimation reste approximative. Ce n’est pas un score officiel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue risposte erano brevi, quindi questa è una stima approssimativa, non un punteggio ufficiale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答が短かったため、推定スコアはおおよその目安です。公式スコアではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변이 짧아서 점수를 대략적으로만 추정했어요. 공식 점수는 아니에요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje odpowiedzi były krótkie, więc to tylko przybliżony wynik, a nie oficjalny wynik egzaminu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como suas respostas foram curtas, essa é só uma estimativa aproximada, não uma pontuação oficial."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevapların kısa olduğu için bu yalnızca kaba bir tahmin. Resmî bir puan değil."
           }
         }
       }

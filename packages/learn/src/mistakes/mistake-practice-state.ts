@@ -9,7 +9,11 @@ import { initialOrderAnswer } from "../questions/initial-order-answer";
 import { type SpokenDispute, isDisputed, openSpokenDispute } from "../speech/spoken-dispute";
 import { type AnswerSender, isIdeaFirst, isUnchangedAnswer } from "./drill/drill-types";
 
-export type PracticeEntry = Extract<MistakePracticeResult, { status: "ready" }>["practice"][number];
+export type PracticeBatch = Pick<
+  Extract<MistakePracticeResult, { status: "ready" }>,
+  "practice" | "progress" | "roundId"
+>;
+type PracticeEntry = PracticeBatch["practice"][number];
 
 export type PracticeAnswer = QuestionAnswer | LessonStepAnswer;
 
@@ -22,6 +26,7 @@ export type MistakePracticeAnswer = {
   attemptId: string;
   durationMs: number;
   mistakeId: string;
+  roundId: string;
   runAnswerIds: string[];
 } & ({ itemId: string; showing: string } | { stepId: string });
 
@@ -59,7 +64,7 @@ export function toPracticeAnswer({
 }
 
 type Graded = NonNullable<MistakePracticeFeedback>;
-type PracticeVerdict = "read" | "right" | "wrong";
+type PracticeVerdict = PracticeBatch["progress"][number]["verdict"];
 export type SentPracticeAnswer = {
   answer: PracticeAnswer;
   durationMs: number;
@@ -94,7 +99,9 @@ type PracticeState = {
   fixed: number;
   index: number;
   phase: PracticePhase;
-  steps: PracticeStep[];
+  roundId: string;
+  /** The server sends only a verdict for steps already played. */
+  steps: (PracticeStep | null)[];
   verdicts: PracticeVerdict[];
 };
 
@@ -110,7 +117,7 @@ export type PracticeAction =
   | { type: "end" }
   | { summary: MistakePracticeSummary | null; type: "ended" }
   | { type: "finishFailed" }
-  | { practice: readonly PracticeEntry[]; type: "again" };
+  | ({ type: "loaded" } & PracticeBatch);
 
 function toPracticeSteps(practice: readonly PracticeEntry[]): PracticeStep[] {
   return practice.flatMap<PracticeStep>((entry) => {
@@ -127,29 +134,33 @@ function toPracticeSteps(practice: readonly PracticeEntry[]): PracticeStep[] {
   });
 }
 
-function getOpeningPhase(step: PracticeStep | undefined): PracticePhase {
+function getOpeningPhase(step: PracticeStep | null | undefined): PracticePhase {
   if (!step) {
     return { kind: "ending" };
   }
 
-  return step.firstOfEntry && isIdeaFirst(step.entry.drill)
+  return step.firstOfEntry && step.entry.ideasFirst && isIdeaFirst(step.entry.drill)
     ? { kind: "idea" }
     : { kind: "answering", selected: initialOrderAnswer(step.question) };
 }
 
 /** An empty run still ends through its finish, so a day's block with nothing left completes. */
-export function createPracticeState(practice: readonly PracticeEntry[]): PracticeState {
+export function createPracticeState({ practice, progress, roundId }: PracticeBatch): PracticeState {
   const steps = toPracticeSteps(practice);
+  const answerIds = progress.flatMap(({ answerId }) => answerId ?? []);
 
   return {
-    answerIds: [],
-    disputedIds: [],
+    answerIds,
+    disputedIds: progress.flatMap(({ answerId, disputed }) =>
+      disputed && answerId ? [answerId] : [],
+    ),
     failures: 0,
-    fixed: 0,
-    index: 0,
+    fixed: progress.reduce((count, step) => count + step.fixed, 0),
+    index: progress.length,
     phase: getOpeningPhase(steps[0]),
-    steps,
-    verdicts: [],
+    roundId,
+    steps: [...progress.map(() => null), ...steps],
+    verdicts: progress.map(({ disputed, verdict }) => (disputed ? "read" : verdict)),
   };
 }
 
@@ -285,8 +296,8 @@ export function practiceReducer(state: PracticeState, action: PracticeAction): P
       return state.phase.kind === "ending"
         ? { ...state, failures: state.failures + 1, phase: { kind: "finishFailed" } }
         : state;
-    case "again":
-      return state.phase.kind === "ended" ? createPracticeState(action.practice) : state;
+    case "loaded":
+      return createPracticeState(action);
     default:
       return state;
   }

@@ -75,7 +75,13 @@ async function typedSetup() {
   });
 
   await prisma.mistake.update({
-    data: { snapshot: { answer: "Original wrong", question: "Explain the original idea" } },
+    data: {
+      snapshot: {
+        answer: "Original wrong",
+        explanation: "Watch the ending.",
+        question: "Explain the original idea",
+      },
+    },
     where: { id: fixture.mistake.id },
   });
 
@@ -90,6 +96,72 @@ async function typedSetup() {
 }
 
 describe("exact-question practice", () => {
+  it("saves a no-guessing reveal once, with the right reason and a neutral resumed step", async () => {
+    const { mistake, step } = await setup();
+    await prisma.mistake.update({ data: { cause: "guess" }, where: { id: mistake.id } });
+    const scope = { includeAllFormats: true, timeZone: "UTC" };
+    const round = await getMistakePractice(scope);
+
+    if (round.status !== "ready") {
+      throw new Error(round.status);
+    }
+
+    const request = {
+      input: {
+        answer: { dontKnow: true as const },
+        attemptId: crypto.randomUUID(),
+        durationMs: 800,
+        run: { answerIds: [], roundId: round.roundId },
+        stepId: step.id,
+        timeZone: "UTC",
+      },
+      mistakeId: mistake.id,
+    };
+
+    const result = await answerMistakePractice(request);
+
+    expect(result).toMatchObject({
+      feedback: {
+        answerId: expect.any(String),
+        fixed: false,
+        lessonResult: {
+          checked: false,
+          correctAnswer: "Original right",
+          feedback: "Original reason",
+          isCorrect: false,
+          savedMistake: false,
+        },
+      },
+      status: "ready",
+    });
+
+    await expect(answerMistakePractice(request)).resolves.toMatchObject(result);
+
+    await expect(getMistakePractice(scope)).resolves.toMatchObject({
+      practice: [],
+      progress: [{ answerId: expect.any(String), fixed: 0, verdict: "read" }],
+    });
+
+    await expect(
+      finishMistakePractice({
+        answerIds: [],
+        ended: true,
+        roundId: round.roundId,
+        timeZone: "UTC",
+      }),
+    ).resolves.toMatchObject({
+      result: {
+        correct: 0,
+        story: {
+          beats: expect.arrayContaining([
+            expect.objectContaining({ marks: ["skipped"], mistakesFixed: 0 }),
+          ]),
+        },
+        total: 1,
+      },
+    });
+  });
+
   it("rejects a different question without clearing distinct originals on the same skill", async () => {
     const { bank, mistake, skill, user } = await setup();
 
@@ -390,6 +462,24 @@ describe("exact-question practice", () => {
     ).resolves.toBe(1);
 
     await expect(prisma.workClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("reveals the typed sample without grading the earlier attempt again", async () => {
+    const { input, mistake } = await typedSetup();
+
+    const result = await answerMistakePractice({
+      input: { ...input, answer: { dontKnow: true }, run: { answerIds: [] } },
+      mistakeId: mistake.id,
+    });
+
+    expect(result).toMatchObject({
+      feedback: {
+        lessonResult: { checked: false, correctAnswer: "Original sample answer", feedback: null },
+      },
+      status: "ready",
+    });
+
+    expect(gradeTypedAnswer).not.toHaveBeenCalled();
   });
 
   it("returns unchecked feedback without fixing or counting an over-cap typed answer", async () => {

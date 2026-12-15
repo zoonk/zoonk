@@ -14,6 +14,7 @@ import {
   TestOutRun,
   type TestOutTest,
 } from "@zoonk/learn/questions/test-out-run";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useState, useTransition } from "react";
 import { answerTestOutAction, finishTestOutAction } from "./test-out-actions";
@@ -67,10 +68,14 @@ export function TestOutClient({
 function useOpenAgain(page: TestOutPage) {
   const router = useRouter();
 
-  return async (): Promise<TestOutOpening> => {
-    const opened = await openTestOutFromBrowser(page).catch((): TestOutOpening => ({
-      status: "failed",
-    }));
+  return async function openAgain(): Promise<TestOutOpening | null> {
+    const opened = await untilNavigation(openTestOutFromBrowser(page)).catch(
+      (): TestOutOpening => ({ status: "failed" }),
+    );
+
+    if (opened === LEFT) {
+      return null;
+    }
 
     if (opened.status === "started") {
       const query = opened.generationId ? `?${TEST_OUT_RUN_PARAM}=${opened.generationId}` : "";
@@ -110,7 +115,7 @@ function WritingTestOut({
       }),
     restart: async () => {
       const opened = await openAgain();
-      return opened.status === "started" ? opened.generationId : null;
+      return opened?.status === "started" ? opened.generationId : null;
     },
   });
 

@@ -12,7 +12,7 @@ import { type Run, start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
-import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
+import { claimRunToken, startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { claimCourseWhenFree } from "./claim-course-when-free";
@@ -250,7 +250,7 @@ async function outlineCourse({
   input: CourseOutlineInput;
 }): Promise<CourseOutlineResult> {
   if (conflict) {
-    await joinRun(conflict);
+    await waitForRun(conflict.runId);
 
     const missing = await planBands({ context, needs: input.bands });
 

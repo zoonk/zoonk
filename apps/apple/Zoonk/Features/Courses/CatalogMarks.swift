@@ -99,13 +99,7 @@ struct CourseSubjectLabel: View {
     let colors = SubjectColors(subject)
 
     Text(subject.localizedTitle)
-      .typeStyle(.chip)
-      .foregroundStyle(colors.text)
-      .padding(.horizontal, 8)
-      .padding(.vertical, 3)
-      .frame(minHeight: 22)
-      .background(colors.tint, in: .rect(cornerRadius: Radius.md, style: .continuous))
-      .fixedSize()
+      .chip(filled: true, fill: colors.tint, foreground: colors.text)
   }
 }
 

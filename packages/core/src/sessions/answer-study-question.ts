@@ -267,6 +267,7 @@ export async function answerStudyQuestion({
     feedback: {
       blank: isLeftBlank({ answer: recorded.attempt.answer, itemId: item.id, payload }),
       correctAnswer: isCheckpoint ? null : graded.correctAnswer,
+      ...(!isCheckpoint && { formattedAnswer: graded.formattedAnswer }),
       explanation: isCheckpoint ? null : graded.explanation,
       hyperdrive: { level: getHyperdriveLevel(streak), streak },
       isCorrect: recorded.attempt.isCorrect,

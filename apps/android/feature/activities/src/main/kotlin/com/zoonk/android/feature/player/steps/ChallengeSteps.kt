@@ -75,12 +75,15 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepChallengeContent.Variant
@@ -204,7 +207,7 @@ private fun ChallengeIntro(
                         ChallengeAvatar(name, slot)
                         Column {
                             Text(name, style = MaterialTheme.typography.labelLarge)
-                            if (!slot.ai) {
+                            if (!slot.ai && name != slot.role) {
                                 Text(
                                     names.fill(slot.role),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -506,7 +509,7 @@ private fun ChallengeMessageView(
 ) {
     val slot = slots.firstOrNull { it.id == message.from }
     val name = names.names[message.from] ?: message.from
-    val role = slot?.takeUnless { it.ai }?.let { names.fill(it.role) }
+    val role = slot?.takeUnless { it.ai || name == it.role }?.let { names.fill(it.role) }
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ChallengeAvatar(name, slot)
@@ -704,7 +707,7 @@ private fun ChallengeDebriefView(
                             } else {
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                             },
-                        shape = MaterialTheme.shapes.small,
+                        shape = MaterialTheme.shapes.chip,
                     ) {
                         Text(
                             names.fill(skill.name),
@@ -741,13 +744,17 @@ private fun DebriefNotes(
                 NoteSection(stringResource(R.string.player_challenge_good), MaterialTheme.colorScheme.tertiary) {
                     debrief.good.forEach { note ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(
-                                painterResource(R.drawable.ic_check),
-                                contentDescription = null,
-                                modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                            FirstLineIcon(
+                                R.drawable.ic_check,
+                                MaterialTheme.typography.bodyLarge,
+                                18.dp * glyphScale(),
                                 tint = MaterialTheme.colorScheme.tertiary,
                             )
-                            RichText(text = names.fill(note.text), style = MaterialTheme.typography.bodyLarge)
+                            RichText(
+                                text = names.fill(note.text),
+                                modifier = Modifier.alignByBaseline(),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
                         }
                     }
                 }

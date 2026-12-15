@@ -1,0 +1,14 @@
+@reference "../../app/globals.css";
+@reference "@zoonk/ui/styles/typography.css";
+
+/*
+ * Only the legal pages are long documents, so only they load `prose`. It sits in `components` so
+ * the article's own utilities still win, as they did when `prose` was a utility. Its first and last
+ * child rules match `.prose`, so the article keeps that class too. Headings clear the sticky top
+ * bar when a link jumps to one.
+ */
+@layer components {
+  .legal-document {
+    @apply prose prose-neutral dark:prose-invert prose-code:before:content-none prose-code:after:content-none prose-headings:scroll-mt-20 prose-headings:tracking-[-0.015em] prose-h1:text-3xl prose-h1:leading-[1.1] prose-h1:font-semibold prose-h1:tracking-[-0.035em] prose-h2:text-xl prose-h1:text-balance prose-p:leading-[1.6] prose-li:leading-[1.6] prose-li:marker:text-muted-foreground prose-ul:ps-5 prose-ol:ps-5 prose-li:ps-2;
+  }
+}

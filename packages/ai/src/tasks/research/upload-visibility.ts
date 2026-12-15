@@ -3,7 +3,7 @@ import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 import systemPrompt from "./upload-visibility.prompt.md";
 
@@ -69,7 +69,13 @@ export async function classifyUploadVisibility({
   useFallback = true,
 }: UploadVisibilityParams) {
   const intro = `FILE_NAME: ${fileName}`;
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("upload-visibility"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

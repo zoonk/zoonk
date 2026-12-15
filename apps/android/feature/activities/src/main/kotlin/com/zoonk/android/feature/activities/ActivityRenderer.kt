@@ -61,6 +61,15 @@ data class ActivityBadge(
     @DrawableRes val icon: Int,
 )
 
+/** Main's `opensTitle`: a chip whose words open the title under it says the same thing twice, so the title says it alone. */
+fun opensTitle(
+    label: String,
+    title: String,
+): Boolean {
+    val chip = label.trim().lowercase()
+    return chip.isNotEmpty() && title.trim().lowercase().startsWith(chip)
+}
+
 /** A checked board as Explain reads it: the answer the server checked and the end state it expected. */
 data class ActivityChecked(
     val content: ActivityStepContent,
