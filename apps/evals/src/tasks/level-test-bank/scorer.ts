@@ -1,5 +1,6 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskScoreResult, type TaskScorer, type TestCase } from "@/lib/types";
+import { findPlainTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { type LevelTestQuestion } from "@zoonk/ai/tasks/language/level-test-bank";
 import {
   LEVEL_TEST_LEVELS,
@@ -31,6 +32,7 @@ function checkQuestion({
       `${label}: ${options.length} options instead of ${OPTIONS_PER_QUESTION}.`,
     new Set(options.map((option) => option.trim())).size !== options.length &&
       `${label}: two options are the same.`,
+    ...findPlainTextProblems(question).map((problem) => `${label}: ${problem}`),
     (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= options.length) &&
       `${label}: answer index ${answerIndex} is out of range.`,
     words < min && `${label}: the text has ${words} words, under ${min}.`,
