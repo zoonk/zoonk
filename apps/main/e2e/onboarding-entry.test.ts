@@ -151,7 +151,7 @@ test.describe("Coming back", () => {
 
     await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
 
-    await page.getByRole("button", { exact: true, name: "Back" }).click();
+    await page.getByRole("button", { exact: true, name: "Back to What's your goal?" }).click();
 
     await expect(box).toHaveValue(goal);
     await expect(offer).toHaveCount(0);
