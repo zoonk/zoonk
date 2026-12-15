@@ -35,6 +35,7 @@ import { PendingRedoSection } from "./journey-phase-events";
 import { PlanHeader } from "./plan-header";
 import { MoreSection, PathSection } from "./plan-sections";
 import { PlanSummary } from "./plan-summary";
+import { getOfferedCourses } from "./related-courses";
 import { ResumeGoalBar } from "./resume-goal-bar";
 import { type JourneyStanding } from "./standing-sheet";
 
@@ -111,6 +112,10 @@ function JourneyBody({
   const course = getPlanLibraryCourse(plan);
   const courseHref = course && links.course(course);
 
+  const alreadyOffered = getOfferedCourses(plan.next).some(
+    (item) => item.courseId === plan.course?.courseId,
+  );
+
   const hasTestRow = usePlacementTestRow() !== null || plan.focusTest !== null;
 
   const tests = (
@@ -173,7 +178,11 @@ function JourneyBody({
               syllabus={syllabus}
             />
           ) : (
-            <PathSection alphabet={alphabet} courseHref={courseHref} links={links} />
+            <PathSection
+              alphabet={alphabet}
+              courseHref={alreadyOffered ? null : courseHref}
+              links={links}
+            />
           )}
         </Page>
 

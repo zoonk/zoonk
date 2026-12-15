@@ -43677,6 +43677,14 @@
       "NextLevelOfferLevel": {
         "type": "object",
         "properties": {
+          "field": {
+            "description": "The published course covering the wider subject of a bounded learning goal",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextLevelCourse"
+              }
+            ]
+          },
           "goalId": {
             "type": "string",
             "format": "uuid",
@@ -43718,6 +43726,32 @@
           "title"
         ],
         "description": "A new goal at the next level of the plan's course: `continueGoalAtNextLevel`"
+      },
+      "NextLevelCourse": {
+        "type": "object",
+        "properties": {
+          "brandSlug": {
+            "type": "string",
+            "description": "With `courseSlug`, the course's public page"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "courseSlug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "brandSlug",
+          "courseId",
+          "courseSlug",
+          "title"
+        ]
       },
       "NextLevelOfferAim": {
         "type": "object",
@@ -43793,32 +43827,6 @@
           "kind"
         ],
         "description": "Public courses the plan drew from, where the goal has no next level"
-      },
-      "NextLevelCourse": {
-        "type": "object",
-        "properties": {
-          "brandSlug": {
-            "type": "string",
-            "description": "With `courseSlug`, the course's public page"
-          },
-          "courseId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "courseSlug": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "brandSlug",
-          "courseId",
-          "courseSlug",
-          "title"
-        ]
       },
       "StudyBlockCompletion": {
         "type": "object",

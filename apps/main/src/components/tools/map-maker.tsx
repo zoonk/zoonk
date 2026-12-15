@@ -3,6 +3,7 @@
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
+import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import {
   type MakeMindMapOutcome,
   makeMindMapAction,
@@ -157,12 +158,14 @@ export function MapMaker({
       const outcome: MakeMindMapOutcome | typeof LEFT =
         guest?.status === "ready"
           ? await untilNavigation(
-              makeMindMapAction({
-                clientKey: ask.clientKey,
-                language: locale,
-                sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
-                words: words || undefined,
-              }),
+              noteAppWrite(
+                makeMindMapAction({
+                  clientKey: ask.clientKey,
+                  language: locale,
+                  sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
+                  words: words || undefined,
+                }),
+              ),
             ).catch((): MakeMindMapOutcome => ({ status: "failed" }))
           : { status: "failed" };
 
@@ -236,9 +239,9 @@ export function MapRetry({ mapId, words }: { mapId: string; words: string | null
       const clientKey = unansweredRef.current ?? crypto.randomUUID();
       unansweredRef.current = clientKey;
 
-      const outcome = await untilNavigation(retryMindMapAction({ clientKey, id: mapId })).catch(
-        (): MakeMindMapOutcome => ({ status: "failed" }),
-      );
+      const outcome = await untilNavigation(
+        noteAppWrite(retryMindMapAction({ clientKey, id: mapId })),
+      ).catch((): MakeMindMapOutcome => ({ status: "failed" }));
 
       answer(outcome, () => setMissing(true));
     });

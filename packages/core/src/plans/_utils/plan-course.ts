@@ -1,5 +1,6 @@
 import "server-only";
 import { CourseLevel, type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { isWiderField } from "../../goals/goal-breadth";
 import { type PlanCourseLevel, type PlanCourseView } from "../plan-course-contract";
 
 const LEVEL_ORDER = Object.values(CourseLevel);
@@ -36,20 +37,24 @@ export async function loadPlanCourse({
   goal,
   items,
 }: {
-  goal: Pick<Goal, "primaryCourseId" | "userId">;
+  goal: Pick<Goal, "details" | "kind" | "primaryCourseId" | "productId" | "userId">;
   items: readonly CourseItem[];
-}): Promise<PlanCourseView | null> {
+}) {
   if (!goal.primaryCourseId) {
-    return null;
+    return { course: null, field: null };
   }
 
   const [course, chapterIds] = await Promise.all([
     prisma.course.findFirst({
       select: {
         courseChapters: { select: { chapterId: true, level: true } },
+        format: true,
         id: true,
+        isPublished: true,
         organization: { select: { slug: true } },
+        productId: true,
         slug: true,
+        targetLanguage: true,
         title: true,
         visibility: true,
       },
@@ -59,7 +64,7 @@ export async function loadPlanCourse({
   ]);
 
   if (!course) {
-    return null;
+    return { course: null, field: null };
   }
 
   const isPrivate = course.visibility === "private";
@@ -77,7 +82,7 @@ export async function loadPlanCourse({
         };
       });
 
-  return {
+  const view: PlanCourseView = {
     brandSlug: isPrivate ? null : (course.organization?.slug ?? null),
     chapterCount: placements.length,
     courseId: course.id,
@@ -87,4 +92,13 @@ export async function loadPlanCourse({
     planChapterCount: placements.filter((placement) => chapterIds.has(placement.chapterId)).length,
     title: course.title,
   };
+
+  const { brandSlug, courseId, courseSlug, title } = view;
+
+  const field =
+    brandSlug && course.isPublished && isWiderField(goal, course)
+      ? { brandSlug, courseId, courseSlug, title }
+      : null;
+
+  return { course: view, field };
 }

@@ -2,6 +2,7 @@ import { instant } from "@next/playwright";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
 import { waitForFullPrefetch } from "./full-prefetch";
+import { ANSWERED } from "./onboarding-fixtures";
 import { openAs } from "./study-flow";
 import { createStudySet } from "./study-set";
 
@@ -32,6 +33,36 @@ test.describe("Today's instant tab", () => {
     });
 
     await expect(page).toHaveURL(/\/today$/u);
+  });
+
+  test("a tap on Today shows a plan waiting for its reveal from its prefetch", async ({
+    browser,
+  }) => {
+    const { lesson, user } = await createStudySet({
+      goal: { details: { answered: [...ANSWERED, "placement"] }, planRevealedAt: null },
+    });
+
+    const page = await openAs(browser, user);
+    const prefetched = waitForFullPrefetch(page, "/today");
+
+    await page.goto("/level");
+
+    const today = page
+      .getByRole("navigation", { name: "Learning tabs" })
+      .getByRole("link", { name: /^Today\b/u });
+
+    await expectHydrated(today);
+    await prefetched;
+
+    await instant(page, async () => {
+      await today.click();
+
+      await expect(
+        page.getByRole("heading", { exact: true, name: "Your plan is ready" }),
+      ).toBeVisible();
+
+      await expect(page.getByText(lesson.title, { exact: true })).toBeVisible();
+    });
   });
 });
 

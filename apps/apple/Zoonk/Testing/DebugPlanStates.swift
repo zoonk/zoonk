@@ -32,7 +32,7 @@
       switch section {
       case "finished":
         debugDecode(
-          #"{"goalId": "g", "kind": "level", "level": "intermediate", "startedGoalId": null, "title": "Understand the stock market"}"#
+          #"{"goalId": "g", "kind": "level", "field": {"courseId": "1", "title": "Stock market"}, "level": "intermediate", "startedGoalId": null, "title": "Living on dividends"}"#
         )
       case "finishedRelated":
         debugDecode(

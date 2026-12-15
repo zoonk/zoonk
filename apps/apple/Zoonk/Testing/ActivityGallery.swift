@@ -36,6 +36,7 @@
             isExploring: debugLaunchValue("ZOONK_ACTIVITY_GALLERY_EXPLORE") != nil
           )
           .zoonkStyles()
+          .layoutFrame(isApp: false)
           .transformEnvironment(\.codeRuns) { codeRuns in
             if let run = GalleryCodeRun.launched {
               codeRuns = run.codeRuns

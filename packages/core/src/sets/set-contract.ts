@@ -124,10 +124,25 @@ const goalSetSchema = z
   })
   .meta({ id: "GoalSet" });
 
+const nextLevelCourseSchema = z
+  .object({
+    brandSlug: z.string().meta({ description: "With `courseSlug`, the course's public page" }),
+    courseId: uuidSchema(),
+    courseSlug: z.string(),
+    title: z.string(),
+  })
+  .meta({ id: "NextLevelCourse" });
+
 export const nextLevelOfferSchema = z
   .discriminatedUnion("kind", [
     z
       .object({
+        field: nextLevelCourseSchema
+          .optional()
+          .meta({
+            description:
+              "The published course covering the wider subject of a bounded learning goal",
+          }),
         goalId: uuidSchema(),
         kind: z.literal("level"),
         level: z.enum(CourseLevel),
@@ -153,18 +168,7 @@ export const nextLevelOfferSchema = z
       }),
     z
       .object({
-        courses: z.array(
-          z
-            .object({
-              brandSlug: z
-                .string()
-                .meta({ description: "With `courseSlug`, the course's public page" }),
-              courseId: uuidSchema(),
-              courseSlug: z.string(),
-              title: z.string(),
-            })
-            .meta({ id: "NextLevelCourse" }),
-        ),
+        courses: z.array(nextLevelCourseSchema),
         goalId: uuidSchema(),
         kind: z.literal("related"),
       })

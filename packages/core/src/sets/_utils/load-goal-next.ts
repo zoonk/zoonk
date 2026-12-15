@@ -225,6 +225,7 @@ export async function completeGoalNext(
       exam,
       offer: await getNextLevelOffer({
         goal,
+        graph: facts.graph,
         items: facts.items,
         phaseChallengesRequired: facts.phaseChallengesRequired,
       }),
