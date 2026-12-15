@@ -14,6 +14,10 @@ export function isAnswerableStep(step: Pick<PlayableLibraryStep, "kind">): boole
   return !READ_ONLY_KINDS.has(step.kind);
 }
 
+export function isRetryStep(step: Pick<PlayableLibraryStep, "kind">): boolean {
+  return step.kind === "activity" || step.kind === "check";
+}
+
 export type RunAttempt = { isCorrect: boolean; stepId: string | null };
 
 type RunStep = Pick<PlayableLibraryStep, "id" | "kind">;

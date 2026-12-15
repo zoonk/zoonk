@@ -19,6 +19,8 @@ import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
 import com.zoonk.api.models.LessonGeneration
 import com.zoonk.api.models.LessonMap
+import com.zoonk.api.models.LessonPlace
+import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
@@ -111,6 +113,10 @@ class FakeLessonPlayerApi(
     var optionalStepIds = "[]"
     var runAnswers = "[]"
     var runSessionId: UUID? = null
+    var runPlace: LessonPlace? = null
+    val places = mutableListOf<LessonPlaceInput>()
+    var placeResponse: suspend (LessonPlaceInput) -> Unit = {}
+    val skippedWriting = mutableListOf<List<String>>()
     var clockId: UUID? = null
     val clockUpdates = mutableListOf<Pair<AuthenticatedSession, LessonClockInput>>()
     var clockResponse: suspend (LessonClockInput) -> LessonClockResult = { LessonClockResult(LessonClockResult.Status.UPDATED) }
@@ -164,7 +170,7 @@ class FakeLessonPlayerApi(
         return LessonStart.Started(
             ApiJson.decodeFromString(
                 """
-                {"clockId":${clockId?.let {
+                {"place":${runPlace?.let { ApiJson.encodeToString(LessonPlace.serializer(), it) }},"clockId":${clockId?.let {
                     "\"$it\""
                 } ?: "null"},"sessionId":${runSessionId?.let {
                     "\"$it\""
@@ -187,6 +193,15 @@ class FakeLessonPlayerApi(
             throw ApiException(ApiError.Network)
         }
         return grade(stepId, input)
+    }
+
+    override suspend fun place(
+        session: AuthenticatedSession,
+        lessonId: String,
+        input: LessonPlaceInput,
+    ) {
+        places += input
+        placeResponse(input)
     }
 
     override suspend fun clock(
@@ -226,6 +241,7 @@ class FakeLessonPlayerApi(
             completeFailures--
             throw ApiException(ApiError.Network)
         }
+        skippedWriting += skippedWritingStepIds
         completions += runId
         unplayableSent += unplayableStepIds
         return ApiJson.decodeFromString(completion)
