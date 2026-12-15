@@ -135,11 +135,26 @@ class MockResultScreenshots {
         capture("result-phone-settling-2-plan", continues = 1)
     }
 
-    /** Continue pressed on the last step before what the mock earned is recorded. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneSettlingPlanDark() {
+        show(settling(), dark = true)
+        capture("result-phone-settling-2-plan-dark", continues = 1)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-xhdpi")
+    fun phoneSettlingPlanAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(settling())
+        capture("result-phone-settling-2-plan-font200", continues = 1)
+    }
+
+    /** Continue pressed on a last step with no offer before what the mock earned is recorded. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneSettlingContinue() {
-        show(settling())
+        show(settling(adapt = false))
         capture("result-phone-settling-3-continue", continues = 2)
     }
 
@@ -566,8 +581,8 @@ class MockResultScreenshots {
     private fun speakingOnly() =
         finishedMock(result = result(extra = """"total":0,"correct":0,"areas":[],"topics":[]"""), extra = """"speaking":$SPEAKING""")
 
-    /** [enem] as the hand-in answers: the score is final, what it earned is still being recorded. */
-    private fun settling() =
+    /** [enem] as the hand-in answers: the score and the plan offer are final, what it earned is still being recorded. */
+    private fun settling(adapt: Boolean = true) =
         finishedMock(
             result =
                 result(
@@ -575,7 +590,7 @@ class MockResultScreenshots {
                     extra = """$IRT,"blank":1,"coherence":{"easyWrong":2,"hardRight":1,"isCoherent":false}""",
                 ),
             extra =
-                """"settling":true,"review":[$MISSED,$BLANK_STATEMENT],
+                """"settling":true,"review":[$MISSED,$BLANK_STATEMENT],${if (adapt) SKIP_OFFER else ""}
                 "scoreNotes":{"counts":"rightAnswers","noticeScoring":null,"relative":false,"scale":{"max":1000,"min":0,"name":"ENEM","passScore":null,"score":null}}""",
         )
 
@@ -712,6 +727,7 @@ class MockResultScreenshots {
 
     private companion object {
         const val BOOK = "w852dp-h883dp-xhdpi"
+        const val SKIP_OFFER = """"adapt":{"skip":{"lessons":2,"topics":["Addition","Fractions"]}},"""
         const val GALAXY = "w707dp-h823dp-xhdpi"
         const val MEDIUM = "w700dp-h840dp-xhdpi"
 
