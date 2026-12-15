@@ -11,8 +11,8 @@
   "checkpoint_hit": "608e7e1da254f9bf7668e1e2eeb1f79dbfa9ebfbc1742ec968066e42b4c3e936",
   "checkpoint_lost_right": "544351e1a10b1a66be36e2330a50fe211fda9cf73ab452f07b179d8059ac560e",
   "checkpoint_misses": "9fa8ca29ce55c1692a91529aa85ddb00cabcf08bb7059f234ecd0a13c193b454",
-  "checkpoint_misses_value": "b1b1867a1f8ce391bf594b25325d0d2402ed4ac9980645f25b283367301f353e",
-  "checkpoint_more_and_he_wins": "f306cba8c41f55d1bd05b63d8662d1c8188b141e5995061b6a155021b2f87ebf",
+  "checkpoint_misses_value": "131dd4f1c8dc77e0cf6deea69faf0222db45d89bcffad41b95c9118bfee32ae8",
+  "checkpoint_more_and_he_wins": "21d87c128d656f3063ac21e8577807d1a51a7ee17222f85adaa37db882804be4",
   "checkpoint_more_to_win": "92a3df70d36dd92c61da4f72e3f7fffd7268efd3357d9e1be764e0dd80c88f3c",
   "checkpoint_no_questions_left": "c427f48de8e5471cd18d5fb1b57bc7a56f9c249981c60670a26cbe27d3f61a53",
   "checkpoint_not_this_time": "24a1748cc11c102a29d2dc6350d6451ea8cc8ad0db798e312ae1df436adaf32c",
@@ -21,12 +21,12 @@
   "checkpoint_rematch_won": "39b6cd1aa19064e5226e7f06e48ab4ef6d3a4e93afc16ecfe89455f8fba5e230",
   "checkpoint_removed_detail": "c65e8995e736251006fb785e0ce9c623b7df23dece973fdd6e5e0d110f68e232",
   "checkpoint_removed_title": "e142da4a7e3ddb360d6a280dd16d5e1c1bdb7926b60c5c593cffbd8d3a1e97ec",
-  "checkpoint_right_of": "60b4a1da0782e9d0ec1a65a5f1299c6199e9b3ec8fe8851d31e7bcc398702598",
+  "checkpoint_right_of": "1925416a5be12008e4b683da952e3d7eb1af1a547ac5416695653b0724b77055",
   "checkpoint_right_to_win": "ee78f573c02e42832cd2d0f94ec21dd7b05cf36e15885c897c558f6ccb63bc9f",
   "checkpoint_shield": "fa668e1d67a0c52e1233cc2a6d9ad4c0b9adb434bae1f9f0b336c25ce571703b",
   "checkpoint_shield_broken": "168c90baa125ab812d6d520212a02f986d38b92a83f89224928c1830eca7b333",
   "checkpoint_shield_held": "ccb84dea97a6ef3a7ed633f7895a70979e8057e458995da92cb80df2db39a98d",
-  "checkpoint_shield_value": "da514b57a4c6440ac14a8efdc89ef248e45a4f30e62e975a7d37788d74c696da",
+  "checkpoint_shield_value": "de5845308e54b44557b1eb44a522e03d984ba1fd777b2577bd635578f9702e41",
   "checkpoint_trickster": "b6f51078d5e510551856ed3161e2674793c3b7c4fc19e84184c346a074d8d662",
   "checkpoint_weekly": "8954bb0f0e9199db11ddde54ef602c1ef4d1863aacdfe629eacfc29ad8369a10",
   "checkpoint_weekly_done": "b041c7eddb7d809de7d054fbe436aeeed0c5018ddccb86414ee1a17bb1d200c9",
@@ -41,10 +41,10 @@
     <string name="checkpoint_shield">Tarcza Spryciarza</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
     <plurals name="checkpoint_shield_value">
-        <item quantity="one">Rozbito %1$d z %2$d</item>
-        <item quantity="few">Rozbito %1$d z %2$d</item>
-        <item quantity="many">Rozbito %1$d z %2$d</item>
-        <item quantity="other">Rozbito %1$d z %2$d</item>
+        <item quantity="one">Rozbito %1$d z %2$d</item>
+        <item quantity="few">Rozbito %1$d z %2$d</item>
+        <item quantity="many">Rozbito %1$d z %2$d</item>
+        <item quantity="other">Rozbito %1$d z %2$d</item>
     </plurals>
     <string name="checkpoint_no_questions_left">Nie ma już pytań</string>
     <plurals name="checkpoint_questions_left">
@@ -85,10 +85,10 @@
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Use the name the rest of the app gives the Trickster. The number is drawn large wherever your language puts it. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="one">Jeszcze %d błąd i Spryciarz wygra</item>
-        <item quantity="few">Jeszcze %d błędy i Spryciarz wygra</item>
-        <item quantity="many">Jeszcze %d błędów i Spryciarz wygra</item>
-        <item quantity="other">Jeszcze %d błędu i Spryciarz wygra</item>
+        <item quantity="one">Jeszcze %d błąd i Spryciarz wygra</item>
+        <item quantity="few">Jeszcze %d błędy i Spryciarz wygra</item>
+        <item quantity="many">Jeszcze %d błędów i Spryciarz wygra</item>
+        <item quantity="other">Jeszcze %d błędu i Spryciarz wygra</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Tarcza rozbita</string>
@@ -98,10 +98,10 @@
     <string name="checkpoint_misses">Pomyłki</string>
     <!-- The misses so far (%1$d), out of the number that loses the duel (%2$d). -->
     <plurals name="checkpoint_misses_value">
-        <item quantity="one">%1$d z %2$d</item>
-        <item quantity="few">%1$d z %2$d</item>
-        <item quantity="many">%1$d z %2$d</item>
-        <item quantity="other">%1$d z %2$d</item>
+        <item quantity="one">%1$d z %2$d</item>
+        <item quantity="few">%1$d z %2$d</item>
+        <item quantity="many">%1$d z %2$d</item>
+        <item quantity="other">%1$d z %2$d</item>
     </plurals>
     <!-- Said to a screen reader once a duel against the Trickster is decided. -->
     <string name="checkpoint_you_won">Twoja wygrana</string>
@@ -109,10 +109,10 @@
     <string name="checkpoint_he_won">Wygrana Spryciarza</string>
     <!-- Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d). -->
     <plurals name="checkpoint_right_of">
-        <item quantity="one">%1$d z %2$d poprawnie</item>
-        <item quantity="few">%1$d z %2$d poprawnie</item>
-        <item quantity="many">%1$d z %2$d poprawnie</item>
-        <item quantity="other">%1$d z %2$d poprawnie</item>
+        <item quantity="one">%1$d z %2$d poprawnie</item>
+        <item quantity="few">%1$d z %2$d poprawnie</item>
+        <item quantity="many">%1$d z %2$d poprawnie</item>
+        <item quantity="other">%1$d z %2$d poprawnie</item>
     </plurals>
     <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
     <plurals name="checkpoint_lost_right">

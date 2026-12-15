@@ -1,6 +1,7 @@
 "use client";
 
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
+import { changeChapterLessonsAction } from "@/lib/learn/change-chapter-lessons-action";
 import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { useAreaPractice } from "@/lib/practice/use-area-practice";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
@@ -40,6 +41,8 @@ export function ChapterScreenClient({
   return (
     <ChapterScreen
       actions={{
+        changeLessons: (quote) =>
+          changeChapterLessonsAction({ chapterId, goalId: chapter.goal.id, quote }),
         practice: () => practice({ areaId: chapterId, goalId: chapter.goal.id }),
         startTestOut: () => startTestOut({ goalId: chapter.goal.id, scope: { chapterId } }),
       }}

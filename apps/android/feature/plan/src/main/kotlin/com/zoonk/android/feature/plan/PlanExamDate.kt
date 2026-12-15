@@ -43,6 +43,7 @@ import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatMonthName
 import com.zoonk.api.models.PathExamDate
 import kotlinx.datetime.toJavaLocalDate
 import java.time.Instant
@@ -99,7 +100,7 @@ private fun ExamDayText(
     val year = formatDay(date, "y", locale)
     if (namedMonth) {
         val text = formatDate(date, locale, DateStyle.MonthShort)
-        MonthReadout(mark + text, year, formatDate(date, locale, DateStyle.MonthShortAlone), style = style)
+        MonthReadout(mark + text, year, formatMonthName(date, locale), style = style)
         return
     }
     val day = formatDate(date, locale, DateStyle.DayNoYear)

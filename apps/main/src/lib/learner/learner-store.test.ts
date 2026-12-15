@@ -119,6 +119,24 @@ describe("learner store identity", () => {
     });
   });
 
+  it("checks again instead of taking an old page's learner after a read found no one signed in", async () => {
+    stubPage({ seeded: false });
+    const reads = stubSummaryReads();
+    const store = await loadStore();
+
+    store.mergeLearnerSummarySeed(seedFor(summaryOf("first")));
+    store.readLearnerSummaryAgain();
+    await settle();
+    reads[0]?.resolve({ readAt: 1, status: "visitor" });
+    await settle();
+    const sent = reads.length;
+
+    store.mergeLearnerSummarySeed(seedFor(summaryOf("first")));
+
+    expect(heldLearner(store)).toStrictEqual({ status: "visitor" });
+    expect(reads).toHaveLength(sent + 1);
+  });
+
   it("reads again after a goal switch whose answer a session check made stale", async () => {
     stubPage({ seeded: false });
     const reads = stubSummaryReads();

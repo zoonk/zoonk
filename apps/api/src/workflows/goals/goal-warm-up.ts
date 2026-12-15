@@ -18,6 +18,7 @@ import {
   failWarmUpStep,
   readWarmUpStatusStep,
   saveWarmUpStep,
+  warmUpRepairStep,
   writeWarmUpStep,
 } from "./steps/goal-warm-up-steps";
 
@@ -123,11 +124,24 @@ async function getDeck({
  */
 export async function prepareGoalWarmUp({
   goalId,
+  repair,
   workflowRunId,
 }: {
   goalId: string;
+  repair?: boolean;
   workflowRunId: string;
 }): Promise<void> {
+  if (repair) {
+    const needed = await warmUpRepairStep(goalId);
+
+    if (needed.status === "needed") {
+      const context = { analytics: { distinctId: needed.userId, goalId }, workflowRunId };
+      await getDeck({ context, goalId, scope: needed.scope });
+    }
+
+    return;
+  }
+
   if (!(await canShowWarmUpStep(goalId))) {
     return;
   }

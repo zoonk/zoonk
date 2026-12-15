@@ -1,5 +1,6 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { isJsonObject } from "@zoonk/utils/json";
+import { toPlainLine } from "@zoonk/utils/text-repairs";
 
 type LegacyExample = { sentence: string; translation: string };
 
@@ -39,8 +40,8 @@ export function parseSavedLanguageLesson(output: string): LanguageLessonContent 
     marks: [],
     mistake: null,
     romanization: null,
-    text: index === 0 ? tip.text : `Example ${index + 1}`,
+    text: index === 0 ? toPlainLine(tip.text) : `Example ${index + 1}`,
   }));
 
-  return { ...lesson, tip: { steps, title: tip.title } };
+  return { ...lesson, tip: { steps, title: toPlainLine(tip.title) } };
 }

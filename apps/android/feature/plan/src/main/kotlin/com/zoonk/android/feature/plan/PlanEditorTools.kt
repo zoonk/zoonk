@@ -6,7 +6,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -25,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -45,6 +45,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.PlanTool
@@ -231,7 +232,7 @@ private fun NoToolsPath(
             asked = true
             edits.chooseTools(ToolAnswer(tools.map { it.name }, PlanTool.Choice.NONE), PlanAsker.Sheet(opening))
         },
-        modifier = Modifier.focusRequester(link),
+        modifier = Modifier.focusRequester(link).focusProperties { canFocus = true },
     )
     if (failed) SaveFailedText()
 }
@@ -279,7 +280,7 @@ internal fun ColumnScope.ToolChoiceForm(
             if (chosen == PlanTool.Choice.SETUP) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.plan_tool_device), style = MaterialTheme.typography.titleSmall)
-                    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SelectionChips(Modifier.selectableGroup()) {
                         PlanTool.System.entries.filterNot { it == PlanTool.System.UNKNOWN_DEFAULT_OPEN_API }.forEach { option ->
                             SelectionChip(
                                 text = systemName(option.value),

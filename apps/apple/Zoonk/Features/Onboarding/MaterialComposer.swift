@@ -129,7 +129,29 @@ final class MaterialComposer {
 
   /// Words typed where the words are the material, as an answer to an ask.
   var words = ""
-  private(set) var failure: MaterialFailure?
+  private let refusalClock = OpeningAlarm()
+  private let allowanceClock = OpeningAlarm()
+  private var lastFailure: MaterialFailure?
+  private(set) var failure: MaterialFailure? {
+    get {
+      if case .notice(let limit) = lastFailure,
+        limit.isOpen(at: refusalClock.now(waking: limit.availableAt))
+      {
+        return nil
+      }
+      return lastFailure
+    }
+    set { lastFailure = newValue }
+  }
+
+  func shownUploads(_ read: PlanAllowance?) -> (allowance: Allowance, limit: HelpLimit?)? {
+    guard let uploads = read?.shownUploads(spent: spentUploads) else { return nil }
+    if let limit = uploads.limit, limit.isOpen(at: allowanceClock.now(waking: limit.availableAt)) {
+      return nil
+    }
+    return uploads
+  }
+
   var showsSignUp = false
   private(set) var isSending = false
   /// Uploads this box started since the allowance was last read, as main's `useSpendAllowance`: a

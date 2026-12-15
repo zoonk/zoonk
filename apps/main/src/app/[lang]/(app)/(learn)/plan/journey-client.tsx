@@ -32,6 +32,7 @@ import {
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
+import { currentVisit } from "@zoonk/utils/page-visit";
 
 function useGoalStatus({
   goalId,
@@ -68,11 +69,21 @@ function useGoalStatus({
 
 type PlanlessGoal = { goalId: string; goalStatus: GoalStatusControl["status"]; goalTitle: string };
 
-export function JourneySetupClient({ goalId, goalStatus, goalTitle }: PlanlessGoal) {
+export function JourneySetupClient({
+  goalId,
+  goalStatus,
+  goalTitle,
+  stage,
+}: PlanlessGoal & { stage: "setup" | "test" | "result" }) {
   const status = useGoalStatus({ goalId, status: goalStatus });
 
   return (
-    <JourneySetup continueHref={`/start/${goalId}`} goalStatus={status} goalTitle={goalTitle} />
+    <JourneySetup
+      stage={stage}
+      continueHref={`/start/${goalId}`}
+      goalStatus={status}
+      goalTitle={goalTitle}
+    />
   );
 }
 
@@ -237,9 +248,10 @@ export function JourneyClient({
   };
 
   const openNextLevel = async () => {
+    const here = currentVisit();
     const started = await startNextLevel();
 
-    if (started) {
+    if (started && here()) {
       router.refresh();
     }
 
@@ -249,9 +261,10 @@ export function JourneyClient({
   const { audience, contentCountry } = props.goal;
 
   const retryThenRead = (onRetry: () => Promise<boolean>) => async () => {
+    const here = currentVisit();
     const started = await onRetry();
 
-    if (started) {
+    if (started && here()) {
       router.refresh();
     }
 
@@ -270,9 +283,10 @@ export function JourneyClient({
           ...actions,
           adviseOnBases: () => getGoalBasesAdvice(goalId),
           chooseTools: async (input) => {
+            const here = currentVisit();
             const chosen = await actions.chooseTools(input);
 
-            if (chosen === true) {
+            if (chosen === true && here()) {
               router.refresh();
             }
 

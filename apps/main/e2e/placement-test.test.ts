@@ -102,11 +102,11 @@ test.describe("Testing what you know from the plan", () => {
 
     await page.screenshot({ path: testInfo.outputPath("placement-result.png") });
 
-    await page.getByRole("button", { exact: true, name: "Undo" }).click();
+    await page.getByRole("button", { exact: true, name: "Restore lessons" }).click();
 
     await expect(page.getByRole("heading", { name: "No lessons skipped" })).toBeVisible();
     await expect(page.getByText(/^The lessons? (?:is|are) back in your plan\.$/u)).toBeVisible();
-    await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeHidden();
+    await expect(page.getByRole("button", { exact: true, name: "Restore lessons" })).toBeHidden();
     await expect(page.getByRole("button", { exact: true, name: "Done" })).toBeEnabled();
 
     await page.screenshot({ path: testInfo.outputPath("placement-undo.png") });
@@ -250,6 +250,8 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
   await expect(page.getByRole("radio", { name: /^Test/u })).toBeChecked();
   await expect(page.getByRole("radio", { name: /^First lesson/u })).not.toBeChecked();
 
+  await expect(testLeave(page)).toBeVisible();
+
   await page.screenshot({ path: testInfo.outputPath("offer-cards.png") });
   await page.getByRole("button", { exact: true, name: "Start" }).click();
   await atQuestion(page, 1);
@@ -271,4 +273,37 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
   await expect(
     page.getByRole("heading", { level: 1, name: "Choosing your first lessons" }),
   ).toBeVisible();
+});
+
+test("Leave opens Today while an onboarding answer is still on its way", async ({
+  authenticatedPage: page,
+  withProgressUser,
+}) => {
+  const goal = await createLearnGoal(withProgressUser.id, { onboarding: true });
+  const path = `/start/${goal.id}`;
+  await page.setViewportSize({ height: 860, width: 390 });
+  await page.goto(path);
+  const start = page.getByRole("button", { exact: true, name: "Start" });
+  await expectHydrated(start);
+  await start.click();
+  await atQuestion(page, 1);
+  const skip = page.getByRole("button", { name: "I don't know yet" });
+  const leave = testLeave(page);
+  await expectHydrated(skip);
+  await expectHydrated(leave);
+
+  await holdActionAnswer(page, path, {
+    start: () => skip.click(),
+    whileHeld: async () => {
+      await expect(skip).toBeDisabled();
+
+      await leave.click();
+
+      await expect(page).toHaveURL(/\/today$/u);
+      await expect(skip).toBeHidden();
+    },
+  });
+
+  await page.goto(path);
+  await atQuestion(page, 2);
 });

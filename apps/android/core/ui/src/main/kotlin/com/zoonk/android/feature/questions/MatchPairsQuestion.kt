@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.revealWhenShown
@@ -25,6 +29,7 @@ fun MatchPairsQuestion(
     left: List<String>,
     right: List<String>,
     key: List<Int>?,
+    wordBoard: Boolean,
     check: AnswerCheck?,
     enabled: Boolean,
     onAnswer: (Answer?) -> Unit,
@@ -74,15 +79,42 @@ fun MatchPairsQuestion(
         val made = work.partnerOf(spot)
         val partner = made ?: key?.takeIf { ended }?.let { spot.partnerIn(it) }
         val state = work.stateOf(spot, held = key == null, ended = ended)
+        val misses = (check?.answer as? Answer.Matches)?.misses ?: work.misses
+        val miss =
+            if (wordBoard && ended && side == MatchSide.Right) {
+                misses.firstOrNull { key?.getOrNull(it.left) == index }
+            } else {
+                null
+            }
+        val matched = board.label(spot, partner)
+        val label =
+            if (miss != null && matched != null) {
+                val lead = stringResource(R.string.questions_match_first_tries)
+                "$matched. $lead ${spoken.first[miss.left]} → ${spoken.second[miss.right]}"
+            } else {
+                matched
+            }
         MatchEntry(
             state = state,
             onClick = { tap(spot) }.takeIf { canTap(spot) },
             modifier = cardModifier,
             place = spot.place(left.size),
             pair = work.pairNumber(spot),
-            label = board.label(spot, partner),
+            label = label,
             cue = work.cue,
-        ) { ItemLine(spot.text(left, right)) }
+        ) {
+            Column {
+                ItemLine(spot.text(left, right))
+                if (miss != null) {
+                    Text(
+                        right[miss.right],
+                        color = MaterialTheme.colorScheme.error,
+                        textDecoration = TextDecoration.LineThrough,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
     }
 
     Box(modifier) {

@@ -87,7 +87,7 @@ class CourseStartFlowTest {
     }
 
     private fun build() {
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
     }
 

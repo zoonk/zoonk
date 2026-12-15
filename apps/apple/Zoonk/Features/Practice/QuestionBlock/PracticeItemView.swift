@@ -349,13 +349,36 @@ struct MatchPairsItemView: View {
         partner: partner(of: card, pairs: pairs),
         action: isLocked ? nil : { tap(card, pairs: pairs) }
       ) {
-        LessonRichText(text(of: card))
+        if let miss = firstMiss(for: card, pairs: pairs),
+          let said = PracticeAnswerText.misses(
+            for: .matches([], misses: [miss]), question: question)?.said
+        {
+          VStack(alignment: .leading, spacing: 4) {
+            LessonRichText(text(of: card))
+            Text(verbatim: right[miss.right])
+              .strikethrough()
+              .typeStyle(.body)
+              .foregroundStyle(.destructiveText)
+              .accessibilityLabel(Text(verbatim: said))
+          }
+        } else {
+          LessonRichText(text(of: card))
+        }
       }
-      .practiceFocus(card == .left(0) ? .answer : nil)
     }
     .matchBoardFeedback(
       $picking, locked: question.checksEachPair ? pairs.count { $0 != nil } : 0,
       isPlaying: !isLocked)
+  }
+
+  private func firstMiss(for card: MatchCardRef, pairs: [Int?]) -> MatchTry? {
+    guard !question.isBankQuestion, card.side == .right, isSolved(pairs),
+      let key = question.key, case .matches(_, let attempts?) = result?.answer ?? draft
+    else { return nil }
+    return attempts.first {
+      key.indices.contains($0.left) && key[$0.left] == card.index
+        && right.indices.contains($0.right)
+    }
   }
 
   private func text(of card: MatchCardRef) -> String {
@@ -570,6 +593,18 @@ struct OrderItemView: View {
   }
 }
 
+struct PracticeFieldFocus: ViewModifier {
+  @Environment(\.practiceFocus) private var focus
+
+  func body(content: Content) -> some View {
+    if let focus {
+      content.accessibilityFocused(focus.voiceOver, equals: .answer)
+    } else {
+      content
+    }
+  }
+}
+
 struct NumericItemView: View {
   let entry: PracticeNumericEntry?
   let unit: PracticeNumericUnit?
@@ -580,8 +615,11 @@ struct NumericItemView: View {
   @State private var isInvalid = false
 
   var body: some View {
+    let locale = entry?.numberLocale ?? .appLanguage
     NumericAnswerBox(
-      text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
+      text: Binding(
+        get: { typedText ?? NumericEntryParser.text(for: draft, locale: locale) }, set: type),
+      locale: locale,
       unit: unit?.symbol, unitLeads: unit?.position == .prefix, rule: rule,
       invalidHint: isInvalid ? invalidHint : nil, isRight: mark.map { $0 == .right },
       isLocked: isLocked,
@@ -626,7 +664,7 @@ struct NumericItemView: View {
   }
 
   private var invalidHint: LocalizedStringResource {
-    let example = 2.5.formatted(.number.locale(.appLanguage))
+    let example = 2.5.formatted(.number.locale(entry?.numberLocale ?? .appLanguage))
 
     switch entry?.kind {
     case .fraction:
@@ -664,7 +702,7 @@ struct TypedItemView: View {
     HStack {
       FittedTextInput(text: Binding(get: { shown }, set: type), limit: 500) { text, selection in
         // As on main, the label is for VoiceOver: the question over the field says what goes in it.
-        TextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
+        LabeledTextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
           Text("Your answer", tableName: "Practice")
         }
         .typeStyle(.lessonText)
@@ -672,6 +710,7 @@ struct TypedItemView: View {
         .autocorrectionDisabled()
         .submitLabel(.done)
         .focused($isFocused)
+        .modifier(PracticeFieldFocus())
         .disabled(isLocked)
         .onSubmit {
           if let answer = draft?.complete { onSubmit(answer) }
@@ -721,8 +760,9 @@ enum NumericEntryParser {
   }
 
   static func parse(
-    _ text: String, entry: PracticeNumericEntry?, locale: Locale = .appLanguage
+    _ text: String, entry: PracticeNumericEntry?, locale fallback: Locale = .appLanguage
   ) -> Double? {
+    let locale = entry?.numberLocale ?? fallback
     let trimmed = text.trimmingCharacters(in: .whitespaces)
 
     if entry?.kind == .fraction, trimmed.contains("/") {

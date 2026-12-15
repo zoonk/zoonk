@@ -14,7 +14,7 @@ struct TutorTurnView: View {
       answer
 
       // A card comes with the words that say it, never alone under "Thinking…".
-      if turn.answer != nil || turn.status != .running {
+      if turn.showsCards {
         if let change = turn.planChange {
           TutorPlanChangeCard(change: change, turnID: turn.id, conversation: conversation)
         }

@@ -12,6 +12,7 @@ import {
   type PlacementState,
   loadPlacementState,
   loadPlacementWithSummary,
+  readPlacementDay,
 } from "../../../learner/placement/_utils/load-placement-state";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
 import { readFocusTestRecord } from "../../../learner/placement/focus-test-state";
@@ -50,7 +51,14 @@ async function readLanguage({
   }
 
   if ("attemptId" in read.test && read.test.attemptId) {
-    return { language: read.test, placement: { mode: "resume", test } };
+    return {
+      language: read.test,
+      placement: {
+        mode: "resume",
+        resultReady: read.test.result?.attemptId === read.test.attemptId,
+        test,
+      },
+    };
   }
 
   if (mode === "direct" || (read.test.status === "ready" && read.test.next.kind === "question")) {
@@ -64,11 +72,13 @@ async function readLanguage({
 
 async function readFocus({ goal, mode }: { goal: Goal; mode: OfferMode }): Promise<PlacementOffer> {
   const record = readFocusTestRecord(goal);
+  const [plan, today] = await Promise.all([loadPlacementPlan(goal.id), readPlacementDay(goal)]);
 
   const { firstQuestionReady, state } = await loadPlacementWithSummary({
     checkReadiness: true,
     goalId: goal.id,
-    plan: await loadPlacementPlan(goal.id),
+    plan,
+    today,
     userId: goal.userId,
   });
 
@@ -76,7 +86,14 @@ async function readFocus({ goal, mode }: { goal: Goal; mode: OfferMode }): Promi
   const test = { kind: "focus" as const, offer };
 
   if (record?.sitting || state.focusTest?.checkpoint) {
-    return { placement: { mode: "resume", test }, state };
+    return {
+      placement: {
+        mode: "resume",
+        resultReady: !record?.sitting && Boolean(state.focusTest?.checkpoint),
+        test,
+      },
+      state,
+    };
   }
 
   if (mode === "direct" || (firstQuestionReady && offer)) {
@@ -96,7 +113,13 @@ async function readCourse({
   const { attempt, result } = readPlacementAttempt(goal);
 
   if (attempt || result) {
-    return { placement: { mode: "resume", test: { kind: "course", offer: null } } };
+    return {
+      placement: {
+        mode: "resume",
+        resultReady: !attempt && Boolean(result),
+        test: { kind: "course", offer: null },
+      },
+    };
   }
 
   const { offer, ready } = await readCoursePlacementOffer(goal);

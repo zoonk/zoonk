@@ -42,6 +42,7 @@ export async function voiceSilentAudio({
     ...(analytics ? { analytics } : {}),
     destination: { kind: "library", orgSlug: row.orgSlug },
     language: row.language,
+    ...(row.reading ? { reading: row.reading } : {}),
     text: row.text,
   });
 

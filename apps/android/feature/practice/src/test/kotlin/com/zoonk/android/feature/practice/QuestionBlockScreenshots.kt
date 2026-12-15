@@ -89,7 +89,7 @@ class QuestionBlockScreenshots {
         signedIn: Boolean = false,
         vararg questions: JsonObject,
     ) {
-        val app = if (signedIn) signedInApp(rule.activity) else AppContainer.preview(rule.activity)
+        val app = if (signedIn) rule.signedInApp(rule.activity) else AppContainer.preview(rule.activity)
         val cache =
             AppCache(
                 FakeSession(AuthenticatedSession(ANA, "token", "local")),

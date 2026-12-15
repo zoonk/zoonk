@@ -1,5 +1,6 @@
 "use client";
 
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
 import { type PlacementAnswer, type PlacementOutcome } from "../onboarding/onboarding-actions";
@@ -78,6 +79,41 @@ function getFirstPhase({
   return { kind: surface === "onboarding" && host.mode === "offer" ? "offer" : "loading" };
 }
 
+/** A stale stop needs the sitting the server now has, never the result of a different attempt. */
+async function finishTest({
+  actions,
+  answered,
+  attempt,
+  canStart,
+  surface,
+}: {
+  actions: PlacementTestActions;
+  answered?: number;
+  attempt: OpenAttempt;
+  canStart: boolean;
+  surface: PlacementTestHost["surface"];
+}): Promise<PlacementTestPhase | typeof LEFT | null> {
+  const finished = await untilNavigation(actions.finish({ answered, attemptId: attempt.id }));
+
+  if (finished === LEFT) {
+    return LEFT;
+  }
+
+  if (finished.status === "failed") {
+    return null;
+  }
+
+  if (finished.status === "stale") {
+    const outcome = await untilNavigation(actions.get());
+
+    return outcome === LEFT
+      ? LEFT
+      : toPlacementTestPhase({ asked: true, attemptId: attempt.id, canStart, outcome, surface });
+  }
+
+  return toFinishedPhase({ attemptId: attempt.id, finished });
+}
+
 export function usePlacementTest({
   actions,
   analytics,
@@ -102,34 +138,14 @@ export function usePlacementTest({
   const [phase, setPhase] = useState(() => getFirstPhase({ canStart, host, initial }));
   const waiting = phase.kind === "waiting" ? phase : null;
 
-  /**
-   * Closing the test applies where it starts the learner; another device that closed it first wins.
-   * A stop sends the answers its question showed, so a stop from a question another device moved
-   * past is refused.
-   */
   const close = async (attempt: OpenAttempt, answered?: number) => {
-    const finished = await actions.finish({ answered, attemptId: attempt.id });
+    const next = await finishTest({ actions, answered, attempt, canStart, surface });
 
-    if (finished.status === "failed") {
-      return false;
+    if (next && next !== LEFT) {
+      setPhase(next);
     }
 
-    if (finished.status === "stale") {
-      setPhase(
-        toPlacementTestPhase({
-          asked: true,
-          attemptId: attempt.id,
-          canStart,
-          outcome: await actions.get(),
-          surface,
-        }),
-      );
-
-      return true;
-    }
-
-    setPhase(toFinishedPhase({ attemptId: attempt.id, finished }));
-    return true;
+    return next !== null;
   };
 
   /** A test that's over closes in the same save; if that fails, its screen holds the retry. */
@@ -156,7 +172,12 @@ export function usePlacementTest({
 
   const start = async () => {
     analytics.markStarted();
-    const outcome = await actions.start().catch(() => FAILED);
+    const outcome = await untilNavigation(actions.start().catch(() => FAILED));
+
+    if (outcome === LEFT) {
+      return true;
+    }
+
     return outcome.status !== "failed" && show(outcome, true);
   };
 
@@ -208,6 +229,10 @@ export function usePlacementTest({
         read: actions.get,
       });
 
+      if (outcome === LEFT) {
+        return;
+      }
+
       if (!outcome) {
         setPhase((current) => countFailure({ current, from }));
         return;
@@ -229,7 +254,9 @@ export function usePlacementTest({
     isPending,
     onDecline: () =>
       save("main", async () =>
-        host.surface === "onboarding" && (await host.decline()) ? onLeave() : false,
+        host.surface === "onboarding" && (await untilNavigation(host.decline())) === true
+          ? onLeave()
+          : false,
       ),
     onFinish: (attempt: OpenAttempt) => save("main", () => close(attempt)),
     onLeave: (button: Exclude<TestPressed, null>, attemptId?: string) =>

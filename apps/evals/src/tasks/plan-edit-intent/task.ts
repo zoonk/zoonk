@@ -16,6 +16,7 @@ export const planEditIntentTask: Task<PlanEditParams, unknown, PlanEditExpected>
     classifier: planEditKindClassifier,
     toOutput: (kind) => ({ kind }),
   }),
+  evaluationLabel: "kind",
   generate: interpretPlanEdit,
   id: "plan-edit-intent",
   name: "Plan edit intent",

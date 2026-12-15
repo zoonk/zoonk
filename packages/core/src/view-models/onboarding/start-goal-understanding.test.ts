@@ -4,6 +4,8 @@ import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { understandGoal as runUnderstandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -56,6 +58,34 @@ function countDrafts(userId: string) {
 }
 
 describe(startGoalUnderstanding, () => {
+  it("keeps a confirmed setup when a new reading is refused and releases it on admission", async () => {
+    const guest = await useGuestOutOfHelp();
+    const userId = guest.id;
+    const draft = await onboardingDraftFixture({ userId });
+
+    const goal = await goalFixture({
+      details: { onboardingId: draft.id },
+      planRevealedAt: null,
+      userId,
+    });
+
+    const input = {
+      goal: uniqueGoal("Learn chemistry"),
+      language: "en",
+      replacing: { draftId: draft.id, goalIds: [goal.id] },
+    };
+
+    const saved = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await expect(startGoalUnderstanding(input)).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
+    await expect(saved()).resolves.toMatchObject({ status: "active" });
+
+    await prisma.usageRecord.deleteMany({ where: { kind: "assist", userId } });
+
+    await expect(startGoalUnderstanding(input)).resolves.toMatchObject({ status: "understanding" });
+    await expect(saved()).resolves.toMatchObject({ status: "archived" });
+  });
+
   it("needs a session, which guests have", async () => {
     mockSession(null);
 
@@ -173,6 +203,25 @@ describe(startGoalUnderstanding, () => {
 
     expect(result.status).toBe("understood");
     expect("draft" in result && result.draft.understanding).not.toHaveProperty("schedule");
+  });
+
+  it("keeps what an unnamed exam needs when reopening a cached reading", async () => {
+    const user = await userFixture();
+    mockGuestSession(user.id);
+    const goal = "Help me prepare for my exam on December 10";
+
+    await goalUnderstandingFixture({
+      goal,
+      result: { route: "unclear", unclearReason: "exam" },
+      userId: user.id,
+    });
+
+    await expect(startPathGoalUnderstanding({ goal, language: "en" })).resolves.toMatchObject({
+      draft: { understanding: { status: "unclear", unclearReason: "exam" } },
+      status: "understood",
+    });
+
+    expect(runUnderstandGoal).not.toHaveBeenCalled();
   });
 
   it("leaves dated study preferences off non-exam cards", async () => {

@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import systemPrompt from "./find-subject-questions.prompt.md";
 import { type ResearchSearchTool } from "./research-search-tools";
 import { runSearchTask } from "./run-search-task";
@@ -18,8 +18,6 @@ const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
-
-const MAX_STEPS = 5;
 
 const schema = z.object({
   board: z.string().nullable(),
@@ -75,11 +73,11 @@ export async function findSubjectQuestions({
     analytics,
     fallbackModels,
     libraryInput: true,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-subject-questions"),
     systemPrompt,
     task: "find-subject-questions",
     useFallback,

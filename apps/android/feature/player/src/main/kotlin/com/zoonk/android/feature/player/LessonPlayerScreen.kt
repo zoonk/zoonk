@@ -3,7 +3,6 @@ package com.zoonk.android.feature.player
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
@@ -35,7 +34,6 @@ import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -59,11 +57,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -177,11 +173,15 @@ import com.zoonk.android.ui.components.TaskBarKeys
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
+import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.revealPage
+import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageSpan
@@ -342,7 +342,6 @@ fun LessonPlayer(
                 override fun exampleLine(stepId: String) = viewModel.exampleLine(stepId)
             }
         }
-    val focus = remember { FocusRequester() }
     val primaryFocus = remember { FocusRequester() }
     val barKeys = remember { TaskBarKeys() }
     val shownScript by viewModel.shownScript.collectAsStateWithLifecycle()
@@ -452,15 +451,12 @@ fun LessonPlayer(
             onClose = exits::close,
             modifier =
                 Modifier
-                    .focusRequester(focus)
-                    .focusable()
                     .pointerInput(Unit) { countTouches(touches) }
                     .onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown) touches.intValue++
                         false
-                    }.onKeyEvent { event ->
-                        // A shortcut acts once per press, as main's do: a held number key would otherwise sort every card.
-                        event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0 && state != null && screen != null &&
+                    }.screenKeys { event ->
+                        state != null && screen != null &&
                             handleKey(event.key, state, screen, viewModel, actions, stepKeys, barKeys, leave) {
                                 if (ownEnd == null) {
                                     completionMainAction(state, viewModel)
@@ -627,8 +623,6 @@ fun LessonPlayer(
             )
         }
     }
-
-    LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
 /** Main's `AnswerExplained` names: a step's kind and a verdict as the web spells them. */
@@ -838,6 +832,7 @@ private fun Content(
                             ).then(if (help != null) paging else Modifier)
                             .revealPage(revealPage)
                             .verticalScroll(turnPageScroll)
+                            .focusOnShow(screenKey)
                             .padding(vertical = STEP_PADDING),
                         align =
                             when {
@@ -1049,21 +1044,21 @@ private fun ActionBar(
             }
             if (step != null && prompt != null) PromptAudioBarButton(step, state, actions, prompt)
             if (records && step != null) {
-                SpokenRecordAction(step, actions, width.focusRequester(primaryFocus))
+                SpokenRecordAction(step, actions, width.focusMoveTarget(primaryFocus))
             } else {
                 Button(
                     busy = primary.busy,
                     onClick = onPrimary,
-                    modifier = width.focusRequester(primaryFocus),
+                    modifier = width.focusMoveTarget(primaryFocus),
                     enabled = primary.enabled,
                     trailingIcon = if (barKeys != null) enterHint() else null,
-                ) { Text(stringResource(primary.label.text())) }
+                ) { Text(stringResource(primary.label.actionLabel())) }
             }
         }
     }
 }
 
-private fun PrimaryLabel.text(): Int =
+fun PrimaryLabel.actionLabel(): Int =
     when (this) {
         PrimaryLabel.Check -> R.string.player_action_check
         PrimaryLabel.Confirm -> R.string.player_action_confirm
@@ -1171,13 +1166,14 @@ private fun ScreenMenu(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.settings_preferences_sounds)) },
                     onClick = { viewModel.setSoundsEnabled(!enabled) },
+                    enabled = !viewModel.savingSounds,
                     modifier =
                         Modifier.semantics {
                             role = Role.Switch
                             toggleableState = ToggleableState(enabled)
                         },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
-                    trailingIcon = { Switch(checked = enabled, onCheckedChange = null) },
+                    trailingIcon = { Switch(checked = enabled, onCheckedChange = null, enabled = !viewModel.savingSounds) },
                 )
             }
             scriptSwitch?.let { latin ->

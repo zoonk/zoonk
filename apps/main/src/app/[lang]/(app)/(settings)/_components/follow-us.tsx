@@ -11,9 +11,10 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SheetRow } from "@zoonk/learn/_components/sheet-row";
+import { SOCIAL_ICONS } from "@zoonk/ui/components/brand-icons";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { getSocialProfiles } from "@zoonk/ui/lib/social-profiles";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getSocialProfiles } from "@zoonk/utils/social-profiles";
 import { AtSignIcon, ExternalLinkIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
@@ -23,7 +24,13 @@ async function getFollowPlaces() {
   const t = await getExtracted();
   const locale = await getAppLocale();
 
-  return [{ ...BLOG_LINK, label: t("Blog"), name: "blog" }, ...getSocialProfiles(locale)];
+  return [
+    { ...BLOG_LINK, label: t("Blog"), name: "blog" },
+    ...getSocialProfiles(locale).map((profile) => ({
+      ...profile,
+      icon: SOCIAL_ICONS[profile.name],
+    })),
+  ];
 }
 
 /** The places as icons, for the settings aside. */
