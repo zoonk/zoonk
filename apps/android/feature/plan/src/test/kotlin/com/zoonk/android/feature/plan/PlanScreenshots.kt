@@ -281,7 +281,7 @@ class PlanScreenshots {
         val choice =
             ExamChoice(
                 group = group,
-                leftOut = ExamChoiceLeftOut(examPoints = null, examQuestions = null, name = group, points = null, questions = 24 * take),
+                leftOut = ExamChoiceLeftOut(examPoints = null, examQuestions = null, name = group, points = null, questions = null),
                 options =
                     options.map {
                         ExamChoiceOptionsInner(
@@ -294,10 +294,16 @@ class PlanScreenshots {
                         )
                     },
                 required = false,
+                section = "Day 1",
                 subjects = emptyList(),
                 take = take,
+                unavailable = if (take == 1L) listOf("French") else null,
             )
-        show(exam = page.copy(plan = page.plan.copy(examChoices = listOf(choice))))
+        val syllabus = examSyllabus()
+        show(
+            exam = page.copy(plan = page.plan.copy(examChoices = listOf(choice))),
+            structure = syllabus.copy(subjects = syllabus.subjects.filterNot { it.name == "Spanish" }),
+        )
         write("plan-$scenario-tablet", compose.onRoot().captureRender(scenario = scenario).asAndroidBitmap())
     }
 
@@ -575,7 +581,10 @@ class PlanScreenshots {
                         .serializer(),
                     projection,
                 )
-        return progress.copy(preparation = progress.preparation?.copy(writtenProjection = written))
+        val estimate =
+            com.zoonk.api.models
+                .EstimatedScore(false, 68.0, 62.0, 1, com.zoonk.api.models.EstimatedScore.Scale.PERCENT)
+        return progress.copy(preparation = progress.preparation?.copy(writtenProjection = written, estimatedScore = estimate))
     }
 
     /** A far topic's sheet in each state, driven through its view model as the sheet is. */
@@ -1080,7 +1089,7 @@ class PlanScreenshots {
                                 }
 
                                 else -> {
-                                    Standing.Progress(progress(), done = 13, known = 0, total = 46)
+                                    page.plan.numbers.let { Standing.Progress(progress(), it.studied, it.known, it.total) }
                                 }
                             },
                         structure = structure ?: examSyllabus().takeIf { page.isExam },
@@ -1128,7 +1137,8 @@ class PlanScreenshots {
                 """"noticeDay":{"date":"2027-11-07","estimated":false},"over":false}"""
 
         const val NEXT_LEVEL =
-            """{"kind":"level","goalId":"$GOAL","level":"intermediate","startedGoalId":null,"title":"Python"}"""
+            """{"kind":"level","goalId":"$GOAL","level":"intermediate","startedGoalId":null,"title":"Python",""" +
+                """"field":{"brandSlug":"zoonk","courseId":"$CHANGE_ID","courseSlug":"programming","title":"Programming"}}"""
         const val NEXT_AIM = """{"kind":"aim","goalId":"$GOAL","from":"B1","to":"B2"}"""
         const val NEXT_RELATED =
             """{"kind":"related","goalId":"$GOAL","courses":[{"brandSlug":"zoonk","courseId":"$CHANGE_ID","courseSlug":"data-science",""" +
@@ -1153,36 +1163,36 @@ class PlanScreenshots {
               "levelsSkipped":["A1"],"ranges":{"reading":{"low":"B1","high":"B2"},"listening":{"low":"A2","high":"B1"}}}}"""
 
         val WRITTEN_BEFORE =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":null,"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"short","combined":null,"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":null,"standing":"unmeasured","scale":"points",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":null},{"key":"long","name":"60-line question","max":70,"range":null}]}]}"""
 
         /** What learners see today: no rubric has passed its check, so the written test is graded by level. */
         val WRITTEN_LEVELS =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":null,"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"short","combined":null,"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":null,"standing":"unmeasured","scale":"levels",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":null},{"key":"long","name":"60-line question","max":70,"range":null}]}]}"""
 
         val WRITTEN_AFTER =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":118,"high":131},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":118,"high":131},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":56,"high":63},"standing":"met",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":17,"high":19}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":39,"high":44}}]}]}"""
 
         val WRITTEN_BELOW =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":103,"high":115},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":103,"high":115},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":41,"high":47},"standing":"below",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":12,"high":14}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":29,"high":33}}]}]}"""
 
         val WRITTEN_OVERLAPS =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":109,"high":122},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":109,"high":122},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":47,"high":54},"standing":"overlaps",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":14,"high":16}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":33,"high":38}}]}]}"""
 
         val WRITTEN_UNMEASURED =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":118,"high":131},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":118,"high":131},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":56,"high":63},"standing":"unmeasured",
               "scale":"points","tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":17,"high":19}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":39,"high":44}}]}]}"""

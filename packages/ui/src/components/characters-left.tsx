@@ -1,8 +1,8 @@
 "use client";
 
-import { charactersLeftNearLimit } from "@zoonk/ui/lib/characters-left";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ComponentProps, Suspense, createContext, use, useId, useState } from "react";
+import { charactersLeftNearLimit } from "../lib/characters-left";
 
 type CharactersLeftWords = React.ComponentType<{ count: number }>;
 

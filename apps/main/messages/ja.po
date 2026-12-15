@@ -469,15 +469,15 @@ msgid "Skip to content"
 msgstr "本文に移動する"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
-msgctxt "l5SUmq"
-msgid "Start with a goal"
-msgstr "目標を決めて始める"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "_Zh44b"
 msgid "Tell us what you want to learn, and we'll plan your lessons until you get there."
 msgstr "学びたいことを教えてください。目標にたどり着くまでのレッスンを計画します。"
+
+#: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "目標を決めて始める"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/mock/[blockId]/page.tsx
@@ -551,11 +551,6 @@ msgstr "相棒"
 msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "相棒が質問に答え、学習計画を調整します。"
-
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "xQ7ze5"
-msgid "A certificate for every course level, language level and plan you finish."
-msgstr "コースの各レベル、言語の各レベル、学習計画を終えるたびに証明書がもらえます。"
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"
@@ -636,11 +631,9 @@ msgid "What you'll study until your goal, and what it covers."
 msgstr "目標に向けて学ぶことと、その範囲。"
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
 #: src/components/auth-gate.tsx
-#: src/components/catalog-site/course-bar.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-start-bar.tsx
@@ -673,6 +666,7 @@ msgstr "クイック解説"
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "続ける"
@@ -704,6 +698,22 @@ msgid "Paused"
 msgstr "一時停止中"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "テスト結果が出ました"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "テストを続ける"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "学習計画を見る"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "学習計画ができました"
@@ -715,15 +725,19 @@ msgid "Almost there"
 msgstr "もう少しです"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "回答は保存されています。"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, other {残り#問}}"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "学習計画を見る"
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "結果を見る"
 
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 msgctxt "_pSoTA"
@@ -820,8 +834,6 @@ msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
 msgstr "このコースの言語は{courseLanguage}です。レッスンは{language}で行います。"
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/app/[lang]/(home)/page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/public/start-free-note.tsx
@@ -894,6 +906,11 @@ msgstr "もう一度ログインする"
 msgctxt "vlKhIl"
 msgid "Your name"
 msgstr "氏名"
+
+#: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
+msgctxt "CG1x0d"
+msgid "Name on your certificates"
+msgstr "証明書に記載する名前"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -2189,11 +2206,6 @@ msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "リリースで追加される、学習者の学習計画や進捗の修復処理を実行できます。実行した修復はすべて、許可したユーザーの操作として記録されます。"
 
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.z06lTS"
-msgid "It can't change course content by itself."
-msgstr "コースの内容を独自に変更することはありません。"
-
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.hTEHLL"
@@ -2586,7 +2598,7 @@ msgid "We couldn't sign you in."
 msgstr "ログインできませんでした。"
 
 #: src/app/global-not-found.tsx
-#: src/components/catalog/catalog-not-found.tsx
+#: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "ページが見つかりません"
@@ -2742,6 +2754,11 @@ msgstr "{count, plural, other {#レッスン}}"
 msgctxt "marketing.j_7RA-"
 msgid "All lessons"
 msgstr "すべてのレッスン"
+
+#: src/components/catalog-site/course-bar.tsx
+msgctxt "qOX_mN"
+msgid "Start course"
+msgstr "コースを始める"
 
 #: src/components/catalog-site/course-bar.tsx
 msgctxt "vZu-i7"

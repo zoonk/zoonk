@@ -26,6 +26,7 @@ import {
 } from "@zoonk/ui/components/dropdown-menu";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, currentVisit, untilNavigation } from "@zoonk/utils/page-visit";
 import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -123,9 +124,16 @@ export function PasskeyList({ passkeys }: { passkeys: PasskeyView[] }) {
 
   /** Resolves to whether it changed; a failure has been said by then. */
   const settle = async (run: () => Promise<PasskeyChangeFailure | null>) => {
-    const { data, error } = await safeAsync(run);
-    await safeAsync(refreshPasskeysAction);
-    const failure = error ? "failed" : data;
+    const failure = await untilNavigation(
+      safeAsync(run).then(async ({ data, error }) => {
+        await safeAsync(refreshPasskeysAction);
+        return error ? ("failed" as const) : data;
+      }),
+    );
+
+    if (failure === LEFT) {
+      return false;
+    }
 
     if (failure === "signInAgain") {
       setDialog(null);
@@ -139,8 +147,12 @@ export function PasskeyList({ passkeys }: { passkeys: PasskeyView[] }) {
 
   const change = (run: () => Promise<PasskeyChangeFailure | null>) => {
     startTransition(async () => {
-      await settle(run);
-      setDialog(null);
+      const here = currentVisit();
+      await safeAsync(() => settle(run));
+
+      if (here()) {
+        setDialog((current) => (current === dialog ? null : current));
+      }
     });
   };
 

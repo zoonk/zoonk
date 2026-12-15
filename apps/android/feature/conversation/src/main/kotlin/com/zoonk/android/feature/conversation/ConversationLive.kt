@@ -239,7 +239,13 @@ private fun CallClock(
     talkSeconds: Long,
 ) {
     val started = call.elapsedSeconds > 0 || (call.phase != LiveCallPhase.Connecting && call.phase != LiveCallPhase.Idle)
-    val share = if (talkSeconds > 0) call.elapsedSeconds.toFloat() / talkSeconds else 0f
+    val share =
+        when {
+            !started -> 0f
+            call.ending != null -> 1f
+            talkSeconds > 0 -> call.elapsedSeconds.toFloat() / talkSeconds
+            else -> 0f
+        }
     Column(
         Modifier.callItem().padding(top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -262,7 +268,7 @@ private fun CallClock(
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
         }
-        Meter(if (started) share else 0f, contentDescription = stringResource(R.string.conversation_call_time))
+        Meter(share, contentDescription = stringResource(R.string.conversation_call_time))
     }
 }
 

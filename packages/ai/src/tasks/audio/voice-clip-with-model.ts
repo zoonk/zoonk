@@ -7,7 +7,11 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
 import { decodeSpeechWav, encodeMp3 } from "./convert-wav-to-mp3";
 import alphabetSymbolPrompt from "./generate-language-audio-alphabet-symbol.prompt.md";
-import { DEFAULT_LANGUAGE_AUDIO_VOICE, getLanguageAudioPrompt } from "./language-audio-prompt";
+import {
+  DEFAULT_LANGUAGE_AUDIO_VOICE,
+  type WordReading,
+  getLanguageAudioPrompt,
+} from "./language-audio-prompt";
 import { type LookAlike } from "./plan-clip-voicing";
 import { generateRecordedSpeech } from "./recorded-speech";
 import { assertExpectedAudioSize, getMaxSeconds } from "./speech-limits";
@@ -54,6 +58,7 @@ export async function voiceClipWithModel({
   lookAlike,
   model,
   requestedModel,
+  reading,
   text,
   usage,
   voice = DEFAULT_LANGUAGE_AUDIO_VOICE,
@@ -63,6 +68,7 @@ export async function voiceClipWithModel({
   lookAlike: LookAlike | null;
   model: SpeechModelName;
   requestedModel: SpeechModelName;
+  reading?: WordReading;
   text: string;
   usage?: LanguageAudioUsage;
   voice?: TTSVoice;
@@ -73,6 +79,7 @@ export async function voiceClipWithModel({
     ...(lookAlike ? { ipa: lookAlike.ipa } : {}),
     language,
     model,
+    reading,
     usagePrompt: usage ? usagePrompts[usage] : "",
     voice,
   });

@@ -4,13 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -20,19 +20,17 @@ import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.PointsValue
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
-import com.zoonk.android.feature.writing.formatPoints
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.readableMinimum
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.api.models.EstimatedScore
 import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
 import com.zoonk.api.models.WrittenProjection
-import kotlin.math.abs
 
 /**
  * The exam's projected score with its written part: a total once every part is measured, the part
@@ -41,47 +39,81 @@ import kotlin.math.abs
 @Composable
 internal fun WrittenProjectionScore(
     projection: WrittenProjection,
+    mocks: Int?,
     source: String?,
     writeNow: WriteNow?,
 ) {
-    val below = projection.parts.firstOrNull { it.standing == WrittenPartPoints.Standing.BELOW }
-    // A part graded by level has no points to wait for, and one with an estimate says on its own row whether it
-    // reaches its minimum, so the headline names only a part with no estimate yet.
-    val unmeasured = projection.parts.firstOrNull { it.inPoints() && it.range == null }
     val combined = projection.combined
     val max = projection.max
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                stringResource(R.string.plan_estimated_score),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            when {
-                unmeasured != null -> {
-                    MetaLine(notMeasuredLine(unmeasured, max))
-                }
-
-                combined != null && max != null -> {
-                    PointsReadout(combined.low, combined.high, max, decimals = 0)
-                }
-            }
-            below?.readableMinimum()?.let {
-                val locale = currentLocale()
-                MetaLine(
-                    if (it.unit == WrittenPartPointsMinimum.Unit.PERCENT) {
-                        stringResource(R.string.plan_written_asks_for_share, below.name, formatPercent(it.value / PERCENT, locale))
-                    } else {
-                        stringResource(R.string.plan_written_asks_for, below.name, formatPoints(it.value, locale))
-                    },
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        if (combined != null && max != null) {
+            Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.plan_estimated_score),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                PointsReadout(combined.low, combined.high, max, decimals = 0)
             }
         }
 
-        Column {
-            ScoreRow(stringResource(R.string.plan_written_objective), projection.objective, projection.objectiveMax) {
-                if (projection.objective != null) source?.let { MetaLine(it) }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val objective = projection.objective
+            val scale =
+                when (projection.objectiveScale) {
+                    WrittenProjection.ObjectiveScale.PERCENT -> EstimatedScore.Scale.PERCENT
+                    WrittenProjection.ObjectiveScale.TOEFL -> EstimatedScore.Scale.TOEFL
+                    else -> null
+                }
+            ScoreRow(
+                stringResource(R.string.plan_written_objective),
+                objective,
+                projection.objectiveMax,
+                primary = combined == null,
+                score =
+                    if (objective != null &&
+                        projection.objectiveMax == null
+                    ) {
+                        scoreRange(objective.low, objective.high, scale)
+                    } else {
+                        null
+                    },
+            ) {
+                if (objective != null) {
+                    when (projection.objectiveSource) {
+                        WrittenProjection.ObjectiveSource.SHORT -> {
+                            val evidence =
+                                if (mocks ==
+                                    null
+                                ) {
+                                    stringResource(R.string.plan_short_mocks)
+                                } else {
+                                    pluralStringResource(R.plurals.plan_short_mocks_count, mocks, mocks)
+                                }
+                            MetaLine(
+                                listOfNotNull(
+                                    evidence,
+                                    if (max !=
+                                        null
+                                    ) {
+                                        stringResource(R.string.plan_short_mocks_combined)
+                                    } else {
+                                        null
+                                    },
+                                ).factsLine(),
+                            )
+                        }
+
+                        WrittenProjection.ObjectiveSource.FULL -> {
+                            MetaLine(stringResource(R.string.plan_full_mocks))
+                        }
+
+                        else -> {
+                            source?.let { MetaLine(it) }
+                        }
+                    }
+                }
             }
             projection.parts.forEach { part ->
                 HorizontalDivider()
@@ -100,10 +132,10 @@ internal fun WrittenProjectionScore(
                     decimals = part.decimals?.toInt() ?: 0,
                     levels = !part.inPoints(),
                     written = true,
+                    primary = combined == null && objective == null && projection.parts.size == 1,
                 ) {
                     TaskRows(part)
-                    // The headline already says this part is likely below its minimum.
-                    if (part != below) WrittenStandingLine(part)
+                    WrittenStandingLine(part)
                 }
             }
         }
@@ -125,20 +157,6 @@ private fun WrittenPartPoints.inPoints(): Boolean =
         else -> range != null
     }
 
-/** The part still to measure, with its share of the final score when the projection knows it. */
-@Composable
-private fun notMeasuredLine(
-    part: WrittenPartPoints,
-    max: Double?,
-): String {
-    val share = part.max?.let { partMax -> max?.takeIf { it > 0 }?.let { partMax / it } }
-    return when {
-        share == null -> stringResource(R.string.plan_written_not_measured, part.name)
-        abs(share - HALF) < SHARE_SLACK -> stringResource(R.string.plan_written_not_measured_half, part.name)
-        else -> stringResource(R.string.plan_written_not_measured_share, part.name, formatPercent(share, currentLocale()))
-    }
-}
-
 @Composable
 private fun ScoreRow(
     name: String,
@@ -149,12 +167,27 @@ private fun ScoreRow(
     /** Graded by level: no points to wait for. */
     levels: Boolean = false,
     written: Boolean = false,
+    primary: Boolean = false,
+    score: String? = null,
     below: @Composable () -> Unit = {},
 ) {
-    Column(Modifier.padding(vertical = 12.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            PointsValue(range?.low, range?.high, max, decimals = decimals, levels = levels, headline = written)
+    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (primary && range != null && max != null) {
+            Text(name, style = MaterialTheme.typography.bodyMedium)
+            PointsReadout(range.low, range.high, max, decimals)
+        } else {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                if (score != null) {
+                    Text(score, style = MaterialTheme.typography.headlineMedium)
+                } else {
+                    PointsValue(range?.low, range?.high, max, decimals = decimals, levels = levels, headline = written)
+                }
+            }
         }
         max?.let { RangeMeter(range?.low, range?.high, it, minimumShare = minimumShare) }
         below()
@@ -183,7 +216,3 @@ private fun TaskRows(part: WrittenPartPoints) {
         }
     }
 }
-
-private const val PERCENT = 100.0
-private const val HALF = 0.5
-private const val SHARE_SLACK = 1e-6

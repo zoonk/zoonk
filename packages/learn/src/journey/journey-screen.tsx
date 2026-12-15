@@ -3,9 +3,11 @@
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useState } from "react";
+import { useOpeningDay } from "../_components/comes-back-words";
 import { Page } from "../_components/page";
 import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
+import { CourseReleaseLabel } from "../course/course-release-label";
 import { type AlphabetLink } from "../language/units/alphabet-row";
 import { PlanExamOverBar } from "../plan/exam-over-actions";
 import {
@@ -14,7 +16,6 @@ import {
   PlanScreenProvider,
   type PlanTutor,
   usePlanScreen,
-  usePlanToday,
 } from "../plan/plan-context";
 import { PlanEditor } from "../plan/plan-editor";
 import { type PlanEditorSection, hasPlanChoices } from "../plan/plan-editor-sections";
@@ -33,8 +34,9 @@ import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
 import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
 import { PendingRedoSection } from "./journey-phase-events";
 import { PlanHeader } from "./plan-header";
-import { MoreSection, PathSection } from "./plan-sections";
+import { MoreSection, PathSection, ProductCourses } from "./plan-sections";
 import { PlanSummary } from "./plan-summary";
+import { getOfferedCourses } from "./related-courses";
 import { ResumeGoalBar } from "./resume-goal-bar";
 import { type JourneyStanding } from "./standing-sheet";
 
@@ -81,15 +83,6 @@ function usePlanEditor(arrival: boolean | PlanEditorSection) {
   };
 }
 
-/** The exam's day passed and the learner hasn't said whether the plan goes on. */
-function useExamOver(): boolean {
-  const { plan } = usePlanScreen();
-  const today = usePlanToday();
-  const date = plan.examDate?.date ?? null;
-
-  return plan.state === null && !plan.keepsStudying && date !== null && date < today;
-}
-
 function JourneyBody({
   alphabet,
   end,
@@ -109,12 +102,24 @@ function JourneyBody({
 }) {
   const t = useExtracted();
   const { goal, plan } = usePlanScreen();
-  const examOver = useExamOver();
+  const reachedEnd = useOpeningDay(plan.examDate?.overAt ?? null) === "open";
+
+  const examOver =
+    plan.state === null && !plan.keepsStudying && (plan.examDate?.over === true || reachedEnd);
+
   const canAdjust = hasPlanChoices({ goal, plan });
   const editor = usePlanEditor(openAdjust);
   const goalMenu = useGoalMenu(goalStatus);
   const course = getPlanLibraryCourse(plan);
   const courseHref = course && links.course(course);
+
+  const release = plan.productCourses?.find(
+    (product) => product.courseId === plan.course?.courseId,
+  )?.release;
+
+  const alreadyOffered = getOfferedCourses(plan.next).some(
+    (item) => item.courseId === plan.course?.courseId,
+  );
 
   const hasTestRow = usePlacementTestRow() !== null || plan.focusTest !== null;
 
@@ -157,7 +162,7 @@ function JourneyBody({
         bottomBar={goalStatus && <JourneyBottomBar examOver={examOver} goalStatus={goalStatus} />}
       >
         <Page data-slot="journey">
-          <PlanHeader>
+          <PlanHeader subtitle={release && <CourseReleaseLabel release={release} />}>
             {canAdjust && <AdjustPlanButton onAdjust={() => editor.open()} />}
             <JourneyMenu courseHref={courseHref} examHref={links.exam} goal={goalMenu} />
           </PlanHeader>
@@ -170,11 +175,20 @@ function JourneyBody({
           </div>
 
           <PendingRedoSection />
+          <ProductCourses links={links} />
 
           {syllabus ? (
-            <SyllabusSection subjectHref={links.subject} syllabus={syllabus} />
+            <SyllabusSection
+              choices={plan.examChoices}
+              subjectHref={links.subject}
+              syllabus={syllabus}
+            />
           ) : (
-            <PathSection alphabet={alphabet} courseHref={courseHref} links={links} />
+            <PathSection
+              alphabet={alphabet}
+              courseHref={alreadyOffered ? null : courseHref}
+              links={links}
+            />
           )}
         </Page>
 

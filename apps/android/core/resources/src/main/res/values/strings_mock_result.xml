@@ -9,9 +9,10 @@
     <string name="mock_result_range">%1$s–%2$s</string>
     <!-- A mock exam's estimated score range, like "450–570 estimated": the range large, the word small after it. -->
     <string name="mock_result_range_estimated">%1$s estimated</string>
-    <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
-    <string name="mock_result_prepared">%1$s prepared</string>
     <string name="mock_result_up">+%1$s since the last one</string>
+    <string name="mock_result_below_minimum">You need more points in %1$s.</string>
+    <string name="mock_result_below_points">Likely below the %1$s points needed</string>
+    <string name="mock_result_awaiting_grade">Awaiting grade</string>
     <string name="mock_result_every_minimum">You reached every minimum in this mock exam.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Strongest: %1$s. Work on: %2$s.</string>
@@ -166,9 +167,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Estimated score, from 0 to %1$s</string>
     <string name="mock_result_not_every_task">Not every task was done, so there\'s no estimate for this paper.</string>
-    <string name="mock_result_typed_no_estimate">You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one.</string>
+    <string name="mock_result_typed_no_estimate">We couldn\'t score pronunciation or fluency from typed answers. Speak in every task to get an estimate.</string>
     <string name="mock_result_task_not_graded">A task couldn\'t be graded, so the speaking part has no estimate.</string>
-    <string name="mock_result_typed_estimate">You typed in at least one task, so the estimate leaves out how you sounded there.</string>
+    <string name="mock_result_typed_estimate">We didn\'t score pronunciation for tasks you answered only by typing.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">The exam asks for at least %1$s of %2$s on this paper and listening together.</string>
     <string name="mock_result_pass_paper">The exam asks for at least %1$s on this paper.</string>

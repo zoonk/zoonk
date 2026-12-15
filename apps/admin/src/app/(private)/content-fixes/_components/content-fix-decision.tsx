@@ -8,6 +8,7 @@ import { EnterButton, EnterLink, type EnterLinkHostProps } from "@zoonk/ui/compo
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
@@ -59,13 +60,21 @@ type Selection = { batchId: string; fixIds: string[] };
 
 /** Null when the page itself shows what happened: each fix applied, went stale or was decided. */
 async function approve(selection: Selection): Promise<ApprovalNotice | null> {
-  const started = await startContentFixApprovalAction(selection);
+  const started = await untilNavigation(startContentFixApprovalAction(selection));
+
+  if (started === LEFT) {
+    return null;
+  }
 
   if (started.status !== "ready") {
     return started.status;
   }
 
-  const assertion = await signWithPasskey(started.options);
+  const assertion = await untilNavigation(signWithPasskey(started.options));
+
+  if (assertion === LEFT) {
+    return null;
+  }
 
   if (!assertion) {
     return "notSigned";
@@ -153,16 +162,13 @@ function RejectBatchForm({
   label: string;
 }) {
   const [, formAction] = useAdminActionState({
-    action: async (previous: BatchRejectState, formData: FormData) => {
-      const next = await rejectContentFixBatchAction(previous, formData);
-
+    action: rejectContentFixBatchAction,
+    initialState: { ...INITIAL_STATE, rejected: null },
+    onSuccess: (next: BatchRejectState) => {
       if (next.rejected !== null) {
         showSuccessToast(rejectedNotice(next.rejected));
       }
-
-      return next;
     },
-    initialState: { ...INITIAL_STATE, rejected: null },
   });
 
   return (
@@ -250,13 +256,26 @@ export function ReviewBar({
 
   const [approveNotice, approveAction, isApproving] = useActionState(async () => {
     setLastAction("approve");
-    const { data, error } = await safeAsync(() => approve({ batchId, fixIds }));
+    const { data, error } = await safeAsync(() => untilNavigation(approve({ batchId, fixIds })));
+
+    if (data === LEFT) {
+      return null;
+    }
+
     return error ? "failed" : data;
   }, null);
 
   const [finishNotice, finishAction, isFinishing] = useActionState(async () => {
     setLastAction("finish");
-    const { data, error } = await safeAsync(() => resumeContentFixesAction(batchId));
+
+    const { data, error } = await safeAsync(() =>
+      untilNavigation(resumeContentFixesAction(batchId)),
+    );
+
+    if (data === LEFT) {
+      return null;
+    }
+
     const notice = error || !data ? "failed" : toNotice(data);
     return notice === "failed" ? "finishFailed" : notice;
   }, null);

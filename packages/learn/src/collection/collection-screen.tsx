@@ -13,6 +13,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useId, useOptimistic, useState, useTransition } from "react";
@@ -74,7 +75,11 @@ function useWornGlasses({
   const put = (glasses: BuddyGlasses) => {
     startTransition(async () => {
       setWorn(glasses);
-      const { data: saved } = await safeAsync(() => wear(glasses));
+      const { data: saved } = await safeAsync(() => untilNavigation(wear(glasses)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (!saved) {
         showErrorToast(failedMessage);

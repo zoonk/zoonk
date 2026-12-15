@@ -270,6 +270,52 @@
     }
   }
 
+  extension View {
+    /// Marks the app's own screens (`isApp`) or a debug gallery drawn over them, so a capture says
+    /// whether its picture is the app's frame or a screen shown on its own.
+    func layoutFrame(isApp: Bool) -> some View {
+      background {
+        if LayoutCapture.isOn {
+          LayoutFrameMark(isApp: isApp)
+        }
+      }
+    }
+  }
+
+  private struct LayoutFrameMark: UIViewRepresentable {
+    let isApp: Bool
+
+    func makeUIView(context: Context) -> LayoutFrameView {
+      let view = LayoutFrameView()
+      view.isUserInteractionEnabled = false
+      view.isAccessibilityElement = false
+      view.isApp = isApp
+      return view
+    }
+
+    func updateUIView(_ view: LayoutFrameView, context: Context) {}
+  }
+
+  final class LayoutFrameView: UIView {
+    var isApp = false
+
+    /// "app" when the window shows the app's own screens and no gallery over them; "content" for a
+    /// screen a test hosts in a window of its own, or a gallery's.
+    static func frame(of window: UIWindow) -> String {
+      var marks: [Bool] = []
+
+      func visit(_ view: UIView) {
+        if let mark = view as? LayoutFrameView {
+          marks.append(mark.isApp)
+        }
+        view.subviews.forEach(visit)
+      }
+
+      visit(window)
+      return marks.contains(true) && !marks.contains(false) ? "app" : "content"
+    }
+  }
+
   struct LayoutBlockReporter: ViewModifier {
     let block: LayoutBlock
     let text: Text?
@@ -677,6 +723,7 @@
             "SwiftUI masks and line clamps are not exposed by the UIKit host tree; clip boundaries and the kit scroll sign cannot be distinguished reliably",
         ],
         "platform": "apple",
+        "frame": LayoutFrameView.frame(of: window),
         "scenario": scenario,
         "screen": screen,
         "configuration": configuration(window),

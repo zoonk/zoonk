@@ -1,13 +1,13 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { parseSavedLanguageLesson } from "@/lib/saved-language-lesson";
-import { generateScore } from "@/lib/score";
-import { type TaskCodeChecks, type TaskScorer, getJudgeExpectations } from "@/lib/types";
+import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import {
   definitionNamesWord,
   writesNumberInDigits,
 } from "@zoonk/ai/tasks/language/language-lesson-rules";
+import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
@@ -89,6 +89,8 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
     return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
   }
 
+  const renderProblems = findLessonTextProblems(lesson);
+
   const cleaned = cleanWrittenLanguageLesson({
     content: lesson,
     inputs: {
@@ -99,24 +101,31 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
   });
 
   if (!cleaned) {
-    const problems = [
-      "The lesson could not supply a grammar tip and enough usable language exercises.",
-    ];
+    const problems =
+      renderProblems.length > 0
+        ? renderProblems
+        : ["The lesson could not supply a grammar tip and enough usable language exercises."];
 
     return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
   }
+
+  const rendering = {
+    criteria: ["accuracy"],
+    judgedOutput: output,
+    passed: renderProblems.length === 0 ? 1 : 0,
+    problems: renderProblems,
+    total: 1,
+  };
 
   const numbers = combineChecks(
     checkNumbers(lesson),
     checkScript({ lesson: cleaned, targetLanguage: input.targetLanguage }),
   );
 
-  const checks = isSameLanguage(input)
-    ? combineChecks(checkDefinitions(lesson), numbers)
-    : { ...numbers, judgedOutput: output };
+  const checks = combineChecks(rendering, numbers);
 
   return {
-    ...checks,
+    ...(isSameLanguage(input) ? combineChecks(checkDefinitions(lesson), checks) : checks),
     ...answerKeyEvidence((label) => ({
       ...cleaned,
       practice: cleaned.practice.map((item, index) => label(item, `practice[${index}]`)),
@@ -127,22 +136,10 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
   };
 };
 
-export const scoreLanguageLesson: TaskScorer = ({ criteria, output, testCase }) => {
-  const input = testCase.userInput as LanguageLessonInput;
-
-  if (isSameLanguage(input)) {
-    return scoreWithCodeChecks({
-      check: (value) => checkLanguageLessonOutput({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    });
-  }
-
-  return generateScore({
+export const scoreLanguageLesson: TaskScorer = ({ criteria, output, testCase }) =>
+  scoreWithCodeChecks({
+    check: (value) => checkLanguageLessonOutput({ output: value, testCase }),
     criteria,
-    expectations: getJudgeExpectations(testCase),
     output,
-    prompt: JSON.stringify(testCase.userInput, null, 2),
+    testCase,
   });
-};

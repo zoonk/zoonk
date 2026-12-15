@@ -5,7 +5,7 @@ import XCTest
 
 /// The spoken words are the web's and Android's, in English (the simulator's language).
 final class LessonMathTests: XCTestCase {
-  private let gap = "\u{2005}"
+  private let gap = "\u{00A0}"
 
   private func drawn(_ latex: String) -> String {
     String(LessonMath.typeset(latex).text.characters)
@@ -47,6 +47,17 @@ final class LessonMathTests: XCTestCase {
       spoken(#"\dfrac{30}{120} = \dfrac{1}{4} = 25\%"#), "30 over 120 = 1 over 4 = 25%")
   }
 
+  func testLongEquationsCanWrapBeforeOperatorsWithoutSplittingNumbers() {
+    let equation = drawn("12x + 345 - 18x + 237 = 42x + 6")
+    XCTAssertTrue(equation.contains("237\u{2005}=\(gap)42x"))
+  }
+
+  func testQuadraticFormulaCanWrapBeforeTheRadicalWithoutSplittingTheDenominator() {
+    XCTAssertEqual(
+      drawn(#"x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"#),
+      "x\(gap)=\(gap)−b ±\(gap)√(b2−4ac)\u{2044}2a")
+  }
+
   func testNamesARootByItsIndexAndSetsTheIndexRaised() {
     XCTAssertEqual(drawn(#"\sqrt[3]{8}"#), "3√8")
     XCTAssertGreaterThan(offsets(#"\sqrt[3]{8}"#).first { $0.0 == "3" }?.1 ?? 0, 0)
@@ -76,7 +87,8 @@ final class LessonMathTests: XCTestCase {
       .map { String(underline[$0.range].characters) }
 
     XCTAssertEqual(
-      drawn(#"\text{R\$}\ 50 \div 10 = \text{R\$}\ 5"#), "R$ 50\(gap)÷\(gap)10\(gap)=\(gap)R$ 5")
+      drawn(#"\text{R\$}\ 50 \div 10 = \text{R\$}\ 5"#), "R$ 50\(gap)÷\(gap)10\(gap)=\(gap)R$ 5"
+    )
     XCTAssertEqual(
       spoken(#"\lambda\ (\text{nm}) = \dfrac{1240}{E\ (\text{eV})}"#), "λ (nm) = 1240 over E (eV)")
     XCTAssertEqual(String(underline.characters), "0.053")

@@ -1,5 +1,6 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { findPlainTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { type LevelTestConfirmation } from "@zoonk/ai/tasks/language/level-test-confirmations";
 import {
   LEVEL_TEST_PASSAGE_WORDS,
@@ -18,9 +19,12 @@ function getProblems(confirmation: LevelTestConfirmation): string[] {
   const maxWords = LEVEL_TEST_PASSAGE_WORDS[level][skill].max;
   const words = countWords(confirmation.passage);
 
-  return words > maxWords
-    ? [`${level} ${skill}: the text has ${words} words, over ${maxWords}.`]
-    : [];
+  return [
+    ...findPlainTextProblems(confirmation).map((problem) => `${level} ${skill}: ${problem}`),
+    ...(words > maxWords
+      ? [`${level} ${skill}: the text has ${words} words, over ${maxWords}.`]
+      : []),
+  ];
 }
 
 export const checkLevelTestConfirmations: TaskCodeChecks = ({ output }) => {

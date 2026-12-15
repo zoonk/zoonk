@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { getTargetDateBounds } from "../../plans/target-date-bounds";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { getOnboardingDraft } from "./get-onboarding-draft";
+import { releaseConfirmedSetup } from "./revise-onboarding-draft";
 
 function examGoal({ targetDate, title }: { targetDate: string; title: string }) {
   return {
@@ -169,6 +171,90 @@ describe(getOnboardingDraft, () => {
     expect(result.status === "ready" && result.draft).toMatchObject({
       status: "failed",
       understanding: null,
+    });
+  });
+});
+
+describe(releaseConfirmedSetup, () => {
+  it("keeps the original setup when a guest cannot start another goal", async () => {
+    const user = await userFixture();
+    mockGuestSession(user.id);
+    const { id: draftId } = await onboardingDraftFixture({ userId: user.id });
+
+    const goal = await goalFixture({
+      details: { onboardingId: draftId },
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    await usageRecordsFixture({ count: 1, createdAt: new Date(), kind: "goal", userId: user.id });
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds: [goal.id] })).resolves.toMatchObject({
+      limit: { resource: "goal", tier: "guest" },
+      status: "limitReached",
+    });
+
+    await expect(getOnboardingDraft({ draftId })).resolves.toMatchObject({
+      draft: { goalId: goal.id },
+    });
+  });
+
+  it("sets aside exactly the goals confirmed together, only while all are still in setup", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const { id: draftId } = await onboardingDraftFixture({ userId: user.id });
+    const input = { details: { onboardingId: draftId }, planRevealedAt: null, userId: user.id };
+    const first = await goalFixture(input);
+    const second = await goalFixture(input);
+    const goalIds = [first.id, second.id];
+    const active = () => prisma.goal.count({ where: { id: { in: goalIds }, status: "active" } });
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds: [first.id] })).resolves.toMatchObject({
+      status: "conflict",
+    });
+
+    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: second.id } });
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds })).resolves.toMatchObject({
+      status: "conflict",
+    });
+
+    await expect(active()).resolves.toBe(2);
+
+    await prisma.goal.update({ data: { planRevealedAt: null }, where: { id: second.id } });
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds })).resolves.toMatchObject({
+      status: "allowed",
+    });
+
+    await expect(active()).resolves.toBe(0);
+
+    const released = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draftId } });
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds })).resolves.toMatchObject({
+      status: "allowed",
+    });
+
+    await expect(
+      prisma.onboardingDraft.findUnique({ where: { id: draftId } }),
+    ).resolves.toStrictEqual(released);
+
+    await expect(getOnboardingDraft({ draftId })).resolves.toMatchObject({
+      draft: { goalId: null, understanding: { status: "goals" } },
+    });
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds: [first.id] })).resolves.toMatchObject({
+      status: "conflict",
+    });
+
+    const replacement = await goalFixture(input);
+
+    await expect(releaseConfirmedSetup({ draftId, goalIds })).resolves.toMatchObject({
+      status: "conflict",
+    });
+
+    await expect(getOnboardingDraft({ draftId })).resolves.toMatchObject({
+      draft: { goalId: replacement.id },
     });
   });
 });

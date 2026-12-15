@@ -10,6 +10,7 @@
   "mock_break_time_left": "c242660b660cd52ce630a0983d01149f104f45ee1ffaf62624ed12d07a9e0b81",
   "mock_cell_answered": "104bdd3ddf561f40b8299398f49ded7effef14828ed816aa146b7579fb9857d3",
   "mock_cell_unsure": "1d24ccb1bcb6ce992d7262c7e085fddad8b4c50f4cdcd43b75e9c7f7bd025760",
+  "mock_checking_answers": "42cc8d21e7a057bcc7ab91233af5818d7138894a4e5093603096044787a6abb9",
   "mock_continue": "d1eed4bd1214e1028b8fa6e5ca751d7782d93a8ff8c852df2f0960293f592731",
   "mock_continue_section": "b756f1009d5558f0fa38b9c2972ed8a7e14d8ad928bfcd6e9e1dd126af55be97",
   "mock_every_answered": "8bcdc71e7406b5b1b75248772891005be0b24493905662c5b70b7e268d89c2a1",
@@ -61,7 +62,6 @@
   "mock_right_answers": "ffbe85c15885808a4d6c56a9f13661fdf95017038793d185b03c174ab79594d5",
   "mock_row_detail": "df355725732040f47e518f43fcdcd121d1d1191737f327a2ba41474f6d2d21e9",
   "mock_save_retry": "6fc08c1777468f09d104db4a9f01d0d20dc037a3e11e5e2cfad98895d8b82199",
-  "mock_section_answered_of": "bcf881757fdfba82a5cb8a7f139ca76f86e49489561802e83990fa9dcdbf75e2",
   "mock_section_number": "9ff4b04f3bdd85b75b79bfaa5674757759df58ef7200e67ff92c0e14d7ed01f3",
   "mock_sections": "651386e3e0e213d324a519c0b3596a8671ceb26a2db5b9b0066c58f2fb8134f2",
   "mock_see_result": "eedc9cdbe0c52da130b812185dc38615b481563dbcf40ed352823ff9fd2b8c85",
@@ -218,7 +218,6 @@
     <string name="mock_section_number">セクション%1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">提出済み</string>
-    <string name="mock_section_answered_of">%1$s/%2$s</string>
     <string name="mock_save_retry">次に進む前にもう一度試してください</string>
     <string name="mock_try_again">もう一度試す</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
@@ -227,6 +226,8 @@
     <string name="mock_step_failed">うまくいきませんでした。少し待ってからもう一度試してください。</string>
     <string name="mock_step_slow">提出しています。いつもより時間がかかっています。</string>
     <string name="mock_handed_in_title">模試を提出しました</string>
+    <!-- Where a handed-in mock's score will show, while a typed answer is still being graded. -->
+    <string name="mock_checking_answers">答え合わせをしています…</string>
     <string name="mock_see_result">結果を見る</string>
     <string name="mock_continue_section">続ける</string>
     <string name="mock_time_up">時間切れ</string>

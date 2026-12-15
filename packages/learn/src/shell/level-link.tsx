@@ -1,4 +1,5 @@
 import { Belt } from "@zoonk/ui/components/belt";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BELT_COLORS_ORDER, type BeltColor } from "@zoonk/utils/belt-level";
 import { useExtracted } from "next-intl";
@@ -21,7 +22,7 @@ const LEVEL_BOX_CLASS = "text-compact -ms-2 h-9 shrink-0 items-center px-2 white
 type BeltNames = { colorName: (color: BeltColor) => string };
 
 /** Keep the goal in place while the belt loads, even in languages with longer color names. */
-function LevelRoom({ children, colorName }: BeltNames & { children?: ReactNode }) {
+function LevelRoom({ children, colorName }: BeltNames & { children: ReactNode }) {
   return (
     <span className="grid tabular-nums *:col-start-1 *:row-start-1 *:flex *:items-center *:gap-1.5">
       <span aria-hidden="true" className="invisible">
@@ -33,7 +34,7 @@ function LevelRoom({ children, colorName }: BeltNames & { children?: ReactNode }
         </span>
       </span>
 
-      {children && <span className="justify-self-end">{children}</span>}
+      <span className="justify-self-end">{children}</span>
     </span>
   );
 }
@@ -94,7 +95,9 @@ export function LearnLevelLink({
 export function PendingLevel({ colorName }: BeltNames) {
   return (
     <span aria-hidden="true" className={cn(LEVEL_BOX_CLASS, "signed-in:flex hidden")}>
-      <LevelRoom colorName={colorName} />
+      <LevelRoom colorName={colorName}>
+        <Skeleton as="span" className="h-3 w-10 rounded-sm" />
+      </LevelRoom>
     </span>
   );
 }

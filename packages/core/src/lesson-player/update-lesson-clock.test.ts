@@ -64,7 +64,128 @@ async function setup() {
   return { block, finish, input, lesson, session, timing, transition, user };
 }
 
+async function pauseStandalone() {
+  freezeClock();
+  at(0);
+  const { lesson, user } = await setupPlayableLesson({ steps: ["explanation", "summary"] });
+  const first = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
+
+  if (first.status !== "started" || !first.run.clockId) {
+    throw new Error("Expected a standalone lesson clock");
+  }
+
+  const { runId, clockId } = first.run;
+
+  const pause = (sequence: number) =>
+    updateLessonClock({
+      input: { clockId, runId, sequence, state: "paused" },
+      lessonId: lesson.id,
+    });
+
+  at(1);
+
+  await expect(pause(1)).resolves.toMatchObject({ status: "updated" });
+
+  at(26);
+
+  const finish = (id = runId) =>
+    completeLibraryLesson({ input: { runId: id, timeZone: "UTC" }, lessonId: lesson.id });
+
+  return { finish, lesson, pause, runId, user };
+}
+
+async function resumeInSession() {
+  const opening = await pauseStandalone();
+  const { lesson, runId, user } = opening;
+  const session = await studySessionFixture({ userId: user.id });
+
+  const block = await studySessionBlockFixture({
+    kind: "learn",
+    lessonId: lesson.id,
+    sessionId: session.id,
+  });
+
+  await startStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId: session.id });
+  const input = { studySessionId: session.id, timeZone: "UTC" };
+  const open = () => startLibraryLesson({ input, lessonId: lesson.id });
+
+  await expect(open()).resolves.toMatchObject({
+    run: { clockId: expect.any(String), runId },
+    status: "started",
+  });
+
+  return { ...opening, block, open };
+}
+
 describe(updateLessonClock, () => {
+  it("keeps standalone reading time across a pause and replaces the clock on resume", async () => {
+    const { finish, lesson, pause, runId } = await pauseStandalone();
+
+    await expect(
+      startLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: lesson.id }),
+    ).resolves.toMatchObject({ run: { clockId: expect.any(String), runId }, status: "started" });
+
+    await expect(pause(2)).resolves.toMatchObject({ status: "ignored" });
+
+    at(27);
+
+    await expect(finish()).resolves.toMatchObject({
+      completion: { seconds: 120 },
+      status: "completed",
+    });
+  });
+
+  it("carries standalone reading into the session once through reopening and retry", async () => {
+    const { block, finish, open, pause, runId, user } = await resumeInSession();
+    at(26.5);
+
+    await expect(pause(2)).resolves.toMatchObject({ status: "ignored" });
+    await expect(open()).resolves.toMatchObject({ run: { runId }, status: "started" });
+
+    at(27);
+    const completed = { completion: { seconds: 120 }, status: "completed" };
+
+    await expect(finish()).resolves.toMatchObject(completed);
+
+    at(29);
+
+    await expect(finish()).resolves.toMatchObject(completed);
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+    ).resolves.toMatchObject({ status: "completed" });
+
+    await expect(
+      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+    ).resolves.toMatchObject({ timeSpentSeconds: 120 });
+  });
+
+  it("does not pay again when a later sitting finished the transferred block first", async () => {
+    const { finish, open, runId, user } = await resumeInSession();
+    at(57);
+    const later = await open();
+
+    if (later.status !== "started" || later.run.runId === runId) {
+      throw new Error("Expected another sitting");
+    }
+
+    at(58);
+
+    await expect(finish(later.run.runId)).resolves.toMatchObject({
+      completion: { seconds: 120 },
+      status: "completed",
+    });
+
+    await expect(finish()).resolves.toMatchObject({
+      completion: { seconds: 0 },
+      status: "completed",
+    });
+
+    await expect(
+      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+    ).resolves.toMatchObject({ timeSpentSeconds: 120 });
+  });
+
   it("excludes time away through pause, resume and completion, and credits it once", async () => {
     const { finish, timing, transition } = await setup();
     at(2);

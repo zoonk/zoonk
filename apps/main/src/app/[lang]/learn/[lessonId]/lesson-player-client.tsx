@@ -91,7 +91,12 @@ function createAdapters({
   return {
     checkStep: checkLessonStep,
     completeLesson: (input) =>
-      completeLibraryLessonAction({ ...input, lessonId, timeZone: getLocalTimeZone() }),
+      completeLibraryLessonAction({
+        ...input,
+        lessonId,
+        supportsTimelineDates: true,
+        timeZone: getLocalTimeZone(),
+      }),
     explainAnswer: requestAnswerExplanation,
     getExampleLine,
     getLessonPictures: (stepIds) => getLessonPicturesAction(lessonId, stepIds),

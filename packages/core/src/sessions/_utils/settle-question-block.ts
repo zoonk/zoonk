@@ -4,13 +4,14 @@ import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outc
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { trackAwardedMilestones } from "../../milestones/award-milestones";
 import { loadFinishFacts } from "../../sets/_utils/finish-facts";
+import { getAnswerTimeMs } from "../../stats/_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { type ProgressChange } from "../../stats/credit-activity";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type BlockOutcome, getOutcomeBonus, isTricksterDuel } from "../brain-power";
 import { type MissionCompletionSource } from "../missions/settle-missions";
 import { oweBlockCompletion } from "../settle-owed-session-day";
-import { getBlockElapsedMs, getCreditedBlockMinutes, pausedBlockTiming } from "./block-timing";
+import { getCreditedBlockSeconds, pausedBlockTiming } from "./block-timing";
 import { creditQuestionBlock } from "./credit-question-block";
 import { getNetScore, getNetScoredItemIds } from "./net-score";
 import { completePlanItem } from "./plan-items";
@@ -23,8 +24,6 @@ import { settleQuestionStoryOpening } from "./question-story-opening";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
 import { type SessionAnswer, countOpenedCapsules } from "./session-answers";
 import { trackQuestionBlockCompleted } from "./session-events";
-
-const SECONDS_PER_MINUTE = 60;
 
 export type QuestionBlockSettlement = {
   answers: SessionAnswer[];
@@ -63,6 +62,8 @@ function getBlockBrainPower(prepared: PreparedBlock, checkpoint: CheckpointOutco
 }
 
 type QuestionSettlementInput = SettleInput & {
+  /** A mock settled after its hand-in credits the hand-in's instant. */
+  finishedAt?: Date;
   settledBySkip?: true;
   source?: MissionCompletionSource;
 };
@@ -97,7 +98,7 @@ async function settleLockedQuestionBlock(
   tx: TransactionClient,
   input: QuestionSettlementInput,
 ): Promise<SettleQuestionBlockResult> {
-  const { block, session, settledBySkip, source, timeZone, userId } = input;
+  const { block, finishedAt, session, settledBySkip, source, timeZone, userId } = input;
 
   if (block.status !== "active") {
     return { status: "blockFinished" };
@@ -110,7 +111,7 @@ async function settleLockedQuestionBlock(
   }
 
   const { checkpoint, correct, own, payload, scored } = prepared;
-  const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
+  const lock = await getCompletionEnergyContext({ finishedAt, timeZone, transaction: tx, userId });
 
   const { count } = await tx.studySessionBlock.updateMany({
     data: { completedAt: lock.completedAt, status: "completed" },
@@ -136,15 +137,16 @@ async function settleLockedQuestionBlock(
 
   const reward = getBlockBrainPower(prepared, rewardedCheckpoint);
 
-  const seconds = Math.round(
-    getCreditedBlockMinutes({
-      completedAt: lock.completedAt,
-      estimatedMinutes: block.estimatedMinutes ?? 0,
-      startedAt: payload.timing
-        ? new Date(lock.completedAt.getTime() - getBlockElapsedMs({ block, now: lock.completedAt }))
-        : block.startedAt,
-    }) * SECONDS_PER_MINUTE,
-  );
+  const timing = pausedBlockTiming({ block, now: lock.completedAt });
+
+  const seconds = getCreditedBlockSeconds({
+    elapsedMs: timing.elapsedMs,
+    estimatedMinutes: block.estimatedMinutes,
+    measuredMs:
+      block.kind === "produce"
+        ? own.reduce((sum, answer) => sum + answer.durationMs, 0)
+        : getAnswerTimeMs(own),
+  });
 
   const { credit, glasses } = await creditQuestionBlock(tx, {
     block,
@@ -208,7 +210,7 @@ async function settleLockedQuestionBlock(
       glasses,
       opening,
     },
-    timing: pausedBlockTiming({ block, now: lock.completedAt }),
+    timing,
   };
 
   await tx.studySessionBlock.update({
@@ -235,31 +237,40 @@ async function settleLockedQuestionBlock(
   };
 }
 
+/** Settles the block inside a learner write that already holds the plans and the learner. */
+export async function settleQuestionBlockIn(
+  tx: TransactionClient,
+  input: QuestionSettlementInput,
+): Promise<SettleQuestionBlockResult> {
+  const { block, session, userId } = input;
+
+  await lockSessionAnswerBlock({ blockId: block.id, sessionId: session.id, tx, userId });
+
+  const blocks = await tx.studySessionBlock.findMany({
+    orderBy: { position: "asc" },
+    where: { sessionId: session.id },
+  });
+
+  const current = blocks.find((candidate) => candidate.id === block.id);
+
+  if (!current) {
+    return { status: "blockFinished" };
+  }
+
+  return settleLockedQuestionBlock(tx, {
+    ...input,
+    block: current,
+    session: { ...session, blocks },
+  });
+}
+
 export async function settleQuestionBlock(
   input: QuestionSettlementInput,
 ): Promise<SettleQuestionBlockResult> {
   const { block, session, userId } = input;
 
   const result = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    await lockSessionAnswerBlock({ blockId: block.id, sessionId: session.id, tx, userId });
-
-    const blocks = await tx.studySessionBlock.findMany({
-      orderBy: { position: "asc" },
-      where: { sessionId: session.id },
-    });
-
-    const current = blocks.find((candidate) => candidate.id === block.id);
-
-    if (!current) {
-      return unchanged({ status: "blockFinished" });
-    }
-
-    const settled = await settleLockedQuestionBlock(tx, {
-      ...input,
-      block: current,
-      session: { ...session, blocks },
-    });
-
+    const settled = await settleQuestionBlockIn(tx, input);
     return settled.status === "ready" ? settled : unchanged(settled);
   });
 

@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal, type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
+import { HANDED_IN } from "../../exams/mocks/_utils/handed-in-mock";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { addDays } from "../../plans/path/plan-date";
@@ -101,14 +102,7 @@ export async function loadDayActivity({
     () =>
       kinds.includes("mock")
         ? client.mockExam.count({
-            where: {
-              OR: [
-                { finishedAt: { gte: from, lt: to }, status: "finished" },
-                { handInClaimedAt: { gte: from, lt: to }, status: "active" },
-              ],
-              goalId,
-              userId,
-            },
+            where: { finishedAt: { gte: from, lt: to }, goalId, status: HANDED_IN, userId },
           })
         : 0,
     () =>
