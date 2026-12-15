@@ -10,8 +10,8 @@ import systemPrompt from "./research-plan.prompt.md";
 
 /**
  * On 10 cases (8 Nov 2026), Luna scored 9.92 (EN 9.60, PT 10.00) at $0.33/1k against Flash's 10.00
- * at $2.37/1k and kept the CGU specialty; its one miss gives the SAT no country, a label still to
- * review. Haiku 5.5 scored 9.85.
+ * at $2.37/1k and kept the CGU specialty; its one miss gives the SAT no country, now explicitly US
+ * for the College Board. Haiku 5.5 scored 9.85.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;

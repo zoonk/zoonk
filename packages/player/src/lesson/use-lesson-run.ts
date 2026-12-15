@@ -9,7 +9,7 @@ import {
   type HeldLesson,
   type ScreenQueue,
   type StartedRun,
-  toRunAnswer,
+  toRunAnswers,
   useHeldAnswers,
 } from "./use-held-answers";
 import { useLessonClock } from "./use-lesson-clock";
@@ -63,7 +63,9 @@ export function useLessonRun({
       if (outcome.reason === "started") {
         dispatch({
           answers: outcome.answers,
-          held: [...heldRef.current.values()].map(({ check }) => toRunAnswer({ check, lesson })),
+          held: [...heldRef.current.values()].flatMap(({ check }) =>
+            toRunAnswers({ check, lesson }),
+          ),
           hyperdrive: outcome.hyperdrive,
           optionalStepIds: outcome.optionalStepIds,
           replay: outcome.replay,

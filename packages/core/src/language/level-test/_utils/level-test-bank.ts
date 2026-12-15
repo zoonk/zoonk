@@ -21,6 +21,9 @@ import {
   levelTestBankSchema,
 } from "../level-test-contract";
 
+/** Three completed runs with silent passages exhaust the bank's attempts. */
+export const AUDIO_FAILURES = 3;
+
 const STALE_CLAIM_MS = 660_000;
 
 export type LanguagePair = { language: string; targetLanguage: string };
@@ -31,7 +34,7 @@ export type LevelTestBankAnalytics = Omit<
 >;
 
 export type LevelTestBankState =
-  | { bank: LevelTestBank; id: string; runId: string; status: "ready"; writtenAt: Date }
+  | { bank: LevelTestBank; id: string; runId: string; status: "ready"; voicing: boolean }
   | { startedAt: Date | null; status: "preparing" };
 
 export function readBank(row: Pick<LanguageLevelTest, "content"> | null): LevelTestBank | null {
@@ -173,6 +176,7 @@ export async function storeBank({
           ...(levels.some((level) => level.confirmations !== undefined) && { confirmations }),
           questions: [...(current?.questions ?? []), ...questions],
           speaking,
+          voicing: true,
         },
         ...toProvenanceData(provenance),
       },
@@ -251,7 +255,17 @@ export async function loadLevelTestBank(
   const bank = readBank(row);
 
   if (bank && row && (!requireConfirmations || bank.confirmations !== undefined)) {
-    return { bank, id: row.id, runId: row.runId, status: "ready", writtenAt: row.generatedAt };
+    return {
+      bank,
+      id: row.id,
+      runId: row.runId,
+      status: "ready",
+      voicing:
+        row.audioOwedAt !== null &&
+        row.audioFailures < AUDIO_FAILURES &&
+        isJsonObject(row.content) &&
+        row.content.voicing === true,
+    };
   }
 
   const running =

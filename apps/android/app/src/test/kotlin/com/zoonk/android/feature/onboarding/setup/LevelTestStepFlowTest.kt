@@ -330,7 +330,7 @@ class LevelTestStepFlowTest {
 
         rule.onNodeWithText(appString(R.string.onboarding_language_test_audio_on_its_way)).assertIsDisplayed()
         rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsNotEnabled()
-        rule.onNodeWithText(appString(R.string.onboarding_language_test_skip_question)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).assertIsDisplayed()
         val reads = api.levelTestReads
 
         api.levelTest = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 1, attemptId = ATTEMPT)
@@ -343,10 +343,40 @@ class LevelTestStepFlowTest {
     }
 
     @Test
+    fun retryingAfterThreeFailedReadsChecksTheTestWithoutRequestingSpeech() {
+        api.levelTest = levelTestOf(next = listeningQuestion(audioPending = true), answered = 1, attemptId = ATTEMPT)
+        show(opened = api.levelTest, speech = speech())
+        api.levelTestReadFailure = ApiException(ApiError.Network)
+        repeat(3) { rule.mainClock.advanceTimeBy(POLL_MS) }
+        rule.onNodeWithText(appString(R.string.onboarding_language_test_audio_on_its_way)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.audio_did_not_play)).assertIsDisplayed()
+
+        api.levelTestReadFailure = null
+        api.levelTest = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 1, attemptId = ATTEMPT)
+        rule.onNodeWithContentDescription(appString(R.string.audio_try_again_label)).performClick()
+
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsEnabled()
+        assertEquals(emptyList<Pair<String, String>>(), asked)
+    }
+
+    @Test
+    fun aMessageWhoseRecordingIsNotComingSaysSoAndSkipsJustThisQuestion() {
+        show(opened = levelTestOf(next = listeningQuestion(), answered = 1, attemptId = ATTEMPT), speech = speech())
+        tap(appString(R.string.placementtest_start))
+        rule.onNodeWithText(appString(R.string.audio_did_not_play)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.audio_try_again_label)).assertIsEnabled()
+        tap(appString(R.string.onboarding_skip))
+
+        assertEquals(true, api.levelTestAnswers.single().skipped)
+        assertEquals(null, api.levelTestAnswers.single().audioDeferred)
+        assertEquals(emptyList<Pair<String, String>>(), asked)
+    }
+
+    @Test
     fun skippingAListeningQuestionWhoseMessageIsOnItsWayDoesNotScoreIt() {
         show(opened = levelTestOf(next = listeningQuestion(audioPending = true), answered = 1, attemptId = ATTEMPT), speech = speech())
         tap(appString(R.string.placementtest_start))
-        tap(appString(R.string.onboarding_language_test_skip_question))
+        tap(appString(R.string.onboarding_skip))
 
         assertEquals(
             listOf(Triple("listening-1", null, true)),

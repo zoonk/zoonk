@@ -109,7 +109,6 @@ struct LanguageUnitScreen: View {
   @Environment(GoalContentStore.self) private var store
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
-  @State private var isReporting = false
 
   let chapterId: String
 
@@ -150,7 +149,7 @@ struct LanguageUnitScreen: View {
             await unit.refresh()
           }
         case .idle, .loading:
-          ProgressView()
+          PageLoading()
         }
       }
       .barTitleAfterHero(
@@ -159,33 +158,9 @@ struct LanguageUnitScreen: View {
             localized: "Unit", table: "Navigation",
             comment: "Title shown instead of a unit of a language plan until it can open")
       )
-      .toolbar {
-        ToolbarItem(placement: .primaryAction) {
-          Menu {
-            Button {
-              isReporting = true
-            } label: {
-              Label {
-                Text(
-                  "Report a problem", tableName: "Plan",
-                  comment: "Opens the feedback form about the unit page")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Label {
-              Text("Unit options", tableName: "Plan", comment: "Spoken label of the unit's … menu")
-            } icon: {
-              Image(systemName: "ellipsis")
-            }
-          }
-        }
-      }
-      .feedbackSheet(
-        isPresented: $isReporting,
-        context: FeedbackContext(contentID: chapterId, contentKind: .chapter, screen: "unit"),
-        isReport: true
+      .reportProblemMenu(
+        FeedbackContext(contentID: chapterId, contentKind: .chapter, screen: "unit"),
+        label: Text("Unit options", tableName: "Plan", comment: "Spoken label of the unit's … menu")
       )
       .loads(resources)
     }

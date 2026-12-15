@@ -66,6 +66,7 @@ struct PlacementTestFlow: View {
           .onAppear(perform: openOnAppear)
       }
     }
+    .trackQuestionTime($shownAt)
     .onDisappear {
       tasks.cancel()
       undoRequest.leave()

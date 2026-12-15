@@ -92,7 +92,7 @@ export function LanguagePlanTestFlow({
   const waitLeave = useWaitLeave(onboarding);
   useQuestionShown({ analytics, phase });
 
-  const audioArriving = useLevelTestAudio({
+  const audioPoll = useLevelTestAudio({
     onRead: (view) => {
       if (phase.kind === "test") {
         test.onView(phase.attemptId)(view);
@@ -118,7 +118,7 @@ export function LanguagePlanTestFlow({
       case "test":
         return (
           <LevelTestQuestion
-            audioArriving={audioArriving}
+            audioPoll={audioPoll}
             failures={shown.failures}
             onAnswer={test.onAnswer(shown)}
             onClose={() =>

@@ -5,7 +5,9 @@ import SwiftUI
 /// so the field never moves. Checked, the field takes its verdict's line and mark. Its label is for
 /// VoiceOver only: the question over the field already says what goes in it.
 struct NumericAnswerBox: View {
+  private var editor = NumericFieldEditor()
   @Binding var text: String
+  var locale: Locale = .appLanguage
   let unit: String?
   var unitLeads = false
   var rule: LocalizedStringResource?
@@ -40,12 +42,16 @@ struct NumericAnswerBox: View {
   }
 
   private var field: some View {
-    HStack(spacing: 8) {
-      if let unit, unitLeads {
+    let number = NumericFieldText(text, prefix: unitLeads ? unit : nil, locale: locale)
+    return HStack(spacing: 8) {
+      if let unit, unitLeads, number.displayed.isEmpty || number.prefix.isEmpty {
         Text(verbatim: unit).foregroundStyle(.mutedForeground).accessibilityHidden(true)
       }
 
-      TextField(text: $text, prompt: Text(verbatim: "")) {
+      LabeledTextField(
+        text: editor.binding(number, onChange: { text = $0 }), selection: editor.$selection,
+        prompt: Text(verbatim: "")
+      ) {
         label
       }
       // The decimal pad has no minus or slash, and an answer can be negative or a fraction.

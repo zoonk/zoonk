@@ -76,6 +76,10 @@ object ActivityFixtures {
                         notesAnswer(KeyboardFretboard.notes(answer.value.pitchClasses.map { it.toInt() }))
                     }
 
+                    is ActivityExpectedAnswer.ActivityExpectedTimelineValue -> {
+                        timelineAnswer(answer.value.targets.map { it.id to it.year })
+                    }
+
                     is ActivityExpectedAnswer.ActivityExpectedMoleculeValue -> {
                         expected.moleculeElements?.let(Molecule::findStructure)?.let(::moleculeAnswer)
                     }

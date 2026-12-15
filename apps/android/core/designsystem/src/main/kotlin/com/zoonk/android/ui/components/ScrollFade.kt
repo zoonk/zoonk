@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.CacheDrawScope
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -31,29 +33,11 @@ fun Modifier.fadingHorizontalScroll(
     state: ScrollState,
     leftInset: () -> Float = { 0f },
 ): Modifier =
-    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-        .drawWithContent {
-            drawContent()
-            val width = size.width
-            val fade = min(width * FADE_SHARE, FADE_WIDTH.toPx())
-            val reveal = REVEAL.toPx()
-            val start = fade * min(1f, state.value / reveal)
-            val end = fade * min(1f, (state.maxValue - state.value) / reveal)
-            if (width <= 0f || (start <= 0f && end <= 0f)) return@drawWithContent
-            val (left, right) = if (layoutDirection == LayoutDirection.Rtl) end to start else start to end
-            val inset = leftInset().coerceIn(0f, width) / width
-            drawRect(
-                Brush.horizontalGradient(
-                    0f to Color.Black,
-                    inset to Color.Black,
-                    inset to Color.Transparent,
-                    inset + left / width to Color.Black,
-                    (width - right) / width to Color.Black,
-                    1f to Color.Transparent,
-                ),
-                blendMode = BlendMode.DstIn,
-            )
-        }.layoutScrollSign()
+    horizontalFade(leftInset) { width ->
+        val fade = min(width * FADE_SHARE, FADE_WIDTH.toPx())
+        val reveal = REVEAL.toPx()
+        fade * min(1f, state.value / reveal) to fade * min(1f, (state.maxValue - state.value) / reveal)
+    }.layoutScrollSign()
         .horizontalScroll(state)
 
 val EditorScrollKey = SemanticsPropertyKey<() -> Int>("ZoonkEditorScroll")
@@ -121,3 +105,29 @@ private val FADE_WIDTH = 40.dp
 
 /** Main's `--scroll-fade-reveal`: a fade is whole within the last 16 dp of scroll toward its edge. */
 private val REVEAL = 16.dp
+
+internal fun Modifier.horizontalFade(
+    leftInset: () -> Float = { 0f },
+    edges: CacheDrawScope.(Float) -> Pair<Float, Float>,
+): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithCache {
+            val width = size.width
+            val (start, end) = edges(width)
+            if (width <= 0f || (start <= 0f && end <= 0f)) return@drawWithCache onDrawWithContent { drawContent() }
+            val (left, right) = if (layoutDirection == LayoutDirection.Rtl) end to start else start to end
+            val inset = leftInset().coerceIn(0f, width) / width
+            val mask =
+                Brush.horizontalGradient(
+                    0f to Color.Black,
+                    inset to Color.Black,
+                    inset to Color.Transparent,
+                    inset + left / width to Color.Black,
+                    (width - right) / width to Color.Black,
+                    1f to Color.Transparent,
+                )
+            onDrawWithContent {
+                drawContent()
+                drawRect(mask, blendMode = BlendMode.DstIn)
+            }
+        }

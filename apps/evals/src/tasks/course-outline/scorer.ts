@@ -119,6 +119,34 @@ function getKeptChapters({
   });
 }
 
+function missingSkills({
+  kept,
+  params,
+  uncoveredSkillKeys,
+}: {
+  kept: OutlineChapter[];
+  params: CourseOutlineParams;
+  uncoveredSkillKeys: string[];
+}) {
+  const taught = new Set(kept.flatMap((chapter) => chapter.skillKeys ?? []));
+  const requested = [...(params.requiredSkills ?? []), ...(params.extendSkills ?? [])];
+  return requested.filter(({ key }) => !taught.has(key) || uncoveredSkillKeys.includes(key));
+}
+
+function inspectOutline({
+  expected,
+  output,
+  params,
+}: {
+  expected: CourseOutlineExpected | undefined;
+  output: string;
+  params: CourseOutlineParams;
+}) {
+  const { chapters, uncoveredSkillKeys } = parseOutline(output);
+  const kept = getKeptChapters({ chapters, existingBand: expected?.existingBand === true, params });
+  return { chapters, kept, missing: missingSkills({ kept, params, uncoveredSkillKeys }) };
+}
+
 function checkOutline({
   expected,
   output,
@@ -128,8 +156,7 @@ function checkOutline({
   output: string;
   params: CourseOutlineParams;
 }): CodeCheckResult {
-  const { chapters, uncoveredSkillKeys } = parseOutline(output);
-  const kept = getKeptChapters({ chapters, existingBand: expected?.existingBand === true, params });
+  const { chapters, kept, missing } = inspectOutline({ expected, output, params });
   const { extendSkills = [], requiredSkills = [] } = params;
   const coversSkills = requiredSkills.length + extendSkills.length > 0;
   const toolName = expected?.tool;
@@ -159,14 +186,14 @@ function checkOutline({
     kept.some((chapter) => (chapter.tools ?? []).some((tool) => pattern.test(tool.name)));
 
   const dropped = chapters.length - kept.length;
-  const leavesSkillsOut = coversSkills && uncoveredSkillKeys.length > 0;
+  const leavesSkillsOut = missing.length > 0;
 
   const problems = [
     ...checked.problems,
     dropped > 0 && `Production would discard ${dropped} of ${chapters.length} chapters.`,
     !found && `No chapter names the tool the course practices with (${toolName}).`,
     leavesSkillsOut &&
-      `No chapter teaches ${uncoveredSkillKeys.length} required skill(s): ${uncoveredSkillKeys.join(", ")}.`,
+      `No chapter teaches ${missing.length} requested skill(s): ${missing.map(({ name, key }) => `${name} (${key})`).join(", ")}.`,
   ].filter((problem) => typeof problem === "string");
 
   return {
@@ -180,6 +207,14 @@ function checkOutline({
     problems,
     total,
   };
+}
+
+export function countUncoveredSkills({ output, testCase }: Parameters<TaskCodeChecks>[0]) {
+  return inspectOutline({
+    expected: testCase.expected as CourseOutlineExpected | undefined,
+    output,
+    params: testCase.userInput as CourseOutlineParams,
+  }).missing.length;
 }
 
 export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = ({

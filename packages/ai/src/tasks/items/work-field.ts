@@ -4,7 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import systemPrompt from "./work-field.prompt.md";
 import { WORK_FIELDS } from "./work-fields";
 
@@ -55,7 +55,13 @@ export async function classifyWorkField({
   ...input
 }: WorkFieldParams) {
   const userPrompt = buildUserPrompt(input);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("work-field"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

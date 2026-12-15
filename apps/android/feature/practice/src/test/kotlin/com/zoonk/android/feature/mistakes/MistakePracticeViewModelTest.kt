@@ -10,13 +10,17 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.segments
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.TaskSegment
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.MistakePracticeProgress
+import com.zoonk.api.models.MistakePracticeProgress.Verdict
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +33,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -106,7 +111,7 @@ class MistakePracticeViewModelTest {
             assertEquals(listOf(showing(FIRST_MISTAKE), showing(SECOND_MISTAKE)), api.answers.map { it.showing })
             assertEquals(listOf(FIRST_ANSWER, SECOND_ANSWER).map(UUID::fromString), api.finishes.single().answerIds)
             assertEquals(true, api.finishes.single().ended)
-            assertEquals(completion(), viewModel.now.end?.summary)
+            assertEquals(completion(), viewModel.now.summary)
         }
 
     private fun TestScope.playToEnd(viewModel: MistakePracticeViewModel) {
@@ -139,6 +144,7 @@ class MistakePracticeViewModelTest {
             )
             assertEquals(RunPhase.Answering, viewModel.now.run.phase)
             assertEquals(emptyList<UUID>(), viewModel.now.answerIds)
+            assertEquals(api.read.roundId, viewModel.now.read.roundId)
         }
 
     @Test
@@ -164,7 +170,7 @@ class MistakePracticeViewModelTest {
             val api = FakeMistakesApi(practice())
             val viewModel = viewModel(api, key = PracticeKey(goalId = null, blockId = blockId))
 
-            viewModel.beginEmpty()
+            started(viewModel)
             advanceUntilIdle()
 
             assertEquals(blockId, api.finishes.single().blockId)
@@ -179,15 +185,15 @@ class MistakePracticeViewModelTest {
             api.finish = { throw ApiException(ApiError.Network) }
             val viewModel = viewModel(api, key = PracticeKey(goalId = null, blockId = UUID.randomUUID()))
 
-            viewModel.beginEmpty()
+            started(viewModel)
             advanceUntilIdle()
-            assertNull(viewModel.now.end)
+            assertNull(viewModel.now.summary)
             assertEquals(1, viewModel.now.finishFailures)
 
             api.finish = { completion() }
             viewModel.retryFinish()
             advanceUntilIdle()
-            assertEquals(completion(), viewModel.now.end?.summary)
+            assertEquals(completion(), viewModel.now.summary)
         }
 
     @Test
@@ -198,12 +204,9 @@ class MistakePracticeViewModelTest {
             val viewModel = viewModel(api, key = PracticeKey(goalId = null, mockId = mockId))
             started(viewModel)
 
-            viewModel.answer()
-            advanceUntilIdle()
-            viewModel.leave()
-            advanceUntilIdle()
+            playToEnd(viewModel)
 
-            val run = api.answers.single().run
+            val run = api.answers.first().run
             assertEquals(mockId, run?.mockId)
             assertNull(run?.goalId)
             val finish = api.finishes.single()
@@ -280,6 +283,35 @@ class MistakePracticeViewModelTest {
         }
 
     @Test
+    fun reopeningPicksUpAnotherDevicesProgressEvenAfterLeavingWithoutAWrite() =
+        runTest(dispatcher) {
+            val api = FakeMistakesApi(twoMistakes)
+            val store = MistakesStore(api, AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))) { "UTC" }
+
+            fun visit() =
+                MistakePracticeViewModel(PracticeKey(null), store, noChoices(), FakeSession(null), SavedStateHandle(), now = { 0L })
+            val first = visit()
+            started(first)
+            first.leave()
+            advanceUntilIdle()
+            api.read =
+                practice(practiceEntry(SECOND_MISTAKE, practiceQuestion(SECOND))).copy(
+                    progress =
+                        listOf(
+                            MistakePracticeProgress(UUID.fromString(FIRST_ANSWER), disputed = false, fixed = 1, verdict = Verdict.RIGHT),
+                        ),
+                )
+            val next = started(visit())
+            assertEquals(1, next.place)
+            assertEquals(
+                SECOND,
+                next.read.questions
+                    .single()
+                    .itemId,
+            )
+        }
+
+    @Test
     fun anAnswerSentAgainKeepsItsAttempt() =
         runTest(dispatcher) {
             var clock = 0L
@@ -332,11 +364,10 @@ class MistakePracticeViewModelTest {
         }
 
     @Test
-    fun endingEarlyCountsWhatWasAnsweredEvenWhenTheCountFails() =
+    fun leavingAfterAnAnswerKeepsTheRoundOpen() =
         runTest(dispatcher) {
             val api = FakeMistakesApi(twoMistakes)
             api.answer = { practiceFeedback(answerId = FIRST_ANSWER) }
-            api.finish = { throw ApiException(ApiError.Network) }
             val viewModel = viewModel(api)
             started(viewModel)
 
@@ -346,9 +377,122 @@ class MistakePracticeViewModelTest {
             viewModel.leave()
             advanceUntilIdle()
 
-            assertEquals(listOf(listOf(UUID.fromString(FIRST_ANSWER))), api.finishes.map { it.answerIds })
-            assertEquals(RunPhase.Finishing, viewModel.now.run.phase)
-            assertNull(requireNotNull(viewModel.now.end).summary)
+            assertTrue(api.finishes.isEmpty())
+            assertTrue(viewModel.closed.value)
+        }
+
+    @Test
+    fun resumingKeepsTheEarlierGradesAndAllIdsButExcludesDisputesFromTheScore() =
+        runTest(dispatcher) {
+            val first = UUID.fromString(FIRST_ANSWER)
+            val second = UUID.fromString(SECOND_ANSWER)
+            val key = PracticeKey(goalId = UUID.randomUUID(), skillId = UUID.randomUUID())
+            val read =
+                practice(practiceEntry(FIRST_MISTAKE, practiceQuestion(FIRST))).copy(
+                    progress =
+                        listOf(
+                            MistakePracticeProgress(first, disputed = false, fixed = 1, verdict = Verdict.RIGHT),
+                            MistakePracticeProgress(second, disputed = true, fixed = 0, verdict = Verdict.READ),
+                        ),
+                )
+            val api = FakeMistakesApi(read)
+            val viewModel = viewModel(api, key = key)
+            val resumed = started(viewModel)
+            assertEquals(2, resumed.place)
+            assertEquals(MomentScore(1, 1), resumed.score)
+            playToEnd(viewModel)
+            val run = requireNotNull(api.answers.single().run)
+            assertEquals(read.roundId, run.roundId)
+            assertEquals(key.skillId, run.skillId)
+            assertEquals(listOf(first, second), run.answerIds)
+            assertEquals(MomentScore(2, 2), viewModel.now.score)
+            assertEquals(read.roundId, api.finishes.single().roundId)
+            assertEquals(
+                listOf(first, second),
+                api.finishes
+                    .single()
+                    .answerIds
+                    .take(2),
+            )
+        }
+
+    @Test
+    fun staleAnswerReloadsWithoutResendingAndFinishesEvenAnUncheckedOnlyRound() =
+        runTest(dispatcher) {
+            val api = FakeMistakesApi(twoMistakes)
+            val viewModel = viewModel(api)
+            started(viewModel)
+            api.answer = { throw ApiException(ApiError.Unavailable, status = 422) }
+            api.read =
+                practice().copy(
+                    roundId = twoMistakes.roundId,
+                    progress = listOf(MistakePracticeProgress(null, disputed = false, fixed = 0, verdict = Verdict.READ)),
+                )
+            api.finish = { throw ApiException(ApiError.Network) }
+            viewModel.answer()
+            advanceUntilIdle()
+            assertNull(viewModel.state.value)
+            started(viewModel)
+            advanceUntilIdle()
+            assertEquals(1, api.answers.size)
+            assertEquals(emptyList<UUID>(), api.finishes.single().answerIds)
+            assertEquals(MomentScore(0, 0), viewModel.now.score)
+            assertTrue(viewModel.now.unsaved)
+            api.finish = { completion() }
+            viewModel.retryFinish()
+            advanceUntilIdle()
+            assertEquals(api.finishes.first(), api.finishes.last())
+            assertEquals(completion(), viewModel.now.summary)
+        }
+
+    @Test
+    fun aSecondStaleFinishWaitsForRetryInsteadOfReopeningTheSameRoundForever() =
+        runTest(dispatcher) {
+            val read =
+                practice().copy(
+                    progress =
+                        listOf(
+                            MistakePracticeProgress(UUID.fromString(FIRST_ANSWER), disputed = false, fixed = 1, verdict = Verdict.RIGHT),
+                        ),
+                )
+            val api = FakeMistakesApi(read, finish = { throw ApiException(ApiError.Unavailable, status = 422) })
+            val viewModel = viewModel(api)
+            started(viewModel)
+            advanceUntilIdle()
+            assertNull(viewModel.state.value)
+            started(viewModel)
+            advanceUntilIdle()
+            assertTrue(viewModel.now.unsaved)
+            assertEquals(2, api.finishes.size)
+        }
+
+    @Test
+    fun continuingAnAutomaticRecapOpensTheQuestionAndSendsItsScopeOnlyOnce() =
+        runTest(dispatcher) {
+            val lesson = ApiJson.parseToJsonElement("""{"id":"$OTHER","title":"Planets","ideas":["A planet orbits a star."]}""").jsonObject
+            val drill = drill("reteach", lesson)
+            val read =
+                practice(
+                    practiceEntry(FIRST_MISTAKE, practiceQuestion(FIRST), drill = drill, ideasFirst = true),
+                    practiceEntry(SECOND_MISTAKE, practiceQuestion(SECOND), drill = drill, ideasFirst = false),
+                )
+            val api = FakeMistakesApi(read)
+            val key = PracticeKey(goalId = UUID.randomUUID(), skillId = UUID.randomUUID())
+            val viewModel = viewModel(api, key = key)
+            assertEquals(DrillStage.Ideas, started(viewModel).run.stage)
+            viewModel.startDrill()
+            assertEquals(DrillStage.Open, viewModel.now.run.stage)
+            viewModel.startDrill()
+            advanceUntilIdle()
+            val sent = api.ideas.single()
+            assertEquals(read.roundId, sent.roundId)
+            assertEquals(FIRST_MISTAKE, sent.mistakeId.toString())
+            assertEquals(key.skillId, sent.skillId)
+            assertEquals(key.goalId, sent.goalId)
+            viewModel.answer()
+            advanceUntilIdle()
+            viewModel.next(viewModel.now.read.questions)
+            assertEquals(DrillStage.Open, viewModel.now.run.stage)
         }
 
     @Test
@@ -403,9 +547,7 @@ class MistakePracticeViewModelTest {
             val viewModel = viewModel(api)
             started(viewModel)
 
-            viewModel.answer()
-            advanceUntilIdle()
-            viewModel.leave()
+            playToEnd(viewModel)
             runCurrent()
             viewModel.leave()
             runCurrent()
@@ -418,7 +560,7 @@ class MistakePracticeViewModelTest {
         }
 
     @Test
-    fun leavingWhileAnAnswerIsCheckedEndsTheRunOnceItsBack() =
+    fun leavingWhileAnAnswerIsCheckedWaitsAndKeepsTheRoundOpen() =
         runTest(dispatcher) {
             val checked = CompletableDeferred<Unit>()
             val api = FakeMistakesApi(twoMistakes)
@@ -434,16 +576,12 @@ class MistakePracticeViewModelTest {
             viewModel.leave()
             runCurrent()
             assertEquals(0, api.finishes.size)
+            assertEquals(false, viewModel.closed.value)
 
             checked.complete(Unit)
             advanceUntilIdle()
-            assertEquals(
-                1,
-                api.finishes
-                    .single()
-                    .answerIds.size,
-            )
-            assertEquals(RunPhase.Finishing, viewModel.now.run.phase)
+            assertTrue(api.finishes.isEmpty())
+            assertTrue(viewModel.closed.value)
         }
 
     @Test

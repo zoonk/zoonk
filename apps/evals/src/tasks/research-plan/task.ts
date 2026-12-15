@@ -22,7 +22,7 @@ export const researchPlanTask: Task<
     first: "cost",
     reads: "Code: search queries for the research workflow",
     reason: "Search hints only; the cheaper model scored nearly the same",
-    waits: "A learner waits on a new exam goal; refreshes in the background",
+    waits: "The workflow prepares searches within minutes of a new exam goal",
   },
   score: scoreResearchPlan,
   testCases: TEST_CASES,

@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let timeline = ActivityRenderer(
     template: "timeline",
-    grade: ActivityExpectedAnswer.grader(TimelineFields.self) { $0.expected },
+    grade: TimelineFields.grade,
     explain: { (_: ActivityChecked, fields: TimelineFields) in
       AnyView(TimelineGaps(fields: fields))
     },
@@ -24,7 +24,7 @@ private struct TimelineCanvas: View {
     self.fields = fields
     self.context = context
     _placements = ActivityState(
-      wrappedValue: TimelineScale.restoredPlacements(fields, answer: context.answer), "placements")
+      wrappedValue: context.answer?.timelinePlacements ?? [], "placements")
   }
 
   private var isChecked: Bool {
@@ -46,7 +46,7 @@ private struct TimelineCanvas: View {
 
       if !isExploring {
         VStack(spacing: 8) {
-          ForEach(track.filter { item in placements.contains { $0.id == item.event.id } }) {
+          ForEach(track) {
             item in
             eventRow(item)
           }
@@ -54,20 +54,17 @@ private struct TimelineCanvas: View {
 
         // Checked, what was under the line keeps its room, so the line and the page hold still.
         if let next = unplaced.first {
-          VStack(alignment: .leading, spacing: 8) {
-            ActivityCaption(
-              Text(
-                "\(fields.events.count - unplaced.count) of \(fields.events.count) events placed",
-                tableName: "Activities"))
-
-            Button {
-              placements.append(
-                TimelineScale.Placement(
-                  id: next.id,
-                  year: TimelineScale.snapYear(
-                    Double(fields.start + fields.end) / 2, start: fields.start, end: fields.end)))
-              report()
-            } label: {
+          let count = fields.events.count - unplaced.count
+          Button {
+            placements.append(
+              TimelineScale.Placement(
+                id: next.id,
+                year: TimelineScale.snapYear(
+                  Double(TimelineScale.index(fields.start) + TimelineScale.index(fields.end)) / 2,
+                  start: fields.start, end: fields.end)))
+            report()
+          } label: {
+            HStack {
               Label {
                 LessonRichText(
                   String(
@@ -76,9 +73,14 @@ private struct TimelineCanvas: View {
                 Image(systemName: "plus")
               }
               .frame(maxWidth: .infinity, alignment: .leading)
+              ActivityCaption(Text(verbatim: "\(count) / \(fields.events.count)"))
+                .accessibilityHidden(true)
             }
-            .buttonStyle(ActivityTileStyle(mark: .plain))
           }
+          .buttonStyle(ActivityTileStyle(mark: .plain))
+          .accessibilityValue(
+            Text("\(count) of \(fields.events.count) events placed", tableName: "Activities")
+          )
           .opacity(isChecked ? 0 : 1)
           .disabled(isChecked)
           .accessibilityHidden(isChecked)
@@ -125,7 +127,13 @@ private struct TimelineCanvas: View {
         Image(systemName: mark.symbol ?? "xmark")
           .foregroundStyle(mark == .right ? Color.success : Color.destructive)
           .opacity(mark.symbol == nil ? 0 : 1)
-          .accessibilityHidden(true)
+          .accessibilityHidden(item.isRight == nil)
+          .accessibilityLabel(
+            mark == .right
+              ? Text(
+                "Correct", tableName: "Player",
+                comment: "[word-status] VoiceOver: a checked word in its right place")
+              : Text("Incorrect", tableName: "Player"))
       }
 
       // The slider's room stays once the real year shows, so the row keeps its size.
@@ -133,24 +141,37 @@ private struct TimelineCanvas: View {
         VStack(alignment: .leading, spacing: 6) {
           Slider(
             value: Binding(
-              get: { Double(guess) },
+              get: { Double(TimelineScale.index(guess)) },
               set: {
                 move(event.id, to: TimelineScale.snapYear($0, start: fields.start, end: fields.end))
               }),
             // Years snap in the binding rather than with a step, which would draw a tick per year
             // under the track.
-            in: Double(fields.start)...Double(fields.end)
+            in: Double(TimelineScale.index(fields.start))...Double(TimelineScale.index(fields.end))
           ) {
             Text(verbatim: LessonRichText.spoken(event.label))
           }
-          .accessibilityValue(Text(verbatim: formatYear(guess)))
+          .chartsAdjustable(
+            label: Text(verbatim: LessonRichText.spoken(event.label)), value: formatYear(guess),
+            isEnabled: !showsTruth
+          ) { steps in
+            let step = TimelineScale.yearStep(start: fields.start, end: fields.end)
+            let next = TimelineScale.year(TimelineScale.index(guess) + steps * step)
+            move(event.id, to: min(fields.end, max(fields.start, next)))
+          }
 
           ChartsSliderScale(
             min: formatYear(fields.start), max: formatYear(fields.end))
 
-          Text(formatYear(guess))
-            .typeStyle(.body.weight(.semibold).monospaced())
-            .accessibilityHidden(true)
+          HStack {
+            adjustment(item, by: -1)
+            Spacer()
+            Text(formatYear(guess))
+              .typeStyle(.body.weight(.semibold).monospaced())
+              .accessibilityHidden(true)
+            Spacer()
+            adjustment(item, by: 1)
+          }
         }
         .opacity(showsTruth ? 0 : 1)
         .disabled(showsTruth)
@@ -176,6 +197,19 @@ private struct TimelineCanvas: View {
     .accessibilityElement(children: showsTruth ? .combine : .contain)
   }
 
+  private func adjustment(_ item: TimelineFields.TrackEvent, by amount: Int) -> some View {
+    let year = TimelineScale.year(TimelineScale.index(item.guess) + amount)
+    return Button {
+      move(item.id, to: year)
+    } label: {
+      Image(systemName: amount < 0 ? "minus" : "plus").frame(width: 44, height: 44)
+    }
+    .accessibilityLabel(
+      Text(verbatim: LessonRichText.spoken(item.event.label) + " · " + formatYear(year))
+    )
+    .disabled(year < fields.start || year > fields.end)
+  }
+
   private func background(_ mark: ActivityTileMark) -> Color {
     switch mark {
     case .right: Color.success.opacity(0.1)
@@ -185,7 +219,9 @@ private struct TimelineCanvas: View {
   }
 
   private func move(_ id: String, to year: Int) {
-    guard !showsTruth, let index = placements.firstIndex(where: { $0.id == id }) else {
+    guard !showsTruth, year >= fields.start, year <= fields.end,
+      let index = placements.firstIndex(where: { $0.id == id })
+    else {
       return
     }
 
@@ -199,12 +235,13 @@ private struct TimelineCanvas: View {
     }
 
     context.setAnswer(
-      placements.count == fields.events.count ? .order(TimelineScale.placedOrder(placements)) : nil)
+      placements.count == fields.events.count ? .timeline(placements) : nil)
   }
 
   private var marks: [TimelineAxis.Mark] {
     let anchors = fields.anchors.map {
-      TimelineAxis.Mark(label: $0.label, year: $0.year, guess: nil, kind: .anchor)
+      TimelineAxis.Mark(
+        label: $0.label + " · " + formatYear($0.year), year: $0.year, guess: nil, kind: .anchor)
     }
     let events =
       isExploring
@@ -223,7 +260,11 @@ private struct TimelineCanvas: View {
 
   private var axisDescription: Text {
     let dated = marks.sorted { $0.year < $1.year }
-      .map { "\(LessonRichText.spoken($0.label)): \(formatYear($0.year))" }
+      .map {
+        $0.kind == .anchor
+          ? LessonRichText.spoken($0.label)
+          : "\(LessonRichText.spoken($0.label)): \(formatYear($0.year))"
+      }
       .joined(separator: ". ")
 
     return Text(
@@ -262,7 +303,8 @@ private struct TimelineAxis: View {
       let width = size.width - inset * 2
       let axisY = rowHeight + 4
       let x = { (year: Int) in
-        inset + width * Double(year - fields.start) / Double(max(fields.end - fields.start, 1))
+        inset + width * Double(TimelineScale.yearsBetween(fields.start, year))
+          / Double(max(TimelineScale.yearsBetween(fields.start, fields.end), 1))
       }
 
       context.stroke(
@@ -306,7 +348,7 @@ private struct TimelineAxis: View {
               $0.move(to: CGPoint(x: x(guess), y: axisY))
               $0.addLine(to: CGPoint(x: x(mark.year), y: axisY))
             },
-            with: .color(Color.destructive.opacity(0.5)), lineWidth: 4)
+            with: .color(Color.primary.opacity(0.5)), lineWidth: 4)
           dot(context, at: CGPoint(x: x(guess), y: axisY), color: .primary, filled: false)
         }
 

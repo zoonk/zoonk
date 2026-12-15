@@ -2,6 +2,7 @@
 
 import { COLUMN_CONTENT_CLASS } from "@/components/public/column-screen";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { Page } from "@zoonk/learn/_components/page";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
@@ -28,8 +29,8 @@ function CodeReadout({ userCode }: { userCode: string }) {
   const t = useExtracted("deviceLogin");
 
   return (
-    <div className="flex justify-center">
-      <p className="rounded-xl border px-6 py-3 font-mono text-3xl font-medium tracking-[0.2em] sm:text-4xl">
+    <div className="@container flex justify-center">
+      <p className="max-w-full rounded-xl border px-6 py-3 font-mono text-3xl font-medium tracking-[0.2em] wrap-anywhere sm:text-4xl @max-xs:px-3 @max-xs:text-xl @max-xs:tracking-normal">
         <span className="sr-only">{t("Check that it matches the code in your terminal.")} </span>
         {userCode}
       </p>
@@ -219,7 +220,7 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
 
   return (
     <form action={formAction} className="contents">
-      <div className={cn(COLUMN_CONTENT_CLASS, "flex flex-1 flex-col gap-8")}>
+      <Page className={cn(COLUMN_CONTENT_CLASS, "flex-1 gap-8")}>
         {userCode ? (
           <CodeReadout userCode={userCode} />
         ) : (
@@ -241,7 +242,7 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
             message: "Didn't start this login? Deny it.",
           })}
         </p>
-      </div>
+      </Page>
 
       <BottomBar note={failed && <FailureNote failure={failed.failure} id={errorId} />}>
         <DecisionButtons approveId={approveId} hasCode={Boolean(code.trim())} />

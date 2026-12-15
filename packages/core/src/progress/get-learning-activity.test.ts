@@ -1,9 +1,8 @@
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getLearningActivity, getStudiedActivity } from "./get-learning-activity";
+import { getLearningActivity } from "./get-learning-activity";
 import { getRequestProgressDateContext } from "./get-request-date-context";
 
 const CURRENT_DATE = new Date("2025-01-10T00:00:00Z");
@@ -71,6 +70,7 @@ describe("authenticated users", () => {
     ).toStrictEqual({
       date: new Date("2025-01-05T00:00:00Z"),
       lessonCompletions: 3,
+      studied: true,
       timeSpentSeconds: 120,
     });
 
@@ -79,6 +79,7 @@ describe("authenticated users", () => {
     ).toStrictEqual({
       date: new Date("2025-01-06T00:00:00Z"),
       lessonCompletions: 0,
+      studied: false,
       timeSpentSeconds: 0,
     });
 
@@ -87,6 +88,7 @@ describe("authenticated users", () => {
     ).toStrictEqual({
       date: new Date("2025-01-07T00:00:00Z"),
       lessonCompletions: 2,
+      studied: true,
       timeSpentSeconds: 300,
     });
 
@@ -95,17 +97,11 @@ describe("authenticated users", () => {
     ).toStrictEqual({
       date: new Date("2025-01-09T00:00:00Z"),
       lessonCompletions: 1,
+      studied: true,
       timeSpentSeconds: 0,
     });
 
-    const { result: studied, writes } = await countDatabaseStatements(getStudiedActivity);
-
-    expect(writes).toBe(0);
-    expect(studied?.activity.days).toContainEqual({ date: new Date("2025-01-06"), studied: false });
-    expect(studied?.activity.days).toContainEqual({ date: new Date("2025-01-09"), studied: true });
-    expect(studied?.activity.days.filter((day) => day.studied)).toHaveLength(4);
-
-    expect(result?.days.filter((day) => day.lessonCompletions > 0)).toHaveLength(4);
+    expect(result?.days.filter((day) => day.studied)).toHaveLength(4);
 
     expect(result?.days.some((day) => day.date < new Date("2024-01-07T00:00:00Z"))).toBe(false);
   });
@@ -124,6 +120,7 @@ describe("authenticated users", () => {
     expect(result?.days.at(-1)).toStrictEqual({
       date: new Date("2025-01-11T00:00:00Z"),
       lessonCompletions: 1,
+      studied: true,
       timeSpentSeconds: 0,
     });
   });

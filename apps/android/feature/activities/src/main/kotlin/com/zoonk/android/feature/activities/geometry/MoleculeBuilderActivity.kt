@@ -674,7 +674,11 @@ private fun MoleculeStructure(
         )
     }
     Text(
-        pluralStringResource(R.plurals.activities_geometry_molecule_bonds_in_all, total, total),
+        buildList {
+            add(pluralStringResource(R.plurals.activities_geometry_molecule_bonds_in_all, total, total))
+            if (structure.bonds.any { it.order == 2 }) add(stringResource(R.string.activities_geometry_molecule_count_double))
+            if (structure.bonds.any { it.order == 3 }) add(stringResource(R.string.activities_geometry_molecule_count_triple))
+        }.joinSentences(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )

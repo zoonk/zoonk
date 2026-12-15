@@ -725,13 +725,16 @@
     color-scheme: light dark;
   }
 
-  /*
-   * An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves.
-   * A lesson or task fills the window and scrolls inside itself, so it keeps the whole width, also
-   * when it opens over a page (`data-task-layer`).
-   */
-  :root:has([data-slot="learn-shell"]):not(:has([data-task-layer])) {
+  /* An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves. */
+  :root:has([data-slot="learn-shell"], [data-slot="public-page"]):not(:has([data-task-layer])) {
     scrollbar-gutter: stable;
+  }
+
+  /* A sidebar can fold its rows into the page. Keep room for that scrollbar from the first paint. */
+  @media (width >= 64rem) {
+    :root:has([data-aside]) {
+      scrollbar-gutter: stable;
+    }
   }
 
   /*
@@ -1015,22 +1018,35 @@
       &[data-slot="question-actions"] {
         gap: 8px;
 
+        & > [data-size^="icon"],
         & > [data-slot="bottom-bar-back"] > *,
         & > [data-slot="bottom-bar-ask"] > * {
-          width: max(44px, 1.75rem);
+          width: clamp(44px, 16cqi, 1.75rem);
           height: auto;
           min-height: max(44px, 1.75rem);
           align-self: stretch;
         }
 
-        & > [data-slot="question-main-action"],
+        & > [data-enter] {
+          flex-basis: 0;
+          overflow-wrap: anywhere;
+        }
+
+        @container bottom-bar (width < 12rem) {
+          &:has(> [data-size^="icon"]):has(> [data-slot="bottom-bar-ask"] > *) > [data-enter] {
+            order: 1;
+            flex-basis: 100%;
+          }
+        }
+
+        & > [data-enter],
         & > [data-slot="bottom-bar-secondary"] > [data-slot="question-dont-know"] {
           padding: 8px;
           height: auto;
           min-height: 44px;
         }
 
-        & > [data-slot="question-main-action"]:has(> [data-slot="key-hint"]) {
+        & > [data-enter]:has(> [data-slot="key-hint"]) {
           & > [data-slot="key-hint"] {
             display: none;
           }

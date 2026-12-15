@@ -39,6 +39,7 @@ vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", async (importOriginal) =
 // Steps upload to Vercel Blob, which has no store in tests.
 vi.mock("@vercel/blob", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  del: vi.fn(),
   put: vi.fn(async (pathname: string) => ({
     pathname,
     url: `https://blob.test/${randomUUID()}/${pathname}`,

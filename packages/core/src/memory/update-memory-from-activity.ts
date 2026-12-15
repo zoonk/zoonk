@@ -64,7 +64,14 @@ async function proposeFacts({
   today: string;
 }) {
   const { language, read } = extraction;
-  const { data, provenance } = await extractMemoryFacts({ ...read, analytics, language, today });
+
+  const { data, provenance } = await extractMemoryFacts({
+    ...read,
+    analytics,
+    language,
+    today,
+    wait: read.source === "chat" ? "soon" : "later",
+  });
 
   return { facts: data.facts, provenance };
 }
@@ -126,7 +133,8 @@ async function rememberInOrder({
 export async function proposeMemoryUpdate(
   request: MemoryUpdateRequest,
 ): Promise<ProposedMemoryUpdate | null> {
-  const { goalId, timeZone, userId } = request;
+  const { source, timeZone, userId } = request;
+  const goalId = source.kind === "onboarding" ? source.goalId : request.goalId;
 
   const [enabled, extraction] = await Promise.all([
     isMemoryEnabled(userId),
@@ -153,6 +161,7 @@ export async function proposeMemoryUpdate(
   return {
     candidates: toMemoryCandidates({ facts, today }),
     context: {
+      goalId: goalId ?? undefined,
       language: extraction.language,
       provenance: toProvenanceData(provenance),
       source: extraction.source,

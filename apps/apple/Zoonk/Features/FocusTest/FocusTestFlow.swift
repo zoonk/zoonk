@@ -69,6 +69,7 @@ struct FocusTestFlow: View {
         StepLoading()
       }
     }
+    .trackQuestionTime($shownAt)
     .onAppear {
       if opening == nil {
         opening = store.openingPlacement(goalID: goalID)

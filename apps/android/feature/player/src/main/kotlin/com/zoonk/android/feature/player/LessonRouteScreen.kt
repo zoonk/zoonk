@@ -85,6 +85,7 @@ import com.zoonk.android.feature.tutor.rememberTutorAccess
 import com.zoonk.android.feature.tutor.tutorIdentity
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -111,6 +112,10 @@ fun LessonRouteScreen(
         if (cachedOnEntry) resource.refresh()
     }
     val session by app.sessions.state.collectAsStateWithLifecycle()
+    if (!session.isResolved) {
+        LessonFrame(title = null, onClose = navigator::closeTask, scrolls = false) { PageLoading() }
+        return
+    }
     val signedIn = session is SessionState.SignedIn
     val scope = rememberCoroutineScope()
     val exits =
@@ -224,6 +229,7 @@ internal fun PlayingLesson(
             )
         }
     VisitOf(viewModel.visit)
+    ActOn(viewModel.soundSaveFailed) { app.snackbars.show(R.string.settings_preferences_save_failed) }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = (session as? SessionState.SignedIn)?.session
     val played by viewModel.state.collectAsStateWithLifecycle()

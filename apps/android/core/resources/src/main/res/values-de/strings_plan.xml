@@ -151,6 +151,7 @@
   "plan_exam_date_not_set": "e9df05d04196be8ab8c3f926552c8b7c6d9edecbddf02a3df87e6cb13db21e0d",
   "plan_exam_day_about": "8883313853928433b7036ac362ddafc162c0878d1d5a280bbc5a585848a4a991",
   "plan_exam_day_on": "cb22a6a43ea8703970cf1c4e0c5260b16a8dedc4398ae5ab2c593cef96db6f60",
+  "plan_exam_replace_subject": "132992fe56c906175331c02cda9557cd46e6b02640535b0c021aafa6ae17b5ed",
   "plan_extra_offer_title": "a7e9567f6e6eab0cbe9173426b2642ae84a015d4dd7906b93d3ec95f336892e8",
   "plan_far_explain": "2f81ecc559950fa457ca9452f8724b29291bc9f7ba9a64d1542c3a8a49fd2024",
   "plan_far_lessons": "d0a81aef8bc53432792c763ae7a5459937db7f16bb87a6b38080279f6db0e6ec",
@@ -240,8 +241,8 @@
   "plan_save_failed": "507da7b1a0c223b5d089cf16dd020631e75f8e19599cc220e2ee576aeffee520",
   "plan_score_band": "3424e5f0fb041098ba75e33f16c1310a022efc7d0e276750b9baf6836c0774be",
   "plan_score_band_range": "a187295df9866e6745017b9b2f636d1fddba531b43af5f962b83f51793791c78",
-  "plan_score_percent": "549d7473d84de9bb35618f31d0c0cce36b2b2905603076d05699dc180aa86d2d",
-  "plan_score_percent_range": "0af58cd17b0a9b65a2de7c49ce2ebd60550a9e8e35a59fc32283ded511cfa4ec",
+  "plan_score_percent": "3c82f1db6b41fac5c93457f1d8ab5b61ad850ff1ebe837f605a6d7b638b357d2",
+  "plan_score_percent_range": "2b35f4b116e68a40285d70996268755af2b80c5cf66a1760aaa6dba994b242d9",
   "plan_score_range": "ff14ce8f5b0765ea90618776915ac37d3a163ffaefef6eadec5d9e7d2e1908ba",
   "plan_setup_left_description": "5c7e7a22a90c2268d2e370abd4086dccae2c24943d8e27d2e4ac91550a081363",
   "plan_setup_left_title": "29da66c6956fd94d5a83a5ffda9e77f16bab4976b1870e49f3610b28a1855a8d",
@@ -473,8 +474,8 @@
         <item quantity="one">Basierend auf %d Wiederholung aller Themen</item>
         <item quantity="other">Basierend auf %d Wiederholungen aller Themen</item>
     </plurals>
-    <string name="plan_score_percent">%1$s%%</string>
-    <string name="plan_score_percent_range">%1$s%% bis %2$s%%</string>
+    <string name="plan_score_percent">%1$s %%</string>
+    <string name="plan_score_percent_range">%1$s %% bis %2$s %%</string>
     <string name="plan_score_band">Bandwert %1$s</string>
     <string name="plan_score_band_range">Bandwert %1$s bis %2$s</string>
     <string name="plan_score_range">%1$s bis %2$s</string>
@@ -610,6 +611,8 @@
     <string name="plan_exam_choice_question">%1$s: Welches Fach wählst du für die Prüfung?</string>
     <!-- %1$s is a group of the exam's subjects of which each candidate takes several, such as the modules of a course. -->
     <string name="plan_exam_choice_question_several">%1$s: Welche wählst du?</string>
+    <!-- The learner named a subject that could not be matched to the exam. -->
+    <string name="plan_exam_replace_subject">Welches Fach möchtest du statt „%1$s“ wählen?</string>
     <string name="plan_exam_choice_not_set">Nicht angegeben</string>
     <string name="plan_prerequisites">Voraussetzungen</string>
     <string name="plan_prerequisites_description">Worauf deine Themen aufbauen. Wähle, wie viel du lernen möchtest.</string>

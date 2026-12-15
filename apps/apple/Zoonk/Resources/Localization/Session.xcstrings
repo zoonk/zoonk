@@ -43,7 +43,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", w przygotowaniu"
+            "value" : ", w przygotowaniu"
           }
         },
         "pt" : {
@@ -399,7 +399,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · z %2$@ do %3$@"
+            "value" : "%1$@ · z %2$@ do %3$@"
           }
         },
         "pt" : {
@@ -458,7 +458,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wkracza w kolejny etap rozwoju!"
+            "value" : "%@ wkracza w kolejny etap rozwoju!"
           }
         },
         "pt" : {
@@ -834,25 +834,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dni w tym tygodniu"
+                  "value" : "%lld dni w tym tygodniu"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dni w tym tygodniu"
+                  "value" : "%lld dni w tym tygodniu"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dzień w tym tygodniu"
+                  "value" : "%lld dzień w tym tygodniu"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dnia w tym tygodniu"
+                  "value" : "%lld dnia w tym tygodniu"
                 }
               }
             }
@@ -1817,7 +1817,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ukończono %arg z %2$lld"
+                      "value" : "Ukończono %arg z %2$lld"
                     }
                   }
                 }
@@ -2078,25 +2078,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -3791,7 +3791,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary z podnoszonymi szkłami!"
+            "value" : "Okulary z podnoszonymi szkłami!"
           }
         },
         "pt" : {
@@ -4204,7 +4204,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za poprawną odpowiedź na wcześniejszy błąd w innym dniu."
+            "value" : "Za poprawną odpowiedź na wcześniejszy błąd w innym dniu."
           }
         },
         "pt" : {
@@ -4499,7 +4499,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za wygranie ostatniego wyzwania w twoim planie."
+            "value" : "Za wygranie ostatniego wyzwania w twoim planie."
           }
         },
         "pt" : {
@@ -4558,7 +4558,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po poprawnej odpowiedzi zagadnienie wraca po kilku dniach, potem po kilku tygodniach, a w końcu po kilku miesiącach. Po pomyłce wraca szybciej."
+            "value" : "Po poprawnej odpowiedzi zagadnienie wraca po kilku dniach, potem po kilku tygodniach, a w końcu po kilku miesiącach. Po pomyłce wraca szybciej."
           }
         },
         "pt" : {
@@ -4853,7 +4853,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie serca!"
+            "value" : "Okulary w kształcie serca!"
           }
         },
         "pt" : {
@@ -6269,7 +6269,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać."
+            "value" : "Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać."
           }
         },
         "pt" : {
@@ -6859,7 +6859,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jutro o tej samej porze?"
+            "value" : "Jutro o tej samej porze?"
           }
         },
         "pt" : {
@@ -6977,7 +6977,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary z żaluzjami!"
+            "value" : "Okulary z żaluzjami!"
           }
         },
         "pt" : {
@@ -7036,7 +7036,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie gwiazdek!"
+            "value" : "Okulary w kształcie gwiazdek!"
           }
         },
         "pt" : {
@@ -7337,7 +7337,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test z każdego tematu"
+            "value" : "Test z każdego tematu"
           }
         },
         "pt" : {
@@ -7409,65 +7409,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gerçek sınav kitapçığı"
-          }
-        }
-      }
-    },
-    "The session didn't load" : {
-      "comment" : "Load failed",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Lerneinheit konnte nicht geladen werden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo cargar la sesión"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La séance ne s’est pas chargée"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile caricare la sessione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習を読み込めませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "학습을 불러오지 못했어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się wczytać dzisiejszej nauki"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sessão não carregou"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çalışma yüklenemedi"
           }
         }
       }
@@ -7763,6 +7704,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ders kullanılamıyor"
+          }
+        }
+      }
+    },
+    "This page didn't load" : {
+      "comment" : "Load failed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Seite konnte nicht geladen werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta página no cargó"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette page ne s’est pas chargée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa pagina non si è caricata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このページを読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지를 불러오지 못했어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać tej strony"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta página não carregou"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sayfa yüklenemedi"
           }
         }
       }
@@ -8866,7 +8866,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje pierwsze podsumowanie tygodnia pojawi się w tę niedzielę"
+            "value" : "Twoje pierwsze podsumowanie tygodnia pojawi się w tę niedzielę"
           }
         },
         "pt" : {
@@ -8984,7 +8984,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zwykle przygotowujemy lekcję w kilka minut."
+            "value" : "Zwykle przygotowujemy lekcję w kilka minut."
           }
         },
         "pt" : {

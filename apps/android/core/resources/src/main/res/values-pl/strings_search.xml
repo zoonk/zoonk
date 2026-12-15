@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "search_appearance": "b8797b0d332f2429f80e0896637f935e1f76ae4bb94ff64f2fef1aa536246ff0",
-  "search_ask_buddy": "79c8b29957de57cac52e3e39dc46de2403e838bdef8859c50873c8788a35562b",
+  "search_ask_buddy": "8a85f41f4760d4423ee328745cee10487ce89720273d372e2f0c829e7adb8e34",
   "search_ask_detail": "f652c1a1956d6b5dfcc3e45807161e2c6b2bd4ceabba1c9db4baf3db030b14d2",
   "search_ask_question": "eb9825d277177204909d8905261c98dd63054c565de88b2a9c3a73e1617a89c8",
   "search_blog": "e165e3b00abdc46f7414524eddd8826852ead7bb7b1d89f328e22ef9d8016881",
@@ -14,7 +14,7 @@
   "search_group_account": "4f4e364c95e1777b8a2a8781d67ac1bbc813afc8f20e1f822070a50c7f1bb5dc",
   "search_group_actions": "34d03ad3875372b67a75cc8d83ec0a2d32397c74d57eed454812eaf4a857796a",
   "search_group_ask": "92beba8ee85f4695d70bca7c9ec63c64e26029fbb14fd8b488f4bf4910517212",
-  "search_group_catalog": "73b6596423ecc6d825b595685230f0c0ab595b52558ae82afae63c668958991f",
+  "search_group_catalog": "a38f970db6c01bc3a1724149f5c9ca3daf9ca145e0d130ab1fd06fa01e827cf9",
   "search_group_explanations": "d95991ffd9b482fffd466ffb605d47762e6e18e6655851971f2915be966c8e81",
   "search_group_go_to": "0f528a9af26dab57a05977fc1332836a8656ff2123db3d662302b2cc466cbb33",
   "search_group_goals": "d0150e39089ddc88eac98803bf317f75a8a58cc17ec57d4488cde38d7403270d",
@@ -60,7 +60,7 @@
     <string name="search_group_explanations">Szybkie wyjaśnienia</string>
     <string name="search_group_plan">Twój plan</string>
     <string name="search_group_mocks">Egzaminy próbne</string>
-    <string name="search_group_catalog">W katalogu</string>
+    <string name="search_group_catalog">W katalogu</string>
     <string name="search_group_account">Moje konto</string>
     <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Pomoc</string>
@@ -69,7 +69,7 @@
     <!-- Under "Take a mock exam": the sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject. -->
     <string name="search_take_mock_detail">cały egzamin lub jego część</string>
     <string name="search_practice_mistakes">Popraw błędy</string>
-    <string name="search_ask_buddy">Zapytaj, a %1$s odpowie…</string>
+    <string name="search_ask_buddy">Zapytaj, a %1$s odpowie…</string>
     <string name="search_start_new_goal">Wyznacz nowy cel</string>
     <string name="search_buddy_keyword">Kumpel</string>
     <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->

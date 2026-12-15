@@ -90,8 +90,8 @@ final class LessonPlayerStore {
     }
   }
   private(set) var soundsEnabled = true
-  /// The switch to the other alphabet didn't save, so the lesson stays as it was.
-  var scriptSwitchFailed = false
+  private(set) var savingSounds = false
+  var settingSaveFailed = false
   private var scriptSwitch: Task<Void, Never>?
   private(set) var challengeTeam: [String] = []
   private(set) var explanations: [String: Explanation] = [:]
@@ -400,6 +400,7 @@ final class LessonPlayerStore {
     starting?.cancel()
     stopOpening?.cancel()
     scriptSwitch?.cancel()
+    settingSaveFailed = false
   }
 
   @discardableResult
@@ -905,12 +906,21 @@ final class LessonPlayerStore {
     ask(suggestionId: suggestion)
   }
 
-  func setSoundsEnabled(_ enabled: Bool) {
+  func setSoundsEnabled(_ enabled: Bool, in request: VisitRequest<Bool>) {
+    guard !savingSounds else { return }
+    let previous = soundsEnabled
     soundsEnabled = enabled
-
     guard !isGuest else { return }
-    let save = saveSounds
-    Task { _ = await save(enabled) }
+
+    savingSounds = true
+    request.run { [self, identity] in
+      defer { savingSounds = false }
+      guard session.authenticatedSession == identity else { return nil }
+      let saved = await saveSounds(enabled)
+      guard session.authenticatedSession == identity else { return nil }
+      if !saved { soundsEnabled = previous }
+      return saved
+    }
   }
 
   /// The lesson read in the language's other alphabet, or back in the lessons' own. It shows switched
@@ -931,7 +941,7 @@ final class LessonPlayerStore {
     }
 
     lesson?.scripts?.current = script
-    scriptSwitchFailed = false
+    settingSaveFailed = false
     scriptSwitch?.cancel()
 
     let identity = identity
@@ -946,7 +956,7 @@ final class LessonPlayerStore {
 
       guard saved else {
         lesson?.scripts?.current = shown
-        scriptSwitchFailed = true
+        settingSaveFailed = true
         return
       }
 
@@ -958,7 +968,7 @@ final class LessonPlayerStore {
 
       guard case .ready(let fresh) = lessonResource.value, fresh.scripts?.current == script else {
         lesson?.scripts?.current = shown
-        scriptSwitchFailed = true
+        settingSaveFailed = true
         return
       }
 

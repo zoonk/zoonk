@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type PracticeEntry, createPracticeState, practiceReducer } from "./mistake-practice-state";
+import { type PracticeBatch, createPracticeState, practiceReducer } from "./mistake-practice-state";
 import { getPracticeTutorItem } from "./practice-tutor-item";
+
+type PracticeEntry = PracticeBatch["practice"][number];
 
 const LESSON = { id: "gap-lesson", ideas: ["An idea."], title: "Space complexity" };
 
@@ -8,6 +10,7 @@ function gapEntry(tutorAvailable = true): PracticeEntry {
   return {
     cause: "gap",
     drill: { kind: "reteach", lesson: LESSON },
+    ideasFirst: true,
     lesson: null,
     mistakeId: "mistake",
     questions: [
@@ -37,7 +40,7 @@ function gapEntry(tutorAvailable = true): PracticeEntry {
 
 describe(getPracticeTutorItem, () => {
   it("asks about the drill's lesson on the screen of ideas, then about the question", () => {
-    const state = createPracticeState([gapEntry()]);
+    const state = createPracticeState({ practice: [gapEntry()], progress: [], roundId: "round" });
     const [step] = state.steps;
 
     expect(state.phase.kind).toBe("idea");
@@ -56,7 +59,12 @@ describe(getPracticeTutorItem, () => {
   });
 
   it("keeps the lesson's buddy on the screen of ideas when the replayed question has none", () => {
-    const state = createPracticeState([gapEntry(false)]);
+    const state = createPracticeState({
+      practice: [gapEntry(false)],
+      progress: [],
+      roundId: "round",
+    });
+
     const [step] = state.steps;
 
     expect(getPracticeTutorItem({ state, step })).toMatchObject({

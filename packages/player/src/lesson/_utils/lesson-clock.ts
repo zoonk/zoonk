@@ -2,7 +2,6 @@ import { type LessonClockInput } from "@zoonk/core/lesson-player/lesson-clock-co
 
 export type LessonClock = { delivery: "failed" | "sending" | "sent"; transition: LessonClockInput };
 
-/** A successful Start runs a fresh clock on the server at sequence 0; a lesson outside a study block has none. */
 export function startClock({
   clockId,
   runId,

@@ -197,7 +197,7 @@ class StartGoalFlowTest {
 
     private fun sendGoal(words: String) {
         rule.onNode(hasSetTextAction()).performTextInput(words)
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.onNodeWithText(appString(R.string.goal_box_submit)).performClick()
     }
 
     @Test

@@ -18,32 +18,34 @@ internal fun yearTicks(
     start: Long,
     end: Long,
 ): List<Long> =
-    niceTicks(start.toDouble()..end.toDouble(), TICK_COUNT).filter { it % 1.0 == 0.0 }.map {
-        if (it ==
-            0.0
-        ) {
-            1L
-        } else {
-            it.toLong()
-        }
-    }
+    niceTicks(start.toDouble()..end.toDouble(), TICK_COUNT)
+        .filter { it % 1.0 == 0.0 }
+        .map { if (it == 0.0) 1L else it.toLong() }
+        .distinct()
+        .filter { it in start..end }
+
+internal fun yearIndex(year: Long): Long = if (year > 0) year - 1 else year
+
+internal fun yearAtIndex(index: Long): Long = if (index >= 0) index + 1 else index
 
 /** About a hundredth of the axis, in a round number of years. */
 internal fun yearStep(
     start: Long,
     end: Long,
 ): Long {
-    val rough = (end - start).toDouble() / POSITIONS
-    return STEPS.firstOrNull { it >= rough } ?: STEPS.last()
+    val rough = yearsBetween(start, end).toDouble() / POSITIONS
+    return STEPS.firstOrNull { it >= rough } ?: kotlin.math.ceil(rough).toLong()
 }
 
 internal fun snapYear(
-    year: Double,
+    position: Double,
     start: Long,
     end: Long,
 ): Long {
     val step = yearStep(start, end)
-    return (start + ((year - start) / step).roundHalfUp() * step).coerceIn(start, end)
+    if (position >= yearIndex(end)) return end
+    val by = ((position - yearIndex(start)) / step).roundHalfUp() * step
+    return yearAtIndex(yearIndex(start) + by).coerceIn(start, end)
 }
 
 /** JavaScript's `Math.round`, which rounds halves up, also below zero. */
@@ -58,11 +60,7 @@ internal fun roundedGap(gap: Long): Long {
 internal fun yearsBetween(
     first: Long,
     second: Long,
-): Long {
-    val from = minOf(first, second)
-    val to = maxOf(first, second)
-    return to - from - if (from < 0 && to > 0) 1 else 0
-}
+): Long = abs(yearIndex(first) - yearIndex(second))
 
 /** Moves labels apart until each is [gap] from the next, keeping them between [top] and [bottom]. */
 internal fun spreadLabels(
@@ -81,9 +79,6 @@ internal fun spreadLabels(
     val byIndex = order.withIndex().associate { (sorted, index) -> index to upward[sorted] }
     return positions.indices.map { byIndex.getValue(it) }
 }
-
-/** Placed events by year, then by when the learner placed them. */
-internal fun placedOrder(placements: List<Pair<String, Long>>): List<String> = placements.sortedBy { it.second }.map { it.first }
 
 private const val POSITIONS = 100
 private const val TICK_COUNT = 5

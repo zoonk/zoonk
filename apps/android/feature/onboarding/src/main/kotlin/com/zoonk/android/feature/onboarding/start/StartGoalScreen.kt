@@ -353,7 +353,7 @@ private fun ColumnScope.Entry(
         returnToBox = true
     }
     // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
-    val canUpload = uploads?.limit == null && composer.uploadsOpen
+    val canUpload = composer.canUpload(uploads)
     val showsPaperclip = !canAttach || canUpload
     if (returnToBox) {
         LaunchedEffect(Unit) {
@@ -782,7 +782,7 @@ private fun MaterialEditor(
     val shown = followedChips(store.sources, composer.chips, vm.gone)
     val retained = draft.sources.filterNot { it.readStatus == SourceReadStatus.UNREADABLE }.map { it.id.toString() }
     val replacement = shown.any { it.chip.key !in retained && it.status != ChipStatus.Unreadable }
-    val canUpload = uploads?.limit == null && composer.uploadsOpen
+    val canUpload = composer.canUpload(uploads)
     val typed = vm.materialWords.text.isNotBlank()
     val ready = !composer.isAdding && vm.gone.isEmpty() && if (typed) !composer.isFull else replacement
     val save = { if (ready) vm.saveMaterial(draft, language) }

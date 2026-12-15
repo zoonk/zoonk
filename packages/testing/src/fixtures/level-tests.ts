@@ -41,16 +41,33 @@ export async function levelTestBankFixture({ levels }: { levels: readonly string
   return { pair, questions, runId };
 }
 
-export function storeLevelTestBankFixture({
+/**
+ * A stored bank whose run is still voicing its listening messages, so the test asks them before
+ * their clips exist; a bank that stopped voicing leaves out the messages that have none.
+ */
+export async function storeLevelTestBankFixture({
   content,
   pair,
 }: {
   content: Parameters<typeof prisma.languageLevelTest.create>[0]["data"]["content"];
   pair: { language: string; targetLanguage: string };
 }) {
-  return prisma.languageLevelTest.create({
-    data: { ...pair, content, model: "test", promptVersion: "test", runId: randomUUID() },
+  const bank = await prisma.languageLevelTest.create({
+    data: {
+      ...pair,
+      audioOwedAt: new Date(),
+      content,
+      model: "test",
+      promptVersion: "test",
+      runId: randomUUID(),
+    },
   });
+
+  await prisma.$executeRaw`
+    UPDATE language_level_tests SET content = content || '{"voicing":true}'::jsonb
+    WHERE id = ${bank.id}`;
+
+  return bank;
 }
 
 /** `count` kept level tests that each gave `picks`: question id to option, null for "I don't know". */

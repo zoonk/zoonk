@@ -86,6 +86,7 @@ import com.zoonk.android.ui.components.LocalControlsBesideWords
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphInk
+import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
@@ -516,7 +517,7 @@ fun ComposerNotes(
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
 ) {
-    val failure = composer.failure
+    val failure = composer.failure?.takeUnless { limitLifted(it.uploadLimit?.reached) }
     val refused = failure.uploadLimit != null
     val capped = uploads?.limit?.takeIf { canAttach && !refused }
     val signUp = !canAttach && (signUpAsked || composer.chips.isNotEmpty())
@@ -613,7 +614,14 @@ fun AttachFailure(
 @Composable
 fun MaterialComposer.shownUploads(read: AllowanceResponse?): ShownAllowance? {
     val counted = remember(read) { landedUploads }
-    return read.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
+    val uploads = read.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
+    return uploads?.takeUnless { limitLifted(it.limit) }
+}
+
+@Composable
+fun MaterialComposer.canUpload(uploads: ShownAllowance?): Boolean {
+    val limit = failure.uploadLimit?.reached
+    return uploads?.limit == null && (limit == null || limitLifted(limit))
 }
 
 @Composable
