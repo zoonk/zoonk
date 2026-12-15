@@ -183,7 +183,10 @@ struct MockResultView: View {
         ResultStep(
           id: "plan", beside: true,
           finalAction: choices.plan.isAsking(view.adapt)
-            ? AnyView(MockPlanAnswerButtons(run: run, inBar: true, answers: $choices.plan)) : nil
+            ? AnyView(
+              MockPlanAnswerButtons(
+                run: run, inBar: true, settling: view.settling, answers: $choices.plan))
+            : nil
         ) {
           planSections(answersInBar: true)
         })
@@ -193,7 +196,8 @@ struct MockResultView: View {
   }
 
   /// Main's aside beside the steps: the questions to review, then the preparation and the plan.
-  /// It's there from the start for a mock of a goal, so the report never moves aside as it settles.
+  /// It's there from the start for a mock of a goal, so the report never moves aside as it settles,
+  /// and the preparation's place holds still until its readout comes in.
   private var aside: AnyView? {
     let review = showsScore && !view.review.isEmpty
     guard review || hasPlanStep else { return nil }
@@ -204,11 +208,7 @@ struct MockResultView: View {
           reviewSections
         }
 
-        if view.settling {
-          MockPreparationWait(titled: true)
-        } else {
-          planSections(answersInBar: false)
-        }
+        planSections(answersInBar: false)
       })
   }
 
@@ -304,30 +304,35 @@ struct MockResultView: View {
   /// Main's `MockPlanStep` on a phone: one step, titled by the preparation it measured, else the
   /// topics the plan moved, else the skip question under "Your plan". Beside the result, main's
   /// aside: the preparation on its own, then "Your plan" with the moved topics and the question.
+  /// While the mock settles, the readout's place holds still with "Your preparation" in it, and the
+  /// question is already there, its answers waiting until they can be pressed.
   private func planSections(answersInBar: Bool) -> some View {
     let moved = view.result?.movedTopics.flatMap { $0.isEmpty ? nil : $0 }
     let skip = view.adapt.map {
-      MockSkipRows(run: run, adapt: $0, answersInBar: answersInBar, answers: $choices.plan)
+      MockSkipRows(
+        run: run, adapt: $0, answersInBar: answersInBar, settling: view.settling,
+        answers: $choices.plan)
     }
+    let settling = view.settling
     // The plan's place is there for every mock of a goal, so it shows the preparation even unmoved.
     let preparation = view.result?.preparation
 
-    if answersInBar && view.settling {
-      MockPreparationWait(titled: false)
-    } else if answersInBar {
-      if preparation != nil || moved != nil || skip != nil {
+    if answersInBar {
+      if settling || preparation != nil || moved != nil || skip != nil {
         Section {
-          if let preparation {
+          if settling {
+            MockPreparationPending(isTitled: false)
+          } else if let preparation {
             MockPreparationRow(preparation: preparation)
           }
 
           if let moved {
-            MockMovedTopics(topics: moved, showsTitle: preparation != nil)
+            MockMovedTopics(topics: moved, showsTitle: settling || preparation != nil)
           }
 
           skip
         } header: {
-          if preparation != nil {
+          if settling || preparation != nil {
             EmptyView()
           } else if moved != nil {
             SectionTitle(MockPlanWords.moved)
@@ -337,11 +342,16 @@ struct MockResultView: View {
         }
       }
     } else {
-      if let preparation {
+      if settling || preparation != nil {
         Section {
-          MockPreparationRow(preparation: preparation, style: .readout)
+          if settling {
+            MockPreparationPending(isTitled: true, style: .readout)
+          } else if let preparation {
+            MockPreparationRow(preparation: preparation, style: .readout)
+          }
         } header: {
           SectionTitle(MockPlanWords.preparation)
+            .accessibilityHidden(settling)
         }
       }
 
@@ -1351,18 +1361,65 @@ private struct MockMovedTopics: View {
   }
 }
 
-/// The preparation readout's place while the mock's preparation is still being measured.
-private struct MockPreparationWait: View {
-  let titled: Bool
+/// The preparation readout's place while the mock's preparation is still being measured: a line as
+/// tall as the readout, then the meter's place, so nothing moves when they come in. On a phone the
+/// line says "Your preparation", the step's heading; beside the steps, under its section's own
+/// title, it's a muted bar. The shapes pulse unless motion is reduced.
+private struct MockPreparationPending: View {
+  let isTitled: Bool
+  var style = TypeStyle.momentReadout
 
   var body: some View {
-    Section {
-      ProgressView()
-        .frame(maxWidth: .infinity, minHeight: 88)
-    } header: {
-      if titled {
-        SectionTitle(MockPlanWords.preparation)
+    VStack(alignment: .leading, spacing: 12) {
+      if isTitled {
+        HStack(spacing: 0) {
+          Text(verbatim: "0")
+            .typeStyle(style)
+            .hidden()
+            .frame(maxWidth: .infinity)
+            .background { MediaPendingFill() }
+            .clipShape(.rect(cornerRadius: Radius.md))
+
+          Color.clear
+            .frame(maxWidth: .infinity, maxHeight: 0)
+        }
+      } else {
+        HStack(alignment: .lastTextBaseline, spacing: 0) {
+          Text(verbatim: "0")
+            .typeStyle(style)
+            .fixedSize()
+            .hidden()
+            .frame(width: 0, alignment: .leading)
+
+          MockPlanWords.preparation
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
+
+      MediaPendingFill()
+        .frame(height: 8)
+        .clipShape(.capsule)
+    }
+    .padding(.vertical, 4)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(MockPlanWords.preparation)
+    .accessibilityBusy(true)
+    .accessibilityAddTraits(.updatesFrequently)
+    .modifier(PendingHeading(isHeading: !isTitled))
+  }
+}
+
+/// On a phone the pending readout is the plan step's title, where VoiceOver starts the step.
+private struct PendingHeading: ViewModifier {
+  let isHeading: Bool
+
+  func body(content: Content) -> some View {
+    if isHeading {
+      content.resultStepTitle()
+    } else {
+      content
     }
   }
 }
@@ -1453,10 +1510,12 @@ private struct MockPlanAnswers {
 
 /// The question's two answers: in the step on a wide screen, the bottom bar's on a phone (the no
 /// outlined, the yes the main action), so the bar never offers a way on while a question is open.
+/// While the mock settles, the plan can't change yet, so both show but can't be pressed.
 private struct MockPlanAnswerButtons: View {
   @Environment(ExamStore.self) private var exam
   let run: MockRun
   let inBar: Bool
+  let settling: Bool
   @Binding var answers: MockPlanAnswers
 
   var body: some View {
@@ -1466,7 +1525,7 @@ private struct MockPlanAnswerButtons: View {
       Text("Keep them", tableName: "Mock", comment: "Keeps the known lessons")
     }
     .buttonStyle(.outline)
-    .disabled(answers.applying)
+    .disabled(settling || answers.applying)
 
     BusyButton(isBusy: answers.applying) {
       run.start { await apply() }
@@ -1474,6 +1533,7 @@ private struct MockPlanAnswerButtons: View {
       Text("Skip them", tableName: "Mock", comment: "Takes the known lessons off the plan")
     }
     .modifier(MockPlanYesStyle(inBar: inBar))
+    .disabled(settling)
   }
 
   private func apply() async {
@@ -1510,6 +1570,7 @@ private struct MockSkipRows: View {
   let run: MockRun
   let adapt: MockAdapt
   let answersInBar: Bool
+  let settling: Bool
   @Binding var answers: MockPlanAnswers
 
   var body: some View {
@@ -1541,7 +1602,8 @@ private struct MockSkipRows: View {
 
         if !answersInBar {
           ButtonRow {
-            MockPlanAnswerButtons(run: run, inBar: false, answers: $answers)
+            MockPlanAnswerButtons(
+              run: run, inBar: false, settling: settling, answers: $answers)
           }
           .layoutCellControl("button")
         }

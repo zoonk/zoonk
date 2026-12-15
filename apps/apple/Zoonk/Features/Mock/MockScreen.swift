@@ -119,7 +119,7 @@ private struct MockStage: View {
       MockExpiredView(view: view)
         .navigationTitle(MockLabels.title(number: view.number))
     } else if view.status == .handedIn {
-      MockGradingView(run: run)
+      MockGradingView(run: run, handedIn: true)
         .navigationTitle(MockLabels.title(number: view.number))
     } else if view.status == .finished {
       MockResultView(run: run, view: view)
@@ -133,7 +133,7 @@ private struct MockStage: View {
     } else if let current = view.current {
       MockRunnerView(run: run, view: view, current: current)
     } else {
-      MockGradingView(run: run)
+      MockGradingView(run: run, handedIn: false)
         .navigationTitle(MockLabels.title(number: view.number))
     }
   }
@@ -260,20 +260,28 @@ struct MockActionBar<Actions: View>: View {
   }
 }
 
+/// Main's `StepCard` on a mock's step: its mark, if it has one, then its title and line, at the top
+/// of the page; the mock's name stays in the bar.
 private struct MockStepCard: View {
-  let systemImage: String
+  var systemImage: String?
   let title: Text
   var detail: Text?
 
   var body: some View {
-    StateMessage {
-      Label {
-        title
-      } icon: {
-        Image(systemName: systemImage)
+    ZoonkList {
+      Section {
+        VStack(alignment: .leading, spacing: 20) {
+          if let systemImage {
+            Image(systemName: systemImage)
+              .typeStyle(.section)
+              .foregroundStyle(.mutedForeground)
+              .accessibilityHidden(true)
+          }
+
+          PageHeader(title, supporting: detail)
+        }
+        .listRowBackground(Color.clear)
       }
-    } description: {
-      if let detail { detail }
     }
   }
 }
@@ -312,18 +320,25 @@ private struct MockTimeUpView: View {
   }
 }
 
-/// A handed-in mock without its score: See result waits while the score is on its way, and the
-/// screen becomes the result once it's in.
+/// A handed-in mock without its score: See result waits while a typed answer is graded, and the
+/// screen becomes the result once the score is in. A sitting with no section left whose hand-in
+/// didn't go through shows here too, with See result to hand it in again.
 private struct MockGradingView: View {
   let run: MockRun
+  let handedIn: Bool
 
   var body: some View {
     MockStepCard(
-      systemImage: "tray.and.arrow.down",
       title: Text("Mock exam handed in", tableName: "Mock", comment: "A mock waiting to be graded"),
-      detail: Text(
-        "Your answers are saved.", tableName: "Mock",
-        comment: "Under a handed-in mock whose score is on its way")
+      detail: handedIn
+        ? Text(
+          "Checking your answers. Your score appears here in a moment.", tableName: "Mock",
+          comment:
+            "Under a handed-in mock while a typed answer is graded; the score follows by itself"
+        )
+        : Text(
+          "Your answers are saved.", tableName: "Mock",
+          comment: "Under a mock with no section left whose hand-in didn't go through")
     )
     .bottomBar(note: run.barNote) {
       BusyButton(isBusy: run.busy == .finish || run.isFollowingSettlement) {

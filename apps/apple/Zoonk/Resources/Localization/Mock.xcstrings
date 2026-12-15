@@ -15419,7 +15419,7 @@
       }
     },
     "Your answers are saved." : {
-      "comment" : "Under a handed-in mock whose score is on its way\nUnder time's up, once every answer is stored",
+      "comment" : "Under a mock with no section left whose hand-in didn't go through\nUnder time's up, once every answer is stored",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16357,6 +16357,9 @@
           }
         }
       }
+    },
+    "Checking your answers. Your score appears here in a moment." : {
+      "comment" : "Under a handed-in mock while a typed answer is graded; the score follows by itself"
     }
   },
   "version" : "1.0"
