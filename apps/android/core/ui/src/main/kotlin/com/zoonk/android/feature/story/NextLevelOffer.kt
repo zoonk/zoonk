@@ -32,6 +32,7 @@ import com.zoonk.api.models.NextLevelCourse
 @Composable
 fun NextLevelOffer(
     offer: NextLevel,
+    underTitle: Boolean = false,
     onCourse: (NextLevelCourse) -> Unit,
 ) {
     val related = offer is NextLevel.Related
@@ -47,28 +48,40 @@ fun NextLevelOffer(
     when (offer) {
         is NextLevel.Level -> {
             StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
-            StageTitle(offer.title)
-            StageText(stringResource(R.string.story_next_level_line))
+            StageTitle(offer.title, underTitle = underTitle)
+            if (offer.field == null) StageText(stringResource(R.string.story_next_level_line))
         }
 
         is NextLevel.Aim -> {
             StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
-            StageTitle(stringResource(R.string.story_next_level_aim, offer.to))
+            StageTitle(stringResource(R.string.story_next_level_aim, offer.to), underTitle = underTitle)
             StageText(stringResource(R.string.story_next_level_line))
         }
 
         is NextLevel.Related -> {
-            StageTitle(stringResource(R.string.story_next_level_related))
-            Column(Modifier.padding(top = 16.dp).fillMaxWidth().bleed(LIST_ITEM_INSET)) {
-                offer.courses.forEachIndexed { index, course ->
-                    if (index > 0) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
-                    ListRow(
-                        headline = { Text(course.title) },
-                        onClick = { onCourse(course) },
-                        leading = { MarkIcon(R.drawable.ic_menu_book) },
-                    )
-                }
-            }
+            StageTitle(stringResource(R.string.story_next_level_related), underTitle = underTitle)
+        }
+    }
+    NextCourseRows(offer, Modifier.padding(top = 16.dp), onCourse)
+}
+
+@Composable
+fun NextCourseRows(
+    offer: NextLevel,
+    modifier: Modifier = Modifier,
+    onCourse: (NextLevelCourse) -> Unit,
+) {
+    val courses = offer.courses
+    if (courses.isEmpty()) return
+    Column(modifier.fillMaxWidth().bleed(LIST_ITEM_INSET)) {
+        courses.forEachIndexed { index, course ->
+            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
+            ListRow(
+                headline = { Text(course.title) },
+                onClick = { onCourse(course) },
+                leading = { MarkIcon(R.drawable.ic_library) },
+                supporting = if (offer is NextLevel.Level) ({ Text(stringResource(R.string.plan_full_course)) }) else null,
+            )
         }
     }
 }

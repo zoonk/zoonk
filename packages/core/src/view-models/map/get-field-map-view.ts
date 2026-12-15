@@ -81,7 +81,7 @@ async function readFieldMap(input: { goalId?: string }): Promise<FieldMapViewRes
 
   const map = { ...loaded, ...(await readPathMapProgress({ goal, map: loaded })) };
 
-  const [course, courses, certificates] = await Promise.all([
+  const [{ course }, courses, certificates] = await Promise.all([
     loadPlanCourse({ goal, items: map.items }),
     loadMapCourses({ courseIds: map.courseIds, userId: goal.userId }),
     readPlanCertificates({ goal, plan: map.savedPlan }),
