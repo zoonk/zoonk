@@ -11,7 +11,10 @@ import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { restorePathLessons } from "../../../learner/_utils/restore-path-lessons";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { grantGlasses } from "../../../milestones/grant-glasses";
-import { loadPreparationInputs } from "../../../preparation/_utils/load-preparation-inputs";
+import {
+  loadPreparationFacts,
+  readPreparationInputs,
+} from "../../../preparation/_utils/load-preparation-inputs";
 import { measurePreparation } from "../../../preparation/section-preparation";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { finishStudyBlock } from "../../../sessions/finish-study-block";
@@ -31,21 +34,26 @@ import { getAskedItemIds, getEssayItemIds } from "./mock-sections";
 import { type MockSitting, type OwnedMock } from "./owned-mock";
 import { settleAnytimeMock } from "./settle-anytime-mock";
 
-async function measureGoalPreparation({
-  goalId,
-  userId,
-}: {
-  goalId: string | null;
-  userId: string;
-}) {
-  if (!goalId) {
+type PreparationFacts = Awaited<ReturnType<typeof loadPreparationFacts>>;
+
+/** Before and after a hand-in, from the same plan facts: only the learner's evidence is read again. */
+async function measureGoalPreparation(facts: PreparationFacts | null) {
+  if (!facts) {
     return null;
   }
 
   const now = new Date();
-  const inputs = await loadPreparationInputs({ goalId, now, userId });
+  const inputs = await readPreparationInputs({ facts, now });
 
   return measurePreparation({ ...inputs, asOf: now }).value;
+}
+
+async function measureBeforeHandIn(mock: MockSitting) {
+  const facts = mock.goalId
+    ? await loadPreparationFacts({ goalId: mock.goalId, userId: mock.userId })
+    : null;
+
+  return { before: await measureGoalPreparation(facts), facts };
 }
 
 /** Only a placement mock reads these here; any other mock's path refresh reads its own. */
@@ -213,9 +221,9 @@ export async function completeMock({
   owned: OwnedMock;
   timeZone: string;
 }): Promise<MockResult> {
-  const [areas, before, previous, toRelearn, grading] = await Promise.all([
+  const [areas, { before, facts }, previous, toRelearn, grading] = await Promise.all([
     mock.goalId ? loadSkillAreas(mock.goalId) : new Map<string, string>(),
-    measureGoalPreparation({ goalId: mock.goalId, userId: mock.userId }),
+    measureBeforeHandIn(mock),
     loadPreviousMeasure(mock),
     loadMockSkillsToRelearn(mock),
     loadMockGrading(mock),
@@ -231,7 +239,7 @@ export async function completeMock({
   });
 
   const reached = await settleMock({ graded, mock, owned, timeZone });
-  const measured = await measureGoalPreparation({ goalId: mock.goalId, userId: mock.userId });
+  const measured = await measureGoalPreparation(facts);
   const spentMs = graded.reduce((sum, answer) => sum + answer.durationMs, 0);
 
   const result = analyzeMock({

@@ -94,36 +94,40 @@ async function claimHandIn(
 /**
  * One request grades a hand-in; duplicates wait for its result without holding a database
  * connection. A finish that fails after recording the answers keeps them; retrying skips them.
+ * `mock` is the sitting as the caller just read it; a duplicate reads it again after waiting.
  */
 export async function endMock({
+  current = null,
   mock,
   owned,
   timeZone,
 }: {
+  current?: MockSitting | null;
   mock: MockSitting;
   owned: OwnedMock;
   timeZone: string;
 }): Promise<"expired" | "finished" | "notRunning"> {
-  const current = await findMockSitting(prisma, mock.id);
+  const sitting = current ?? mock;
 
-  if (current?.status !== "active") {
-    return current?.status === "finished" || current?.status === "expired"
-      ? current.status
+  if (sitting.status !== "active") {
+    return sitting.status === "finished" || sitting.status === "expired"
+      ? sitting.status
       : "notRunning";
   }
 
   if (
-    current.sectionIndex < current.conditions.sections.length &&
-    current.sectionIndex !== mock.sectionIndex
+    sitting.sectionIndex < sitting.conditions.sections.length &&
+    sitting.sectionIndex !== mock.sectionIndex
   ) {
     return "notRunning";
   }
 
-  const claimed = await claimHandIn(current, timeZone);
+  const claimed = await claimHandIn(sitting, timeZone);
 
   if (!claimed) {
     await wait(CLAIM_POLL_MS);
-    return endMock({ mock, owned, timeZone });
+    const reread = await findMockSitting(prisma, mock.id);
+    return reread ? endMock({ current: reread, mock, owned, timeZone }) : "notRunning";
   }
 
   const { error } = await safeAsync(() => completeMock({ ...claimed, owned }));

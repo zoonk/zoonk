@@ -257,11 +257,11 @@ async function loadGoalWithTest({
   return { goal, test: await loadGoalTest({ goal, subscription, userId }) };
 }
 
-export async function loadPreparationInputs({
+/** The plan, goal and weights a measure reads; a hand-in doesn't change them. */
+export async function loadPreparationFacts({
   blueprint,
   goal,
   goalId,
-  now,
   readPlan = loadGoalPlan,
   savedPlan,
   subscription,
@@ -271,7 +271,6 @@ export async function loadPreparationInputs({
   /** An already owned row to reuse; this doesn't authorize the read. */
   goal?: PreparationGoal;
   goalId: string;
-  now: Date;
   readPlan?: PlanReader;
   savedPlan?: Pick<Plan, "graph" | "settings"> | null;
   subscription?: Subscription | null;
@@ -283,6 +282,28 @@ export async function loadPreparationInputs({
       loadGoalWithTest({ goal, goalId, subscription, userId }),
     ]);
 
+  // Read alongside the first measure's evidence, then reused by later ones.
+  const weights = loadSkillImportance({
+    blueprint,
+    goal: measuredGoal,
+    graph,
+    picks,
+    skills: measured,
+    survivorOf,
+  });
+
+  return { goalId, measured, picks, plan, test, userId, weights };
+}
+
+/** The learner's memory, answers and tests, read fresh for each measure. */
+export async function readPreparationInputs({
+  facts,
+  now,
+}: {
+  facts: Awaited<ReturnType<typeof loadPreparationFacts>>;
+  now: Date;
+}) {
+  const { goalId, measured, picks, plan, test, userId } = facts;
   const evidenceIds = [...new Set(measured.flatMap((skill) => skill.memberSkillIds))];
 
   const owners = getSkillOwners(
@@ -294,14 +315,7 @@ export async function loadPreparationInputs({
     loadFirstAnswers({ skillIds: evidenceIds, userId }),
     loadUnseenAnswers({ owners, skillIds: evidenceIds, userId }),
     loadTests({ goalId, test, userId }),
-    loadSkillImportance({
-      blueprint,
-      goal: measuredGoal,
-      graph,
-      picks,
-      skills: measured,
-      survivorOf,
-    }),
+    facts.weights,
   ]);
 
   const skills = measured.map((skill) =>
@@ -331,4 +345,11 @@ export async function loadPreparationInputs({
     skills,
     testKind: test.kind,
   };
+}
+
+export async function loadPreparationInputs({
+  now,
+  ...request
+}: Parameters<typeof loadPreparationFacts>[0] & { now: Date }) {
+  return readPreparationInputs({ facts: await loadPreparationFacts(request), now });
 }
