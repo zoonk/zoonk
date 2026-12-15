@@ -2,8 +2,10 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { after } from "next/server";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../../cache/tags";
+import { startFollowUps } from "../../../follow-ups/follow-up-starter";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
@@ -271,6 +273,16 @@ export async function scoreClosedMock({
   ]);
 
   return scoreMock({ conditions: mock.conditions, questions, reads: { areas, grading, previous } });
+}
+
+/**
+ * A repeated hand-in of a paper still settling starts its owed settlement again, in case the first
+ * start was lost; a running one ignores the second start.
+ */
+export function wakeSettlement(mock: MockSitting | null): void {
+  if (mock?.status === "handedIn") {
+    after(() => startFollowUps(mock.userId));
+  }
 }
 
 function toHandInStatus(mock: MockSitting | null, section: number): HandInStatus | null {

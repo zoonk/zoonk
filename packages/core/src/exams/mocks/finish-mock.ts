@@ -1,6 +1,6 @@
 import "server-only";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
-import { handInMock } from "./_utils/hand-in-mock";
+import { handInMock, wakeSettlement } from "./_utils/hand-in-mock";
 import { readHandInView } from "./_utils/hand-in-view";
 import { findOwnedMock } from "./_utils/owned-mock";
 import { type MockTimeZoneInput, type MockView } from "./mock-contract";
@@ -40,6 +40,7 @@ export async function finishMock({
   const refused = refuseFinish(mock?.status);
 
   if (refused || !mock) {
+    wakeSettlement(mock);
     return { mock: await readHandInView({ blockId }), status: refused ?? "notRunning" };
   }
 

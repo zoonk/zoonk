@@ -1,11 +1,12 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { trackServerEvent } from "../../analytics/server";
+import { registerFollowUpStarter } from "../../follow-ups/follow-up-starter";
 import { awardMilestones } from "../../milestones/award-milestones";
 import { grantGlasses } from "../../milestones/grant-glasses";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
@@ -309,6 +310,37 @@ describe(finishMock, () => {
     await settleHandedInMocks(user.id);
 
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(9);
+  });
+
+  it("starts a settlement whose first start was lost when the same hand-in comes again", async () => {
+    const { blockId, userId } = await answeredMock();
+    await finishMock({ blockId, input: {} });
+
+    const flush = runDeferredWork();
+    const starter = vi.fn(async (_userId: string) => null);
+    registerFollowUpStarter(starter);
+
+    onTestFinished(() => {
+      globalThis.zoonkFollowUpStarter = undefined;
+    });
+
+    await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({
+      mock: { settling: true },
+      status: "finished",
+    });
+
+    await flush();
+
+    expect(starter).toHaveBeenCalledExactlyOnceWith(userId);
+
+    await settleHandedInMocks(userId);
+    await flush();
+    starter.mockClear();
+
+    await finishMock({ blockId, input: {} });
+    await flush();
+
+    expect(starter).not.toHaveBeenCalled();
   });
 
   it("records nothing from a settlement that failed, and settles it once on the retry", async () => {

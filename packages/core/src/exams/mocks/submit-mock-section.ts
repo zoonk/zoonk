@@ -4,7 +4,7 @@ import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { isStillAsked } from "../../library/items/item-image";
 import { routeNextModule } from "../scoring/adaptive-routing";
-import { handInMock, withSectionTimeout } from "./_utils/hand-in-mock";
+import { handInMock, wakeSettlement, withSectionTimeout } from "./_utils/hand-in-mock";
 import { readHandInView } from "./_utils/hand-in-view";
 import { readMockAnswer } from "./_utils/mock-answers";
 import { gradeMockItem } from "./_utils/mock-item-grading";
@@ -128,6 +128,7 @@ export async function submitMockSection({
   const refused = refuseHandIn({ mock, now: new Date(), section });
 
   if (refused || !mock) {
+    wakeSettlement(mock);
     return { mock: await readHandInView({ blockId }), status: refused ?? "notRunning" };
   }
 
