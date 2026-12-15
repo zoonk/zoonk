@@ -1391,9 +1391,10 @@ private struct MockPreparationPending: View {
             .hidden()
             .frame(width: 0, alignment: .leading)
 
-          MockPlanWords.preparation
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+          // The readout's own words, so the number arrives beside where they stand.
+          BigQuantity(
+            String(localized: "Your preparation", table: "Mock", comment: "How preparation moved"),
+            style: style)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
@@ -1519,14 +1520,27 @@ private struct MockPlanAnswerButtons: View {
   @Binding var answers: MockPlanAnswers
 
   var body: some View {
+    // Beside the report the yes leads and the no is quieter; the bar keeps its main action last.
+    if inBar {
+      keep
+      skip
+    } else {
+      skip
+      keep
+    }
+  }
+
+  private var keep: some View {
     Button {
       answers.answer = .declined
     } label: {
       Text("Keep them", tableName: "Mock", comment: "Keeps the known lessons")
     }
-    .buttonStyle(.outline)
+    .buttonStyle(inBar ? .outline : .ghost)
     .disabled(settling || answers.applying)
+  }
 
+  private var skip: some View {
     BusyButton(isBusy: answers.applying) {
       run.start { await apply() }
     } label: {

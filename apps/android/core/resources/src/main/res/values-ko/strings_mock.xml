@@ -21,6 +21,7 @@
   "mock_hand_in_section": "265a178ef7b99041ae84af48519d5eabbddda2ada680dd217aef3025dc938b8a",
   "mock_hand_in_section_title": "ad29edeb5833f71f6fa496b5cc74cb194ccb8c7108b255819118911d3693dc3a",
   "mock_handed_in": "a2227d859f0b537f5428a3feb0ac021bae1e2f0090319cfa8bebc54427809b58",
+  "mock_handed_in_checking": "afedfa69f24d73f2523e94eeaf44721d10f4558b4f5c420d1c38395eac38d3f5",
   "mock_handed_in_title": "952acfd16f9707ee9134b5f546f5548908aff449fd0b96a630033f611651c6d4",
   "mock_keep_answering": "decb14996fdb3b1da0638c54e81e9bb85f91f502894db1be1de414edf114ed8d",
   "mock_keep_going": "86acc8ebe29a45bc9263485cc9c11dd3b7e947f55f0bc3ae4b8a37fbc0867bfe",
@@ -225,6 +226,8 @@
     <string name="mock_step_failed">처리하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>
     <string name="mock_step_slow">아직 제출하고 있어요. 평소보다 오래 걸리고 있어요.</string>
     <string name="mock_handed_in_title">모의고사 제출 완료</string>
+    <!-- Under "Mock exam handed in": a typed answer is still being graded, usually for a few seconds, and the score then shows on this screen. -->
+    <string name="mock_handed_in_checking">답안을 확인하고 있어요. 잠시 후 여기에 점수가 표시돼요.</string>
     <string name="mock_see_result">결과 보기</string>
     <string name="mock_continue_section">계속하기</string>
     <string name="mock_time_up">시간이 다 됐어요</string>

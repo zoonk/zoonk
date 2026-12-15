@@ -5578,6 +5578,65 @@
         }
       }
     },
+    "Checking your answers. Your score appears here in a moment." : {
+      "comment" : "Under a handed-in mock while a typed answer is graded; the score follows by itself",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir prüfen deine Antworten. Dein Score erscheint gleich hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estamos comprobando tus respuestas. Tu puntaje aparecerá aquí en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes réponses sont en cours de vérification. Ton Score s’affichera ici dans un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stiamo controllando le tue risposte. Tra poco vedrai qui il tuo punteggio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "答え合わせをしています。まもなくここにスコアが表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답안을 확인하고 있어요. 잠시 후 여기에 점수가 표시돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzamy twoje odpowiedzi. Za chwilę pojawi się tu twój wynik."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conferindo suas respostas. Sua pontuação vai aparecer aqui em instantes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevaplarını kontrol ediyoruz. Puanın birazdan burada görünecek."
+          }
+        }
+      }
+    },
     "Choose on Today" : {
       "localizations" : {
         "de" : {
@@ -16357,9 +16416,6 @@
           }
         }
       }
-    },
-    "Checking your answers. Your score appears here in a moment." : {
-      "comment" : "Under a handed-in mock while a typed answer is graded; the score follows by itself"
     }
   },
   "version" : "1.0"

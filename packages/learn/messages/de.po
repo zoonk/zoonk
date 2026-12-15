@@ -286,7 +286,6 @@ msgstr "{days, plural, one {Noch etwa # Tag} other {Noch etwa # Tage}}"
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-result-actions.tsx
-#: src/mock/mock-result-view.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 #: src/onboarding/onboarding-skeletons.tsx
@@ -5382,6 +5381,7 @@ msgid "Your {language} level"
 msgstr "Dein Level in {language}"
 
 #: src/journey/standing-sheet.tsx
+#: src/mock/mock-result-preparation.tsx
 #: src/mock/mock-result-view.tsx
 msgctxt "BcEbrR"
 msgid "Your preparation"
@@ -8968,6 +8968,11 @@ msgstr "Probeprüfung verlassen?"
 msgctxt "Ly_Z1F"
 msgid "Mock exam handed in"
 msgstr "Probeprüfung abgegeben"
+
+#: src/mock/mock-screen.tsx
+msgctxt "5ogdCD"
+msgid "Checking your answers. Your score appears here in a moment."
+msgstr "Wir prüfen deine Antworten. Dein Score erscheint gleich hier."
 
 #: src/mock/mock-screen.tsx
 #: src/onboarding/steps/plan-building.tsx

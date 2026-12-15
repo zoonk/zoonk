@@ -21,6 +21,7 @@
   "mock_hand_in_section": "62f32dfce76a849a668a12dc1edcae28ed09c67c9ef985bcd70ccd34209afc07",
   "mock_hand_in_section_title": "a8f33ed3ba8be9dbc0fb1327333c5e887c0593f6bceb05ca4409c23eec8a33e8",
   "mock_handed_in": "c6bafb213755c8574701a41cd26a3b1c08daff56abba5d816bcba2e29f942202",
+  "mock_handed_in_checking": "9e50bf7b18057e6ca6e554db3311f71e88120f767aff7221fb4e0c56a11b0d23",
   "mock_handed_in_title": "7aa1972342548405550eb2070c3cd581b4f604c4efd137eaca048aa5311aadbf",
   "mock_keep_answering": "1dc87279a98104b22ed0b28867894a591556f0efe084cb0885d18d23c7126faa",
   "mock_keep_going": "c01693937811e0e538cf6529f49f8afed7427f772316405b887f5ab21323366b",
@@ -235,6 +236,8 @@
     <string name="mock_step_failed">İşlem tamamlanamadı. Birazdan tekrar dene.</string>
     <string name="mock_step_slow">Teslim işlemini henüz tamamlayamadık. Normalden uzun sürüyor.</string>
     <string name="mock_handed_in_title">Deneme sınavı teslim edildi</string>
+    <!-- Under "Mock exam handed in": a typed answer is still being graded, usually for a few seconds, and the score then shows on this screen. -->
+    <string name="mock_handed_in_checking">Cevaplarını kontrol ediyoruz. Puanın birazdan burada görünecek.</string>
     <string name="mock_see_result">Sonucu gör</string>
     <string name="mock_continue_section">Devam et</string>
     <string name="mock_time_up">Süre doldu</string>

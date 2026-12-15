@@ -21,6 +21,7 @@
   "mock_hand_in_section": "9f6782bf59ed00fdec9eddac550dc3313858a13cfb1908f01ea7b6046735d2e6",
   "mock_hand_in_section_title": "95411a1cde6d5bc41fbf7743064ba0c2e72b4950497551397dcf5d696039d3d5",
   "mock_handed_in": "09278e0eb8e3aa6206e3499a5bf784e3d5a6618390ce285902442fe6dcab165c",
+  "mock_handed_in_checking": "a3d63a1a42f0d779730711e0f9999abd71f38a2d24d6bf86397ae2b8f2785d73",
   "mock_handed_in_title": "dc91e4f82f862c0b65dab03f3a73da2803a2ae913dc6c6ea15addba092c26e1d",
   "mock_keep_answering": "417aacc05253a931f7a2f12f7509c6db121c68002687b6cdd9bd2af3ddf63d86",
   "mock_keep_going": "4e026190a13a8ec3c1e2a3e9fb8a0882f438f9f7a64e283b19d6b9110c980422",
@@ -245,6 +246,8 @@
     <string name="mock_step_failed">Não deu certo. Tente de novo daqui a pouco.</string>
     <string name="mock_step_slow">Ainda estamos enviando. Isso está demorando mais que o normal.</string>
     <string name="mock_handed_in_title">Simulado entregue</string>
+    <!-- Under "Mock exam handed in": a typed answer is still being graded, usually for a few seconds, and the score then shows on this screen. -->
+    <string name="mock_handed_in_checking">Conferindo suas respostas. Sua pontuação vai aparecer aqui em instantes.</string>
     <string name="mock_see_result">Ver resultado</string>
     <string name="mock_continue_section">Continuar</string>
     <string name="mock_time_up">O tempo acabou</string>
