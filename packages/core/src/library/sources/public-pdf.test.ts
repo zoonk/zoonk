@@ -183,37 +183,39 @@ describe("public PDF readings", () => {
     expect(changed && getOwedSourceChange(changed.source)?.previousHash).toBe(contentHash);
   });
 
-  it("uses the kept annex for a staff reread and refuses a download only the typed pages match", async () => {
+  it("reads an older annex again for a staff reread, from the kept file or a download whose typed pages match", async () => {
     const bytes = await pdf();
     const extractedText = "Biology notes\f\fCell division";
     const contentHash = createHash("sha256").update(extractedText).digest("hex");
 
-    const source = await sourceFixture({
-      contentHash,
-      extractedText,
-      mimeType: PDF_CONTENT_TYPE,
-      readVersion: 2,
-      structure: { images: 0, pages: 3, topic: "exam" },
-      url: notice().url,
-      visibility: "public",
+    const older = () =>
+      sourceFixture({
+        contentHash,
+        extractedText,
+        mimeType: PDF_CONTENT_TYPE,
+        readVersion: 2,
+        structure: { images: 0, pages: 3, topic: "exam" },
+        url: notice().url,
+        visibility: "public",
+      });
+
+    const [kept, downloaded] = await Promise.all([older(), older()]);
+
+    keepPrivateBlobsInMemory({
+      [`public-sources/${kept.id}/${contentHash}`]: { bytes, contentType: PDF_CONTENT_TYPE },
     });
 
     serve(amend(bytes));
-    keepPrivateBlobsInMemory();
     const readScan = vi.fn(async () => [{ index: 1, text: "Annex" }]);
-    await refreshOlderExamPdfs([source.id], readScan);
+    await refreshOlderExamPdfs([kept.id, downloaded.id], readScan);
+    const documents = await loadSourceDocuments([kept.id, downloaded.id]);
 
-    expect(readScan).not.toHaveBeenCalled();
+    expect(documents.map((document) => document.text)).toStrictEqual([
+      "Biology notes\fAnnex\fCell division",
+      "Biology notes\fAnnex\fCell division",
+    ]);
 
-    keepPrivateBlobsInMemory({
-      [`public-sources/${source.id}/${contentHash}`]: { bytes, contentType: PDF_CONTENT_TYPE },
-    });
-
-    await refreshOlderExamPdfs([source.id], readScan);
-    const [document] = await loadSourceDocuments([source.id]);
-
-    expect(document?.text).toBe("Biology notes\fAnnex\fCell division");
-    expect(document?.file?.data).toStrictEqual(new Uint8Array(bytes));
+    expect(documents[0]?.file?.data).toStrictEqual(new Uint8Array(bytes));
   });
 
   it("keeps the exact scan behind a learner's octet-stream link for the private reading", async () => {

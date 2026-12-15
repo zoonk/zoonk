@@ -70,11 +70,6 @@ async function rereadOlderFile(source: OlderSource, readScan?: ReadScan) {
   const reading = await parseFetchedWebDocument(document, topic);
   const { contentHash, parsed } = reading;
 
-  // The old text hash cannot confirm the edition of a downloaded scan or annex.
-  if (!copy && parsed.visualPages && contentHash !== source.contentHash) {
-    return;
-  }
-
   if (!copy || contentHash !== source.contentHash) {
     await keepPublicFileCopy({ download: toDownload(reading), sourceId: source.id });
   }
@@ -100,7 +95,8 @@ async function rereadOlderFile(source: OlderSource, readScan?: ReadScan) {
       where: { contentHash: source.contentHash, id: source.id, readVersion: source.readVersion },
     });
 
-    if (count && parsed.visualPages && contentHash !== source.contentHash) {
+    // Matching typed text can't vouch for a downloaded annex, so only the kept file keeps the reading.
+    if (count && copy && parsed.visualPages && contentHash !== source.contentHash) {
       await keepExamReading({
         contentHash,
         previousHash: source.contentHash,
