@@ -15,6 +15,7 @@ import { getGoalPath } from "../../plans/get-goal-plan";
 import { signedInCourseGoal } from "../../view-models/_test-utils/course-goal";
 import { getChapterView } from "../../view-models/chapter/get-chapter-view";
 import { getPathChapterView } from "../../view-models/map/get-path-chapter-view";
+import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import { advanceCourseRelease } from "./release-advance";
 
 async function setup(isPinned = false) {
@@ -219,8 +220,9 @@ describe("a product course the learner already started", () => {
         data: {
           graph: {
             phases: [{ name: "Basics" }],
-            skills: skills.map((skill) => ({
-              courseIds: [crypto.randomUUID(), courseId],
+            skills: skills.map((skill, index) => ({
+              area: index === 0 ? "Foundations" : "Charts",
+              courseIds: index === 0 ? [] : [crypto.randomUUID(), courseId],
               lessons: 1,
               name: skill.name,
               phase: 0,
@@ -240,8 +242,27 @@ describe("a product course the learner already started", () => {
       },
     });
 
-    await expect(getChapterView({ chapterId: chapter.id, goalId })).resolves.toMatchObject({
-      chapter: { chapter: { position: 4 } },
+    const target = { chapterId: chapter.id, goalId };
+    const preview = await getChapterView(target);
+    const quote = preview.status === "ready" ? preview.chapter.lessonChange?.quote : null;
+
+    expect(preview).toMatchObject({ chapter: { chapter: { position: 4 } } });
+
+    await expect(changeChapterLessons({ ...target, quote: quote ?? "" })).resolves.toMatchObject({
+      status: "applied",
+    });
+
+    const result = await getPathSyllabusView({ goalId });
+    const subjects = result.status === "ready" ? result.syllabus.subjects : [];
+
+    expect(subjects).toHaveLength(2);
+
+    expect(subjects.find((subject) => subject.name === "Charts")?.chapters).toContainEqual(
+      expect.objectContaining({ chapterId: chapter.id }),
+    );
+
+    await expect(getChapterView(target)).resolves.toMatchObject({
+      chapter: { lessonChange: { kind: "undo" } },
     });
   });
 
