@@ -1,0 +1,2 @@
+/* `prose` for long documents (the blog, Main's legal pages), kept out of `globals.css` so screens that never show one don't download it. */
+@plugin "@tailwindcss/typography";

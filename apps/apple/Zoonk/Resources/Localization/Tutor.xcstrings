@@ -101,7 +101,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ to kumpel do nauki z AI i może popełniać błędy."
+            "value" : "%@ to kumpel do nauki z AI i może popełniać błędy."
           }
         },
         "pt" : {
@@ -240,25 +240,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld lekcje z obszaru: %2$@"
+                  "value" : "%1$lld lekcje z obszaru: %2$@"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld lekcji z obszaru: %2$@"
+                  "value" : "%1$lld lekcji z obszaru: %2$@"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld lekcja z obszaru: %2$@"
+                  "value" : "%1$lld lekcja z obszaru: %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld lekcji z obszaru: %2$@"
+                  "value" : "%1$lld lekcji z obszaru: %2$@"
                 }
               }
             }
@@ -425,19 +425,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld błędy do poprawy. Wrócisz do nich w ćwiczeniach."
+                  "value" : "%lld błędy do poprawy. Wrócisz do nich w ćwiczeniach."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld błąd do poprawy. Wrócisz do niego w ćwiczeniach."
+                  "value" : "%lld błąd do poprawy. Wrócisz do niego w ćwiczeniach."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld błędów do poprawy. Wrócisz do nich w ćwiczeniach."
+                  "value" : "%lld błędów do poprawy. Wrócisz do nich w ćwiczeniach."
                 }
               }
             }
@@ -822,7 +822,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gotowy kurs w katalogu"
+            "value" : "Gotowy kurs w katalogu"
           }
         },
         "pt" : {
@@ -1003,7 +1003,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O „%@”"
+            "value" : "O „%@”"
           }
         },
         "pt" : {
@@ -1061,7 +1061,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tej rozmowie"
+            "value" : "O tej rozmowie"
           }
         },
         "pt" : {
@@ -1119,7 +1119,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tym rozdziale"
+            "value" : "O tym rozdziale"
           }
         },
         "pt" : {
@@ -1177,7 +1177,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tej lekcji"
+            "value" : "O tej lekcji"
           }
         },
         "pt" : {
@@ -1235,7 +1235,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tym egzaminie próbnym"
+            "value" : "O tym egzaminie próbnym"
           }
         },
         "pt" : {
@@ -1293,7 +1293,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informacje o module"
+            "value" : "Informacje o module"
           }
         },
         "pt" : {
@@ -1351,7 +1351,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tej części"
+            "value" : "O tej części"
           }
         },
         "pt" : {
@@ -1409,7 +1409,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tym pytaniu"
+            "value" : "O tym pytaniu"
           }
         },
         "pt" : {
@@ -1467,7 +1467,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tym egzaminie próbnym z mówienia"
+            "value" : "O tym egzaminie próbnym z mówienia"
           }
         },
         "pt" : {
@@ -1525,7 +1525,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tym przedmiocie"
+            "value" : "O tym przedmiocie"
           }
         },
         "pt" : {
@@ -1583,7 +1583,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tym zadaniu"
+            "value" : "O tym zadaniu"
           }
         },
         "pt" : {
@@ -1641,7 +1641,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O twojej odpowiedzi"
+            "value" : "O twojej odpowiedzi"
           }
         },
         "pt" : {
@@ -1699,7 +1699,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O twojej odpowiedzi na pytanie „%@”"
+            "value" : "O twojej odpowiedzi na pytanie „%@”"
           }
         },
         "pt" : {
@@ -1757,7 +1757,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O twoim planie"
+            "value" : "O twoim planie"
           }
         },
         "pt" : {
@@ -1931,7 +1931,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj %@ o tę rozmowę"
+            "value" : "Zapytaj %@ o tę rozmowę"
           }
         },
         "pt" : {
@@ -1989,7 +1989,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o ten rozdział. Odpowie %@"
+            "value" : "Zapytaj o ten rozdział. Odpowie %@"
           }
         },
         "pt" : {
@@ -2047,7 +2047,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o ten egzamin próbny. Odpowie %@"
+            "value" : "Zapytaj o ten egzamin próbny. Odpowie %@"
           }
         },
         "pt" : {
@@ -2105,7 +2105,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o ten moduł. Odpowie %@"
+            "value" : "Zapytaj o ten moduł. Odpowie %@"
           }
         },
         "pt" : {
@@ -2163,7 +2163,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o to pytanie. Odpowie %@"
+            "value" : "Zapytaj o to pytanie. Odpowie %@"
           }
         },
         "pt" : {
@@ -2221,7 +2221,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o ten ekran. Odpowie %@"
+            "value" : "Zapytaj o ten ekran. Odpowie %@"
           }
         },
         "pt" : {
@@ -2279,7 +2279,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj %@ o ten egzamin próbny z mówienia"
+            "value" : "Zapytaj %@ o ten egzamin próbny z mówienia"
           }
         },
         "pt" : {
@@ -2337,7 +2337,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o ten przedmiot. Odpowie %@"
+            "value" : "Zapytaj o ten przedmiot. Odpowie %@"
           }
         },
         "pt" : {
@@ -2395,7 +2395,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj %@ o to zadanie"
+            "value" : "Zapytaj %@ o to zadanie"
           }
         },
         "pt" : {
@@ -2453,7 +2453,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o swoją odpowiedź. Odpowie %@"
+            "value" : "Zapytaj o swoją odpowiedź. Odpowie %@"
           }
         },
         "pt" : {
@@ -2512,7 +2512,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o swój plan. Odpowie %@"
+            "value" : "Zapytaj o swój plan. Odpowie %@"
           }
         },
         "pt" : {
@@ -2577,7 +2577,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj %1$@. %2$@ może wyjaśnić to w inny sposób."
+            "value" : "Zapytaj %1$@. %2$@ może wyjaśnić to w inny sposób."
           }
         },
         "pt" : {
@@ -2635,7 +2635,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tym pytaniu"
+            "value" : "O tym pytaniu"
           }
         },
         "pt" : {
@@ -2693,7 +2693,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tym ekranie"
+            "value" : "O tym ekranie"
           }
         },
         "pt" : {
@@ -2751,7 +2751,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O twojej odpowiedzi"
+            "value" : "O twojej odpowiedzi"
           }
         },
         "pt" : {
@@ -2809,7 +2809,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania o tę rozmowę"
+            "value" : "Pytania o tę rozmowę"
           }
         },
         "pt" : {
@@ -2867,7 +2867,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania o ten rozdział"
+            "value" : "Pytania o ten rozdział"
           }
         },
         "pt" : {
@@ -2925,7 +2925,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania o tę lekcję"
+            "value" : "Pytania o tę lekcję"
           }
         },
         "pt" : {
@@ -2983,7 +2983,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania o ten egzamin próbny"
+            "value" : "Pytania o ten egzamin próbny"
           }
         },
         "pt" : {
@@ -3041,7 +3041,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadaj pytania o ten moduł"
+            "value" : "Zadaj pytania o ten moduł"
           }
         },
         "pt" : {
@@ -3099,7 +3099,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania o ten egzamin próbny z mówienia"
+            "value" : "Pytania o ten egzamin próbny z mówienia"
           }
         },
         "pt" : {
@@ -3157,7 +3157,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania o ten przedmiot"
+            "value" : "Pytania o ten przedmiot"
           }
         },
         "pt" : {
@@ -3215,7 +3215,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania o to zadanie"
+            "value" : "Pytania o to zadanie"
           }
         },
         "pt" : {
@@ -3273,7 +3273,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania o twój plan"
+            "value" : "Pytania o twój plan"
           }
         },
         "pt" : {
@@ -3389,7 +3389,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "w przygotowaniu"
+            "value" : "w przygotowaniu"
           }
         },
         "pt" : {
@@ -4087,7 +4087,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia, pas, poprawne odpowiedzi i najlepsza pora na naukę."
+            "value" : "Energia, pas, poprawne odpowiedzi i najlepsza pora na naukę."
           }
         },
         "pt" : {
@@ -4261,7 +4261,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wpływa na nowe cele i dobór przykładów. Nie zmienia twoich obecnych planów."
+            "value" : "Wpływa na nowe cele i dobór przykładów. Nie zmienia twoich obecnych planów."
           }
         },
         "pt" : {
@@ -4319,7 +4319,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poproś o odpowiedź"
+            "value" : "Poproś o odpowiedź"
           }
         },
         "pt" : {
@@ -5950,7 +5950,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia odbywają się co %lld lekcji w twoim planie, a każda wersja jest oceniana."
+            "value" : "Ćwiczenia odbywają się co %lld lekcji w twoim planie, a każda wersja jest oceniana."
           }
         },
         "pt" : {
@@ -6009,7 +6009,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia w ostatnich tygodniach przed egzaminem, z oceną każdej wersji wypracowania."
+            "value" : "Ćwiczenia w ostatnich tygodniach przed egzaminem, z oceną każdej wersji wypracowania."
           }
         },
         "pt" : {
@@ -6241,7 +6241,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisano. Możesz to zmienić w Preferencjach."
+            "value" : "Zapisano. Możesz to zmienić w Preferencjach."
           }
         },
         "pt" : {
@@ -6299,7 +6299,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisano. Możesz to zmienić w swoim planie."
+            "value" : "Zapisano. Możesz to zmienić w swoim planie."
           }
         },
         "pt" : {
@@ -6588,7 +6588,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz zobaczyć, poprawić lub usunąć to, co twój kumpel o tobie pamięta."
+            "value" : "Możesz zobaczyć, poprawić lub usunąć to, co twój kumpel o tobie pamięta."
           }
         },
         "pt" : {
@@ -7760,7 +7760,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzisiejsze misje: %1$lld z %2$lld"
+            "value" : "Dzisiejsze misje: %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -8516,7 +8516,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O co chodzi w tym pytaniu?"
+            "value" : "O co chodzi w tym pytaniu?"
           }
         },
         "pt" : {
@@ -8574,7 +8574,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co obejmuje pakiet i ile kosztuje."
+            "value" : "Co obejmuje pakiet i ile kosztuje."
           }
         },
         "pt" : {
@@ -8690,7 +8690,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czego mam się nauczyć w następnej kolejności?"
+            "value" : "Czego mam się nauczyć w następnej kolejności?"
           }
         },
         "pt" : {
@@ -8806,7 +8806,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja nauka w tym tygodniu na tle poprzedniego i kolejne kroki."
+            "value" : "Twoja nauka w tym tygodniu na tle poprzedniego i kolejne kroki."
           }
         },
         "pt" : {
@@ -9390,7 +9390,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z kumplem i podczas rozmów ćwiczeniowych używasz tej odmiany języka: %@."
+            "value" : "Z kumplem i podczas rozmów ćwiczeniowych używasz tej odmiany języka: %@."
           }
         },
         "pt" : {
@@ -9448,7 +9448,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój pakiet i rozliczenia."
+            "value" : "Twój pakiet i rozliczenia."
           }
         },
         "pt" : {
@@ -9565,7 +9565,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrano %@ w odpowiedzi na „%@”"
+            "value" : "Wybrano %@ w odpowiedzi na „%@”"
           }
         },
         "pt" : {
@@ -9624,7 +9624,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wpisano %@ w odpowiedzi na „%@”"
+            "value" : "Wpisano %@ w odpowiedzi na „%@”"
           }
         },
         "pt" : {

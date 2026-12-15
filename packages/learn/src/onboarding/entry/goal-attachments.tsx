@@ -1,6 +1,7 @@
 "use client";
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import {
   startTransition,
@@ -223,7 +224,11 @@ function AttachableGoalEntry({
 
     startTransition(async () => {
       showWaiting(true);
-      const ready = await material.prepare().catch(() => null);
+      const ready = await untilNavigation(material.prepare()).catch(() => null);
+
+      if (ready === LEFT) {
+        return;
+      }
 
       // Everything sent was taken out while it waited, and no words went with it: nothing to send.
       if (ready && (ready.length > 0 || words.trim())) {

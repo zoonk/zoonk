@@ -10,11 +10,13 @@ import {
   ActivityPlotGridY,
   ActivityPlotGuide,
   ActivityPlotLine,
+  fitPlotHeight,
   usePlotScales,
 } from "./activity-plot";
 import { ActivityPlotAxisX } from "./activity-plot-axis";
 
 const PLOT_HEIGHT = 168;
+const MIN_PLOT_HEIGHT = 120;
 const TOP_ROOM = 28;
 const MARK_RADIUS = 4.5;
 const EXPECTED_RADIUS = 7;
@@ -173,7 +175,7 @@ export function ActivityFormulaChart({
 
   return (
     <ActivityPlot
-      height={PLOT_HEIGHT}
+      height={fitPlotHeight(PLOT_HEIGHT, MIN_PLOT_HEIGHT)}
       padding={{ left, right, top: TOP_ROOM }}
       xDomain={xDomain}
       xLabel={xLabel}
@@ -183,6 +185,8 @@ export function ActivityFormulaChart({
       <ActivityPlotGridY format={format} ticks={ticks} />
       <ActivityPlotAxisX format={formatX} ticks={[xDomain[0], xDomain[1]]} />
 
+      {yDomain[0] >= 0 && <ActivityPlotArea points={current.points} />}
+
       {baseline && (
         <ActivityPlotLine
           className="stroke-muted-foreground stroke-2 [stroke-dasharray:5_5]"
@@ -190,7 +194,6 @@ export function ActivityFormulaChart({
         />
       )}
 
-      {yDomain[0] >= 0 && <ActivityPlotArea points={current.points} />}
       <ActivityPlotLine points={current.points} />
 
       {baseline?.y !== null && baseline?.y !== undefined && current.y !== null && deltaLabel && (

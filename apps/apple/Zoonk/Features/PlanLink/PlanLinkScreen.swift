@@ -52,7 +52,7 @@ struct PlanLinkScreen: View {
               await resource.refresh()
             }
           case .idle, .loading, .empty:
-            ProgressView()
+            PageLoading()
           }
         }
         .closesTask()
@@ -178,6 +178,7 @@ struct PlanLinkScreen: View {
 
         makesRoom = false
       }
+      .zoonkSheet()
     }
   }
 

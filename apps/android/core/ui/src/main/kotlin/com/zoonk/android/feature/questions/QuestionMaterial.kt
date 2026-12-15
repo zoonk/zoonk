@@ -24,13 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -47,6 +41,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.SourcesChip
+import com.zoonk.android.ui.components.foldedPassage
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.spaceAfterSentence
 import java.time.Instant
@@ -108,7 +103,7 @@ fun ItemSetText(
                     text = text,
                     modifier =
                         if (folds && !expanded) {
-                            Modifier.heightIn(max = foldedHeight).clipToBounds().fadeOut()
+                            Modifier.heightIn(max = foldedHeight).clipToBounds().foldedPassage()
                         } else {
                             Modifier
                         },
@@ -138,13 +133,6 @@ fun ItemSetText(
         }
     }
 }
-
-/** A folded passage fades toward its cut, as main's mask does, so no line reads as cut in half. */
-private fun Modifier.fadeOut(): Modifier =
-    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
-        drawContent()
-        drawRect(Brush.verticalGradient(FADE_FROM to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-    }
 
 /** "Question 2 of 3 on this text"; a map set is a chart set whose picture is a map. */
 @Composable
@@ -217,4 +205,3 @@ fun isLongText(text: String?): Boolean = (text?.length ?: 0) >= LONG_TEXT_CHARAC
 
 private const val LONG_TEXT_CHARACTERS = 400
 private const val FOLDED_LINES = 4
-private const val FADE_FROM = 0.4f

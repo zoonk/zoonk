@@ -102,7 +102,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Utwórz bezpłatne konto**, aby przesłać materiały razem z celem."
+            "value" : "**Utwórz bezpłatne konto**, aby przesłać materiały razem z celem."
           }
         },
         "pt" : {
@@ -291,7 +291,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@"
+            "value" : "%1$@ z %2$@"
           }
         },
         "pt" : {
@@ -1353,6 +1353,65 @@
         }
       }
     },
+    "Add its name or what it covers, like “IELTS” or “a biology test on cells”." : {
+      "comment" : "What to add to an exam goal",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergänze den Namen oder das Thema, zum Beispiel „IELTS“ oder „Biologietest über Zellen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade el nombre o los temas que cubre, como «IELTS» o «un examen de biología sobre las células»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute son nom ou son sujet, par exemple « IELTS » ou « un contrôle de biologie sur les cellules »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi il nome o gli argomenti, come “IELTS” o “una verifica di biologia sulle cellule”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「IELTS」や「細胞についての生物のテスト」のように、試験名や出題内容を追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“IELTS”나 “세포에 관한 생물 시험”처럼 시험 이름이나 범위를 추가해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acrescente o nome ou o conteúdo da prova, como “IELTS” ou “prova de biologia sobre células”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınavın adını veya konusunu ekle. Örneğin “IELTS” veya “hücrelerle ilgili bir biyoloji sınavı”."
+          }
+        }
+      }
+    },
     "Added to your material: %@" : {
       "comment" : "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.",
       "localizations" : {
@@ -1867,7 +1926,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o swoje materiały"
+            "value" : "Zapytaj o swoje materiały"
           }
         },
         "pt" : {
@@ -2103,7 +2162,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie odczytu"
+            "value" : "W trakcie odczytu"
           }
         },
         "pt" : {
@@ -2121,7 +2180,7 @@
       }
     },
     "Build my plan" : {
-      "comment" : "Sends the typed goal to start building a plan\nStarts a course as the learner's goal",
+      "comment" : "Sends the typed goal to start building a plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2634,7 +2693,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdzamy, czy chodzi o egzamin, język czy przedmiot…"
+            "value" : "Sprawdzamy, czy chodzi o egzamin, język czy przedmiot…"
           }
         },
         "pt" : {
@@ -2693,7 +2752,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdzamy, czy ktoś już o to pytał"
+            "value" : "Sprawdzamy, czy ktoś już o to pytał"
           }
         },
         "pt" : {
@@ -3938,7 +3997,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utwórz konto, aby zadawać pytania o swoje materiały."
+            "value" : "Utwórz konto, aby zadawać pytania o swoje materiały."
           }
         },
         "pt" : {
@@ -4115,7 +4174,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustalamy, jak głęboko wejść w temat…"
+            "value" : "Ustalamy, jak głęboko wejść w temat…"
           }
         },
         "pt" : {
@@ -4233,7 +4292,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dobrze zdać maturę, opanować %@ w mowie…"
+            "value" : "dobrze zdać maturę, opanować %@ w mowie…"
           }
         },
         "pt" : {
@@ -4351,7 +4410,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dobrze zdać maturę, opanować %@ w mowie…"
+            "value" : "dobrze zdać maturę, opanować %@ w mowie…"
           }
         },
         "pt" : {
@@ -4469,7 +4528,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dobrze zdać maturę, opanować %@ w mowie…"
+            "value" : "dobrze zdać maturę, opanować %@ w mowie…"
           }
         },
         "pt" : {
@@ -4958,65 +5017,6 @@
         }
       }
     },
-    "Edit goal" : {
-      "comment" : "Goes back to write the goal with more detail",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziel bearbeiten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar objetivo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier l’objectif"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifica obiettivo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目標を編集"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "목표 수정"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edytuj cel"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar objetivo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedefi düzenle"
-          }
-        }
-      }
-    },
     "Everyday conversations" : {
       "comment" : "What the B1 level aims for",
       "localizations" : {
@@ -5118,7 +5118,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codzienne rozmowy, w kraju lub za granicą"
+            "value" : "Codzienne rozmowy, w kraju lub za granicą"
           }
         },
         "pt" : {
@@ -5531,7 +5531,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szukamy terminów na rok, w którym zdajesz egzamin…"
+            "value" : "Szukamy terminów na rok, w którym zdajesz egzamin…"
           }
         },
         "pt" : {
@@ -5883,7 +5883,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zorientować się w temacie"
+            "value" : "Zorientować się w temacie"
           }
         },
         "pt" : {
@@ -5942,7 +5942,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dogadać się w podróży"
+            "value" : "Dogadać się w podróży"
           }
         },
         "pt" : {
@@ -6001,7 +6001,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dogadać się w podróży: zamówić coś, zapytać o drogę, porozmawiać"
+            "value" : "Dogadać się w podróży: zamówić coś, zapytać o drogę, porozmawiać"
           }
         },
         "pt" : {
@@ -6060,7 +6060,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odbierz swój plan i pierwszą lekcję"
+            "value" : "Odbierz swój plan i pierwszą lekcję"
           }
         },
         "pt" : {
@@ -7175,7 +7175,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chcę nauczyć się tego, co będzie mi potrzebne na nowym stanowisku, i stworzyć portfolio"
+            "value" : "Chcę nauczyć się tego, co będzie mi potrzebne na nowym stanowisku, i stworzyć portfolio"
           }
         },
         "pt" : {
@@ -7293,7 +7293,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie"
+            "value" : "W trakcie"
           }
         },
         "pt" : {
@@ -8066,7 +8066,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lekcje i ćwiczenia aż do dnia egzaminu"
+            "value" : "Lekcje i ćwiczenia aż do dnia egzaminu"
           }
         },
         "pt" : {
@@ -8479,7 +8479,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spotkania, rozmowy kwalifikacyjne i zajęcia"
+            "value" : "Spotkania, rozmowy kwalifikacyjne i zajęcia"
           }
         },
         "pt" : {
@@ -8597,7 +8597,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Więcej celów naraz z bezpłatnym kontem"
+            "value" : "Więcej celów naraz z bezpłatnym kontem"
           }
         },
         "pt" : {
@@ -8892,7 +8892,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podstawy muzyki: %@. Rozpoznawaj akordy ze słuchu, czytaj krótkie melodie i trzymaj rytm. Nie potrzebujesz mikrofonu."
+            "value" : "Podstawy muzyki: %@. Rozpoznawaj akordy ze słuchu, czytaj krótkie melodie i trzymaj rytm. Nie potrzebujesz mikrofonu."
           }
         },
         "pt" : {
@@ -10128,7 +10128,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Układamy umiejętności tak, by każda wynikała z poprzedniej…"
+            "value" : "Układamy umiejętności tak, by każda wynikała z poprzedniej…"
           }
         },
         "pt" : {
@@ -10836,7 +10836,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zdać maturę, opanować %@ w mowie…"
+            "value" : "zdać maturę, opanować %@ w mowie…"
           }
         },
         "pt" : {
@@ -10954,7 +10954,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zdać maturę, opanować %@ w mowie…"
+            "value" : "zdać maturę, opanować %@ w mowie…"
           }
         },
         "pt" : {
@@ -11072,7 +11072,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zdać maturę, mówić w języku: %@…"
+            "value" : "zdać maturę, mówić w języku: %@…"
           }
         },
         "pt" : {
@@ -11249,7 +11249,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstrzymaj jeden cel w Planie lub wykup subskrypcję, żeby realizować więcej naraz."
+            "value" : "Wstrzymaj jeden cel w Planie lub wykup subskrypcję, żeby realizować więcej naraz."
           }
         },
         "pt" : {
@@ -11544,7 +11544,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zagraj w quiz"
+            "value" : "Zagraj w quiz"
           }
         },
         "pt" : {
@@ -12016,7 +12016,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Układamy umiejętności w kolejności…"
+            "value" : "Układamy umiejętności w kolejności…"
           }
         },
         "pt" : {
@@ -12075,7 +12075,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Układamy tematy w takiej samej kolejności jak w materiałach…"
+            "value" : "Układamy tematy w takiej samej kolejności jak w materiałach…"
           }
         },
         "pt" : {
@@ -12198,7 +12198,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld"
+            "value" : "Pytanie %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -12552,7 +12552,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czytamy oficjalne dokumenty z poprzedniej edycji egzaminu"
+            "value" : "Czytamy oficjalne dokumenty z poprzedniej edycji egzaminu"
           }
         },
         "pt" : {
@@ -13101,7 +13101,7 @@
       }
     },
     "Ready to start" : {
-      "comment" : "Under the goal's first lesson once it's written",
+      "comment" : "Above the chapters that hold the lessons the learner asked for\nUnder the goal's first lesson once it's written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14102,64 +14102,6 @@
         }
       }
     },
-    "Skip this question" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Frage überspringen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saltar esta pregunta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sauter cette question"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salta questa domanda"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この問題をスキップ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 문제 건너뛰기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomiń to pytanie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pular esta pergunta"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu soruyu atla"
-          }
-        }
-      }
-    },
     "Skip what I already know" : {
       "localizations" : {
         "de" : {
@@ -14554,7 +14496,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mówić na rozmowie o pracę w języku: %@"
+            "value" : "Mówić na rozmowie o pracę w języku: %@"
           }
         },
         "pt" : {
@@ -14937,7 +14879,7 @@
       }
     },
     "Start free, no account needed." : {
-      "comment" : "Under a course's Build my plan for a visitor\nUnder onboarding's steps for a visitor or a guest",
+      "comment" : "Under a course's level choices for a visitor\nUnder onboarding's steps for a visitor or a guest",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15394,7 +15336,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przerwij i użyj moich odpowiedzi"
+            "value" : "Przerwij i użyj moich odpowiedzi"
           }
         },
         "pt" : {
@@ -15571,7 +15513,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ucz się z własnych materiałów"
+            "value" : "Ucz się z własnych materiałów"
           }
         },
         "pt" : {
@@ -15866,7 +15808,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozmawiać z ludźmi"
+            "value" : "Rozmawiać z ludźmi"
           }
         },
         "pt" : {
@@ -15938,65 +15880,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedef puan"
-          }
-        }
-      }
-    },
-    "Tell us a bit more" : {
-      "comment" : "A goal too vague to plan\nOnboarding question about an unusual goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erzähl uns etwas mehr"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuéntanos un poco más"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dis-nous-en un peu plus"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raccontaci qualcosa in più"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もう少し詳しく教えてください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "조금 더 알려 주세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opowiedz nam trochę więcej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conte um pouco mais"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bize biraz daha anlat"
           }
         }
       }
@@ -16396,7 +16279,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masz już maksymalną liczbę aktywnych celów. Wstrzymaj jeden z nich lub wykup subskrypcję, żeby realizować więcej."
+            "value" : "Masz już maksymalną liczbę aktywnych celów. Wstrzymaj jeden z nich lub wykup subskrypcję, żeby realizować więcej."
           }
         },
         "pt" : {
@@ -16689,7 +16572,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty. Zwykle potrzebujemy kilku minut na przeczytanie dokumentów."
+            "value" : "Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty. Zwykle potrzebujemy kilku minut na przeczytanie dokumentów."
           }
         },
         "pt" : {
@@ -16748,7 +16631,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oficjalny termin pojawi się w ogłoszeniu o egzaminie. Już go znasz? Ustaw go tutaj."
+            "value" : "Oficjalny termin pojawi się w ogłoszeniu o egzaminie. Już go znasz? Ustaw go tutaj."
           }
         },
         "pt" : {
@@ -16807,7 +16690,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termin pojawi się w oficjalnym kalendarzu egzaminu. Już go znasz? Ustaw go tutaj."
+            "value" : "Termin pojawi się w oficjalnym kalendarzu egzaminu. Już go znasz? Ustaw go tutaj."
           }
         },
         "pt" : {
@@ -17042,7 +16925,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To przewidywane terminy, dopóki ogłoszenie ich nie potwierdzi. Egzamin zdajesz w jednym z tych terminów."
+            "value" : "To przewidywane terminy, dopóki ogłoszenie ich nie potwierdzi. Egzamin zdajesz w jednym z tych terminów."
           }
         },
         "pt" : {
@@ -17166,7 +17049,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten egzamin ma kilka terminów w roku. Dopóki nie wybierzesz jednego z nich, twój plan uwzględnia pierwszy."
+            "value" : "Ten egzamin ma kilka terminów w roku. Dopóki nie wybierzesz jednego z nich, twój plan uwzględnia pierwszy."
           }
         },
         "pt" : {
@@ -17225,7 +17108,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzamin odbywa się kilka razy w roku. Podchodzisz do niego w jednym z tych terminów."
+            "value" : "Egzamin odbywa się kilka razy w roku. Podchodzisz do niego w jednym z tych terminów."
           }
         },
         "pt" : {
@@ -17284,7 +17167,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To przewidywany termin, jeszcze niepotwierdzony w ogłoszeniu."
+            "value" : "To przewidywany termin, jeszcze niepotwierdzony w ogłoszeniu."
           }
         },
         "pt" : {
@@ -17461,7 +17344,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten plan opiera się na typowym układzie egzaminu, dopóki nie skończymy czytać oficjalnych dokumentów. Jeśli wynikną z nich zmiany w planie, zdecydujesz o nich na ekranie Dziś."
+            "value" : "Ten plan opiera się na typowym układzie egzaminu, dopóki nie skończymy czytać oficjalnych dokumentów. Jeśli wynikną z nich zmiany w planie, zdecydujesz o nich na ekranie Dziś."
           }
         },
         "pt" : {
@@ -17579,7 +17462,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten tekst jest za długi, aby go dodać. Zapisz go jako plik i załącz."
+            "value" : "Ten tekst jest za długi, aby go dodać. Zapisz go jako plik i załącz."
           }
         },
         "pt" : {
@@ -18005,6 +17888,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar dene"
+          }
+        }
+      }
+    },
+    "Try something like “speak French on my trip” or “pass my driving test”." : {
+      "comment" : "Examples of specific goals",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beispiel „auf Reisen Französisch sprechen“ oder „die Führerscheinprüfung bestehen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba con algo como «hablar francés en mi viaje» o «aprobar el examen de conducir»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essaie par exemple « parler français en voyage » ou « réussir mon permis »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova a scrivere “parlare francese in viaggio” o “superare l’esame di guida”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「旅行先でフランス語を話す」「運転免許試験に合格する」などと書いてみてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“여행 중에 프랑스어로 대화하기”나 “운전면허 시험에 합격하기”처럼 적어 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tente algo como “falar francês na viagem” ou “passar na prova de direção”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örneğin “seyahatimde Fransızca konuşmak” veya “ehliyet sınavını geçmek”."
           }
         }
       }
@@ -18714,7 +18656,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykorzystywać to w pracy"
+            "value" : "Wykorzystywać to w pracy"
           }
         },
         "pt" : {
@@ -18849,6 +18791,65 @@
         }
       }
     },
+    "We can teach you how to do it yourself, like writing an essay or fixing a bug." : {
+      "comment" : "Turn a task into a skill to learn",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir zeigen dir, wie du selbst einen Aufsatz schreibst oder einen Fehler im Code behebst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podemos enseñarte a hacerlo por tu cuenta, como escribir un ensayo o corregir un error de programación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On peut t’apprendre à le faire toi-même, comme rédiger une dissertation ou corriger un bug."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possiamo insegnarti a farlo in autonomia, per esempio a scrivere un saggio o correggere un bug."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作文の書き方やバグの直し方など、自分でできるようにお手伝いします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에세이를 쓰거나 코드 오류를 고치는 등 직접 하는 방법을 알려 드릴게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podemos ensinar você a fazer isso por conta própria, como escrever uma redação ou corrigir um erro no código."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompozisyon yazmak veya koddaki bir hatayı düzeltmek gibi işleri kendi başına yapmayı öğrenebilirsin."
+          }
+        }
+      }
+    },
     "We can't help with this goal" : {
       "comment" : "A goal the app declines",
       "localizations" : {
@@ -18950,7 +18951,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie możemy już odczytać „%@”. Usuń ten plik i dodaj go ponownie."
+            "value" : "Nie możemy już odczytać „%@”. Usuń ten plik i dodaj go ponownie."
           }
         },
         "pt" : {
@@ -19009,7 +19010,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie możemy już odczytać niektórych plików. Usuń je i dodaj ponownie."
+            "value" : "Nie możemy już odczytać niektórych plików. Usuń je i dodaj ponownie."
           }
         },
         "pt" : {
@@ -19894,7 +19895,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie otrzymujemy już informacji o postępie. Praca może nadal trwać."
+            "value" : "Nie otrzymujemy już informacji o postępie. Praca może nadal trwać."
           }
         },
         "pt" : {
@@ -19952,7 +19953,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na tej podstawie dobieramy przykłady, walutę i jednostki w twoich lekcjach."
+            "value" : "Na tej podstawie dobieramy przykłady, walutę i jednostki w twoich lekcjach."
           }
         },
         "pt" : {
@@ -20076,7 +20077,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przygotujemy dla ciebie krótkie wyjaśnienie, które przeczytasz w około 5 minut."
+            "value" : "Przygotujemy dla ciebie krótkie wyjaśnienie, które przeczytasz w około 5 minut."
           }
         },
         "pt" : {
@@ -20194,7 +20195,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czym zajmujesz się w pracy?"
+            "value" : "Czym zajmujesz się w pracy?"
           }
         },
         "pt" : {
@@ -20329,61 +20330,61 @@
         }
       }
     },
-    "What do you want to learn or be able to do? For example: “pass the driving test”, “understand statistics for work” or “speak French on my trip”." : {
-      "comment" : "Asks for a clearer goal, with examples",
+    "What do you want to learn?" : {
+      "comment" : "A goal too vague to plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was möchtest du lernen oder können? Zum Beispiel: „die Führerscheinprüfung bestehen“, „Statistik für die Arbeit verstehen“ oder „auf meiner Reise Französisch sprechen“."
+            "value" : "Was möchtest du lernen?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué quieres aprender o poder hacer? Por ejemplo: “aprobar el examen de manejo”, “entender estadística para el trabajo” o “hablar francés en mi viaje”."
+            "value" : "¿Qué quieres aprender?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’aimerais-tu apprendre ou savoir faire ? Par exemple : « réussir l’examen du permis de conduire », « comprendre les statistiques pour le travail » ou « parler français pendant mon voyage »."
+            "value" : "Que veux-tu apprendre ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa vuoi imparare o saper fare? Per esempio: “superare l’esame della patente”, “capire la statistica per lavoro” o “parlare francese in viaggio”."
+            "value" : "Cosa vuoi imparare?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学びたいことや、できるようになりたいことは何ですか？たとえば、「運転免許試験に合格する」「仕事で使う統計を理解する」「旅行先でフランス語を話す」などです。"
+            "value" : "何を学びたいですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무엇을 배우거나 할 수 있게 되고 싶나요? 예를 들어 “운전면허 시험 합격하기”, “업무에 필요한 통계 이해하기”, “여행 중 프랑스어로 말하기”처럼 적어 보세요."
+            "value" : "무엇을 배우고 싶나요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czego chcesz się nauczyć lub co chcesz umieć robić? Na przykład: „zdać egzamin na prawo jazdy”, „zrozumieć statystykę potrzebną w pracy” lub „mówić po francusku podczas wyjazdu”."
+            "value" : "Czego chcesz się nauczyć?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que você quer aprender ou conseguir fazer? Por exemplo: “passar na prova de direção”, “entender estatística para o trabalho” ou “falar francês na minha viagem”."
+            "value" : "O que você quer aprender?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne öğrenmek ya da yapabilmek istiyorsun? Örneğin: “ehliyet sınavını geçmek”, “işim için istatistiği anlamak” veya “seyahatimde Fransızca konuşmak”."
+            "value" : "Ne öğrenmek istiyorsun?"
           }
         }
       }
@@ -20443,6 +20444,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaç puan alman gerekiyor?"
+          }
+        }
+      }
+    },
+    "What would you like to learn to do?" : {
+      "comment" : "A request to do a task for the learner",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was möchtest du selbst können?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué te gustaría aprender a hacer?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’aimerais-tu apprendre à faire ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa vorresti imparare a fare?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どんなことができるようになりたいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 일을 직접 해 보고 싶나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co chcesz umieć zrobić samodzielnie?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você gostaria de aprender a fazer?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne yapmayı öğrenmek istersin?"
           }
         }
       }
@@ -20665,7 +20725,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zastosowanie w pracy"
+            "value" : "Zastosowanie w pracy"
           }
         },
         "pt" : {
@@ -20853,65 +20913,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okul"
-          }
-        }
-      }
-    },
-    "Where are you headed?" : {
-      "comment" : "Onboarding question for a career change",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wo möchtest du beruflich hin?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿A qué te quieres dedicar?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers quel métier veux-tu te diriger ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dove vuoi arrivare?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どんな仕事を目指していますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "어떤 일을 하고 싶으세요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jaką pracę chcesz wykonywać?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Que trabalho você quer fazer?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne iş yapmak istiyorsun?"
           }
         }
       }
@@ -21251,7 +21252,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z którego kraju jest ten egzamin?"
+            "value" : "Z którego kraju jest ten egzamin?"
           }
         },
         "pt" : {
@@ -21310,7 +21311,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na jaki kierunek chcesz się dostać i jaki wynik chcesz uzyskać?"
+            "value" : "Na jaki kierunek chcesz się dostać i jaki wynik chcesz uzyskać?"
           }
         },
         "pt" : {
@@ -21382,6 +21383,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav tarihin hangisi?"
+          }
+        }
+      }
+    },
+    "Which exam are you taking?" : {
+      "comment" : "An exam with no name or subject",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Prüfung legst du ab?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué examen vas a hacer?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel examen passes-tu ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quale esame devi sostenere?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何の試験を受けますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 시험을 준비하고 있나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do jakiego egzaminu się przygotowujesz?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual prova você vai fazer?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi sınava gireceksin?"
           }
         }
       }
@@ -21546,7 +21606,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O jakie stanowisko się ubiegasz?"
+            "value" : "O jakie stanowisko się ubiegasz?"
           }
         },
         "pt" : {
@@ -21723,7 +21783,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bez konta możesz realizować jeden cel. Po założeniu konta zachowasz swój plan i postępy."
+            "value" : "Bez konta możesz realizować jeden cel. Po założeniu konta zachowasz swój plan i postępy."
           }
         },
         "pt" : {
@@ -21841,7 +21901,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pracować lub uczyć się w tym języku"
+            "value" : "Pracować lub uczyć się w tym języku"
           }
         },
         "pt" : {
@@ -22371,7 +22431,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Już to znasz. Nadal będzie w twoich powtórkach."
+            "value" : "Już to znasz. Nadal będzie w twoich powtórkach."
           }
         },
         "pt" : {
@@ -22429,7 +22489,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Już je znasz. Nadal będą w twoich powtórkach."
+            "value" : "Już je znasz. Nadal będą w twoich powtórkach."
           }
         },
         "pt" : {
@@ -22488,7 +22548,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Już dziś możesz zacząć od podstaw muzyki: czytania nut, rytmu i ćwiczenia słuchu."
+            "value" : "Już dziś możesz zacząć od podstaw muzyki: czytania nut, rytmu i ćwiczenia słuchu."
           }
         },
         "pt" : {
@@ -22547,7 +22607,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz później ponownie podejść do testu z poziomu planu."
+            "value" : "Możesz później ponownie podejść do testu z poziomu planu."
           }
         },
         "pt" : {
@@ -22605,7 +22665,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test możesz zrobić później. Znajdziesz go w swoim planie."
+            "value" : "Test możesz zrobić później. Znajdziesz go w swoim planie."
           }
         },
         "pt" : {
@@ -23076,7 +23136,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozpoczynasz wiele celów w krótkim czasie. Spróbuj ponownie za kilka minut."
+            "value" : "Rozpoczynasz wiele celów w krótkim czasie. Spróbuj ponownie za kilka minut."
           }
         },
         "pt" : {
@@ -23428,7 +23488,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje odpowiedzi dotyczące tego celu zostają usunięte, a cel wpisujesz od nowa."
+            "value" : "Twoje odpowiedzi dotyczące tego celu zostają usunięte, a cel wpisujesz od nowa."
           }
         },
         "pt" : {
@@ -23840,7 +23900,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan i lekcje opierają się tylko na tych materiałach. Nie udało nam się odczytać pliku „%@”."
+            "value" : "Twój plan i lekcje opierają się tylko na tych materiałach. Nie udało nam się odczytać pliku „%@”."
           }
         },
         "pt" : {
@@ -23899,7 +23959,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan i lekcje opierają się tylko na tych materiałach. Nie udało nam się odczytać pozostałych plików."
+            "value" : "Twój plan i lekcje opierają się tylko na tych materiałach. Nie udało nam się odczytać pozostałych plików."
           }
         },
         "pt" : {
@@ -23958,7 +24018,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan i lekcje opierają się tylko na tych materiałach. Pozostałych plików już nie ma."
+            "value" : "Twój plan i lekcje opierają się tylko na tych materiałach. Pozostałych plików już nie ma."
           }
         },
         "pt" : {
@@ -24016,7 +24076,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan i lekcje opierają się na tych materiałach"
+            "value" : "Twój plan i lekcje opierają się na tych materiałach"
           }
         },
         "pt" : {
@@ -24252,7 +24312,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan zaczyna się od tego rozdziału i dalej prowadzi przez kurs."
+            "value" : "Twój plan zaczyna się od tego rozdziału i dalej prowadzi przez kurs."
           }
         },
         "pt" : {
@@ -24370,7 +24430,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan uwzględni przedmioty, tematy i terminy egzaminu. Zwykle zajmuje to kilka minut."
+            "value" : "Twój plan uwzględni przedmioty, tematy i terminy egzaminu. Zwykle zajmuje to kilka minut."
           }
         },
         "pt" : {
@@ -24429,7 +24489,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora. Zwykle zajmuje to kilka minut."
+            "value" : "W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora. Zwykle zajmuje to kilka minut."
           }
         },
         "pt" : {

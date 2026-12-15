@@ -104,6 +104,16 @@ public struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
   }
 }
 
+public struct CourseRelease: Codable, Equatable, Sendable {
+  public let isPinned: Bool
+  public let name: String
+
+  public init(isPinned: Bool, name: String) {
+    self.isPinned = isPinned
+    self.name = name
+  }
+}
+
 /// A learner's own private course has no organization and is only readable with their session.
 public struct Course: Codable, Equatable, Identifiable, Sendable {
   /// Oldest first: the first is the course's subject.
@@ -134,6 +144,7 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
   public let organization: CourseOrganization?
   /// How long starting the course's "Not sure" quick test takes.
   public let quickTestMinutes: Int
+  public let release: CourseRelease?
   public let slug: String
   public let targetLanguage: String?
   public let title: String
@@ -161,6 +172,7 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     levels: [CourseLevel],
     organization: CourseOrganization?,
     quickTestMinutes: Int,
+    release: CourseRelease? = nil,
     slug: String,
     targetLanguage: String?,
     title: String,
@@ -185,6 +197,7 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     self.levels = levels
     self.organization = organization
     self.quickTestMinutes = quickTestMinutes
+    self.release = release
     self.slug = slug
     self.targetLanguage = targetLanguage
     self.title = title

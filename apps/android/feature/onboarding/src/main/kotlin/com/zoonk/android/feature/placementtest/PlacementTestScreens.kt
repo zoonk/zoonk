@@ -62,6 +62,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.BarError
@@ -212,7 +213,7 @@ internal fun UpNext(title: String) {
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         highlighted = true,
         leading = { StatusMark(MarkStatus.Next) },
-        supporting = { Text(stringResource(R.string.placementtest_up_next)) },
+        supporting = listRowDescription(stringResource(R.string.placementtest_up_next)),
     )
 }
 

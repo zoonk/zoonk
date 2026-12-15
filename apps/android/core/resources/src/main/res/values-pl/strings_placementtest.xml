@@ -8,8 +8,8 @@
   "placementtest_finish_later": "dcea584478ad40cf440c1bfbb71ce77847cc59bf658788c15dda17618e1fea38",
   "placementtest_first_lesson": "c49c744fc8e6d46b8c1fffdabe31124111fceb8aaff11a76cba0a1a5a4d3dd69",
   "placementtest_keeps_adjusting": "5552b261036638fd26dd13a1c2aababab8abf04b2afd4207cb37540b46ee143a",
-  "placementtest_known_one": "c568817de705836a9fbe4feec505527ba47993c1a0a892dc2e9d9ea7ddcd2ec5",
-  "placementtest_known_other": "5f6295cca41f5a269a1a898de179357264df0fecf773e5e0be4e483d3acdf5a7",
+  "placementtest_known_one": "9ee2a34c2bdb648d5e50ed180de29ae1ab59d0b0127096e4b3d99012ecc904b8",
+  "placementtest_known_other": "03bc2aaafdd11ca1d29152154c48b9c67d2a464b148218ad216a3c7554b94dc2",
   "placementtest_language_level_title": "d823f66e9aec7e37da16534157add0dde1c7087fef2071c852eeeb5fda6c43b5",
   "placementtest_leave_test": "29c832f037c3aa30762bd04c3172108c20a87efeb14000b830c088d2730d346b",
   "placementtest_lessons_skipped": "81ce5adb4438102a5754e7a94fc351b143280b30a8f6c45b2d873473b39194e8",
@@ -26,7 +26,7 @@
   "placementtest_start_lesson": "bb03045da5400d68b99f8153ee65e3ad85569347825356d2a1dd44cf84c80b07",
   "placementtest_start_title": "ab3085c0ca2f20692f5352ee83cca157e1517c346cab790428301ac3a6d5424c",
   "placementtest_stop_keeps_answered": "a57422c103111f2a8a7e0dfc0a8d05bad74a1e9b3e3df8a6df87cf3f9b86f738",
-  "placementtest_take_again_later": "1a3c32308c2d1bad4d39f2524e2c007a02912f627e24a3bba22c77f8c351bae9",
+  "placementtest_take_again_later": "7719fb8f0814a3a190ef04cec34fb65f2daa7793fc24e65e38d19e05e6283620",
   "placementtest_take_test_again": "860ce972f3ad919d2e566f38d668907be0552ee5b3fa6a0d85c949a21be25bc1",
   "placementtest_test": "4dd7b0538eccd213a45e86fd3ae7c6d59546ad41db05d294ac152d033cef0684",
   "placementtest_test_out": "deecca55a8d20f1062e5654692ef1c0d6d9efd16de69a12b41628241595bd4d5",
@@ -67,9 +67,9 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Zacznij</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_one">Już to znasz. Nadal będzie w twoich powtórkach.</string>
+    <string name="placementtest_known_one">Już to znasz. Nadal będzie w twoich powtórkach.</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_other">Już je znasz. Nadal będą w twoich powtórkach.</string>
+    <string name="placementtest_known_other">Już je znasz. Nadal będą w twoich powtórkach.</string>
     <string name="placementtest_retake_tomorrow">Dziś cofnięto te odpowiedzi. Odpowiedz na nie ponownie jutro, żeby pominąć te lekcje.</string>
     <string name="placementtest_up_next">Następnie</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
@@ -96,7 +96,7 @@
     <string name="placementtest_stop_keeps_answered">Jeśli teraz przerwiesz, pytania, na które nie odpowiesz, nie będą się liczyć.</string>
     <string name="placementtest_start_lesson">Zacznij lekcję</string>
     <!-- On a level test's result when listening wasn't tested, such as after the learner said they can't listen now. -->
-    <string name="placementtest_take_again_later">Możesz później ponownie podejść do testu z poziomu planu.</string>
+    <string name="placementtest_take_again_later">Możesz później ponownie podejść do testu z poziomu planu.</string>
     <string name="placementtest_not_tested">Jeszcze nie sprawdzono</string>
     <!-- [placement-test] The name of a course's placement test, on the card that offers it. -->
     <string name="placementtest_test">Test</string>

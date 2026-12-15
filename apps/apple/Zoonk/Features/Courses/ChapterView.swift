@@ -12,8 +12,7 @@ struct ChapterView: View {
     Group {
       switch catalog.chapter(chapter.key).state {
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
           .accessibilityLabel(
             Text(
               "Loading chapter", tableName: "Courses",

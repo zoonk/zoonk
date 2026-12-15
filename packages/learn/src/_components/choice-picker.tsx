@@ -16,7 +16,9 @@ import {
 } from "@zoonk/ui/components/popover";
 import { useIsMobile } from "@zoonk/ui/hooks/use-mobile";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState, useTransition } from "react";
+import { usePageVisit } from "../_utils/use-page-visit";
 import { ChangeSaveError } from "./save-error";
 import { SheetHeader } from "./sheet-header";
 
@@ -40,6 +42,7 @@ export function ChoicePicker<Value extends string>({
 }) {
   const isPhone = useIsMobile();
   const [open, setOpen] = useState(false);
+  const { visit, isCurrent } = usePageVisit(open);
   const [failed, setFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
 
@@ -59,7 +62,12 @@ export function ChoicePicker<Value extends string>({
 
     startSaving(async () => {
       setFailed(false);
-      const { data: saved } = await safeAsync(() => onPick(value));
+      const { data: saved } = await safeAsync(() => untilNavigation(onPick(value)));
+
+      if (saved === LEFT || !isCurrent(visit)) {
+        return;
+      }
+
       setFailed(!saved);
 
       if (saved) {

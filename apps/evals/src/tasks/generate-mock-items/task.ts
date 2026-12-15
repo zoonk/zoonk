@@ -17,6 +17,13 @@ export const generateMockItemsTask: Task<
     generateItemsWithDrawings({ ...input, country: input.country ?? null, purpose: "mock" }),
   id: "generate-mock-items",
   name: "Generate mock items",
+  priorities: {
+    distribution: "shared",
+    first: "quality",
+    reads: "Learners answer these questions in a practice exam",
+    reason: "A misleading question makes the score less useful",
+    waits: "The exam is being prepared before the sitting",
+  },
   score: scoreMockItems,
   skippedLanguages: {
     en: "the released papers it compares against are Brazilian boards' and in Portuguese, so an English case would show the judge which questions are written",

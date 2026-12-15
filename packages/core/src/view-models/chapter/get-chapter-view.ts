@@ -7,23 +7,18 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
-import { getMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
-import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { countChapterMistakes } from "../../mistakes/mistake-availability";
+import { chapterSelection } from "../../plans/_utils/chapter-selection";
 import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
 import { loadGoalMap } from "../_utils/goal-map";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
-import { loadChapterNumbering } from "../syllabus/_utils/chapter-numbers";
 import { findChapterArea } from "./_utils/chapter-area";
-import {
-  buildChapterLessons,
-  buildChapterSummaries,
-  loadChapterLessons,
-} from "./_utils/chapter-lessons";
+import { buildChapterLessons, buildChapterSummaries } from "./_utils/chapter-lessons";
+import { loadChapterContent } from "./_utils/load-chapter-content";
+import { releaseChapterLocation } from "./_utils/release-chapter";
 import { type ChapterView } from "./chapter-contract";
 
 export type ChapterViewResult =
@@ -37,24 +32,6 @@ async function loadStudiedSkills({ skillIds, userId }: { skillIds: string[]; use
   });
 
   return new Set(rows.map((row) => row.skillId));
-}
-
-/** Requires an owned goal (active by default); returns not-found for chapters outside its plan. */
-async function countChapterMistakes({
-  goalId,
-  skillIds,
-  userId,
-}: {
-  goalId: string;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<number> {
-  const plan = await readGoalPlan(goalId);
-  const inScope = getMistakeSkillIds(plan.skills).filter((id) => skillIds.includes(id));
-
-  return prisma.mistake.count({
-    where: { ...openVisibleMistakeWhere, skillId: { in: inScope }, userId },
-  });
 }
 
 export async function getChapterView({
@@ -74,20 +51,16 @@ export async function getChapterView({
 
   const { goal } = resolved;
   const map = isUuid(chapterId) ? await loadGoalMap({ goal }) : null;
-  const area = map ? findChapterArea({ chapterId, map }) : null;
+  const planned = map ? findChapterArea({ chapterId, map }) : null;
+
+  const area =
+    planned ?? (map && (await releaseChapterLocation({ chapterId, goal, saved: map.savedPlan })));
 
   if (!map || !area) {
     return { status: "notFound" };
   }
 
-  const [chapter, lessons, numbering] = await Promise.all([
-    prisma.chapter.findFirst({
-      select: { id: true, level: true, title: true },
-      where: { ...libraryRowsVisibleTo(goal.userId), id: chapterId },
-    }),
-    loadChapterLessons(chapterId),
-    loadChapterNumbering(goal),
-  ]);
+  const { chapter, lessons, numbering } = await loadChapterContent({ chapterId, goal });
 
   if (!chapter) {
     return { status: "notFound" };
@@ -141,12 +114,22 @@ export async function getChapterView({
         },
         counts: area.counts,
         goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
+        lessonChange: chapterSelection({
+          chapterId,
+          goal,
+          includeNewChapter: !planned,
+          lessons,
+          plan: map.savedPlan,
+        })?.change,
         lessons: lessonStates,
         mistakes: { open: openMistakes },
         nextChapterId: area.nextChapterId,
         skills: area.skills,
         summaries: buildChapterSummaries({ lessons, states: lessonStates }),
-        testOut: { available: area.state !== "done" && !blockedTestOutChapters.has(chapterId) },
+        testOut: {
+          available:
+            Boolean(planned) && area.state !== "done" && !blockedTestOutChapters.has(chapterId),
+        },
       },
       status: "ready" as const,
     },

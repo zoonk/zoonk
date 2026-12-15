@@ -53,7 +53,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -124,12 +123,18 @@ fun Suggestion(
 
             SuggestionLayout.Panel -> {
                 val framing = LocalFraming.current
-                val top = if (framing == Framing.Headed) 0.dp else 16.dp
+                val top = if (framing == Framing.Headed) 0.dp else NOTICE_PADDING
                 val panel =
                     @Composable {
                         CompositionLocalProvider(LocalPresentation provides Presentation.Panel) {
                             Column(
-                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = top),
+                                modifier =
+                                    Modifier.padding(
+                                        start = NOTICE_PADDING,
+                                        end = NOTICE_PADDING,
+                                        bottom = NOTICE_PADDING,
+                                        top = top,
+                                    ),
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 SuggestionContentScope(this, close = held::close, focus = { moveFocus(frame.focus) }).content()
@@ -177,7 +182,7 @@ fun SuggestionCard(
         } else {
             Surface(modifier.belowList().fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
                 CompositionLocalProvider(LocalPresentation provides Presentation.Card) {
-                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.height(lineHeight(MaterialTheme.typography.titleSmall)), contentAlignment = Alignment.Center) {
                             Mark(PANEL_MARK)
                         }
@@ -248,12 +253,12 @@ fun SuggestionDescription(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    Text(text = text, modifier = modifier, style = descriptionStyle(), color = color)
+    ReadingText(text = text, modifier = modifier, style = descriptionStyle(), color = color)
 }
 
 @Composable
 fun SuggestionDescription(text: AnnotatedString) {
-    Text(text = text, style = descriptionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    ReadingText(text = text, style = descriptionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** On a [SuggestionCard], what focus moves to once the answer replaces the controls. */
@@ -281,13 +286,72 @@ fun SuggestionSaveError(text: String = stringResource(R.string.suggestion_save_f
     )
 }
 
-/** Side by side in a panel; one under another, full width, in a sheet. */
+/** Side by side, sharing each row's width in a panel as main's do; one under another, full width, in a sheet. */
 @Composable
 fun SuggestionActions(content: @Composable () -> Unit) {
-    if (LocalPresentation.current == Presentation.Sheet) {
-        Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-    } else {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+    when (LocalPresentation.current) {
+        Presentation.Sheet -> {
+            Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+        }
+
+        Presentation.Panel -> {
+            FillingRows(8.dp, content)
+        }
+
+        Presentation.Line, Presentation.Card -> {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+        }
+    }
+}
+
+/** Wraps like a flow row, then widens each row's items alike until they fill it. */
+@Composable
+private fun FillingRows(
+    spacing: Dp,
+    content: @Composable () -> Unit,
+) {
+    Layout(content) { measurables, constraints ->
+        val gap = spacing.roundToPx()
+        val width = constraints.maxWidth
+        val natural = measurables.map { minOf(it.maxIntrinsicWidth(Constraints.Infinity), width) }
+        val rows = mutableListOf<List<Int>>()
+        var row = mutableListOf<Int>()
+        var used = 0
+
+        natural.forEachIndexed { index, itemWidth ->
+            val needed = if (row.isEmpty()) itemWidth else used + gap + itemWidth
+            if (needed > width && row.isNotEmpty()) {
+                rows += row
+                row = mutableListOf(index)
+                used = itemWidth
+            } else {
+                row += index
+                used = needed
+            }
+        }
+        if (row.isNotEmpty()) rows += row
+
+        val placed =
+            rows.map { indices ->
+                val spare = if (constraints.hasBoundedWidth) width - indices.sumOf { natural[it] } - gap * (indices.size - 1) else 0
+                indices.map { index ->
+                    val itemWidth = natural[index] + spare / indices.size
+                    measurables[index].measure(Constraints(minWidth = itemWidth, maxWidth = itemWidth, maxHeight = constraints.maxHeight))
+                }
+            }
+        val height = placed.sumOf { items -> items.maxOf { it.height } } + gap * (placed.size - 1).coerceAtLeast(0)
+
+        layout(if (constraints.hasBoundedWidth) width else placed.maxOfOrNull { items -> items.sumOf { it.width } } ?: 0, height) {
+            var y = 0
+            placed.forEach { items ->
+                var x = 0
+                items.forEach { item ->
+                    item.placeRelative(x, y)
+                    x += item.width + gap
+                }
+                y += items.maxOf { it.height } + gap
+            }
+        }
     }
 }
 
@@ -388,7 +452,7 @@ private fun SuggestionLine(
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = if (row) null else frameBorder()) {
         CompositionLocalProvider(LocalPresentation provides Presentation.Line) {
             LineLayout(
-                modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = if (row) 0.dp else 16.dp, vertical = 8.dp),
+                modifier = if (row) Modifier.heightIn(min = 56.dp).padding(vertical = 8.dp) else Modifier.padding(NOTICE_PADDING),
                 firstLine = lineHeight(summaryStyle),
                 // A line that failed to save shows the alert mark in the done mark's place, as the failure notice does.
                 mark = {
@@ -585,15 +649,12 @@ private fun resultStyle() =
  * laid out as a paragraph (main's `text-pretty`) so a short last word doesn't sit alone.
  */
 @Composable
-private fun descriptionStyle(): TextStyle {
-    val style =
-        when (LocalPresentation.current) {
-            Presentation.Line -> MaterialTheme.zoonkType.compact
-            Presentation.Sheet -> MaterialTheme.zoonkType.sheetText
-            Presentation.Panel, Presentation.Card -> MaterialTheme.typography.bodySmall
-        }
-    return style.copy(lineBreak = style.lineBreak.copy(strategy = LineBreak.Strategy.HighQuality))
-}
+private fun descriptionStyle(): TextStyle =
+    when (LocalPresentation.current) {
+        Presentation.Line -> MaterialTheme.zoonkType.compact
+        Presentation.Sheet -> MaterialTheme.zoonkType.sheetText
+        Presentation.Panel, Presentation.Card -> MaterialTheme.typography.bodySmall
+    }
 
 private enum class Presentation { Line, Panel, Card, Sheet }
 
@@ -646,6 +707,8 @@ private class Frame(
 private val LocalPresentation = staticCompositionLocalOf { Presentation.Panel }
 private val LocalFrame = staticCompositionLocalOf { Frame(SuggestionMark.New, FocusRequester(), FocusRequester()) {} }
 private val LocalFraming = staticCompositionLocalOf { Framing.Own }
+
+val NOTICE_PADDING = 16.dp
 
 private val PANEL_MARK = 18.dp
 private val LINE_GAP = 10.dp

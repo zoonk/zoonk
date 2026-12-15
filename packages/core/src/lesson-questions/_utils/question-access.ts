@@ -5,7 +5,6 @@ import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 
 function findLibraryLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
   return prisma.lesson.findFirst({
-    include: { homeChapter: { include: { homeCourse: true } } },
     omit: { spec: true, summary: true },
     where: { ...libraryRowsVisibleTo(userId), contentStatus: "completed", id: lessonId },
   });
@@ -33,3 +32,22 @@ export async function getLessonQuestionAccess({
 
   return lesson ? { lesson, status: "ready" } : { status: "notFound" };
 }
+
+export async function loadQuestionLessonContext(lesson: LibraryQuestionLesson) {
+  const homeChapter = lesson.homeChapterId
+    ? await prisma.chapter.findUnique({
+        select: {
+          description: true,
+          homeCourse: { select: { description: true, title: true, visibility: true } },
+          homeCourseId: true,
+          title: true,
+          visibility: true,
+        },
+        where: { id: lesson.homeChapterId },
+      })
+    : null;
+
+  return { ...lesson, homeChapter };
+}
+
+export type QuestionLessonContext = Awaited<ReturnType<typeof loadQuestionLessonContext>>;

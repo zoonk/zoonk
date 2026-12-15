@@ -39,8 +39,9 @@ export function useLevelTestAudio({
   const next = test?.next;
   const question = next && isAsked(next) ? next.question : null;
 
-  const poll = usePoll({
-    active: Boolean(question?.audioPending),
+  // Until its recording comes, a listening question reads the test again.
+  return usePoll({
+    active: question?.skill === "listening" && !question.audio,
     intervalMs: POLL_MS,
     key: question?.id,
     onPoll: async (signal) => {
@@ -53,6 +54,7 @@ export function useLevelTestAudio({
       if (
         !signal.aborted &&
         view.status === "ready" &&
+        view.attemptId === test?.attemptId &&
         isAsked(view.next) &&
         view.next.question.id === question?.id
       ) {
@@ -61,8 +63,6 @@ export function useLevelTestAudio({
     },
     startNow: false,
   });
-
-  return poll.status === "polling";
 }
 
 const LISTENING_OUTS = ["cantListen", "notUnderstood", "skip"] as const satisfies ListeningOut[];
@@ -81,12 +81,12 @@ function useListeningOuts(): Record<ListeningOut, string> {
         "Button on a listening question, after the learner played the message: they heard it and didn't understand it.",
       message: "I didn't understand",
     }),
-    skip: t("Skip this question"),
+    skip: t("Skip"),
   };
 }
 
 function AskedQuestion({
-  audioArriving,
+  audioPoll,
   failures,
   onAnswer,
   onClose,
@@ -96,8 +96,7 @@ function AskedQuestion({
   targetLanguage,
   test,
 }: {
-  /** The recording is still being made and this screen is still checking for it. */
-  audioArriving: boolean;
+  audioPoll: ReturnType<typeof useLevelTestAudio>;
   /** Saves from this question (answers and Stop) that failed in a row. */
   failures: number;
   onAnswer: (input: Omit<LevelTestAnswerInput, "attemptId">) => void;
@@ -117,7 +116,7 @@ function AskedQuestion({
   const isListening = question.skill === "listening";
 
   const out = toListeningOut({
-    audioPending: question.audioPending,
+    hasRecording: Boolean(question.audio) && speech.isAvailable,
     heard,
     playFailed: speech.state.status === "failed",
   });
@@ -139,7 +138,7 @@ function AskedQuestion({
           <ListeningMessage
             language={targetLanguage}
             onHeard={() => setHeard(true)}
-            pending={audioArriving}
+            poll={audioPoll}
             question={question}
             speech={speech}
           />

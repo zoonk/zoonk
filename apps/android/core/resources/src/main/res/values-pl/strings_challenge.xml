@@ -2,15 +2,15 @@
 <!-- eloqnt-fingerprints-v1
 {
   "challenge_beat_trickster": "3a770e77345358963d7099c6bd7a169daa215b3b5a470a7be9ff6ecd2559b2d5",
-  "challenge_call_detail": "516c453bad9b0e1bff6a8646f4478b89a606c2d95829d34fcdabb7849db99c3d",
+  "challenge_call_detail": "c65d2d76b8173c841017c4bdbc08879db70540c9c5f7be3de3984086cca46645",
   "challenge_call_gate": "7b0bed6cee9fec67b8866048db5f23061f0919b0e02b84c80b5963613a9a71df",
   "challenge_call_gate_line": "6a6d9bfcbb1606971eac2802d564cd92e425e958ca88e3fec5451761cc88675e",
   "challenge_call_goals": "3f5afe5ab99350e574bf0355f7af4909ed993323abdf069d26b3fa396e7b17cc",
   "challenge_call_goals_title": "5cdfa5b3188c03712db3be91410aeabc47edebacbfef7b89142a75a8c7e8c552",
   "challenge_call_level": "2b348fdd168d09fa421ab89f385177790a709b89804874b3136b169854eb4fea",
   "challenge_call_passed": "116a6e34b3f380f036bfc54e2d4bcceef4d7dc05b68980b77466e535e01707af",
-  "challenge_call_result": "35326a78b78a5bc71e8d11c47e4aaf088d99ccc14c5d5fca585b405855b3f7bf",
-  "challenge_call_title": "82a4e996e584d7842ab8ad6b5ae3377a85b32a431528e237c1ac231ad7c13176",
+  "challenge_call_result": "803482c00ac894577b3a1d188120f2d299c0ce34ffd6b6c4c391e9666cc38afb",
+  "challenge_call_title": "e3394dc95c2d169dbd40f991bd5d9cb9499119f2c9993ef5fb8dd7e8ba15e177",
   "challenge_call_to_win": "3d0b1c2d4366030ca53cd1dd4562841487d83d6d94ac9cd0c3bcf13b52569469",
   "challenge_continue": "3b24536f83d762bbeab3d6fe962c5cb4c4fb9203e0b66f66dbdbaf1b016a5d00",
   "challenge_mock_gate": "78e200bb739ccf6044edfa33c02cfc4a77b738df9cdebf1a41cec7e35f588a5c",
@@ -23,22 +23,22 @@
   "challenge_start_slow": "44b486c8126e6af83843731dec68aa143904b34974e9eb47a0841f8141a42692",
   "challenge_topics_asked": "a221dbb281e4cc23e1863bd2c7185bf9f53181887c4956bcd686c3e13efeba8a",
   "challenge_topics_weekly": "2b42ff921d13f67e5f5be7cd3eee0e9365481a07a4c433ca1cd6b6ba7ff7bcd6",
-  "challenge_topics_will_ask": "833c6170e3fff187e83747577c6f1b505b81ba83fae62be786ab5053b27aeee2",
+  "challenge_topics_will_ask": "a2cec2bdf8b06dccbce48e34c1f862c33be8eafc10e2e34043cc0ce3176e9dfc",
   "challenge_weekly_detail": "a68fbe23e3ae2ac72a33cf7b6f21a431e34b0bc97e13237d509558cb8e24e6f7",
   "challenge_win_line": "3eeca8b1930120fde59b225fc33acec6f75d5c800b01a03951e6fbf8cf831d78",
   "challenge_win_line_misses": "961321178abde01b94a4941ebe4dad84152f0c95216f5a135b6a4447926ce427",
-  "challenge_win_line_recordings": "391bb2fdd70dc4a001a857067fab210cc0767157ca711542af8d751ffdd380cf",
+  "challenge_win_line_recordings": "7b2d59908852cc097cc9619c7b399dbb734db329f94c40d999ccd290760cfbc4",
   "challenge_win_line_right": "15ea7d3fdb3128986c766d08f212bc74b36b8bd73a6801a201281c9105a9ae31",
   "challenge_writing": "64d4b05757cfba0ecdda55cb9c84d684c96c0e1ba080f4f5804891bfef96b363",
   "challenge_writing_detail": "1f896104e6aef555feed55dcc9e5f5102fe44dcda3c026961a6d621ba39698ff",
   "challenge_writing_line": "db927c8fed930cdcd19dd629f1039a036210484e0c0b0d58eda9a27afd4f6207",
-  "challenge_writing_questions": "4285375e6afbaa871b6ac7322ed209ff5a7c64563e865baeed2d0f54a7caf64b",
+  "challenge_writing_questions": "36daed54a7bb19c054d393e7ada549993fcb1cab197f5c6bc076e2c428c97653",
   "challenge_writing_title": "d9c98f7860bfab202809310ef62bb59a3c9767df354be7013cfa788b7a827a0b"
 }
 -->
 <resources>
     <string name="challenge_writing">Przygotowujemy twoje wyzwanie</string>
-    <string name="challenge_writing_questions">Przygotowujemy pytania z przerobionego materiału</string>
+    <string name="challenge_writing_questions">Przygotowujemy pytania z przerobionego materiału</string>
     <string name="challenge_writing_line">Wybieramy umiejętności do sprawdzenia…</string>
     <string name="challenge_writing_title">Przygotowujemy twoje wyzwanie</string>
     <string name="challenge_writing_detail">Wyzwanie zacznie się tutaj, gdy będzie gotowe.</string>
@@ -69,16 +69,16 @@
     <!-- Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose". -->
     <string name="challenge_win_line">%1$s, %2$s</string>
     <!-- As challenge_win_line, when the questions are recordings to listen to. -->
-    <string name="challenge_win_line_recordings">%1$s, %2$s, w trybie nagrań</string>
+    <string name="challenge_win_line_recordings">%1$s, %2$s, w trybie nagrań</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s pkt Mocy Umysłu</string>
     <string name="challenge_topics_weekly">Tematy</string>
     <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_asked">Zadane pytania</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
-    <string name="challenge_topics_will_ask">O co zapyta</string>
-    <string name="challenge_call_title">Rozmowa w tym dziale</string>
-    <string name="challenge_call_detail">Rozmowa na żywo, w której jasno przekazujesz swoje myśli. Mów lub pisz.</string>
+    <string name="challenge_topics_will_ask">O co zapyta</string>
+    <string name="challenge_call_title">Rozmowa w tym dziale</string>
+    <string name="challenge_call_detail">Rozmowa na żywo, w której jasno przekazujesz swoje myśli. Mów lub pisz.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
     <string name="challenge_call_level">%1$s · Poziom %2$s</string>
     <plurals name="challenge_call_goals">
@@ -93,10 +93,10 @@
     <string name="challenge_call_passed">Wyzwanie zaliczone</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
     <plurals name="challenge_call_result">
-        <item quantity="one">%1$d z %2$d celów</item>
-        <item quantity="few">%1$d z %2$d celów</item>
-        <item quantity="many">%1$d z %2$d celów</item>
-        <item quantity="other">%1$d z %2$d celów</item>
+        <item quantity="one">%1$d z %2$d celów</item>
+        <item quantity="few">%1$d z %2$d celów</item>
+        <item quantity="many">%1$d z %2$d celów</item>
+        <item quantity="other">%1$d z %2$d celów</item>
     </plurals>
     <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">Zacznij</string>

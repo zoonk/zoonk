@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -57,7 +58,12 @@ export function useResultUndo({ changeId, onUndo }: ResultUndo) {
     }
 
     startTransition(async () => {
-      const saved = await onUndo(changeId).catch(() => false);
+      const saved = await untilNavigation(onUndo(changeId)).catch(() => false);
+
+      if (saved === LEFT) {
+        return;
+      }
+
       setFailedId(saved ? null : changeId);
 
       if (saved) {

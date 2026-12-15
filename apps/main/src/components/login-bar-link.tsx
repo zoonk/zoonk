@@ -27,7 +27,8 @@ export async function LoginBarLink({
 }
 
 /** A bar short of room keeps "Log in" and lets these go. */
-const NARROW_BAR_CLASS = "max-sm:group-data-title-away/page-bar:hidden max-[20rem]:hidden";
+const NARROW_BAR_CLASS =
+  "max-sm:group-data-title-away/page-bar:hidden @max-[20rem]/page-bar:hidden";
 
 /** What someone without a session can use from a bar: the catalog, the prices and the way in. */
 export function VisitorBarLinks({
@@ -41,7 +42,10 @@ export function VisitorBarLinks({
     <div className={cn("flex items-center gap-1", className)}>
       <CoursesBarLink className={NARROW_BAR_CLASS} current={current === "courses"} />
       <PricingBarLink className={NARROW_BAR_CLASS} />
-      <LoginBarLink edge="end" />
+      <LoginBarLink
+        className="@max-[20rem]/page-bar:max-w-none @max-[20rem]/page-bar:shrink-0 @max-[20rem]/page-bar:gap-1 @max-[20rem]/page-bar:px-1"
+        edge="end"
+      />
     </div>
   );
 }

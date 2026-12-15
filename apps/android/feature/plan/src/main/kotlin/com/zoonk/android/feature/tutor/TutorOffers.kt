@@ -64,6 +64,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
@@ -586,7 +587,7 @@ private fun OfferCard(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
                     description?.let {
-                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.compact)
+                        ReadingText(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.compact)
                     }
                     note?.let {
                         Text(

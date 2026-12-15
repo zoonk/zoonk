@@ -24,17 +24,14 @@ export function SectionNav<Href extends string>({
 
   return (
     <nav aria-label={label} data-slot="section-nav">
-      <ul
-        className={cn(TAB_LIST_CLASS, "-mx-2.5 -my-2 scrollbar-none overflow-x-auto py-2")}
-        data-tabs
-      >
+      <ul className={cn(TAB_LIST_CLASS, "-mx-2.5 flex-wrap")} data-tabs>
         {items.map((item) => (
           <li key={item.url}>
             <Link
               aria-current={
                 current === item.url || current.startsWith(`${item.url}/`) ? "page" : undefined
               }
-              className={TAB_CLASS}
+              className={cn(TAB_CLASS, "h-auto min-h-7.5 wrap-anywhere whitespace-normal")}
               href={item.url}
             >
               {item.label}

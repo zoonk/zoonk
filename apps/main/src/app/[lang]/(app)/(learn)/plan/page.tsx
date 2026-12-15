@@ -1,4 +1,3 @@
-import { getPathname } from "@/i18n/navigation";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { skipAlphabetAction } from "@/lib/language/skip-alphabet-action";
 import { hasLessons } from "@/lib/learn/has-lessons";
@@ -18,11 +17,9 @@ import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllab
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
-import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
-import { lang } from "next/root-params";
 import { Suspense } from "react";
 import {
   retryGoalRebuildAction,
@@ -214,15 +211,13 @@ async function loadPlanDetails() {
 }
 
 async function JourneyContent() {
-  // The locale comes from the root param: a prefetch warms its caches with `params` still pending.
-  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, locale, goals] =
+  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, goals] =
     await Promise.all([
       getReadAt(),
       getPlanTabPathView(),
       loadPlanDetails(),
       getLanguageAlphabet(),
       getLearnerBuddy(),
-      lang(),
       listCurrentUserGoalPaths(),
     ]);
 
@@ -294,10 +289,7 @@ async function JourneyContent() {
       }
       readAt={readAt}
       preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
-      shareHref={getPathname({
-        href: `/plan-link/${plan.planId}`,
-        locale: getSupportedLocaleFromLanguage(locale),
-      })}
+      shareHref={`/plan-link/${plan.planId}`}
       startNextLevel={continueNextLevelAction.bind(null, goal.id)}
       syllabus={subjects}
     />

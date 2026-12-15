@@ -23,7 +23,7 @@ extension ContainerValues {
 extension View {
   /// `listRowSeparator(.hidden, edges: .bottom)` that a block keeps too.
   func rowSeparatorHiddenBelow() -> some View {
-    listRowSeparator(.hidden, edges: .bottom)
+    modifier(RowSeparators(hidden: .bottom))
       .containerValue(\.hidesSeparatorBelow, true)
   }
 
@@ -223,6 +223,15 @@ private struct BlockGrid: Layout {
   }
 }
 
+struct RowDivider: View {
+  @Environment(\.colorSchemeContrast) private var contrast
+
+  var body: some View {
+    Divider()
+      .overlay(contrast == .increased ? Color.border : .clear)
+  }
+}
+
 /// `DividedRows`' space above and below each row.
 private let dividedRowPadding = 11.0
 
@@ -248,7 +257,7 @@ struct DividedRows<Content: View>: View {
           if index < rows.count - 1, !row.containerValues.hidesSeparatorBelow {
             let next = rows[index + 1]
 
-            Divider()
+            RowDivider()
               .opacity(
                 row.containerValues.hidesSeparatorsAround
                   || next.containerValues.hidesSeparatorsAround ? 0 : 1)

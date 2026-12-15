@@ -17,6 +17,7 @@ vi.mock("./speech-provider", () => ({
 
 vi.mock("../../provenance/ai-generation-sink", () => ({
   captureAiGeneration: captureAiGenerationMock,
+  captureUnansweredCall: vi.fn(),
 }));
 
 const FLASH = "google/gemini-3.8-flash-tts";

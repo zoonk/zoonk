@@ -5,10 +5,69 @@ import SwiftUI
 struct MockPointsSection: View {
   let points: MockPoints
   let total: MockScoreNotes.Total?
+  var raw = false
 
   var body: some View {
     Section {
-      ForEach(points.tests, id: \.name) { test in
+      MockTestRows(points: points, tests: points.tests, written: points.writtenRows)
+      if let total {
+        LabeledContent {
+          Text(MockLabels.points(MockLabels.range(low: total.low, high: total.high), of: total.max))
+            .monospacedDigit()
+            .foregroundStyle(.primary)
+        } label: {
+          if raw {
+            Text("Raw points", tableName: "Mock")
+          } else {
+            Text("The full exam", tableName: "Mock")
+          }
+        }
+        .fontWeight(.semibold)
+        .accessibilityElement(children: .combine)
+      }
+    } header: {
+      SectionTitle(
+        Text("By test", tableName: "Mock", comment: "Each test's points in a mock's result"))
+    } footer: {
+      SectionFooter {
+        let lines =
+          [points.projection].compactMap { $0 } + points.unjudged.map(\.line)
+
+        if !lines.isEmpty {
+          VStack(alignment: .leading, spacing: 4) {
+            ForEach(lines, id: \.self) { Text($0) }
+          }
+        }
+      }
+    }
+  }
+}
+
+struct MockObjectiveMeter: View {
+  let earned: Double
+  let max: Double
+  let minimum: PointsMinimum?
+
+  var body: some View {
+    if earned >= 0, max > 0 {
+      RangeBar(
+        range: WritingRange(high: earned, low: earned), max: max,
+        minimum: minimum.map { $0.unit == .percent ? $0.value / 100 * max : $0.value })
+    }
+  }
+}
+
+struct MockTestRows: View {
+  let points: MockPoints
+  let tests: [MockPoints.Test]
+  let written: [WrittenPartPoints]
+  var summary = false
+
+  var body: some View {
+    let first = summary ? written.first { $0.standing == .below } : nil
+    if let first { MockWrittenRow(part: first) }
+    ForEach(tests, id: \.name) { test in
+      VStack(alignment: .leading, spacing: 8) {
         LabeledContent {
           Text(test.score)
             .monospacedDigit()
@@ -37,37 +96,17 @@ struct MockPointsSection: View {
             .foregroundStyle(.mutedForeground)
           }
         }
-        .accessibilityElement(children: .combine)
-      }
-
-      ForEach(points.writtenRows, id: \.name) { part in
-        MockWrittenRow(part: part)
-      }
-      if let total {
-        LabeledContent {
-          Text(MockLabels.points(MockLabels.range(low: total.low, high: total.high), of: total.max))
-            .monospacedDigit()
-            .foregroundStyle(.primary)
-        } label: {
-          Text("The full exam", tableName: "Mock")
-        }
-        .fontWeight(.semibold)
-        .accessibilityElement(children: .combine)
-      }
-    } header: {
-      SectionTitle(
-        Text("By test", tableName: "Mock", comment: "Each test's points in a mock's result"))
-    } footer: {
-      SectionFooter {
-        let lines =
-          [points.projection].compactMap { $0 } + points.unjudged.map(\.line)
-
-        if !lines.isEmpty {
-          VStack(alignment: .leading, spacing: 4) {
-            ForEach(lines, id: \.self) { Text($0) }
-          }
+        if !written.isEmpty {
+          MockObjectiveMeter(
+            earned: test.projected ?? test.earned, max: test.max ?? test.asked,
+            minimum: test.minimum)
         }
       }
+      .accessibilityElement(children: .combine)
+    }
+
+    ForEach(written.filter { $0.name != first?.name }, id: \.name) { part in
+      MockWrittenRow(part: part)
     }
   }
 }
@@ -76,27 +115,32 @@ private struct MockWrittenRow: View {
   let part: WrittenPartPoints
 
   var body: some View {
-    LabeledContent {
-      if let range = part.range, let max = part.max {
-        Text(verbatim: WritingLabels.range(range, of: max, decimals: part.decimals))
-          .monospacedDigit()
-          .foregroundStyle(.primary)
-      } else {
-        Text(verbatim: "—").accessibilityHidden(true)
+    VStack(alignment: .leading, spacing: 8) {
+      LabeledContent {
+        if let range = part.range, let max = part.max {
+          Text(verbatim: WritingLabels.range(range, of: max, decimals: part.decimals))
+            .monospacedDigit()
+            .foregroundStyle(.primary)
+        } else {
+          let status =
+            part.pending == true
+            ? String(localized: "Awaiting grade", table: "Mock")
+            : String(localized: "No points estimate yet", table: "Mock")
+          FactSegments([status, part.minimum?.line].compactMap(\.self)).typeStyle(.note)
+        }
+      } label: {
+        Text(part.name)
       }
-    } label: {
-      Text(part.name)
 
-      if part.range != nil, part.max != nil {
-        WrittenStandingLine(part: part)
-      } else {
-        FactSegments(
-          [
-            part.minimum?.line,
-            String(localized: "No points estimate yet", table: "Mock"),
-          ].compactMap { $0 }
-        )
-        .foregroundStyle(.mutedForeground)
+      if let range = part.range, let max = part.max {
+        RangeBar(range: range, max: max, minimum: part.minimumPoints)
+        if part.standing == .below, let minimum = part.minimumPoints {
+          MinimumLegend(
+            Text(
+              "Likely below the \(WritingLabels.points(minimum)) points needed", tableName: "Mock"))
+        } else {
+          WrittenStandingLine(part: part).typeStyle(.note)
+        }
       }
     }
     .accessibilityElement(children: .combine)

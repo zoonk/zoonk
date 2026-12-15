@@ -1,5 +1,6 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { prisma } from "@zoonk/db";
 import { type HeldBackDraft } from "../../generation/held-back-drafts";
 import {
@@ -43,7 +44,7 @@ export type PublishedDraftState = {
 export type PublishedFix =
   | { status: "passed" }
   | {
-      before: WrittenVersion["lesson"];
+      before: CheckLessonQualityParams["lesson"]["screens"] | null;
       flaggedScreens: (number | null)[];
       state: PublishedDraftState;
       status: "fixed";

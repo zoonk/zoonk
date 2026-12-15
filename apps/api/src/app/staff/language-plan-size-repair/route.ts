@@ -9,6 +9,7 @@ import { loginRefusal } from "../content-fixes/_utils/response";
 const inputSchema = z.strictObject({
   after: uuidSchema().optional(),
   apply: z.boolean().default(false),
+  plan: z.strictObject({ graphId: uuidSchema(), id: uuidSchema() }).optional(),
 });
 
 export const POST = withApiErrorBoundary(

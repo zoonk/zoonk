@@ -98,6 +98,7 @@ export async function prepareFixClip({
   destination: ClipDestination;
   language: string;
   text: string;
+  reading?: ClipNeed["reading"];
   usage?: "alphabetSymbol";
 } | null> {
   const pending = await listPendingFixMedia(fixId);
@@ -114,6 +115,7 @@ export async function prepareFixClip({
       orgSlug: need.orgSlug ?? (alphabet ? AI_ORG_SLUG : DEFAULT_ORG_FOLDER),
     },
     language: need.language,
+    ...(need.reading ? { reading: need.reading } : {}),
     text: need.text,
     ...(alphabet ? { usage: "alphabetSymbol" as const } : {}),
   };

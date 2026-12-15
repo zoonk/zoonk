@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
   brandFixture,
@@ -16,21 +17,27 @@ import { getReferenceSyllabusNeed, loadGoalCurriculumInputs } from "./goal-curri
 import { isAwaitingGraphAnswers, toScopedGraphPrompt } from "./shared-graph-prompt";
 
 describe(loadGoalCurriculumInputs, () => {
-  it("knows a guest and a plan already built, and skips explain questions", async () => {
+  it("knows a guest and a plan already built, with the courses a rebuild keeps, and skips explain questions", async () => {
     const guest = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
 
-    const [goal, question] = await Promise.all([
+    const [goal, question, course, otherLanguage] = await Promise.all([
       goalFixture({ userId: guest.id }),
       goalFixture({ kind: "explain", userId: guest.id }),
+      courseFixture({ country: "PT", language: "en", title: "Multivariable calculus" }),
+      courseFixture({ language: "pt", title: "Cálculo vetorial" }),
     ]);
+
+    const skill = { area: null, lessons: 1, phase: 0, weight: null };
 
     await planFixture({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Phase" }],
         skills: [
-          { area: null, lessons: 1, name: "Skill", phase: 0, skillId: "skill", weight: null },
+          { ...skill, courseIds: [course.id], name: "Find partial derivatives", skillId: "a" },
+          { ...skill, courseIds: [course.id], name: "Evaluate double integrals", skillId: "b" },
+          { ...skill, courseIds: [otherLanguage.id], name: "Calcular rotacionais", skillId: "c" },
         ],
       },
     });
@@ -38,6 +45,16 @@ describe(loadGoalCurriculumInputs, () => {
     await expect(loadGoalCurriculumInputs(goal.id)).resolves.toMatchObject({
       hasPlanGraph: true,
       isGuest: true,
+      planCourses: [
+        {
+          audience: null,
+          country: "PT",
+          id: course.id,
+          ownerId: null,
+          skills: ["Find partial derivatives", "Evaluate double integrals"],
+          title: "Multivariable calculus",
+        },
+      ],
       usesTools: true,
     });
 

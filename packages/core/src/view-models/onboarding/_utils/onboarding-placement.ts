@@ -12,6 +12,7 @@ import {
   type PlacementState,
   loadPlacementState,
   loadPlacementWithSummary,
+  readPlacementDay,
 } from "../../../learner/placement/_utils/load-placement-state";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
 import { readFocusTestRecord } from "../../../learner/placement/focus-test-state";
@@ -64,11 +65,13 @@ async function readLanguage({
 
 async function readFocus({ goal, mode }: { goal: Goal; mode: OfferMode }): Promise<PlacementOffer> {
   const record = readFocusTestRecord(goal);
+  const [plan, today] = await Promise.all([loadPlacementPlan(goal.id), readPlacementDay(goal)]);
 
   const { firstQuestionReady, state } = await loadPlacementWithSummary({
     checkReadiness: true,
     goalId: goal.id,
-    plan: await loadPlacementPlan(goal.id),
+    plan,
+    today,
     userId: goal.userId,
   });
 

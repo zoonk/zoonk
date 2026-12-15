@@ -81,7 +81,7 @@ private struct MindMapsPage: View {
           Task { await list.refresh() }
         }
       case .idle, .loading:
-        ProgressView()
+        PageLoading()
       }
     }
     .loads(list)
@@ -185,7 +185,6 @@ private struct MindMapsPage: View {
             }
           }
         }
-        .lonePage(!isBeside)
         // Study opens what the tab counts, where this device last was in it. The bar is the maps'
         // own, as main's, so it ends where their column ends, not under the list beside them.
         .bottomBar {
@@ -207,6 +206,7 @@ private struct MindMapsPage: View {
             }
           }
         }
+        .lonePage(!isBeside)
       }
     // No chapter has a map yet, nor anything saved: the learner's own maps alone.
     case (.empty, .loaded), (.empty, .empty):
@@ -219,7 +219,7 @@ private struct MindMapsPage: View {
         }
       }
     default:
-      ProgressView()
+      PageLoading()
     }
   }
 

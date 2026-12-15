@@ -8,15 +8,18 @@ vi.mock("./sandbox-driver", () => ({ createSandboxDriver: vi.fn(), sandboxBase: 
 
 function verifyBashFork({
   alreadyVerified = false,
+  runtime = "main.sh: line 3: missing: command not found",
   diagnostic = "main.sh: line 3: syntax error near unexpected token `)'",
 }: {
   alreadyVerified?: boolean;
   diagnostic?: string;
+  runtime?: string;
 }) {
   const hello = scriptedSandbox({ run: { stdout: "hello\n" } });
   const invalid = scriptedSandbox({ run: { exitCode: 1, stderr: diagnostic } });
+  const crash = scriptedSandbox({ run: { exitCode: 127, stderr: runtime } });
   const isolation = scriptedSandbox({ compile: { exitCode: 137 } });
-  const programs = [hello, invalid, isolation].values();
+  const programs = [hello, invalid, crash, isolation].values();
   const active = { program: hello };
   const markVerified = vi.fn<Awaited<ReturnType<typeof sandboxBase>>["markVerified"]>();
   const fork = vi.fn<ReturnType<typeof createSandboxDriver>["fork"]>();
@@ -49,6 +52,7 @@ function verifyBashFork({
 describe(buildSandboxBase, () => {
   it.each([
     [{ diagnostic: "main.sh: line 3: unexpected failure" }, /syntax smoke .*unexpected failure/u],
+    [{ runtime: "main.sh: line 2: missing: command not found" }, /runtime smoke .*line 2/u],
   ] as const)("rejects a fork with %o and deletes it", async (setup, reason) => {
     const { markVerified, smoke, stop } = verifyBashFork(setup);
 

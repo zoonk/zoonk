@@ -6,7 +6,7 @@ import {
   type PronunciationRoundResult,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { type Recording } from "@zoonk/ui/hooks/use-voice-recorder";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { type TaskSegment } from "../../_components/task-header";
 import { type RecordProblem } from "../../speech/record-note";
@@ -17,6 +17,7 @@ import {
   openSpokenDispute,
   useSpokenDisputes,
 } from "../../speech/spoken-dispute";
+import { type Recording } from "../../speech/use-voice-recorder";
 
 export type PronunciationAnswerOutcome =
   | { grade: PronunciationAnswerGrade; status: "graded" }
@@ -84,13 +85,17 @@ export function usePronunciationRound({
    */
   const finish = () => {
     startTransition(async () => {
-      await disputes.settled().catch(() => null);
+      const result = await untilNavigation(
+        disputes
+          .settled()
+          .catch(() => null)
+          .then(() => (answered.current === 0 ? undefined : actions.finish(roundId))),
+      ).catch(() => null);
 
-      if (answered.current === 0) {
+      if (result === LEFT || result === undefined) {
         return;
       }
 
-      const result = await actions.finish(roundId).catch(() => null);
       setFailures((failed) => (result ? 0 : failed + 1));
 
       if (result) {
@@ -124,18 +129,25 @@ export function usePronunciationRound({
     startTransition(async () => {
       // A take counts the round's earlier takes of its sentence, so a dispute still on its way
       // lands first.
-      await disputes.settled().catch(() => null);
+      const outcome = await untilNavigation(
+        disputes
+          .settled()
+          .catch(() => null)
+          .then(() =>
+            actions.answer({
+              attemptId: crypto.randomUUID(),
+              audio,
+              durationMs,
+              micStartupMs: measured,
+              reviewId: current.id,
+              roundId,
+            }),
+          ),
+      ).catch((): PronunciationAnswerOutcome => ({ status: "failed" }));
 
-      const outcome = await actions
-        .answer({
-          attemptId: crypto.randomUUID(),
-          audio,
-          durationMs,
-          micStartupMs: measured,
-          reviewId: current.id,
-          roundId,
-        })
-        .catch((): PronunciationAnswerOutcome => ({ status: "failed" }));
+      if (outcome === LEFT) {
+        return;
+      }
 
       if (outcome.status === "missedStart") {
         setMissedStartAt(index);

@@ -4,7 +4,7 @@ Reusable UI elements for our applications. We follow the standards set by [compo
 
 - Components (`@zoonk/ui/components/button`): styled, reusable units that add visual design to primitives.
 - Patterns (`@zoonk/ui/patterns/buttons/submit-button`): compositions of components and hooks that solve one UI problem, such as inline form errors or confirming a destructive action. Primitives usually come from Radix UI or Base UI.
-- Hooks (`@zoonk/ui/hooks/use-mobile`) and utilities (`@zoonk/ui/lib/utils`).
+- Hooks (`@zoonk/ui/hooks/use-mobile`) and [UI helpers](../../AGENTS.md#architecture-shared-by-all-workspaces) such as keyboard shortcuts and class merging.
 - [Styles](./src/styles/README.md)
 
 ## Adding new elements

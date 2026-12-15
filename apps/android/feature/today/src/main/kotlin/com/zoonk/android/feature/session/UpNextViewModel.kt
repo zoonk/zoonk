@@ -69,7 +69,7 @@ class UpNextViewModel(
         app.cache,
         readiness = { session, lessonId -> app.lessonPlayer.api.readiness(session, lessonId.toString()) },
         generations = { LiveGenerationSource(app.api, app.sessions.current) },
-        mockPaper = { scope, goalId -> app.mocks.paperWait(scope, goalId) },
+        mockPaper = { scope, goalId -> app.mocks.paperWait(scope, goalId, planned = true) },
     )
 
     /** A tap's answer that comes back after the learner left the screen opens and says nothing. */

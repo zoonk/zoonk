@@ -129,7 +129,7 @@ private struct BeforeAfterCanvas: View {
     .accessibilityElement(children: .contain)
 
     if isAfter {
-      card.background(Color.vizAccent.opacity(0.15), in: .rect(cornerRadius: Radius.xl))
+      card.background(Color.vizAccentSoft, in: .rect(cornerRadius: Radius.xl))
     } else {
       card.activityBox()
     }
@@ -163,7 +163,7 @@ private struct BeforeAfterCanvas: View {
       if let change {
         changeText(change)
           .typeStyle(.meta.weight(.semibold).monospaced())
-          .foregroundStyle(fact.id == highlightId ? Color.successText : .primary)
+          .foregroundStyle(fact.id == highlightId ? Color.successText : Color(.foreground))
           .opacity(isChecked ? 1 : 0)
           .accessibilityHidden(!isChecked)
       }

@@ -105,7 +105,7 @@ struct SpeakingPaperSection: View {
             .listRowSeparator(.hidden, edges: .top)
         } label: {
           taskHeader(task, index: index, isOpen: isOpen)
-            .listRowSeparator(isOpen ? .hidden : .automatic, edges: .bottom)
+            .modifier(RowSeparators(hidden: isOpen ? .bottom : []))
         }
         .disclosureGroupStyle(.foldUnderLabel)
       }
@@ -156,8 +156,7 @@ struct SpeakingPaperSection: View {
       }
       .accessibilityElement(children: .combine)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(16)
-      .panel()
+      .noticeCard()
       .layoutBlock(.card)
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)

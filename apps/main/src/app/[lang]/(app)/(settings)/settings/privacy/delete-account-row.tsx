@@ -17,18 +17,25 @@ import {
 import { Button } from "@zoonk/ui/components/button";
 import { InputError } from "@zoonk/ui/components/input";
 import { safeAsync } from "@zoonk/utils/error";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { SignInAgainDialog } from "../../_components/sign-in-again-dialog";
 import { deleteAccountAction } from "./delete-account-action";
 
 const DELETE_BUTTON_CLASS =
   "text-destructive-text border-destructive/40 hover:bg-destructive/10 hover:text-destructive-text";
 
-async function leaveDeletedAccount() {
+async function leaveDeletedAccount(here: () => boolean) {
   await safeAsync(forgetDeletedSession);
+
   rememberAccountDeleted();
-  globalThis.location.assign("/");
+
+  if (here()) {
+    globalThis.location.assign("/");
+  } else {
+    globalThis.location.reload();
+  }
 }
 
 /**
@@ -43,18 +50,25 @@ export function DeleteAccountRow({
   userId: string;
 }) {
   const t = useExtracted();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
   const [asksLogin, setAsksLogin] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const deleteAccount = () => {
-    startTransition(async () => {
-      setFailed(false);
+  const deleteAccount = async () => {
+    const here = currentVisit();
+    setIsPending(true);
+    setFailed(false);
+
+    try {
       const { data } = await safeAsync(() => deleteAccountAction(userId));
       const outcome = data ?? "failed";
 
       if (outcome === "deleted") {
-        await leaveDeletedAccount();
+        await leaveDeletedAccount(here);
+        return;
+      }
+
+      if (!here()) {
         return;
       }
 
@@ -69,7 +83,9 @@ export function DeleteAccountRow({
       }
 
       setFailed(true);
-    });
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (

@@ -30,9 +30,9 @@ internal fun pattern(
 ) = MistakePattern(
     contrast =
         listOf(
-            MistakePatternContrastInner(example = "La partenza è alle nove.", label = "partenza + when it leaves"),
-            MistakePatternContrastInner(example = "La salita è dalla porta anteriore.", label = "salita + the door you get on by"),
-            MistakePatternContrastInner(example = "La discesa è dalla porta posteriore.", label = "discesa + the door you get off by"),
+            MistakePatternContrastInner(example = "partenza alle nove", label = "partenza + when it leaves"),
+            MistakePatternContrastInner(example = "salita dalla porta anteriore", label = "salita + where to board"),
+            MistakePatternContrastInner(example = "discesa dalla porta posteriore", label = "discesa + where to get off"),
         ),
     drill =
         listOf(

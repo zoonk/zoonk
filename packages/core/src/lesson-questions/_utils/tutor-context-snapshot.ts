@@ -15,13 +15,22 @@ import { loadTutorSources } from "./lesson-tutor-sources";
 import { buildLibraryQuestionContextSnapshot } from "./library-context-snapshot";
 import { buildMockContextSnapshot } from "./mock-context-snapshot";
 import { buildPlanContextSnapshot } from "./plan-context-snapshot";
+import { loadQuestionLessonContext } from "./question-access";
 import { buildSubjectContextSnapshot } from "./subject-context-snapshot";
 import { type TutorSubject } from "./tutor-subject";
 import { findSubjectGoal } from "./tutored-goal";
 
 const INVALID_CONTEXT = { status: "invalidContext" } as const;
 
-type ScreenSubject = Exclude<TutorSubject, { kind: "plan" }>;
+async function loadScreenSubject(subject: Exclude<TutorSubject, { kind: "plan" }>) {
+  if (subject.kind !== "lesson") {
+    return subject;
+  }
+
+  return { ...subject, lesson: await loadQuestionLessonContext(subject.lesson) };
+}
+
+type ScreenSubject = Awaited<ReturnType<typeof loadScreenSubject>>;
 
 type ScreenSnapshot =
   | typeof INVALID_CONTEXT
@@ -186,10 +195,12 @@ export async function buildTutorContextSnapshot({
       : INVALID_CONTEXT;
   }
 
+  const screenSubject = await loadScreenSubject(subject);
+
   const [screen, goalPlan, ownScreen] = await Promise.all([
-    buildScreenSnapshot({ context, subject, userId }),
-    buildScreenGoalSnapshot({ subject, userId }),
-    isOwnScreen(subject),
+    buildScreenSnapshot({ context, subject: screenSubject, userId }),
+    buildScreenGoalSnapshot({ subject: screenSubject, userId }),
+    isOwnScreen(screenSubject),
   ]);
 
   if (screen.status !== "ready") {

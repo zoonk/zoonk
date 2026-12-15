@@ -28,18 +28,13 @@ export function toHeardLengthMs(clipMs: number): number {
 
 export type ListeningOut = "cantListen" | "notUnderstood" | "skip";
 
-/**
- * What a listening question's second button does. "Can't listen now" ends listening for the whole
- * test, so it's only for a learner who has a recording to play: while the server is still making
- * it (`audioPending`, whether or not the client still checks for it) or its play failed, the
- * button skips this one question.
- */
+/** Only a learner with a playable recording can choose to end listening for the whole test. */
 export function toListeningOut({
-  audioPending,
+  hasRecording,
   heard,
   playFailed,
 }: {
-  audioPending: boolean;
+  hasRecording: boolean;
   heard: boolean;
   playFailed: boolean;
 }): ListeningOut {
@@ -47,7 +42,7 @@ export function toListeningOut({
     return "notUnderstood";
   }
 
-  return audioPending || playFailed ? "skip" : "cantListen";
+  return !hasRecording || playFailed ? "skip" : "cantListen";
 }
 
 /** What the test asks before it starts, from the server. */

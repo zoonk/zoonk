@@ -133,7 +133,7 @@ struct CatalogFirstQuestion: View {
     let note = String(
       localized: "Your answer starts the lesson.", table: "Courses",
       comment: "Under the choices on a lesson's first question")
-    guard !secondary, session.authenticatedSession == nil else { return note }
+    guard !secondary, session.state.isSignedOut else { return note }
     let visitor = String(
       localized: "No account needed.", table: "Courses",
       comment: "Under a lesson's start button for someone who isn't signed in")
