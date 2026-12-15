@@ -61,9 +61,8 @@ fun BandScale(
                 val position = ((previous - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
                 Box(
                     Modifier
-                        .offset(
-                            x = (maxWidth - 2.dp) * (if (rtl) 1f - position else position),
-                        ).width(2.dp)
+                        .offset(x = (maxWidth - 2.dp) * position)
+                        .width(2.dp)
                         .fillMaxHeight()
                         .background(MaterialTheme.colorScheme.onSurface),
                 )

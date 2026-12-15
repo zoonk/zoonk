@@ -59,7 +59,7 @@ function getFinalActions({
     return { main: skipFinalAction, second: null };
   }
 
-  return isLastHere && item.finalAction !== undefined
+  return isLastHere && item.finalAction
     ? { main: item.finalAction, second: item.finalSecondAction }
     : { main: finalAction, second: finalSecondAction };
 }

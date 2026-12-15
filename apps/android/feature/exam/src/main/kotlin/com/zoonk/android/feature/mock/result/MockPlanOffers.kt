@@ -63,7 +63,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.math.roundToLong
 
 sealed interface OfferAnswer {
     data class Outcome(
@@ -203,14 +202,14 @@ internal fun PreparationReadout(
     val shown = stringResource(R.string.plan_readout_study, formatPercent(preparation.after, locale))
     val from =
         stringResource(if (preparation.after < preparation.before) R.string.mock_result_down_from else R.string.mock_result_up_from, before)
-    val points = ((preparation.after - preparation.before) * PERCENT).roundToLong()
-    val said = if (points == 0L) shown else "$shown, $from"
+    val moved = before != formatPercent(preparation.after, locale)
+    val said = if (moved) "$shown, $from" else shown
 
     FlowRow(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (points != 0L) {
+        if (moved) {
             Text(
                 "$before →",
                 Modifier.alignByBaseline(),
@@ -394,6 +393,5 @@ private fun answerLine(answer: OfferAnswer): String? =
         }
     }
 
-private const val PERCENT = 100.0
 private const val TOPICS_NAMED = 3
 private const val READOUT_SKELETON_WIDTH = 0.5f

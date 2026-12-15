@@ -285,7 +285,7 @@ internal fun MockResult(
                                 continuing = false
                                 reachedId = shown[to].id
                             },
-                            ask = if (placement) null else ({ TutorAskButton(TutorScope.Mock(blockId), app, navigator) }),
+                            ask = { TutorAskButton(TutorScope.Mock(blockId), app, navigator) },
                         ) { main ->
                             if (skip != null) {
                                 OutlinedButton(
