@@ -13,6 +13,7 @@
         "scripts/agents/guard-command.mts",
         "scripts/agents/guard-delegation.mts",
         "scripts/agents/guard-pr-push.mts",
+        "scripts/deploy/trim-build-cache.mts",
         "scripts/worktree/claude-create.mts",
         "scripts/verify/scenarios/seed.mts"
       ],
@@ -61,7 +62,11 @@
       "project": ["src/**/*.ts!", "!**/_test-utils/**!", "!src/{e2e,testing}.ts"]
     },
     "packages/core": {
-      "entry": ["scripts/build-sandbox-bases.ts!", "scripts/base-maps/build-base-maps.ts"],
+      "entry": [
+        "scripts/build-sandbox-bases.ts!",
+        "scripts/prune-sandbox-bases.ts!",
+        "scripts/base-maps/build-base-maps.ts"
+      ],
       "project": ["src/**/*.{ts,tsx}!", "scripts/base-maps/**/*.ts", "!**/_test-utils/**!"]
     },
     "packages/db": {

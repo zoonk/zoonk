@@ -2,14 +2,11 @@ import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerServerSinks } from "../server-sinks";
 import { logAiCall } from "./ai-call-log";
 import { failAbandonedCalls } from "./fail-abandoned-calls";
 import { toAiCallRow, writeAiCalls } from "./write-ai-calls";
-
-const FLUSH_WAIT_MS = 3000;
-const POLL_MS = 100;
 
 function generation(attrs: Partial<AiGeneration> = {}): AiGeneration {
   return {
@@ -41,27 +38,6 @@ function generation(attrs: Partial<AiGeneration> = {}): AiGeneration {
 
 function findRun(runId: string) {
   return prisma.aiCall.findFirst({ where: { runId } });
-}
-
-async function waitForRun(
-  runId: string,
-  waited = 0,
-): Promise<NonNullable<Awaited<ReturnType<typeof findRun>>>> {
-  const row = await findRun(runId);
-
-  if (row || waited >= FLUSH_WAIT_MS) {
-    if (!row) {
-      throw new Error(`AI call ${runId} was never saved.`);
-    }
-
-    return row;
-  }
-
-  await new Promise((resolve) => {
-    setTimeout(resolve, POLL_MS);
-  });
-
-  return waitForRun(runId, waited + POLL_MS);
 }
 
 const pending = (call: AiGeneration): AiGeneration => ({
@@ -225,24 +201,32 @@ describe(writeAiCalls, () => {
 
 describe(logAiCall, () => {
   afterEach(() => {
+    vi.unstubAllGlobals();
     globalThis.zoonkAiGenerationSinks = undefined;
   });
 
-  it("saves calls in the background, together, once they finish", async () => {
+  it("keeps the request alive until all finished calls have replaced their pending rows", async () => {
+    const held: Promise<unknown>[] = [];
+
+    vi.stubGlobal(Symbol.for("@vercel/request-context"), {
+      get: () => ({ waitUntil: (task: Promise<unknown>) => held.push(task) }),
+    });
+
     registerServerSinks();
     const sink = globalThis.zoonkAiGenerationSinks?.get("ai-calls");
     const calls = [generation(), generation(), generation()];
+    const runIds = calls.map((call) => call.provenance.runId);
 
+    await Promise.all(calls.map(async (call) => sink?.(pending(call))));
     await Promise.all(calls.map(async (call) => sink?.(call)));
 
-    await expect(findRun(calls[0]?.provenance.runId ?? "")).resolves.toBeNull();
+    expect(held.length).toBeGreaterThan(0);
 
-    const saved = await Promise.all(calls.map((call) => waitForRun(call.provenance.runId)));
+    await Promise.all(held);
 
-    expect(saved.map((row) => row.task)).toStrictEqual([
-      "course-outline",
-      "course-outline",
-      "course-outline",
-    ]);
+    const saved = await prisma.aiCall.findMany({ where: { runId: { in: runIds } } });
+
+    expect(saved.map((row) => row.runId).toSorted()).toStrictEqual(runIds.toSorted());
+    expect(saved.every((row) => row.failed === false)).toBe(true);
   });
 });

@@ -4,10 +4,11 @@ import { StartFreeNote } from "@/components/public/start-free-note";
 import { Link } from "@/i18n/navigation";
 import { getCourseStartHref } from "@/lib/public/public-hrefs";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
-import { Buddy, type BuddyExpression } from "@zoonk/ui/components/buddy";
+import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { CatalogMark } from "./catalog-mark";
+import { ClosingBuddy } from "./closing-buddy";
 
 export type BarCourse = {
   id: string;
@@ -107,15 +108,7 @@ export async function CourseClosing({
       </h2>
 
       <div className="st-close-bar">
-        <Buddy
-          aria-hidden="true"
-          beltColor="white"
-          className="st-zu"
-          energy={100}
-          expression={mood}
-          fit="ink"
-          kind={DEFAULT_BUDDY.kind}
-        />
+        <ClosingBuddy kind={DEFAULT_BUDDY.kind} mood={mood} />
         <CourseBar chapterId={chapterId} course={course} floating={false} />
       </div>
 

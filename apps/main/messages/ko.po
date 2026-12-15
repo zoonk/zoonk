@@ -2564,7 +2564,7 @@ msgid "We couldn't sign you in."
 msgstr "로그인하지 못했어요."
 
 #: src/app/global-not-found.tsx
-#: src/components/catalog/catalog-not-found.tsx
+#: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "페이지를 찾을 수 없어요"
