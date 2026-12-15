@@ -24,6 +24,8 @@ import { markPlanRevealed } from "../goals/mark-plan-revealed";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
 import { ensureSecondTake } from "../library/second-takes/ensure-second-take";
 import { getSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
+import { getLearningActivityTotals } from "../progress/get-learning-activity-totals";
+import { startStudyBlock } from "../sessions/start-study-block";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
@@ -100,6 +102,65 @@ async function playLesson({ checkOption = "likely" }: { checkOption?: string } =
 }
 
 describe(completeLibraryLesson, () => {
+  it.each(["standalone", "session"])(
+    "excludes an unattended %s opening from Statistics on finish and retry",
+    async (origin) => {
+      freezeClock();
+      vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+      const { lesson, steps, user } = await setupPlayableLesson({ steps: [...LESSON] });
+      const session = origin === "session" ? await studySessionFixture({ userId: user.id }) : null;
+
+      if (session) {
+        const block = await studySessionBlockFixture({
+          kind: "learn",
+          lessonId: lesson.id,
+          sessionId: session.id,
+        });
+
+        await startStudyBlock({
+          blockId: block.id,
+          input: { timeZone: TIME_ZONE },
+          sessionId: session.id,
+        });
+      }
+
+      const runId = await startRun(lesson.id, session?.id);
+      vi.setSystemTime(new Date("2026-11-08T12:25:00Z"));
+
+      await answer({
+        runId,
+        stepId: stepOfKind(steps, "check").id,
+        value: { kind: "check", optionId: "likely" },
+      });
+
+      await answer({
+        runId,
+        stepId: stepOfKind(steps, "typedAnswer").id,
+        value: { kind: "typedAnswer", text: RIGHT_TYPED },
+      });
+
+      vi.setSystemTime(new Date("2026-11-08T12:27:00Z"));
+      const finish = () => complete({ lessonId: lesson.id, runId });
+
+      await expect(finish()).resolves.toMatchObject({
+        completion: { seconds: 120 },
+        status: "completed",
+      });
+
+      vi.setSystemTime(new Date("2026-11-08T12:45:00Z"));
+
+      await expect(finish()).resolves.toMatchObject({
+        completion: { seconds: 120 },
+        status: "completed",
+      });
+
+      await expect(getLearningActivityTotals()).resolves.toMatchObject({
+        totalLearningSeconds: 120,
+        totalLessonCompletions: 1,
+      });
+    },
+  );
+
   it("cuts off pre-teaching misses, then advances only on a replay or second take", async () => {
     freezeClock();
     const first = new Date("2026-11-20T12:00:00Z");

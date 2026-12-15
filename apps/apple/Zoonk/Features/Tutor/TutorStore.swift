@@ -70,7 +70,7 @@ final class TutorConversation {
     let opening = ConversationOpening(isNew: isNew)
     self.opening = opening
 
-    thread = cache.resource(audience: .signedIn) { session in
+    thread = cache.resource(audience: .signedIn, domains: [.userSubscription]) { session in
       guard let session else {
         return nil
       }

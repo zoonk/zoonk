@@ -92,8 +92,8 @@
   "mock_result_timing": "d95fbca12b3f59b6a87a5cba30219986c8e2085b238ccdff3e02808ee9e2d140",
   "mock_result_timing_area": "4c69b8ccac5e0a4d0985c72e57d8fe8794813db4d411f022d991ef446a0b4a66",
   "mock_result_to_pass": "ab2426bd19ef889ed4d3c75b6b4630426788c1379e888abaa098895b5210e2c2",
-  "mock_result_typed_estimate": "9963f6884b07fe7e119c7a52049ac2a5369bf47eb0129869a00b414f333f6861",
-  "mock_result_typed_no_estimate": "3a8d3bda717b65b4110185da68cea477524fc657f081f84ce6a7d71977e7a1eb",
+  "mock_result_typed_estimate": "d7eafac1a9a2a1303e3216899c555cf6dc9b73bfb2ab529689d38b68b881feb8",
+  "mock_result_typed_no_estimate": "3256ccb0fa460ea60cd9472661a9eca7cdc34c33b04ef285598f64ce932f8945",
   "mock_result_unjudged_percent": "e24d4744733c351098e3ab9ac7c31e2baecf0b83e32b447ba3521e2efa61d373",
   "mock_result_unjudged_points": "35a48cb3fec6a130554b8080e653ec019b1dce759940d8c9e2ac6cdd39543b3c",
   "mock_result_unjudged_points_decimal": "8d2f841a3af7fb1bd2ba724c04e6d245e1bb45946d7d1f18eda32ddb1d3b7973",
@@ -290,9 +290,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Score estimé, de 0 à %1$s</string>
     <string name="mock_result_not_every_task">Toutes les tâches n’ont pas été faites, donc il n’y a pas d’estimation pour cette épreuve.</string>
-    <string name="mock_result_typed_no_estimate">Tu as répondu par écrit à au moins une tâche. Comme cela ne permet pas d’évaluer ta façon de parler, il n’y a pas d’estimation pour la partie orale. La prochaine fois, réponds à chaque tâche à l’oral pour en obtenir une.</string>
+    <string name="mock_result_typed_no_estimate">On n’a pas pu évaluer ta prononciation ni ton aisance à partir de tes réponses écrites. Fais chaque tâche à l’oral pour obtenir une estimation.</string>
     <string name="mock_result_task_not_graded">Une tâche n’a pas pu être évaluée, donc il n’y a pas d’estimation pour la partie orale.</string>
-    <string name="mock_result_typed_estimate">Tu as répondu par écrit à au moins une tâche, donc l’estimation ne tient pas compte de ta façon de parler pour les réponses concernées.</string>
+    <string name="mock_result_typed_estimate">On n’a pas évalué ta prononciation pour les tâches où tu as répondu uniquement au clavier.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">Pour réussir l’examen, il faut au moins %1$s sur %2$s au total pour cette épreuve et celle d’écoute.</string>
     <string name="mock_result_pass_paper">Pour réussir l’examen, il faut au moins %1$s à cette épreuve.</string>

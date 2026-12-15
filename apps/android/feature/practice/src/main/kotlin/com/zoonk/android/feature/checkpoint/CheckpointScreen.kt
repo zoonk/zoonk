@@ -73,6 +73,8 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.ReviewedAnswerPair
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.WorkedSteps
 import com.zoonk.android.feature.questions.initialAnswer
@@ -128,9 +130,9 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Checkpoint
+import com.zoonk.api.models.CheckpointReviewAnswer
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.LanguageCheckpointCall
-import com.zoonk.api.models.StudyBlockCompletionCheckpointAnswersInner
 import com.zoonk.api.models.StudyQuestionAnswer
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -154,6 +156,7 @@ fun CheckpointScreen(
         ) { CheckpointViewModel(blockId, app.checkpoints) }
     val duel by viewModel.duel.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
+    TrackQuestionTime(viewModel.questionClock)
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
     BackHandler(onBack = viewModel::close)
@@ -288,8 +291,10 @@ internal fun DuelPlay(
     // The band rises for the answer a press just checked; one shown again after a rotation is still.
     val arrives = remember(feedback?.itemId) { feedback != null }
 
-    LaunchedEffect(feedback) {
-        feedback?.let { trickster.play(if (it.isCorrect) TricksterAct.Flinch else TricksterAct.Smug, it.itemId) }
+    if (feedback != null && count.decision == null) {
+        LaunchedEffect(feedback) {
+            trickster.play(if (feedback.isCorrect) TricksterAct.Flinch else TricksterAct.Smug, feedback.itemId)
+        }
     }
 
     // A duel shows a recording's set with its question and never a passage beside it.
@@ -485,7 +490,11 @@ private fun DuelAside(
         }
     }
     if (read.isDuel) {
-        TricksterArt(Modifier.size(160.dp), cracks = shieldCracks(count.broken, count.plates), state = trickster)
+        if (count.decision != null) {
+            DecidedTrickster(count, Modifier.size(160.dp))
+        } else {
+            TricksterArt(Modifier.size(160.dp), cracks = shieldCracks(count.broken, count.plates), state = trickster)
+        }
         ShieldPlates(count.broken, count.plates, Modifier.fillMaxWidth(), MeterSize.Band, count.beat)
         ShieldRings(count.chances, count.misses, size = MeterSize.Band, beat = count.beat)
         val toGo = count.plates - count.broken
@@ -582,7 +591,7 @@ private fun DuelEndStory(
     val completion = duel.state.completion
     val next = remember(completion) { completion?.storyNext }
     val rematch = if (outcome.passed) null else duelRematch(duel) { navigator.leaveTaskFor(AppRoute.Challenge(it.toString())) }
-    val answers = completion?.checkpoint?.answers.orEmpty()
+    val answers = duel.reviewAnswers
     var reviewing by rememberSaveable { mutableStateOf(false) }
     val beats = remember(duel.read, duel.state.verdicts, completion, outcome) { duel.endBeats(outcome) }
 
@@ -679,11 +688,7 @@ private fun PlainResultPage(
 ) {
     ResultScreen {
         val outcome = duel.outcome()
-        val answers =
-            duel.state.completion
-                ?.checkpoint
-                ?.answers
-                .orEmpty()
+        val answers = duel.reviewAnswers
         var reviewing by rememberSaveable { mutableStateOf(false) }
 
         BoxWithConstraints {
@@ -761,11 +766,17 @@ private fun Section(
     }
 }
 
+private val Duel.reviewAnswers: List<CheckpointReviewAnswer>
+    get() =
+        state.completion?.checkpoint?.answers ?: read.checkpoint.result
+            ?.answers
+            .orEmpty()
+
 /** Why each answer was right or wrong, the traps included, now that the duel is over. */
 @Composable
 private fun Review(
     duel: Duel,
-    answers: List<StudyBlockCompletionCheckpointAnswersInner>,
+    answers: List<CheckpointReviewAnswer>,
     app: AppContainer,
     titleStyle: TextStyle? = null,
 ) {
@@ -782,11 +793,11 @@ private fun Review(
 private fun ReviewItem(
     duel: Duel,
     question: Question,
-    answer: StudyBlockCompletionCheckpointAnswersInner,
+    answer: CheckpointReviewAnswer,
     app: AppContainer,
 ) {
     val correct = answer.correctAnswer.toAnswer()
-    val given = duel.state.given[question.itemId]
+    val given = answer.givenAnswer?.toAnswer()
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(
@@ -814,9 +825,10 @@ private fun ReviewItem(
                 ReviewedOptions(
                     labels = reviewLabels(question, duel.read.words),
                     right = correct?.asChoice().picks,
-                    // An answer given before the screen opened again isn't known: a miss then shows only the right option.
                     picked = (given ?: correct?.takeIf { answer.isCorrect })?.asChoice().picks,
                 )
+            } else if (!answer.isCorrect && given != null && correct != null) {
+                ReviewedAnswerPair(given, correct, question, duel.read.words, answer.formattedAnswer)
             } else {
                 AnswerLine(
                     R.string.questions_right_answer,
@@ -824,6 +836,7 @@ private fun ReviewItem(
                     question,
                     duel.read.words,
                     MaterialTheme.typography.bodyMedium,
+                    answer.formattedAnswer,
                 )
             }
             answer.explanation?.let { ItemText(it, style = MaterialTheme.typography.bodyMedium) }

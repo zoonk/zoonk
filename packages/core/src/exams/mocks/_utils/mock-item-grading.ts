@@ -1,11 +1,11 @@
-import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
+import { type JsonObject } from "@zoonk/utils/json";
 import { type ChoiceItem, gradeChoiceAnswer } from "../../../learner/_utils/choice-items";
-import { gradeMathAnswer, readRecordedMath } from "../../../learner/_utils/math-items";
+import { gradeMathAnswer } from "../../../learner/_utils/math-items";
 import { matchesAcceptedAnswer, toTypedSnapshot } from "../../../learner/_utils/typed-items";
 import { gradeOptionPicks } from "../../../library/items/option-picks";
 import { type MistakeSnapshot, withMistakeStimulus } from "../../../mistakes/mistake-snapshot";
 import { getPickCredit } from "../../scoring/partial-credit";
-import { type MockAnswer, mockAnswerSchema, mockChoiceSchema } from "../mock-answer-contract";
+import { type MockAnswer, mockChoiceSchema } from "../mock-answer-contract";
 import {
   type MockItem,
   type MockShowing,
@@ -107,24 +107,4 @@ export function gradeMockItem(input: Parameters<typeof gradeMockAnswer>[0]): Moc
       stimulus: question,
     }),
   };
-}
-
-export function readRecordedMockAnswer(value: unknown): MockAnswer | null {
-  const answer = isJsonObject(value)
-    ? Object.fromEntries(
-        Object.entries(value).filter(
-          ([key]) =>
-            !["earnedGlasses", "fixedMistakeIds", "mockMistakeId", "mockReplay"].includes(key),
-        ),
-      )
-    : value;
-
-  const parsed = mockAnswerSchema.safeParse(answer);
-
-  if (parsed.success) {
-    return parsed.data;
-  }
-
-  const math = readRecordedMath(value);
-  return math && math.number !== null ? { number: math.number } : null;
 }

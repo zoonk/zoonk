@@ -1,12 +1,17 @@
 package com.zoonk.android.feature.questions
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,9 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Button
@@ -29,11 +36,12 @@ import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusReadingTitle
 import com.zoonk.android.ui.components.glyphInk
-import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.theme.zoonk
 
 /** What a drill asks of the learner, in one line; null when it plays like any question. */
 @Composable
@@ -56,7 +64,6 @@ fun drillLine(drill: Drill): String? =
 fun DrillIdeas(
     drill: Drill,
     count: Int,
-    onOpenLesson: (lessonId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val lesson = drill.lesson ?: return
@@ -74,24 +81,47 @@ fun DrillIdeas(
         } else {
             LessonSummaryIdeas(lesson.ideas)
         }
-        DrillLessonLink(drill, onOpenLesson)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RedoCount(count: Int) {
+    val amount = formatNumber(count.toDouble(), currentLocale())
+    val colors = MaterialTheme.colorScheme
+
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (count <= MOST_MARKS) {
+            Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(count) {
+                    Box(
+                        Modifier
+                            .size(MARK_SIZE)
+                            .background(colors.errorContainer, MARK_SHAPE)
+                            .border(1.dp, MaterialTheme.zoonk.destructive.copy(alpha = MARK_RING_ALPHA), MARK_SHAPE),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = null, Modifier.size(16.dp), tint = colors.error)
+                    }
+                }
+            }
+        }
+        Readout(pluralStringResource(R.plurals.questions_drill_redo, count, amount), strong = amount)
     }
 }
 
 @Composable
-private fun RedoCount(count: Int) {
-    val amount = formatNumber(count.toDouble(), currentLocale())
-    Readout(pluralStringResource(R.plurals.questions_drill_redo, count, amount), strong = amount)
-}
-
-@Composable
-private fun DrillLessonLink(
+fun DrillLessonLink(
     drill: Drill,
     onOpenLesson: (lessonId: String) -> Unit,
 ) {
     val lesson = drill.lesson.takeIf { drill.kind == Drill.Kind.Reteach } ?: return
     OutlinedButton(onClick = { onOpenLesson(lesson.id) }, leadingIcon = { ButtonIcon(R.drawable.ic_menu_book) }) {
-        Text(stringResource(R.string.questions_drill_open_lesson))
+        Text(stringResource(R.string.questions_drill_open_lesson), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -100,23 +130,21 @@ fun DrillStartButton(
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Button(onClick = onStart, modifier = modifier, trailingIcon = enterHint()) { Text(stringResource(R.string.session_next_start)) }
+    Button(onClick = onStart, modifier = modifier, trailingIcon = enterHint()) { Text(stringResource(R.string.questions_drill_start)) }
 }
 
-/** A drill's line over its question (main's `DrillNote`): what it asks until it's answered, or the lesson behind a content gap. */
 @Composable
 fun DrillNote(
     drill: Drill,
     onOpenLesson: ((lessonId: String) -> Unit)?,
     modifier: Modifier = Modifier,
-    answered: Boolean = false,
 ) {
     val lesson = drill.lesson.takeIf { drill.kind == Drill.Kind.Reteach }
     if (lesson != null && onOpenLesson != null) {
         LessonLink(lesson, onOpenLesson, modifier)
         return
     }
-    val line = (if (answered) null else drillLine(drill)) ?: return
+    val line = drillLine(drill) ?: return
 
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         NoteIcon(drill.kind.icon)
@@ -129,14 +157,12 @@ fun DrillNote(
     }
 }
 
-/** Whether [DrillAnswerNotes] has anything to say: praise for a no-guessing drill's "I'm not sure", or the answer's trap. */
 fun hasDrillAnswerNotes(
     drill: Drill?,
     notSure: Boolean,
     trap: String?,
-): Boolean = (notSure && drill?.kind == Drill.Kind.NoGuessing) || trap != null
+): Boolean = (notSure && drill?.kind == Drill.Kind.NoGuessing) || trap != null || drill?.isIdeaFirst == true
 
-/** What a drill says once answered: a good "not sure", the trap it hid. */
 @Composable
 fun DrillAnswerNotes(
     drill: Drill?,
@@ -157,6 +183,12 @@ fun DrillAnswerNotes(
             text = "**$label** $trap",
             style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         )
+    }
+
+    val lesson = drill?.lesson
+    if (lesson != null && drill.isIdeaFirst) {
+        Text(lesson.title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+        LessonSummaryIdeas(lesson.ideas)
     }
 }
 
@@ -183,7 +215,7 @@ fun NotSureButton(
         modifier = modifier,
         enabled = enabled,
         focusableWhenDisabled = focusableWhenDisabled,
-        contentPadding = PaddingValues(horizontal = if (isWideLayout()) 16.dp else 12.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = if (isWideBar()) 16.dp else 12.dp, vertical = 8.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
             labels.forEach { Text(it, Modifier.reservesRoom()) }
@@ -215,6 +247,11 @@ private fun NoteIcon(
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
+
+private const val MOST_MARKS = 5
+private val MARK_SIZE = 44.dp
+private val MARK_SHAPE = RoundedCornerShape(12.dp)
+private const val MARK_RING_ALPHA = 0.4f
 
 @get:DrawableRes
 private val Drill.Kind.icon: Int

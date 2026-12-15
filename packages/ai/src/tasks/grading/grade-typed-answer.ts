@@ -5,7 +5,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
@@ -258,7 +258,12 @@ export async function gradeTypedAnswer(params: GradeTypedAnswerParams) {
     return { data, provenance: null, systemPrompt, usage: null, userPrompt };
   }
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("grade-typed-answer"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

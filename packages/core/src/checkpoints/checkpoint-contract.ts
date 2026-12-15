@@ -3,6 +3,7 @@ import { type ExamDayChecklistItem } from "../exams/mocks/mock-contract";
 import { type TrueFalseLabels } from "../library/exams/true-false-labels";
 import { type BlockCheckpoint } from "../sessions/block-payload";
 import { isTricksterDuel } from "../sessions/brain-power";
+import { type CheckpointReviewAnswer } from "../sessions/completion-contract";
 import { type StudyBlockQuestion } from "../sessions/study-block-question";
 import { type CheckpointReward } from "./checkpoint-reward";
 
@@ -55,6 +56,7 @@ export type CheckpointView = Pick<
   questions: CheckpointQuestion[];
   reinforcementLessons: number;
   result: {
+    answers?: CheckpointReviewAnswer[];
     brainPower?: number;
     correct: number;
     passed: boolean;

@@ -128,6 +128,7 @@ import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
+import com.zoonk.android.ui.components.layoutAppFrame
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -280,7 +281,7 @@ fun AppShell(
         LocalSnackbarAnchors provides snackbarAnchors,
         LocalNavigationSuiteType provides navigationSuiteType,
     ) {
-        Surface(modifier = modifier) {
+        Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
                 navigationSuite = { AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback) },
                 navigationSuiteType = navigationSuiteType,

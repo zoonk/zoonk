@@ -23,8 +23,9 @@ const FOUND: GoalTutorLookUpResult = {
     {
       canDo: null,
       description: "Why atoms are stable",
-      done: false,
       ideas: [],
+      studied: false,
+      testedOut: false,
       title: "Electron orbitals",
     },
   ],

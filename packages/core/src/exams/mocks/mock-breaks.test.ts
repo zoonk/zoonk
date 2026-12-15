@@ -9,13 +9,12 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
+import { finishAndSettle, submitAndSettle } from "./_test-utils/settle-handed-in";
 import { endMockBreak } from "./end-mock-break";
-import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { type MockView, mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
-import { submitMockSection } from "./submit-mock-section";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
 const UTC = "UTC";
@@ -180,7 +179,7 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
     ]);
 
     await answer({ id, right: 4 });
-    await submitMockSection({ blockId: id, input: { timeZone: UTC }, section: 0 });
+    await submitAndSettle({ blockId: id, input: { timeZone: UTC }, section: 0 });
 
     const onBreak = await readMock(id);
 
@@ -223,8 +222,8 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
 
   it("spends unopened questions when the finished review shows their keys", async () => {
     const { id } = await breakSetup();
-    await submitMockSection({ blockId: id, input: { timeZone: UTC }, section: 0 });
-    await finishMock({ blockId: id, input: { timeZone: UTC } });
+    await submitAndSettle({ blockId: id, input: { timeZone: UTC }, section: 0 });
+    await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
 
     await expect(
       prisma.mockItemUse.count({
@@ -291,9 +290,9 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
 
     await expect.soft(practiceItems()).resolves.toStrictEqual([]);
 
-    await submitMockSection({ blockId: id, input: { timeZone: UTC }, section: 0 });
+    await submitAndSettle({ blockId: id, input: { timeZone: UTC }, section: 0 });
     await endMockBreak({ blockId: id });
-    await finishMock({ blockId: id, input: { timeZone: UTC } });
+    await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
 
     await expect(practiceItems()).resolves.toStrictEqual(
       [first, chosen].toSorted().map((itemId) => ({ id: itemId })),
@@ -307,7 +306,7 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
   it("starts the next section by itself when the break runs out", async () => {
     const { id } = await breakSetup();
 
-    await submitMockSection({ blockId: id, input: { timeZone: UTC }, section: 0 });
+    await submitAndSettle({ blockId: id, input: { timeZone: UTC }, section: 0 });
     vi.setSystemTime(SESSION_NOW.getTime() + 11 * MS_PER_MINUTE);
 
     const next = await readMock(id);
@@ -320,10 +319,10 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
     const { id } = await breakSetup();
 
     await answer({ id, right: -1 });
-    await submitMockSection({ blockId: id, input: { timeZone: UTC }, section: 0 });
+    await submitAndSettle({ blockId: id, input: { timeZone: UTC }, section: 0 });
     await endMockBreak({ blockId: id });
     await answer({ id, right: -1 });
-    await finishMock({ blockId: id, input: { timeZone: UTC } });
+    await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
 
     const { result } = await readMock(id);
     const right = result?.net?.right ?? 0;

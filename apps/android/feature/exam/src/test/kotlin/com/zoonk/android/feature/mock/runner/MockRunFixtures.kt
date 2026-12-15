@@ -46,7 +46,7 @@ internal fun runningMock(
                  "fullLength":true,"goalId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a01","leftOut":[],"minutes":60,"missionMoment":null,"mistakes":[],"mockId":null,"practiceAvailable":false,
                  "number":3,"passMarks":null,"planItemId":null,"purpose":"practice","questions":3,"reached":{"energy":null,"level":null},
                  "result":null,"reusedQuestions":0,"review":[],"scoreNotes":{"counts":"rightAnswers","noticeScoring":null,"relative":false,"scale":null},
-                 "scoring":"raw","scoringNote":null,
+                 "scoring":"raw","scoringNote":null,"settling":false,
                  "sections":[{"breakAfterMinutes":null,"colorKey":"math","essays":0,"index":0,"minutes":30,"name":"Mathematics","navigation":null,"questions":2,"status":"current","tools":null},
                   {"breakAfterMinutes":null,"colorKey":"languages","essays":0,"index":1,"minutes":30,"name":"Languages","navigation":null,"questions":1,"status":"upcoming","tools":null}],
                  "sessionId":null,"shape":{"area":null,"day":1,"kind":"full"},
@@ -128,10 +128,17 @@ internal class FakeMockRunApi(
     var offerFailure: ApiException? = null
     var afterOffer: (() -> Unit)? = null
 
+    /** GETs of the mock, and finishes sent, as the server counts them. */
+    var reads = 0
+    var finishes = 0
+
     override suspend fun mock(
         session: AuthenticatedSession,
         blockId: String,
-    ) = mock
+    ): MockExam {
+        reads++
+        return mock
+    }
 
     override suspend fun save(
         session: AuthenticatedSession,
@@ -150,9 +157,10 @@ internal class FakeMockRunApi(
         blockId: String,
         section: Int,
         timeZone: String,
-    ) {
+    ): MockExam {
         stepGate?.await()
         stepFailure?.let { throw it }
+        return mock
     }
 
     override suspend fun endBreak(
@@ -187,8 +195,10 @@ internal class FakeMockRunApi(
         session: AuthenticatedSession,
         blockId: String,
         timeZone: String,
-    ) {
+    ): MockExam {
+        finishes++
         afterFinish?.let { mock = it }
+        return mock
     }
 
     override suspend fun gradeEssays(

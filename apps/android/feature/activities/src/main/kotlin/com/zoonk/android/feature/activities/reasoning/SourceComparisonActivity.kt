@@ -65,6 +65,7 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -163,13 +164,13 @@ private fun SourceCard(
             }
             Excerpt(source, marked, isChecked, isKey, onToggle)
             val url = citation.url
-            Text(
+            LinkText(
                 if (url == null) {
                     buildAnnotatedString { append(details) }
                 } else {
                     buildAnnotatedString {
                         withLink(
-                            LinkAnnotation.Url(url.toString(), TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))),
+                            LinkAnnotation.Url(url.toString()),
                         ) { append(details) }
                     }
                 },

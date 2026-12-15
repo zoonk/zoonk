@@ -5,7 +5,7 @@ import { gradeLessonAnswers } from "../../learner/answer-rating";
 import { loadExamWritingSkillIdsForLearner } from "../../learner/writing-skills";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { isAnswerableStep } from "../lesson-run";
-import { type PlayableLibraryStep } from "../playable-lesson";
+import { type CompletionStep } from "./load-playable-steps";
 import { type loadPlayedLesson } from "./load-played-lesson";
 
 /** Include answers from every unfinished sitting, not only the current run. */
@@ -15,20 +15,12 @@ export async function loadLessonAttempts({
   userId,
 }: {
   sittings: Awaited<ReturnType<typeof loadPlayedLesson>>["sittings"];
-  steps: PlayableLibraryStep[];
+  steps: CompletionStep[];
   userId: string;
 }) {
   const answerable = steps.filter((step) => isAnswerableStep(step)).map((step) => step.id);
 
-  const boards = new Set(
-    steps
-      .filter(
-        (step) =>
-          step.kind === "matchColumns" ||
-          (step.kind === "activity" && step.content.template === "matchPairs"),
-      )
-      .map((step) => step.id),
-  );
+  const boards = new Set(steps.filter((step) => step.isMatch).map((step) => step.id));
 
   const attempts = await prisma.attempt.findMany({
     orderBy: { answeredAt: "asc" },

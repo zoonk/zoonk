@@ -72,8 +72,8 @@ class AnswerActionsTest {
                     Answer.Choice(0),
                     controls,
                     ask = {},
+                    openLesson = {},
                     onReportSaveFailure = {},
-                    notSureOnEvery = true,
                 )
             }
         }

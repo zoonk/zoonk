@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +42,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -66,6 +69,7 @@ import com.zoonk.android.feature.questions.CheckedQuestion
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillIdeas
+import com.zoonk.android.feature.questions.DrillLessonLink
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.ItemSetText
@@ -81,6 +85,7 @@ import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
 import com.zoonk.android.feature.questions.initialAnswer
+import com.zoonk.android.feature.questions.isBankQuestion
 import com.zoonk.android.feature.questions.isLongText
 import com.zoonk.android.feature.questions.questionExplains
 import com.zoonk.android.feature.questions.verdict
@@ -97,6 +102,7 @@ import com.zoonk.android.feature.tutor.tutorIdentity
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LocalAnswerArrives
 import com.zoonk.android.ui.components.LocalAnswerPick
@@ -110,8 +116,6 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.TaskBarKeys
-import com.zoonk.android.ui.components.TaskSegment
-import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
@@ -348,38 +352,6 @@ internal val PAGE_PADDING = 8.dp
 /** The gap between a run's parts on its page. */
 internal val PAGE_SPACING = 16.dp
 
-@Composable
-internal fun RunSegments(
-    questions: List<Question>,
-    run: QuestionRun,
-) {
-    if (questions.isEmpty()) return
-    RunMeter(index = run.index, total = questions.size, segments(questions, run))
-}
-
-@Composable
-internal fun RunMeter(
-    index: Int,
-    total: Int,
-    segments: List<TaskSegment>,
-    done: Int = index,
-) {
-    val label = stringResource(R.string.practice_progress, minOf(index + 1, total), total)
-
-    RunHeader { TaskSegments(segments, contentDescription = label, done = done) }
-}
-
-/** A run's progress over its question, on the question's edges. */
-@Composable
-internal fun RunHeader(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Box(Modifier.taskColumn().padding(bottom = 8.dp).then(modifier)) { content() }
-    }
-}
-
 /** [part] says what of the question this page draws: the question, or the learner's turn and feedback. */
 @Composable
 internal fun RunQuestion(
@@ -402,7 +374,7 @@ internal fun RunQuestion(
 
     if (drill != null && run.stage == DrillStage.Ideas) {
         val count = questions.count { it.mistakeId == question.mistakeId }
-        if (part.showsScreen) DrillIdeas(drill, count, openLesson)
+        if (part.showsScreen) DrillIdeas(drill, count)
         return
     }
 
@@ -410,7 +382,7 @@ internal fun RunQuestion(
         if (netScored) SwipeScore(netTally(questions, run))
 
         if (drill != null && !drill.isIdeaFirst && previous?.mistakeId != question.mistakeId) {
-            DrillNote(drill, openLesson, answered = checked != null)
+            DrillNote(drill, openLesson)
         }
     }
     if (part.showsScreen) {
@@ -535,8 +507,9 @@ internal fun AnswerActions(
     draft: Answer?,
     controls: RunControls,
     ask: @Composable () -> Unit,
+    openLesson: (lessonId: String) -> Unit,
     onReportSaveFailure: () -> Unit,
-    notSureOnEvery: Boolean = false,
+    netScored: Boolean = false,
 ) {
     val phase = run.phase
     val answeredElsewhere = phase == RunPhase.AlreadyAnswered
@@ -544,6 +517,7 @@ internal fun AnswerActions(
 
     if (!done && run.stage == DrillStage.Ideas) {
         TaskActions(ask = ask) { width ->
+            question.drill?.let { DrillLessonLink(it, openLesson) }
             DrillStartButton(onStart = controls::startDrill, modifier = width.focusReadingAction())
         }
         return
@@ -561,14 +535,23 @@ internal fun AnswerActions(
         }
         if (answeredElsewhere) AlreadyAnsweredText()
         TaskActions(ask = ask.takeIf { !answeredElsewhere }) { width ->
-            notSureOffer(question, every = notSureOnEvery)?.takeUnless { done }?.let { offer ->
+            val canLeaveBlank = netScored && question.format != QuestionFormat.TrueFalse
+            val offer = notSureOffer(question.drill, canLeaveBlank || question.format == QuestionFormat.Typed || question.key != null)
+            if (!done && offer != null) {
                 NotSureButton(
                     onClick = { controls.submit(question, Answer.DontKnow, AnswerSender.NotSure) },
                     modifier = if (sender == AnswerSender.NotSure) Modifier.focusOnShow() else Modifier,
                     enabled = run.canAnswer,
                     busy = sender == AnswerSender.NotSure,
                     focusableWhenDisabled = sender != null,
-                    dontKnowYet = offer == NotSure.DontKnowYet,
+                    label =
+                        stringResource(
+                            when {
+                                offer == NotSure.Drill -> R.string.questions_drill_not_sure
+                                canLeaveBlank -> R.string.questions_leave_blank
+                                else -> R.string.questions_dont_know_yet
+                            },
+                        ),
                 )
             }
             // One button through Check and Continue, so focus stays on it as it changes.
@@ -629,7 +612,7 @@ internal fun runTutorScope(
     val checked = run.phase as? RunPhase.Checked
     return when {
         run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
-        !question.tutorAvailable -> null
+        !question.tutorAvailable || !question.isBankQuestion -> null
         else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)
     }
 }
@@ -682,7 +665,7 @@ internal fun runReportTarget(
     question: Question?,
     run: QuestionRun,
 ): FeedbackTarget? {
-    if (question == null || run.stage == DrillStage.Ideas) return null
+    if (question == null || !question.isBankQuestion || run.stage == DrillStage.Ideas) return null
     return FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, UUID.fromString(question.itemId))
 }
 

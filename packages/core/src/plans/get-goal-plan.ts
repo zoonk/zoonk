@@ -1,4 +1,6 @@
 import "server-only";
+import { cacheTag } from "next/cache";
+import { getCourseCacheTag } from "../cache/tags";
 import {
   getGoalContentLanguage,
   inLearnerScript,
@@ -27,6 +29,10 @@ export async function getGoalPath(goalId: string): Promise<GoalPathResult> {
     buildPathView(loaded),
     goal.planRevealedAt ? false : readCurriculumRebuild(goal.userId, goalId),
   ]);
+
+  for (const course of plan.productCourses ?? []) {
+    cacheTag(getCourseCacheTag(course.courseId));
+  }
 
   return inLearnerScript(
     { plan: { ...plan, ready: plan.ready && !rebuilding }, status: "ready" as const },

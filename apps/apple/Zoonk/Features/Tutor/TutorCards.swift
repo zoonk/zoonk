@@ -3,6 +3,8 @@ import SwiftUI
 /// Main's `TutorPlanChange`: the question, one consequence, "All changes" and the two answers;
 /// once answered, what it did and Undo while the plan is still as the change left it.
 struct TutorPlanChangeCard: View {
+  @Environment(\.tutorPrimaryAction) private var primaryAction
+
   let change: Components.Schemas.PlanChange
   let turnID: String
   let conversation: TutorConversation
@@ -109,7 +111,7 @@ struct TutorPlanChangeCard: View {
               : Text(
                 "Change my plan", tableName: "Tutor")
           }
-          .buttonStyle(.mainAction)
+          .buttonStyle(primaryAction?.changeStyle ?? .mainAction)
           .buttonSizing(.flexible)
         }
 

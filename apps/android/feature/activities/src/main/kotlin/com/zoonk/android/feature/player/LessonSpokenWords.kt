@@ -108,19 +108,24 @@ fun SpokenWords(
                 } else {
                     PracticeWord(item, language, selected = index == selected) {
                         selected = index
-                        val sound = listOf(practice[index].spoken())
-                        audio?.speak(sound, onDone = { slowAudio?.speak(sound, SpeechPlayer.SLOW_RATE) })
+                        audio?.cancel()
+                        slowAudio?.cancel()
+                        practice[index].spoken()?.let { segment ->
+                            val sound = listOf(segment)
+                            audio?.speak(sound, onDone = { slowAudio?.speak(sound, SpeechPlayer.SLOW_RATE) })
+                        }
                     }
                 }
             }
         }
         if (word != null) {
             PracticePanel(word, language) {
-                if (audio != null && slowAudio != null) {
-                    ListenButton(audio, listOf(word.spoken()), stringResource(R.string.player_listen))
+                val segment = word.spoken()
+                if (segment != null && audio != null && slowAudio != null) {
+                    ListenButton(audio, listOf(segment), stringResource(R.string.player_listen))
                     ListenButton(
                         slowAudio,
-                        listOf(word.spoken()),
+                        listOf(segment),
                         stringResource(R.string.player_slowly),
                         rate = SpeechPlayer.SLOW_RATE,
                         icon = R.drawable.ic_snail,
@@ -131,7 +136,12 @@ fun SpokenWords(
     }
 }
 
-private fun SpokenPracticeWord.spoken() = SpokenText(text, recording = audioUrl)
+private fun SpokenPracticeWord.spoken(): SpokenText? =
+    if (respelling == null) {
+        SpokenText(text, recording = audioUrl)
+    } else {
+        audioUrl?.let { SpokenText(text = null, recording = it) }
+    }
 
 private fun SpokenWordResult.Status.heard(): HeardStatus? =
     when (this) {

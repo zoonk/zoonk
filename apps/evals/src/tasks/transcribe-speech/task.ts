@@ -73,7 +73,7 @@ export const transcribeSpeechTask: Task<SpeechClipInput, SpeechTranscript, Speec
     first: "quality",
     reads: "Code compares the heard words with the expected answer",
     reason:
-      "A wrong transcript marks the learner wrong; the cheaper model can't read the browser's audio formats",
+      "A corrected transcript hides an audible slip. A misheard word can mark a correct answer wrong.",
     waits: "A learner waits in the request",
   },
   score: scoreSpeechTranscript,
