@@ -151,6 +151,8 @@ function checkIssues(template: ActivityTemplate, content: ActivityStepContent): 
 /** The lists a learner's answer sends back. */
 function sentLists(expected: ActivityExpectedAnswer): readonly (readonly unknown[])[] {
   switch (expected.kind) {
+    case "timeline":
+      return [expected.targets];
     case "grid":
       return [expected.cells];
     case "links":

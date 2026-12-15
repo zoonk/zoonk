@@ -67,7 +67,7 @@ test.describe("A goal sent with the learner's material", () => {
 
     expect(sent.materialIntent).toBeNull();
 
-    await page.getByRole("button", { exact: true, name: "Back" }).click();
+    await page.getByRole("button", { name: /^Back\b/u }).click();
     await prisma.learnerSource.deleteMany({ where: { origin: "upload", userId: user.id } });
     await send.click();
 
@@ -126,6 +126,26 @@ test.describe("A goal sent with the learner's material", () => {
     await page.getByRole("button", { name: "Looks right" }).click();
 
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
+
+    const setup = page.url();
+    await page.goBack();
+    await page.getByRole("button", { name: "Back to What's your goal?" }).click();
+
+    await expect(goalBox).toHaveValue(words);
+    await expect(attached).toContainText(NOTES_TITLE);
+
+    await send.click();
+
+    await expect(material).toBeVisible();
+
+    await page.getByRole("button", { name: "Looks right" }).click();
+
+    await expect(page).toHaveURL(setup);
+
+    await page.goBack();
+
+    await expect(page.getByRole("button", { name: "Looks right" })).toBeVisible();
+    await expect(material).toBeVisible();
 
     const goal = await prisma.goal.findFirstOrThrow({
       select: { details: true, id: true },
@@ -225,7 +245,7 @@ test.describe("Material sent with the learner's words, or without any", () => {
         response.request().postDataJSON().sourceIds.length > 0,
     );
 
-    await page.getByRole("button", { exact: true, name: "Back" }).click();
+    await page.getByRole("button", { exact: true, name: "Back to What's your goal?" }).click();
 
     await expect(field).toHaveValue("Why do cells divide?");
 

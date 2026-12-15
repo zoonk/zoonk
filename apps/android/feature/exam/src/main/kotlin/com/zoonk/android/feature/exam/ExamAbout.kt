@@ -20,17 +20,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
 import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
@@ -207,7 +206,7 @@ private fun ExamScoringRow(exam: ExamView) {
             cutoff?.let { { CutoffRow(it, exam.targetScore) } },
         )
 
-    SheetRow(R.drawable.ic_balance, rule?.first ?: stringResource(R.string.exam_scoring_title)) {
+    SheetRow(R.drawable.ic_balance, stringResource(R.string.exam_scoring_title)) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) HorizontalDivider()
@@ -228,12 +227,7 @@ private fun scoringRule(scoring: ExamViewScoring): Pair<String, String>? {
         }
 
         ExamViewScoring.Rule.NET -> {
-            val title =
-                if (penalty == 1.0) {
-                    stringResource(R.string.exam_rule_net_cancels)
-                } else {
-                    stringResource(R.string.exam_rule_net_costs, formatPercent(penalty, locale))
-                }
+            val title = wrongAnswerCost(penalty)
             // Core's `getBreakEven`: answering pays above this chance of being right.
             title to stringResource(R.string.exam_rule_net, formatPercent(penalty / (1 + penalty), locale))
         }
@@ -291,7 +285,7 @@ private fun CutoffRow(
     val source = stringResource(R.string.exam_cutoff_source, detail, site)
 
     ScoringRow(R.drawable.ic_target, stringResource(R.string.exam_cutoff_title, score)) {
-        Text(
+        LinkText(
             linked(source, site, cutoff.source.url) { openWebPage(context, it) },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
@@ -317,7 +311,6 @@ private fun linked(
         withLink(
             LinkAnnotation.Clickable(
                 tag = url,
-                styles = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline)),
                 linkInteractionListener = { open(url) },
             ),
         ) { append(words) }
@@ -356,3 +349,11 @@ private fun Line(text: AnnotatedString) {
 }
 
 private const val SECONDS_PER_MINUTE = 60L
+
+@Composable
+internal fun wrongAnswerCost(penalty: Double): String =
+    if (penalty == 1.0) {
+        stringResource(R.string.exam_rule_net_cancels)
+    } else {
+        stringResource(R.string.exam_rule_net_costs, formatPercent(penalty, currentLocale(), maximumFractionDigits = 2))
+    }

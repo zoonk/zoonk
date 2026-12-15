@@ -1,5 +1,6 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
+import { withApiImageUrls } from "@/lib/file-urls";
 import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { finishMock } from "@zoonk/core/exams/mocks/finish-mock";
@@ -16,11 +17,19 @@ async function postFinish(
 
   const result = await finishMock({ blockId: path.blockId, input: body });
 
-  if (result.status !== "finished" && result.status !== "expired") {
+  if (!("mock" in result)) {
     return examError(result);
   }
 
-  return NextResponse.json({ status: result.status });
+  if (result.status === "notRunning") {
+    return examError({ status: "notRunning" });
+  }
+
+  if (!result.mock) {
+    return examError({ status: "notFound" });
+  }
+
+  return NextResponse.json({ mock: withApiImageUrls(result.mock), status: result.status });
 }
 
 export const POST = withApiErrorBoundary("/v1/mocks/[blockId]/finishes", postFinish);

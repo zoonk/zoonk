@@ -66,7 +66,7 @@ export function TopicFrequencySource({
 
   const link = (chunks: React.ReactNode) => (
     <a
-      className="hover:text-foreground underline underline-offset-2"
+      className="hover:text-foreground soft-link"
       href={source.url}
       rel="noreferrer"
       target="_blank"
@@ -119,12 +119,7 @@ export function CourseWeightsNote({
   const heavier = getHeavierParts({ subjects, weights });
 
   const link = (chunks: React.ReactNode) => (
-    <a
-      className="hover:text-foreground underline underline-offset-2"
-      href={url}
-      rel="noreferrer"
-      target="_blank"
-    >
+    <a className="hover:text-foreground soft-link" href={url} rel="noreferrer" target="_blank">
       {chunks}
     </a>
   );

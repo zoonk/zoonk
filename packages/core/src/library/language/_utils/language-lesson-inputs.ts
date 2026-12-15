@@ -6,6 +6,7 @@ import { formatLevels } from "../../../language/levels/skill-level-rules";
 const MAX_KNOWN_WORDS = 80;
 
 export type LanguageLessonInputs = {
+  knownReadings?: { word: string; readingKey: string }[];
   learnerLanguage: string;
   skillId: string | null;
   targetLanguage: string;
@@ -23,7 +24,7 @@ async function findKnownWords({
 }: {
   chapterId: string | null;
   lessonId: string;
-}): Promise<string[]> {
+}) {
   if (!chapterId) {
     return [];
   }
@@ -35,7 +36,7 @@ async function findKnownWords({
   const before = placement ? { position: { lt: placement.position } } : {};
 
   const words = await prisma.lessonWord.findMany({
-    include: { word: { select: { word: true } } },
+    include: { word: { select: { readingKey: true, word: true } } },
     orderBy: [{ lesson: { createdAt: "asc" } }, { position: "asc" }],
     take: MAX_KNOWN_WORDS,
     where: {
@@ -44,7 +45,7 @@ async function findKnownWords({
     },
   });
 
-  return [...new Set(words.map((row) => row.word.word))];
+  return words.map((row) => row.word);
 }
 
 async function findLesson(lessonId: string) {
@@ -67,7 +68,7 @@ async function toInputs(
   lesson: NonNullable<Awaited<ReturnType<typeof findLesson>>> & { targetLanguage: string },
 ): Promise<LanguageLessonInputs> {
   const unit = lesson.homeChapter;
-  const knownWords = await findKnownWords({ chapterId: unit?.id ?? null, lessonId: lesson.id });
+  const knownReadings = await findKnownWords({ chapterId: unit?.id ?? null, lessonId: lesson.id });
 
   // Finer skills have no level, so a lesson linked only to them takes its unit's plan skills' levels.
   const lessonLevels = lesson.skills.flatMap(({ skill }) => skill.cefrLevel ?? []);
@@ -78,11 +79,12 @@ async function toInputs(
       : (unit?.goalSkills ?? []).flatMap(({ skill }) => skill.cefrLevel ?? []);
 
   return {
+    knownReadings,
     learnerLanguage: lesson.language,
     skillId: lesson.skills[0]?.skillId ?? null,
     targetLanguage: lesson.targetLanguage,
     writerInput: {
-      knownWords,
+      knownWords: [...new Set(knownReadings.map((row) => row.word))],
       learnerLanguage: lesson.language,
       lessonCanDo: lesson.canDo,
       lessonDescription: lesson.description,

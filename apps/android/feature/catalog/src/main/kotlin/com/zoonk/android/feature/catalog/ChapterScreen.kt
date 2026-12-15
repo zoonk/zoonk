@@ -135,6 +135,7 @@ private fun chapterBlocks(
     val chapter = place.chapter
     val courseId = detail.course.id.toString()
     val hasLesson = chapter.lessons.isNotEmpty()
+    val lessonTitle = tryLesson?.let { preview -> chapter.lessons.firstOrNull { it.id == preview.lessonId }?.title }
     val startChapterId = chapter.id.toString().takeIf { hasLesson && place.number > 1 }
 
     return buildList {
@@ -158,7 +159,14 @@ private fun chapterBlocks(
                         Spacer(Modifier.size(16.dp))
                         PlanLine(startsHere = startChapterId != null)
                         Spacer(Modifier.size(24.dp))
-                        ChapterStart(app, navigator, courseId, startChapterId, hasLesson)
+                        ChapterStart(
+                            app,
+                            navigator,
+                            courseId,
+                            startChapterId,
+                            hasLesson,
+                            showTryLesson = tryLesson != null && !layout.beside && !started,
+                        )
                     }
                 }
 
@@ -171,6 +179,7 @@ private fun chapterBlocks(
                             tryLesson,
                             started,
                             Modifier.weight(1f),
+                            lessonTitle = lessonTitle,
                         )
                     }
                 } else {
@@ -180,7 +189,7 @@ private fun chapterBlocks(
         )
 
         if (tryLesson != null && !layout.beside) {
-            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started) })
+            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, showTitle = false, lessonTitle = lessonTitle) })
         }
 
         if (place.total > 1) {
@@ -264,12 +273,14 @@ private fun ChapterStart(
     courseId: String,
     startChapterId: String?,
     hasLesson: Boolean,
+    showTryLesson: Boolean = false,
 ) {
     StartActions(
         app = app,
         navigator = navigator,
         courseId = courseId,
         chapterId = startChapterId,
+        showTryLesson = showTryLesson,
         note = if (hasLesson) null else stringResource(R.string.catalog_chapter_writes_lessons),
     )
 }

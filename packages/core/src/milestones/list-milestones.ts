@@ -28,6 +28,8 @@ export type MilestoneListResult =
   | { status: "unauthorized" };
 
 export async function listCurrentUserMilestones(): Promise<MilestoneListResult> {
+  "use cache: private";
+
   const viewer = await readEntitlementViewer();
 
   if (!viewer) {

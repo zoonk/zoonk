@@ -29,7 +29,7 @@ export function fromServerCheck({
   answerText,
   result,
 }: {
-  answerText: string;
+  answerText: string | null;
   result: LessonStepCheckResult;
 }): LessonStepResult {
   return { ...result, answerText, heard: null };

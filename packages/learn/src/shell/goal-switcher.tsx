@@ -144,7 +144,8 @@ const TRIGGER_CLASS = {
 
 const TITLE_CLASS = {
   bar: "min-w-0 flex-1 truncate text-left",
-  sidebar: "line-clamp-2 min-w-0 flex-1 text-left leading-4 text-balance wrap-anywhere",
+  sidebar:
+    "line-clamp-2 min-w-0 flex-1 text-left leading-4 tracking-tight text-balance wrap-anywhere",
 } as const;
 
 type SwitcherPlacement = keyof typeof TRIGGER_CLASS;
@@ -255,7 +256,7 @@ export function GoalSwitcher({
           title={selected?.displayName}
         >
           {selected && (
-            <span className={cn("flex shrink-0", placement === "bar" ? "me-2" : "me-1")}>
+            <span className={cn("flex shrink-0", placement === "bar" && "me-2")}>
               <GoalMark goal={selected} />
             </span>
           )}

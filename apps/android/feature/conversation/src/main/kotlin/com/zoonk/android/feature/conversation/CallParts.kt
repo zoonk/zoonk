@@ -56,7 +56,7 @@ import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.StatusMark
-import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.taskBarColumn
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.FACT_SEPARATOR
@@ -79,10 +79,9 @@ private val MARK_MIN = 40.dp
 /**
  * A call's task frame: its [content] in one column, and [aside] beside it where there's room (main's
  * task aside from `lg`); where there isn't, [content] is told so and shows it inline. On wide
- * windows the main action sits at its own width at the bar's end. With [barUnderAside], an unfolded
- * book's fold docks the bar under [aside], on the page after the fold, as an intro's main action
- * sits under the goals or card it starts. A [centered] list stands its items in the middle of the
- * room while they fit, and scrolls them from the top once they don't.
+ * windows the main action sits at its own width at the bar's end. With [introNote], an unfolded
+ * book's fold docks the bar under [aside]. The intro note scrolls on the page holding the bar.
+ * A [centered] list centers its items while they fit and scrolls from the top once they don't.
  */
 @Composable
 internal fun CallFrame(
@@ -97,13 +96,13 @@ internal fun CallFrame(
     bottomBar: (@Composable () -> Unit)? = null,
     note: (@Composable () -> Unit)? = null,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
-    barUnderAside: Boolean = false,
+    introNote: (@Composable (Modifier) -> Unit)? = null,
     lonePage: Boolean = false,
     centered: Boolean = false,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
 ) {
-    val wide = isWideLayout()
+    val wide = isWideBar()
     val bar: (@Composable () -> Unit)? =
         bottomBar?.let { bar ->
             {
@@ -119,7 +118,7 @@ internal fun CallFrame(
     BoxWithConstraints {
         val fold = pageFold(maxWidth)
         val asideBeside = supportingPaneBeside(maxWidth, panesTouch = true)
-        val barAfterFold = barUnderAside && aside != null && fold != null && asideBeside
+        val barAfterFold = introNote != null && aside != null && fold != null && asideBeside
 
         TaskScaffold(
             onClose = onClose,
@@ -129,7 +128,13 @@ internal fun CallFrame(
             exitConfirmation = exitConfirmation,
             bottomBar = bar.takeUnless { barAfterFold },
             note = note,
-            aside = aside?.let { TaskAside(footer = bar.takeIf { barAfterFold }, content = it) },
+            aside =
+                aside?.let { panel ->
+                    TaskAside(footer = bar.takeIf { barAfterFold }) {
+                        panel()
+                        if (barAfterFold) introNote(Modifier)
+                    }
+                },
             lonePage = lonePage,
         ) { padding ->
             val beside = taskAsideBeside()
@@ -143,7 +148,10 @@ internal fun CallFrame(
                         contentPadding = PaddingValues(top = if (header == null) 8.dp else 20.dp, bottom = 24.dp),
                         verticalArrangement =
                             if (centered) Arrangement.spacedBy(20.dp, Alignment.CenterVertically) else Arrangement.spacedBy(20.dp),
-                    ) { content(beside) }
+                    ) {
+                        content(beside)
+                        if (introNote != null && !barAfterFold) item(key = "notice") { introNote(Modifier.callItem()) }
+                    }
                     floating?.invoke(this)
                 }
             }

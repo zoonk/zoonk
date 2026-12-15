@@ -1,0 +1,108 @@
+name: Restore the last Android build
+description: >-
+  Restores what main's last run of this job left behind: its build, so Gradle reruns only the tasks
+  whose inputs changed since and Kotlin recompiles only the files a change reaches, and Gradle's own
+  caches, so nothing is downloaded again. With `save`, it saves this commit's for the next run instead.
+
+inputs:
+  build:
+    description: >-
+      The job whose build to restore or save, such as `tests-1`, `checks` or `release`. Each job
+      keeps its own, because each one runs different tasks.
+    required: true
+  save:
+    description: "`true` saves this commit's build instead of restoring the last one."
+    default: "false"
+
+outputs:
+  restored:
+    description: "`true` when a build was restored."
+    value: ${{ steps.restore.outputs.restored == 'true' }}
+
+runs:
+  using: composite
+  steps:
+    # The build is a workflow artifact and not an Actions cache entry: the repository's cache storage
+    # is full, so an entry nothing read for a few hours is evicted, and the first pull request after
+    # a quiet stretch would build from scratch. A pull request, a fork's included, can upload an
+    # artifact under any name, so the build is looked up through the runs main itself started. The
+    # newest of them may still be running or may have failed this job.
+    #
+    # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
+    # a fresh checkout on another runner reuses them. The API answers with a short-lived link to the
+    # artifact, and aria2 reads it over several connections at once: over one, as the download
+    # action does, the same gigabyte took anywhere from 10 seconds to over a minute.
+    - name: Restore the last build
+      id: restore
+      if: inputs.save != 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ARTIFACT: android-build-${{ inputs.build }}
+      run: |
+        # The job still passes without the last build, only slower.
+        miss() {
+          echo "::warning::$1, so this job builds from scratch."
+          exit 0
+        }
+
+        runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&per_page=20" \
+          --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id') \
+          || miss "Main's runs couldn't be listed"
+        artifact=""
+        for run in $runs; do
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=$ARTIFACT" \
+            --jq '[.artifacts[] | select(.expired | not)][0].id // empty') \
+            || miss "A run's artifacts couldn't be listed"
+          if [[ -n "$artifact" ]]; then break; fi
+        done
+        if [[ -z "$artifact" ]]; then miss "Main has saved no $ARTIFACT yet"; fi
+
+        link=$(curl --fail --silent --show-error --output /dev/null --write-out '%{redirect_url}' \
+          --header "Authorization: Bearer $GH_TOKEN" \
+          "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip") \
+          || miss "The last build's link couldn't be read"
+        aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none \
+          --dir="$RUNNER_TEMP" --out=android-build.zip "$link" \
+          || miss "The last build couldn't be downloaded"
+
+        unzip -p "$RUNNER_TEMP/android-build.zip" project.tar.zst | zstd -dc | tar -xf - -C apps/android &
+        project=$!
+        unzip -p "$RUNNER_TEMP/android-build.zip" home.tar.zst | zstd -dc | tar -xf - -C "$HOME"
+        wait "$project"
+        rm "$RUNNER_TEMP/android-build.zip"
+        echo "restored=true" >> "$GITHUB_OUTPUT"
+
+    # The project's build state and Gradle's home travel together, because the first names files in
+    # the second by path. Reports only pile up from one build to the next, and the home's build
+    # cache is never read (the workflow turns it off).
+    - name: Pack this build
+      if: inputs.save == 'true'
+      shell: bash
+      run: |
+        shopt -s nullglob
+        mkdir -p "$RUNNER_TEMP/android-build"
+        rm -rf apps/android/build/reports
+
+        cd apps/android
+        tar -cf - .gradle build-logic/.gradl[e] build */build */*/build \
+          | zstd -T0 -q -o "$RUNNER_TEMP/android-build/project.tar.zst"
+
+        cd "$HOME"
+        # Robolectric keeps the Android jars its tests run on in the local Maven repository.
+        tar -cf - --exclude='.gradle/caches/build-cache-*' --exclude='.gradle/wrapper/dists/*/*/*.zip' \
+          .gradle/caches .gradle/wrapper .m2/repository/org/robolectri[c] \
+          | zstd -T0 -q -o "$RUNNER_TEMP/android-build/home.tar.zst"
+
+        du -h "$RUNNER_TEMP/android-build"/*
+
+    - name: Save this build
+      if: inputs.save == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: android-build-${{ inputs.build }}
+        path: ${{ runner.temp }}/android-build
+        # Both files are already compressed.
+        compression-level: 0
+        retention-days: 90
+        overwrite: true
