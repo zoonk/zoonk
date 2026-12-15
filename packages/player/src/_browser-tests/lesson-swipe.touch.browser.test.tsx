@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { type Locator, page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { swipeFrom, tap } from "../_test-utils/touch-screen";
 import { getPreviewEntry } from "../preview/preview-catalog";
@@ -39,6 +39,11 @@ function previewScreen(id: string) {
   }
 
   return entry.screen("answering");
+}
+
+function middleOf(locator: Locator) {
+  const { left, width } = locator.element().getBoundingClientRect();
+  return left + width / 2;
 }
 
 function sidewaysScroller(element: Element): Element | null {
@@ -164,11 +169,14 @@ describe("turning lesson screens with a finger", () => {
         .poll(() => slider.element().closest('[data-slot="lesson-screen"]')?.getAnimations().length)
         .toBe(0);
 
-      await swipeFrom(slider, { offset: { x, y }, x: SWIPE_PX - x });
+      await swipeFrom(slider, {
+        offset: { x, y },
+        x: middleOf(page.getByText("5", { exact: true })) - middleOf(slider) - x,
+      });
 
       await expect.element(prompt).toBeVisible();
-      await expect.element(slider).toHaveAttribute("aria-valuenow", "4");
-      await expect.element(page.getByRole("textbox")).toHaveValue("4");
+      await expect.element(slider).toHaveAttribute("aria-valuenow", "5");
+      await expect.element(page.getByRole("textbox")).toHaveValue("5");
 
       await swipeFrom(slider, { offset: { x: -SWIPE_PX, y: -56 }, x: SWIPE_PX });
 
