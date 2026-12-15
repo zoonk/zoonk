@@ -4,6 +4,8 @@ import { isComputableSheet } from "@zoonk/core/exams/essays/_utils/writing-sheet
 export type WrittenTaskFact = {
   kind: "writtenTask";
   combination?: "sum" | "mean" | null;
+  /** Words each of which some convention's passage must quote. */
+  conventions?: string[];
   count?: number;
   criterionPoints?: number[];
   /** The sum of the criteria's maxima, for a sheet whose rows may be split several ways. */
@@ -33,6 +35,7 @@ export type WrittenTaskFact = {
 
 export type WrittenGrading = {
   combination?: { method: string; step: number | null } | null;
+  conventions?: ({ passage: string } | { citation: { passage: string } })[];
   criteria: {
     awards?: { count?: number | null; points: number | null; pointsHigh?: number | null }[];
     id: string;
@@ -76,6 +79,7 @@ function toStoredSheet(grading: WrittenGrading): WritingSheet {
       grading.combination?.method === "sum" || grading.combination?.method === "mean"
         ? { ...grading.combination, method: grading.combination.method, ...NO_CITATION }
         : null,
+    conventions: [],
     criteria: grading.criteria.map(({ awards, parts: _parts, weight, ...criterion }) => ({
       ...criterion,
       ...NO_CITATION,
@@ -118,6 +122,16 @@ function hasZeroKinds(fact: WrittenTaskFact, grading: WrittenGrading | null | un
   return (fact.zeroKinds ?? []).every((kind) => kinds.has(kind));
 }
 
+function hasConventions(fact: WrittenTaskFact, grading: WrittenGrading | null | undefined) {
+  const passages = (grading?.conventions ?? []).map((rule) =>
+    "passage" in rule ? rule.passage : rule.citation.passage,
+  );
+
+  return (fact.conventions ?? []).every((words) =>
+    passages.some((passage) => passage.includes(words)),
+  );
+}
+
 function sumPoints(grading: WrittenGrading | null | undefined): number {
   return (grading?.criteria ?? []).reduce((sum, { points }) => sum + (points ?? 0), 0);
 }
@@ -157,6 +171,7 @@ export function hasGrading(
     (fact.criterionPoints === undefined ||
       JSON.stringify(points) === JSON.stringify(fact.criterionPoints)) &&
     hasSheetShape(fact, grading) &&
+    hasConventions(fact, grading) &&
     hasLanguageRule(fact, grading) &&
     (fact.rounding === undefined || Boolean(grading?.rounding) === fact.rounding) &&
     (fact.zeroing === undefined || (grading?.zeroing.length ?? 0) > 0 === fact.zeroing)
