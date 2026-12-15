@@ -463,14 +463,14 @@ private struct GoalStartFlow: View {
 
     sending = Task {
       do {
-        if let confirmation = visit.confirmation,
-          try await !visit.releaseForEdit(using: onboarding)
-        {
-          draft = .draft(id: confirmation.draft.id, sentHere: false)
-          return
+        let replacement = visit.confirmation.map {
+          Components.Schemas.SetupReplacement(draftId: $0.draft.id, goalIds: $0.goals.ids)
         }
         try Task.checkCancellation()
-        let id = try await onboarding.understand(goal: goal, material: sent)
+        let id = try await onboarding.understand(goal: goal, material: sent, replacing: replacement)
+        if let replacement, visit.confirmation?.draft.id == replacement.draftId {
+          visit.confirmation = nil
+        }
         // A late reply still links an attempt the learner left.
         UsageAnalytics.track(
           .onboardingProgressed(.attemptLinked(attemptID: attempt, onboardingID: id), at: .now))

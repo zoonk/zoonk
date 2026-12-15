@@ -45,7 +45,11 @@ export type UnderstandingActions = {
     OnboardingDraftView | Extract<StartUnderstandingOutcome, { status: "limitReached" }> | null
   >;
   start: (
-    input: { goal: string; language: string } & SentMaterial,
+    input: {
+      goal: string;
+      language: string;
+      replacing?: { draftId: string; goalIds: string[] };
+    } & SentMaterial,
   ) => Promise<StartUnderstandingOutcome>;
 };
 

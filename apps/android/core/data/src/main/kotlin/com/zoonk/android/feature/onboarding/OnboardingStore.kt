@@ -43,6 +43,7 @@ import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.ReleaseConfirmedSetupInput
+import com.zoonk.api.models.SetupReplacement
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.StartMaterial
@@ -250,6 +251,7 @@ class OnboardingStore(
         language: String,
         sourceIds: List<UUID>? = null,
         materialIntent: GoalUnderstandingInput.MaterialIntent? = null,
+        replacement: SetupReplacement? = null,
     ): WriteOutcome<PathOnboardingDraft> {
         startAsGuest()?.let { return it }
         val input =
@@ -257,10 +259,19 @@ class OnboardingStore(
                 goal = goal,
                 language = language,
                 materialIntent = materialIntent,
+                replacing = replacement,
                 sourceIds = sourceIds,
                 timeZone = TimeZone.getDefault().id,
             )
-        return write(setOf(DataDomain.Allowance), replacing = ::replacingDraft) { api.understand(it, input) }
+        val domains =
+            if (replacement ==
+                null
+            ) {
+                setOf(DataDomain.Allowance)
+            } else {
+                setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Allowance)
+            }
+        return write(domains, replacing = ::replacingDraft) { api.understand(it, input) }
             .also {
                 if (it is WriteOutcome.Done) sent += it.value.id.toString()
                 resume.invalidate()
