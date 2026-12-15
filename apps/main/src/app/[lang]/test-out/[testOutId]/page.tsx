@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
@@ -93,11 +92,7 @@ async function TestOutBody({ params, searchParams }: Props) {
   const scope = testOut && readScope(testOut);
 
   if (!testOut || !scope) {
-    return (
-      <NotFoundPage>
-        <TaskNotFound />
-      </NotFoundPage>
-    );
+    return <TaskNotFound />;
   }
 
   const page = {

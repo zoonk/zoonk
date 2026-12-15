@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type LearnerSkill, type TransactionClient, prisma } from "@zoonk/db";
 import { type SkillReview } from "../answer-events";
 import { type GradedAnswer } from "../answer-rating";
 import { reviewSkillMemory } from "../fsrs-scheduler";
@@ -9,6 +9,8 @@ type SkillAnswer = {
   answer: GradedAnswer;
   /** An answer while learning, not a diagnostic: see `reviewSkillMemory`. */
   learning: boolean;
+  /** The learner's row for this skill when the caller already read it in this transaction. */
+  memory?: LearnerSkill | null;
   reviewedAt: Date;
   skillId: string;
   timeZone: string;
@@ -54,11 +56,12 @@ async function getOrCreateLearnerSkill({
 }
 
 async function applyWithRetries({
+  memory,
   retriesLeft,
   transaction,
   ...input
 }: SkillAnswer & { retriesLeft: number; transaction: TransactionClient }): Promise<SkillReview> {
-  const current = await getOrCreateLearnerSkill({ ...input, transaction });
+  const current = memory ?? (await getOrCreateLearnerSkill({ ...input, transaction }));
 
   const next = reviewSkillMemory({
     answer: input.answer,

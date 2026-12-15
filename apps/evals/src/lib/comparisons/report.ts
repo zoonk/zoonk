@@ -1,19 +1,42 @@
 import { uncheckedAnswerKeys } from "./decision";
 import { type Decision } from "./decision-schema";
-import { familyLabel, languageName, preferenceLeanLabel } from "./labels";
+import {
+  DIRECTION_LABELS,
+  OUTCOME_LABELS,
+  familyLabel,
+  languageName,
+  preferenceLeanLabel,
+} from "./labels";
 import { type Comparison } from "./schemas";
+
+export function readerVotes(item: Decision["cases"][number]) {
+  const owner = item.adjudication?.direction ?? item.owner;
+
+  return (
+    Object.entries(item.votes)
+      .map(([family, vote]) => {
+        const agreement =
+          owner && owner !== "split" && vote !== "split"
+            ? ` (${vote === owner ? "agrees" : "disagrees"} with your ${item.adjudication ? "ruling" : "blind read"})`
+            : "";
+
+        return `${familyLabel(family)} ${DIRECTION_LABELS[vote]}${agreement}`;
+      })
+      .join(", ") || "none yet"
+  );
+}
 
 export function formatDecision(decision: Decision, comparison: Comparison) {
   const { manifest } = comparison;
   const showRun = manifest.runs > 1;
 
   return [
-    `## ${decision.outcome}\n\n${decision.reason}`,
+    `## ${OUTCOME_LABELS[decision.outcome]}\n\n${decision.reason}\n`,
     "| Variant | Cases by language | Successful / attempted | Missing pairs | Wins / losses / ties / unresolved | Weighted majors by language | USD / 1,000 | p50 / p95 seconds | Status |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...decision.rows.map(
       (row) =>
-        `| ${manifest.variants[row.side]?.model} | ${JSON.stringify(row.casesByLanguage)} | ${row.succeeded} / ${row.attempted} | ${row.missingMatches} | ${row.wins} / ${row.losses} / ${row.ties} / ${row.unresolved} | ${JSON.stringify(row.weightedMajorsByLanguage)} | ${row.costPer1000?.toFixed(4) ?? "unknown"} | ${row.p50?.toFixed(2) ?? "unknown"} / ${row.p95?.toFixed(2) ?? "unknown"} | ${row.status} |`,
+        `| ${DIRECTION_LABELS[row.side]} · ${manifest.variants[row.side]?.model} | ${JSON.stringify(row.casesByLanguage)} | ${row.succeeded} / ${row.attempted} | ${row.missingMatches} | ${row.wins} / ${row.losses} / ${row.ties} / ${row.unresolved} | ${JSON.stringify(row.weightedMajorsByLanguage)} | ${row.costPer1000?.toFixed(4) ?? "unknown"} | ${row.p50?.toFixed(2) ?? "unknown"} / ${row.p95?.toFixed(2) ?? "unknown"} | ${row.status} |`,
     ),
     ...(decision.preferences.length > 0 ? ["", "### Readers preferred"] : []),
     ...decision.preferences.flatMap((row) => [
@@ -30,7 +53,7 @@ export function formatDecision(decision: Decision, comparison: Comparison) {
     ...decision.rows.flatMap((row) =>
       row.quality.map(
         (item) =>
-          `${row.side}, ${item.language}, ${item.criterion}: ${item.affected.length} major-affected ${showRun ? "runs" : "cases"} (${item.both.length} on both).${
+          `${DIRECTION_LABELS[row.side]}, ${item.language}, ${item.criterion}: ${item.affected.length} major-affected ${showRun ? "runs" : "cases"} (${item.both.length} on both).${
             item.weight && item.weight > 1
               ? ` These count as ${item.affected.length * item.weight} at weight ${item.weight}.`
               : ""
@@ -44,11 +67,12 @@ export function formatDecision(decision: Decision, comparison: Comparison) {
       ),
     ),
     "",
+    `Inspect a run with \`pnpm --filter evals eval:comparison case --task ${manifest.taskId} --id ${manifest.id} --case <id> --run <number>\`.`,
     ...decision.cases.map(
       (item) =>
-        `${item.language} [${item.caseId}](/tasks/${manifest.taskId}/comparisons/${manifest.id}#${encodeURIComponent(item.caseId)}): ${item.result}; families ${JSON.stringify(item.votes)}; owner ${item.owner ?? "unread"}.${
+        `${item.language} ${item.caseId}: ${DIRECTION_LABELS[item.result]}. Readers: ${readerVotes(item)}. Blind read: ${item.owner ? DIRECTION_LABELS[item.owner] : "unread"}.${
           item.adjudication
-            ? ` Owner ruling after seeing the evidence: ${item.adjudication.direction}. ${item.adjudication.reason}`
+            ? ` Your ruling: ${DIRECTION_LABELS[item.adjudication.direction]}. ${item.adjudication.reason}`
             : ""
         }`,
     ),
@@ -57,10 +81,12 @@ export function formatDecision(decision: Decision, comparison: Comparison) {
         `${reader.model}: own-family preference ${reader.ownWins}/${reader.ownOpportunities}, owner agreement ${reader.ownerAgrees}/${reader.ownerCompared}, failed packets ${reader.failedPackets}.`,
     ),
     ...comparison.checks.map(
-      (check) => `${check.caseId}-${check.run} ${check.side} ${check.name}: ${checkText(check)}`,
+      (check) =>
+        `${check.caseId}, run ${check.run} · ${DIRECTION_LABELS[check.side]} ${check.name}: ${checkText(check)}`,
     ),
     ...uncheckedAnswerKeys(comparison).map(
-      ({ caseId, run, side }) => `${caseId}-${run} ${side} answer keys: unchecked.`,
+      ({ caseId, run, side }) =>
+        `${caseId}, run ${run} · ${DIRECTION_LABELS[side]} answer keys: unchecked.`,
     ),
     `Delivery sample frozen ${manifest.date}.\n`,
   ].join("\n");

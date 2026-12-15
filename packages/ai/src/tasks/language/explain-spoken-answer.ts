@@ -4,7 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import regionalFormsPrompt from "../_utils/regional-forms.prompt.md";
@@ -75,7 +75,12 @@ export async function explainSpokenAnswer({
 ${formatUntrustedInput({ HEARD: heard, WORDS_TO_EXPLAIN: words.map((word) => formatWord(word)).join("\n") })}
   `;
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("explain-spoken-answer"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

@@ -113,8 +113,8 @@ private struct SourceDetails: View {
         if let url = url.flatMap(URL.init(string:)) {
           Link(destination: url) {
             Label {
-              Text(
-                "Open the source", tableName: "Citations")
+              Text("Open the source", tableName: "Citations")
+                .softLink()
             } icon: {
               Image(systemName: "arrow.up.right.square")
             }

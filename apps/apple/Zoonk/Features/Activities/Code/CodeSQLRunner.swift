@@ -4,6 +4,7 @@ struct SQLResult: Codable, Equatable, Sendable {
   var kind = "rows"
   let columns: [String]
   let rows: [[JSONValue]]
+  var query: String?
 }
 
 enum SQLRun: Equatable, Sendable {
@@ -28,7 +29,7 @@ final class CodeSQLRunner {
   private static let maxRows = 200
   private static let maxColumns = 200
   private static let maxColumnLength = 2000
-  private static let maxCellLength = 10_000
+  static let maxCellLength = 10_000
 
   private let page: CodeSandboxPage
 

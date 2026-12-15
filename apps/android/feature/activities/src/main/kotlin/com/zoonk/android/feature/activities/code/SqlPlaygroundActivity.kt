@@ -120,13 +120,16 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val isLocked by rememberUpdatedState(props.isLocked)
     val focus = remember { FocusRequester() }
-    val query = rememberTextFieldState(if (props.isExploring) fields.solution else "")
+    val opensToAnswer = rememberSaveable { !props.isChecked }
+    val query = rememberTextFieldState(if (props.isExploring) fields.solution else props.answer.query.orEmpty())
     var run by rememberSaveable(stateSaver = RunSaver) { mutableStateOf<QueryRun?>(props.answer.rows?.let(QueryRun::Done)) }
     val expected = (props.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedRowsValue)?.value
     val result = (run as? QueryRun.Done)?.result
 
     fun settle(current: Boolean) {
-        onAnswerChange((run as? QueryRun.Done)?.takeIf { current }?.let { rowsAnswer(it.result) })
+        val rows = (run as? QueryRun.Done)?.result
+        val ran = editorRun.shownCode
+        onAnswerChange(if (current && ran != null && rows != null) rowsAnswer(rows, ran) else null)
     }
 
     fun runQuery() {
@@ -158,52 +161,53 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     ActivityCanvas {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { fields.tables.forEach { SqlTableViewer(it) } }
 
-        // Main keeps a checked query read-only, with its tools disabled, so nothing under it moves.
-        val controls = remember { BringIntoViewRequester() }
-        var editing by remember { mutableStateOf(false) }
-        val ime = WindowInsets.ime
-        val density = LocalDensity.current
-        LaunchedEffect(editing, ime, density) {
-            if (editing) {
-                snapshotFlow { ime.getBottom(density) }.collect { height ->
-                    if (height > 0) controls.bringIntoView()
+        if (opensToAnswer || query.text.isNotEmpty()) {
+            val controls = remember { BringIntoViewRequester() }
+            var editing by remember { mutableStateOf(false) }
+            val ime = WindowInsets.ime
+            val density = LocalDensity.current
+            LaunchedEffect(editing, ime, density) {
+                if (editing) {
+                    snapshotFlow { ime.getBottom(density) }.collect { height ->
+                        if (height > 0) controls.bringIntoView()
+                    }
                 }
             }
-        }
-        Column(Modifier.bringIntoViewRequester(controls), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val label = stringResource(R.string.activities_code_query)
-            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
-            CodeEditor(
-                modifier = Modifier.onFocusChanged { editing = it.hasFocus },
-                state = query,
-                scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
-                label = label,
-                placeholder = "SELECT",
-                focusRequester = focus,
-                onSubmit = ::runQuery,
-                readOnly = props.isLocked || props.isChecked,
-            )
-            SnippetBar(
-                snippets = sqlSnippets(fields.tables),
-                label = stringResource(R.string.activities_code_sql_words),
-                enabled = !props.isLocked && !props.isChecked,
-            ) { snippet ->
-                query.insertSnippet(snippet)
-                focus.requestFocus()
+            Column(Modifier.bringIntoViewRequester(controls), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val label = stringResource(R.string.activities_code_query)
+                Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                CodeEditor(
+                    modifier = Modifier.onFocusChanged { editing = it.hasFocus },
+                    state = query,
+                    scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
+                    label = label,
+                    placeholder = "SELECT",
+                    focusRequester = focus,
+                    onSubmit = ::runQuery,
+                    readOnly = props.isLocked || props.isChecked,
+                )
+                SnippetBar(
+                    snippets = sqlSnippets(fields.tables),
+                    label = stringResource(R.string.activities_code_sql_words),
+                    enabled = !props.isLocked && !props.isChecked,
+                ) { snippet ->
+                    query.insertSnippet(snippet)
+                    focus.requestFocus()
+                }
+                SandboxRunBar(
+                    isExploring = props.isExploring,
+                    isLocked = props.isLocked || props.isChecked,
+                    canRun =
+                        query.text
+                            .toString()
+                            .jsTrim()
+                            .isNotEmpty(),
+                    hasRun = run != null,
+                    isRunning = editorRun.isRunning,
+                    onRun = ::runQuery,
+                    onRetry = if (runtime.status == SandboxRuntimeStatus.Failed) runtime::retry else null,
+                )
             }
-            SandboxRunBar(
-                isExploring = props.isExploring,
-                isLocked = props.isLocked || props.isChecked,
-                canRun =
-                    query.text
-                        .toString()
-                        .jsTrim()
-                        .isNotEmpty(),
-                hasRun = run != null,
-                isRunning = editorRun.isRunning,
-                onRun = ::runQuery,
-                onRetry = if (runtime.status == SandboxRuntimeStatus.Failed) runtime::retry else null,
-            )
         }
 
         // What a run did, under Run, where its result appears.

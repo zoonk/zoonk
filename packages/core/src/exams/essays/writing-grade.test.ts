@@ -19,7 +19,7 @@ import cacd2025HistoryQ4 from "./_test-utils/cacd-2025-history-q4.json";
 import { calibrationFixture, rowCalibrationFixture } from "./_test-utils/writing-calibration";
 import lineFixtures from "./_test-utils/writing-lines.json";
 import { loadEssayDrafts } from "./_utils/essay-drafts";
-import { gradeWriting, recordEssayGrade } from "./_utils/grade-essay-answer";
+import { gradeWriting, loadPromptTask, recordEssayGrade } from "./_utils/grade-essay-answer";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { type WritingCalibration, writingCalibrationSchema } from "./_utils/writing-calibration";
 import savedCalibration from "./_utils/writing-calibration-data.json";
@@ -946,6 +946,7 @@ describe(recordEssayGrade, () => {
       grade,
       item,
       studySessionId: session.id,
+      task: await loadPromptTask(item, basis.taskKey),
       text: original,
       timeZone: "UTC",
       userId: owner.id,

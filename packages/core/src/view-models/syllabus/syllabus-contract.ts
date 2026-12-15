@@ -56,7 +56,7 @@ const syllabusViewSchema = z
       })
       .meta({
         description:
-          "The lessons of the subjects in the plan (`notPlannedReason` null), added up: a goal that isn't an exam reads its progress as `done` of `total`, the same as its subjects' bars, so it reads 100% once every lesson of the plan is studied or known (with its phases' challenges won, the plan's status is then `finished`)",
+          "Every lesson on the path once, including finished work retained after a change of subjects. Lesson progress is `done` of `total`. Finishing the plan also requires its mandatory challenges",
       }),
     noticeUrl: z
       .string()

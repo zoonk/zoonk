@@ -10,6 +10,7 @@ import {
 import { getPaperName, getSectionName } from "../library/exams/written-tasks";
 import { getSkillArea, getWrittenTestAreas } from "../plans/path/graph-areas";
 import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
+import { loadSkillSurvivors } from "./_utils/update-learner-skill";
 
 export function getWritingSkillIds({
   graph,
@@ -113,11 +114,14 @@ async function resolveWritingSkills(facts: WritingFact[], tx: TransactionClient)
     tx,
   );
 
-  return new Set(
+  const ids = new Set(
     facts.flatMap(
       ({ planId, skillIds }) => skillIds ?? (planId ? [...(legacy.get(planId) ?? [])] : []),
     ),
   );
+
+  const survivorOf = await loadSkillSurvivors([...ids], tx);
+  return new Set([...ids, ...[...ids].map((id) => survivorOf(id))]);
 }
 
 export async function loadGoalWritingFact(goalId: string, tx: TransactionClient = prisma) {

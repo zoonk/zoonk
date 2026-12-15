@@ -11,7 +11,7 @@ import { buttonVariants } from "./button";
  */
 const SCROLL_BUTTON_CLASS = cn(
   buttonVariants({ size: "icon-sm", variant: "outline" }),
-  "bg-background hover:bg-muted absolute top-0 z-10 pointer-coarse:hidden",
+  "bg-background hover:bg-muted absolute inset-y-0 z-10 my-auto focus-visible:ring-inset pointer-coarse:hidden",
 );
 
 /**
@@ -45,15 +45,11 @@ function HorizontalScroll({
     // Measured from its children's boxes, not `scrollWidth`: a small last item's `hit-area` reaches
     // past it and would read as content that scrolls.
     const checkScroll = () => {
-      const left = el.getBoundingClientRect().left - el.scrollLeft;
+      const viewport = el.getBoundingClientRect();
+      const bounds = Array.from(el.children, (child) => child.getBoundingClientRect());
 
-      const reach = Math.max(
-        0,
-        ...Array.from(el.children, (child) => child.getBoundingClientRect().right - left),
-      );
-
-      setCanScrollLeft(el.scrollLeft > 1);
-      setCanScrollRight(el.scrollLeft < reach - el.clientWidth - 1);
+      setCanScrollLeft(bounds.some((box) => box.left < viewport.left - 1));
+      setCanScrollRight(bounds.some((box) => box.right > viewport.right + 1));
     };
 
     checkScroll();
@@ -81,7 +77,7 @@ function HorizontalScroll({
   return (
     <div
       className={cn(
-        "relative",
+        "relative overflow-x-clip",
         controls === "beside" && "pointer-fine:flex pointer-fine:gap-1",
         className,
       )}

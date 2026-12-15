@@ -164,7 +164,7 @@ export default function MotionPage() {
         </DocSection>
 
         <DocSection
-          intro="Values from `globals.css`, as this page resolves them (flip the switch to see the reduced ones). Every Tailwind transition takes the quick time and the ease-out by default."
+          intro="Values from `theme.css`, as this page resolves them (flip the switch to see the reduced ones). Every Tailwind transition takes the quick time and the ease-out by default."
           title="Durations"
         >
           <TokenTable>

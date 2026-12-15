@@ -33,12 +33,14 @@ function CategorizeCardText({
   verdict?: string;
 }) {
   return (
-    <span className="min-w-0 flex-1">
-      <LessonRichText text={text} />
+    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+      <span>
+        <LessonRichText text={text} />
+      </span>
       {verdict && <span className="sr-only">{verdict}</span>}
       <span
         aria-hidden="true"
-        className="text-success-text mt-1 flex items-start gap-1.5 text-xs"
+        className="text-success-text flex min-w-0 items-start gap-1.5 text-xs"
         data-slot="categorize-correction"
       >
         <ArrowRightIcon className={cn("mt-0.5 size-3 shrink-0", !correction && "invisible")} />

@@ -10,8 +10,42 @@ import { resolveNewGoalCountry } from "../../goals/_utils/goal-content-country";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { updatePathGoal } from "../../goals/update-goal";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
+import { getPathOnboarding } from "./get-onboarding";
 
 describe("content country question", () => {
+  it.each(["learn", "exam"] as const)(
+    "restores only the learner's latest explicit %s country",
+    async (kind) => {
+      const user = await userFixture();
+      mockSession(user.id);
+
+      const goal = await goalFixture({
+        details: { answered: [], countryDependent: true },
+        kind,
+        language: "en",
+        planRevealedAt: null,
+        userId: user.id,
+      });
+
+      const answer = async (country: string | null) => {
+        await saveAnswerInputs({ goal, input: { country, question: "contentCountry" } });
+        return getPathOnboarding({ goalId: goal.id });
+      };
+
+      await expect(answer("PT")).resolves.toMatchObject({
+        onboarding: { contentCountry: { picked: { code: "PT", name: "Portugal" } } },
+      });
+
+      await expect(answer("US")).resolves.toMatchObject({
+        onboarding: { contentCountry: { picked: { code: "US" } } },
+      });
+
+      await expect(answer(null)).resolves.toMatchObject({
+        onboarding: { contentCountry: { picked: null } },
+      });
+    },
+  );
+
   it("saves the first answer without changing home country or owing a second build", async () => {
     const user = await userFixture();
     await learningProfileFixture({ homeCountry: "DE", userId: user.id });

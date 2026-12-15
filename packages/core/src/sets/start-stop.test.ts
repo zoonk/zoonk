@@ -4,7 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
+import { lessonPlace } from "../lesson-player/_test-utils/lesson-place";
 import { isAnswerableStep } from "../lesson-player/lesson-run";
+import { startLibraryLesson } from "../lesson-player/start-library-lesson";
+import { updateLessonPlace } from "../lesson-player/update-lesson-place";
 import {
   answerLessonCheck,
   expectSet,
@@ -183,6 +186,20 @@ describe("a lesson's ring", () => {
     };
 
     await expect(ring()).resolves.toBe(0);
+
+    const opened = await startLibraryLesson({
+      input: { studySessionId: sessionId, timeZone: SET_ZONE },
+      lessonId: second.id,
+    });
+
+    if (opened.status !== "started") {
+      throw new Error(opened.status);
+    }
+
+    const place = lessonPlace(pick(steps(1), 1).id);
+    await updateLessonPlace({ input: { place, runId: opened.run.runId }, lessonId: second.id });
+
+    await expect(ring()).resolves.toBe(0.5);
 
     await answerLessonCheck({ lessonId: second.id, sessionId, steps: steps(1) });
 

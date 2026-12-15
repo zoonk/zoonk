@@ -2,7 +2,6 @@ import "server-only";
 import { type ContentAudience, type CourseLevel, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
-import { contentIdentityKey } from "../content-country";
 import { type GoalSkillRef } from "../curriculum/curriculum-scope";
 import {
   type OutlineChapter,
@@ -12,6 +11,7 @@ import {
 } from "../curriculum/save-outline-chapter";
 import { toNameKey } from "./product-keys";
 import { type WhatsNew } from "./release-advance";
+import { whatsNewKey } from "./whats-new-key";
 
 function toWhatsNewKeys({
   audience,
@@ -20,7 +20,7 @@ function toWhatsNewKeys({
   audience: ContentAudience | null;
   releaseId: string;
 }): OutlineKeys {
-  const prefix = contentIdentityKey({ audience, country: null, key: `whats-new:${releaseId}` });
+  const prefix = whatsNewKey({ audience, releaseId });
 
   return { chapter: prefix, skill: (name) => `${prefix}:${toNameKey(name)}` };
 }

@@ -83,7 +83,8 @@ fun chapter(
     "[",
     "]",
 ) { "\"$it\"" }},"chapterId":${id?.let { "\"$it\"" }},"deeper":false,"far":$far,"lessonsDone":$done,"lessonsTotal":$total,
-    "nextDate":${nextDate?.let { "\"$it\"" }},"skillId":${skillId?.let { "\"$it\"" }},"skills":[],"state":"$state","testedOut":false,
+    "nextDate":${nextDate?.let { "\"$it\"" }},"skillId":${skillId?.let { "\"$it\"" }},"skills":[],"state":"$state","testedOut":${!cells
+    .isNullOrEmpty() && cells.all { it == "known" }},
     "title":"$title","writing":$writing,"unitCall":null}"""
 
 fun phase(
@@ -102,7 +103,7 @@ fun phase(
     "endDate":"$end","hours":10,"index":$index,"kind":"learn","lessonShare":$share,"lessonsDone":$done,"lessonsTotal":$total,"mocks":$mocks,
     "name":"$name","state":"$state"}"""
 
-/** A learn goal three weeks into four phases: the second one open, its next chapter half done, a day behind. */
+/** A learn goal in its second phase with four known lessons and eight studied. */
 internal fun learnPlan(): Plan =
     plan(
         """
@@ -125,10 +126,10 @@ internal fun learnPlan(): Plan =
             "current",
             "2026-10-15",
             "2026-11-10",
-            3,
-            12,
+            6,
+            19,
             listOf(
-                chapter(CHAPTER_DONE, "Lists", "done", 4, 4),
+                chapter(CHAPTER_DONE, "Lists", "done", 4, 4, cells = List(4) { "known" }),
                 chapter(
                     CHAPTER_NEXT,
                     "Dictionaries",
@@ -144,7 +145,7 @@ internal fun learnPlan(): Plan =
                 chapter(null, "", "upcoming", 0, 0, writing = true),
             ),
             """{"locked":false,"planItemId":"$CHECKPOINT_NEXT_ITEM","startable":false,"state":"upcoming","when":"date","date":"2026-11-10"}""",
-            share = 0.26,
+            share = 0.41,
         )},
           ${phase(
             2,
@@ -153,14 +154,14 @@ internal fun learnPlan(): Plan =
             "2026-11-11",
             "2026-12-20",
             0,
-            18,
+            11,
             listOf(chapter(null, "Flask", "upcoming", 0, 0, writing = true, far = true, nextDate = "2026-11-11", skillId = FAR_SKILL)),
-            share = 0.39,
+            share = 0.24,
         )},
           ${phase(3, "Projects", "upcoming", "2026-12-21", "2027-01-31", 0, 10, share = 0.22)}
         ],
         "currentPhase":1,
-        "numbers":{"known":0,"studied":13,"total":46}
+        "numbers":{"known":4,"studied":8,"total":46}
         """.trimIndent(),
     )
 

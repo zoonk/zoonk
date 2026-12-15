@@ -27,7 +27,7 @@ export function useSubmitUnderstanding({
   onError: (input: { error: GoalError; words: string }) => void;
   onExplanation: (input: { draft: OnboardingDraftView; question: string }) => void;
   onMaterialUnavailable: (input: { sourceIds: string[]; words: string }) => void;
-  onSending: (sent: { attemptId?: string; goal: string; sentAt: number }) => void;
+  onSending: (sent: { attemptId?: string; goal: string; sentAt: number; words: string }) => void;
   understanding: UnderstandingActions;
 }) {
   const locale = useAppLocale();
@@ -115,7 +115,7 @@ export function useSubmitUnderstanding({
     words?: string;
   }) {
     setIsSubmitting(true);
-    onSending({ attemptId, goal, sentAt });
+    onSending({ attemptId, goal, sentAt, words });
 
     const result = await outcome;
 
