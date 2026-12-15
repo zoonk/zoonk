@@ -36,7 +36,7 @@ import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusReadingTitle
 import com.zoonk.android.ui.components.glyphInk
-import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -133,20 +133,18 @@ fun DrillStartButton(
     Button(onClick = onStart, modifier = modifier, trailingIcon = enterHint()) { Text(stringResource(R.string.questions_drill_start)) }
 }
 
-/** A drill's line over its question (main's `DrillNote`): what it asks until it's answered, or the lesson behind a content gap. */
 @Composable
 fun DrillNote(
     drill: Drill,
     onOpenLesson: ((lessonId: String) -> Unit)?,
     modifier: Modifier = Modifier,
-    answered: Boolean = false,
 ) {
     val lesson = drill.lesson.takeIf { drill.kind == Drill.Kind.Reteach }
     if (lesson != null && onOpenLesson != null) {
         LessonLink(lesson, onOpenLesson, modifier)
         return
     }
-    val line = (if (answered) null else drillLine(drill)) ?: return
+    val line = drillLine(drill) ?: return
 
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         NoteIcon(drill.kind.icon)
@@ -159,14 +157,12 @@ fun DrillNote(
     }
 }
 
-/** Whether [DrillAnswerNotes] has anything to say: praise for a no-guessing drill's "I'm not sure", or the answer's trap. */
 fun hasDrillAnswerNotes(
     drill: Drill?,
     notSure: Boolean,
     trap: String?,
-): Boolean = (notSure && drill?.kind == Drill.Kind.NoGuessing) || trap != null
+): Boolean = (notSure && drill?.kind == Drill.Kind.NoGuessing) || trap != null || drill?.isIdeaFirst == true
 
-/** What a drill says once answered: a good "not sure", the trap it hid. */
 @Composable
 fun DrillAnswerNotes(
     drill: Drill?,
@@ -187,6 +183,12 @@ fun DrillAnswerNotes(
             text = "**$label** $trap",
             style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         )
+    }
+
+    val lesson = drill?.lesson
+    if (lesson != null && drill.isIdeaFirst) {
+        Text(lesson.title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+        LessonSummaryIdeas(lesson.ideas)
     }
 }
 
@@ -213,7 +215,7 @@ fun NotSureButton(
         modifier = modifier,
         enabled = enabled,
         focusableWhenDisabled = focusableWhenDisabled,
-        contentPadding = PaddingValues(horizontal = if (isWideLayout()) 16.dp else 12.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = if (isWideBar()) 16.dp else 12.dp, vertical = 8.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
             labels.forEach { Text(it, Modifier.reservesRoom()) }

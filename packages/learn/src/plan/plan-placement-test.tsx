@@ -65,16 +65,6 @@ export function PlanPlacementTest({
   }
 
   const end = rowEnd(test);
-  const offer = test.kind === "learn" && !end;
-  const courseTitle = offer ? t("Skip what you already know") : t("Test what you know");
-
-  const detail = offer
-    ? t({
-        description:
-          "[placement-test] The name of a course's placement test, on the card that offers it.",
-        message: "Test",
-      })
-    : end;
 
   return (
     <ListRowLink href={test.kind === "language" ? levelTestHref : placementTestHref}>
@@ -88,10 +78,10 @@ export function PlanPlacementTest({
           <ListRowTitle>
             {test.kind === "language"
               ? levelTestName(languageAim?.targetLanguage ?? null)
-              : courseTitle}
+              : t("Test what you know")}
           </ListRowTitle>
         </ListRowContent>
-        {detail && <ListRowTrailing className="font-sans">{detail}</ListRowTrailing>}
+        {end && <ListRowTrailing className="font-sans">{end}</ListRowTrailing>}
       </ListRowBody>
     </ListRowLink>
   );

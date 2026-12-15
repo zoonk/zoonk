@@ -20,8 +20,8 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanSteering
 
 /**
- * Main's "More": an exam's mock exams, the lessons done and saved and the mind maps, which the drawer lists on wide
- * windows instead, then the exam's page, which the page's menu holds beside the aside.
+ * Main's "More": an exam's mock exams, the lessons done and saved and the mind maps, then the exam's page.
+ * The drawer lists them instead where it is shown.
  */
 @Composable
 internal fun MoreSection(

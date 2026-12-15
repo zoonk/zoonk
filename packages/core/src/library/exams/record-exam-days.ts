@@ -17,6 +17,7 @@ import {
 } from "./exam-days-check";
 import { isOfficialHost } from "./exam-days-host";
 import { readBlueprintContent, toDateColumns } from "./save-exam-blueprint";
+import { requireExamWording } from "./words/exam-publication";
 
 export type ExamDaysLookup = {
   board: string | null;
@@ -278,10 +279,12 @@ async function readOfficialText({
  * up. Writes the days only when the stored document states each one as found.
  */
 export async function recordExamDays({
+  deferred,
   examBlueprintId,
   finding,
   sourceId,
 }: {
+  deferred?: readonly string[];
   examBlueprintId: string;
   finding: ExamDaysFinding;
   sourceId: string | null;
@@ -317,6 +320,10 @@ export async function recordExamDays({
       },
       where: { id: examBlueprintId },
     });
+
+    if (applied.change) {
+      await requireExamWording(tx, examBlueprintId, { deferred, published: true });
+    }
 
     return applied.change;
   });

@@ -9,8 +9,7 @@ import { ExamDateReadout } from "../_components/exam-date";
 import { PhasesMeter, getPhaseParts } from "../_components/phases-meter";
 import { usePlanScreen } from "../plan/plan-context";
 import { ExamDateSheet } from "../plan/plan-exam-date";
-import { usePhaseName } from "../plan/use-phase-name";
-import { findOwnChapter, isNamedLikeAChapter, listWalkedPhases } from "./path-phases";
+import { listWalkedPhases } from "./path-phases";
 import { type JourneyStanding } from "./standing-sheet";
 
 /** A readout over the plan's meter. */
@@ -72,7 +71,6 @@ export function PlanTopEnd() {
 /** An exam's preparation as one bar; any other plan's phases, each as wide as its lessons. */
 export function PlanMeter({ standing }: { standing: JourneyStanding | null }) {
   const { goal, plan } = usePlanScreen();
-  const phaseName = usePhaseName();
 
   if (standing?.kind === "preparation" && standing.forExam) {
     return (
@@ -86,21 +84,6 @@ export function PlanMeter({ standing }: { standing: JourneyStanding | null }) {
     return null;
   }
 
-  const phases = listWalkedPhases(plan.phases);
-  const parts = getPhaseParts(phases);
-  const current = phases.find((phase) => phase.state === "current");
-
-  const active = current && { name: phaseName(current), phase: current };
-  const byPlace = active && !findOwnChapter(active) && isNamedLikeAChapter(active);
-
-  return parts.length > 0 ? (
-    <>
-      <PhasesMeter className="mt-3" parts={parts} />
-      {current && (
-        <p className="text-muted-foreground mt-1.5 text-sm">
-          {current.milestone ?? phaseName(current, { byPlace })}
-        </p>
-      )}
-    </>
-  ) : null;
+  const parts = getPhaseParts(listWalkedPhases(plan.phases));
+  return parts.length > 0 ? <PhasesMeter className="mt-3" parts={parts} /> : null;
 }

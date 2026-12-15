@@ -62,7 +62,6 @@ export function PhaseName({
 }) {
   const phaseName = usePhaseName();
   const name = usePhaseRowName()(phase);
-  const numbered = byPlace && !phase.milestone;
   const state = usePhaseState()(phase);
 
   return (
@@ -72,16 +71,12 @@ export function PhaseName({
         phase.state === "done" && "text-muted-foreground",
       )}
     >
-      {numbered ? (
+      {byPlace && !phase.milestone && phase.state !== "current" ? (
         <>
-          {phase.state !== "current" && (
-            <span className="in-data-panel-open:hidden">
-              <PhaseTitleText name={name} />
-            </span>
-          )}
-          <span className={cn(phase.state !== "current" && "hidden in-data-panel-open:inline")}>
-            {phaseName(phase, { byPlace })}
+          <span className="in-data-panel-open:hidden">
+            <PhaseTitleText name={name} />
           </span>
+          <span className="hidden in-data-panel-open:inline">{phaseName(phase, { byPlace })}</span>
         </>
       ) : (
         <PhaseTitleText name={name} />

@@ -51,6 +51,7 @@ struct SayItStepView: View {
   @State private var recordInBar = RecordInBar()
   @State private var showsSaveReport = false
   @State private var failures = 0
+  @State private var openedAt = Date.now
   @State private var shownAt = Date.now
 
   init(
@@ -118,7 +119,7 @@ struct SayItStepView: View {
 
   private var canCheck: Bool {
     !speechChecking && state.phase == .playing && mode == .listen
-      && step.canCheck(state.currentAnswer, openedAt: shownAt)
+      && step.canCheck(state.currentAnswer, openedAt: openedAt)
   }
 
   private var announcement: String? {
@@ -182,6 +183,7 @@ struct SayItStepView: View {
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "question-block", reportType: .saveFailure), isReport: true
     )
+    .trackQuestionTime($shownAt)
     .onChange(of: cantTalk) { _, value in
       LessonTodayChoices.standard.setChosenToday(.cantTalk, value)
     }

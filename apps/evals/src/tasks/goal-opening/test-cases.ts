@@ -1,6 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { HYPOFERTILITY_GOAL } from "@/tasks/_fixtures/hypofertility-goal";
 import { type GoalOpeningParams } from "@zoonk/ai/tasks/curriculum/goal-opening";
+import { type CourseLevel } from "@zoonk/db";
 
 const SHARED_EXPECTATIONS = `
   - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons
@@ -11,7 +12,10 @@ const SHARED_EXPECTATIONS = `
   - Don't evaluate JSON formatting
 `;
 
-export const TEST_CASES: TestCase<never, GoalOpeningParams>[] = [
+/** The highest band the first skill may sit in. */
+export type GoalOpeningExpected = { maxLevel?: CourseLevel };
+
+export const TEST_CASES: TestCase<GoalOpeningExpected, GoalOpeningParams>[] = [
   {
     expectations: `
       - MUST be in US English
@@ -51,6 +55,24 @@ export const TEST_CASES: TestCase<never, GoalOpeningParams>[] = [
       goal: "Become a UX designer",
       language: "en",
       ownLevel: "none",
+      purpose: "careerChange",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - A career change into data analysis for a learner who rates themselves advanced: the first skill is the role's first hands-on foundation (such as checking a dataset's quality or querying a table), taught through workplace cases
+      - The skill's level is the band that teaches what it is, never the learner's self-rating: a foundation sits in beginner or intermediate, never advanced, since every learner of the course meets it in that band and a placement test skips what this learner knows
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { maxLevel: "intermediate" },
+    id: "en-data-analyst-career-change-advanced",
+    userInput: {
+      context: '{"field":"data-analysis"}',
+      goal: "Become a data analyst",
+      language: "en",
+      ownLevel: "advanced",
       purpose: "careerChange",
     },
   },

@@ -10,7 +10,7 @@ export function getPracticeTutorItem({
 }: Pick<Run, "state" | "step">): TutorItem | null {
   const { phase } = state;
 
-  if (!step || phase.kind === "ending" || phase.kind === "ended") {
+  if (!step || phase.kind === "ending" || phase.kind === "finishFailed" || phase.kind === "ended") {
     return null;
   }
 

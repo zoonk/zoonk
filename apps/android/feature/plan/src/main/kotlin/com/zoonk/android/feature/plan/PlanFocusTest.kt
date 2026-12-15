@@ -61,13 +61,7 @@ internal fun PlanFocusTestRow(
             FocusTestSummary.State.CHECKED -> stringResource(R.string.plan_test_result)
             else -> null
         }
-    val invitation =
-        if (summary.state == FocusTestSummary.State.NOT_STARTED) {
-            stringResource(if (summary.suggestsFocus) R.string.focustest_find_focus else R.string.focustest_find_start)
-        } else {
-            null
-        }
-    TestRow(R.drawable.ic_my_location, stringResource(R.string.focustest_title), end, onOpen, invitation)
+    TestRow(R.drawable.ic_my_location, stringResource(R.string.focustest_title), end, onOpen)
 }
 
 @Composable
@@ -76,11 +70,9 @@ private fun TestRow(
     title: String,
     end: String?,
     onOpen: () -> Unit,
-    invitation: String?,
 ) {
     ListRow(
         headline = { Text(title) },
-        supporting = invitation?.let { { Text(it) } },
         onClick = onOpen,
         leading = { MarkIcon(icon) },
         meta = end?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
@@ -186,17 +178,11 @@ internal fun PlanPlacementTestRow(
                 row.attempt?.let { questionOf(it.answered, it.questions) } ?: result.takeIf { row.result != null }
             }
         }
-    val offer = !test.isLanguage && end == null
     TestRow(
         R.drawable.ic_fast_forward,
-        when {
-            test.isLanguage -> levelTestName(language)
-            offer -> stringResource(R.string.placementtest_start_title)
-            else -> stringResource(R.string.placementtest_title)
-        },
-        if (offer) stringResource(R.string.placementtest_test) else end,
+        if (test.isLanguage) levelTestName(language) else stringResource(R.string.placementtest_title),
+        end,
         onOpen,
-        null,
     )
 }
 

@@ -22,14 +22,15 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">Your plan stays as it is.</string>
     <string name="focustest_change_focus">Change focus</string>
+    <string name="focustest_subjects">Subjects</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Done</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
     <string name="focustest_answer_more">Answer more questions</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">Give these subjects more time?</string>
-    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
-    <string name="focustest_proposal_picked">We consider how much each subject matters on the exam and where your answers suggest you need practice.</string>
+    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
+    <string name="focustest_proposal_picked">Picked from your answers and how much your exam asks about each.</string>
     <string name="focustest_update_plan">Update my plan</string>
     <string name="focustest_proposal_applied">Your plan now gives these subjects more time.</string>
     <string name="focustest_proposal_declined">Your plan stays as it was.</string>
@@ -71,6 +72,8 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Your plan starts from the basics</string>
+    <!-- Over the subjects outside the focus on the Focus test's result. -->
+    <string name="focustest_other_subjects">Other subjects</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">not in this test</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
@@ -88,4 +91,6 @@
     <string name="focustest_chip_declined">None</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">More questions</string>
+    <string name="focustest_changed">Your answers changed the suggested focus.</string>
+    <string name="focustest_confirmed">The suggested focus stayed the same.</string>
 </resources>

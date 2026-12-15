@@ -39,8 +39,13 @@ final class PlacementTestShots: XCTestCase {
       // The web's pictures use an 8 s clip: heard at the slower rate, both say 0:09.
       audio: .init(url: URL(string: "https://api.zoonk.test/a.mp3")!, durationMs: 8000),
       audioPending: false)
-    var pending = listening
-    pending.audioPending = true
+    let pending = LevelTest.Question(
+      id: id, options: listening.options, passage: listening.passage,
+      question: listening.question, skill: .listening, audio: nil, audioPending: true)
+    var unconfirmed = pending
+    unconfirmed.audioUnconfirmed = true
+    var unavailable = pending
+    unavailable.audioPending = false
     let store = PlanStore(api: PlanAPIStub(), cache: cache)
     let undo = PlacementResultUndo(
       goalId: id, changeId: id, lessons: 4, request: VisitRequest<Bool>(), plans: store,
@@ -59,10 +64,19 @@ final class PlacementTestShots: XCTestCase {
         id: id, title: "Why companies sell shares",
         chapter: "What a stock is"))
     var languageResult = PlacementTestResult(finishedAt: .now, lessonsSkipped: 12)
+    languageResult.startLevel = "B1"
+    languageResult.startingSkill = "listening"
     languageResult.nextLesson = .init(id: id, title: "There is, there are")
     languageResult.ranges = [
       "reading": LevelRange(high: "B2", low: "B1"), "listening": LevelRange(high: "B1", low: "A2"),
     ]
+
+    let languageUndo = PlacementResultUndo(
+      goalId: id, changeId: id, lessons: 12, request: VisitRequest<Bool>(), plans: store,
+      disabled: false)
+    let firstResult = LanguageTestResultView(
+      result: languageResult, targetLanguage: "pt", testOutLevel: "B2", pressed: nil,
+      failed: false, undo: languageUndo, onContinue: {}, onTestOut: {})
 
     let screens: [(String, Bool, AnyView)] = [
       (
@@ -117,7 +131,7 @@ final class PlacementTestShots: XCTestCase {
         "06-listening", true,
         AnyView(
           LevelTestQuestionScreen(
-            question: listening, number: 5, total: 12, canStop: true, targetLanguage: "pt",
+            question: listening, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )
@@ -127,7 +141,7 @@ final class PlacementTestShots: XCTestCase {
         "07-listening-large-text", false,
         AnyView(
           LevelTestQuestionScreen(
-            question: listening, number: 5, total: 12, canStop: true, targetLanguage: "pt",
+            question: listening, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )
@@ -138,7 +152,27 @@ final class PlacementTestShots: XCTestCase {
         "08-listening-audio-pending", false,
         AnyView(
           LevelTestQuestionScreen(
-            question: pending, number: 5, total: 12, canStop: true, targetLanguage: "pt",
+            question: pending, number: 5, total: 12, canStop: true,
+            isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
+            onDeferAudio: {}, onStop: {}
+          )
+          .environment(voice))
+      ),
+      (
+        "08b-listening-audio-retry", false,
+        AnyView(
+          LevelTestQuestionScreen(
+            question: unconfirmed, number: 5, total: 12, canStop: true,
+            isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
+            onDeferAudio: {}, onStop: {}
+          )
+          .environment(voice))
+      ),
+      (
+        "08c-listening-audio-unavailable", false,
+        AnyView(
+          LevelTestQuestionScreen(
+            question: unavailable, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )
@@ -290,17 +324,21 @@ final class PlacementTestShots: XCTestCase {
             result: {
               var result = languageResult
               result.nextLesson = nil
+              result.ranges?["listening"] = nil
+              result.startingSkill = "reading"
               return result
             }(), targetLanguage: "pt", testOutLevel: nil, pressed: nil, failed: false,
             onContinue: {}, onTestOut: {}))
       ),
       (
-        "15-language-result", false,
+        "15c-language-saved-result", false,
         AnyView(
           LanguageTestResultView(
             result: languageResult, targetLanguage: "pt", testOutLevel: "B2", pressed: nil,
-            failed: false, onContinue: {}, onTestOut: {}))
+            failed: false, onRetake: {}, onContinue: {}, onTestOut: {}))
       ),
+      ("15-language-result", false, AnyView(firstResult)),
+      ("15d-language-large-text", true, AnyView(firstResult.dynamicTypeSize(.accessibility2))),
     ]
 
     for (name, inDark, screen) in screens {
@@ -326,9 +364,8 @@ final class PlacementTestShots: XCTestCase {
       PlacementQuestionScreen(
         subject: "Língua Inglesa", number: 3, total: 10, question: question, labels: .trueFalse,
         isSaving: false, failures: 0,
-        stopHint: String(
-          localized:
-            "Haven't studied most of this yet? That's fine. You can stop here and start learning.",
+        stopHint: LocalizedStringResource(
+          "Haven't studied most of this yet? That's fine. You can stop here and start learning.",
           table: "FocusTest"), onReport: {}, onAnswer: { _ in }, onStop: {}), scheme: .light)
     try await waitForLayout(in: focus)
     try await Task.sleep(for: .milliseconds(600))

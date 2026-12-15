@@ -46,12 +46,11 @@ private val FocusTestSubject.shownName: String get() = shortName ?: name
 internal fun FocusSubjects(
     rows: List<FocusTestFocusRow>,
     subjects: List<FocusTestSubject>,
-    ranked: Boolean = false,
 ) {
     val tint = MaterialTheme.zoonk.warning
 
     Column(Modifier.bleed(LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(FOCUS_ROW_GAP)) {
-        rows.forEachIndexed { index, row ->
+        rows.forEach { row ->
             val subject = subjects.firstOrNull { it.key == row.subject.key }
             ListRow(
                 headline = { Text(row.subject.shortName ?: row.subject.name, fontWeight = FontWeight.Medium) },
@@ -59,32 +58,26 @@ internal fun FocusSubjects(
                 highlighted = true,
                 highlightColor = tint.copy(alpha = FOCUS_TINT),
                 highlightShape = RoundedCornerShape(ZoonkRadius.xxl),
-                leading = {
-                    if (ranked) {
-                        Text(
-                            (index + 1).toString(),
-                            color = tint,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    } else {
-                        MarkIcon(R.drawable.ic_my_location, tint = tint)
-                    }
-                },
+                leading = { MarkIcon(R.drawable.ic_my_location, tint = tint) },
                 meta = subject?.let { { SubjectResult(it) } },
             )
         }
     }
 }
 
+/** Main's `OtherSubjects`: every subject outside the focus, a dot for each, a pen for a part the test can't ask. */
 @Composable
-internal fun SubjectAnswers(subjects: List<FocusTestSubject>) {
-    val results = subjects.filterNot { it.state == FocusTestSubject.State.NOT_ASKED }
-    if (results.isEmpty()) return
+internal fun OtherSubjects(
+    focusKeys: List<String>,
+    subjects: List<FocusTestSubject>,
+) {
+    val others = subjects.filter { it.key !in focusKeys }
+    if (others.isEmpty()) return
 
     Column {
-        SectionHeader(stringResource(R.string.goalcontent_written_answers))
+        SectionHeader(stringResource(if (focusKeys.isEmpty()) R.string.focustest_subjects else R.string.focustest_other_subjects))
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            results.forEachIndexed { index, subject ->
+            others.forEachIndexed { index, subject ->
                 if (index > 0) ListDivider()
                 val unchecked = subject.state == FocusTestSubject.State.NOT_CHECKED
                 ListRow(

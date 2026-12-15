@@ -5,10 +5,12 @@
   "focustest_answer_more": "e0d5f54c06c3346a097b642872ce40b129497b2a9a387c249689ad39765ce451",
   "focustest_answers_saved_title": "4cce5a0f9447dcad3e1ee59b6ef9bc0bfcac13991b40c3a2a38c9999c57d519f",
   "focustest_change_focus": "b0dd51d3574cffc0576a9e964ee6b23da82bbbeb8abf55ab79fc2aa8310fa776",
+  "focustest_changed": "8cb97cf44f70f157eb248da02ca32812a0582ce326075ce93155209642585294",
   "focustest_chip_current": "a92b2d9929855ca820f5ddd8cc5aba3d25fe915fabf621b54a5fd43107ca1b43",
   "focustest_chip_current_single": "117fdef16081e15e0229ddfce30867e54771e859c21f2103c7dbd3c18257481e",
   "focustest_chip_declined": "c50396af6b2a8bf7604174f2cb779af69940e5a819866a62aed27458d2ed49a9",
   "focustest_chip_hand_picked": "7f0015e240268342fb1c8e47d55170e58962bbc4834e83ab49a51bbb98c3f109",
+  "focustest_confirmed": "1c5f36c334e56ffd57726919adb3ad9dcf009d39d6581bd42d026cd76ec67bb5",
   "focustest_continue": "fa13acd96e4155e3066f26adf32baeb2d5814bf6d3c3a6f03aead9cc41089b2e",
   "focustest_done": "30249d0d4065dc67c54507d145d52bcd7053cfe2b40f8eff3f858558b76ca405",
   "focustest_find_focus": "684f7eb4d14480329a393022a572a876b00de7d05b56966f12807e60af3b3236",
@@ -22,11 +24,12 @@
   "focustest_not_now": "70df1526d32228b0a9b88c37a441c108df6e517189c051a8c659300b6d5d3bfa",
   "focustest_offer_line": "9ce53589fd51f7599c0d0cfeb5b46badd1f095aa25c063b9e08ad3bbbdae08ba",
   "focustest_offer_sentence": "a66bb58f75ca5ff7672eee3f5969230321813cd145484f4dfc3adfddc525e50a",
+  "focustest_other_subjects": "b64f00c2c575d19578c1b9f1e6fca1792824c023d87788efb2ab992dae4b089c",
   "focustest_plan_focus": "8c7d868326acce2a78abdbf03ebff70fafc427eb841059ddc30194a8f94bba9c",
   "focustest_practical_not_checked": "cfaf50512cc1b8afe139fa0a5bc6aa2b334443b1445a4c0b68b865a73f1e5e71",
   "focustest_proposal_applied": "0acf6f6236c0d28409511ef26e400840c42d4135bd549a23665bf180ea89edde",
   "focustest_proposal_declined": "dd91226ccdbb0b33aff116c2f2759a9a1f70d0cc495d2328a83f1cb4794508ab",
-  "focustest_proposal_picked": "18a4091e18f9d32b0d2f5d4d8bf31352f875ee7d90d123ce7faa60e660f3624e",
+  "focustest_proposal_picked": "87405c0e7fa1e13189139a222851dd6366ec939b5645c662d387902d39aa4c96",
   "focustest_proposal_title": "fff719254f0ef76f0e5e4642cb15ff3dcdf7908aad0262283bfbbbd3ae2582ea",
   "focustest_proposal_undone": "32c7a77eae970bc8f169d8345e6be7c7e99685b452f200a5467c1f4322117912",
   "focustest_result_current": "0b2c4b6978a78c41669278fea885ff4c5541523f7637f7e81022c861ab250bdd",
@@ -39,6 +42,7 @@
   "focustest_speaking_not_checked": "34d392af00f890ac0fbe29f345d391b0aabe2ce6e0df2e14b894bc36b1c201bb",
   "focustest_start": "366c43e8a75554afa5a569f6e5bf11ce51f13152b5b768bd77207cfcd617cd3f",
   "focustest_subject_right": "7b71f56b78ed52879236721e3e21c8cd6e39bcde9c2eba626be633acbc991663",
+  "focustest_subjects": "6dd8e7d4cddb8f325065d1bcf6bbea04773fc819a0575d2017fa76c8cadbb5ae",
   "focustest_suggestion_body": "5d82b564c4b71d3f5f2609f274a71d80c388b18859e905e07c12d5d8445c4b02",
   "focustest_suggestion_dismissed": "d994e744309482c0f6e00560dd24ab40a0676c6cf1c98ce213b3f5c1e250593d",
   "focustest_suggestion_line": "8b73940dd3eeee665987268998a696edc8564df1e7491b8c7320bda175a8ee55",
@@ -76,14 +80,15 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">Tu plan sigue igual.</string>
     <string name="focustest_change_focus">Cambiar el enfoque</string>
+    <string name="focustest_subjects">Materias</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Listo</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
     <string name="focustest_answer_more">Responder más preguntas</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">¿Dedicar más tiempo a estas materias?</string>
-    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
-    <string name="focustest_proposal_picked">Tomamos en cuenta cuánto cuenta cada materia en el examen y en qué temas tus respuestas indican que necesitas practicar.</string>
+    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
+    <string name="focustest_proposal_picked">Se eligieron según tus respuestas y la cantidad de preguntas del examen sobre cada materia.</string>
     <string name="focustest_update_plan">Actualizar mi plan</string>
     <string name="focustest_proposal_applied">Ahora tu plan dedica más tiempo a estas materias.</string>
     <string name="focustest_proposal_declined">Tu plan queda como estaba.</string>
@@ -129,6 +134,8 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Tu plan empieza por lo básico</string>
+    <!-- Over the subjects outside the focus on the Focus test's result. -->
+    <string name="focustest_other_subjects">Otras materias</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">no está en esta prueba</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
@@ -147,4 +154,6 @@
     <string name="focustest_chip_declined">Ninguno</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">Más preguntas</string>
+    <string name="focustest_changed">Tus respuestas cambiaron el enfoque sugerido.</string>
+    <string name="focustest_confirmed">El enfoque sugerido no cambió.</string>
 </resources>

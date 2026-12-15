@@ -129,6 +129,31 @@ class WarmUpScreenshots {
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun book() = capture("book", fold = PageFold(start = 418.dp, end = 434.dp, bounds = Rect.Zero))
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun lastGuessAtLargeText() {
+        RuntimeEnvironment.setFontScale(2f)
+        val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
+        val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+        val deck = beekeepingDeck()
+        val warmUps = WarmUpStore({ _, _ -> deck.copy(cards = deck.cards.take(1)) }, cache, session)
+        kotlinx.coroutines.runBlocking { warmUps.decks[WARM_UP_ID].prepare() }
+        compose.setContent {
+            ZoonkTheme {
+                Surface {
+                    CompositionLocalProvider(LocalSetupWarmUp provides warmUps) {
+                        SetupColumn(null) {
+                            PlanBuilding(MAPPING, onRetry = null, hold = rememberReadyHold(false), next = PlanNext.Plan)
+                        }
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("To put the bees to sleep").performScrollTo().tapForRender()
+        compose.waitForIdle()
+        write("last-guess-200")
+    }
+
     private fun capture(
         name: String,
         dark: Boolean = false,

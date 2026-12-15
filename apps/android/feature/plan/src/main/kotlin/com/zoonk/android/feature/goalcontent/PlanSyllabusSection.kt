@@ -7,14 +7,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -31,6 +34,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.layoutEnd
+import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusCourseWeights
 import com.zoonk.api.models.PathSyllabusSubject
@@ -46,8 +50,11 @@ fun PlanSyllabusSection(
     syllabus: PathSyllabus,
     onOpenSubject: (String) -> Unit,
     modifier: Modifier = Modifier,
+    choices: List<ExamChoice> = emptyList(),
 ) {
-    val groups = groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES)
+    val pending = choices.filter { it.subjects.isEmpty() && it.section != null }.groupBy { it.section }
+    val groups =
+        groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES, pending = pending.keys.filterNotNull())
     val exam = syllabus.isExam
     val extraLabel = optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
 
@@ -81,6 +88,26 @@ fun PlanSyllabusSection(
                         module = !exam,
                         onClick = { onOpenSubject(subject.key) },
                     )
+                }
+                pending[group.name].orEmpty().forEach { choice ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = PAGE_PADDING, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(choice.group, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Icon(
+                            painterResource(R.drawable.ic_circle_dashed),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            stringResource(R.string.plan_exam_choice_not_set),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
 

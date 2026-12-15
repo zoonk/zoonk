@@ -11,8 +11,8 @@
   "challenge_call_passed": "4805a0e25bf650e7e011540d7b5beb47d48639d04d998a71eb0a75667660b741",
   "challenge_call_result": "c50248137a3ed31c071b3613489290ff261430d324f9a03dc0535851aff75114",
   "challenge_call_title": "277319f2c790b39ca6b0f9635ce4990ca8f80b98c0fa21c5601cc409d7436144",
-  "challenge_call_to_win": "77433963e7f5bdadd5dec9d489b1817f97931786235de06f67c932048ebb3a72",
   "challenge_continue": "6339892df6812ab0b742027ac2ae28f7418ed2f8d72f56bcc0ac71c283454134",
+  "challenge_goals_to_win": "982ceeb60b72b3030203e266b1d3a0e015b1e7e30e5802698f8b9592269678c9",
   "challenge_mock_gate": "985a216ac299334b9363c45002529eb6a717147412698b37a3d814f83f52808d",
   "challenge_opens_after_lessons": "3720a6029728ccb4734b72f0628b54802bd5b4e853bbbb8a77442c5a99bafe25",
   "challenge_prize": "d89ef011e01d214068bffb6697c672f0727943fd7832b366080ae16fc1e1ba08",
@@ -80,7 +80,10 @@
         <item quantity="other">%d hedef</item>
     </plurals>
     <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">Kazanmak için %1$s</string>
+    <plurals name="challenge_goals_to_win">
+        <item quantity="one">Kazanmak için %d hedef</item>
+        <item quantity="other">Kazanmak için %d hedefi tamamla</item>
+    </plurals>
     <string name="challenge_call_goals_title">Anlatman gerekenler</string>
     <string name="challenge_call_passed">Meydan okuma başarıyla tamamlandı</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->

@@ -28,8 +28,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -43,7 +41,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PathPhase
 import com.zoonk.api.models.PlanPlacementTest
 import kotlin.math.min
 
@@ -132,13 +129,12 @@ private fun StandingReadout(
     val style = planReadoutStyle()
     val lessonsDone =
         (standing as? Standing.Progress)
-            ?.takeIf { it.done + it.known > 0 && it.total > 0 }
+            ?.takeIf { it.total > 0 }
             ?.let { lessonsDoneSpoken(it.done + it.known, it.total) }
 
     Box(
         Modifier
             .clip(MaterialTheme.shapes.small)
-            .semantics { lessonsDone?.let { stateDescription = it } }
             .clickable(onClickLabel = standingTitle(standing), role = Role.Button, onClick = onOpen),
     ) {
         when (standing) {
@@ -149,7 +145,16 @@ private fun StandingReadout(
 
             is Standing.Progress -> {
                 val share = if (standing.total > 0) min(1.0, (standing.done + standing.known).toDouble() / standing.total) else 0.0
-                Readout(stringResource(R.string.plan_readout_done, formatProgressShare(share, locale)), style = style)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Readout(stringResource(R.string.plan_readout_done, formatProgressShare(share, locale)), style = style)
+                    lessonsDone?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
 
             is Standing.Language -> {
@@ -191,15 +196,6 @@ private fun PlanMeter(
     if (page.isExam) return
     val phases = page.plan.walkedPhases
     if (phases.isNotEmpty()) PhasesMeter(phases, Modifier.padding(top = 12.dp).fillMaxWidth())
-    phases.firstOrNull { it.state == PathPhase.State.CURRENT }?.let {
-        val name = phaseName(it)
-        Text(
-            phaseRowName(it, byPlace = it.ownChapter(name) == null && it.isNamedLikeAChapter(name)),
-            Modifier.padding(top = 6.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
 }
 
 @Composable

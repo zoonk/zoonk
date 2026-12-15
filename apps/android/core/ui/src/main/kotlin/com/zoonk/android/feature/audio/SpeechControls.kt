@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -44,6 +43,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.components.textIconSize
 import java.util.UUID
 
 /** What a screen's listen buttons read and do; the clip is asked for only in [speak], from a tap. */
@@ -122,7 +122,7 @@ fun SpeechState.withoutFailure(): SpeechState = if (this is SpeechState.Failed) 
 
 /** A button icon that grows with the font, since it's what tells the states apart. */
 @Composable
-fun buttonIconSize(): Dp = ButtonDefaults.IconSize * LocalDensity.current.fontScale
+fun buttonIconSize(): Dp = textIconSize(ButtonDefaults.IconSize)
 
 /** Sized for a button; [idle] should be too, with [buttonIconSize]. */
 @Composable

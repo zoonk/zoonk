@@ -39,7 +39,7 @@ class LiveTodayApi(
                     session,
                 ).mistakes
                 .listCurrentUserMistakes(goalId = goalId, limit = 1, status = MistakesApi.StatusListCurrentUserMistakes.OPEN)
-        }.let { GoalMistakes(it.availability, total = it.counts.open + it.counts.fixed) }
+        }.let { GoalMistakes(it.availability, total = it.counts.open + it.counts.fixed + it.counts.unavailable) }
 
     override suspend fun language(
         session: AuthenticatedSession,

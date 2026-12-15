@@ -124,10 +124,12 @@ export async function getLessonQuestionThreadRequest({
   contextKind,
   cursor,
   mistakeId,
+  signal,
   stepId,
   target,
 }: {
   connection: LessonQuestionConnection;
+  signal?: AbortSignal;
   target: TutorTarget;
 } & GetLessonQuestionThreadInput): Promise<
   LessonQuestionApiResult<LessonQuestionThreadResource | null>
@@ -137,7 +139,7 @@ export async function getLessonQuestionThreadRequest({
   const { data: response, error } = await safeAsync(async () =>
     getConnectionFetch(connection)(
       questionsUrl({ connection, contextKind, cursor, mistakeId, stepId, target }),
-      { cache: "no-store", headers: await connection.getHeaders() },
+      { cache: "no-store", headers: await connection.getHeaders(), signal },
     ),
   );
 

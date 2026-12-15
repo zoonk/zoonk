@@ -8,23 +8,17 @@ extension FocusTest.Subject {
 /// Main's `FocusSubjects`: the subjects to give more time, each on an amber row with a crosshair and
 /// how its answers went.
 struct FocusSubjectRows: View {
-  @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
-  var ranked = false
   let rows: [FocusTest.Row]
   let subjects: [FocusTest.Subject]
 
   var body: some View {
     Section {
-      ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+      ForEach(rows) { row in
         let subject = subjects.first { $0.key == row.subject.key }
 
         MarkedRow(alignment: .center, stackedSpacing: 8, endWraps: true) {
-          if ranked {
-            Text((index + 1).formatted()).typeStyle(.rowTitle).foregroundStyle(Color.warning)
-              .frame(width: markWidth)
-          } else {
-            RowSymbol("scope").foregroundStyle(Color.warning)
-          }
+          RowSymbol("scope")
+            .foregroundStyle(Color.warning)
         } content: {
           Text(subject?.rowName ?? row.subject.shortName ?? row.subject.name)
             .typeStyle(.rowTitle)
@@ -51,14 +45,18 @@ struct FocusSubjectRows: View {
   }
 }
 
-struct FocusSubjectAnswers: View {
+/// Main's `OtherSubjects`: every other subject with its dot, or a pen for a part the test can't
+/// ask, and how its answers went.
+struct FocusOtherSubjects: View {
+  let focusKeys: [String]
   let subjects: [FocusTest.Subject]
 
   var body: some View {
-    let results = subjects.filter { $0.state != .notAsked }
-    if !results.isEmpty {
+    let others = subjects.filter { !focusKeys.contains($0.key) }
+
+    if !others.isEmpty {
       Section {
-        ForEach(results) { subject in
+        ForEach(others) { subject in
           let unchecked = subject.state == .notChecked
 
           MarkedRow(alignment: .center, stackedSpacing: 8, endWraps: true) {
@@ -79,7 +77,13 @@ struct FocusSubjectAnswers: View {
           .accessibilityElement(children: .combine)
         }
       } header: {
-        SectionTitle(Text("Your answers", tableName: "Plan"))
+        SectionTitle(
+          focusKeys.isEmpty
+            ? Text(
+              "Subjects", tableName: "FocusTest", comment: "Title of the Focus test's subject list")
+            : Text(
+              "Other subjects", tableName: "FocusTest",
+              comment: "Over the Focus test's subjects that aren't in the focus"))
       }
     }
   }

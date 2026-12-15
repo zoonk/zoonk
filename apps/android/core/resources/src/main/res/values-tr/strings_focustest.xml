@@ -5,10 +5,12 @@
   "focustest_answer_more": "1a4343a539e09b111c5eb7d92364d059512cf3766e7dec95b250d1c536555fe0",
   "focustest_answers_saved_title": "56bcf6be9f2c3ae946cd467618be39d4a1c7dbb1dd9b0ae715553401c00d4774",
   "focustest_change_focus": "a231425c19d31fe6817733ea5c6ca1e8eae388ae9e3423ad0b330fea2915c701",
+  "focustest_changed": "5974f24576f0a077e8c6981c2a8c0573985e2bfacd4be6d892d40d27ec19bde5",
   "focustest_chip_current": "a2549b8bcf73fd37756f8c11a4e129671b864afbffcde8b7b6213b96967ea202",
   "focustest_chip_current_single": "6ac16b47ea35efe7bf0c4a64e9a505e213149cbaecba35ebfaaf49d1c827b4fc",
   "focustest_chip_declined": "23d0f9c11579d57db8dbe309af31c57473a9df82390eab7bd29ee7b7a50626de",
   "focustest_chip_hand_picked": "c1184bef4e6a3465aeab0f04b2f93e8eacdac2cfd9ff75349819dd3ceec09807",
+  "focustest_confirmed": "3f6f837af8a1e1bc65add3e7437df8ff6aab92d03f692d45824f117000dd0cb4",
   "focustest_continue": "e72a50678daf56478778207bb7646fee4cfe21e14d868b67f065de5fc6e54ea2",
   "focustest_done": "4ebea856c4563cbe2f4515fa5149a90ebc40b2435d273a794e49c60bca473700",
   "focustest_find_focus": "6930e1d30f1c8369c434e3a3f69157700cb5c6d949d929014e092e00f6d754fc",
@@ -22,11 +24,12 @@
   "focustest_not_now": "82a2fd49edcb0cb31625362dda2aa399230f7df9d05d4159e630501b2c4e828f",
   "focustest_offer_line": "028ea6e484a6eda3e7a8706810fc04f0ecd66552ed4dc2e15987cc274d1c59e3",
   "focustest_offer_sentence": "bd4933f3b17e16c046b5c5d025de92d718b32437e063a246664356478de25a86",
+  "focustest_other_subjects": "0e784c45894685216d732ff6c952ef210a484e526a8d87969e728e5ecabba2bd",
   "focustest_plan_focus": "414a03340ecbaa9d6f4f1a1db0615ffb9c97156612c7cb1c8e618a5b850413de",
   "focustest_practical_not_checked": "cc4cf6ba3e0a917d27a270aec4a559d23ee3ac14a0579cd1e6902a4aa9d1cb4c",
   "focustest_proposal_applied": "be855d0681da6cec1ffa0a27b040ae2f27a616d47ddddcf2b940684118883bd5",
   "focustest_proposal_declined": "a8d107680aa407e046d2071571f61e2978a03b0db74613fe4306ab8455768240",
-  "focustest_proposal_picked": "61f245235c55914681e3011daff60565f5eac93927bcdea7e5e32f334360bf48",
+  "focustest_proposal_picked": "8116b354ad25b02bbabfd79a0bf2446a543f9abe2518959acd7e7e3fec17bb6a",
   "focustest_proposal_title": "1edc49b237d2f647471004e0bf643720f73beae3b3f70d2560c83462788a9b3e",
   "focustest_proposal_undone": "aeb4a9de4e06a6428e1fee3d485a11c2fa511c1ef58c20895dc6bd1d7aa9ee69",
   "focustest_result_current": "525f510e60512da7d81e9ac46dd83a8e5abad07572f2a36bd8a9751605e527ef",
@@ -39,6 +42,7 @@
   "focustest_speaking_not_checked": "87676ccbcf6d89c7a3bc7af5b356e5c89d51c2837916529dd6c6890659940101",
   "focustest_start": "d0bf6e205cdb52925956906304ef287ea00c0e4e622d75745845b445e0e9f5c7",
   "focustest_subject_right": "dd9ae875db6708a3719d58b0368431bf861080627403069f98fa61a30787cc8e",
+  "focustest_subjects": "c812afb6dfda2e49a1c6b915d0f34894c2f0ef1f5ccd615ba504d15d36c7cc63",
   "focustest_suggestion_body": "abfbdfb8a4d360f0cf8a23aa3b1ca88652d5d449872af071b1cb6b2963bb0f2c",
   "focustest_suggestion_dismissed": "271a42b1b05dae6f68bd1ae7bfee102b1bbee6c253631442e7d2a8ebd10614c3",
   "focustest_suggestion_line": "db14df5e7aee36571dffebd8875c4e7c9d436c73cdab888a9c30a5d21153a984",
@@ -75,14 +79,15 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">Planın olduğu gibi kalıyor.</string>
     <string name="focustest_change_focus">Odağını değiştir</string>
+    <string name="focustest_subjects">Branşlar</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Tamam</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
     <string name="focustest_answer_more">Daha fazla soru cevapla</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">Bu branşlara daha fazla zaman ayıralım mı?</string>
-    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
-    <string name="focustest_proposal_picked">Sınavda her branşın ne kadar önemli olduğunu ve cevaplarının hangi konularda pratik yapman gerektiğini gösterdiğini dikkate alıyoruz.</string>
+    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
+    <string name="focustest_proposal_picked">Bu seçim, verdiğin cevaplara ve sınavında her branştan kaç soru çıktığına dayanıyor.</string>
     <string name="focustest_update_plan">Planımı güncelle</string>
     <string name="focustest_proposal_applied">Planın artık bu branşlara daha fazla zaman ayırıyor.</string>
     <string name="focustest_proposal_declined">Planın olduğu gibi kalıyor.</string>
@@ -124,6 +129,8 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Planın temelden başlıyor</string>
+    <!-- Over the subjects outside the focus on the Focus test's result. -->
+    <string name="focustest_other_subjects">Diğer branşlar</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">Bu testte yok</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
@@ -141,4 +148,6 @@
     <string name="focustest_chip_declined">Yok</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">Daha fazla soru</string>
+    <string name="focustest_changed">Cevapların önerilen odağı değiştirdi.</string>
+    <string name="focustest_confirmed">Önerilen odak aynı kaldı.</string>
 </resources>

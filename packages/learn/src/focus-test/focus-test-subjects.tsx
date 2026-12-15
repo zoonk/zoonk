@@ -2,11 +2,12 @@
 
 import {
   type FocusRow,
+  type FocusTestFocus,
   type FocusTestSubject,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CrosshairIcon, PenLineIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useId } from "react";
 import {
   ListGroup,
@@ -20,7 +21,6 @@ import {
 } from "../_components/list-group";
 import { PageSection, PageSectionTitle } from "../_components/page";
 import { AreaDot } from "../exam/exam-areas";
-import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { useSubjectStateText } from "./use-focus-test-texts";
 
 function subjectName(subject: Pick<FocusTestSubject, "name" | "shortName">): string {
@@ -83,34 +83,51 @@ function findSubject(subjects: readonly FocusTestSubject[], key: string) {
   return subjects.find((subject) => subject.key === key);
 }
 
-export function FocusReason() {
+export function FocusComparison({
+  applied = false,
+  focus,
+  subjects,
+}: {
+  applied?: boolean;
+  focus: FocusTestFocus;
+  subjects: readonly FocusTestSubject[];
+}) {
   const t = useExtracted();
+  const format = useFormatter();
 
   return (
-    <OnboardingDescription>
-      {t({
-        description:
-          "Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need.",
-        message:
-          "We consider how much each subject matters on the exam and where your answers suggest you need practice.",
-      })}
-    </OnboardingDescription>
+    <>
+      {focus.suggestionChanged !== undefined && (
+        <p className="text-muted-foreground text-sm">
+          {focus.suggestionChanged
+            ? t("Your answers changed the suggested focus.")
+            : t("The suggested focus stayed the same.")}
+        </p>
+      )}
+      <FocusSubjects rows={focus.rows} subjects={subjects} />
+      {focus.currentSubjects?.length && !applied ? (
+        <div className="flex flex-col gap-1">
+          <p className="text-muted-foreground text-sm">{t("Your plan's focus")}</p>
+          <p className="font-medium">
+            {format.list(focus.currentSubjects, { type: "conjunction" })}
+          </p>
+        </div>
+      ) : null}
+    </>
   );
 }
 
-export function FocusSubjects({
-  ranked = false,
+function FocusSubjects({
   rows,
   subjects,
 }: {
-  ranked?: boolean;
   rows: readonly FocusRow[];
-  subjects?: readonly FocusTestSubject[];
+  subjects: readonly FocusTestSubject[];
 }) {
   return (
     <ol className="flex flex-col gap-2" data-slot="focus-subjects">
-      {rows.map((row, index) => {
-        const subject = subjects && findSubject(subjects, row.subject.key);
+      {rows.map((row) => {
+        const subject = findSubject(subjects, row.subject.key);
 
         return (
           <li key={row.subject.key}>
@@ -120,11 +137,7 @@ export function FocusSubjects({
             >
               <ListRowLeading>
                 <ListRowIcon className="text-warning">
-                  {ranked ? (
-                    <span className="font-semibold tabular-nums">{index + 1}</span>
-                  ) : (
-                    <CrosshairIcon />
-                  )}
+                  <CrosshairIcon />
                 </ListRowIcon>
               </ListRowLeading>
               <ListRowBody className="min-h-14">
@@ -167,21 +180,28 @@ function SubjectRow({ subject }: { subject: FocusTestSubject }) {
   );
 }
 
-export function SubjectAnswers({ subjects }: { subjects: readonly FocusTestSubject[] }) {
+export function OtherSubjects({
+  focusKeys,
+  subjects,
+}: {
+  focusKeys: readonly string[];
+  subjects: readonly FocusTestSubject[];
+}) {
   const t = useExtracted();
   const titleId = useId();
+  const others = subjects.filter((subject) => !focusKeys.includes(subject.key));
 
-  const results = subjects.filter((subject) => subject.state !== "notAsked");
-
-  if (results.length === 0) {
+  if (others.length === 0) {
     return null;
   }
 
   return (
     <PageSection aria-labelledby={titleId} className="w-full gap-0">
-      <PageSectionTitle id={titleId}>{t("Your answers")}</PageSectionTitle>
+      <PageSectionTitle id={titleId}>
+        {focusKeys.length > 0 ? t("Other subjects") : t("Subjects")}
+      </PageSectionTitle>
       <ListGroup role="list">
-        {results.map((subject) => (
+        {others.map((subject) => (
           <SubjectRow key={subject.key} subject={subject} />
         ))}
       </ListGroup>

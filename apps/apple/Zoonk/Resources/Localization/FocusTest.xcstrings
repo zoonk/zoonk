@@ -49,7 +49,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -267,25 +267,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -438,7 +438,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Znasz już coś z tego?"
+            "value" : "Znasz już coś z tego?"
           }
         },
         "pt" : {
@@ -1083,7 +1083,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę."
+            "value" : "Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę."
           }
         },
         "pt" : {
@@ -1142,7 +1142,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie"
+            "value" : "W trakcie"
           }
         },
         "pt" : {
@@ -1378,7 +1378,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nie w tym teście"
+            "value" : "nie w tym teście"
           }
         },
         "pt" : {
@@ -1509,6 +1509,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şimdi değil"
+          }
+        }
+      }
+    },
+    "Other subjects" : {
+      "comment" : "Over the Focus test's subjects that aren't in the focus",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Fächer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otras materias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres matières"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre materie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の科目"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 과목"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inne przedmioty"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outras matérias"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer branşlar"
+          }
+        }
+      }
+    },
+    "Picked from your answers and how much your exam asks about each." : {
+      "comment" : "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählt anhand deiner Antworten und danach, wie viele Fragen dazu in deiner Prüfung vorkommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eligieron según tus respuestas y la cantidad de preguntas del examen sobre cada materia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnées selon tes réponses et le poids de chaque matière à l’examen."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scelti in base alle tue risposte e a quanto contano nel tuo esame."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答と、試験で各科目がどれくらい出題されるかをもとに選びました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 답변과 시험에서 각 과목이 얼마나 다뤄지는지를 바탕으로 선정했어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com base nas suas respostas e no quanto cada matéria é cobrada na prova."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu seçim, verdiğin cevaplara ve sınavında her branştan kaç soru çıktığına dayanıyor."
           }
         }
       }
@@ -1807,6 +1925,65 @@
         }
       }
     },
+    "Subjects" : {
+      "comment" : "Title of the Focus test's subject list",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fächer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matières"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "科目"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "과목"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przedmioty"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matérias"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branşlar"
+          }
+        }
+      }
+    },
     "Take the Focus test" : {
       "comment" : "Opens the Focus test for a learner whose time doesn't cover the exam",
       "localizations" : {
@@ -1862,6 +2039,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odak testini çöz"
+          }
+        }
+      }
+    },
+    "The suggested focus stayed the same." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der vorgeschlagene Schwerpunkt ist gleich geblieben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El enfoque sugerido no cambió."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les priorités suggérées n’ont pas changé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli argomenti consigliati sono rimasti gli stessi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提案された重点分野は変わりませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추천 집중 영역은 그대로예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerowane priorytety pozostały bez zmian."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O foco sugerido continuou igual."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önerilen odak aynı kaldı."
           }
         }
       }
@@ -2531,65 +2766,6 @@
         }
       }
     },
-    "We consider how much each subject matters on the exam and where your answers suggest you need practice." : {
-      "comment" : "Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir berücksichtigen, wie wichtig jedes Fach in der Prüfung ist und wo du laut deinen Antworten noch üben kannst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tomamos en cuenta cuánto cuenta cada materia en el examen y en qué temas tus respuestas indican que necesitas practicar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On tient compte de l’importance de chaque matière à l’examen et des sujets sur lesquels tes réponses indiquent que tu as besoin de t’entraîner."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consideriamo quanto conta ogni materia nell’esame e, in base alle tue risposte, su quali argomenti ti serve fare pratica."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "試験での各科目の重要度と、答えからわかる練習が必要な分野を考慮します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시험에서 각 과목의 중요도와 답변을 바탕으로 연습이 필요한 부분을 고려해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bierzemy pod uwagę znaczenie każdego przedmiotu na egzaminie oraz to, w jakich tematach Twoje odpowiedzi pokazują, że przyda ci się więcej ćwiczeń."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente considera o quanto cada matéria é importante na prova e onde suas respostas indicam que você precisa praticar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sınavda her branşın ne kadar önemli olduğunu ve cevaplarının hangi konularda pratik yapman gerektiğini gösterdiğini dikkate alıyoruz."
-          }
-        }
-      }
-    },
     "Writing: not in this test" : {
       "comment" : "A written part of the exam, such as the essay, that the Focus test can't ask about",
       "localizations" : {
@@ -2704,6 +2880,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cevapların kaydedildi"
+          }
+        }
+      }
+    },
+    "Your answers changed the suggested focus." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Antworten haben den vorgeschlagenen Schwerpunkt geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus respuestas cambiaron el enfoque sugerido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes réponses ont modifié les priorités suggérées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue risposte hanno cambiato gli argomenti consigliati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答によって、提案された重点分野が変わりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변에 따라 추천 집중 영역이 바뀌었어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje odpowiedzi zmieniły sugerowane priorytety."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas respostas mudaram o foco sugerido."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevapların önerilen odağı değiştirdi."
           }
         }
       }
@@ -2890,19 +3124,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcje o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcje o tym, co już znasz."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcję o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcję o tym, co już znasz."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija też %lld lekcji o tym, co już znasz."
+                  "value" : "Twój plan pomija też %lld lekcji o tym, co już znasz."
                 }
               }
             }
@@ -3240,19 +3474,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcje z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcje z materiałem, który już znasz"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcję z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcję z materiałem, który już znasz"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Twój plan pomija %lld lekcji z materiałem, który już znasz"
+                  "value" : "Twój plan pomija %lld lekcji z materiałem, który już znasz"
                 }
               }
             }

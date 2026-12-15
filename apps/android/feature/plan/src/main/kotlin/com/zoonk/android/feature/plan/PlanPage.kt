@@ -53,10 +53,11 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.LocalClock
+import com.zoonk.android.ui.components.OpeningDay
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.rememberOpeningDay
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.BottomBar
@@ -72,8 +73,7 @@ import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
-import kotlinx.datetime.toJavaLocalDate
-import java.time.LocalDate
+import kotlin.time.toJavaInstant
 
 class PlanLinks(
     private val navigator: AppNavigator,
@@ -379,7 +379,10 @@ internal fun PlanContent(
         }
 
     val hasSuggestion = hasSlotItem(page, edits, slot, slotState)
-    val examOver = isExamOver(page, LocalDate.now(LocalClock.current))
+    val exam = page.plan.examDate
+    val examOver =
+        page.isExam && page.plan.state == null && page.plan.keepsStudying != true &&
+            (exam?.over == true || rememberOpeningDay(exam?.overAt?.toJavaInstant()) == OpeningDay.Open)
     // The drawer lists them where there's one, as main's sidebar does from `lg`.
     val withoutDrawer = LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer
     val lessonsRow = links.hasLessons && withoutDrawer
@@ -435,27 +438,34 @@ internal fun PlanContent(
                         if (asideBeside && examOver && hasSuggestion) {
                             item(key = "suggestion", contentType = "suggestion") { suggestion(SuggestionLayout.Panel) }
                         }
-                        item(key = "summary", contentType = "summary") {
-                            PlanSummary(
-                                page,
-                                standing,
-                                links,
-                                onAudience = adjustAudience,
-                                onExamDate = onExamDate,
-                                suggestion = if (hasSuggestion && !asideBeside) ({ suggestion(SuggestionLayout.Line) }) else null,
-                            )
+                        if (!asideBeside) {
+                            item(key = "summary", contentType = "summary") {
+                                PlanSummary(
+                                    page,
+                                    standing,
+                                    links,
+                                    onAudience = adjustAudience,
+                                    onExamDate = onExamDate,
+                                    suggestion = if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null,
+                                )
+                            }
+                        }
+                        if (!page.plan.pendingRedos.isNullOrEmpty()) {
+                            item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
+                        }
+                        page.plan.productCourses.orEmpty().filter { it.chapters.isNotEmpty() }.forEach { product ->
+                            item(key = "product-${product.courseId}", contentType = "product") { ProductCourseSection(product, links) }
                         }
                         if (structure != null) {
-                            if (!page.plan.pendingRedos.isNullOrEmpty()) {
-                                item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
-                            }
                             item(key = "structure", contentType = "structure") {
-                                PlanSyllabusSection(structure, onOpenSubject = links::subject, modifier = Modifier.bleed(LIST_ITEM_INSET))
+                                PlanSyllabusSection(
+                                    structure,
+                                    onOpenSubject = links::subject,
+                                    choices = page.plan.examChoices,
+                                    modifier = Modifier.bleed(LIST_ITEM_INSET),
+                                )
                             }
                         } else {
-                            if (!page.plan.pendingRedos.isNullOrEmpty()) {
-                                item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
-                            }
                             item(key = "path", contentType = "path") {
                                 PathSection(page, links, alphabet = alphabet, course = page.libraryCourse)
                             }
@@ -500,7 +510,14 @@ internal fun PlanContent(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
                     verticalArrangement = Arrangement.spacedBy(32.dp),
                 ) {
-                    if (!examOver && hasSuggestion) suggestion(SuggestionLayout.Panel)
+                    PlanSummary(
+                        page,
+                        standing,
+                        links,
+                        onAudience = adjustAudience,
+                        onExamDate = onExamDate,
+                        suggestion = if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null,
+                    )
                     MoreSection(
                         links::open,
                         lessons = lessonsRow,
@@ -513,18 +530,6 @@ internal fun PlanContent(
         },
         mainPane = main,
     )
-}
-
-/** Main's `useExamOver`: the exam's day passed and the learner hasn't said whether the plan goes on. */
-internal fun isExamOver(
-    page: PlanPageState,
-    today: LocalDate,
-): Boolean {
-    val date =
-        page.plan.examDate
-            ?.date
-            ?.toJavaLocalDate() ?: return false
-    return page.isExam && page.plan.state == null && page.plan.keepsStudying != true && date.isBefore(today)
 }
 
 @Composable

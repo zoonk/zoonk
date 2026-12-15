@@ -37,8 +37,6 @@ struct CheckpointDuelState: Equatable {
   private(set) var saveFailures = 0
   private(set) var failure: Failure?
   private(set) var feedback: Feedback?
-  /// The answers given in this visit, so the review marks the learner's own pick.
-  private(set) var given: [String: PracticeAnswer] = [:]
   private(set) var isPending = false
   private(set) var isResult: Bool
   private(set) var reinforcementLessons: Int
@@ -87,7 +85,6 @@ struct CheckpointDuelState: Equatable {
   ) {
     saveFailures = 0
     feedback = Feedback(answer: answer, isCorrect: isCorrect, itemId: itemId)
-    given[itemId] = answer
     isPending = false
     verdicts[itemId] = isCorrect
     streak = isCorrect ? streak + 1 : 0
@@ -139,7 +136,8 @@ struct CheckpointDuelState: Equatable {
     let total = result?.total ?? checkpoint.result?.total ?? questionCount
     let won = passed(checkpoint)
     let brainPower =
-      completion?.brainPower ?? (won ? checkpoint.reward.brainPower : 0)
+      completion?.brainPower ?? checkpoint.result?.brainPower
+      ?? (won ? checkpoint.reward.brainPower : 0)
     let id = "checkpoint:\(checkpoint.sessionId)"
 
     let reopensWithoutPrize = completion == nil && won && !checkpoint.reward.badge

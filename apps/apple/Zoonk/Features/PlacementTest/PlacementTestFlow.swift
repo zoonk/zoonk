@@ -66,6 +66,7 @@ struct PlacementTestFlow: View {
           .onAppear(perform: openOnAppear)
       }
     }
+    .trackQuestionTime($shownAt)
     .onDisappear {
       tasks.cancel()
       undoRequest.leave()
@@ -207,12 +208,7 @@ struct PlacementTestFlow: View {
         .flatMap { $0.isEmpty ? nil : $0 } ?? subject,
       number: attempt.answered + 1, total: attempt.questions, question: asked.question,
       labels: asked.labels, isSaving: isAnswering,
-      failures: questionFailures,
-      stopHint: [
-        String(localized: TestCopy.stopKeepsAnswered),
-        String(localized: FocusTestCopy.offerLine(findsFocus: false)),
-      ].joinedSentences(),
-      context: context, onReport: { showsSaveReport = true },
+      failures: questionFailures, context: context, onReport: { showsSaveReport = true },
       onAnswer: { submit($0, to: asked) }, onStop: { stop(attempt) }
     )
     .id(asked.question.itemId)

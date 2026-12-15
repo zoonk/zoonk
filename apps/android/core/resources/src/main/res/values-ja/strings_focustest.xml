@@ -5,10 +5,12 @@
   "focustest_answer_more": "aa91eeedcd984c06caa4339176e5114d92aad0d781ab4e7aae04b1e2985dcf1d",
   "focustest_answers_saved_title": "40f34a806d43630fa65ff5e1e0bd70002adfdf41b1c320bd400139ef0b1e10f9",
   "focustest_change_focus": "e51e3c863ce815bffe38b6ec0085f896e8c7dde0f2652f979959d82e7bb1a87e",
+  "focustest_changed": "c55917a951d11485395f1763e2dc808e5374f6c6fcd6a93d738ca90a137f18ee",
   "focustest_chip_current": "08d6744ffbb2100e9daef231ad35d01c6665610d0cb033216ffbb9f08b067025",
   "focustest_chip_current_single": "406cc8abbdf16f4e83a279e720730322cccf09a6132d1f01815511af9e6aa4b8",
   "focustest_chip_declined": "9318ff96daa6841be89ee6b937d0bf770d93fc67ae6cca3c17f8118edc525fdb",
   "focustest_chip_hand_picked": "27ec62e2739521042caa60d1b986fc5d4239257fadb2cc9ca56a8609b438457c",
+  "focustest_confirmed": "b99f13efadfbf9d5e18d278d2935a94dfab54b29642a33338f7f3d806634dda5",
   "focustest_continue": "6bc438b4ec7185210692dfad54a4405461f3b4c345d668bd1292c6929337f215",
   "focustest_done": "3b2296a23999741bfb64e805ca5a95dc09dbc8618728b9a201995a8e3b68eccb",
   "focustest_find_focus": "b7f0560eeba4f27b346cf99f7e7d5afeb12892843b204807095d7e1cf49c91b9",
@@ -22,11 +24,12 @@
   "focustest_not_now": "3497046a36a99ff43b97424fd27a6180d44fba16c081efe1022c59239c0b04b1",
   "focustest_offer_line": "45d6bf9676841fd41446b1dbcda11962b2efb97fc38a2d9e984f62177f8a2969",
   "focustest_offer_sentence": "9ad11e00db26f8e0c9d86d8797a19671cdcda7c6cbdca14d0ed7d8bfa9d29ff9",
+  "focustest_other_subjects": "45ae4b30bbc3935fdfecf6d9788537f6b0ac60513d19698cdff6678c954c9030",
   "focustest_plan_focus": "1bb11714a15176b8821afd3697cf361f8dcd815a5f6d1de135dc3657dedc9625",
   "focustest_practical_not_checked": "1b115796cb95487f946303cc2af9f09f304d3e0310d126ea1e7cc04651b8f60c",
   "focustest_proposal_applied": "a53a08a92d5a86cebdb86897cc75d5f344f5834fc236aa1f98f31c7059fa4209",
   "focustest_proposal_declined": "162e3e6bb3d23beec2d4bd82d1122783aaf12af1bcbf971e0d63d29cb4649d2e",
-  "focustest_proposal_picked": "27b5e022150cec5da616cdcfe97b9a498179d6753e2a537e4a01bf92daec025a",
+  "focustest_proposal_picked": "56003dd547c64cfd159e384c929f082ebd3867f06642fc88023a030dfe5b806e",
   "focustest_proposal_title": "fbc65b10573614b7f3e8c1c4672b950525eee3b98b3b646f43c24569dcc075f7",
   "focustest_proposal_undone": "a73afcd4807c178f40f981631a2b9f22bbedd53cb632a467090d23cec9f8a791",
   "focustest_result_current": "2a588d8fc3af2d2a888be0cf15059016c5a111b7762ef8d662fdba505abe71e3",
@@ -39,6 +42,7 @@
   "focustest_speaking_not_checked": "17613384c33a6bc8356feb2e6fbce37c4551a369d193bfd40df914a1601bfbc1",
   "focustest_start": "981a3c1cfb728429a2883cf8ea0ae8cbc0b194368ed546ebb1eb7368c863039d",
   "focustest_subject_right": "193baa5d3f097549be5f3f107c220d80beb34e17a8d92baad990d9b2dad5a198",
+  "focustest_subjects": "619e5d1ec9e793e72f4ffaac23063ae386c68418cbd96d02420740ff8b44145e",
   "focustest_suggestion_body": "0e5fe18b5eaa42a6f04768ddc8f804f219066d8e9e59b5c07915541dc347ae26",
   "focustest_suggestion_dismissed": "96a78b6c56613c2893aed99666ff7e4a75f720c94462568781cea867cdcfda96",
   "focustest_suggestion_line": "2587e1497523100687c1e95f8b274a069b2046701ba0927398532f1ba27adf1a",
@@ -74,14 +78,15 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">学習計画は今のままです。</string>
     <string name="focustest_change_focus">重点科目を変える</string>
+    <string name="focustest_subjects">科目</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">完了</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
     <string name="focustest_answer_more">続けて問題に答える</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">これらの科目の学習時間を増やしますか？</string>
-    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
-    <string name="focustest_proposal_picked">試験での各科目の重要度と、答えからわかる練習が必要な分野を考慮します。</string>
+    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
+    <string name="focustest_proposal_picked">回答と、試験で各科目がどれくらい出題されるかをもとに選びました。</string>
     <string name="focustest_update_plan">学習計画を更新する</string>
     <string name="focustest_proposal_applied">これらの科目の学習時間を増やしました。</string>
     <string name="focustest_proposal_declined">学習計画はこれまでのままです。</string>
@@ -119,6 +124,8 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">学習計画は基礎から始まります</string>
+    <!-- Over the subjects outside the focus on the Focus test's result. -->
+    <string name="focustest_other_subjects">その他の科目</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">このテストの対象外</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
@@ -135,4 +142,6 @@
     <string name="focustest_chip_declined">なし</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">追加の問題</string>
+    <string name="focustest_changed">回答によって、提案された重点分野が変わりました。</string>
+    <string name="focustest_confirmed">提案された重点分野は変わりませんでした。</string>
 </resources>

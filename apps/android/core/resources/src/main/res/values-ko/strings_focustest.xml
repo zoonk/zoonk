@@ -5,10 +5,12 @@
   "focustest_answer_more": "5245e0382c102ffb2fc96b6b62ea8cd042f5029aca8a96223ea15141a54ee299",
   "focustest_answers_saved_title": "5f5dd4fc0e4791103bbbdec5fcf641154a3383bd08fada87e0916389ed23c347",
   "focustest_change_focus": "18ed0e3a7515be49ec375a13c08ea1bbaae90d0d202f95301c2fb315c12711b4",
+  "focustest_changed": "ab5b5e202a7c90f5c969ac9f0c9857256668c04e194b2854a25440aeb69f0e6c",
   "focustest_chip_current": "4e15ca29f1d7371c448537d14ca65e509bb449696b877451b5b5435de5b5b7ba",
   "focustest_chip_current_single": "18f5c475b0cb543be88c2f2098feefb7ddf5bec1daad8e25f4e098d9213d97d6",
   "focustest_chip_declined": "cafab5c0e2324eb3ef64d74bd9dcd44aab1849b14ae242457702d55f5d224d70",
   "focustest_chip_hand_picked": "54ca5956d5cdbfa9d4f12feea792ba75b0c71db1b13cee87b821c37adfb7dbb2",
+  "focustest_confirmed": "f119fa03d43da18d267305546d9f2ed395c054d797247b518546f4e98c049951",
   "focustest_continue": "f1c510b61ce95099d80789ca27e9d141ac99ac5ed1cd20deda1bf09154c47bdb",
   "focustest_done": "8a26606a547003eccd44f955ee77e5e86571376e16f059a7a476b518b7281c41",
   "focustest_find_focus": "1b8decab7b6ddbad53f8bf37b939b51fac53ffc96d3ba1fdf0a8b5f407f4be45",
@@ -22,11 +24,12 @@
   "focustest_not_now": "3afdfb59d213354fea1c2d983369693f807ce0cf6346fb05e7fef04bd7dd6528",
   "focustest_offer_line": "ca491ceb27c46c5a9baab9c8dfbe023a89bb6e6bc6c11b7224c167db59830afe",
   "focustest_offer_sentence": "27fcd0620bfa31662f758a1a047753d4571d3f97f44e77e593c2dd6600293ca6",
+  "focustest_other_subjects": "0c85381e5e4426f7d9f1e1ae77178e691c33a020b567eb5de12b49adc06ba0de",
   "focustest_plan_focus": "06b2e5d20f0a63573fcefc45e7b643d4d70a356ded26cf924e5ca4c1a713c999",
   "focustest_practical_not_checked": "58ec21c9f0a1025d6b94554ebcdc563cec00f3612ba30ad88455838bd5e1af82",
   "focustest_proposal_applied": "3b1bccff0c77b154ba74062b003e9006d4f4214d2b934175d455a600b18bcfc4",
   "focustest_proposal_declined": "b5f1cfe0a99b24d145626388727d4f198be53de5e5b9d0adffd5ef21922e81e5",
-  "focustest_proposal_picked": "81b34a2b1167a7a74189aacba5165dad9f7639f5c37b80453a4724ae62197f0b",
+  "focustest_proposal_picked": "ceedee5a3cf4abbf9bc5f42461064307036fe54eb9b878bcc04dc45eb2db1a80",
   "focustest_proposal_title": "108728104ebb644a314e283c49ea09e7c9ad50e202e264824baade4875426d36",
   "focustest_proposal_undone": "e5c8103393cf54a9420b398dd3949e4bd5c2befe8ff7530028c33914ec529811",
   "focustest_result_current": "0e93091c7ecf0b18d31358f8fd00b3073758090917064d0878d10f2a9b59e253",
@@ -39,6 +42,7 @@
   "focustest_speaking_not_checked": "fef00e3e9c47ecc8c8f82aa9bfb6b8d266d389e6f34b6934b67b679dccc84bdd",
   "focustest_start": "0308074ec88cd75391ee099fe3ebffb26aab0a219c9e6aeaef32d6b8e439dc7e",
   "focustest_subject_right": "7a1264d64719ad530a74f4998cb3475e9a98c93f4d474b020a503f1a2935585e",
+  "focustest_subjects": "070e03166d4f13df9930e82793b5616a350832412240de0b2d5f0332a008c9f2",
   "focustest_suggestion_body": "c9d6083b16b0d190825c96c90fce3e4e13b3992e94964855df68e4d538a18185",
   "focustest_suggestion_dismissed": "63beaeab7e497fefd7e68e3399dfcf6d565d0ff09ad0704594cad515bb60c1a4",
   "focustest_suggestion_line": "262380fcfe4ff72c6df2e980f96c122a294b7fe71b5455e3588a07ab282ec332",
@@ -74,14 +78,15 @@
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">계획은 그대로 유지돼요.</string>
     <string name="focustest_change_focus">집중 과목 바꾸기</string>
+    <string name="focustest_subjects">과목</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">완료</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
     <string name="focustest_answer_more">문제 더 풀기</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">이 과목들에 시간을 더 쓸까요?</string>
-    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
-    <string name="focustest_proposal_picked">시험에서 각 과목의 중요도와 답변을 바탕으로 연습이 필요한 부분을 고려해요.</string>
+    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
+    <string name="focustest_proposal_picked">내 답변과 시험에서 각 과목이 얼마나 다뤄지는지를 바탕으로 선정했어요.</string>
     <string name="focustest_update_plan">내 계획 바꾸기</string>
     <string name="focustest_proposal_applied">계획에서 이 과목들에 시간을 더 배정했어요.</string>
     <string name="focustest_proposal_declined">계획은 그대로예요.</string>
@@ -119,6 +124,8 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">기초부터 시작하는 계획이에요</string>
+    <!-- Over the subjects outside the focus on the Focus test's result. -->
+    <string name="focustest_other_subjects">다른 과목</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">이 테스트에 포함되지 않음</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
@@ -135,4 +142,6 @@
     <string name="focustest_chip_declined">없음</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">추가 문제</string>
+    <string name="focustest_changed">답변에 따라 추천 집중 영역이 바뀌었어요.</string>
+    <string name="focustest_confirmed">추천 집중 영역은 그대로예요.</string>
 </resources>

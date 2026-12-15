@@ -54,15 +54,6 @@ struct FocusTestCheckpoint: View {
 
   // MARK: - Proposal
 
-  private var reason: Text {
-    Text(
-      "We consider how much each subject matters on the exam and where your answers suggest you need practice.",
-      tableName: "FocusTest",
-      comment:
-        "Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need."
-    )
-  }
-
   /// Main's `FocusProposal`: a question, so its answers are the screen's buttons.
   private func proposalScreen(_ proposal: TodayView.PlanChange) -> some View {
     ZoonkList {
@@ -71,7 +62,13 @@ struct FocusTestCheckpoint: View {
         title: Text(
           "Give these subjects more time?", tableName: "FocusTest",
           comment: "Title of the focus the Focus test proposes for a plan already there"),
-        description: reason)
+        description: focus?.suggestionChanged == nil
+          ? Text(
+            "Picked from your answers and how much your exam asks about each.",
+            tableName: "FocusTest",
+            comment:
+              "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has."
+          ) : nil)
 
       focusList
 
@@ -109,14 +106,11 @@ struct FocusTestCheckpoint: View {
         if let decision {
           answerLead(decision)
         }
-        if !rows.isEmpty {
-          reason.typeStyle(.note).foregroundStyle(.mutedForeground).listRowBackground(Color.clear)
-        }
+
       }
 
       if !rows.isEmpty {
-        FocusSubjectRows(
-          ranked: focusTest.checkpoint?.focus?.state != .proposed, rows: rows, subjects: [])
+        focusList
 
         if lessonsSkipped > 0 {
           Section {
@@ -132,7 +126,7 @@ struct FocusTestCheckpoint: View {
         }
       }
 
-      FocusSubjectAnswers(subjects: focusTest.subjects)
+      FocusOtherSubjects(focusKeys: rows.map(\.subject.key), subjects: focusTest.subjects)
 
       if host == .plan {
         planRows
@@ -177,9 +171,29 @@ struct FocusTestCheckpoint: View {
     .listRowSeparator(.hidden)
   }
 
-  /// The subjects to give more time, as the proposal asks about them.
+  @ViewBuilder
   private var focusList: some View {
+    if let changed = focus?.suggestionChanged {
+      Group {
+        if changed {
+          Text("Your answers changed the suggested focus.", tableName: "FocusTest")
+        } else {
+          Text("The suggested focus stayed the same.", tableName: "FocusTest")
+        }
+      }
+      .typeStyle(.meta)
+      .foregroundStyle(.mutedForeground)
+      .listRowBackground(Color.clear)
+    }
     FocusSubjectRows(rows: focusTest.focusRows, subjects: focusTest.subjects)
+    if decision != .applied, let names = focus?.currentSubjects, !names.isEmpty {
+      Section {
+        Text(verbatim: names.formatted(.list(type: .and)))
+      } header: {
+        Text("Your plan's focus", tableName: "FocusTest")
+      }
+    }
+
   }
 
   /// The result is the headline: the subjects to focus on, or where the plan starts.
@@ -196,13 +210,13 @@ struct FocusTestCheckpoint: View {
     }
 
     switch focus?.state {
-    case .handPicked, .declined, .proposed, .suggested, nil:
+    case .handPicked, .declined:
       return LocalizedStringResource(
         "The test suggests these \(rows) subjects", table: "FocusTest",
         comment:
           "Title of the Focus test's result when the plan doesn't follow it: the learner chose their own focus or said Not now"
       )
-    case .current:
+    case .current, .proposed, .suggested, nil:
       return LocalizedStringResource(
         "Focus on these \(rows) subjects", table: "FocusTest",
         comment: "Title of the Focus test's result: the subjects to give more time")
@@ -282,9 +296,13 @@ struct FocusTestCheckpoint: View {
     Section {
       if focus != nil, changeFocus != nil {
         ExamSheetRow(
-          title: Text(
-            "Your plan's focus", tableName: "FocusTest",
-            comment: "A row on the Focus test's result: the subjects the plan gives more time"),
+          title: focus?.currentSubjects?.isEmpty == false
+            ? Text(
+              "Change focus", tableName: "FocusTest",
+              comment: "Opens the choice of the subjects the plan gives more time")
+            : Text(
+              "Your plan's focus", tableName: "FocusTest",
+              comment: "A row on the Focus test's result: the subjects the plan gives more time"),
           systemImage: "target",
           tag: planFocusMark,
           isOpen: $showsFocus,
@@ -320,11 +338,12 @@ struct FocusTestCheckpoint: View {
             "More questions", tableName: "FocusTest",
             comment: "A row on the Focus test's result: more of the test's questions"),
           systemImage: "text.badge.plus",
-          trailing: offered > 0 ? Text(verbatim: "\(offered)") : nil,
+          trailing: focusTest.offer.map { Text(verbatim: TestCopy.about(minutes: $0.minutes)) },
           isOpen: $showsQuestions,
           onDismiss: leaveSheet
         ) {
           Section {
+            if offered > 0 { Text(verbatim: TestCopy.upToQuestions(offered)) }
             Button {
               leave(to: .moreQuestions)
             } label: {

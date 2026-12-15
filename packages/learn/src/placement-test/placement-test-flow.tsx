@@ -1,8 +1,6 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { useStopTestLine } from "../_components/test-ways-out";
-import { useFocusTestLine } from "../focus-test/use-focus-test-texts";
 import { type GenerationRun } from "../generation/generation-run";
 import {
   type OnboardingActions,
@@ -59,8 +57,6 @@ function PlacementOpenTest({
   waitLeave,
 }: Flow & { phase: OpenPhase }) {
   const t = useExtracted();
-  const stopLine = useStopTestLine();
-  const testLine = useFocusTestLine();
   const { failed, pressed } = test;
 
   switch (phase.kind) {
@@ -109,7 +105,6 @@ function PlacementOpenTest({
             analytics.left({ ...toSittingFacts(phase.attempt), number: phase.attempt.answered + 1 })
           }
           onStop={() => test.stop(phase)}
-          stopHint={[stopLine, testLine.offer(false)].join(" ")}
           pending={test.isPending}
           question={phase.question}
           subject={phase.attempt.chapter?.trim() || subject}

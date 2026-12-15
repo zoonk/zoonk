@@ -117,15 +117,9 @@ export function CheckpointRow({
       </span>
       <PathRowBody
         value={
-          (isDone || goal.kind !== "language") && (
+          isDone && (
             <span className="text-muted-foreground text-xs">
-              {isDone
-                ? t({ description: "The learner won this phase challenge.", message: "Won" })
-                : t({
-                    description:
-                      "[question-label] Label for the questions in a section or answer sheet.",
-                    message: "Questions",
-                  })}
+              {t({ description: "The learner won this phase challenge.", message: "Won" })}
             </span>
           )
         }

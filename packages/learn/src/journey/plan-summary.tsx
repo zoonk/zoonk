@@ -2,6 +2,7 @@
 
 import { getLessonShare } from "@zoonk/core/view-models/syllabus/lesson-share";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PauseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -60,8 +61,8 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
               values: { percent: formatProgressShare(getLessonShare(lessons)) },
             })}
           </BigQuantity>
-          {lessons.done > 0 && (
-            <span className="sr-only">
+          {lessons.total > 0 && (
+            <span className="text-muted-foreground mt-2 block text-sm font-normal tracking-normal tabular-nums">
               {t(
                 "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}",
                 { done: lessons.done, total: lessons.total },
@@ -122,12 +123,14 @@ function PausedRow() {
 
 /** The Plan's top: the goal's measure as its readout over the plan's meter, with the exam's day beside it. */
 export function PlanSummary({
+  className,
   examHref,
   levelTest,
   onAdjust,
   standing,
   suggestion,
 }: {
+  className?: string;
   examHref: string | null;
   levelTest: React.ReactNode;
   onAdjust: (section: PlanEditorSection) => void;
@@ -143,7 +146,7 @@ export function PlanSummary({
   return (
     <section
       aria-label={t("Your plan at a glance")}
-      className="flex flex-col"
+      className={cn("flex flex-col", className)}
       data-slot="plan-summary"
     >
       <div className="flex flex-wrap items-stretch justify-between gap-x-3 gap-y-2">
@@ -153,7 +156,7 @@ export function PlanSummary({
 
       <PlanMeter standing={standing} />
 
-      {suggestion}
+      {suggestion && <div className="mt-4 empty:hidden">{suggestion}</div>}
 
       <ListGroup className="mt-4 empty:hidden">
         {paused && <PausedRow />}

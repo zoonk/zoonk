@@ -14,6 +14,8 @@ struct PlanTestRow: View {
   /// A language goal's language, which names its level test.
   let language: String?
 
+  @Environment(AppRouter.self) private var router
+
   /// The plan's test row, when it has one to show.
   init?(goalId: String, plan: GoalPlan) {
     if let focusTest = plan.focusTest {
@@ -28,41 +30,24 @@ struct PlanTestRow: View {
     language = plan.languageAim?.targetLanguage
   }
 
-  private var route: AppRoute {
-    switch test {
-    case .focus: .focusTest(goalId: goalId)
-    case .placement(let test):
-      test.kind == .language ? .levelTest(goalId: goalId) : .placementTest(goalId: goalId)
-    }
-  }
-
   var body: some View {
-    PlanRouteLink(route: route) {
-      ListRow(Text(name), description: invitation) {
+    Button {
+      switch test {
+      case .focus: router.open(.focusTest(goalId: goalId))
+      case .placement(let test):
+        router.open(
+          test.kind == .language ? .levelTest(goalId: goalId) : .placementTest(goalId: goalId))
+      }
+    } label: {
+      ListRow(Text(name)) {
         Image(systemName: symbol)
       } trailing: {
-        detail.map { Text($0).typeStyle(.meta).foregroundStyle(.mutedForeground) }
+        end.map { Text($0).typeStyle(.meta).foregroundStyle(.mutedForeground) }
       }
+      .disclosureChevron()
+      .paddedAsDividedRow()
     }
-  }
-
-  private var invitation: Text? {
-    guard end == nil else { return nil }
-    switch test {
-    case .focus(let summary):
-      return Text(FocusTestCopy.title(findsFocus: summary.suggestsFocus))
-    case .placement: return nil
-    }
-  }
-
-  private var detail: String? {
-    if case .placement(let test) = self.test, test.kind == .learn, end == nil {
-      return String(
-        localized: "Test", table: "Onboarding",
-        comment:
-          "[placement-test] The name of a course's placement test, on the card that offers it.")
-    }
-    return end
+    .padsItselfAsDividedRow()
   }
 
   private var name: LocalizedStringResource {
@@ -70,8 +55,7 @@ struct PlanTestRow: View {
     case .focus: FocusTestCopy.name
     case .placement(let test):
       test.kind == .language
-        ? PlacementTestCopy.levelTestName(language)
-        : (end == nil ? TestCopy.skipWhatYouKnow : PlacementTestCopy.learnName)
+        ? PlacementTestCopy.levelTestName(language) : PlacementTestCopy.learnName
     }
   }
 

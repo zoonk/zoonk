@@ -15,7 +15,7 @@ import {
   type ProposalAnswer,
   useProposalAnswer,
 } from "./focus-test-proposal";
-import { FocusReason, FocusSubjects, SubjectAnswers } from "./focus-test-subjects";
+import { FocusComparison, OtherSubjects } from "./focus-test-subjects";
 import { useResultWords } from "./use-result-line";
 
 export type FocusTestHost = "onboarding" | "plan";
@@ -94,18 +94,18 @@ function FocusTestResult({
       }
       disabled={pressed === "other"}
       failed={failed}
-      lead={
-        <>
-          {answer && <AnswerLead answer={answer} onUndo={onUndo} undoing={undoing} />}
-          {focus && <FocusReason />}
-        </>
-      }
+      lead={answer && <AnswerLead answer={answer} onUndo={onUndo} undoing={undoing} />}
       onContinue={onDone}
       subject={t("Focus test")}
       title={words.title({ focus, lessonsSkipped })}
     >
-      {focus && <FocusSubjects ranked={focus.state !== "proposed"} rows={focus.rows} />}
-
+      {focus && (
+        <FocusComparison
+          applied={answer?.decision === "applied"}
+          focus={focus}
+          subjects={focusTest.subjects}
+        />
+      )}
       {focus && lessonsSkipped > 0 && (
         <p className="text-muted-foreground text-sm">
           {t(
@@ -115,7 +115,10 @@ function FocusTestResult({
         </p>
       )}
 
-      <SubjectAnswers subjects={focusTest.subjects} />
+      <OtherSubjects
+        focusKeys={focus?.rows.map((row) => row.subject.key) ?? []}
+        subjects={focusTest.subjects}
+      />
 
       {plan && (
         <ListGroup>
@@ -176,7 +179,7 @@ export function FocusTestCheckpoint({
         pressed={decision}
         proposal={proposal}
         repriced={repriced !== null}
-        rows={focus.rows}
+        focus={focus}
         subjects={focusTest.subjects}
       />
     );

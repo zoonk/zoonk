@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.today.FoldChevron
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.GoalRing
@@ -70,6 +71,11 @@ internal fun PathSection(
     alphabet: (@Composable () -> Unit)? = null,
     course: PlanCourse? = null,
 ) {
+    val offered =
+        page.plan.next
+            ?.toNextLevel()
+            ?.courses
+            .orEmpty()
     val phases = page.plan.walkedPhases
     val place = findPlacePhase(phases)
 
@@ -83,11 +89,11 @@ internal fun PathSection(
                 PhaseItem(page, phase, links, phaseRail(phase, place), RailEdge.Start.takeIf { position == 0 })
             }
             FinishItem(page, if (page.plan.state == Plan.State.FINISHED) RailState.Walked else RailState.Ahead)
-            course?.let {
+            if (course != null && offered.none { it.courseId == course.courseId }) {
                 ListDivider()
                 ListRow(
                     headline = { Text(stringResource(R.string.plan_full_course)) },
-                    onClick = { links.course(it.courseId.toString()) },
+                    onClick = { links.course(course.courseId.toString()) },
                     leading = { MarkIcon(R.drawable.ic_library) },
                 )
             }
@@ -163,7 +169,7 @@ private fun PhaseItem(
             phase,
             onClick = { expanded = !expanded },
             expanded = expanded,
-            byPlace = (expanded || current) && phase.isNamedLikeAChapter(name),
+            byPlace = phase.isNamedLikeAChapter(name) && phase.state != PathPhase.State.CURRENT,
             rail = if (rail == RailState.Place) RailState.Walked else rail,
             edge = edge,
         )
@@ -209,12 +215,18 @@ internal fun PhaseRow(
     )
 }
 
+/** Main's `ChapterCells`: the chapter the learner is in, as a ring and its lessons done, like 1/4. */
 @Composable
 internal fun ChapterCells(cells: List<PathChapter.Cells>) {
     val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
+    Row(
+        Modifier.clearAndSetSemantics { contentDescription = spoken },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         GoalRing(share = if (cells.isEmpty()) 0f else done.toFloat() / cells.size, size = 16.dp)
-        Text(lessonsDoneSpoken(done.toLong(), cells.size.toLong()), style = MaterialTheme.typography.bodySmall)
+        Text("$done/${cells.size}", style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"))
     }
 }
 
@@ -311,20 +323,7 @@ internal fun PhaseChapters(
     val units = page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE
 
     Column {
-        shown.forEachIndexed { index, chapter ->
-            if (chapter.far && shown.getOrNull(index - 1)?.far != true) {
-                ListRow(
-                    headline = {
-                        Text(
-                            stringResource(R.string.lessons_coming_up),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    modifier = Modifier.railLine(rail.under()),
-                    leading = { Box(Modifier.size(rowMarkSize())) },
-                )
-            }
+        shown.forEach { chapter ->
             ChapterRow(chapter, links, indent = 0.dp, rail = rail)
             chapter.unitCall?.let { UnitCallRow(it, links, unitCallRail(rail, chapter.state)) }
         }
@@ -393,17 +392,13 @@ internal fun ChapterRow(
     val title = chapterTitle(chapter)
     val node = rail != null && chapter.onRailNode(isNext)
     val known = chapter.skills.isNotEmpty() && links != null
+    val pending = chapter.writing && !chapter.far && chapterId == null
     var open by rememberSaveable(chapter.skillId, chapter.title) { mutableStateOf(false) }
 
     Column {
         ListRow(
             modifier = Modifier.rail(chapterRail(rail, chapter.state), gap = if (node) chapterNodeGap() else railNode() / 2),
-            headline = {
-                Text(
-                    text = title,
-                    color = if (chapter.writing) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                )
-            },
+            headline = { Text(text = title) },
             onClick =
                 when {
                     links == null -> null
@@ -412,6 +407,7 @@ internal fun ChapterRow(
                     chapterId != null -> ({ links.chapter(chapterId) })
                     else -> null
                 },
+            supporting = if (pending) ({ Text(stringResource(R.string.plan_outside_not_ready)) }) else null,
             expanded = open.takeIf { known },
             highlighted = isNext && links != null,
             indent = indent,
@@ -516,12 +512,7 @@ internal fun CheckpointRow(
         },
         onClick = planItemId?.let { { links.challenge(it) } },
         leading = { PhaseCheckpointMark(page, Modifier.size(rowMarkSize())) },
-        meta =
-            when {
-                done -> ({ TrailingText(stringResource(R.string.plan_challenge_won)) })
-                page.goal.kind != LearnerSummaryGoal.Kind.LANGUAGE -> ({ TrailingText(stringResource(R.string.mock_questions)) })
-                else -> null
-            },
+        meta = if (done) ({ TrailingText(stringResource(R.string.plan_challenge_won)) }) else null,
         trailing =
             if (locked) {
                 (

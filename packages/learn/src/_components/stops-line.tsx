@@ -30,7 +30,7 @@ function NextStop({ kind, state }: { kind: LearnKind; state: NextStopState }) {
   return (
     <span
       className={cn(
-        "flex size-20 shrink-0 items-center justify-center rounded-full ring-2 ring-inset [@media(width<20em)]:size-12",
+        "flex aspect-square h-auto w-20 max-w-full items-center justify-center rounded-full ring-2 ring-inset [@media(width<20em)]:w-12",
         NEXT_TONE[state],
       )}
       data-slot="stops-line-next"
@@ -61,8 +61,8 @@ const MOST_LARGE = 6;
 type StopSize = "dot" | "large" | "small";
 
 const DISC_SIZE: Readonly<Record<Exclude<StopSize, "dot">, string>> = {
-  large: "size-12 [&_svg]:size-5 [@media(width<20em)]:size-7 [@media(width<20em)]:[&_svg]:size-3.5",
-  small: "size-7 [&_svg]:size-3.5 [@media(width<20em)]:size-2.5 [@media(width<20em)]:*:hidden",
+  large: "w-12 [&_svg]:size-5 [@media(width<20em)]:w-7 [@media(width<20em)]:[&_svg]:size-3.5",
+  small: "w-7 [&_svg]:size-3.5 [@media(width<20em)]:w-2.5 [@media(width<20em)]:*:hidden",
 };
 
 const DISC_TONE: Readonly<Record<Exclude<LineStop["state"], "next">, string>> = {
@@ -119,7 +119,7 @@ function Stop({
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full",
+        "flex aspect-square max-w-full items-center justify-center rounded-full [&_svg]:max-w-2/3",
         DISC_SIZE[isLarge ? "large" : "small"],
         DISC_TONE[state],
         arrives && isLarge && "animate-settle",
@@ -147,22 +147,9 @@ function getTrackFill({ from, to }: { from: LineStop; to: LineStop }): string | 
     : "bg-success";
 }
 
-function Track({
-  arrives,
-  dense,
-  fill,
-}: {
-  arrives: boolean;
-  dense: boolean;
-  fill: string | null;
-}) {
+function Track({ arrives, fill }: { arrives: boolean; fill: string | null }) {
   return (
-    <span
-      className={cn(
-        "bg-surface-3 relative h-0.5 flex-1 overflow-hidden",
-        dense ? "min-w-1" : "min-w-2",
-      )}
-    >
+    <span className={cn("bg-surface-3 absolute inset-s-[-50%] h-0.5 w-full overflow-hidden")}>
       {fill && (
         <span
           className={cn(
@@ -216,7 +203,7 @@ export function StopsLine({
   return (
     <div
       aria-label={label}
-      className={cn("flex w-full items-center", size === "large" && "justify-center", className)}
+      className={cn("flex w-full items-center", className)}
       data-slot="stops-line"
       role="img"
     >
@@ -225,28 +212,31 @@ export function StopsLine({
 
         return (
           // oxlint-disable-next-line react/no-array-index-key -- Stops are positions, not items.
-          <span className="contents" key={index}>
+          <span className="relative flex min-w-0 flex-1 items-center justify-center" key={index}>
+            {onward && index === stops.length - 1 && (
+              <span className="from-surface-3 absolute inset-s-1/2 h-0.5 w-1/2 bg-linear-to-r to-transparent rtl:bg-linear-to-l" />
+            )}
             {previous && (
               <Track
                 arrives={arrives && index === reached}
-                dense={size === "dot"}
                 fill={getTrackFill({ from: previous, to: stop })}
               />
             )}
-            {stop.state === "next" ? (
-              <NextStop kind={stop.kind} state={state} />
-            ) : (
-              <Stop
-                arrives={arrives && index === reached - 1}
-                size={size}
-                state={stop.state}
-                stop={stop}
-              />
-            )}
+            <span className="bg-background relative z-1 flex max-w-[82%] items-center justify-center rounded-full">
+              {stop.state === "next" ? (
+                <NextStop kind={stop.kind} state={state} />
+              ) : (
+                <Stop
+                  arrives={arrives && index === reached - 1}
+                  size={size}
+                  state={stop.state}
+                  stop={stop}
+                />
+              )}
+            </span>
           </span>
         );
       })}
-      {onward && <span className="from-surface-3 h-0.5 w-10 bg-linear-to-r to-transparent" />}
     </div>
   );
 }

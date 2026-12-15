@@ -79,6 +79,38 @@ async function updateKeptCheckQuestions(tx: TransactionClient, after: ScreenSnap
   );
 }
 
+async function saveNewGuides(
+  tx: TransactionClient,
+  {
+    after,
+    before,
+    fixId,
+    language,
+  }: { after: ScreenSnapshot; before: ScreenSnapshot; fixId: string; language: string },
+) {
+  const guides = after.words.flatMap((row) =>
+    row.pronunciation && !before.words.some((old) => old.id === row.id)
+      ? [
+          {
+            model: "staff",
+            promptVersion: "setScreens",
+            pronunciation: row.pronunciation,
+            runId: fixId,
+            tip: row.pronunciationTip,
+            wordId: row.id,
+          },
+        ]
+      : [],
+  );
+
+  if (guides.length > 0) {
+    await tx.wordPronunciation.createMany({
+      data: guides.map((guide) => ({ ...guide, userLanguage: language })),
+      skipDuplicates: true,
+    });
+  }
+}
+
 export async function applyLessonScreens(
   tx: TransactionClient,
   change: StoredScreens,
@@ -89,12 +121,12 @@ export async function applyLessonScreens(
   const provenance = { model: "staff", promptVersion: "setScreens", runId: context.fixId };
   const version = await startLessonVersion(tx, lessonId);
 
-  if (change.newItems.length > 0) {
-    const { language } = await tx.lesson.findUniqueOrThrow({
-      select: { language: true },
-      where: { id: lessonId },
-    });
+  const { language } = await tx.lesson.findUniqueOrThrow({
+    select: { language: true },
+    where: { id: lessonId },
+  });
 
+  if (change.newItems.length > 0) {
     await tx.item.createMany({
       data: change.newItems.map(({ id, question, skillId }) => ({
         ...questionItemData({ language, question, skillId }),
@@ -124,6 +156,8 @@ export async function applyLessonScreens(
   await linkVocabularyMedia(tx, change, context);
 
   if (!isDeepStrictEqual(before.words, after.words)) {
+    await saveNewGuides(tx, { after, before, fixId: context.fixId, language });
+
     await tx.lessonWord.deleteMany({
       where: { lessonId, wordId: { notIn: after.words.map(({ id }) => id) } },
     });
@@ -138,6 +172,8 @@ export async function applyLessonScreens(
           distractors: row.distractors,
           note: row.note,
           position,
+          pronunciation: row.pronunciation,
+          pronunciationTip: row.pronunciationTip,
           translation: row.translation,
           ...provenance,
         };

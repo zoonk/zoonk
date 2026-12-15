@@ -69,6 +69,7 @@ struct FocusTestFlow: View {
         StepLoading()
       }
     }
+    .trackQuestionTime($shownAt)
     .onAppear {
       if opening == nil {
         opening = store.openingPlacement(goalID: goalID)
@@ -192,9 +193,8 @@ struct FocusTestFlow: View {
       total: sitting.questions, question: asked.question, labels: asked.labels,
       isSaving: isAnswering, failures: questionFailures,
       stopHint: sitting.hint == .manyUnknown
-        ? String(
-          localized:
-            "Haven't studied most of this yet? That's fine. You can stop here and start learning.",
+        ? LocalizedStringResource(
+          "Haven't studied most of this yet? That's fine. You can stop here and start learning.",
           table: "FocusTest",
           comment: "Above Stop, after several \"I don't know yet\" in a row in the Focus test")
         : nil,

@@ -20,6 +20,7 @@ export function StepForm({
   children,
   continueLabel,
   description,
+  lead,
   notice,
   onContinue,
   onSkip,
@@ -34,6 +35,8 @@ export function StepForm({
   children?: React.ReactNode;
   continueLabel?: string;
   description?: React.ReactNode;
+  /** What comes before the question, such as the words it answers. */
+  lead?: React.ReactNode;
   /** A quiet line over the buttons, so it never moves the choices. */
   notice?: React.ReactNode;
   onContinue: () => void;
@@ -63,8 +66,9 @@ export function StepForm({
             <OnboardingSecondaryButton
               busy={sender === "skip"}
               disabled={pending}
-              icon={skipIcon === undefined ? <SkipForwardIcon aria-hidden="true" /> : skipIcon}
+              icon={skipIcon ?? (skipLabel && <SkipForwardIcon aria-hidden="true" />)}
               onClick={() => send("skip", onSkip)}
+              quiet={!skipLabel}
             >
               {skipLabel ?? t("Skip")}
             </OnboardingSecondaryButton>
@@ -85,6 +89,7 @@ export function StepForm({
       <form
         className="flex flex-1 flex-col gap-6"
         id={formId}
+        inert={pending}
         onSubmit={(event) => {
           event.preventDefault();
 
@@ -93,6 +98,7 @@ export function StepForm({
           }
         }}
       >
+        {lead}
         <OnboardingHeading>
           {subject && <OnboardingSubject>{subject}</OnboardingSubject>}
           <OnboardingTitle>{title}</OnboardingTitle>

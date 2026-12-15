@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowMarkCenter
+import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathPhase
@@ -75,7 +76,7 @@ internal fun RailState?.under(): RailState? = if (this == RailState.Walked) Rail
 internal fun Modifier.rail(
     state: RailState?,
     edge: RailEdge? = null,
-    gap: Dp = rowMarkSize() / 2,
+    gap: Dp = markSize() / 2,
 ): Modifier {
     if (state == null) return this
     val walked = MaterialTheme.colorScheme.tertiary

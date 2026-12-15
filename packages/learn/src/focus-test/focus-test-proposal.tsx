@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  type FocusRow,
+  type FocusTestFocus,
   type FocusTestSubject,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
@@ -12,6 +12,7 @@ import { useState, useTransition } from "react";
 import {
   OnboardingActions,
   OnboardingColumn,
+  OnboardingDescription,
   OnboardingHeading,
   OnboardingPrimaryButton,
   OnboardingSecondaryButton,
@@ -20,7 +21,7 @@ import {
 } from "../onboarding/onboarding-frame";
 import { type ChangeEffect } from "../plan-diff/change-names";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
-import { FocusReason, FocusSubjects } from "./focus-test-subjects";
+import { FocusComparison } from "./focus-test-subjects";
 
 /** The test's proposal as it arrives, or as the path's answer leaves it. */
 export type Proposal = Pick<PathChangeView, "canApply" | "canUndo" | "id"> & {
@@ -79,7 +80,7 @@ export function FocusTestProposal({
   pressed,
   proposal,
   repriced,
-  rows,
+  focus,
   subjects,
 }: {
   failed: boolean;
@@ -87,7 +88,7 @@ export function FocusTestProposal({
   pressed: Decision | null;
   proposal: Proposal;
   repriced: boolean;
-  rows: readonly FocusRow[];
+  focus: FocusTestFocus;
   subjects: readonly FocusTestSubject[];
 }) {
   const t = useExtracted();
@@ -122,10 +123,18 @@ export function FocusTestProposal({
             message: "Give these subjects more time?",
           })}
         </OnboardingTitle>
-        <FocusReason />
+        {focus.suggestionChanged === undefined && (
+          <OnboardingDescription>
+            {t({
+              description:
+                "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.",
+              message: "Picked from your answers and how much your exam asks about each.",
+            })}
+          </OnboardingDescription>
+        )}
       </OnboardingHeading>
 
-      <FocusSubjects rows={rows} subjects={subjects} />
+      <FocusComparison focus={focus} subjects={subjects} />
       <PlanEffectDiff effect={proposal.effect} repriced={repriced} />
     </OnboardingColumn>
   );
