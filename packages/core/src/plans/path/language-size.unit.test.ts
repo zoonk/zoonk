@@ -2,6 +2,7 @@ import { type CourseLevel } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { keepSituationLessons, sizeLanguageGraph } from "./language-size";
 import { type PlanGraph } from "./plan-state";
+import { getStandInLessons } from "./plan-units";
 
 const SITUATIONS: [lessons: number, band: CourseLevel][] = [
   [10, "beginner"],
@@ -107,7 +108,7 @@ describe(keepSituationLessons, () => {
 
     const kept = keepSituationLessons({
       graph: GRAPH,
-      items: [{ lessonId: "l13", status: "done" }],
+      items: [{ lessonId: "l13", skillId: "s1", status: "done" }],
       lessons: written.toReversed(),
       settings: {},
     });
@@ -122,7 +123,7 @@ describe(keepSituationLessons, () => {
 
     const kept = keepSituationLessons({
       graph: GRAPH,
-      items: [{ lessonId: "l1", status: "done" }],
+      items: [{ lessonId: "l1", skillId: "s1", status: "done" }],
       lessons: written,
       settings: {
         deepenings: [
@@ -139,5 +140,23 @@ describe(keepSituationLessons, () => {
     });
 
     expect(kept.map((each) => each.lessonId)).toStrictEqual(written.map((each) => each.lessonId));
+  });
+
+  it("counts the lessons a learner finished in a shared chapter for the situation they finished them under", () => {
+    const shared = Array.from({ length: 4 }, (_, index) => ({
+      ...lesson(`l${index + 1}`, index + 1),
+      skillIds: ["s1", "s2"],
+    }));
+
+    const kept = keepSituationLessons({
+      graph: GRAPH,
+      items: shared.map((each) => ({ lessonId: each.lessonId, skillId: "s1", status: "done" })),
+      lessons: shared,
+      settings: {},
+    });
+
+    const standIns = getStandInLessons({ lessons: kept, skills: GRAPH.skills });
+
+    expect([standIns.get("s1"), standIns.get("s2")]).toStrictEqual([6, 12]);
   });
 });
