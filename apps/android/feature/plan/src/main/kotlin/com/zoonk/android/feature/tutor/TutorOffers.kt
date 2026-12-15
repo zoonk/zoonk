@@ -616,10 +616,10 @@ private fun OfferIcon(
 @Composable
 internal fun OfferButton(
     label: String,
+    modifier: Modifier = Modifier,
     busy: Boolean = false,
     @DrawableRes icon: Int? = null,
     filled: Boolean = false,
-    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     focusableWhenDisabled: Boolean = false,
     onClick: () -> Unit,
@@ -665,7 +665,7 @@ private fun OfferAction(
         TrackShown(AnalyticsEvent.SubscriptionGateShown)
         SubscribeGate(gate, routes.subscribe)
     } else {
-        OfferButton(label, busy, filled = filled) { if (gate != null) gated = true else onClick() }
+        OfferButton(label, busy = busy, filled = filled) { if (gate != null) gated = true else onClick() }
     }
 }
 

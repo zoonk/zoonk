@@ -101,20 +101,20 @@ jobs:
           build: tests-${{ matrix.shard }}
           save: true
 
-  gradle:
+  # Release lint runs on pull requests too: on top of main's last build it takes about as long as a
+  # test shard, alongside it, and a miss caught only after merge turns main red.
+  lint:
     name: ${{ matrix.job }}
-    # Release lint and the R8 build run after merge and on demand, in parallel from the start so
-    # they never queue behind a separate serial compile step.
-    if: github.event_name != 'pull_request'
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    # Either takes 10 to 12 minutes when it has no build to start from, which downloads every
+    # Either job takes 10 to 12 minutes when it has no build to start from, which downloads every
     # dependency too.
     timeout-minutes: 20
-    concurrency:
+    concurrency: &gradle-concurrency
       group: ${{ github.workflow }}-${{ matrix.job }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true
     strategy:
-      fail-fast: false
       matrix:
         include:
           - job: checks
@@ -122,11 +122,7 @@ jobs:
             tasks: ":app:lintRelease"
             heap: 6g
             arguments: -Pandroid.experimental.lint.reservedMemoryPerTask=512m
-          - job: release
-            target: build
-            heap: 8g
-            arguments: -x lintVitalRelease
-    steps:
+    steps: &gradle-steps
       - *checkout
       - *java
       - name: Restore the last build
@@ -155,6 +151,23 @@ jobs:
         with:
           build: ${{ matrix.job }}
           save: true
+
+  # The R8 build runs after merge and on demand.
+  release:
+    name: ${{ matrix.job }}
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: *gradle-concurrency
+    strategy:
+      matrix:
+        include:
+          - job: release
+            target: build
+            tasks: ""
+            heap: 8g
+            arguments: -x lintVitalRelease
+    steps: *gradle-steps
 
   style:
     name: style
@@ -193,7 +206,7 @@ jobs:
   # under the same name is neither counted nor deleted.
   prune:
     name: prune
-    needs: [tests, gradle, style]
+    needs: [tests, lint, release, style]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
