@@ -32,6 +32,7 @@ msgstr "내 답과 정답"
 
 #: src/_components/answer-pair.tsx
 #: src/mock/mock-question.tsx
+#: src/onboarding/entry/unclear-goal.tsx
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
@@ -9247,11 +9248,6 @@ msgstr "이 목표는 도와드릴 수 없어요"
 msgctxt "Q354iN"
 msgid "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?"
 msgstr "Zoonk는 자신이나 다른 사람을 해칠 수 있는 내용이나 도박, 부정행위 방법은 가르치지 않아요. 그 밖에 배우고 싶은 게 있나요?"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "0ijmyj"
-msgid "Edit goal"
-msgstr "목표 수정"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"

@@ -152,6 +152,38 @@ test.describe("Coming back", () => {
     await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
   });
 
+  test("a goal that needs one more detail asks for it, and the answer is read with the goal", async ({
+    page,
+  }) => {
+    const goal = uniqueWords("help me prepare for my exam on December 10");
+    await sendGoal(page, goal);
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    const draft = await findDraft(goal);
+
+    await prisma.onboardingDraft.update({
+      data: { status: "understood", understanding: { status: "unclear", unclearReason: "exam" } },
+      where: { id: draft.id },
+    });
+
+    await page.reload();
+
+    const answer = page.getByRole("textbox", { name: "Which exam are you taking?" });
+    const send = page.getByRole("button", { name: "Continue" });
+
+    await expect(answer).toBeVisible();
+    await expect(send).toBeDisabled();
+
+    await answer.fill("IELTS");
+    await send.click();
+
+    const answered = `${goal}\nIELTS`;
+
+    await expect(page.getByText(answered)).toBeVisible();
+    await expect.poll(() => prisma.onboardingDraft.count({ where: { prompt: answered } })).toBe(1);
+  });
+
   test("a start that failed offers to try again, which moves on once the words can be read, and a refresh follows a read to the card", async ({
     page,
   }) => {

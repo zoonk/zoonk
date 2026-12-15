@@ -2,14 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
-import { type UnclearReason } from "@zoonk/utils/goal-clarification";
-import {
-  BellIcon,
-  GuitarIcon,
-  HandHeartIcon,
-  LightbulbIcon,
-  MessageCircleQuestionIcon,
-} from "lucide-react";
+import { BellIcon, GuitarIcon, HandHeartIcon, LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLimitText } from "../../_components/comes-back-words";
 import { useLiveLimit } from "../../_components/help-limit-notice";
@@ -29,12 +22,11 @@ import {
   OnboardingTitle,
 } from "../onboarding-frame";
 import { GoalLimitNotice, isPlusGoalLimit } from "./goal-limit-notice";
-import { useClarification } from "./use-clarification";
 
 const BUBBLE_CLASS =
   "bg-muted self-end rounded-xl rounded-br-sm px-3.5 py-2.5 text-reading leading-relaxed whitespace-pre-wrap";
 
-const ICON_CLASS = "text-muted-foreground flex [&_svg]:size-6";
+export const OUTCOME_ICON_CLASS = "text-muted-foreground flex [&_svg]:size-6";
 
 /** What starting a goal couldn't do. The way on (an account to create) is `GoalActions`' or the alert's. */
 export function GoalErrorMessage({ error }: { error: GoalError | null }) {
@@ -133,7 +125,7 @@ export function ExplainGoal({
       }
     >
       <TypedGoal goal={goal} />
-      <span aria-hidden="true" className={ICON_CLASS}>
+      <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
         <LightbulbIcon />
       </span>
       <OnboardingHeading>
@@ -164,7 +156,7 @@ export function DeclinedGoal({ goal, onRetry }: { goal: string; onRetry: () => v
       }
     >
       <TypedGoal goal={goal} />
-      <span aria-hidden="true" className={ICON_CLASS}>
+      <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
         <HandHeartIcon />
       </span>
       <OnboardingHeading>
@@ -174,38 +166,6 @@ export function DeclinedGoal({ goal, onRetry }: { goal: string; onRetry: () => v
             "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?",
           )}
         </OnboardingDescription>
-      </OnboardingHeading>
-    </OnboardingColumn>
-  );
-}
-
-export function UnclearGoal({
-  goal,
-  onRetry,
-  reason,
-}: {
-  goal: string;
-  onRetry: () => void;
-  reason?: UnclearReason;
-}) {
-  const { title, description } = useClarification(reason);
-  const t = useExtracted();
-
-  return (
-    <OnboardingColumn
-      bar={
-        <OnboardingActions>
-          <OnboardingPrimaryButton onClick={onRetry}>{t("Edit goal")}</OnboardingPrimaryButton>
-        </OnboardingActions>
-      }
-    >
-      <TypedGoal goal={goal} />
-      <span aria-hidden="true" className={ICON_CLASS}>
-        <MessageCircleQuestionIcon />
-      </span>
-      <OnboardingHeading>
-        <OnboardingTitle>{title}</OnboardingTitle>
-        <OnboardingDescription>{description}</OnboardingDescription>
       </OnboardingHeading>
     </OnboardingColumn>
   );
@@ -293,7 +253,7 @@ export function InstrumentGoal({
     >
       <TypedGoal goal={goal} />
 
-      <span aria-hidden="true" className={ICON_CLASS}>
+      <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
         <GuitarIcon />
       </span>
 
