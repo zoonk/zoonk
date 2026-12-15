@@ -158,7 +158,6 @@ struct SpeakingPaperSection: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .noticeCard()
       .layoutBlock(.card)
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }
   }

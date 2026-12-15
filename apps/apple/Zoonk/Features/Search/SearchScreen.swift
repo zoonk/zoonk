@@ -3,6 +3,10 @@ import SwiftUI
 /// Everything but the catalog comes from cached reads, so typing requests only the debounced
 /// catalog search.
 struct SearchScreen: View {
+  static let prompt = Text(
+    "Search or ask…", tableName: "Search",
+    comment: "Placeholder of the search field that also asks the buddy or starts a goal")
+
   @Environment(AppRouter.self) private var router
   @Environment(CourseCatalogStore.self) private var catalog
   @Environment(ExamStore.self) private var exams
@@ -44,9 +48,7 @@ struct SearchScreen: View {
       text: $query,
       placement: horizontalSizeClass == .compact
         ? .navigationBarDrawer(displayMode: .always) : .automatic,
-      prompt: Text(
-        "Search or ask…", tableName: "Search",
-        comment: "Placeholder of the search field that also asks the buddy or starts a goal")
+      prompt: Self.prompt
     )
     .task(id: query) {
       await searchCatalog()

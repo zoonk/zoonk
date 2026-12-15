@@ -932,7 +932,6 @@ private struct UnpaidPlusView: View {
               .foregroundStyle(.mutedForeground)
           }
         }
-        .listRowBackground(Color.clear)
       }
 
       WebPlusSection(web: web, beside: false)

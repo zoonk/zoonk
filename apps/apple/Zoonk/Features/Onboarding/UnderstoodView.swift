@@ -995,7 +995,6 @@ private struct OutcomeHeader: View {
         description
           .foregroundStyle(.mutedForeground)
       }
-      .listRowBackground(Color.clear)
     }
   }
 }

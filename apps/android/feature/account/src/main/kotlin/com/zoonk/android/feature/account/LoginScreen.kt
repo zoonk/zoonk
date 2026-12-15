@@ -48,7 +48,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
@@ -72,6 +71,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.taskColumn
@@ -133,7 +133,7 @@ fun Methods(
             signIn.finishApple(url?.let(AppLink::appleCallback))
         }
 
-    Title(stringResource(R.string.account_sign_in_title))
+    StepTitle(stringResource(R.string.account_sign_in_title))
     if (signIn.appleExpired) Description(stringResource(R.string.account_sign_in_expired))
 
     if (BuildConfig.GOOGLE_SERVER_CLIENT_ID.isNotEmpty()) {
@@ -218,7 +218,7 @@ fun CodeEntry(
 
     LaunchedEffect(Unit) { focus.requestFocus() }
 
-    Title(stringResource(R.string.account_check_email_title))
+    StepTitle(stringResource(R.string.account_check_email_title))
     Description(stringResource(R.string.account_check_email_description, email))
 
     OutlinedTextField(
@@ -307,7 +307,7 @@ private fun ProfileSetup(
 
 @Composable
 fun ProfileSetupForm(form: ProfileFormViewModel) {
-    Title(stringResource(R.string.account_setup_title))
+    StepTitle(stringResource(R.string.account_setup_title))
     ProfileFields(form, isSetup = true)
     ProfileSaveFailure(form)
     WorkingButton(
@@ -345,11 +345,6 @@ fun AuthColumn(
             )
         }
     }
-}
-
-@Composable
-private fun Title(text: String) {
-    Text(text = text, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
 }
 
 @Composable

@@ -273,7 +273,6 @@ struct LevelTestFlow: View {
             Text(PlacementWaitScreen.laterNote)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
-              .listRowBackground(Color.clear)
           }
         }
       }

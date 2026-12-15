@@ -1205,7 +1205,6 @@ struct MaterialIntentView: View {
         MaterialChips(composer: composer, removable: false)
           .layoutBlock(.graphic)
       }
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
 
       ChoiceRows(

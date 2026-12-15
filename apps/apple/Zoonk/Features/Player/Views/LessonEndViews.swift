@@ -930,14 +930,12 @@ struct LessonWaitingView: View {
           Section {
             page
           }
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
 
           if let shownAlternative {
             Section {
               shownAlternative
             }
-            .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
           }
         }

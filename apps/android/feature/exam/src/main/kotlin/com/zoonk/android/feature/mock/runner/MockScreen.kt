@@ -63,6 +63,7 @@ import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PendingReadout
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -351,14 +352,6 @@ internal fun MockMainButton(
 internal fun MockEyebrow(view: MockExam) {
     val subject = mockSubject(view.shape)
     Eyebrow(if (subject.isEmpty()) stringResource(R.string.mock_label) else stringResource(R.string.mock_label_shape, subject))
-}
-
-@Composable
-internal fun StepTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(text, modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
 }
 
 @Composable
