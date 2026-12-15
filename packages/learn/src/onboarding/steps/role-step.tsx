@@ -7,6 +7,7 @@ import { StepForm } from "./step-form";
 import { TextField } from "./text-field";
 
 type RoleStepProps = {
+  initialRole: { role: string; second: string };
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   purpose: "careerChange" | "work";
@@ -17,10 +18,10 @@ function answer(value: string): string | null {
   return value.trim() || null;
 }
 
-export function RoleStep({ onAnswer, pending, purpose, subject }: RoleStepProps) {
+export function RoleStep({ initialRole, onAnswer, pending, purpose, subject }: RoleStepProps) {
   const t = useExtracted();
-  const [role, setRole] = useState("");
-  const [second, setSecond] = useState("");
+  const [role, setRole] = useState(initialRole.role);
+  const [second, setSecond] = useState(initialRole.second);
   const isCareerChange = purpose === "careerChange";
 
   return (

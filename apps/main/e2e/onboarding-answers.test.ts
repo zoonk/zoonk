@@ -427,3 +427,46 @@ test("a guest whose goal is still being set up gets it back from the start page"
   await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
   await expect(page.getByText("Create a free account to start another goal")).toBeHidden();
 });
+
+test("Back reopens an answered question with the learner's answer, before and after a reload", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await goalFixture({
+    details: { answered: [] },
+    planRevealedAt: null,
+    prompt: `learn algebra ${randomUUID()}`,
+    title: "Learn algebra",
+    userId: noProgressUser.id,
+  });
+
+  await mapGoalSkills({ goalId: goal.id });
+  await page.goto(`/start/${goal.id}`);
+
+  const back = page.getByRole("button", { name: "Back to What you want from it" });
+  const overview = page.getByRole("radio", { name: "Get an overview" });
+  const level = page.getByRole("heading", { name: "How much do you already know?" });
+
+  await overview.click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect(level).toBeVisible();
+
+  await back.click();
+
+  await expect(overview).toBeChecked();
+
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect
+    .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
+    .toMatchObject({ details: { purpose: "overview" } });
+
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(level).toBeVisible();
+
+  await back.click();
+
+  await expect(overview).toBeChecked();
+});

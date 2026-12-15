@@ -55,13 +55,18 @@ function ProfileStep({
   memoryEnabled,
   onAnswer,
   onConditions,
+  onSent,
   pending,
   precheck,
   question,
+  sent,
 }: {
   jobPrefill: string | null;
   memoryEnabled: boolean;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
+  onSent: (draft: ProfileDraft | null) => void;
+  /** What the learner sent from this question this visit, saved or not. */
+  sent: ProfileDraft | null;
   /** The picks stay on the device, only to check rows on the supports screen that follows. */
   onConditions: (picks: string[]) => void;
   pending: boolean;
@@ -72,7 +77,10 @@ function ProfileStep({
   const title = useProfileQuestionTitle(question.id);
   const description = useProfileQuestionDescription(question.id, "onboarding");
 
-  const [draft, setDraft] = useState(() => initialDraft({ jobPrefill, precheck, question }));
+  const [draft, setDraft] = useState(
+    () => sent ?? initialDraft({ jobPrefill, precheck, question }),
+  );
+
   const input = toProfileInput({ draft, from: "onboarding", memoryEnabled, question });
 
   const send = () => {
@@ -84,6 +92,7 @@ function ProfileStep({
       onConditions(draft.picks);
     }
 
+    onSent(draft);
     return onAnswer(input);
   };
 
@@ -94,6 +103,7 @@ function ProfileStep({
       onContinue={() => void send()}
       onSkip={() => {
         onConditions([]);
+        onSent(null);
 
         void onAnswer(declineProfileQuestion(question.id));
       }}
@@ -116,32 +126,46 @@ function ProfileStep({
   );
 }
 
+type SentDrafts = Partial<Record<ProfileQuestionView["id"], ProfileDraft>>;
+
 export type ProfileStepState = {
   onConditions: (picks: string[]) => void;
+  onSent: (question: ProfileQuestionView["id"], draft: ProfileDraft | null) => void;
   precheck: readonly string[];
   progress: ReturnType<typeof getProfileProgress>;
+  sent: SentDrafts;
 };
 
-/** The conditions' picks stay in this run's state only, to check rows on the supports screen next. */
+/**
+ * The conditions' picks stay in this run's state only, to check rows on the supports screen next.
+ * A question Back reopens shows what was sent from it, while this visit's answers still list it.
+ */
 export function useProfileStepState(state: FlowState): ProfileStepState {
   const [conditionPicks, setConditionPicks] = useState<string[]>([]);
+  const [drafts, setDrafts] = useState<SentDrafts>({});
+  const given = new Set<string>(state.queue.given.map((answer) => answer.question));
 
   return {
     onConditions: setConditionPicks,
+    onSent: (question, draft) =>
+      setDrafts((current) => ({ ...current, [question]: draft ?? undefined })),
     precheck:
       state.current === "learningSupport" && state.history.at(-1) === "conditions"
         ? conditionPicks
         : [],
     progress: getProfileProgress(state),
+    sent: Object.fromEntries(Object.entries(drafts).filter(([question]) => given.has(question))),
   };
 }
 
 export function ProfileStepScreen({
   onAnswer,
   onConditions,
+  onSent,
   pending,
   precheck,
   progress,
+  sent,
   step,
   view,
 }: ProfileStepState & {
@@ -160,9 +184,11 @@ export function ProfileStepScreen({
         memoryEnabled={view.profile.memoryEnabled}
         onAnswer={onAnswer}
         onConditions={onConditions}
+        onSent={(draft) => onSent(step, draft)}
         pending={pending}
         precheck={precheck}
         question={question}
+        sent={sent[step] ?? null}
       />
     )
   );

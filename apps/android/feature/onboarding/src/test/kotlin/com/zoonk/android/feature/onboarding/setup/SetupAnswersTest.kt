@@ -4,6 +4,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.PathOnboardingStep.BUDDY
+import com.zoonk.api.models.PathOnboardingStep.CONDITIONS
 import com.zoonk.api.models.PathOnboardingStep.EXAM_CHOICE
 import com.zoonk.api.models.PathOnboardingStep.LEVEL
 import com.zoonk.api.models.PathOnboardingStep.LISTEN
@@ -306,12 +307,32 @@ class SetupAnswersTest {
         )
     }
 
+    @Test
+    fun keepsTheLatestAnswerForBackButNoAnswerAboutTheLearnerOnceSaved() {
+        val saved =
+            start(LEVEL, CONDITIONS, STUDIES, BUDDY)
+                .answer(LEVEL_BASIC)
+                .answer(CONDITIONS_NOTE)
+                .answer(SKIP)
+                .saveNext(CONDITIONS, STUDIES, BUDDY)
+                .saveNext(STUDIES, BUDDY)
+                .saveNext(BUDDY)
+
+        assertEquals(listOf(LEVEL_BASIC), saved.queue.given.map { it.input })
+        assertFalse("Private note" in Json.encodeToString(SetupFlow.serializer(), saved))
+    }
+
     private companion object {
         const val GOAL = "goal"
 
         val LEVEL_BASIC = input("""{"question":"level","level":"basic"}""")
         val LEVEL_ADVANCED = input("""{"question":"level","level":"advanced"}""")
         val SKIP = input("""{"question":"skipProfile","forever":false}""")
+        val CONDITIONS_NOTE =
+            input(
+                """{"question":"conditions","answer":{"declined":false,"consented":true,""" +
+                    """"conditions":[{"condition":"other","note":"Private note"}]}}""",
+            )
         val CERTIFICATE = input("""{"question":"reason","reason":"certificate"}""")
         val TRAVEL = input("""{"question":"reason","reason":"travel"}""")
         val DECIDE_LATER = input("""{"question":"examChoice","choices":null}""")

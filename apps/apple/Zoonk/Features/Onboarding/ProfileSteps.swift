@@ -532,6 +532,8 @@ struct ProfileStep: View {
   let onAnswer: ([String: Any]) -> Void
   /// The conditions Continue leaves for the screen after to check what helps.
   let onPickConditions: ([String]) -> Void
+  /// What Continue sent, for Back to reopen while it saves; Skip sends none.
+  let onSent: (ProfileDraft?) -> Void
 
   @Environment(\.isSavingAnswer) private var isSaving
   @State private var draft: ProfileDraft
@@ -539,12 +541,14 @@ struct ProfileStep: View {
   init(
     question: ProfileQuestionView, context: ProfileScreenContext, draft: ProfileDraft,
     onAnswer: @escaping ([String: Any]) -> Void,
-    onPickConditions: @escaping ([String]) -> Void
+    onPickConditions: @escaping ([String]) -> Void,
+    onSent: @escaping (ProfileDraft?) -> Void
   ) {
     self.question = question
     self.context = context
     self.onAnswer = onAnswer
     self.onPickConditions = onPickConditions
+    self.onSent = onSent
     _draft = State(initialValue: draft)
   }
 
@@ -558,6 +562,7 @@ struct ProfileStep: View {
     let hasAnswer = !draft.isEmpty && draft.isComplete
     let continueWithAnswer = {
       keepConditions()
+      onSent(draft)
       onAnswer(draft.input)
     }
 
@@ -581,6 +586,7 @@ struct ProfileStep: View {
           onPickConditions([])
         }
 
+        onSent(nil)
         onAnswer(draft.skipInput)
       }
     }

@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -213,10 +214,11 @@ internal fun StepHeading(
 @Composable
 internal fun ColumnScope.PurposeStep(
     subject: String,
+    initial: PathOnboardingAnswerInputPurpose.Purpose?,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
-    var purpose by rememberSaveable { mutableStateOf<PathOnboardingAnswerInputPurpose.Purpose?>(null) }
+    var purpose by rememberSaveable { mutableStateOf(initial) }
     val answer = { picked: PathOnboardingAnswerInputPurpose.Purpose ->
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputPurposeValue(
@@ -873,13 +875,17 @@ internal fun ColumnScope.ExamChoiceStep(
     }
 }
 
+/** The learner's own buddy, once setup has saved it, as the buddy question's answer. */
+internal val LocalOwnBuddy = staticCompositionLocalOf<BuddyInput?> { null }
+
 @Composable
 internal fun ColumnScope.BuddyStep(
+    initial: BuddyInput?,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
-    var kind by rememberSaveable { mutableStateOf(BuddyKind.Zu) }
-    val name = rememberTextFieldState()
+    var kind by rememberSaveable { mutableStateOf(initial?.let { BuddyKind.of(it.kind.value) } ?: BuddyKind.Zu) }
+    val name = rememberTextFieldState(initial?.name.orEmpty())
 
     StepForm(
         title = stringResource(R.string.onboarding_buddy_title),
