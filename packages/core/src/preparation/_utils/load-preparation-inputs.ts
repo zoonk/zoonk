@@ -1,4 +1,4 @@
-import { type Attempt, type LearnerSkill, prisma, sql } from "@zoonk/db";
+import { type Attempt, type LearnerSkill, type TransactionClient, prisma, sql } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
@@ -23,10 +23,12 @@ const DONT_KNOW = { dontKnow: true };
 const DONT_KNOW_ANSWER = { answer: { equals: DONT_KNOW } };
 
 async function loadUnseenAnswers({
+  db,
   owners,
   skillIds,
   userId,
 }: {
+  db: TransactionClient;
   owners: ReadonlyMap<string, string>;
   skillIds: string[];
   userId: string;
@@ -37,6 +39,7 @@ async function loadUnseenAnswers({
     columns: sql`answered_at AS "answeredAt", is_correct AS "isCorrect", skill_id AS "skillId",
       NOT from_lesson AS "isCold"`,
     order: "first",
+    tx: db,
     userId,
     where: sql`skill_id = ANY(${skillIds}::uuid[]) AND answer <> ${JSON.stringify(DONT_KNOW)}::jsonb`,
   });
@@ -55,8 +58,16 @@ const SHOWING_ANSWER = {
   ],
 };
 
-async function loadFirstAnswers({ skillIds, userId }: { skillIds: string[]; userId: string }) {
-  const rows = await prisma.attempt.groupBy({
+async function loadFirstAnswers({
+  db,
+  skillIds,
+  userId,
+}: {
+  db: TransactionClient;
+  skillIds: string[];
+  userId: string;
+}) {
+  const rows = await db.attempt.groupBy({
     _min: { answeredAt: true },
     by: ["skillId"],
     where: { ...SHOWING_ANSWER, NOT: DONT_KNOW_ANSWER, skillId: { in: skillIds }, userId },
@@ -143,17 +154,19 @@ function getTestEvents(kind: PreparationTestKind) {
 }
 
 async function loadTests({
+  db,
   goalId,
   test,
   userId,
 }: {
+  db: TransactionClient;
   goalId: string;
   test: GoalTest;
   userId: string;
 }): Promise<{ mocks: MockResult[]; tests: MockResult[] }> {
   const kind = test.kind === "mockExams" && !test.mocksOnly ? "fullReviews" : test.kind;
 
-  const events = await prisma.learningEvent.findMany({
+  const events = await db.learningEvent.findMany({
     orderBy: { endedAt: "desc" },
     select: {
       contentIds: kind === "weeklyChallenges",
@@ -190,10 +203,13 @@ async function loadTests({
   };
 }
 
+/** `db` is a transaction when the measure must see that transaction's own answers and credit. */
 export async function readPreparationInputs({
+  db = prisma,
   facts,
   now,
 }: {
+  db?: TransactionClient;
   facts: Awaited<ReturnType<typeof loadPreparationFacts>>;
   now: Date;
 }) {
@@ -205,10 +221,10 @@ export async function readPreparationInputs({
   );
 
   const [learnerSkills, firstAnswers, answers, tests, weights] = await Promise.all([
-    prisma.learnerSkill.findMany({ where: { skillId: { in: evidenceIds }, userId } }),
-    loadFirstAnswers({ skillIds: evidenceIds, userId }),
-    loadUnseenAnswers({ owners, skillIds: evidenceIds, userId }),
-    loadTests({ goalId, test, userId }),
+    db.learnerSkill.findMany({ where: { skillId: { in: evidenceIds }, userId } }),
+    loadFirstAnswers({ db, skillIds: evidenceIds, userId }),
+    loadUnseenAnswers({ db, owners, skillIds: evidenceIds, userId }),
+    loadTests({ db, goalId, test, userId }),
     facts.weights,
   ]);
 

@@ -1,9 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { gradeTypedItemAnswer } from "../../../learner/_utils/typed-grading";
+import { z } from "zod";
 import { type LearnerAnswer } from "../../../learner/record-learner-answer";
-import { recordLearnerAnswers } from "../../../learner/record-learner-answers";
 import { isStillAsked } from "../../../library/items/item-image";
 import { getItemMarking } from "../../scoring/mock-points";
 import { getPickOutcome } from "../../scoring/partial-credit";
@@ -16,6 +15,17 @@ import { type MockItem, loadMockItems } from "./mock-items";
 import { getAskedItemIds } from "./mock-sections";
 import { type MockSitting } from "./owned-mock";
 
+const questionVerdictSchema = z.object({ credit: z.number(), isCorrect: z.boolean() });
+
+export type QuestionVerdict = z.infer<typeof questionVerdictSchema>;
+
+/** Each sat question's grade, keyed by item id, as the hand-in decided it. */
+export type MockVerdicts = Record<string, QuestionVerdict>;
+
+export function readMockVerdicts(value: unknown): MockVerdicts {
+  return z.record(z.string(), questionVerdictSchema).safeParse(value).data ?? {};
+}
+
 type AskedQuestion = {
   answer: MockAnswer | null;
   durationMs: number;
@@ -24,9 +34,11 @@ type AskedQuestion = {
   section: number;
 };
 
-type GradedQuestion = AskedQuestion & { grade: MockItemGrade };
+export type GradedQuestion = AskedQuestion & { grade: MockItemGrade };
 
-function getPaceMs({ mock, section }: { mock: MockSitting; section: number }): number | null {
+type GradedSitting = Pick<MockSitting, "answers" | "conditions" | "id">;
+
+function getPaceMs({ mock, section }: { mock: GradedSitting; section: number }): number | null {
   const conditions = mock.conditions.sections[section];
 
   return conditions && conditions.questions > 0
@@ -34,102 +46,15 @@ function getPaceMs({ mock, section }: { mock: MockSitting; section: number }): n
     : null;
 }
 
-function isDiagnostic({ grade, mock }: { grade: MockItemGrade; mock: MockSitting }) {
+function isDiagnostic({ grade, mock }: { grade: MockItemGrade; mock: GradedSitting }) {
   return !grade.answered || mock.conditions.purpose === "placement";
 }
 
-function toLearnerAnswer({
-  graded,
-  mock,
-  sessionId,
-  timeZone,
-}: {
-  graded: GradedQuestion;
-  mock: MockSitting;
-  sessionId: string | null;
-  timeZone: string;
-}): LearnerAnswer {
-  const { durationMs, grade, item } = graded;
-  const paceMs = getPaceMs({ mock, section: graded.section });
-  const diagnostic = isDiagnostic({ grade, mock });
-
-  return {
-    answer: grade.recorded,
-    graded: { durationMs, expectedDurationMs: paceMs ?? undefined, isCorrect: grade.isCorrect },
-    itemId: item.id,
-    language: item.language,
-    mistake:
-      grade.answered && !diagnostic
-        ? { questionText: grade.snapshot.question, snapshot: grade.snapshot, timeLimitMs: paceMs }
-        : null,
-    mockExamId: mock.id,
-    purpose: diagnostic ? "diagnostic" : "learning",
-    skillId: item.skillId,
-    studySessionId: sessionId,
-    timeZone,
-    userId: mock.userId,
-  };
-}
-
-async function gradeAsked({
-  asked,
-  mock,
-  practicedLanguage,
-  recorded,
-}: {
-  asked: AskedQuestion;
-  mock: MockSitting;
-  practicedLanguage: string | null;
-  recorded: ReadonlyMap<string, boolean>;
-}): Promise<GradedQuestion> {
-  const { item } = asked;
-
-  const grade = gradeMockItem({ answer: asked.answer, item, mock });
-
-  if (item.format !== "typed" || !grade.answered || grade.isCorrect) {
-    return { ...asked, grade };
-  }
-
-  const text = asked.answer && "text" in asked.answer ? asked.answer.text : "";
-
-  const verdict = recorded.has(item.id)
-    ? { isCorrect: recorded.get(item.id) === true }
-    : await gradeTypedItemAnswer({ item, practicedLanguage, text, userId: mock.userId });
-
-  return {
-    ...asked,
-    grade: { ...grade, credit: Number(verdict.isCorrect), isCorrect: verdict.isCorrect },
-  };
-}
-
-function getGradedQuestions({
-  asked,
-  mock,
-}: {
-  asked: AskedQuestion[];
-  mock: MockSitting;
-}): AskedQuestion[] {
-  return mock.conditions.purpose === "placement"
-    ? asked.filter((question) => question.answer !== null)
-    : asked;
-}
-
-/** What grading reads, loaded alongside the hand-in's other reads. */
-export async function loadMockGrading(mock: MockSitting) {
-  const itemIds = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
-
-  const [items, attempts] = await Promise.all([
-    loadMockItems(itemIds, { reveal: true }),
-    prisma.attempt.findMany({
-      select: { isCorrect: true, itemId: true },
-      where: { mockExamId: mock.id },
-    }),
-  ]);
-
-  const recorded = new Map(
-    attempts.flatMap((attempt) =>
-      attempt.itemId ? [[attempt.itemId, attempt.isCorrect] as const] : [],
-    ),
+/** What grading reads: the asked items with their keys, and their skills' names. */
+export async function loadMockGrading(mock: Pick<MockSitting, "conditions">) {
+  const items = await loadMockItems(
+    getAskedItemIds(mock.conditions).map((entry) => entry.itemId),
+    { reveal: true },
   );
 
   const skills = await prisma.skill.findMany({
@@ -137,29 +62,17 @@ export async function loadMockGrading(mock: MockSitting) {
     where: { id: { in: [...new Set([...items.values()].map((item) => item.skillId))] } },
   });
 
-  return { items, recorded, skillNames: new Map(skills.map((skill) => [skill.id, skill.name])) };
+  return { items, skillNames: new Map(skills.map((skill) => [skill.id, skill.name])) };
 }
 
-type MockGrading = Awaited<ReturnType<typeof loadMockGrading>>;
+export type MockGrading = Awaited<ReturnType<typeof loadMockGrading>>;
 
-export async function gradeMock({
-  areas,
-  grading: { items, recorded, skillNames },
-  mock,
-  practicedLanguage,
-  sessionId,
-  timeZone,
-}: {
-  areas: Map<string, string>;
-  grading: MockGrading;
-  mock: MockSitting;
-  practicedLanguage: string | null;
-  sessionId: string | null;
-  timeZone: string;
-}): Promise<GradedMockAnswer[]> {
-  const allAsked = getAskedItemIds(mock.conditions).flatMap((entry): AskedQuestion[] => {
-    const item = items.get(entry.itemId);
-    const draft = mock.answers.find((answer) => answer.itemId === entry.itemId);
+function listAsked({ grading, mock }: { grading: MockGrading; mock: GradedSitting }) {
+  const drafts = new Map(mock.answers.map((draft) => [draft.itemId, draft]));
+
+  const asked = getAskedItemIds(mock.conditions).flatMap((entry): AskedQuestion[] => {
+    const item = grading.items.get(entry.itemId);
+    const draft = drafts.get(entry.itemId);
     const answer = readMockAnswer(draft?.answer);
 
     return item && isStillAsked({ answered: isMockAnswerPresent(answer), item })
@@ -175,45 +88,128 @@ export async function gradeMock({
       : [];
   });
 
-  const graded = await Promise.all(
-    getGradedQuestions({ asked: allAsked, mock }).map((asked) =>
-      gradeAsked({ asked, mock, practicedLanguage, recorded }),
-    ),
-  );
-
-  await recordLearnerAnswers(
-    graded
-      .filter((question) => !recorded.has(question.item.id))
-      .map((question) => toLearnerAnswer({ graded: question, mock, sessionId, timeZone })),
-  );
-
-  return graded.map((question) => toGraded({ areas, mock, question, skillNames }));
+  // Placement grades only what the learner answered; a blank there says nothing about a skill.
+  return mock.conditions.purpose === "placement"
+    ? asked.filter((question) => question.answer !== null)
+    : asked;
 }
 
-function toGraded({
-  areas,
+/**
+ * Grades every sat question from its draft, in paper order, without calling a model. A typed answer
+ * outside the accepted ones keeps its saved verdict, or waits for one in `unresolved`.
+ */
+export function gradeMockPaper({
+  grading,
   mock,
-  question,
-  skillNames,
+  verdicts,
 }: {
-  areas: Map<string, string>;
-  mock: MockSitting;
-  question: GradedQuestion;
-  skillNames: ReadonlyMap<string, string>;
-}): GradedMockAnswer {
-  const { grade, item, section } = question;
-  const outcome = getPickOutcome({ answered: grade.answered, credit: grade.credit });
+  grading: MockGrading;
+  mock: GradedSitting;
+  verdicts: MockVerdicts;
+}): { questions: GradedQuestion[]; unresolved: string[] } {
+  const unresolved: string[] = [];
 
-  return {
-    area: areas.get(item.skillId) ?? null,
-    credit: grade.credit,
-    durationMs: question.durationMs,
-    flagged: question.flagged,
-    irtItem: item.irt,
-    marking: getItemMarking({ conditions: mock.conditions, itemId: item.id }),
-    outcome,
-    section,
-    skill: { id: item.skillId, name: skillNames.get(item.skillId) ?? "" },
-    timedOut: outcome === "blank" && mock.conditions.timedOutSections.includes(section),
-  };
+  const questions = listAsked({ grading, mock }).map((asked): GradedQuestion => {
+    const grade = gradeMockItem({ answer: asked.answer, item: asked.item, mock });
+    const verdict = verdicts[asked.item.id];
+
+    if (verdict) {
+      return { ...asked, grade: { ...grade, ...verdict } };
+    }
+
+    if (asked.item.format === "typed" && grade.answered && !grade.isCorrect) {
+      unresolved.push(asked.item.id);
+    }
+
+    return { ...asked, grade };
+  });
+
+  return { questions, unresolved };
+}
+
+/** The decided grades; an unresolved typed answer gets none until its verdict comes. */
+export function getMockVerdicts({
+  questions,
+  unresolved,
+}: {
+  questions: readonly GradedQuestion[];
+  unresolved: readonly string[];
+}): MockVerdicts {
+  return Object.fromEntries(
+    questions.flatMap(({ grade, item }) =>
+      unresolved.includes(item.id)
+        ? []
+        : [[item.id, { credit: grade.credit, isCorrect: grade.isCorrect }] as const],
+    ),
+  );
+}
+
+export function toGradedAnswers({
+  areas,
+  grading,
+  mock,
+  questions,
+}: {
+  areas: ReadonlyMap<string, string>;
+  grading: MockGrading;
+  mock: Pick<MockSitting, "conditions">;
+  questions: readonly GradedQuestion[];
+}): GradedMockAnswer[] {
+  return questions.map(({ durationMs, flagged, grade, item, section }) => {
+    const outcome = getPickOutcome({ answered: grade.answered, credit: grade.credit });
+
+    return {
+      area: areas.get(item.skillId) ?? null,
+      credit: grade.credit,
+      durationMs,
+      flagged,
+      irtItem: item.irt,
+      marking: getItemMarking({ conditions: mock.conditions, itemId: item.id }),
+      outcome,
+      section,
+      skill: { id: item.skillId, name: grading.skillNames.get(item.skillId) ?? "" },
+      timedOut: outcome === "blank" && mock.conditions.timedOutSections.includes(section),
+    };
+  });
+}
+
+/** The sat questions as the learner's answers, each answered at the hand-in. */
+export function toLearnerAnswers({
+  answeredAt,
+  mock,
+  questions,
+  sessionId,
+  timeZone,
+  userId,
+}: {
+  answeredAt: Date;
+  mock: GradedSitting;
+  questions: readonly GradedQuestion[];
+  sessionId: string | null;
+  timeZone: string;
+  userId: string;
+}): LearnerAnswer[] {
+  return questions.map((question): LearnerAnswer => {
+    const { durationMs, grade, item } = question;
+    const paceMs = getPaceMs({ mock, section: question.section });
+    const diagnostic = isDiagnostic({ grade, mock });
+
+    return {
+      answer: grade.recorded,
+      answeredAt,
+      graded: { durationMs, expectedDurationMs: paceMs ?? undefined, isCorrect: grade.isCorrect },
+      itemId: item.id,
+      language: item.language,
+      mistake:
+        grade.answered && !diagnostic
+          ? { questionText: grade.snapshot.question, snapshot: grade.snapshot, timeLimitMs: paceMs }
+          : null,
+      mockExamId: mock.id,
+      purpose: diagnostic ? "diagnostic" : "learning",
+      skillId: item.skillId,
+      studySessionId: sessionId,
+      timeZone,
+      userId,
+    };
+  });
 }

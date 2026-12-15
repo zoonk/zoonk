@@ -101,27 +101,57 @@ export async function loadMilestoneCounts(
  * Returns only newly inserted milestones; repeating an award has no effect. Expires no tags: a
  * session's finish keeps its moment and ceremony on screen, so callers expire their own.
  */
-export async function awardMilestones({
-  badges = [],
-  brainPower,
-  brainPowerRewards = [],
-  userId,
-}: {
+type MilestoneRequest = {
   badges?: readonly MilestoneAward[];
   brainPower: { after: number; before: number } | null;
   /** Separately paid rewards retain their own intervals, including across account linking. */
   brainPowerRewards?: readonly BrainPowerReward[];
   userId: string;
-}): Promise<Milestone[]> {
-  const counts = await loadMilestoneCounts(userId);
+};
 
-  const awards = [
+async function listAwards(
+  { badges = [], brainPower, brainPowerRewards = [], userId }: MilestoneRequest,
+  db: TransactionClient,
+): Promise<MilestoneAward[]> {
+  const counts = await loadMilestoneCounts(userId, db);
+
+  return [
     ...getEarnedGlasses(counts),
     ...[...(brainPower ? [brainPower] : []), ...brainPowerRewards].flatMap((reward) =>
       getCrossedMilestones(reward),
     ),
     ...badges,
   ];
+}
+
+function toMilestoneRows(awards: readonly MilestoneAward[], userId: string) {
+  return awards.map((award) => ({
+    ...award,
+    ...(award.kind === "badge" && { earnedAt: new Date() }),
+    userId,
+  }));
+}
+
+/** The same awards inside a learner write that already holds the learner, so they commit with it. */
+export async function awardMilestonesIn(
+  tx: TransactionClient,
+  request: MilestoneRequest,
+): Promise<Milestone[]> {
+  const awards = await listAwards(request, tx);
+
+  if (awards.length === 0) {
+    return [];
+  }
+
+  return tx.milestone.createManyAndReturn({
+    data: toMilestoneRows(awards, request.userId),
+    skipDuplicates: true,
+  });
+}
+
+export async function awardMilestones(request: MilestoneRequest): Promise<Milestone[]> {
+  const { userId } = request;
+  const awards = await listAwards(request, prisma);
 
   if (awards.length === 0) {
     return [];
@@ -142,11 +172,7 @@ export async function awardMilestones({
     await markLearnerChanged(tx, { userId });
 
     const rows = await tx.milestone.createManyAndReturn({
-      data: missing.map((award) => ({
-        ...award,
-        ...(award.kind === "badge" && { earnedAt: new Date() }),
-        userId,
-      })),
+      data: toMilestoneRows(missing, userId),
       skipDuplicates: true,
     });
 

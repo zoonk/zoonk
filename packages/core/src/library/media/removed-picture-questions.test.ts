@@ -10,7 +10,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInBlock, pickItemInMock } from "../../_test-utils/shown-choice";
-import { finishMock } from "../../exams/mocks/finish-mock";
+import { finishAndSettle } from "../../exams/mocks/_test-utils/settle-handed-in";
 import { getMock } from "../../exams/mocks/get-mock";
 import { saveMockAnswer } from "../../exams/mocks/save-mock-answer";
 import { submitMockSection } from "../../exams/mocks/submit-mock-section";
@@ -229,7 +229,7 @@ describe("a question whose picture is removed after a failed check", () => {
 
     await expect(
       submitMockSection({ blockId: mock.id, input: {}, section: 0 }),
-    ).resolves.toStrictEqual({ status: "next" });
+    ).resolves.toMatchObject({ status: "next" });
 
     await save(answered.id);
     await removeImageAsset({ assetId: asset.id });
@@ -250,7 +250,7 @@ describe("a question whose picture is removed after a failed check", () => {
       status: "ready",
     });
 
-    await expect(finishMock({ blockId: mock.id, input: {} })).resolves.toStrictEqual({
+    await expect(finishAndSettle({ blockId: mock.id, input: {} })).resolves.toMatchObject({
       status: "finished",
     });
 
@@ -337,7 +337,7 @@ describe("a question whose picture is removed after a failed check", () => {
 
     await expect(
       submitMockSection({ blockId: mock.id, input: {}, section: 0 }),
-    ).resolves.toStrictEqual({ status: "next" });
+    ).resolves.toMatchObject({ status: "next" });
 
     const view = await getMock(mock.id);
 

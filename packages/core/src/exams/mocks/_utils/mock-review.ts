@@ -4,16 +4,19 @@ import { isStillAsked } from "../../../library/items/item-image";
 import { mockMistakeWhere } from "../../../mistakes/_utils/mock-practice";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { getPickOutcome } from "../../scoring/partial-credit";
+import { type MockAnswer } from "../mock-answer-contract";
 import { type MockConditions } from "../mock-contract";
 import { type MockReviewEntry } from "../mock-view-contract";
-import { gradeMockItem, readRecordedMockAnswer } from "./mock-item-grading";
+import { type QuestionVerdict, readMockVerdicts } from "./grade-mock";
+import { readMockAnswer } from "./mock-answers";
+import { gradeMockItem } from "./mock-item-grading";
 import { type MockItem, loadMockItems, toMockQuestionView } from "./mock-items";
 import { getAskedItemIds, numberMockQuestions } from "./mock-sections";
 import { type MockSitting } from "./owned-mock";
 
 function toEntry({
+  answer,
   area,
-  attempt,
   conditions,
   item,
   mockExamId,
@@ -21,9 +24,10 @@ function toEntry({
   section,
   total,
   unsure,
+  verdict,
 }: {
+  answer: MockAnswer | null;
   area: string | null;
-  attempt: { answer: unknown; isCorrect: boolean };
   conditions: MockConditions;
   item: MockItem;
   mockExamId: string;
@@ -31,15 +35,16 @@ function toEntry({
   section: number;
   total: number;
   unsure: boolean;
+  verdict: QuestionVerdict;
 }): MockReviewEntry | null {
-  if (attempt.isCorrect && !unsure) {
+  if (verdict.isCorrect && !unsure) {
     return null;
   }
 
   const mock = { conditions, id: mockExamId };
-  const grade = gradeMockItem({ answer: readRecordedMockAnswer(attempt.answer), item, mock });
+  const grade = gradeMockItem({ answer, item, mock });
 
-  const outcome = getPickOutcome({ answered: grade.answered, credit: grade.credit });
+  const outcome = getPickOutcome({ answered: grade.answered, credit: verdict.credit });
   const missedOutcome = outcome === "right" ? "wrong" : outcome;
   const shown = toMockQuestionView({ item, mock });
 
@@ -53,38 +58,13 @@ function toEntry({
     itemId: item.id,
     learnerAnswer: grade.snapshot.answer,
     number,
-    outcome: attempt.isCorrect ? "right" : missedOutcome,
+    outcome: verdict.isCorrect ? "right" : missedOutcome,
     question: shown.question,
     section,
     set: shown.set,
     total,
     unsure,
   };
-}
-
-type FinishedMockAnswers = {
-  attempts: { answer: unknown; id: string; isCorrect: boolean; itemId: string | null }[];
-  items: Map<string, MockItem>;
-};
-
-async function loadFinishedAnswers({
-  itemIds,
-  mockExamId,
-  userId,
-}: {
-  itemIds: string[];
-  mockExamId: string;
-  userId: string;
-}): Promise<FinishedMockAnswers> {
-  const [attempts, items] = await Promise.all([
-    prisma.attempt.findMany({
-      select: { answer: true, id: true, isCorrect: true, itemId: true },
-      where: { itemId: { in: itemIds }, mockExamId, userId },
-    }),
-    loadMockItems(itemIds, { reveal: true }),
-  ]);
-
-  return { attempts, items };
 }
 
 export async function loadMockReview({
@@ -102,45 +82,46 @@ export async function loadMockReview({
   const { answers, conditions, id: mockExamId } = mock;
   const asked = getAskedItemIds(conditions);
   const draftsByItem = new Map(answers.map((answer) => [answer.itemId, answer]));
+  const verdicts = readMockVerdicts(mock.verdicts);
 
-  const { attempts, items } = await loadFinishedAnswers({
-    itemIds: asked.map((entry) => entry.itemId),
-    mockExamId,
-    userId,
-  });
+  const items = await loadMockItems(
+    asked.map((entry) => entry.itemId),
+    { reveal: true },
+  );
 
-  const attemptsByItem = new Map(attempts.map((attempt) => [attempt.itemId, attempt]));
   const bySection = Map.groupBy(asked, (entry) => entry.section);
 
   const review = [...bySection].flatMap(([section, entries]) => {
     const satQuestions = entries.filter(({ itemId }) => {
       const item = items.get(itemId);
 
-      // Placement doesn't record attempts for blanks, which still occupied a slot in the running paper.
+      // Placement doesn't grade blanks, which still occupied a slot in the running paper.
       return (
-        attemptsByItem.has(itemId) ||
+        itemId in verdicts ||
         (conditions.purpose === "placement" && item && isStillAsked({ answered: false, item }))
       );
     });
 
     return numberMockQuestions(satQuestions).flatMap(({ number, question, total }) => {
       const item = items.get(question.itemId);
-      const attempt = attemptsByItem.get(question.itemId);
+      const verdict = verdicts[question.itemId];
+      const draft = draftsByItem.get(question.itemId);
 
-      if (!item || !attempt) {
+      if (!item || !verdict) {
         return [];
       }
 
       const reviewed = toEntry({
+        answer: readMockAnswer(draft?.answer),
         area: areas.get(item.skillId) ?? null,
-        attempt,
         conditions,
         item,
         mockExamId,
         number,
         section,
         total,
-        unsure: draftsByItem.get(question.itemId)?.flagged ?? false,
+        unsure: draft?.flagged ?? false,
+        verdict,
       });
 
       return reviewed ? [reviewed] : [];

@@ -1,0 +1,87 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
+import { gradeTypedItemAnswer } from "../../learner/_utils/typed-grading";
+import { gradeMockPaper, loadMockGrading, readMockVerdicts } from "./_utils/grade-mock";
+import { readMockAnswer } from "./_utils/mock-answers";
+import { loadMockItems } from "./_utils/mock-items";
+import { type MockSitting, findMockSitting } from "./_utils/owned-mock";
+
+async function findHandedIn({ mockId, userId }: { mockId: string; userId: string }) {
+  const mock = await findMockSitting(prisma, mockId);
+  return mock?.userId === userId && mock.status === "handedIn" ? mock : null;
+}
+
+/** Internal, for the settlement workflow: the typed answers still waiting for a model's verdict. */
+export async function listMockTypedAnswers(input: {
+  mockId: string;
+  userId: string;
+}): Promise<string[]> {
+  const mock = await findHandedIn(input);
+
+  if (!mock) {
+    return [];
+  }
+
+  const grading = await loadMockGrading(mock);
+  return gradeMockPaper({ grading, mock, verdicts: readMockVerdicts(mock.verdicts) }).unresolved;
+}
+
+async function loadPracticedLanguage(mock: MockSitting): Promise<string | null> {
+  const goal = mock.goalId
+    ? await prisma.goal.findUnique({ select: { targetLanguage: true }, where: { id: mock.goalId } })
+    : null;
+
+  return goal?.targetLanguage ?? null;
+}
+
+/**
+ * Internal, one model call for the settlement workflow: grades a handed-in typed answer outside the
+ * accepted ones and keeps its verdict on the mock. A provider failure throws, so it's never scored
+ * as wrong.
+ */
+export async function gradeMockTypedAnswer({
+  itemId,
+  mockId,
+  userId,
+}: {
+  itemId: string;
+  mockId: string;
+  userId: string;
+}): Promise<void> {
+  const mock = await findHandedIn({ mockId, userId });
+
+  if (!mock || itemId in readMockVerdicts(mock.verdicts)) {
+    return;
+  }
+
+  const [items, practicedLanguage] = await Promise.all([
+    loadMockItems([itemId], { reveal: true }),
+    loadPracticedLanguage(mock),
+  ]);
+
+  const item = items.get(itemId);
+  const answer = readMockAnswer(mock.answers.find((draft) => draft.itemId === itemId)?.answer);
+
+  if (item?.format !== "typed") {
+    return;
+  }
+
+  const verdict = await gradeTypedItemAnswer({
+    // The same claim for a retried grade of one answer, so a retry never takes another grade.
+    claimId: getHashedUuid(`mock-typed:${mockId}:${itemId}`),
+    item,
+    practicedLanguage,
+    text: answer && "text" in answer ? answer.text : "",
+    userId,
+  });
+
+  await prisma.$executeRaw`
+    UPDATE mock_exams
+    SET verdicts = coalesce(verdicts, '{}'::jsonb) || jsonb_build_object(
+      ${itemId}::text,
+      jsonb_build_object('credit', ${Number(verdict.isCorrect)}::int, 'isCorrect', ${verdict.isCorrect}::boolean)
+    )
+    WHERE id = ${mockId}::uuid AND status = 'handedIn'
+  `;
+}

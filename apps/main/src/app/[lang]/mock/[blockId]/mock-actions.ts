@@ -79,9 +79,7 @@ export async function submitMockSectionAction(
   });
 
   // A section already handed in from another tab still shows the mock as it stands.
-  return result.status === "notFound" || result.status === "unauthorized"
-    ? null
-    : readMock(id.data);
+  return "mock" in result ? result.mock : null;
 }
 
 export async function endMockBreakAction(blockId: unknown) {
@@ -148,7 +146,7 @@ export async function finishMockAction(blockId: unknown, timeZone: unknown) {
   }
 
   const result = await finishMock({ blockId: id.data, input: input.data });
-  return result.status === "finished" ? readMock(id.data) : null;
+  return "mock" in result && result.status === "finished" ? result.mock : null;
 }
 
 export async function gradeMockEssaysAction(

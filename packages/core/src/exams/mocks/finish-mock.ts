@@ -1,12 +1,26 @@
 import "server-only";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
-import { endMock } from "./_utils/end-mock";
+import { handInMock } from "./_utils/hand-in-mock";
+import { readHandInView } from "./_utils/hand-in-view";
 import { findOwnedMock } from "./_utils/owned-mock";
-import { type MockTimeZoneInput } from "./mock-contract";
+import { type MockTimeZoneInput, type MockView } from "./mock-contract";
 
-export type FinishMockResult = {
-  status: "expired" | "finished" | "notFound" | "notRunning" | "unauthorized";
-};
+/** `mock` is the sitting as the hand-in left it, ready to show; null when there's none to show. */
+export type FinishMockResult =
+  | { mock: MockView | null; status: "expired" | "finished" | "notRunning" }
+  | { status: "notFound" | "unauthorized" };
+
+function refuseFinish(status: string | undefined): "expired" | "finished" | "notRunning" | null {
+  if (status === "expired") {
+    return "expired";
+  }
+
+  if (status === "handedIn" || status === "finished") {
+    return "finished";
+  }
+
+  return status === "active" ? null : "notRunning";
+}
 
 export async function finishMock({
   blockId,
@@ -23,20 +37,16 @@ export async function finishMock({
 
   const { owned } = found;
   const { mock } = owned;
+  const refused = refuseFinish(mock?.status);
 
-  if (mock?.status === "expired") {
-    return { status: "expired" };
+  if (refused || !mock) {
+    return { mock: await readHandInView({ blockId }), status: refused ?? "notRunning" };
   }
 
-  if (mock?.status !== "active") {
-    return { status: mock?.status === "finished" ? "finished" : "notRunning" };
-  }
-
-  const status = await endMock({
+  const { closed, status } = await handInMock({
     mock,
-    owned,
     timeZone: await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone }),
   });
 
-  return { status };
+  return { mock: await readHandInView({ blockId, closed, owned }), status };
 }

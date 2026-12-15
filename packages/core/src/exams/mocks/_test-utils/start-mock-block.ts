@@ -55,8 +55,14 @@ export async function startMock({
 
   const { owned } = found;
 
-  if (owned.mock && (!owned.block || owned.mock.status === "finished")) {
-    return { status: owned.mock.status === "active" ? "ready" : owned.mock.status };
+  const closed = owned.mock?.status === "finished" || owned.mock?.status === "handedIn";
+
+  if (owned.mock && closed) {
+    return { status: "finished" };
+  }
+
+  if (owned.mock && !owned.block) {
+    return { status: owned.mock.status === "expired" ? "expired" : "ready" };
   }
 
   if (!owned.block) {

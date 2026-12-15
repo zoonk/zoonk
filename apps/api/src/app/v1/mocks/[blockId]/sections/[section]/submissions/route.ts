@@ -1,5 +1,6 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
+import { withApiImageUrls } from "@/lib/file-urls";
 import { mockSectionPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { mockTimeZoneInputSchema } from "@zoonk/core/exams/mocks/mock-contract";
@@ -20,11 +21,19 @@ async function postSubmission(
     section: path.section,
   });
 
-  if (result.status === "next" || result.status === "finished" || result.status === "expired") {
-    return NextResponse.json({ status: result.status });
+  if (!("mock" in result)) {
+    return examError(result);
   }
 
-  return examError({ status: result.status });
+  if (result.status === "notRunning") {
+    return examError({ status: "notRunning" });
+  }
+
+  if (!result.mock) {
+    return examError({ status: "notFound" });
+  }
+
+  return NextResponse.json({ mock: withApiImageUrls(result.mock), status: result.status });
 }
 
 export const POST = withApiErrorBoundary(

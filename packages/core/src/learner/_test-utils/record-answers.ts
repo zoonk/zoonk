@@ -1,12 +1,11 @@
-import "server-only";
 import { prisma } from "@zoonk/db";
-import { markLearnerChanged } from "./_utils/mark-learner-changed";
+import { markLearnerChanged } from "../_utils/mark-learner-changed";
 import {
   type LearnerAnswer,
   type RecordedLearnerAnswer,
   persistLearnerAnswers,
   publishLearnerAnswer,
-} from "./record-learner-answer";
+} from "../record-learner-answer";
 
 /**
  * Commits one learner's answers and notebook changes together, in order, so consecutive answers on

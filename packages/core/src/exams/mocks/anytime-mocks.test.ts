@@ -10,10 +10,11 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
-import { awardMilestones } from "../../milestones/award-milestones";
+import { awardMilestonesIn } from "../../milestones/award-milestones";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { mockPaperKey } from "./_utils/mock-supply-request";
 import { adaptPlanFromMock } from "./adapt-plan-from-mock";
@@ -27,7 +28,7 @@ import { startAnytimeMock } from "./start-anytime-mock";
 
 vi.mock(import("../../milestones/award-milestones"), async (importOriginal) => {
   const actual = await importOriginal();
-  return { ...actual, awardMilestones: vi.fn(actual.awardMilestones) };
+  return { ...actual, awardMilestonesIn: vi.fn(actual.awardMilestonesIn) };
 });
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -352,9 +353,9 @@ describe("mocks taken any time", () => {
 
     await answerSection({ id, rightOn: new Set([question.skillId]) });
 
-    await expect(finishMock({ blockId: id, input: { timeZone: UTC } })).resolves.toStrictEqual({
-      status: "finished",
-    });
+    await expect(finishAndSettle({ blockId: id, input: { timeZone: UTC } })).resolves.toMatchObject(
+      { status: "finished" },
+    );
 
     await expect(finishMock({ blockId: id, input: { timeZone: UTC } })).resolves.toMatchObject({
       status: "finished",
@@ -400,7 +401,7 @@ describe("mocks taken any time", () => {
       const id = started.status === "started" ? started.id : "";
 
       await answerSection({ id, rightOn });
-      await finishMock({ blockId: id, input: { timeZone: UTC } });
+      await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
 
       return readMock(id);
     }
@@ -417,9 +418,9 @@ describe("mocks taken any time", () => {
   it("shows the Energy its credit reached on a retry after the milestones failed", async () => {
     const clean = await answeredMathMock();
 
-    await expect(finishMock({ blockId: clean, input: { timeZone: UTC } })).resolves.toStrictEqual({
-      status: "finished",
-    });
+    await expect(
+      finishAndSettle({ blockId: clean, input: { timeZone: UTC } }),
+    ).resolves.toMatchObject({ status: "finished" });
 
     const once = await readChange(clean);
 
@@ -427,15 +428,15 @@ describe("mocks taken any time", () => {
     expect(once.preparation?.after).toBeGreaterThan(once.preparation?.before ?? 1);
 
     const retried = await answeredMathMock();
-    vi.mocked(awardMilestones).mockRejectedValueOnce(new Error("Connection lost"));
+    vi.mocked(awardMilestonesIn).mockRejectedValueOnce(new Error("Connection lost"));
 
-    await expect(finishMock({ blockId: retried, input: { timeZone: UTC } })).rejects.toThrow(
+    await expect(finishAndSettle({ blockId: retried, input: { timeZone: UTC } })).rejects.toThrow(
       "Connection lost",
     );
 
-    await expect(finishMock({ blockId: retried, input: { timeZone: UTC } })).resolves.toStrictEqual(
-      { status: "finished" },
-    );
+    await expect(
+      finishAndSettle({ blockId: retried, input: { timeZone: UTC } }),
+    ).resolves.toMatchObject({ status: "finished" });
 
     await expect(readChange(retried)).resolves.toStrictEqual(once);
   });
@@ -447,9 +448,9 @@ describe("mocks taken any time", () => {
 
     await answerSection({ id, rightOn: new Set([first?.id ?? ""]) });
 
-    await expect(finishMock({ blockId: id, input: { timeZone: UTC } })).resolves.toStrictEqual({
-      status: "finished",
-    });
+    await expect(finishAndSettle({ blockId: id, input: { timeZone: UTC } })).resolves.toMatchObject(
+      { status: "finished" },
+    );
 
     const mock = await readMock(id);
 
@@ -501,7 +502,7 @@ describe("mocks taken any time", () => {
     const [first] = skills;
     const id = await startMath(goal.id);
     await answerSection({ id, rightOn: new Set([first!.id]) });
-    await finishMock({ blockId: id, input: { timeZone: UTC } });
+    await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
     const before = await readMock(id);
 
     expect(before.adapt?.skip?.lessons).toBe(1);
@@ -998,7 +999,7 @@ describe("an existing mock taken as placement", () => {
       }),
     ]);
 
-    await finishMock({ blockId: id, input: { timeZone: UTC } });
+    await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
 
     const [finished, attempts, mistakes, options] = await Promise.all([
       readMock(id),

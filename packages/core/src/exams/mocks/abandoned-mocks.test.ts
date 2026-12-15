@@ -58,11 +58,11 @@ describe("a mock whose time ran out while the learner was away", () => {
       status: "ready",
     });
 
-    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
+    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toMatchObject({
       status: "expired",
     });
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "expired" });
+    await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({ status: "expired" });
 
     const [attempts, ledger, mistakes, block, sitting] = await Promise.all([
       prisma.attempt.count({ where: { userId: user.id } }),
@@ -88,7 +88,7 @@ describe("a mock whose time ran out while the learner was away", () => {
 
     vi.setSystemTime(afterTheClock({ minutes: 9, running }));
 
-    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
+    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toMatchObject({
       status: "finished",
     });
 
@@ -106,7 +106,7 @@ describe("a mock whose time ran out while the learner was away", () => {
 
     await expect(getMock(blockId)).resolves.toMatchObject({ mock: { status: "running" } });
 
-    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
+    await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toMatchObject({
       status: "finished",
     });
 
@@ -168,7 +168,7 @@ describe("a mock whose time ran out while the learner was away", () => {
 
     await expect(getMock(id)).resolves.toMatchObject({ mock: { status: "running" } });
 
-    await expect(finishMock({ blockId: id, input: {} })).resolves.toStrictEqual({
+    await expect(finishMock({ blockId: id, input: {} })).resolves.toMatchObject({
       status: "finished",
     });
   });

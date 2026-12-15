@@ -102,11 +102,9 @@ export async function loadDayActivity({
       kinds.includes("mock")
         ? client.mockExam.count({
             where: {
-              OR: [
-                { finishedAt: { gte: from, lt: to }, status: "finished" },
-                { handInClaimedAt: { gte: from, lt: to }, status: "active" },
-              ],
+              finishedAt: { gte: from, lt: to },
               goalId,
+              status: { in: ["handedIn", "finished"] },
               userId,
             },
           })

@@ -149,7 +149,7 @@ async function findMockSubject({
       examBlueprint: { select: { language: true } },
       goal: { select: { language: true } },
     },
-    where: { ...opened, status: "finished", userId },
+    where: { ...opened, status: { in: ["handedIn", "finished"] }, userId },
   });
 
   const language = mock?.goal?.language ?? mock?.examBlueprint?.language;

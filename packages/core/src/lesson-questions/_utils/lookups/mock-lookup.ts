@@ -15,7 +15,7 @@ export async function lookUpMocks(goal: Goal): Promise<GoalTutorLookUpResult> {
     // Preserve the mock numbers learners saw on their result screens.
     orderBy: { createdAt: "asc" },
     select: { conditions: true, finishedAt: true, result: true },
-    where: { goalId: goal.id, status: "finished", userId: goal.userId },
+    where: { goalId: goal.id, status: { in: ["handedIn", "finished"] }, userId: goal.userId },
   });
 
   const finished = rows.flatMap((row, index) => {

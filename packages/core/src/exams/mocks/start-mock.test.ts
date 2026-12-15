@@ -7,8 +7,9 @@ import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { settleHandedInMocks } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
-import { completeMock } from "./_utils/complete-mock";
+import { handInMock } from "./_utils/hand-in-mock";
 import { getAskedItemIds } from "./_utils/mock-sections";
 import { findOwnedMock } from "./_utils/owned-mock";
 
@@ -108,7 +109,8 @@ describe("scheduled mock focus", () => {
     await openOtherBlock(blockId);
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 6 * MS_PER_MINUTE));
 
-    await completeMock({ mock: found.owned.mock, owned: found.owned, timeZone: "UTC" });
+    await handInMock({ mock: found.owned.mock, timeZone: "UTC" });
+    await settleHandedInMocks(found.owned.userId);
 
     const completed = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
     const kept = readBlockPayload(completed);

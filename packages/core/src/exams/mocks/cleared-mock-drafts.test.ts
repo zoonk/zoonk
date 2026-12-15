@@ -111,9 +111,9 @@ describe("cleared text in an abandoned mock", () => {
 
       await expect(
         submitMockSection({ blockId: mock.id, input: {}, section: 0 }),
-      ).resolves.toStrictEqual({ status: "expired" });
+      ).resolves.toMatchObject({ status: "expired" });
 
-      await expect(finishMock({ blockId: mock.id, input: {} })).resolves.toStrictEqual({
+      await expect(finishMock({ blockId: mock.id, input: {} })).resolves.toMatchObject({
         status: "expired",
       });
 

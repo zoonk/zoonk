@@ -219,7 +219,7 @@ type SittingProgress = SittingClock & {
   status: MockSittingStatus;
 };
 
-function hasTimeRunOutAway({ mock, now }: { mock: SittingProgress; now: number }): boolean {
+export function hasTimeRunOutAway({ mock, now }: { mock: SittingProgress; now: number }): boolean {
   const { purpose, sections } = mock.conditions;
   const questions = sections.reduce((sum, section) => sum + section.questions, 0);
   const essays = sections.reduce((sum, section) => sum + section.essays.length, 0);

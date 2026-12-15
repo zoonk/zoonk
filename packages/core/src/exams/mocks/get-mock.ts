@@ -87,7 +87,15 @@ function getStatus(mock: MockSitting | null): MockView["status"] {
     return "ready";
   }
 
+  if (mock.status === "handedIn") {
+    return mock.result ? "finished" : "handedIn";
+  }
+
   return mock.status === "active" ? "running" : mock.status;
+}
+
+function isClosed(mock: MockSitting | null): mock is MockSitting {
+  return mock?.status === "handedIn" || mock?.status === "finished";
 }
 
 async function loadFinished({
@@ -99,7 +107,7 @@ async function loadFinished({
   conditions: MockConditions;
   owned: OwnedMock;
 }) {
-  if (owned.mock?.status !== "finished") {
+  if (!isClosed(owned.mock)) {
     return {
       adapt: null,
       essays: [],
@@ -113,18 +121,24 @@ async function loadFinished({
 
   const result = readStoredMockResult(owned.mock.result);
   const reached = keptReachedSchema.safeParse(owned.mock.result).data?.reached ?? NOTHING_REACHED;
+  const settled = owned.mock.status === "finished";
 
+  // What the settlement writes (the plan's offer, the notebook's mistakes) waits for it.
   const [review, offers, { grades, numericBlankItems, views: essays }, practice] =
     await Promise.all([
       loadMockReview({ areas, mock: owned.mock, userId: owned.userId }),
-      loadMockPlanOffers({
-        blueprint: owned.blueprint,
-        goal: owned.goal,
-        purpose: conditions.purpose,
-        result,
-      }),
+      settled
+        ? loadMockPlanOffers({
+            blueprint: owned.blueprint,
+            goal: owned.goal,
+            purpose: conditions.purpose,
+            result,
+          })
+        : null,
       loadMockEssayViews({ areas, mock: owned.mock }),
-      loadPracticeEntries({ mockId: owned.mock.id, skillIds: null, userId: owned.userId }),
+      settled
+        ? loadPracticeEntries({ mockId: owned.mock.id, skillIds: null, userId: owned.userId })
+        : [],
     ]);
 
   return {
@@ -198,25 +212,21 @@ function describeOwner({
   };
 }
 
-/** Accepts a plan's mock's block id or an anytime mock's own id; running questions contain no answers. */
-export async function getMock(blockId: string): Promise<MockViewResult> {
-  const found = await findOwnedMock(blockId);
-
-  if (found.status !== "ready") {
-    return found;
-  }
-
-  const { owned } = found;
-  const { mock } = owned;
-
-  if (!mock) {
-    return { status: "notFound" };
-  }
-
+/** The view of an owned mock that has started, as read or as a hand-in just closed it. */
+export async function buildMockView({
+  blockId,
+  mock,
+  owned: read,
+}: {
+  blockId: string;
+  mock: MockSitting;
+  owned: OwnedMock;
+}): Promise<MockView> {
+  const owned = { ...read, mock };
   const { conditions } = mock;
 
   const { areas, colorFor, year } = await loadMockAreas(owned);
-  const running = mock?.status === "active" ? mock : null;
+  const running = mock.status === "active" ? mock : null;
 
   const breakUntil =
     running && running.sectionStartedAt.getTime() > Date.now() ? running.sectionStartedAt : null;
@@ -229,59 +239,71 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       loadAskedTypedParts(getAskedItemIds(conditions).map((entry) => entry.itemId)),
       loadMockSpeaking(mock),
       loadMockMissionMoment({ mock, timeZone: getAnswerTimeZone({ goal: owned.goal }) }),
-      mock?.status === "finished"
+      mock.status === "finished"
         ? loadResultMoments(owned.userId, prefersGlasses(mock.result, "goggles"))
         : NO_RESULT_MOMENTS,
       loadMockWeek(mock),
     ]);
 
   return {
-    mock: {
-      ...describeOwner({ conditions, owned, result: finished.result, typed, year }),
-      adapt: finished.adapt,
-      blockId,
-      brainPower: BRAIN_POWER_BONUS.weeklyChallenge,
-      breakUntil: breakUntil?.toISOString() ?? null,
-      ...moments,
-      checklist: [...MOCK_CHECKLIST],
-      current,
-      day: conditions.day,
-      essays: finished.essays,
-      examQuestions: conditions.examQuestions,
-      fullLength: conditions.fullLength,
-      minutes: conditions.sections.reduce((sum, section) => sum + section.minutes, 0),
-      missionMoment,
-      mistakes: finished.mistakes,
-      number,
-      pacing: conditions.pacing,
-      planItemId: owned.payload.planItemId,
-      practiceAvailable: finished.practiceAvailable,
-      purpose: conditions.purpose,
-      questions: conditions.sections.reduce((sum, section) => sum + section.questions, 0),
-      reached: finished.reached,
-      result: finished.result && {
-        ...finished.result,
-        areas: colorExamAreas({ areas: finished.result.areas, colorFor }),
-      },
-      reusedQuestions: conditions.reused,
-      review: finished.review,
-      scoring: conditions.scoring,
-      sections: toSectionViews({
-        colorFor,
-        conditions,
-        current: running ? running.sectionIndex : null,
-        finished: mock?.status === "finished",
-      }),
-      shape: conditions.shape,
-      speaking,
-      startTime: conditions.startTime,
-      status: getStatus(mock),
-      timeZone: conditions.timeZone,
-      verdict:
-        finished.result &&
-        getMockVerdict({ result: finished.result, subjects: owned.structure?.subjects ?? [] }),
-      week,
+    ...describeOwner({ conditions, owned, result: finished.result, typed, year }),
+    adapt: finished.adapt,
+    blockId,
+    brainPower: BRAIN_POWER_BONUS.weeklyChallenge,
+    breakUntil: breakUntil?.toISOString() ?? null,
+    ...moments,
+    checklist: [...MOCK_CHECKLIST],
+    current,
+    day: conditions.day,
+    essays: finished.essays,
+    examQuestions: conditions.examQuestions,
+    fullLength: conditions.fullLength,
+    minutes: conditions.sections.reduce((sum, section) => sum + section.minutes, 0),
+    missionMoment,
+    mistakes: finished.mistakes,
+    number,
+    pacing: conditions.pacing,
+    planItemId: owned.payload.planItemId,
+    practiceAvailable: finished.practiceAvailable,
+    purpose: conditions.purpose,
+    questions: conditions.sections.reduce((sum, section) => sum + section.questions, 0),
+    reached: finished.reached,
+    result: finished.result && {
+      ...finished.result,
+      areas: colorExamAreas({ areas: finished.result.areas, colorFor }),
     },
+    reusedQuestions: conditions.reused,
+    review: finished.review,
+    scoring: conditions.scoring,
+    sections: toSectionViews({
+      colorFor,
+      conditions,
+      current: running ? running.sectionIndex : null,
+      finished: isClosed(mock),
+    }),
+    settling: mock.status === "handedIn",
+    shape: conditions.shape,
+    speaking,
+    startTime: conditions.startTime,
+    status: getStatus(mock),
+    timeZone: conditions.timeZone,
+    verdict:
+      finished.result &&
+      getMockVerdict({ result: finished.result, subjects: owned.structure?.subjects ?? [] }),
+    week,
+  };
+}
+
+/** Accepts a plan's mock's block id or an anytime mock's own id; running questions contain no answers. */
+export async function getMock(blockId: string): Promise<MockViewResult> {
+  const found = await findOwnedMock(blockId);
+
+  if (found.status !== "ready" || !found.owned.mock) {
+    return found.status === "ready" ? { status: "notFound" } : found;
+  }
+
+  return {
+    mock: await buildMockView({ blockId, mock: found.owned.mock, owned: found.owned }),
     status: "ready",
   };
 }

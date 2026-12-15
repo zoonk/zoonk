@@ -11,8 +11,8 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
-import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 
 async function setDayMissions({
@@ -37,7 +37,9 @@ async function sitMock(blockId: string) {
   await startMock({ blockId, input: {} });
   await answerRight({ blockId, count: 3 });
 
-  await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
+  await expect(finishAndSettle({ blockId, input: {} })).resolves.toMatchObject({
+    status: "finished",
+  });
 }
 
 async function readMoment(blockId: string) {
@@ -79,7 +81,9 @@ describe("a mock's mission moment", () => {
 
     const progress = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
 
-    await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "finished" });
+    await expect(finishAndSettle({ blockId, input: {} })).resolves.toMatchObject({
+      status: "finished",
+    });
 
     await expect(
       prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),

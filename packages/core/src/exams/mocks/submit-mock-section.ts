@@ -4,18 +4,20 @@ import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { isStillAsked } from "../../library/items/item-image";
 import { routeNextModule } from "../scoring/adaptive-routing";
-import { endMock, withSectionTimeout } from "./_utils/end-mock";
+import { handInMock, withSectionTimeout } from "./_utils/hand-in-mock";
+import { readHandInView } from "./_utils/hand-in-view";
 import { readMockAnswer } from "./_utils/mock-answers";
 import { gradeMockItem } from "./_utils/mock-item-grading";
 import { spendSection } from "./_utils/mock-item-uses";
 import { type MockItem, loadMockItems } from "./_utils/mock-items";
 import { type MockSitting, findMockSitting, findOwnedMock } from "./_utils/owned-mock";
 import { isMockAnswerPresent } from "./mock-answer-presence";
-import { type MockConditions, type MockTimeZoneInput } from "./mock-contract";
+import { type MockConditions, type MockTimeZoneInput, type MockView } from "./mock-contract";
 
-export type SubmitMockSectionResult = {
-  status: "expired" | "finished" | "next" | "notFound" | "notRunning" | "unauthorized";
-};
+/** `mock` is the sitting as the hand-in left it, ready to show; null when there's none to show. */
+export type SubmitMockSectionResult =
+  | { mock: MockView | null; status: "expired" | "finished" | "next" | "notRunning" }
+  | { status: "notFound" | "unauthorized" };
 
 function scoreModule({
   itemIds,
@@ -92,8 +94,12 @@ function refuseHandIn({
   now: Date;
   section: number;
 }): "expired" | "finished" | "notRunning" | null {
-  if (mock?.status === "expired" || mock?.status === "finished") {
-    return mock.status;
+  if (mock?.status === "expired") {
+    return "expired";
+  }
+
+  if (mock?.status === "handedIn" || mock?.status === "finished") {
+    return "finished";
   }
 
   const running = mock?.status === "active" && mock.sectionIndex === section;
@@ -122,12 +128,13 @@ export async function submitMockSection({
   const refused = refuseHandIn({ mock, now: new Date(), section });
 
   if (refused || !mock) {
-    return { status: refused ?? "notRunning" };
+    return { mock: await readHandInView({ blockId }), status: refused ?? "notRunning" };
   }
 
   if (section >= mock.conditions.sections.length - 1) {
     const timeZone = await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone });
-    return { status: await endMock({ mock, owned, timeZone }) };
+    const { closed, status } = await handInMock({ mock, timeZone });
+    return { mock: await readHandInView({ blockId, closed, owned }), status };
   }
 
   const routed = findRoutedModule(mock);
@@ -163,5 +170,5 @@ export async function submitMockSection({
     return "next" as const;
   });
 
-  return { status };
+  return { mock: await readHandInView({ blockId }), status };
 }

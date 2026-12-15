@@ -159,7 +159,8 @@ async function confirmAdmission(
   if (conditions.origin === "mock" && mockExamId) {
     const finished = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM mock_exams
-      WHERE id = ${mockExamId}::uuid AND user_id = ${userId}::uuid AND status = 'finished'
+      WHERE id = ${mockExamId}::uuid AND user_id = ${userId}::uuid
+        AND status IN ('handedIn', 'finished')
         AND conditions->>'writingAdmissionId' = ${conditions.admissionId}
       FOR SHARE
     `;

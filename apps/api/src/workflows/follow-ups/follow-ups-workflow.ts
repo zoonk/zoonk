@@ -45,6 +45,11 @@ import {
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
 import { refreshPathStep } from "./steps/refresh-path-step";
+import {
+  gradeMockTypedAnswerStep,
+  listMockTypedAnswersStep,
+  settleMockStep,
+} from "./steps/settle-mock-steps";
 import { settleTestOutPlansStep } from "./steps/settle-test-out-plans-step";
 
 const MAX_PASSES = 20;
@@ -102,6 +107,21 @@ async function placeExamSkills({
   await placeExamSkillsStep(input, userId);
 }
 
+/**
+ * A handed-in mock's typed answers that need a model, one call per step, then its settlement. The
+ * row ends only once the settlement returns, so a failure leaves it owed.
+ */
+async function settleHandedInMock(followUp: Extract<OwedFollowUp, { kind: "settleMock" }>) {
+  const { input, userId } = followUp;
+  const typed = await listMockTypedAnswersStep({ mockId: input.mockId, userId });
+
+  await Promise.all(
+    typed.map((itemId) => gradeMockTypedAnswerStep({ itemId, mockId: input.mockId, userId })),
+  );
+
+  await settleMockStep({ ...input, userId });
+}
+
 /** `start()` in a workflow is a step, so a replay never starts the same run twice. */
 // oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind start its workflow.
 async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
@@ -118,6 +138,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return retryPlanConflicts(refreshPathStep, followUp.input);
     case "catchUpMockReplan":
       return retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
+    case "settleMock":
+      return settleHandedInMock(followUp);
     case "prepareMockSupply":
       return startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
     case "prepareGoalLessons":

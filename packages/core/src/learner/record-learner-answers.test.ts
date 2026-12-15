@@ -4,7 +4,7 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { type LearnerAnswer } from "./record-learner-answer";
-import { recordLearnerAnswers } from "./record-learner-answers";
+import { recordLearnerAnswers } from "./_test-utils/record-answers";
 
 const TIME_ZONE = "America/Sao_Paulo";
 const DAY_MS = 86_400_000;

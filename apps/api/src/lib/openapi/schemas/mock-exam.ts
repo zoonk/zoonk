@@ -245,6 +245,12 @@ export const mockViewResponseSchema = z
     sessionId: uuidSchema()
       .nullable()
       .meta({ description: "The study session it was played in; null for a mock taken any time" }),
+    settling: z
+      .boolean()
+      .meta({
+        description:
+          "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `adapt`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false. Read the mock again until then",
+      }),
     shape: mockShapeSchema
       .nullable()
       .meta({ description: "What a mock taken any time sits; null for the plan's own" }),
@@ -257,10 +263,10 @@ export const mockViewResponseSchema = z
       }),
     startTime: clockTimeSchema.nullable(),
     status: z
-      .enum(["ready", "running", "finished", "expired"])
+      .enum(["ready", "running", "handedIn", "finished", "expired"])
       .meta({
         description:
-          "`expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires",
+          "`handedIn`: handed in, with a typed answer still being graded, so it has no `result` yet; read the mock again until it's `finished`. `expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires",
       }),
     timeZone: z.string().nullable(),
     trueFalseLabels: trueFalseLabelsSchema,
@@ -275,11 +281,14 @@ export const mockEssayGradesResponseSchema = z
 
 export const mockStepResponseSchema = z
   .object({
+    mock: mockViewResponseSchema.meta({
+      description: "The mock as the step left it, the same as GET /v1/mocks/{blockId}",
+    }),
     status: z
       .enum(["next", "finished", "expired"])
       .meta({
         description:
-          "`expired`: its time ran out while the learner was away, so nothing was handed in or graded (GET the mock to show it)",
+          "`expired`: its time ran out while the learner was away, so nothing was handed in or graded",
       }),
   })
   .meta({ id: "MockStep" });
