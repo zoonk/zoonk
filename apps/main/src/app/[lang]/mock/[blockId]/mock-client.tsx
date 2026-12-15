@@ -24,8 +24,13 @@ import { MockSkeleton } from "./mock-skeleton";
 
 type MockProps = { againHref: string; continueHref: string; mock: MockView; tutor: TutorViewer };
 
+/** A handed-in mock, graded or still waiting for a typed answer's grade. */
 function isResult(body: unknown): body is MockView {
-  return isJsonObject(body) && body.status === "finished" && Array.isArray(body.essays);
+  return (
+    isJsonObject(body) &&
+    (body.status === "finished" || body.status === "handedIn") &&
+    Array.isArray(body.essays)
+  );
 }
 
 async function readResult(blockId: string): Promise<MockView | null> {

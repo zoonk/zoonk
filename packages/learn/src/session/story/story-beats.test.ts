@@ -196,6 +196,36 @@ describe(getEarnedBeats, () => {
   );
 });
 
+describe("a mock's earned screens", () => {
+  it("open on the week's rings when the mock made its day studied, before the Energy it reached", () => {
+    const days = Array.from({ length: 7 }, (_, index) => ({
+      date: `2026-12-${String(14 + index).padStart(2, "0")}`,
+      studied: index === 1,
+    }));
+
+    const week = {
+      days,
+      id: "week:mock",
+      kind: "week",
+      reminder: null,
+      today: "2026-12-15",
+    } as const;
+
+    expect(
+      kinds(
+        getEarnedBeats({
+          ceremony: null,
+          certificates: [],
+          id: "mock",
+          missions: null,
+          reached: { ...NOTHING_REACHED, energy: 60 },
+          week,
+        }),
+      ),
+    ).toStrictEqual(["week", "energy"]);
+  });
+});
+
 describe(getLessonStoryBeats, () => {
   const result = {
     brainPower: 12,

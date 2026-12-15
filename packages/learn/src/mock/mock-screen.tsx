@@ -35,7 +35,7 @@ function MockGrading() {
       footer={
         <TaskActions>
           <TaskMainButton
-            busy={runner.busy === "finish"}
+            busy={runner.busy === "finish" || runner.view.status === "handedIn"}
             disabled={runner.pending}
             onClick={() => void runner.finish()}
           >
@@ -102,6 +102,11 @@ function MockStage() {
     return <MockResultView />;
   }
 
+  // Handed in with a typed answer still being graded: its score follows on its own.
+  if (view.status === "handedIn") {
+    return <MockGrading />;
+  }
+
   if (view.breakUntil && !view.current) {
     return <MockBreak until={view.breakUntil} />;
   }
@@ -131,7 +136,8 @@ export function MockScreen({
   mock: MockView;
 }) {
   const runner = useMockRunner({ actions, initial: mock });
-  const openedFinished = useFirstValue(mock.status === "finished");
+  // A result still settling when opened plays what it earned once it settles.
+  const openedFinished = useFirstValue(mock.status === "finished" && !mock.settling);
 
   return (
     <MockProvider value={{ actions, ask, buddy, hrefs, runner }}>

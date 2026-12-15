@@ -1,14 +1,16 @@
 "use client";
 
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";
-import { StepCard } from "../_components/step-card";
-import { Steps, type StepsItem } from "../_components/steps";
+import { useEffect, useEffectEvent, useState } from "react";
+import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
+import { Steps, type StepsItem, useStepsShown } from "../_components/steps";
 import { TaskAsideSection } from "../_components/task-layout";
 import { hasShareMoved } from "../_utils/share-moved";
-import { ResultStory } from "../session/story/result-story";
+import { type ResultPage, ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
-import { type TaskFrameAside } from "../shell/task-frame";
+import { type TaskFrameAside, TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
 import { useMockTitle } from "./mock-labels";
 import { MockResultActions, MockResultContinue } from "./mock-result-actions";
@@ -188,37 +190,63 @@ function useResultAside({
   };
 }
 
+/** The plan step's place while the hand-in's settlement measures the preparation. */
+function MockPlanPending() {
+  const t = useExtracted();
+
+  return (
+    <StepCard aria-busy="true">
+      <StepHeader className="w-full gap-3">
+        <p className="text-muted-foreground text-sm">{t("Your preparation")}</p>
+        <StepTitle className="w-full">
+          <Spinner aria-hidden="true" />
+        </StepTitle>
+      </StepHeader>
+    </StepCard>
+  );
+}
+
 /**
  * CSS picks between the phone's steps and the wide page, so the server already draws the one for
- * the screen's width.
+ * the screen's width. A mock with a goal always ends its phone steps on the plan step, so the
+ * steps it shows first never change once its settlement measures the preparation.
  */
 function useResultSteps(result: MockResult) {
   const { runner } = useMockScreen();
+  const { view } = runner;
   const essays = useEssayItems();
   const speaking = useSpeakingItems();
-  const change = usePlanChange(runner.view.adapt);
+  const change = usePlanChange(view.adapt);
 
-  const preparation =
-    result.preparation && hasShareMoved(result.preparation) ? result.preparation : null;
+  const moved = result.preparation && hasShareMoved(result.preparation) ? result.preparation : null;
+
+  const planChanged = hasPlanChange(change) || Boolean(result.movedTopics);
 
   const has: Record<MockResultPart, boolean> = {
     essays: essays.length > 0,
-    plan: preparation !== null || hasPlanChange(change) || Boolean(result.movedTopics),
+    plan: view.goalId !== null || planChanged,
     score: result.total > 0 || (essays.length === 0 && speaking.length === 0),
     speaking: speaking.length > 0,
   };
 
-  const aside = useResultAside({ change, has, preparation, result });
+  const aside = useResultAside({
+    change,
+    has: { ...has, plan: moved !== null || planChanged },
+    preparation: moved,
+    result,
+  });
 
   const parts: Record<MockResultPart, StepsItem[]> = {
     essays,
     plan: [
       {
-        content: (
+        content: view.settling ? (
+          <MockPlanPending />
+        ) : (
           <MockPlanStep
             change={change}
             movedTopics={result.movedTopics}
-            preparation={preparation}
+            preparation={result.preparation}
           />
         ),
         finalAction: change.open && hasPlanChange(change) && <MockPlanAccept change={change} />,
@@ -239,19 +267,57 @@ function useResultSteps(result: MockResult) {
   return { aside, items };
 }
 
+/**
+ * The report's way on. Continue pressed while the mock still settles waits, then goes on by itself
+ * to what it earned; with nothing earned it stays Continue, so the button never turns into another
+ * action under the learner's finger.
+ */
+function MockFinalAction({ page }: { page: ResultPage }) {
+  const t = useExtracted();
+  const { hrefs, runner } = useMockScreen();
+  const shown = useStepsShown();
+  const [queued, setQueued] = useState(false);
+  const { settling } = runner.view;
+  const goOn = useEffectEvent(() => page.advance?.(shown));
+
+  useEffect(() => {
+    if (queued && !settling && page.advance) {
+      goOn();
+    }
+  }, [page.advance, queued, settling]);
+
+  if (settling || (queued && page.advance)) {
+    return (
+      <TaskMainButton busy={queued} onClick={() => setQueued(true)}>
+        {t("Continue")}
+      </TaskMainButton>
+    );
+  }
+
+  if (queued) {
+    return <TaskMainLink href={hrefs.continue}>{t("Continue")}</TaskMainLink>;
+  }
+
+  return page.next ?? <MockResultActions />;
+}
+
 function MockResultSteps({ result }: { result: MockResult }) {
   const title = useMockTitle();
   const { ask, buddy, hrefs, runner } = useMockScreen();
   const { aside, items } = useResultSteps(result);
   const { view } = runner;
 
-  const earned = getEarnedBeats({
-    ceremony: view.ceremony,
-    certificates: view.certificates,
-    id: view.blockId,
-    missions: view.missionMoment,
-    reached: view.reached,
-  });
+  // What it earned is known once it settles; until then the report has nothing after it.
+  const earned = view.settling
+    ? []
+    : getEarnedBeats({
+        ceremony: view.ceremony,
+        certificates: view.certificates,
+        id: view.blockId,
+        missions: view.missionMoment,
+        reached: view.reached,
+        week: view.week,
+      });
 
   return (
     <ResultStory
@@ -264,12 +330,13 @@ function MockResultSteps({ result }: { result: MockResult }) {
     >
       {(page) => (
         <Steps
-          after={page.after}
+          // The report counts its own steps; what it earned counts itself after Continue.
+          after={0}
           aside={aside}
           ask={ask}
           exitHref={hrefs.exit}
-          finalAction={page.next ?? <MockResultActions />}
-          finalSecondAction={page.next ? null : <MockResultContinue />}
+          finalAction={<MockFinalAction page={page} />}
+          finalSecondAction={page.next || view.settling ? null : <MockResultContinue />}
           headerEnd={<MockResultDetails result={result} />}
           items={items}
           startAtEnd={page.startAtEnd}
