@@ -24,6 +24,7 @@ import {
   readStoredMockResult,
 } from "../mock-contract";
 import { gradeMock } from "./grade-mock";
+import { keepPreparationBefore, keepSettledReached } from "./kept-hand-in";
 import { readMockEssayText } from "./mock-answers";
 import { loadSkillAreas } from "./mock-candidates";
 import { MOCK_BLANK_ANSWER } from "./mock-item-grading";
@@ -46,6 +47,12 @@ async function measureGoalPreparation({
   const inputs = await loadPreparationInputs({ goalId, now, userId });
 
   return measurePreparation({ ...inputs, asOf: now }).value;
+}
+
+/** Kept before any answer is recorded, so a retry compares against the same start. */
+async function measureBeforeHandIn(mock: MockSitting): Promise<number | null> {
+  const measured = await measureGoalPreparation({ goalId: mock.goalId, userId: mock.userId });
+  return measured === null ? null : keepPreparationBefore({ measured, mockId: mock.id });
 }
 
 /** Only a placement mock reads these here; any other mock's path refresh reads its own. */
@@ -223,7 +230,7 @@ export async function completeMock({
   const areas = mock.goalId ? await loadSkillAreas(mock.goalId) : new Map<string, string>();
 
   const [before, previous, toRelearn] = await Promise.all([
-    measureGoalPreparation({ goalId: mock.goalId, userId: mock.userId }),
+    measureBeforeHandIn(mock),
     loadPreviousMeasure(mock),
     loadMockSkillsToRelearn(mock),
   ]);
@@ -236,7 +243,11 @@ export async function completeMock({
     timeZone,
   });
 
-  const reached = await settleMock({ graded, mock, owned, timeZone });
+  const reached = await keepSettledReached({
+    mockId: mock.id,
+    reached: await settleMock({ graded, mock, owned, timeZone }),
+  });
+
   const after = await measureGoalPreparation({ goalId: mock.goalId, userId: mock.userId });
   const spentMs = graded.reduce((sum, answer) => sum + answer.durationMs, 0);
 

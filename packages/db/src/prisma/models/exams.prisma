@@ -8,30 +8,34 @@ enum MockExamStatus {
 /// item set id (`{ "<setId>": 1 }`), so another tab or device can't play past the exam's limit.
 /// `handInClaimedAt` marks the request grading a hand-in: duplicates wait for its result.
 model MockExam {
-  id               String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId           String                 @map("user_id") @db.Uuid
-  user             User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  goalId           String?                @map("goal_id") @db.Uuid
-  goal             Goal?                  @relation(fields: [goalId], references: [id], onDelete: SetNull)
-  blockId          String?                @unique @map("block_id") @db.Uuid
-  block            StudySessionBlock?     @relation(fields: [blockId], references: [id], onDelete: SetNull)
-  examBlueprintId  String?                @map("exam_blueprint_id") @db.Uuid
-  examBlueprint    ExamBlueprint?         @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull)
-  status           MockExamStatus         @default(active)
-  conditions       Json
-  sectionIndex     Int                    @default(0) @map("section_index") @db.SmallInt
-  sectionStartedAt DateTime               @map("section_started_at")
-  startedAt        DateTime               @default(now()) @map("started_at")
-  finishedAt       DateTime?              @map("finished_at")
-  handInClaimedAt  DateTime?              @map("hand_in_claimed_at")
-  result           Json?
-  listeningPlays   Json                   @default("{}") @map("listening_plays")
-  createdAt        DateTime               @default(now()) @map("created_at")
-  updatedAt        DateTime               @default(now()) @updatedAt @map("updated_at")
-  itemUses         MockItemUse[]
-  answers          MockExamAnswer[]
-  attempts         Attempt[]
-  questionThreads  LessonQuestionThread[]
+  id                String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId            String                 @map("user_id") @db.Uuid
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId            String?                @map("goal_id") @db.Uuid
+  goal              Goal?                  @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  blockId           String?                @unique @map("block_id") @db.Uuid
+  block             StudySessionBlock?     @relation(fields: [blockId], references: [id], onDelete: SetNull)
+  examBlueprintId   String?                @map("exam_blueprint_id") @db.Uuid
+  examBlueprint     ExamBlueprint?         @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull)
+  status            MockExamStatus         @default(active)
+  conditions        Json
+  sectionIndex      Int                    @default(0) @map("section_index") @db.SmallInt
+  sectionStartedAt  DateTime               @map("section_started_at")
+  startedAt         DateTime               @default(now()) @map("started_at")
+  finishedAt        DateTime?              @map("finished_at")
+  handInClaimedAt   DateTime?              @map("hand_in_claimed_at")
+  /// Measured before a hand-in records any answer, so a hand-in retried after a failure still shows the change.
+  preparationBefore Float?                 @map("preparation_before")
+  /// What the hand-in's first settlement reached (a belt level, an Energy step): a retried settlement replays without it.
+  settledReached    Json?                  @map("settled_reached")
+  result            Json?
+  listeningPlays    Json                   @default("{}") @map("listening_plays")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @default(now()) @updatedAt @map("updated_at")
+  itemUses          MockItemUse[]
+  answers           MockExamAnswer[]
+  attempts          Attempt[]
+  questionThreads   LessonQuestionThread[]
 
   @@index([userId, goalId, finishedAt])
   @@index([goalId])
