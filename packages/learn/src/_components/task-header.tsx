@@ -341,7 +341,7 @@ export function TaskHeaderSegments({
   );
 }
 
-/** Follows the `with-aside` variant in `@zoonk/ui`'s `globals.css`; use it only for behavior. */
+/** Follows the `with-aside` variant in `@zoonk/ui`'s `theme.css`; use it only for behavior. */
 export function useTaskAsideShown(): boolean {
   return useSidebarOpen("end");
 }
