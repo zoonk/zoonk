@@ -2,8 +2,13 @@ import SwiftUI
 
 /// Main's `useNoticeDayText`: the exam's day as its notice or official calendar gives it, or its
 /// likely day.
-func planNoticeDayText(date: String, estimated: Bool) -> Text {
-  let day = PlanDate.format(date, .sentence, today: PlanDate.today())
+func planNoticeDayText(date: String, dayNumber: Int?, estimated: Bool) -> Text {
+  let formatted = PlanDate.format(date, .sentence, today: PlanDate.today())
+  let day =
+    dayNumber.map { number in
+      let label = String(localized: "Day \(number)", table: "Exam", comment: "An exam day")
+      return "\(label) · \(formatted)"
+    } ?? formatted
 
   if estimated {
     return Text("The exam's likely date is \(day).", tableName: "Plan")
@@ -14,13 +19,20 @@ func planNoticeDayText(date: String, estimated: Bool) -> Text {
 
 /// Main's `UseDateButton`: takes the notice's day as the exam's date.
 struct UseDateButton: View {
+  var date: String?
   var isBusy = false
   var size: ControlSize = .small
   let action: () -> Void
 
   var body: some View {
     BusyButton(isBusy: isBusy, icon: .setDate, action: action) {
-      Text("Use this date", tableName: "Plan", comment: "Takes the notice's day as the date")
+      if let date {
+        Text(
+          "Use \(PlanDate.format(date, .sentence, today: PlanDate.today()))", tableName: "Exam",
+          comment: "[date-button] The date the plan will use")
+      } else {
+        Text("Use this date", tableName: "Plan", comment: "Takes the notice's day as the date")
+      }
     }
     .buttonStyle(.outline)
     .controlSize(size)
@@ -30,7 +42,7 @@ struct UseDateButton: View {
 /// Main's `NoticeDatesCard`: the day the exam's notice gives, to use, or the sittings closest to a
 /// month with none, in a card led by a calendar.
 struct NoticeDatesCard<Failure: View>: View {
-  let noticeDay: (date: String, estimated: Bool)?
+  let noticeDay: (date: String, dayNumber: Int?, estimated: Bool)?
   let noSitting: (month: String, closest: [String])?
   let isBusy: Bool
   let use: (String) -> Void
@@ -38,8 +50,13 @@ struct NoticeDatesCard<Failure: View>: View {
 
   var body: some View {
     if let noticeDay {
-      card(planNoticeDayText(date: noticeDay.date, estimated: noticeDay.estimated)) {
-        UseDateButton(isBusy: isBusy) { use(noticeDay.date) }
+      card(
+        planNoticeDayText(
+          date: noticeDay.date, dayNumber: noticeDay.dayNumber, estimated: noticeDay.estimated)
+      ) {
+        UseDateButton(date: noticeDay.dayNumber == nil ? nil : noticeDay.date, isBusy: isBusy) {
+          use(noticeDay.date)
+        }
       }
     } else if let noSitting {
       let month = PlanDate.longText(noSitting.month, month: true)

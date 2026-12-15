@@ -12,18 +12,22 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalMistakePattern
+import com.zoonk.api.models.MistakeCause
 import com.zoonk.api.models.MistakeList
+import com.zoonk.api.models.MistakeStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +41,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.util.UUID
+import kotlin.time.Instant
 
 /**
  * Review screenshots of the mistakes notebook, written only on demand:
@@ -67,11 +72,12 @@ class MistakesNotebookScreenshots {
         explanation: String? = null,
         format: String? = null,
         hasLesson: Boolean = true,
+        available: Boolean = true,
     ): String {
         val lesson = if (hasLesson) """{"id":"00000000-0000-4000-8000-0000000000c$id","title":"Lesson"}""" else "null"
         return """{"cause":${cause?.let { "\"$it\"" } ?: "null"},"createdAt":"2026-10-2${id}T12:00:00Z","fixedAt":null,
         "id":"00000000-0000-4000-8000-00000000000$id","itemId":null,
-        "lesson":$lesson,"practiceAvailable":true,
+        "lesson":$lesson,"practiceAvailable":$available,
         "skill":${skill?.let {
             """{"id":"00000000-0000-4000-8000-0000000000${if (it.startsWith(
                     "P",
@@ -93,7 +99,7 @@ class MistakesNotebookScreenshots {
     private val notebook: MistakeList =
         ApiJson.decodeFromString(
             MistakeList.serializer(),
-            """{"availability":{"ready":3},"counts":{"byCause":{"gap":1,"guess":0,"misread":1,"time":0,"trap":1,"unsorted":0},
+            """{"availability":{"resume":false,"ready":3},"counts":{"unavailable":0,"byCause":{"gap":1,"guess":0,"misread":1,"time":0,"trap":1,"unsorted":0},
             "fixed":4,"open":3},"data":[
               ${mistake(
                 1,
@@ -114,7 +120,7 @@ class MistakesNotebookScreenshots {
     private val mathNotebook: MistakeList =
         ApiJson.decodeFromString(
             MistakeList.serializer(),
-            """{"availability":{"ready":5},"counts":{"byCause":{"gap":2,"guess":0,"misread":1,"time":0,"trap":2,"unsorted":0},
+            """{"availability":{"resume":false,"ready":5},"counts":{"unavailable":0,"byCause":{"gap":2,"guess":0,"misread":1,"time":0,"trap":2,"unsorted":0},
             "fixed":0,"open":5},"data":[
               ${mistake(
                 1,
@@ -141,6 +147,31 @@ class MistakesNotebookScreenshots {
             "pagination":{"hasMore":false,"nextCursor":null},"trueFalseLabels":"trueFalse"}""",
         )
 
+    private val history: MistakeList =
+        ApiJson.decodeFromString(
+            MistakeList.serializer(),
+            """{"availability":{"resume":true,"ready":0},"counts":{"unavailable":1,"byCause":{"gap":0,"guess":0,"misread":0,"time":0,"trap":0,"unsorted":0},
+            "fixed":1,"open":0},"data":[
+              ${mistake(
+                4,
+                null,
+                "Past tense",
+                "What did Ana do yesterday?",
+                "She goes to the market.",
+                "She went to the market.",
+                "“Went” is the past tense of “go.”",
+                available = false,
+            )}],
+            "pagination":{"hasMore":false,"nextCursor":null},"trueFalseLabels":"trueFalse"}""",
+        )
+
+    private val fixed =
+        history.data.single().copy(
+            cause = MistakeCause.TRAP,
+            status = MistakeStatus.FIXED,
+            fixedAt = Instant.parse("2026-11-03T12:00:00Z"),
+        )
+
     private val pattern: GoalMistakePattern =
         ApiJson.decodeFromString(
             GoalMistakePattern.serializer(),
@@ -153,6 +184,7 @@ class MistakesNotebookScreenshots {
         fold: Boolean = false,
         page: MistakeList = notebook,
         expand: String? = null,
+        moreContrast: Boolean = false,
     ) {
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
         val api =
@@ -162,7 +194,11 @@ class MistakesNotebookScreenshots {
                     key: NotebookKey,
                     cursor: String?,
                     timeZone: String,
-                ) = page
+                ) = when {
+                    key.tab == NotebookTab.Fixed -> page.copy(`data` = listOf(fixed))
+                    page == history && key.tab == NotebookTab.Open -> page.copy(`data` = emptyList())
+                    else -> page
+                }
 
                 override suspend fun openLesson(
                     session: AuthenticatedSession,
@@ -176,7 +212,9 @@ class MistakesNotebookScreenshots {
             }
         val store =
             MistakesNotebookStore(api, AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)), session) { "UTC" }
-        rule.setContent { ZoonkTheme(darkTheme = dark) { Surface { Notebook(goalId, store, rememberAppNavigator()) } } }
+        rule.setContent {
+            ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) { Surface { Notebook(goalId, store, rememberAppNavigator()) } }
+        }
         if (fold) unfold()
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
@@ -188,6 +226,31 @@ class MistakesNotebookScreenshots {
         val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
         writeRender(File(folder, "$name.png"), bitmap)
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneUnavailable() = show("notebook-unavailable", page = history, expand = appString(R.string.mistakes_tab_unavailable))
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneUnavailableLarge() {
+        RuntimeEnvironment.setFontScale(2f)
+        show("notebook-unavailable-dark-large", dark = true, page = history, expand = appString(R.string.mistakes_tab_unavailable))
+    }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun mediumUnavailable() =
+        show("notebook-unavailable-medium", page = history, moreContrast = true, expand = appString(R.string.mistakes_tab_unavailable))
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-xhdpi")
+    fun tabletUnavailable() = show("notebook-unavailable-tablet", page = history, expand = appString(R.string.mistakes_tab_unavailable))
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun bookUnavailable() =
+        show("notebook-unavailable-book", fold = true, page = history, expand = appString(R.string.mistakes_tab_unavailable))
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

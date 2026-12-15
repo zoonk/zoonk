@@ -71,7 +71,7 @@ struct LockedCertificateCard: View {
           .foregroundStyle(Color(.foreground))
           .multilineTextAlignment(.center)
 
-        Text(facts.completedOnDay)
+        Text(facts.completedOnLong)
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
       }

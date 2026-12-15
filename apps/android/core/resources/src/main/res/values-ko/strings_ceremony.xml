@@ -3,7 +3,6 @@
 {
   "ceremony_belt": "efc7ba49817c8477d1101ea15b44fc91078d0b5a644adbaa7fde2588d5ea8e15",
   "ceremony_belt_detail": "54c46b76fa2bb61fa4ffe6f46c17c041f9bce92270db29af448e5164320ce474",
-  "ceremony_belt_reached": "94edde116352eb076291ac125a86941a4858a1f086c74ccf7ee645128e8af7da",
   "ceremony_glasses_aviator": "fa8bc02a1757a8ffe2bcd0151bc85f63611ab880222e85fc587f0730443f18b9",
   "ceremony_glasses_aviator_detail": "e24cb7f513d324389d84aed47b767d403b3b18ac48f75159c0a9cd385aa680c9",
   "ceremony_glasses_cat_eye": "c9b58e9f19662e182a2dff5732f6beea3e12742873d95af74e76575edcf99e82",
@@ -44,7 +43,6 @@
     <string name="ceremony_belt">%1$s!</string>
     <string name="ceremony_new_belt">새 띠!</string>
     <!-- %1$s is a formatted amount of Brain Power, such as 1,000. -->
-    <string name="ceremony_belt_reached">공부해서 두뇌력 %1$s에 도달했어요.</string>
     <string name="ceremony_belt_detail">두뇌력을 쌓아서 받았어요.</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_grew_up">%1$s(이)가 훌쩍 자랐어요!</string>

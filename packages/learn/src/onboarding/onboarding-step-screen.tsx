@@ -8,7 +8,18 @@ import { useAppLocale } from "../_utils/locale";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
 import { ClaimedDeckProvider, usePreloadedDeck } from "../wait/wait-deck";
-import { getExamTarget, readKnownSubjects } from "./_utils/onboarding-view-reads";
+import { findGivenAnswer } from "./_utils/answered-step";
+import { getExamTarget } from "./_utils/onboarding-view-reads";
+import {
+  startDate,
+  startFollowUps,
+  startKnownSubjects,
+  startLevel,
+  startPurpose,
+  startReason,
+  startRole,
+  startTarget,
+} from "./_utils/question-starts";
 import { getGoalSubject } from "./goal-subject";
 import {
   type InitialTest,
@@ -23,11 +34,16 @@ import { BuddyStep } from "./steps/buddy-step";
 import { CountryStep } from "./steps/country-step";
 import { DateStep } from "./steps/date-step";
 import { ExamChoiceStep } from "./steps/exam-choice-step";
-import { readLevelChoice } from "./steps/level-choices";
 import { PlacementStepScreen } from "./steps/placement-step-screen";
 import { PlanReveal } from "./steps/plan-reveal";
 import { ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
-import { FollowUpsStep, LevelStep, PurposeStep, TextStep } from "./steps/question-steps";
+import {
+  type FollowUpPage,
+  FollowUpsStep,
+  LevelStep,
+  PurposeStep,
+  TextStep,
+} from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
 import { RoleStep } from "./steps/role-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
@@ -52,12 +68,16 @@ function isQuestionStep(step: PathOnboardingStep): step is QuestionStep {
 }
 
 function QuestionStepScreen({
+  followUp,
+  given,
   onAnswer,
   pending,
   step,
   subject,
   view,
 }: {
+  followUp: FollowUpPage;
+  given: readonly OnboardingAnswer[];
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   step: QuestionStep;
@@ -65,6 +85,7 @@ function QuestionStepScreen({
   view: PathOnboardingView;
 }) {
   const props = { onAnswer, pending };
+  const start = { given, view };
 
   switch (step) {
     case "contentCountry":
@@ -78,18 +99,21 @@ function QuestionStepScreen({
         />
       );
     case "purpose":
-      return <PurposeStep {...props} subject={subject} />;
+      return <PurposeStep {...props} initialPurpose={startPurpose(start)} subject={subject} />;
     case "role":
       return (
         <RoleStep
           {...props}
+          initialRole={startRole(start)}
           purpose={view.goal.details.purpose === "careerChange" ? "careerChange" : "work"}
+          subject={subject}
         />
       );
     case "reason":
       return (
         <ReasonStep
           {...props}
+          initialReason={startReason(start)}
           reasons={view.languageAim?.reasons ?? []}
           subject={subject}
           targetLanguage={view.goal.targetLanguage}
@@ -100,6 +124,7 @@ function QuestionStepScreen({
       return (
         <TextStep
           {...props}
+          initialValue={startTarget(start)}
           key={step}
           question={getExamTarget(view.goal.details)}
           subject={subject}
@@ -112,27 +137,35 @@ function QuestionStepScreen({
           booked={view.bookedExam}
           dateProblem={view.dateProblem}
           exam={view.examDays}
-          initialDate={view.goal.examDate}
+          initialDate={startDate(start)}
           timeZone={view.goal.timezone}
           subject={subject}
         />
       );
     case "followUps":
-      return <FollowUpsStep {...props} questions={view.followUps} />;
+      return (
+        <FollowUpsStep
+          {...props}
+          initialAnswers={startFollowUps(start)}
+          page={followUp}
+          questions={view.followUps}
+          subject={subject}
+        />
+      );
     case "examChoice":
       return <ExamChoiceStep {...props} choices={view.examChoices} subject={subject} />;
     case "level":
       return view.examSubjects.length > 1 ? (
         <SubjectsLevelStep
           {...props}
-          initialKnown={readKnownSubjects(view.goal.details)}
+          initialKnown={startKnownSubjects(start)}
           subject={subject}
           subjects={view.examSubjects}
         />
       ) : (
         <LevelStep
           {...props}
-          initialLevel={readLevelChoice(view.goal.details)}
+          initialLevel={startLevel(start)}
           subject={subject}
           testMinutes={view.quickTestMinutes}
         />
@@ -154,6 +187,8 @@ export function OnboardingStepScreen(props: Parameters<typeof StepScreen>[0]) {
 
 function StepScreen({
   actions,
+  followUp,
+  given,
   initialTest,
   onAnswer,
   onPlacementDone,
@@ -168,6 +203,8 @@ function StepScreen({
   view,
 }: {
   actions: OnboardingActions;
+  followUp: FollowUpPage;
+  given: readonly OnboardingAnswer[];
   initialTest: InitialTest | null;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   onPlacementDone: (attemptId?: string) => Promise<boolean>;
@@ -203,7 +240,16 @@ function StepScreen({
   };
 
   if (isQuestionStep(step)) {
-    return <QuestionStepScreen {...props} step={step} subject={subject} view={view} />;
+    return (
+      <QuestionStepScreen
+        {...props}
+        followUp={followUp}
+        given={given}
+        step={step}
+        subject={subject}
+        view={view}
+      />
+    );
   }
 
   if (isProfileQuestion(step)) {
@@ -221,7 +267,12 @@ function StepScreen({
 
   switch (step) {
     case "buddy":
-      return <BuddyStep {...props} />;
+      return (
+        <BuddyStep
+          {...props}
+          initialBuddy={findGivenAnswer(given, "buddy")?.buddy ?? plan.buddy ?? null}
+        />
+      );
     case "placement":
       return (
         <PlacementStepScreen

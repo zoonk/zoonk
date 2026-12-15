@@ -3,9 +3,11 @@
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { type ComponentProps } from "react";
+import { type ComponentProps, createContext } from "react";
 import { type DecideTutorPlanChange, type TutorPlanChange } from "./tutor-plan-change";
 import { type TutorToolActions, type TutorToolOfferCard } from "./tutor-tool-offer";
+
+export const TutorActionVariant = createContext<"default" | "outline" | null>(null);
 
 const planChangeCard = createOnDemand(() => import("./tutor-plan-change"));
 const toolOfferCard = createOnDemand(() => import("./tutor-tool-offer"));

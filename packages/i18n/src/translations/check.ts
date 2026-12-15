@@ -11,13 +11,16 @@ import {
   occurrencesOf,
   wordingOf,
 } from "./groups.ts";
+import { spacingChanges } from "./spacing.ts";
 
 type Wording = { text: string; occurrences: Occurrence[] };
 
 export type Problem =
+  | { kind: "gendered-ready"; address: string; locale: string; text: string }
   | { kind: "wordings"; group: Group; locale: string; wordings: Wording[] }
   | { kind: "unmarked"; english: string; senses: string[]; unmarked: Occurrence[] }
   | { kind: "two-senses"; address: string; senses: string[] }
+  | { kind: "spacing"; address: string; locale: string; translation: string }
   | { kind: "branch"; copy: BranchCopy; locale: string; expected: string };
 
 /** Senses of one English that read alike everywhere. Not a failure: a split can be right before its words differ. */
@@ -155,6 +158,29 @@ function branchProblems(occurrences: Occurrence[]): Problem[] {
   });
 }
 
+const LEARNER_READY =
+  /\b(?:you(?:['’]re| are) ready|are you ready|^ready to continue|ready when you are|to be ready)\b/iu;
+
+const GENDERED_READY = {
+  it: /\b(?:sei|sarai|sia) (?:pront|preparat)[oa]\b/iu,
+  pl: /(?:^|\s)(?:jesteś|będziesz) (?:gotow|przygotowan)[ya]\b/iu,
+  pt: /\b(?:^(?:pront|preparad)[oae] para continuar|(?:quando (?:você )?estiver|você (?:estiver|está|estar|ficar)) (?:pront|preparad)[oae])\b/iu,
+};
+
+function readinessProblems(copy: Occurrence): Problem[] {
+  if (!LEARNER_READY.test(copy.message.english)) {
+    return [];
+  }
+
+  return Object.entries(GENDERED_READY).flatMap(([locale, pattern]): Problem[] => {
+    const text = copy.message.translations[locale];
+
+    return text && pattern.test(text)
+      ? [{ address: addressOf(copy), kind: "gendered-ready", locale, text }]
+      : [];
+  });
+}
+
 export function checkCatalogs(catalogs: Catalog[]) {
   const occurrences = occurrencesOf(catalogs);
   const groups = groupsOf(catalogs);
@@ -163,10 +189,18 @@ export function checkCatalogs(catalogs: Catalog[]) {
     groups,
     notices: notices(groups),
     problems: [
+      ...occurrences.flatMap((copy) => readinessProblems(copy)),
       ...twoSenseProblems(occurrences),
       ...unmarkedProblems(occurrences),
       ...groups.flatMap((group) => wordingProblems(group)),
       ...branchProblems(occurrences),
+      ...occurrences.flatMap((copy) =>
+        spacingChanges(copy).map((change): Problem => ({
+          ...change,
+          address: addressOf(copy),
+          kind: "spacing",
+        })),
+      ),
     ],
   };
 }

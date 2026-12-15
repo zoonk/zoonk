@@ -39,6 +39,7 @@ struct TodayExamChoiceSection: View {
   /// Kept above the panes, so folding keeps the answer and the options ticked.
   @Binding var editor: PlanEditor?
   @Binding var draft: [String]
+  @State private var isOpen = false
 
   var body: some View {
     if let editor, case .applied(let change, let sentence) = editor.latest {
@@ -57,40 +58,37 @@ struct TodayExamChoiceSection: View {
         failure
       }
     } else if let choice {
-      Section {
-        Label {
-          VStack(alignment: .leading, spacing: 4) {
-            SuggestionHeader(Text.examChoiceQuestion(group: choice.group, take: choice.take))
-
-            SuggestionDescription(Text.examChoiceDescription(take: choice.take))
-          }
-        } icon: {
-          Image(systemName: "signpost.right")
-        }
-
-        Group {
-          if choice.take > 1 {
-            ExamOptionChecks(options: choice.options, take: choice.take, picked: $draft)
-
-            Button {
-              pick(draft, in: choice.group)
-            } label: {
-              Text(
-                "Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
-            }
-            .disabled(draft.isEmpty)
-          } else {
-            ForEach(choice.options, id: \.name) { option in
-              Button(option.shortName ?? option.name) {
-                pick([option.name], in: choice.group)
-              }
-            }
-          }
-        }
+      let title = Text.examChoiceQuestion(
+        group: choice.group, take: choice.take, unavailable: choice.unavailable)
+      TodayPrompt(
+        isOpen: $isOpen, mark: "signpost.right",
+        label: Text("Choose", tableName: "Plan", comment: "Opens an exam choice's options"),
+        failed: editor?.failed == true
+      ) {
+        title
+      } details: { _ in
+        SuggestionHeader(title)
+        ExamChoiceAnswers(
+          group: choice.group, options: choice.options, take: choice.take,
+          unavailable: choice.unavailable, draft: $draft
+        ) { pick($0, in: choice.group) }
         .disabled(editor?.isSaving == true)
-
-        failure
+      } actions: {
+        save(choice)
       }
+    }
+  }
+
+  @ViewBuilder
+  private func save(_ choice: TodayView.ExamChoice) -> some View {
+    if choice.take > 1 {
+      Button {
+        pick(draft, in: choice.group)
+      } label: {
+        Text("Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
+      }
+      .mainActionUnlessBarHoldsOne()
+      .disabled(draft.isEmpty || editor?.isSaving == true)
     }
   }
 
@@ -119,11 +117,11 @@ struct TodayExamChoiceSection: View {
       if await editor.chooseExamOptions(subjects, in: group, sentence: result),
         case .applied(_, let sentence) = editor.latest
       {
+        isOpen = false
         announcePolitely(sentence)
       }
     }
   }
-
 }
 
 private struct TodayPrompt<Summary: View, Details: View, Actions: View>: View {

@@ -6,7 +6,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 
 fun statusLink(
@@ -17,7 +16,7 @@ fun statusLink(
         withLink(
             LinkAnnotation.Clickable(
                 tag = label,
-                styles = TextLinkStyles(SpanStyle(fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline)),
+                styles = TextLinkStyles(SpanStyle(fontWeight = FontWeight.Medium)),
             ) { onClick() },
         ) { append(label) }
     }

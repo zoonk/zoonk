@@ -4,6 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { searchCourses } from "../../courses/search-courses";
+import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
 import { readCourseStart } from "../../goals/course-start-details";
 import { type GoalView } from "../../goals/goal-contract";
@@ -26,7 +27,7 @@ import {
 } from "../../profile/questions/_utils/profile-question-state";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
-import { findOnboardingGoalIds } from "./_utils/onboarding-goals";
+import { findOnboardingGoalIds, readDetail } from "./_utils/onboarding-goals";
 import {
   hasSubjectQuestions,
   readOnboardingPlacement,
@@ -82,11 +83,9 @@ const COURSE_KINDS = new Set(["exam", "learn"]);
 async function findLibraryCourse({
   goal,
   steps,
-  subject,
 }: {
-  goal: { kind: string; language: string };
+  goal: Pick<Goal, "details" | "kind" | "language" | "title">;
   steps: OnboardingStep[];
-  subject: string;
 }): Promise<OnboardingLibraryCourse | null> {
   if (!COURSE_KINDS.has(goal.kind) || hasSubjectQuestions(steps)) {
     return null;
@@ -96,7 +95,7 @@ async function findLibraryCourse({
     filterByLanguage: true,
     language: goal.language,
     limit: 1,
-    query: subject,
+    query: readDetail(goal.details, "subject") || goal.title,
   });
 
   if (!course) {
@@ -236,14 +235,7 @@ export async function getPathOnboarding({
       requested: details.placementRequested === true,
       steps: plannedSteps,
     }),
-    courseStart
-      ? null
-      : findLibraryCourse({
-          goal,
-          steps: plannedSteps,
-          subject:
-            typeof details.subject === "string" && details.subject ? details.subject : goal.title,
-        }),
+    courseStart ? null : findLibraryCourse({ goal, steps: plannedSteps }),
   ]);
 
   const placement = test?.placement ?? null;
@@ -255,6 +247,10 @@ export async function getPathOnboarding({
       bookedExam,
       contentCountry: {
         defaultCountry: goal.kind === "exam" ? null : view.languageCountry,
+        picked:
+          details.contentCountrySource === "picked"
+            ? toCountryChoice({ code: goal.contentCountry, language: goal.language })
+            : null,
         suggested: view.suggested,
       },
       dateProblem: dateProblem?.kind === "noSitting" ? dateProblem : null,

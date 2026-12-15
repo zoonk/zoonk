@@ -1,7 +1,10 @@
+import { act } from "@testing-library/react";
 import { StoryHostProvider } from "@zoonk/learn/session/story/story-host";
+import { Toaster } from "@zoonk/ui/components/toast";
 import { type SoundName, vibrationPattern } from "@zoonk/ui/lib/sounds";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { render } from "../_test-utils/render";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { wavClip } from "../_test-utils/speech-clips";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
@@ -89,8 +92,63 @@ describe("lesson sounds", () => {
     expect(moments.felt()).toHaveLength(2);
   });
 
+  it("restores the saved choice when the server refuses a sound change", async () => {
+    const steps = lesson();
+    const saveSounds = vi.fn(async (enabled: boolean) => !enabled).mockResolvedValueOnce(false);
+
+    render(<Toaster />);
+
+    renderLessonPlayer({
+      adapters: buildAdapters(steps, { saveSounds }),
+      lesson: steps,
+      soundsEnabled: true,
+    });
+
+    await page.getByRole("button", { name: "Screen options" }).click();
+    const sounds = page.getByRole("menuitemcheckbox", { name: "Sounds" });
+    await sounds.click();
+
+    await expect.element(sounds).toBeChecked();
+
+    await expect
+      .poll(() => document.querySelector("[data-slot=toast-title]")?.textContent)
+      .toBe("That didn't save. Try again.");
+
+    await sounds.click();
+
+    await expect.element(sounds).not.toBeChecked();
+    expect(saveSounds.mock.calls).toStrictEqual([[false], [false]]);
+  });
+
+  it("keeps a late sound failure off the page opened after the lesson", async () => {
+    const steps = lesson();
+    const save = Promise.withResolvers<boolean>();
+    const saveSounds = vi.fn(() => save.promise);
+    render(<Toaster />);
+
+    const view = renderLessonPlayer({
+      adapters: buildAdapters(steps, { saveSounds }),
+      lesson: steps,
+      soundsEnabled: true,
+    });
+
+    await page.getByRole("button", { name: "Screen options" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Sounds" }).click();
+
+    expect(saveSounds).toHaveBeenCalledExactlyOnceWith(false);
+
+    view.unmount();
+
+    await act(async () => {
+      save.resolve(false);
+      await save.promise;
+    });
+
+    expect(document.querySelector("[data-slot=toast-title]")).toBeNull();
+  });
+
   it("turns the sounds off from the lesson's menu, keeps the haptic and saves the choice", async () => {
-    const saveSounds = vi.fn(() => Promise.resolve());
+    const saveSounds = vi.fn(() => Promise.resolve(true));
     const steps = lesson();
 
     renderLessonPlayer({
@@ -162,6 +220,7 @@ describe("lesson sounds", () => {
         },
         saveSounds: async () => {
           await save.promise;
+          return true;
         },
       }),
       lesson: steps,
