@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Beside the fraction of pairs or steps correct before any corrections. -->
+    <string name="player_first_try">First try</string>
     <string name="player_screen_options">Screen options</string>
     <string name="player_ai_note">Made with AI. It may contain mistakes.</string>
     <string name="player_know_this">I already know this</string>

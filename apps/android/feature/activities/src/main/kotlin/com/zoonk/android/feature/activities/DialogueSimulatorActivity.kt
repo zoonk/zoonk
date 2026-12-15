@@ -42,7 +42,6 @@ import com.zoonk.android.feature.player.steps.ChoiceOptions
 import com.zoonk.android.feature.questions.itemLine
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.LearnerBubble
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -105,11 +104,9 @@ private fun DialogueSimulatorActivity(props: ActivityProps) {
         ) { option ->
             Text(spoken(fields.replies.first { it.id == option.id }.text, fields.language), style = MaterialTheme.typography.bodyLarge)
         }
-        // The best reply's sound keeps its room from the start, so it showing at the check moves nothing.
-        if (speech != null && best != null) {
+        if (props.isChecked && speech != null && best != null) {
             val label = stringResource(R.string.activities_dialogue_hear_best)
             Row(
-                if (props.isChecked) Modifier else Modifier.reservesRoom(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {

@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Main's `LessonSpokenWords`: the sentence as heard, each word marked right, different or missed.
-/// A word to practice is a button: picking it plays it at normal speed, then slowly, and shows how
-/// it sounds and its tip.
 struct LessonSpokenWordsView: View {
   @Environment(\.lessonAudio) private var audio
   @Environment(\.colorSchemeContrast) private var contrast
@@ -11,20 +8,25 @@ struct LessonSpokenWordsView: View {
 
   let heard: SpokenHeard
   let language: String
+  var transcript: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text("What we heard", tableName: "Player")
-        .typeStyle(.meta.weight(.medium))
-        .foregroundStyle(.mutedForeground)
+      if let transcript, !transcript.isEmpty {
+        Text("What we heard", tableName: "Player")
+          .typeStyle(.body.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+        Text(verbatim: transcript)
+          .typeStyle(.section.weight(.regular))
+      }
 
-      FlowLayout(spacing: 6) {
-        ForEach(Array(heard.words.enumerated()), id: \.offset) { _, word in
-          if let index = heard.wordsToPractice.firstIndex(where: { $0.text == word.text }) {
+      if heard.wordsToPractice.count > 1 {
+        FlowLayout(spacing: 6) {
+          ForEach(Array(heard.wordsToPractice.enumerated()), id: \.offset) { index, word in
             Button {
               select(index)
             } label: {
-              HeardWordText(word: word)
+              Text(verbatim: word.text)
                 .padding(.horizontal, 4)
                 .background(
                   .destructive.opacity(index == selected ? 0.2 : 0.1),
@@ -39,12 +41,10 @@ struct LessonSpokenWordsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(index == selected ? .isSelected : [])
-          } else {
-            HeardWordText(word: word)
           }
         }
+        .typeStyle(.section.weight(.regular))
       }
-      .typeStyle(.section.weight(.regular))
 
       if heard.wordsToPractice.indices.contains(selected) {
         practice(heard.wordsToPractice[selected])
