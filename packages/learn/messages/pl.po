@@ -9485,7 +9485,7 @@ msgstr "Następnie pokażemy ci, jak rozumiemy twój cel."
 #: src/onboarding/entry/use-clarification.ts
 msgctxt "aqcIzP"
 msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
-msgstr "Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”."
+msgstr "Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”."
 
 #: src/onboarding/entry/use-clarification.ts
 msgctxt "T17puQ"
@@ -9495,7 +9495,7 @@ msgstr "Do jakiego egzaminu się przygotowujesz?"
 #: src/onboarding/entry/use-clarification.ts
 msgctxt "b6vwIf"
 msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
-msgstr "Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie."
+msgstr "Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie."
 
 #: src/onboarding/entry/use-clarification.ts
 msgctxt "P8ZvXd"
@@ -9505,7 +9505,7 @@ msgstr "Co chcesz umieć zrobić samodzielnie?"
 #: src/onboarding/entry/use-clarification.ts
 msgctxt "mY2D_V"
 msgid "Try something like “speak French on my trip” or “pass my driving test”."
-msgstr "Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”."
+msgstr "Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”."
 
 #: src/onboarding/entry/use-clarification.ts
 msgctxt "9zLpJ_"

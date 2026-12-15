@@ -287,10 +287,10 @@
   "onboarding_test_question_progress": "b8deaa034b3d614a5827d1056e069ea80948437b1bcf78f303fa8583804cd5e7",
   "onboarding_to_add_material": "17c03e4509ead9204895ccdb8849dab9d569d2362d1395beca20721322512bfd",
   "onboarding_try_another_goal": "4e598011ea570ecd9adeed130c55236a48fc08b0f5e525e750eb780b719761bf",
-  "onboarding_unclear_description": "3b5671ffa00d7980ce577e092f48cfa29ad79948c372c83794f3d76d1bab27db",
-  "onboarding_unclear_exam_description": "048e75543a6b42174c749771ea663b357fd66d2d4a236c54a2dfff427f7b6f5f",
+  "onboarding_unclear_description": "df76cddad44d1c300b3385c650b29a7443c6314d3faadc78755a2db1bf268b38",
+  "onboarding_unclear_exam_description": "76e463dbe1d420c5c349923eec5bbc778ce27a809eb497a43c1b54351dfce4ff",
   "onboarding_unclear_exam_title": "064a6dd76c4823ca4b476ca388ac834335bd5ec55e80b94542a52ddd669b5db5",
-  "onboarding_unclear_task_description": "12cc10be8d9a066a32d0fb4e7cc4a93ca3ca3e18a882bcea629ecb9dbda76d5f",
+  "onboarding_unclear_task_description": "5db4bc31e7d6db181ff59d926625d5157ae4210c81d6a256ca85028979f111b0",
   "onboarding_unclear_task_title": "b5bd1789cece64cdb74fd57eec7cee7d71b6454a5f6af2a499010e1f3614237b",
   "onboarding_unclear_title": "ab97898f51482d5b5c49e8c41bca95a5300dd0d95c61789a1c78da2596ff9901",
   "onboarding_understanding_description": "6ca6c982e8362d48f78805949c6dc3cb1aea355c2be521fd75a6e4f32c9d25b6",
@@ -448,11 +448,11 @@
     <string name="onboarding_declined_description">Zoonk nie uczy hazardu, sposobów oszukiwania ani niczego, co mogłoby zaszkodzić tobie lub innym. Czy jest coś innego, czego chcesz się nauczyć?</string>
     <string name="onboarding_try_another_goal">Nowy cel</string>
     <string name="onboarding_unclear_title">Czego chcesz się nauczyć?</string>
-    <string name="onboarding_unclear_description">Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”.</string>
+    <string name="onboarding_unclear_description">Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”.</string>
     <string name="onboarding_unclear_exam_title">Do jakiego egzaminu się przygotowujesz?</string>
-    <string name="onboarding_unclear_exam_description">Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”.</string>
+    <string name="onboarding_unclear_exam_description">Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”.</string>
     <string name="onboarding_unclear_task_title">Co chcesz umieć zrobić samodzielnie?</string>
-    <string name="onboarding_unclear_task_description">Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie.</string>
+    <string name="onboarding_unclear_task_description">Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie.</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">Tego jeszcze nie uczymy: %1$s</string>
     <string name="onboarding_instrument_description">Już dziś możesz zacząć od podstaw muzyki: czytania nut, rytmu i ćwiczenia słuchu.</string>
