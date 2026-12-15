@@ -59,7 +59,7 @@ struct MakeRoomSheet: View {
           .buttonStyle(.outline)
           .controlSize(.large)
           .disabled(pausingGoalID != nil)
-          .listRowInsets(.vertical, 0)
+          .rowInsets(.all, 0)
           .listRowSeparator(.hidden)
         }
       }

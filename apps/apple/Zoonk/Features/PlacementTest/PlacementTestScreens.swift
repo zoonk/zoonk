@@ -134,7 +134,7 @@ extension View {
   func resultLinkRow() -> some View {
     buttonStyle(.borderless)
       .listRowSeparator(.hidden)
-      .listRowInsets(.top, 0)
+      .rowInsets(.top, 0)
   }
 }
 

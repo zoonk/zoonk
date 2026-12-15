@@ -133,7 +133,7 @@ struct ProfileQuestionSections: View {
         draft: $draft
       )
       // Main's 12pt between the field and its chips, with the field's own 6pt under it.
-      .listRowInsets(.bottom, 6)
+      .rowInsets(.bottom, 6)
 
       if !draft.typedTools.isEmpty {
         FlowLayout(spacing: 8) {
@@ -143,7 +143,7 @@ struct ProfileQuestionSections: View {
             }
           }
         }
-        .listRowInsets(.top, 0)
+        .rowInsets(.top, 0)
         .listRowSeparator(.hidden)
         .id(Self.typedToolsRow)
         .onAppear {

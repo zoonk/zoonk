@@ -6,8 +6,8 @@ import SwiftUI
 /// narrower, so it keeps its own width. The page is the system background, which a plain list's
 /// rows paint.
 ///
-/// Rows are main's `ListRowContent`, at least 44pt high, rather than a plain list's 52pt. A row that
-/// sets its own insets keeps them.
+/// Rows are main's `ListRowContent`, at least 44pt high, rather than a plain list's 52pt. A row sets
+/// the space above and below it with `rowInsets(_:_:)`.
 /// The space between a page list's sections.
 let listSectionGap: CGFloat = 24
 
@@ -63,14 +63,18 @@ struct ZoonkList<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .buttonStyle(.borderless)
             .layoutSectionText()
-            .listRowInsets(.horizontal, margin)
-            .listRowInsets(.top, opensSheet ? listSectionGap + 8 : 10)
-            .listRowInsets(.bottom, 10)
+            .listRowInsets(
+              EdgeInsets(
+                top: opensSheet ? listSectionGap + 8 : 10, leading: margin, bottom: 10,
+                trailing: margin)
+            )
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
           }
 
           ForEach(subviews: section.content) { row in
+            let values = row.containerValues
+
             row
               .background {
                 #if DEBUG
@@ -80,8 +84,13 @@ struct ZoonkList<Content: View>: View {
                 #endif
               }
               .frame(maxWidth: .infinity, alignment: .leading)
-              .listRowInsets(.vertical, 12)
-              .listRowInsets(.horizontal, cellInset)
+              // One call for every edge: a row whose content is a button drops the edges that
+              // separate calls set, and its words then sit 8pt in from the column's.
+              .listRowInsets(
+                EdgeInsets(
+                  top: values.rowTopInset ?? 12, leading: cellInset,
+                  bottom: values.rowBottomInset ?? 12, trailing: cellInset)
+              )
               // The list's surface is the row's, so no row bands cross a sheet.
               .listRowBackground(Color.clear)
               .modifier(RowSeparators())
@@ -131,6 +140,8 @@ extension ContainerValues {
   @Entry fileprivate var sectionSpacing: ListSectionSpacing?
   @Entry fileprivate var sectionMargins: SectionMargins?
   @Entry fileprivate var sectionSeparator: SectionSeparator?
+  @Entry fileprivate var rowTopInset: CGFloat?
+  @Entry fileprivate var rowBottomInset: CGFloat?
 }
 
 extension View {
@@ -153,6 +164,19 @@ extension View {
   /// none.
   func sectionSeparator(_ visibility: Visibility, edges: VerticalEdge.Set = .all) -> some View {
     containerValue(\.sectionSeparator, SectionSeparator(visibility: visibility, edges: edges))
+  }
+
+  /// `listRowInsets(_:_:)` for a row of a `ZoonkList`, above or below it. The list keeps the
+  /// row's sides on the column's.
+  @ViewBuilder
+  func rowInsets(_ edges: VerticalEdge.Set, _ length: CGFloat) -> some View {
+    if edges == .all {
+      containerValue(\.rowTopInset, length).containerValue(\.rowBottomInset, length)
+    } else if edges == .top {
+      containerValue(\.rowTopInset, length)
+    } else {
+      containerValue(\.rowBottomInset, length)
+    }
   }
 
   fileprivate func sectionTraits(_ values: ContainerValues) -> some View {

@@ -80,7 +80,7 @@ struct TestOffer: View {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .listRowInsets(.vertical, 4)
+        .rowInsets(.all, 4)
       }
       .locksWhileSaving()
     }

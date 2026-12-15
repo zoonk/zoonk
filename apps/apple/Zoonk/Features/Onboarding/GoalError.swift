@@ -201,7 +201,7 @@ struct CreateAccountButton: View {
     .buttonStyle(.mainAction)
     .controlSize(.large)
     .keepsOffFold()
-    .listRowInsets(.vertical, 0)
+    .rowInsets(.all, 0)
     .listRowBackground(Color.clear)
   }
 }
