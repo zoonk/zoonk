@@ -42,7 +42,7 @@ test("refuses a screen a test rendered on its own, and a capture from before the
   ).rejects.toThrow(/rendered on its own.*\n\nRetake it/su);
 
   await expect(checkAppFrame(await folderWith({ "plan.after.json": capture() }))).rejects.toThrow(
-    /frame: "none"/u,
+    /older than the frame check.*both sides with agent-device screenshot/su,
   );
 });
 

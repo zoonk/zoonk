@@ -346,7 +346,7 @@ private fun FillingRows(
             placed.forEach { items ->
                 var x = 0
                 items.forEach { item ->
-                    item.place(x, y)
+                    item.placeRelative(x, y)
                     x += item.width + gap
                 }
                 y += items.maxOf { it.height } + gap

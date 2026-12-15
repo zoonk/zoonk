@@ -77,9 +77,15 @@ export async function checkAppFrame(
     );
   }
 
+  if (capture.frame === undefined) {
+    throw new Error(
+      `${picture}'s layout capture comes from a build older than the frame check, so it doesn't say whether it drew the app's frame. Retake it on a build that has it; when the base predates it, take both sides with agent-device screenshot and pass --device-screenshot.`,
+    );
+  }
+
   if (capture.frame !== "app") {
     throw new Error(
-      `${picture} is a screen rendered on its own, without the app's frame (its capture says frame: ${JSON.stringify(capture.frame ?? "none")}). A reviewer reads the whole frame as what ships, so this misleads even when what it measures is right; keep it as local evidence.\n\n${RETAKE}`,
+      `${picture} is a screen rendered on its own, without the app's frame (its capture says frame: ${JSON.stringify(capture.frame)}). A reviewer reads the whole frame as what ships, so this misleads even when what it measures is right; keep it as local evidence.\n\n${RETAKE}`,
     );
   }
 }
