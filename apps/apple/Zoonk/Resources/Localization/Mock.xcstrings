@@ -14643,65 +14643,6 @@
         }
       }
     },
-    "You can undo this in your plan until it changes again." : {
-      "comment" : "Where the latest lesson skip can be undone",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kannst das in deinem Plan rückgängig machen, bis sich dein Plan wieder ändert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puedes deshacer este cambio en tu plan hasta que vuelva a cambiar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu peux annuler ce changement dans ton plan jusqu’à ce qu’il change à nouveau."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puoi annullare questa modifica nel tuo piano finché non cambia di nuovo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画が次に変更されるまでは、元に戻せます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획이 다시 바뀌기 전까지는 이 변경을 되돌릴 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Możesz cofnąć tę zmianę w planie, zanim plan zmieni się ponownie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você pode desfazer isso no seu plano até ele mudar de novo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planın tekrar değişene kadar bunu geri alabilirsin."
-          }
-        }
-      }
-    },
     "You can't go back to a question once you move on." : {
       "comment" : "A forward-only section",
       "localizations" : {

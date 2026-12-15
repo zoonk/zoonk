@@ -8705,11 +8705,6 @@ msgctxt "SvO1ek"
 msgid "Skip {count, plural, one {# lesson} other {# lessons}} you already know?"
 msgstr "Pominąć {count, plural, one {# lekcję z materiałem, który już znasz} few {# lekcje z materiałem, który już znasz} other {# lekcji z materiałem, który już znasz}}?"
 
-#: src/mock/mock-result-plan.tsx
-msgctxt "XE580d"
-msgid "You can undo this in your plan until it changes again."
-msgstr "Możesz cofnąć tę zmianę w planie, zanim plan zmieni się ponownie."
-
 #. On a mock exam's result: the plan now studies these topics sooner, since the learner got questions on them wrong. The topics follow, one per line.
 #: src/mock/mock-result-plan.tsx
 msgctxt "tnPFPM"

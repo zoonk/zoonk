@@ -18,7 +18,9 @@ import { MockResultDetails } from "./mock-result-details";
 import { useEssayItems } from "./mock-result-essays";
 import {
   MockMovedTopics,
+  MockPlanAccept,
   MockPlanChange,
+  MockPlanDecline,
   MockPlanStep,
   type PlanChange,
   hasPlanChange,
@@ -201,7 +203,7 @@ function useResultAside({
  * the screen's width.
  */
 function useResultSteps(result: MockResult) {
-  const { ask, runner } = useMockScreen();
+  const { runner } = useMockScreen();
   const essays = useEssayItems();
   const speaking = useSpeakingItems();
   const change = usePlanChange(runner.view.adapt);
@@ -229,7 +231,10 @@ function useResultSteps(result: MockResult) {
             preparation={preparation}
           />
         ),
-        finalAction: change.open ? false : undefined,
+        finalAction: change.open && hasPlanChange(change) && <MockPlanAccept change={change} />,
+        finalSecondAction: change.open && hasPlanChange(change) && (
+          <MockPlanDecline change={change} />
+        ),
         id: "plan",
       },
     ],
@@ -238,16 +243,7 @@ function useResultSteps(result: MockResult) {
   };
 
   const items = getResultSteps(has).flatMap((step) =>
-    parts[step.part].map((item) => ({
-      ...item,
-      beside: step.beside,
-      content: (
-        <>
-          {item.content}
-          {ask}
-        </>
-      ),
-    })),
+    parts[step.part].map((item) => ({ ...item, beside: step.beside })),
   );
 
   return { aside, items };
@@ -255,7 +251,7 @@ function useResultSteps(result: MockResult) {
 
 function MockResultSteps({ result }: { result: MockResult }) {
   const title = useMockTitle();
-  const { buddy, hrefs, runner } = useMockScreen();
+  const { ask, buddy, hrefs, runner } = useMockScreen();
   const { aside, items } = useResultSteps(result);
   const { view } = runner;
 
@@ -280,6 +276,7 @@ function MockResultSteps({ result }: { result: MockResult }) {
         <Steps
           after={page.after}
           aside={aside}
+          ask={ask}
           exitHref={hrefs.exit}
           finalAction={page.next ?? <MockResultActions />}
           finalSecondAction={page.next ? null : <MockResultContinue />}

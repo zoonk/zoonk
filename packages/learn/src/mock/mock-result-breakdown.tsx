@@ -12,7 +12,6 @@ import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatRange } from "../_utils/range";
-import { useExamQuestionCount } from "../exam/use-exam-question-count";
 import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
@@ -107,20 +106,11 @@ function TopicRows({ counts, topics }: { counts: Counts; topics: readonly Topic[
 function AreaFacts({ area, counts }: { area: Area; counts: Counts }) {
   const tallyOf = useTallyOf(counts);
   const range = useMockRange();
-  const questions = useExamQuestionCount();
 
   return (
     <span className="@container flex min-w-0 flex-1">
       <span className="flex w-full flex-col gap-1 @xs:flex-row @xs:items-center @xs:gap-3">
-        <span className="min-w-0 flex-1 font-medium wrap-break-word">
-          {area.name}
-          {area.score && (
-            <span className="text-muted-foreground text-xs font-normal">
-              {" · "}
-              {questions(area.total)}
-            </span>
-          )}
-        </span>
+        <span className="min-w-0 flex-1 font-medium wrap-break-word">{area.name}</span>
         {area.score && (
           <BandScale
             className="w-full @xs:w-20 @md:w-36"

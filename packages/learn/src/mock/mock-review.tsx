@@ -66,11 +66,15 @@ function ReviewAnswers({ entry, labels }: { entry: MockReviewEntry; labels: True
 }
 
 /** The row says which question it is and how it went, in a word for every outcome: the list holds right answers marked "Not sure" too. */
-function useOutcomeLabel() {
+function useEntryFacts(section: MockSectionView | undefined) {
   const t = useExtracted();
+  const title = useMockSectionTitle();
+  const label = useMockQuestionLabel();
 
-  return (entry: MockReviewEntry) =>
-    ({
+  return (entry: MockReviewEntry): (string | null)[] => [
+    label({ number: entry.number, total: entry.total }),
+    section ? title(section) : entry.area,
+    {
       blank: t({
         description:
           "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
@@ -95,7 +99,8 @@ function useOutcomeLabel() {
         id: "mockReviewWrong",
         message: "Wrong",
       }),
-    })[entry.outcome];
+    }[entry.outcome],
+  ];
 }
 
 const OUTCOME_MARKS = {
@@ -117,11 +122,20 @@ function OutcomeMark({ outcome }: { outcome: MockReviewEntry["outcome"] }) {
   );
 }
 
-function ReviewEntryBody({ entry, labels }: { entry: MockReviewEntry; labels: TrueFalseLabels }) {
+function ReviewEntryBody({
+  children,
+  entry,
+  labels,
+}: {
+  children: React.ReactNode;
+  entry: MockReviewEntry;
+  labels: TrueFalseLabels;
+}) {
   const t = useExtracted();
 
   return (
     <div className="flex flex-col gap-3 pt-1 pb-3">
+      {children}
       {entry.set && <ItemSetStimulus continued={false} set={entry.set} />}
       {entry.context && (
         <ItemText className="text-muted-foreground text-reading" text={entry.context} />
@@ -157,17 +171,11 @@ function ReviewEntry({
   labels: TrueFalseLabels;
   section: MockSectionView | undefined;
 }) {
-  const label = useMockQuestionLabel();
-  const title = useMockSectionTitle();
-  const outcome = useOutcomeLabel();
-
-  const facts = [
-    label({ number: entry.number, total: entry.total }),
-    section ? title(section) : entry.area,
-  ];
-
+  const facts = useEntryFacts(section);
   const unsure = entry.unsure ? <UnsureFact /> : null;
 
+  // The mark says how it went at a glance; which question it is shows once it opens, and a screen
+  // reader hears it with the question.
   return (
     <li data-slot="mock-review-entry">
       <Collapsible>
@@ -177,21 +185,18 @@ function ReviewEntry({
             <ListRowTitle className="line-clamp-2 font-normal text-wrap in-aria-expanded:line-clamp-none">
               <ItemLine text={entry.question} />
             </ListRowTitle>
-            <ListRowDescription>
-              <FactSegments facts={facts} />
-              <span className="sr-only"> {outcome(entry)} </span>
-              {unsure && (
-                <>
-                  {" · "}
-                  {unsure}
-                </>
-              )}
-            </ListRowDescription>
+            <span className="sr-only">
+              <FactSegments extra={unsure} facts={facts(entry)} />
+            </span>
           </ListRowContent>
           <FoldChevron />
         </CollapsibleTrigger>
         <CollapsibleContent className={ROW_FOLD_CLASS}>
-          <ReviewEntryBody entry={entry} labels={labels} />
+          <ReviewEntryBody entry={entry} labels={labels}>
+            <ListRowDescription aria-hidden="true">
+              <FactSegments extra={unsure} facts={facts(entry)} />
+            </ListRowDescription>
+          </ReviewEntryBody>
         </CollapsibleContent>
       </Collapsible>
     </li>

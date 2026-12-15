@@ -78,7 +78,15 @@ internal fun MockColumnsSection(
     navigator: AppNavigator,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.exam_mocks_title))
+        SectionHeader(
+            stringResource(R.string.exam_mocks_title),
+            detail =
+                when {
+                    exam.mocks.isEmpty() -> null
+                    exam.mocks.all { it.scoring == ExamMockSummary.Scoring.NET } -> stringResource(R.string.exam_mocks_score)
+                    else -> stringResource(R.string.exam_mocks_right_answers)
+                },
+        )
         MockColumnsChart(exam, navigator)
     }
 }
@@ -95,51 +103,33 @@ internal fun MockColumnsChart(
     val taken = exam.mocks.sortedBy { it.finishedAt }
     val labeled = taken.size + exam.runningMocks.size <= LABELED_COLUMNS
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (taken.isNotEmpty()) {
-            Text(
-                stringResource(
-                    if (taken.all {
-                            it.scoring == ExamMockSummary.Scoring.NET
+    Layout(
+        contents =
+            listOf(
+                {
+                    taken.forEachIndexed { index, mock ->
+                        TakenColumn(
+                            mock,
+                            labeled = labeled || index == taken.lastIndex,
+                            dated = labeled || exam.runningMocks.isEmpty(),
+                            crowded = !labeled,
+                        ) {
+                            mock.blockId?.let { navigator.open(AppRoute.Mock(it.toString())) }
                         }
-                    ) {
-                        R.string.exam_mocks_score
-                    } else {
-                        R.string.exam_mocks_right_answers
-                    },
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        Layout(
-            contents =
-                listOf(
-                    {
-                        taken.forEachIndexed { index, mock ->
-                            TakenColumn(
-                                mock,
-                                labeled = labeled || index == taken.lastIndex,
-                                dated = labeled || exam.runningMocks.isEmpty(),
-                                crowded = !labeled,
-                            ) {
-                                mock.blockId?.let { navigator.open(AppRoute.Mock(it.toString())) }
-                            }
-                        }
-                        exam.runningMocks.forEach { mock ->
-                            RunningColumn(mock, crowded = !labeled) { navigator.open(AppRoute.Mock(mock.id.toString())) }
-                        }
-                    },
-                    {
-                        exam.days.firstOrNull()?.let { first ->
-                            ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }, exam.daysEstimated)
-                        }
-                    },
-                ),
-            modifier = Modifier.fillMaxWidth(),
-            measurePolicy = MockRow,
-        )
-    }
+                    }
+                    exam.runningMocks.forEach { mock ->
+                        RunningColumn(mock, crowded = !labeled) { navigator.open(AppRoute.Mock(mock.id.toString())) }
+                    }
+                },
+                {
+                    exam.days.firstOrNull()?.let { first ->
+                        ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }, exam.daysEstimated)
+                    }
+                },
+            ),
+        modifier = Modifier.fillMaxWidth(),
+        measurePolicy = MockRow,
+    )
 }
 
 /**

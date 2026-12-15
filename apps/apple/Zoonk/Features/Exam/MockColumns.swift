@@ -26,33 +26,24 @@ struct MockColumns: View {
     let taken = exam.mocks.sorted { $0.finishedAt < $1.finishedAt }
     let labeled = taken.count + exam.runningMocks.count <= Self.labeledColumns
 
-    VStack(alignment: .leading, spacing: 4) {
-      if !taken.isEmpty {
-        (taken.allSatisfy { $0.scoring == .net }
-          ? Text("Score", tableName: "Exam", comment: "What a mock's column measures")
-          : mockRightAnswers)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
+    HStack(alignment: .top, spacing: 10) {
+      ForEach(taken) { mock in
+        TakenColumn(
+          mock: mock, labeled: labeled || mock.id == taken.last?.id,
+          dated: labeled || exam.runningMocks.isEmpty, crowded: !labeled, metrics: metrics,
+          open: open)
       }
-      HStack(alignment: .top, spacing: 10) {
-        ForEach(taken) { mock in
-          TakenColumn(
-            mock: mock, labeled: labeled || mock.id == taken.last?.id,
-            dated: labeled || exam.runningMocks.isEmpty, crowded: !labeled, metrics: metrics,
-            open: open)
-        }
 
-        ForEach(exam.runningMocks) { running in
-          RunningColumn(running: running, crowded: !labeled, metrics: metrics, open: open)
-        }
-
-        if let first = exam.days.first {
-          Spacer(minLength: 0)
-          flag(first)
-        }
+      ForEach(exam.runningMocks) { running in
+        RunningColumn(running: running, crowded: !labeled, metrics: metrics, open: open)
       }
-      .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+
+      if let first = exam.days.first {
+        Spacer(minLength: 0)
+        flag(first)
+      }
     }
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
   }
 
   private var metrics: ColumnMetrics {

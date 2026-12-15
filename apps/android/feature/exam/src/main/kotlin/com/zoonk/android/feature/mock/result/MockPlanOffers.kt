@@ -32,6 +32,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.StepTitle
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GainMeter
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -39,6 +40,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
@@ -122,28 +124,21 @@ internal fun PlanStep(
     preparation: MockResultPreparation?,
     movedTopics: List<String>?,
     offers: PlanOffers,
-    onAccept: (Offer) -> Unit,
-    onDecline: (Offer) -> Unit,
 ) {
-    val question = offers.open(adapt)
+    val question = offers.open(adapt) ?: planOffers(adapt).firstOrNull()
     val movedIsTitle = preparation == null && movedTopics != null
 
     Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (preparation == null && !movedIsTitle && question != null) StepLabel(stringResource(R.string.mock_result_your_plan))
+        if (preparation == null && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
         when {
             preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
             movedIsTitle -> StepTitle(stringResource(R.string.mock_result_plan_moved))
-            question != null -> StepTitle(offerTitle(question, adapt))
-            else -> StepTitle(stringResource(R.string.mock_result_your_plan))
+            else -> question?.let { StepTitle(offerTitle(it, adapt)) }
         }
     }
     preparation?.let { PreparationMeter(it) }
     movedTopics?.let { MovedTopics(it, showTitle = !movedIsTitle) }
-    if (adapt != null &&
-        planOffers(adapt).isNotEmpty()
-    ) {
-        PlanChange(adapt, offers, showTitle = preparation != null || movedTopics != null, onAccept, onDecline)
-    }
+    if (adapt != null && planOffers(adapt).isNotEmpty()) PlanChange(adapt, offers, showTitle = preparation != null || movedTopics != null)
 }
 
 /** The plan already moved these earlier when the mock finished: there's nothing to answer. */
@@ -237,8 +232,7 @@ internal fun PlanChange(
     adapt: MockAdapt,
     offers: PlanOffers,
     showTitle: Boolean,
-    onAccept: (Offer) -> Unit,
-    onDecline: (Offer) -> Unit,
+    answers: (@Composable (Offer) -> Unit)? = null,
 ) {
     val open = offers.open(adapt)
 
@@ -249,12 +243,7 @@ internal fun PlanChange(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (showTitle) Text(copy.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 SkipRows(adapt.skip.topics)
-                Text(
-                    stringResource(R.string.mock_result_skip_undo),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                InlinePlanAnswers(adapt, offer, offers, onAccept, onDecline)
+                answers?.invoke(offer)
             }
         }
     }
@@ -271,8 +260,9 @@ private fun SkipRows(topics: List<String>) {
     }
 }
 
+/** The open question's answers inside the page, where the aside asks it. */
 @Composable
-private fun InlinePlanAnswers(
+internal fun InlinePlanAnswers(
     adapt: MockAdapt,
     offer: Offer,
     offers: PlanOffers,
@@ -281,8 +271,8 @@ private fun InlinePlanAnswers(
 ) {
     val copy = offerCopy(offer, adapt)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { onDecline(offer) }, enabled = !offers.applying) { Text(copy.decline) }
-        OutlinedButton(busy = offers.applying, onClick = { onAccept(offer) }) { Text(copy.accept) }
+        OutlinedButton(busy = offers.applying, onClick = { onAccept(offer) }, size = ButtonSize.Small) { Text(copy.accept) }
+        TextButton(onClick = { onDecline(offer) }, enabled = !offers.applying, size = ButtonSize.Small) { Text(copy.decline) }
     }
 }
 

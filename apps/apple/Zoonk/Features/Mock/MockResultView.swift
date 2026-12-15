@@ -107,13 +107,8 @@ struct MockResultView: View {
   let run: MockRun
   let view: MockView
 
-  @ViewBuilder private var ask: some View {
-    if view.purpose != .placement {
-      Section {
-        TutorAskButton(scope: .mock(blockId: view.blockId), showsLabel: true)
-          .labelStyle(.titleAndIcon)
-      }
-    }
+  private var ask: TutorScope? {
+    view.purpose == .placement ? nil : .mock(blockId: view.blockId)
   }
 
   /// A task's own result opens over the mock's, as main's link does, so its buddy can open over it.
@@ -126,7 +121,7 @@ struct MockResultView: View {
     ResultStory(
       earned: StoryBeat.earned(from: view.day, id: "mock:\(view.blockId)"), goalID: view.goalId
     ) { page in
-      ResultSteps(page: page, steps: steps, aside: aside) {
+      ResultSteps(page: page, steps: steps, ask: ask, aside: aside) {
         actions
       }
       .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
@@ -160,7 +155,6 @@ struct MockResultView: View {
           MockScoreStep(review: view.review, place: $choices.reviewPlace) {
             scoreSections
             diagnosisSections
-            ask
           } review: {
             reviewSections
           }
@@ -178,7 +172,6 @@ struct MockResultView: View {
           finalAction: pending ? AnyView(skipActions) : nil
         ) {
           MockEssaySections(run: run, essay: essay, number: index + 1, total: view.essays.count)
-          ask
         })
     }
 
@@ -186,7 +179,6 @@ struct MockResultView: View {
       steps.append(
         ResultStep(id: "speaking") {
           MockSpeakingSection(paper: speaking, open: openTask)
-          ask
         })
     }
 
@@ -195,10 +187,9 @@ struct MockResultView: View {
         ResultStep(
           id: "plan", beside: true,
           finalAction: choices.plan.isAsking(view.adapt)
-            ? AnyView(EmptyView()) : nil
+            ? AnyView(MockPlanAnswerButtons(run: run, inBar: true, answers: $choices.plan)) : nil
         ) {
-          planSections(standalone: true)
-          ask
+          planSections(answersInBar: true)
         })
     }
 
@@ -212,7 +203,7 @@ struct MockResultView: View {
 
     return AnyView(
       ReviewList(review: view.review, place: $choices.reviewPlace) {
-        planSections(standalone: false)
+        planSections(answersInBar: false)
         if review {
           reviewSections
         }
@@ -306,14 +297,14 @@ struct MockResultView: View {
   /// Main's `MockPlanStep` on a phone: one step, titled by the preparation it measured, else the
   /// topics the plan moved, else the skip question under "Your plan". Beside the result, main's
   /// aside: the preparation on its own, then "Your plan" with the moved topics and the question.
-  private func planSections(standalone: Bool) -> some View {
+  private func planSections(answersInBar: Bool) -> some View {
     let preparation = view.result?.preparation.flatMap { $0.hasMoved ? $0 : nil }
     let moved = view.result?.movedTopics.flatMap { $0.isEmpty ? nil : $0 }
     let skip = view.adapt.map {
-      MockSkipRows(run: run, adapt: $0, answers: $choices.plan)
+      MockSkipRows(run: run, adapt: $0, answersInBar: answersInBar, answers: $choices.plan)
     }
 
-    if standalone {
+    if answersInBar {
       if preparation != nil || moved != nil || skip != nil {
         Section {
           if let preparation {
@@ -961,10 +952,7 @@ private struct MockAreaSection: View {
   /// Stacked at accessibility sizes: the name and the figure, then the band across the row.
   @ViewBuilder
   private func row(_ area: MockResult.Area) -> some View {
-    let name =
-      area.score == nil
-      ? area.name : [area.name, MockLabels.questionCount(area.total)].joined(separator: " · ")
-    let label = Text(name).layoutPart(.label, text: Text(name))
+    let label = Text(area.name).layoutPart(.label, text: Text(area.name))
 
     Group {
       if isStacked {
@@ -1482,6 +1470,7 @@ private struct MockPlanAnswers {
 private struct MockPlanAnswerButtons: View {
   @Environment(ExamStore.self) private var exam
   let run: MockRun
+  let inBar: Bool
   @Binding var answers: MockPlanAnswers
 
   var body: some View {
@@ -1498,7 +1487,7 @@ private struct MockPlanAnswerButtons: View {
     } label: {
       Text("Skip them", tableName: "Mock", comment: "Takes the known lessons off the plan")
     }
-    .buttonStyle(.outline)
+    .modifier(MockPlanYesStyle(inBar: inBar))
   }
 
   private func apply() async {
@@ -1518,10 +1507,23 @@ private struct MockPlanAnswerButtons: View {
   }
 }
 
+private struct MockPlanYesStyle: ViewModifier {
+  let inBar: Bool
+
+  func body(content: Content) -> some View {
+    if inBar {
+      content.buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
+    } else {
+      content.buttonStyle(.outline)
+    }
+  }
+}
+
 /// The skip question, its answers and what they did, as rows of the plan's section.
 private struct MockSkipRows: View {
   let run: MockRun
   let adapt: MockAdapt
+  let answersInBar: Bool
   @Binding var answers: MockPlanAnswers
 
   var body: some View {
@@ -1551,16 +1553,12 @@ private struct MockSkipRows: View {
               comment: "Applying the plan change failed"))
         }
 
-        Text(
-          "You can undo this in your plan until it changes again.", tableName: "Mock",
-          comment: "Where the latest lesson skip can be undone"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        ButtonRow {
-          MockPlanAnswerButtons(run: run, answers: $answers)
+        if !answersInBar {
+          ButtonRow {
+            MockPlanAnswerButtons(run: run, inBar: false, answers: $answers)
+          }
+          .layoutCellControl("button")
         }
-        .layoutCellControl("button")
       }
 
       if let statusLine {
@@ -1606,6 +1604,10 @@ private struct MockReviewSection: View {
 
         DisclosureGroup(isExpanded: expanded) {
           VStack(alignment: .leading, spacing: 8) {
+            FactSegments(facts: facts(item))
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+              .accessibilityHidden(true)
             if let set = item.set {
               ItemSetStimulusView(set: set)
             }
@@ -1635,27 +1637,21 @@ private struct MockReviewSection: View {
             }
           }
         } label: {
+          // The mark says how it went at a glance; which question it was shows once it opens, and
+          // VoiceOver hears it with the question.
           HStack(spacing: 12) {
             OutcomeMark(outcome: item.outcome)
               .layoutPart(.mark)
-            VStack(alignment: .leading, spacing: 4) {
-              LessonRichText(item.question)
-                .lineLimit(expanded.wrappedValue ? nil : (isStacked ? 3 : 2))
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-              FactSegments(facts: facts(item, spoken: false))
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
-                .accessibilityHidden(true)
-            }
-            .layoutPart(.label, text: Text(verbatim: LessonRichText.spoken(item.question)))
+            LessonRichText(item.question)
+              .lineLimit(expanded.wrappedValue ? nil : (isStacked ? 3 : 2))
+              .multilineTextAlignment(.leading)
+              .fixedSize(horizontal: false, vertical: true)
+              .layoutPart(.label, text: Text(verbatim: LessonRichText.spoken(item.question)))
           }
           .layoutRow(.listGroup)
           .accessibilityElement(children: .combine)
           .accessibilityValue(
-            Text(
-              verbatim: facts(item, spoken: true).map { $0.spoken ?? $0.text }.joined(
-                separator: ", ")))
+            Text(verbatim: facts(item).map { $0.spoken ?? $0.text }.joined(separator: ", ")))
         }
         .id(item.id)
         .onScrollVisibilityChange(threshold: 0.5) { rows?.update(item.id, isShown: $0) }
@@ -1670,7 +1666,7 @@ private struct MockReviewSection: View {
     }
   }
 
-  private func facts(_ item: MockReviewItem, spoken: Bool) -> [FactSegments.Fact] {
+  private func facts(_ item: MockReviewItem) -> [FactSegments.Fact] {
     let outcome =
       switch item.outcome {
       case .blank:
@@ -1707,7 +1703,7 @@ private struct MockReviewSection: View {
     let section = item.section.flatMap { index in
       sections.count { $0.questions > 0 } > 1 ? sections.first { $0.index == index } : nil
     }
-    return [place, section.map(MockLabels.sectionTitle) ?? item.area, spoken ? outcome : nil]
+    return [place, section.map(MockLabels.sectionTitle) ?? item.area, outcome]
       .compactMap { $0.map { FactSegments.Fact(text: $0) } }
       + (item.unsure ? [.unsure] : [])
   }

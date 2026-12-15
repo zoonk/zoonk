@@ -296,5 +296,4 @@
     <string name="mock_result_after">今回の模試のあと</string>
     <string name="mock_result_continue">続ける</string>
     <string name="mock_result_range_help">推定スコアは、回答した問題の難易度をもとに算出されます。すべて正解していても、より難しいテストならさらに高いスコアを取れる余地があります。</string>
-    <string name="mock_result_skip_undo">学習計画が次に変更されるまでは、元に戻せます。</string>
 </resources>

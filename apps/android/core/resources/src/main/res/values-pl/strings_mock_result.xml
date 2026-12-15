@@ -338,5 +338,4 @@
     <string name="mock_result_after">Po tym egzaminie próbnym</string>
     <string name="mock_result_continue">Kontynuuj</string>
     <string name="mock_result_range_help">Szacunek uwzględnia poziom trudności pytań, na które udało ci się odpowiedzieć. Nawet jeśli odpowiesz poprawnie na wszystkie, trudniejszy test może dać wyższy wynik.</string>
-    <string name="mock_result_skip_undo">Możesz cofnąć tę zmianę w planie, zanim plan zmieni się ponownie.</string>
 </resources>

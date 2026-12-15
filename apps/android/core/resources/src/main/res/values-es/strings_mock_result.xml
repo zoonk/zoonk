@@ -324,5 +324,4 @@
     <string name="mock_result_after">Después de este simulacro</string>
     <string name="mock_result_continue">Continuar</string>
     <string name="mock_result_range_help">La estimación toma en cuenta la dificultad de las preguntas que respondiste. Aunque las respondas todas correctamente, aún podrías obtener un puntaje más alto en un examen más difícil.</string>
-    <string name="mock_result_skip_undo">Puedes deshacer este cambio en tu plan hasta que vuelva a cambiar.</string>
 </resources>

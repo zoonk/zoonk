@@ -2,7 +2,6 @@
 
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
-import { DetailAsideSection } from "../_components/detail-page";
 import {
   ListGroup,
   ListRow,
@@ -11,6 +10,12 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import {
+  PageSection,
+  PageSectionDetail,
+  PageSectionHeader,
+  PageSectionTitle,
+} from "../_components/page";
 import { useExamScreen } from "./exam-context";
 import { useRightAnswers } from "./mock-columns";
 
@@ -48,15 +53,18 @@ export function ExamSubjects() {
   }
 
   return (
-    <DetailAsideSection title={t("By subject")} titleId="exam-subjects-title">
-      {!exam.mocks.some((mock) => mock.scoring !== "net") && (
-        <p className="text-muted-foreground text-sm">{rightAnswers}</p>
-      )}
+    <PageSection aria-labelledby="exam-subjects-title" className="gap-2.5">
+      <PageSectionHeader>
+        <PageSectionTitle id="exam-subjects-title">{t("By subject")}</PageSectionTitle>
+        {exam.mocks.length > 0 && exam.mocks.every((mock) => mock.scoring === "net") && (
+          <PageSectionDetail>{rightAnswers}</PageSectionDetail>
+        )}
+      </PageSectionHeader>
       <ListGroup data-slot="exam-subjects" role="list">
         {trends.map((trend) => (
           <SubjectTrendRow key={trend.name} name={trend.name} percents={trend.percents} />
         ))}
       </ListGroup>
-    </DetailAsideSection>
+    </PageSection>
   );
 }

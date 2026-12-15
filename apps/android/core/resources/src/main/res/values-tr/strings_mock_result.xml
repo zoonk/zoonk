@@ -310,5 +310,4 @@
     <string name="mock_result_after">Bu deneme sınavından sonra</string>
     <string name="mock_result_continue">Devam et</string>
     <string name="mock_result_range_help">Tahmin, cevapladığın soruların zorluk düzeyini dikkate alır. Hepsini doğru cevaplasan bile, daha zor bir testte daha yüksek puan alabilirsin.</string>
-    <string name="mock_result_skip_undo">Planın tekrar değişene kadar bunu geri alabilirsin.</string>
 </resources>

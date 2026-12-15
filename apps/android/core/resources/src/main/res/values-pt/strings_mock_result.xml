@@ -324,5 +324,4 @@
     <string name="mock_result_after">Depois deste simulado</string>
     <string name="mock_result_continue">Continuar</string>
     <string name="mock_result_range_help">A estimativa considera a dificuldade das questões que você respondeu. Mesmo acertando todas, ainda dá para alcançar uma pontuação maior em uma prova mais difícil.</string>
-    <string name="mock_result_skip_undo">Você pode desfazer isso no seu plano até ele mudar de novo.</string>
 </resources>

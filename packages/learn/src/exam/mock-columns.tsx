@@ -9,7 +9,12 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { isInAnotherYear } from "@zoonk/utils/calendar-day";
 import { FlagIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
+import {
+  PageSection,
+  PageSectionDetail,
+  PageSectionHeader,
+  PageSectionTitle,
+} from "../_components/page";
 import {
   useFormatIsoDate,
   useFormatMomentDate,
@@ -231,35 +236,26 @@ export function useRightAnswers() {
 }
 
 export function MockColumnsChart({ exam }: { exam: ExamView }) {
-  const t = useExtracted();
-  const rightAnswers = useRightAnswers();
   const taken = exam.mocks.toSorted((one, other) => one.finishedAt.localeCompare(other.finishedAt));
   const running = exam.runningMocks;
   const labeled = taken.length + running.length <= LABELED_COLUMNS;
 
   return (
-    <div className="flex flex-col gap-1">
-      {taken.length > 0 && (
-        <p className="text-muted-foreground text-sm">
-          {taken.every((mock) => mock.scoring === "net") ? t("Score") : rightAnswers}
-        </p>
-      )}
-      <ol className="flex items-start gap-2.5" data-slot="mock-columns">
-        {taken.map((mock, index) => (
-          <TakenColumn
-            key={mock.finishedAt}
-            crowded={!labeled}
-            dated={labeled || running.length === 0}
-            labeled={labeled || index === taken.length - 1}
-            mock={mock}
-          />
-        ))}
-        {running.map((mock) => (
-          <RunningColumn crowded={!labeled} key={mock.id} running={mock} />
-        ))}
-        {exam.days.length > 0 && <ExamFlag />}
-      </ol>
-    </div>
+    <ol className="flex items-start gap-2.5" data-slot="mock-columns">
+      {taken.map((mock, index) => (
+        <TakenColumn
+          key={mock.finishedAt}
+          crowded={!labeled}
+          dated={labeled || running.length === 0}
+          labeled={labeled || index === taken.length - 1}
+          mock={mock}
+        />
+      ))}
+      {running.map((mock) => (
+        <RunningColumn crowded={!labeled} key={mock.id} running={mock} />
+      ))}
+      {exam.days.length > 0 && <ExamFlag />}
+    </ol>
   );
 }
 
@@ -269,6 +265,7 @@ export function hasMockColumns(exam: ExamView): boolean {
 
 export function MockColumns() {
   const t = useExtracted();
+  const rightAnswers = useRightAnswers();
   const { exam } = useExamScreen();
 
   if (!hasMockColumns(exam)) {
@@ -279,6 +276,11 @@ export function MockColumns() {
     <PageSection aria-labelledby={TITLE_ID} data-slot="exam-mocks">
       <PageSectionHeader>
         <PageSectionTitle id={TITLE_ID}>{t("Mock exams")}</PageSectionTitle>
+        {exam.mocks.length > 0 && (
+          <PageSectionDetail>
+            {exam.mocks.every((mock) => mock.scoring === "net") ? t("Score") : rightAnswers}
+          </PageSectionDetail>
+        )}
       </PageSectionHeader>
       <MockColumnsChart exam={exam} />
     </PageSection>

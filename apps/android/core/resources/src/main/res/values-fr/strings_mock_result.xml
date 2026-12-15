@@ -324,5 +324,4 @@
     <string name="mock_result_after">Après cet examen blanc</string>
     <string name="mock_result_continue">Continuer</string>
     <string name="mock_result_range_help">Cette estimation tient compte de la difficulté des questions auxquelles tu as répondu. Même avec toutes les bonnes réponses, un examen plus difficile peut encore te permettre d’obtenir un score plus élevé.</string>
-    <string name="mock_result_skip_undo">Tu peux annuler ce changement dans ton plan jusqu’à ce qu’il change à nouveau.</string>
 </resources>

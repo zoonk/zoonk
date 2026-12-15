@@ -33,7 +33,6 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
@@ -102,10 +101,7 @@ private fun AreaRow(
 
     Column {
         ListRow(
-            headline = {
-                val count = area.score?.let { pluralStringResource(R.plurals.exam_questions, area.total.toInt(), area.total.toInt()) }
-                Text(factsLine(area.name, count), fontWeight = FontWeight.Medium)
-            },
+            headline = { Text(area.name, fontWeight = FontWeight.Medium) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = if (folds) ({ onToggle(key) }) else null,
             expanded = open.takeIf { folds },

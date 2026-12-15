@@ -324,5 +324,4 @@
     <string name="mock_result_after">Dopo questa simulazione</string>
     <string name="mock_result_continue">Continua</string>
     <string name="mock_result_range_help">La stima tiene conto della difficoltà delle domande a cui hai risposto. Anche rispondendo correttamente a tutte, puoi ottenere un punteggio più alto in una prova più difficile.</string>
-    <string name="mock_result_skip_undo">Puoi annullare questa modifica nel tuo piano finché non cambia di nuovo.</string>
 </resources>

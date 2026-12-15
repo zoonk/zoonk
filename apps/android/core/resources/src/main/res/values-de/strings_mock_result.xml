@@ -310,5 +310,4 @@
     <string name="mock_result_after">Nach dieser Probeprüfung</string>
     <string name="mock_result_continue">Weiter</string>
     <string name="mock_result_range_help">Die Schätzung berücksichtigt den Schwierigkeitsgrad der Fragen, die du beantwortet hast. Selbst wenn du alle richtig beantwortest, kannst du bei einem schwierigeren Test noch einen höheren Score erreichen.</string>
-    <string name="mock_result_skip_undo">Du kannst das in deinem Plan rückgängig machen, bis sich dein Plan wieder ändert.</string>
 </resources>

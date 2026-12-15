@@ -15,9 +15,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -268,17 +271,13 @@ private fun ReviewEntry(
 ) {
     val muted = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-    val facts = entryPlace(entry, sectionTitle)
+    val facts = listOfNotNull(entryPlace(entry, sectionTitle), outcomeLabel(entry)).factsLine()
+
+    // The mark says how it went at a glance; which question it is shows once it opens, and TalkBack hears it with the question.
     Column(modifier) {
         ListRow(
             headline = { ItemLine(entry.question, maxLines = if (open) Int.MAX_VALUE else 2) },
-            supporting = { UnsureFacts(facts, entry.unsure, Modifier.clearAndSetSemantics {}) },
-            stateDescription =
-                listOfNotNull(
-                    facts,
-                    outcomeLabel(entry),
-                    stringResource(R.string.mock_not_sure).takeIf { entry.unsure },
-                ).factsLine(),
+            stateDescription = listOfNotNull(facts, stringResource(R.string.mock_not_sure).takeIf { entry.unsure }).factsLine(),
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = onToggle,
             expanded = open,
@@ -286,6 +285,11 @@ private fun ReviewEntry(
         )
         if (open) {
             Column(Modifier.padding(top = 4.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.clearAndSetSemantics {}) {
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                        ProvideTextStyle(MaterialTheme.typography.bodyMedium) { UnsureFacts(facts, unsure = entry.unsure) }
+                    }
+                }
                 // A row opens on its own, so a passage shared with the question before it shows whole.
                 entry.set?.let { ItemSetText(it.recode<_, ItemSet>(), continued = false) }
                 entry.context?.let { ItemText(it, style = muted) }

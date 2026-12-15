@@ -28,10 +28,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedIconButton
-import com.zoonk.android.ui.components.bleed
 
 /**
  * Main's "Ask {buddy}" after a bar's main action, on a lesson, a result, a chapter's or a subject's page: the buddy's face
@@ -45,21 +42,11 @@ fun TutorAskButton(
     navigator: AppNavigator,
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     quote: String? = null,
-    showLabel: Boolean = false,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val summary by app.learnerSummary.summary.collectShown()
     val identity = tutorIdentity(summary.value)
-    if (showLabel) {
-        ListRow(
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
-            headline = { Text(askLabel(scope, identity)) },
-            leading = { TutorAskIcon(identity) },
-            onClick = { open = true },
-        )
-    } else {
-        TutorAskButton(scope, identity) { open = true }
-    }
+    TutorAskButton(scope, identity) { open = true }
     if (open) {
         TutorConversation(
             scope,
