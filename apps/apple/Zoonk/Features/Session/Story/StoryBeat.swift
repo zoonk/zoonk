@@ -73,7 +73,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let outcome: String
     let passMark: Int
     let wins: Int?
-    var prizeBrainPower: Int?
 
     var won: Bool { outcome == "won" }
   }
@@ -121,6 +120,9 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
         .compactMap(\.value)
     }
 
+    var justDone: [StudyMission] {
+      offered.filter { $0.isDone && completed.contains($0.kind) }
+    }
   }
 
   struct MilestoneBeat: Decodable, Hashable, Sendable {

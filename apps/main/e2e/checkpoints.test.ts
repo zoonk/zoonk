@@ -48,7 +48,9 @@ test.describe("A phase's challenge", () => {
 
     await playDuel(page);
 
-    await expect(page.getByRole("heading", { level: 1, name: "You won" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "You beat the Trickster!" }),
+    ).toBeVisible();
 
     const enter = () => page.keyboard.press("Enter");
 

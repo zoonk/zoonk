@@ -58,7 +58,6 @@ export type CheckpointView = Pick<
     brainPower?: number;
     correct: number;
     passed: boolean;
-    prizeBrainPower?: number;
     total: number;
     wins?: number;
   } | null;

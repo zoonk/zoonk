@@ -2,10 +2,8 @@
 <!-- eloqnt-fingerprints-v1
 {
   "story_answers_right": "c95432ba8dd8fec1c9807cd6f8b3f27ad98b03358d5a628330730aece7e1941e",
-  "story_balance": "bccc24ea972cd77a010c1ccc590a8a55270651db58c68664e77dcda94ec6aa26",
   "story_certificate_kind": "3ad01f272789d23932cf1f8945cb4594e933cd19332d6ba05c8efa1add0a0091",
   "story_days_this_week": "e047ad8323ce0ad73232240de9bd297d21fbe8cedb755a927687a20cea4c44cd",
-  "story_first_try": "e1ae4bfa0a829416c3d051eaf77a754415d7ad5ed68132aa4df79d38dd279187",
   "story_kind_call": "5ece5841c51a6f44c754aa23c455df5079e4232b4c26dddbdfe2c05e6c2c759a",
   "story_kind_challenge": "7d11a0da664e46d8d2ae2c1ccc1fb5c4fd09ad41342d57cc04088d18ea7cd20e",
   "story_kind_lesson": "44e85f17e137b9192e26d9f77c893055d4289fcd74575f243a09e87c2b6001d9",
@@ -94,6 +92,4 @@
     <string name="story_next_level_related">관련 코스</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">계속하기</string>
-    <string name="story_first_try">첫 시도에 %2$s문제 중 %1$s개 정답</string>
-    <string name="story_balance">누적 두뇌력 %1$s</string>
 </resources>

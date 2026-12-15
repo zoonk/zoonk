@@ -2,10 +2,8 @@
 <!-- eloqnt-fingerprints-v1
 {
   "story_answers_right": "6032140db3383b92001a64ebdc451ffc0727801591c2b650cd132394ffffbed6",
-  "story_balance": "cc000f7ea8134d56f676ef2539c062b380be8a168e3a7f59b9c646c4563c3a7f",
   "story_certificate_kind": "7e0eafddce9b6168ea4094b9ed5d1fcca84080ac962c4eac1cd7e873032f11c1",
   "story_days_this_week": "4969c3df9ba70dec229eabebca23d1127d7a643ca4909ccd8a1b1babcebf12b9",
-  "story_first_try": "d50e9cfb852a1d4b7eca997e89950aad2b1914cc2137e71b8f494389549cbc69",
   "story_kind_call": "1d5599fd42642ca586f5d0836326d8d9d973b2828c6814530579b86f8322457c",
   "story_kind_challenge": "99c34fadd6005d32766f3ca356da26959e83bc38be7107120741b06b5f318996",
   "story_kind_lesson": "5d23286ae07a3a7794f25cc85d6f159389a57fbf6e0e28d6243b49d33f1029ad",
@@ -104,6 +102,4 @@
     <string name="story_next_level_related">Corsi correlati</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Continua</string>
-    <string name="story_first_try">%1$s risposte corrette su %2$s al primo tentativo</string>
-    <string name="story_balance">%1$s punti di Potenza Mentale in totale</string>
 </resources>

@@ -957,6 +957,7 @@ msgid ", reminder"
 msgstr "、リマインダー"
 
 #: src/_components/stage-readouts.tsx
+#: src/challenge/duel-intro.tsx
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "LEuDU7"
 msgid "Brain Power"
@@ -1058,7 +1059,6 @@ msgstr "準備しています…"
 #: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
-#: src/session/story/story-missions.tsx
 msgctxt "9G_42V"
 msgid ", done"
 msgstr "、完了"
@@ -1984,10 +1984,9 @@ msgctxt "FuC-da"
 msgid "A new belt!"
 msgstr "新しい帯！"
 
+#. Under a new level's title: the Brain Power the learner has now reached.
 #: src/ceremonies/use-ceremony-copy.ts
-#: src/challenge/duel-intro.tsx
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/duel-showdown.tsx
+#: src/session/story/story-screens.tsx
 msgctxt "2Zh-AP"
 msgid "{points} Brain Power"
 msgstr "{points}脳力"
@@ -2480,13 +2479,6 @@ msgctxt "_3c7uy"
 msgid "Rematch"
 msgstr "再戦"
 
-#: src/challenge/challenge-footer.tsx
-#: src/onboarding/entry/goal-limit-notice.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "学習計画を見る"
-
 #: src/challenge/challenge-intro.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
@@ -2539,6 +2531,7 @@ msgid "{count, plural, one {# right to win} other {# right to win}}, {misses, pl
 msgstr "{count, plural, other {正解#問で勝利}}, {misses, plural, other {ミス#回で敗北}}"
 
 #: src/challenge/duel-intro.tsx
+#: src/checkpoints/duel-showdown.tsx
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
@@ -2546,16 +2539,15 @@ msgstr "{correct, plural, =0 {正解は#問でした（全{total}問）} other {
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/duel-showdown.tsx
-msgctxt "cqvynQ"
-msgid "Win bonus"
-msgstr "勝利ボーナス"
+msgctxt "HiOz-P"
+msgid "+{points}"
+msgstr "+{points}"
 
 #: src/challenge/duel-intro.tsx
-#: src/checkpoints/checkpoint-labels.tsx
-msgctxt "N6ZXzw"
-msgid "You won"
-msgstr "勝ちました"
+#: src/checkpoints/duel-showdown.tsx
+msgctxt "mBcCTM"
+msgid "You beat the Trickster!"
+msgstr "トリックスターに勝ちました！"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/checkpoint-labels.tsx
@@ -2654,8 +2646,15 @@ msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "チャレンジ"
 
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/checkpoints/duel-aside.tsx
+msgctxt "N6ZXzw"
+msgid "You won"
+msgstr "勝ちました"
+
 #. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
 #: src/checkpoints/checkpoint-labels.tsx
+#: src/checkpoints/duel-aside.tsx
 msgctxt "Uq2vNC"
 msgid "The Trickster won"
 msgstr "トリックスターが勝ちました"
@@ -2690,10 +2689,17 @@ msgctxt "xVvJB7"
 msgid "See answers"
 msgstr "答えを見る"
 
+#. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
-msgctxt "uEh-04"
-msgid "Completion bonus"
-msgstr "完了ボーナス"
+msgctxt "b4H0QH"
+msgid "Winning"
+msgstr "勝利"
+
+#. Heading of a reward row: the Brain Power that finishing this challenge earns. Not something still to finish.
+#: src/checkpoints/duel-aside.tsx
+msgctxt "fX7dJB"
+msgid "Finishing"
+msgstr "完了"
 
 #: src/checkpoints/duel-aside.tsx
 msgctxt "ooL306"
@@ -2736,17 +2742,17 @@ msgctxt "qUJTsT"
 msgid "Blocked"
 msgstr "防御！"
 
+#. The title after a quiz duel the learner didn't win: what they got right, said as something earned.
 #: src/checkpoints/duel-showdown.tsx
-#: src/session/story/story-done.tsx
-msgctxt "62a7NR"
-msgid "{correct} of {total} right"
-msgstr "{correct}問正解（全{total}問）"
+msgctxt "KM8RgK"
+msgid "{count, plural, one {# right answer} other {# right answers}}"
+msgstr "{count, plural, other {#問正解}}"
 
 #: src/checkpoints/duel-showdown.tsx
-#: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "回答"
+#: src/language/conversation/call-stars-step.tsx
+msgctxt "1VpodI"
+msgid "Not this time"
+msgstr "今回はクリアできませんでした"
 
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.ooL306"
@@ -3527,7 +3533,6 @@ msgstr "明日"
 #: src/exam/exam-hero.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
-#: src/session/story/story-missions.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
 #: src/today/today-heading.tsx
@@ -5865,11 +5870,6 @@ msgstr "獲得済み"
 msgctxt "JHhDJd"
 msgid "Not earned"
 msgstr "未獲得"
-
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "1VpodI"
-msgid "Not this time"
-msgstr "今回はクリアできませんでした"
 
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "3ekog5"
@@ -8829,7 +8829,6 @@ msgid "See feedback"
 msgstr "フィードバックを見る"
 
 #: src/mock/mock-result-speaking.tsx
-#: src/session/story/story-missions.tsx
 msgctxt "zqV6aP"
 msgid "Not done"
 msgstr "未完了"
@@ -8848,6 +8847,11 @@ msgstr "推定スコア（<mono>0</mono>〜<mono>{max}</mono>）"
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
 msgstr "文字入力で答えたタスクがあるため、そのタスクでの話し方は推定スコアに反映されていません。"
+
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "回答"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"
@@ -9244,6 +9248,12 @@ msgstr "クイック解説"
 msgctxt "goalField.0u-6yz"
 msgid "For example: <example></example>"
 msgstr "例：<example></example>"
+
+#: src/onboarding/entry/goal-limit-notice.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "学習計画を見る"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "n-6wcY"
@@ -12196,6 +12206,11 @@ msgctxt "kFK6Dd"
 msgid "Challenge complete"
 msgstr "チャレンジ完了"
 
+#: src/session/story/story-done.tsx
+msgctxt "_GkpAM"
+msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
+msgstr "{count, plural, other {#件のミスを修正}}"
+
 #. Under a number: a swipe round's score, its right answers minus its wrong.
 #: src/session/story/story-done.tsx
 msgctxt "hBOujq"
@@ -12203,14 +12218,9 @@ msgid "score"
 msgstr "スコア"
 
 #: src/session/story/story-done.tsx
-msgctxt "9Ypw4T"
-msgid "{correct} of {total} right on the first try"
-msgstr "{total}問中{correct}問正解（初回）"
-
-#: src/session/story/story-done.tsx
-msgctxt "_GkpAM"
-msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
-msgstr "{count, plural, other {#件のミスを修正}}"
+msgctxt "62a7NR"
+msgid "{correct} of {total} right"
+msgstr "{correct}問正解（全{total}問）"
 
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
@@ -12242,15 +12252,9 @@ msgid "Aim for {level}"
 msgstr "目指すレベル：{level}"
 
 #: src/session/story/story-screens.tsx
-msgctxt "qBma4l"
-msgid "Account level {level}"
-msgstr "アカウントレベル{level}"
-
-#. Under a new level's title: the Brain Power the learner has now reached.
-#: src/session/story/story-screens.tsx
-msgctxt "tZpacf"
-msgid "{points} Brain Power in total"
-msgstr "合計{points}脳力"
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "レベル{level}"
 
 #: src/session/story/story-screens.tsx
 msgctxt "cVpmV7"

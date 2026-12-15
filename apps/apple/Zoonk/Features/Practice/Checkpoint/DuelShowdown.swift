@@ -14,6 +14,7 @@ enum DuelRematch: Equatable {
 struct DuelShowdownFacts: Equatable {
   let answered: Int
   let badge: Bool
+  /// The learner's answers' Brain Power, plus the prize on a win.
   let brainPower: Int
   let correct: Int
   let outcome: DuelDecision
@@ -21,7 +22,6 @@ struct DuelShowdownFacts: Equatable {
   let rematch: DuelRematch?
   /// The challenges won once this win counted; nil in a story told before they were counted.
   var wins: Int?
-  var prizeBrainPower: Int?
 }
 
 /// The fight's ending: it plays once, for the press that finished it, and a result read back later
@@ -46,7 +46,12 @@ struct DuelShowdown: View {
   var body: some View {
     let won = facts.outcome == .won
 
-    Stage(title: DuelCopy.decisionLine(facts.outcome)) {
+    Stage(
+      title: won
+        ? LocalizedStringResource(
+          "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
+        : lostTitle
+    ) {
       HStack(alignment: .bottom, spacing: 4) {
         if won {
           BuddyFigure(
@@ -76,27 +81,37 @@ struct DuelShowdown: View {
           StageBrainPower(points: facts.brainPower)
         }
 
-        let target = Text("\(facts.passMark) right to win", tableName: "Practice")
-        StageReadout(label: target) {
-          Text(
-            verbatim:
-              "\(facts.correct.formatted(.number.locale(.appLanguage)))/\(facts.passMark.formatted(.number.locale(.appLanguage)))"
-          )
-          .stageReadoutStyle()
+        if won {
+          StageReadout(label: Text(DuelCopy.rightOf(facts.correct, total: facts.answered))) {
+            AnswerMarks(marks: (0..<facts.answered).map { $0 < facts.correct ? .right : .wrong })
+              .accessibilityHidden(true)
+          }
+        } else if facts.correct > 0 {
+          StageReadout(
+            label: Text(
+              "Right answers", tableName: "Practice",
+              comment:
+                "[raw-count] Under the checks of the right answers in a quiz duel the learner didn't win."
+            )
+          ) {
+            AnswerMarks(marks: Array(repeating: .right, count: facts.correct))
+              .accessibilityHidden(true)
+          }
         }
-        .accessibilityLabel(Text(DuelCopy.rightOf(facts.correct, total: facts.answered)))
-        .accessibilityValue(target)
 
         if won, facts.badge {
           ChallengeWinsReadout(wins: facts.wins, lands: plays)
         }
       }
 
-      if let bonus = facts.prizeBrainPower, bonus > 0 {
-        StageReadouts {
-          earning(Text("Win bonus", tableName: "Practice"), points: bonus)
-          earning(Text("Answers", tableName: "Mock"), points: facts.brainPower - bonus)
-        }
+      if !won {
+        Text(
+          "\(facts.passMark) right to win", tableName: "Practice",
+          comment: "Under a quiz duel the learner didn't win: how many right answers win it."
+        )
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.center)
       }
 
       if !won, let rematch = facts.rematch {
@@ -146,18 +161,16 @@ struct DuelShowdown: View {
     }
   }
 
-  private func earning(_ source: Text, points: Int) -> some View {
-    let amount = Text("+\(points) Brain Power", tableName: "Practice")
-    return StageReadout(label: source, compact: true) {
-      amount
-        .typeStyle(.body)
-        .fontWeight(.semibold)
-        .foregroundStyle(.brainText)
-    }
-    .accessibilityLabel(source)
-    .accessibilityValue(amount)
+  /// What the learner got right, said as something earned.
+  private var lostTitle: LocalizedStringResource {
+    facts.correct > 0
+      ? LocalizedStringResource(
+        "\(facts.correct) right answers", table: "Practice",
+        comment:
+          "The title after a quiz duel the learner didn't win: what they got right, said as something earned."
+      )
+      : LocalizedStringResource("Not this time", table: "Practice")
   }
-
 }
 
 /// The Challenge wins medal at the rim this win reached, with the count it reached. A win that

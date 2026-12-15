@@ -2,10 +2,8 @@
 <!-- eloqnt-fingerprints-v1
 {
   "story_answers_right": "d24d31db630f49cce51b04b5bcb362a731390bdb831084229e98ec9e8031b579",
-  "story_balance": "d607ed752886e7bf344809ede13415d5795f926d10242b52aadb19de88c289c2",
   "story_certificate_kind": "3065f862bdf5578af847c8270f6733d01cfb44dfa72b10cb8b7a22c304e64bbb",
   "story_days_this_week": "055fb911bb36611a89818eda9028465433feb6c283ccfe34337e4a3742934c84",
-  "story_first_try": "fcc29b10e42639636f0a35f294d9cacc69d34512ee033c7e61e3b4024e94cf10",
   "story_kind_call": "042bb557b967bc1367509834772e353dca728b6153ed25c19154b6cff71d3816",
   "story_kind_challenge": "915edfbf1bc2e0026c26df02a74c400d6448c40c7ddd269751a1b3797748f7e4",
   "story_kind_lesson": "fe068645840551cf2d0fed01001b5d1c5271432848ad203b0c6d50f1f36e68bc",
@@ -94,6 +92,4 @@
     <string name="story_next_level_related">関連コース</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">続ける</string>
-    <string name="story_first_try">%2$s問中%1$s問正解（初回）</string>
-    <string name="story_balance">合計%1$s脳力</string>
 </resources>

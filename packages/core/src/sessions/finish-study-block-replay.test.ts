@@ -281,7 +281,6 @@ describe("finishing a block that already finished", () => {
     expect(saved.status === "ready" && saved.checkpoint.result).toMatchObject({
       brainPower: 2,
       passed: false,
-      prizeBrainPower: 0,
     });
   });
 

@@ -10,7 +10,6 @@ struct CheckpointScreen: View {
   @Environment(SettingsStore.self) private var settings
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.horizontalSizeClass) private var width
   @State private var load: PracticeLoad<CheckpointLoad> = .loading
   @State private var call = CallRead.none
   @State private var state: CheckpointDuelState?
@@ -169,20 +168,6 @@ struct CheckpointScreen: View {
       band: feedback.map { band($0, state: state) }
     ) {
       if let asked {
-        if width == .regular, state.decision == nil, loaded.checkpoint.reward.brainPower > 0 {
-          HStack {
-            if state.isDuel {
-              Text("Win bonus", tableName: "Practice")
-            } else {
-              Text("Completion bonus", tableName: "Practice")
-            }
-            Text("+\(loaded.checkpoint.reward.brainPower) Brain Power", tableName: "Practice")
-              .foregroundStyle(.brainText)
-              .monospacedDigit()
-          }
-          .typeStyle(.note)
-          .accessibilityElement(children: .combine)
-        }
         asked.stimulus
       } else {
         DuelOver(state: state)

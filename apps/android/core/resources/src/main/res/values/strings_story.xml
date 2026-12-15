@@ -64,6 +64,4 @@
     <string name="story_next_level_related">Related courses</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Keep going</string>
-    <string name="story_first_try">%1$s of %2$s right on the first try</string>
-    <string name="story_balance">%1$s Brain Power in total</string>
 </resources>

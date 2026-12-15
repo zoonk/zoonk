@@ -45,7 +45,7 @@ sealed interface StoryBeat {
         val total: Int,
         val netScore: Long? = null,
         val marks: List<AnswerMark>? = null,
-        val mistakesFixed: Int? = null,
+        val mistakesFixed: Int = 0,
     ) : StoryBeat
 
     data class DuelOutcome(
@@ -58,7 +58,6 @@ sealed interface StoryBeat {
         val badge: Boolean,
         /** The challenges won once this win counted; null in a story told before they were counted. */
         val wins: Long? = null,
-        val prizeBrainPower: Long? = null,
     ) : StoryBeat
 
     data class Level(
@@ -290,7 +289,7 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
                     else -> null
                 }
             },
-        mistakesFixed = mistakesFixed?.toInt(),
+        mistakesFixed = mistakesFixed?.toInt() ?: 0,
     )
 }
 
@@ -304,7 +303,6 @@ private fun StudyStoryBeatDuelOutcome.toBeat(): StoryBeat.DuelOutcome =
         brainPower = brainPower,
         badge = badgeId != null,
         wins = wins,
-        prizeBrainPower = prizeBrainPower,
     )
 
 private fun StudyStoryBeatMilestone.toBeat(): StoryBeat.Milestone? =

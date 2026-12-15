@@ -186,17 +186,6 @@ struct UpNextScreen: View {
         if stop.kind == .review {
           ReviewIntro(isOpen: $isReviewIntroOpen)
         }
-
-        let later = next.stops.filter { $0.key != stop.key && $0.status == .todo }
-        if !later.isEmpty {
-          DisclosureGroup {
-            ForEach(later) { upcoming in
-              StopRow(stop: upcoming)
-            }
-          } label: {
-            Text("Up next", tableName: "Session")
-          }
-        }
       }
       .listRowBackground(Color.clear)
     }

@@ -93,7 +93,6 @@ export function UpNext({
     next: GoalNextSet;
     stop: GoalStop;
   }) {
-  const t = useExtracted();
   const { goalId } = facts;
   const title = useStopTitle();
   const stopLine = useStopLine();
@@ -101,7 +100,6 @@ export function UpNext({
   const alternativeAction = useAlternativeAction();
   const newToReviews = useNewToReviewsLine(goalId);
   const aside = useSetAside({ next, stopKey: stop.key });
-  const later = getSetRows(next).filter((row) => row.key !== stop.key && row.status === "todo");
   const isReview = stop.kind === "review";
 
   const start = (started: GoalStop) => {
@@ -137,25 +135,7 @@ export function UpNext({
       notWritten={notWritten}
       writing={writing}
       stop={{
-        about: (
-          <>
-            {isReview && <ReviewIntro />}
-            {later.length > 0 && (
-              <div className="with-aside:hidden">
-                <details>
-                  <summary className="min-h-11 cursor-pointer py-3 font-medium">
-                    {t("Up next")}
-                  </summary>
-                  <StopRows>
-                    {later.map((row) => (
-                      <StopRow key={row.key} stop={row} />
-                    ))}
-                  </StopRows>
-                </details>
-              </div>
-            )}
-          </>
-        ),
+        about: isReview && <ReviewIntro />,
         id: stop.key,
         kind: getStopKind(stop),
         lessonId: stop.lessonId,

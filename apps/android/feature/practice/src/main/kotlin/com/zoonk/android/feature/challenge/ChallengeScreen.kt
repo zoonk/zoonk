@@ -608,12 +608,7 @@ private fun ChallengeFooter(
         }
 
         Challenge.Status.UPCOMING -> {
-            if (!challenge.isDuel) StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
-            TaskActions { width ->
-                Button(onClick = { actions.navigator.open(AppRoute.Plan()) }, modifier = width) {
-                    Text(stringResource(R.string.onboarding_see_plan))
-                }
-            }
+            StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
         }
 
         Challenge.Status.PLUS_REQUIRED -> {
@@ -691,7 +686,7 @@ private fun ErrorLine(text: String) {
 
 /** Where it stands, read out when it changes. */
 @Composable
-internal fun StatusLine(
+private fun StatusLine(
     @DrawableRes icon: Int?,
     text: String,
 ) {

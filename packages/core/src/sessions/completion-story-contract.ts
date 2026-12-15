@@ -36,11 +36,6 @@ export const duelOutcomeBeatSchema = beat.extend({
   kind: z.literal("duelOutcome"),
   outcome: z.enum(["won", "lost"]),
   passMark: count,
-  prizeBrainPower: count
-    .optional()
-    .meta({
-      description: "Win prize included in brainPower. Zero on a loss, absent on older results.",
-    }),
   wins: count.optional(),
 });
 

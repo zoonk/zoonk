@@ -13,7 +13,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -228,7 +227,7 @@ class CheckpointScreenshots {
                     """{"id":"duel","kind":"duelOutcome","answered":10,"badgeId":"$Q1","brainPower":230,"correct":7,
                        "outcome":"won","passMark":7,"seconds":185}""",
                 ),
-            verify = { rule.onNodeWithContentDescription(appPlural(R.plurals.checkpoint_right_of, 7, 7, 10)).assertIsDisplayed() },
+            verify = { rule.onNodeWithText(appPlural(R.plurals.checkpoint_right_of, 7, 7, 10)).assertIsDisplayed() },
         )
     }
 
@@ -486,7 +485,7 @@ class CheckpointScreenshots {
             story =
                 story(
                     """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1",
-                "brainPower":230,"prizeBrainPower":200,"correct":3,"outcome":"won","passMark":3,"seconds":185,"wins":5}""",
+                "brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185,"wins":5}""",
                 ),
             verify = {
                 rule.onNodeWithText("5").assertIsDisplayed()
@@ -512,13 +511,6 @@ class CheckpointScreenshots {
                 }
             },
         )
-        if (name.endsWith("font200")) {
-            val source = rule.onNodeWithText(appString(R.string.mock_result_answers))
-            source.performScrollTo()
-            rule.mainClock.advanceTimeBy(1_000)
-            source.assertIsDisplayed()
-            writeRender(File(folder, "$name-earnings.png"), rule.onRoot().captureRender().asAndroidBitmap())
-        }
         rule.onNodeWithText(label).tapForRender()
         rule.mainClock.advanceTimeBy(1_000)
         rule.onNode(isDialog()).assertExists()
@@ -552,14 +544,12 @@ class CheckpointScreenshots {
             ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(3))),
             story =
                 story(
-                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1","brainPower":230,"prizeBrainPower":200,"correct":3,"outcome":"won","passMark":3,"seconds":185,"wins":5},
+                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1","brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185,"wins":5},
                     {"id":"glasses","kind":"milestone","key":"aviator","milestoneId":"$Q2","milestoneKind":"glasses","shownAt":null}""",
                 ),
             verify = {
-                rule.onNodeWithText(appString(R.string.checkpoint_you_won)).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertIsDisplayed()
                 rule.onNodeWithText("+230").assertIsDisplayed()
-                rule.onNodeWithText("+200 Brain Power", substring = true).assertIsDisplayed()
-                rule.onNodeWithText("+30 Brain Power", substring = true).assertIsDisplayed()
                 rule.onNodeWithText(appString(R.string.collection_challenge_wins)).assertIsDisplayed()
             },
         )
@@ -575,10 +565,8 @@ class CheckpointScreenshots {
             "first-paid-duel-reopened",
             trickster(paidNow = true, completed = true),
             play = {
-                rule.onNodeWithText(appString(R.string.checkpoint_you_won)).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertIsDisplayed()
                 rule.onNodeWithText("+230").assertIsDisplayed()
-                rule.onNodeWithText("+200 Brain Power", substring = true).assertIsDisplayed()
-                rule.onNodeWithText("+30 Brain Power", substring = true).assertIsDisplayed()
                 rule.onNodeWithText(appString(R.string.collection_challenge_wins)).assertIsDisplayed()
             },
         )
@@ -587,7 +575,7 @@ class CheckpointScreenshots {
         rule.onNodeWithText(appString(R.string.player_challenge_complete)).assertIsDisplayed()
         rule.onNodeWithText("+30").assertIsDisplayed()
         rule.onNodeWithText(appPlural(R.plurals.checkpoint_right_of, 3, 3, 3)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.checkpoint_you_won)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertDoesNotExist()
         rule.onNodeWithText(appString(R.string.collection_challenge_wins)).assertDoesNotExist()
     }
 
@@ -604,11 +592,7 @@ class CheckpointScreenshots {
                 "result" to
                     if (completed) {
                         JsonObject(
-                            weeklyDone - "kind" - "passMark" +
-                                mapOf(
-                                    "brainPower" to JsonPrimitive(if (paidNow) 230 else 30),
-                                    "prizeBrainPower" to JsonPrimitive(if (paidNow) 200 else 0),
-                                ),
+                            weeklyDone - "kind" - "passMark" + ("brainPower" to JsonPrimitive(if (paidNow) 230 else 30)),
                         )
                     } else {
                         null

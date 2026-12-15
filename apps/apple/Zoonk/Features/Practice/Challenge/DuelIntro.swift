@@ -20,7 +20,8 @@ struct DuelIntroStage: View {
   var body: some View {
     Stage(
       title: won
-        ? DuelCopy.decisionLine(.won)
+        ? LocalizedStringResource(
+          "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
         : LocalizedStringResource(
           "Beat the Trickster", table: "Practice"),
       kicker: challenge.rematch && !won
@@ -30,17 +31,7 @@ struct DuelIntroStage: View {
         .frame(width: DuelArtSize.object, height: DuelArtSize.object)
     } readouts: {
       VStack(spacing: 24) {
-        if challenge.status == .upcoming {
-          Label {
-            Text("Opens when you finish the lessons before it", tableName: "Practice")
-          } icon: {
-            Image(systemName: "lock")
-          }
-          .foregroundStyle(.mutedForeground)
-          .multilineTextAlignment(.center)
-        } else {
-          shield
-        }
+        shield
         prize
       }
     }
@@ -98,15 +89,19 @@ struct DuelIntroStage: View {
     let points = challenge.reward.brainPower
 
     if !won, points > 0 {
-      VStack(spacing: 4) {
-        Text("Win bonus", tableName: "Practice")
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        Text("+\(points) Brain Power", tableName: "Practice")
-          .typeStyle(.reading.weight(.semibold))
-          .foregroundStyle(.brainText)
+      Label {
+        Text(verbatim: "+\(points.formatted(.number.locale(.appLanguage)))")
+      } icon: {
+        Image(systemName: "brain")
       }
-      .accessibilityElement(children: .combine)
+      .labelStyle(.titleAndIcon)
+      .typeStyle(.readout)
+      .foregroundStyle(.brainText)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(
+        Text(
+          "+\(points) Brain Power", tableName: "Practice",
+          comment: "A challenge's Brain Power reward."))
     }
   }
 

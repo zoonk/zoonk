@@ -957,6 +957,7 @@ msgid ", reminder"
 msgstr ", Erinnerung"
 
 #: src/_components/stage-readouts.tsx
+#: src/challenge/duel-intro.tsx
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "LEuDU7"
 msgid "Brain Power"
@@ -1058,7 +1059,6 @@ msgstr "Wir bereiten alles vor…"
 #: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
-#: src/session/story/story-missions.tsx
 msgctxt "9G_42V"
 msgid ", done"
 msgstr ", abgeschlossen"
@@ -1984,10 +1984,9 @@ msgctxt "FuC-da"
 msgid "A new belt!"
 msgstr "Ein neuer Gürtel!"
 
+#. Under a new level's title: the Brain Power the learner has now reached.
 #: src/ceremonies/use-ceremony-copy.ts
-#: src/challenge/duel-intro.tsx
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/duel-showdown.tsx
+#: src/session/story/story-screens.tsx
 msgctxt "2Zh-AP"
 msgid "{points} Brain Power"
 msgstr "{points} Brain Power"
@@ -2480,13 +2479,6 @@ msgctxt "_3c7uy"
 msgid "Rematch"
 msgstr "Noch einmal"
 
-#: src/challenge/challenge-footer.tsx
-#: src/onboarding/entry/goal-limit-notice.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Plan ansehen"
-
 #: src/challenge/challenge-intro.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
@@ -2539,6 +2531,7 @@ msgid "{count, plural, one {# right to win} other {# right to win}}, {misses, pl
 msgstr "{count, plural, one {# richtige Antwort zum Sieg} other {# richtige Antworten zum Sieg}}, {misses, plural, one {# Fehler bis zur Niederlage} other {# Fehler bis zur Niederlage}}"
 
 #: src/challenge/duel-intro.tsx
+#: src/checkpoints/duel-showdown.tsx
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
@@ -2546,16 +2539,15 @@ msgstr "{correct, plural, =0 {# von {total} waren richtig} one {# von {total} is
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/duel-showdown.tsx
-msgctxt "cqvynQ"
-msgid "Win bonus"
-msgstr "Siegbonus"
+msgctxt "HiOz-P"
+msgid "+{points}"
+msgstr "+{points}"
 
 #: src/challenge/duel-intro.tsx
-#: src/checkpoints/checkpoint-labels.tsx
-msgctxt "N6ZXzw"
-msgid "You won"
-msgstr "Du hast gewonnen"
+#: src/checkpoints/duel-showdown.tsx
+msgctxt "mBcCTM"
+msgid "You beat the Trickster!"
+msgstr "Du hast den Trickser besiegt!"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/checkpoint-labels.tsx
@@ -2654,8 +2646,15 @@ msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Herausforderung"
 
+#: src/checkpoints/checkpoint-labels.tsx
+#: src/checkpoints/duel-aside.tsx
+msgctxt "N6ZXzw"
+msgid "You won"
+msgstr "Du hast gewonnen"
+
 #. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
 #: src/checkpoints/checkpoint-labels.tsx
+#: src/checkpoints/duel-aside.tsx
 msgctxt "Uq2vNC"
 msgid "The Trickster won"
 msgstr "Der Trickser hat gewonnen"
@@ -2690,10 +2689,17 @@ msgctxt "xVvJB7"
 msgid "See answers"
 msgstr "Antworten ansehen"
 
+#. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
-msgctxt "uEh-04"
-msgid "Completion bonus"
-msgstr "Abschlussbonus"
+msgctxt "b4H0QH"
+msgid "Winning"
+msgstr "Für den Sieg"
+
+#. Heading of a reward row: the Brain Power that finishing this challenge earns. Not something still to finish.
+#: src/checkpoints/duel-aside.tsx
+msgctxt "fX7dJB"
+msgid "Finishing"
+msgstr "Für den Abschluss"
 
 #: src/checkpoints/duel-aside.tsx
 msgctxt "ooL306"
@@ -2736,17 +2742,17 @@ msgctxt "qUJTsT"
 msgid "Blocked"
 msgstr "Abgewehrt"
 
+#. The title after a quiz duel the learner didn't win: what they got right, said as something earned.
 #: src/checkpoints/duel-showdown.tsx
-#: src/session/story/story-done.tsx
-msgctxt "62a7NR"
-msgid "{correct} of {total} right"
-msgstr "{correct} von {total} richtig"
+msgctxt "KM8RgK"
+msgid "{count, plural, one {# right answer} other {# right answers}}"
+msgstr "{count, plural, one {# richtige Antwort} other {# richtige Antworten}}"
 
 #: src/checkpoints/duel-showdown.tsx
-#: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "Antworten"
+#: src/language/conversation/call-stars-step.tsx
+msgctxt "1VpodI"
+msgid "Not this time"
+msgstr "Diesmal hat es nicht geklappt"
 
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.ooL306"
@@ -3527,7 +3533,6 @@ msgstr "Morgen"
 #: src/exam/exam-hero.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
-#: src/session/story/story-missions.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
 #: src/today/today-heading.tsx
@@ -5865,11 +5870,6 @@ msgstr "Erhalten"
 msgctxt "JHhDJd"
 msgid "Not earned"
 msgstr "Nicht verdient"
-
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "1VpodI"
-msgid "Not this time"
-msgstr "Diesmal hat es nicht geklappt"
 
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "3ekog5"
@@ -8829,7 +8829,6 @@ msgid "See feedback"
 msgstr "Rückmeldung ansehen"
 
 #: src/mock/mock-result-speaking.tsx
-#: src/session/story/story-missions.tsx
 msgctxt "zqV6aP"
 msgid "Not done"
 msgstr "Nicht bearbeitet"
@@ -8848,6 +8847,11 @@ msgstr "Geschätzter Score, von <mono>0</mono> bis <mono>{max}</mono>"
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
 msgstr "Du hast bei mindestens einer Aufgabe getippt. Die Schätzung berücksichtigt deshalb nicht, wie du bei dieser Aufgabe gesprochen hast."
+
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "Antworten"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"
@@ -9244,6 +9248,12 @@ msgstr "Kurze Erklärung"
 msgctxt "goalField.0u-6yz"
 msgid "For example: <example></example>"
 msgstr "Zum Beispiel: <example></example>"
+
+#: src/onboarding/entry/goal-limit-notice.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Plan ansehen"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "n-6wcY"
@@ -12196,6 +12206,11 @@ msgctxt "kFK6Dd"
 msgid "Challenge complete"
 msgstr "Herausforderung abgeschlossen"
 
+#: src/session/story/story-done.tsx
+msgctxt "_GkpAM"
+msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
+msgstr "{count, plural, one {# Fehler korrigiert} other {# Fehler korrigiert}}"
+
 #. Under a number: a swipe round's score, its right answers minus its wrong.
 #: src/session/story/story-done.tsx
 msgctxt "hBOujq"
@@ -12203,14 +12218,9 @@ msgid "score"
 msgstr "Score"
 
 #: src/session/story/story-done.tsx
-msgctxt "9Ypw4T"
-msgid "{correct} of {total} right on the first try"
-msgstr "{correct} von {total} beim ersten Versuch richtig"
-
-#: src/session/story/story-done.tsx
-msgctxt "_GkpAM"
-msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
-msgstr "{count, plural, one {# Fehler korrigiert} other {# Fehler korrigiert}}"
+msgctxt "62a7NR"
+msgid "{correct} of {total} right"
+msgstr "{correct} von {total} richtig"
 
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
@@ -12242,15 +12252,9 @@ msgid "Aim for {level}"
 msgstr "Ziel: {level}"
 
 #: src/session/story/story-screens.tsx
-msgctxt "qBma4l"
-msgid "Account level {level}"
-msgstr "Konto-Level {level}"
-
-#. Under a new level's title: the Brain Power the learner has now reached.
-#: src/session/story/story-screens.tsx
-msgctxt "tZpacf"
-msgid "{points} Brain Power in total"
-msgstr "{points} Brain Power insgesamt"
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Level {level}"
 
 #: src/session/story/story-screens.tsx
 msgctxt "cVpmV7"

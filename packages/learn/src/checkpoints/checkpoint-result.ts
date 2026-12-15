@@ -17,7 +17,6 @@ function toDuelBeat({
     kind: "duelOutcome",
     outcome: facts.outcome,
     passMark: facts.passMark,
-    ...(facts.prizeBrainPower !== undefined && { prizeBrainPower: facts.prizeBrainPower }),
     ...(facts.wins !== undefined && { wins: facts.wins }),
   };
 }

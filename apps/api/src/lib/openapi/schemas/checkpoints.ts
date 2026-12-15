@@ -105,14 +105,6 @@ export const checkpointResponseSchema = z
           .nonnegative()
           .optional()
           .meta({ description: "Brain Power earned on this attempt, including any win prize" }),
-        prizeBrainPower: z
-          .int()
-          .nonnegative()
-          .optional()
-          .meta({
-            description:
-              "Win prize included in brainPower. Zero on a loss, absent on older results.",
-          }),
         wins: z
           .number()
           .int()

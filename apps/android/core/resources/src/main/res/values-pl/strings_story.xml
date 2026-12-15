@@ -2,10 +2,8 @@
 <!-- eloqnt-fingerprints-v1
 {
   "story_answers_right": "4897226109d2639d58a691e45673ed158968c4e23431510ce4733ef531fb5f68",
-  "story_balance": "a33c661b5c04affb0a73f3d041fcfd05373742ceccafc5c72ceef57d43b0a708",
   "story_certificate_kind": "628b465f3d4b2b0d3ed247c03e4cd51e8b338deeb7d2e594ee7eae718a22e000",
   "story_days_this_week": "e827ba255d3887656544b586a22c0a88abab4cfa56b1857c6c56c44da43f26c4",
-  "story_first_try": "f4ca7a566c9a92fc70492f9b2e9ba51614d0b216617f9170a220f0d3bd6243ab",
   "story_kind_call": "738391f55e61da60d81da4af0fedb74653be0437f8d8f325909d9a336c862ab6",
   "story_kind_challenge": "de1dbe881a3d4aaf62ed62b7fe52d3abb3c0d079938c9cd10b23f7b041c81250",
   "story_kind_lesson": "dad298749c24681b2153607c8511b1dee3c3becb128d628eb619dff9c7954314",
@@ -109,6 +107,4 @@
     <string name="story_next_level_related">Powiązane kursy</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Kontynuuj</string>
-    <string name="story_first_try">%1$s z %2$s poprawnych za pierwszym podejściem</string>
-    <string name="story_balance">Łącznie %1$s pkt Mocy Umysłu</string>
 </resources>

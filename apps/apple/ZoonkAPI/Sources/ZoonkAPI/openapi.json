@@ -32693,12 +32693,6 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
-              "prizeBrainPower": {
-                "description": "Win prize included in brainPower. Zero on a loss, absent on older results.",
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "wins": {
                 "description": "Lifetime challenge wins reached when this duel earned its win receipt",
                 "type": "integer",
@@ -86358,12 +86352,6 @@
             ]
           },
           "passMark": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "prizeBrainPower": {
-            "description": "Win prize included in brainPower. Zero on a loss, absent on older results.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991

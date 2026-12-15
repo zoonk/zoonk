@@ -272,13 +272,7 @@ struct ChallengeScreen: View {
         }
       }
     } else if let status = statusLine(challenge) {
-      if !challenge.isDuelIntro {
-        ChallengeStatusLine(status: status)
-      }
-      PracticeMainButton(title: LocalizedStringResource("See plan", table: "Player")) {
-        dismiss()
-        hooks.navigate(.plan)
-      }
+      ChallengeStatusLine(status: status)
     }
   }
 

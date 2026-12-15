@@ -102,13 +102,10 @@ async function getResult({
 
   const wins = duel && passed ? await getDuelWins(payload, userId) : undefined;
 
-  const prizeBrainPower = savedDuel(payload)?.prizeBrainPower;
-
   return {
     brainPower: detail.block.brainPower,
     correct,
     passed,
-    ...(prizeBrainPower !== undefined && { prizeBrainPower }),
     total,
     ...(wins !== undefined && { wins }),
   };

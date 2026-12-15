@@ -513,7 +513,7 @@ private fun DuelAside(
             }
         Text(facts.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
-    if (count.decision == null && read.checkpoint.reward.brainPower > 0) Prize(read)
+    if (count.decision != DuelDecision.Lost) Prize(read)
 }
 
 /** Main's prize row: what winning, or finishing, earns. */
@@ -533,12 +533,12 @@ private fun Prize(read: CheckpointRead) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            stringResource(if (read.isDuel) R.string.checkpoint_win_bonus else R.string.checkpoint_completion_bonus),
+            stringResource(if (read.isDuel) R.string.checkpoint_winning else R.string.checkpoint_finishing),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-            stringResource(R.string.moment_brain_power, points),
+            stringResource(R.string.checkpoint_prize, points),
             color = MaterialTheme.zoonk.brainText,
             style = MaterialTheme.typography.labelLarge,
         )
@@ -639,7 +639,6 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
             brainPower = earnedBrainPower(this, outcome.passed),
             badge = outcome.passed && checkpoint.reward.badge,
             wins = checkpoint.result?.wins,
-            prizeBrainPower = checkpoint.result?.prizeBrainPower,
         )
     return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }

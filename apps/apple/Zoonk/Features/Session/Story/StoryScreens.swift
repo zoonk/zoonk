@@ -67,8 +67,7 @@ struct StoryBeatScreen: View {
         facts: DuelShowdownFacts(
           answered: duel.answered, badge: duel.badgeId != nil, brainPower: duel.brainPower,
           correct: duel.correct, outcome: duel.won ? .won : .lost, passMark: duel.passMark,
-          rematch: duel.won ? nil : facts.rematch, wins: duel.wins,
-          prizeBrainPower: duel.prizeBrainPower),
+          rematch: duel.won ? nil : facts.rematch, wins: duel.wins),
         buddy: facts.buddy, arrives: arrives, soundsEnabled: facts.soundsEnabled)
     case .level(let level):
       StoryLevelScreen(level: level)
@@ -109,20 +108,19 @@ private struct StoryDoneScreen: View {
         }
 
         answers
-        if let fixed = done.mistakesFixed, fixed > 0 {
-          StageReadout(
-            label: Text("\(fixed) mistakes fixed", tableName: "Session")
-          ) {
-            FixedMarks(count: fixed)
-          }
-        }
       }
     }
   }
 
   @ViewBuilder
   private var answers: some View {
-    if let score = done.netScore {
+    if let fixed = done.mistakesFixed, fixed > 0 {
+      StageReadout(
+        label: Text("\(fixed) mistakes fixed", tableName: "Session")
+      ) {
+        FixedMarks(count: fixed)
+      }
+    } else if let score = done.netScore {
       StageReadout(
         label: Text(
           "score", tableName: "Session",
@@ -134,11 +132,9 @@ private struct StoryDoneScreen: View {
       }
     } else if done.total > 0 {
       StageReadout(
-        label: done.taskKind == .learn && done.mistakesFixed != nil
-          ? Text("\(done.correct) of \(done.total) right on the first try", tableName: "Session")
-          : Text(
-            "\(done.correct) of \(done.total) right", tableName: "Session",
-            comment: "Under a task's answer marks: the answers it got right out of all asked.")
+        label: Text(
+          "\(done.correct) of \(done.total) right", tableName: "Session",
+          comment: "Under a task's answer marks: the answers it got right out of all asked.")
       ) {
         AnswerMarks(marks: marks)
       }
@@ -249,7 +245,7 @@ private struct StoryLevelScreen: View {
   var body: some View {
     Stage(
       title: LocalizedStringResource(
-        "Account level \(level.level)", table: "Navigation",
+        "Level \(level.level)", table: "Session",
         comment: "A story screen's title: the level the learner just reached.")
     ) {
       ZStack {
@@ -263,7 +259,7 @@ private struct StoryLevelScreen: View {
       if level.brainPower > 0 {
         Label {
           Text(
-            "\(level.brainPower) Brain Power in total", tableName: "Session",
+            "\(level.brainPower) Brain Power", tableName: "Session",
             comment: "Under a new level's title: the Brain Power the learner has now reached.")
         } icon: {
           Image(systemName: "brain")
@@ -300,17 +296,10 @@ private struct StoryEnergyScreen: View {
       )
       .frame(width: height == .compact ? 96 : width == .regular ? 224 : 176)
     } readouts: {
-      HStack {
-        if let change = energy.change, percent(change.before) != percent(after) {
-          Text(verbatim: percent(change.before))
-          Image(systemName: "arrow.forward")
-        }
-        Text(verbatim: percent(after)).bold()
-      }
-      .accessibilityElement(children: .combine)
-      .stageLabel()
-      .monospacedDigit()
-      .foregroundStyle(.mutedForeground)
+      Text(verbatim: percent(after))
+        .stageLabel()
+        .monospacedDigit()
+        .foregroundStyle(.mutedForeground)
     }
   }
 }
@@ -322,60 +311,79 @@ private struct StoryMissionsScreen: View {
   let facts: StoryFacts
 
   var body: some View {
-    Stage(title: missions.completed.count == 1 ? oneDone : severalDone, objectSpeaks: true) {
-      VStack(spacing: 12) {
-        ForEach(Array(missions.offered.enumerated()), id: \.element.kind) { index, mission in
-          let isNew = missions.completed.contains(mission.kind)
-          HStack(spacing: 12) {
-            Group {
-              if mission.kind == .askBuddy {
-                BuddyFace(kind: facts.buddy.kind, glasses: facts.buddy.glasses)
-              } else if mission.kind == .challenge || mission.kind == .weeklyChallenge {
-                TricksterCharacter(faceOnly: true)
-              } else {
-                KindMark(kind: mission.kind.learnKind)
-              }
-            }
-            .frame(width: 24, height: 24)
-            .padding(10)
-            .background(Color.surface3, in: .circle)
-            .accessibilityHidden(true)
-            Text(mission.name(buddy: facts.buddyName))
-              .typeStyle(.body.weight(isNew ? .semibold : .regular))
-              .multilineTextAlignment(.leading)
-              .frame(maxWidth: .infinity, alignment: .leading)
-            if mission.isDone {
-              Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(.brainText)
-                .accessibilityLabel(Text("Done", tableName: "Today"))
-                .settles(delay: .beat + Double(index) * .stagger, from: isNew ? 0.5 : 1)
-            } else {
-              Image(systemName: "circle")
-                .foregroundStyle(.mutedForeground)
-                .accessibilityLabel(Text("Not done", tableName: "Mock"))
-            }
-          }
-          .accessibilityElement(children: .combine)
-        }
-      }
-      .frame(maxWidth: 384)
+    let names = missions.justDone.map { $0.name(buddy: facts.buddyName) }
+
+    Stage(title: names.count == 1 ? names[0] : severalDone) {
+      MissionDiscs(
+        missions: missions, facts: facts, size: missions.offered.count > 3 ? 44 : 64)
     } readouts: {
-      Text("Today", tableName: "Progress")
+      Text(names.count == 1 ? oneDone : names.formatted(.list(type: .and)))
         .stageLabel()
         .foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.center)
     }
   }
 
   private var oneDone: String {
     String(
       localized: "Mission done", table: "Session",
-      comment: "Title after one of today’s missions is done.")
+      comment: "Under the name of the mission the task just finished.")
   }
 
   private var severalDone: String {
     String(
       localized: "\(missions.completed.count) missions done", table: "Session",
       locale: .appLanguage)
+  }
+}
+
+/// The missions offered as discs: done ones full with a check, the ones this task finished
+/// landing one after another, the rest a ring around their kind's mark.
+private struct MissionDiscs: View {
+  let missions: StoryBeat.Missions
+  let facts: StoryFacts
+  let size: CGFloat
+
+  var body: some View {
+    HStack(spacing: 12) {
+      ForEach(Array(missions.offered.enumerated()), id: \.element.kind) { index, mission in
+        disc(mission, isNew: missions.completed.contains(mission.kind), index: index)
+      }
+    }
+    .accessibilityHidden(true)
+  }
+
+  @ViewBuilder
+  private func disc(_ mission: StudyMission, isNew: Bool, index: Int) -> some View {
+    if mission.isDone {
+      Image(systemName: "checkmark")
+        .font(.system(size: size * 0.4, weight: .bold))
+        .foregroundStyle(Color(.systemBackground))
+        .frame(width: size, height: size)
+        .background(.brain, in: .circle)
+        .background {
+          if isNew {
+            Circle()
+              .fill(Color.brain.opacity(0.22))
+              .padding(-8)
+          }
+        }
+        .settles(delay: isNew ? .beat + Double(index) * .stagger : 0, from: isNew ? 0.5 : 1)
+    } else {
+      Group {
+        if mission.kind == .askBuddy {
+          BuddyFace(kind: facts.buddy.kind, glasses: facts.buddy.glasses)
+        } else {
+          Image(systemName: mission.kind.learnKind.systemImage)
+            .font(.system(size: size * 0.38, weight: .medium))
+        }
+      }
+      .foregroundStyle(.brainText)
+      .frame(width: size, height: size)
+      .overlay {
+        Circle().strokeBorder(Color.brain.opacity(0.4), lineWidth: 2)
+      }
+    }
   }
 }
 

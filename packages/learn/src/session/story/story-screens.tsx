@@ -48,12 +48,12 @@ function LevelScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"level"> 
         />
         <StageBurst />
       </StageObject>
-      <StageTitle>{t("Account level {level}", { level: format.number(beat.level) })}</StageTitle>
+      <StageTitle>{t("Level {level}", { level: format.number(beat.level) })}</StageTitle>
       <StageLabel tone="brain">
         <BrainIcon aria-hidden="true" />
         {t({
           description: "Under a new level's title: the Brain Power the learner has now reached.",
-          message: "{points} Brain Power in total",
+          message: "{points} Brain Power",
           values: { points: format.number(beat.brainPower) },
         })}
       </StageLabel>
@@ -78,15 +78,7 @@ function EnergyScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"energy"
         />
       </StageObject>
       <StageTitle>{t("Energy")}</StageTitle>
-      <StageLabel>
-        {beat.change && percent(beat.change.before) !== percent(beat.change.after) && (
-          <span>
-            {percent(beat.change.before)}
-            {" → "}
-          </span>
-        )}
-        <strong className="text-foreground">{percent(beat.change?.after ?? beat.reached)}</strong>
-      </StageLabel>
+      <StageLabel>{percent(beat.change?.after ?? beat.reached)}</StageLabel>
     </>
   );
 }
@@ -262,7 +254,6 @@ export function BeatScreen({
             correct: beat.correct,
             outcome: beat.outcome,
             passMark: beat.passMark,
-            prizeBrainPower: beat.prizeBrainPower,
             rematch: beat.outcome === "lost" ? (facts.rematch ?? null) : null,
             wins: beat.wins,
           }}

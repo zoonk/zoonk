@@ -133,7 +133,7 @@ export function scoreAnswers({
   );
 }
 
-export function getCheckpointBonus(checkpoint: BlockOutcome["checkpoint"]): number {
+function getCheckpointBonus(checkpoint: BlockOutcome["checkpoint"]): number {
   if (!checkpoint) {
     return 0;
   }

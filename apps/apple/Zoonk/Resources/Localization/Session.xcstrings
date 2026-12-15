@@ -653,6 +653,7 @@
       }
     },
     "%lld Brain Power" : {
+      "comment" : "Under a new level's title: the Brain Power the learner has now reached.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -706,65 +707,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld Beyin Gücü"
-          }
-        }
-      }
-    },
-    "%lld Brain Power in total" : {
-      "comment" : "Under a new level's title: the Brain Power the learner has now reached.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Brain Power insgesamt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld puntos de Poder Mental en total"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld points de Puissance Mentale au total"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld punti di Potenza Mentale in totale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "合計%lld脳力"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "누적 두뇌력 %lld"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Łącznie %lld pkt Mocy Umysłu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld de Poder Mental no total"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toplam %lld Beyin Gücü"
           }
         }
       }
@@ -2204,70 +2146,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "%lld of %lld right on the first try" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld von %2$lld beim ersten Versuch richtig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld right on the first try"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld correctas al primer intento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld bonnes réponses sur %2$lld du premier coup"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld risposte corrette su %2$lld al primo tentativo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld問中%1$lld問正解（初回）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 시도에 %2$lld문제 중 %1$lld개 정답"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld z %2$lld poprawnych za pierwszym podejściem"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld acertos na primeira tentativa"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk denemede %1$lld / %2$lld doğru"
           }
         }
       }
@@ -5405,6 +5283,65 @@
         }
       }
     },
+    "Level %lld" : {
+      "comment" : "A story screen's title: the level the learner just reached.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livello %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レベル%lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레벨 %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poziom %lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nível %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seviye %lld"
+          }
+        }
+      }
+    },
     "Mind maps" : {
       "comment" : "A kind of study step",
       "localizations" : {
@@ -5465,7 +5402,7 @@
       }
     },
     "Mission done" : {
-      "comment" : "Title after one of today’s missions is done.",
+      "comment" : "Under the name of the mission the task just finished.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

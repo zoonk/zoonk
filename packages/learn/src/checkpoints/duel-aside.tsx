@@ -8,7 +8,7 @@ import { StepRow, StepRows } from "../_components/step-card";
 import { TaskMeta } from "../_components/task-meta";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useCheckpointScreen } from "./checkpoint-context";
-import { useChallengeName, useDuelDecisionLabel } from "./checkpoint-labels";
+import { useChallengeName } from "./checkpoint-labels";
 import { getAnswerBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
 import { TricksterShieldPlates, TricksterShieldRings } from "./trickster-shield";
@@ -34,21 +34,27 @@ function PrizeRow() {
   const t = useExtracted();
   const { checkpoint } = useCheckpointScreen();
   const isDuel = useIsDuel();
-  const points = useFormatter().number(checkpoint.reward.brainPower, { signDisplay: "always" });
-
-  if (checkpoint.reward.brainPower <= 0) {
-    return null;
-  }
+  const points = useFormatter().number(checkpoint.reward.brainPower);
 
   return (
     <StepRows>
       <StepRow>
         <BrainIcon aria-hidden="true" />
         <span className="min-w-0 flex-1 font-medium">
-          {isDuel ? t("Win bonus") : t("Completion bonus")}
+          {isDuel
+            ? t({
+                description:
+                  "Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.",
+                message: "Winning",
+              })
+            : t({
+                description:
+                  "Heading of a reward row: the Brain Power that finishing this challenge earns. Not something still to finish.",
+                message: "Finishing",
+              })}
         </span>
-        <span className="text-brain-text text-end text-sm tabular-nums">
-          {t("{points} Brain Power", { points })}
+        <span className="text-brain-text shrink-0 font-mono text-xs tabular-nums">
+          {t("+{points}", { points })}
         </span>
       </StepRow>
     </StepRows>
@@ -57,7 +63,6 @@ function PrizeRow() {
 
 function TricksterPanel() {
   const t = useExtracted();
-  const label = useDuelDecisionLabel();
   const { question, score, total } = useDuelQuestions();
   const { beat, broken, chances, decision, misses, plates } = useDuelCount();
   const trickster = useAsideReactions();
@@ -79,7 +84,13 @@ function TricksterPanel() {
 
           <TaskMeta
             facts={[
-              decision && label(decision),
+              decision === "won" && t("You won"),
+              decision === "lost" &&
+                t({
+                  description:
+                    "Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.",
+                  message: "The Trickster won",
+                }),
               !decision &&
                 t({
                   description: "Right answers the learner still needs to beat the Trickster.",
@@ -96,7 +107,7 @@ function TricksterPanel() {
         </section>
       </div>
 
-      {!decision && <PrizeRow />}
+      {decision !== "lost" && <PrizeRow />}
     </>
   );
 }
