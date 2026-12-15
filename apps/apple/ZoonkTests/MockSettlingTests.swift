@@ -1,5 +1,6 @@
 import HTTPTypes
 import OpenAPIRuntime
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -97,6 +98,110 @@ final class MockSettlingTests: XCTestCase {
       "The week's rings, then the level reached")
   }
 
+  /// Fails when the plan's offer is missing while the mock settles, can be pressed before the plan
+  /// can change, or a Continue stands in its place to be pressed by mistake.
+  func testThePlanOfferShowsWhileSettlingAndCanBePressedOnceSettled() async throws {
+    try await readsWhatVoiceOverReads()
+    let settled = SettlingTransport.view(.finished, adapt: true)
+    let transport = SettlingTransport(
+      reads: [SettlingTransport.view(.finished, settling: true, adapt: true), settled],
+      handIn: settled)
+    let (run, window) = try await showResult(transport)
+
+    try await activate("Continue", in: window)
+    try await waitForTestCondition("The offer didn't wait unpressable: \(spoken(in: window))") {
+      self.waitsUnpressable("Skip them", in: window)
+        && self.waitsUnpressable("Keep them", in: window)
+    }
+    XCTAssertTrue(spoken(in: window).contains("Your preparation"))
+    XCTAssertFalse(spoken(in: window).contains("Continue"), "A Continue stood in for the offer")
+
+    await run.follow()
+    try await activate("Skip them", in: window)
+
+    try await waitForTestCondition("Skip them didn't ask for the change") {
+      await transport.planChanges == 1
+    }
+  }
+
+  /// Fails when a Continue pressed while the mock settles runs past the offer the settled report
+  /// brings, or answers it.
+  func testAContinuePressedWhileSettlingNeverPassesAnOffer() async throws {
+    try await readsWhatVoiceOverReads()
+    let settled = SettlingTransport.view(.finished, adapt: true)
+    let transport = SettlingTransport(
+      reads: [SettlingTransport.view(.finished, settling: true), settled], handIn: settled)
+    let (run, window) = try await showResult(transport)
+
+    try await pressQueuedContinue(in: window)
+    await run.follow()
+
+    try await waitForTestCondition("The offer didn't show: \(spoken(in: window))") {
+      self.spoken(in: window).contains("Skip 3 lessons you already know?")
+    }
+    try await Task.sleep(for: .milliseconds(300))
+    XCTAssertTrue(spoken(in: window).contains("Skip them"), "Continue ran past the offer")
+    let planChanges = await transport.planChanges
+    XCTAssertEqual(planChanges, 0, "Continue answered the offer")
+  }
+
+  /// Fails when a Continue pressed while the mock settles, with nothing earned to show after it,
+  /// leaves the learner on a report they already asked to leave.
+  func testAQueuedContinueWithNothingEarnedLeaves() async throws {
+    try await readsWhatVoiceOverReads()
+    let settled = SettlingTransport.view(.finished, earns: false)
+    let transport = SettlingTransport(
+      reads: [SettlingTransport.view(.finished, settling: true), settled], handIn: settled)
+    let (run, window) = try await showResult(transport, presented: true)
+
+    try await pressQueuedContinue(in: window)
+    await run.follow()
+
+    try await waitForTestCondition("The report didn't close") {
+      window.rootViewController?.presentedViewController == nil
+    }
+  }
+
+  /// Moves to the report's last step, the plan, and presses its Continue while the mock settles.
+  private func pressQueuedContinue(in window: UIWindow) async throws {
+    try await activate("Continue", in: window)
+    try await waitForTestCondition("The plan step didn't open: \(spoken(in: window))") {
+      self.spoken(in: window).contains("Your preparation")
+    }
+    try await activate("Continue", in: window)
+    try await waitForTestCondition("Continue didn't wait: \(spoken(in: window))") {
+      self.accessibilityElements(in: window).contains {
+        $0.accessibilityLabel == "Continue" && $0.accessibilityValue == "In progress"
+      }
+    }
+  }
+
+  /// Shown but not pressable, and not busy as a pressed button is.
+  private func waitsUnpressable(_ label: String, in window: UIWindow) -> Bool {
+    accessibilityElements(in: window).contains {
+      $0.accessibilityLabel == label && $0.accessibilityTraits.contains(.notEnabled)
+        && $0.accessibilityValue != "In progress"
+    }
+  }
+
+  private func showResult(
+    _ transport: SettlingTransport, presented: Bool = false
+  ) async throws -> (MockRun, UIWindow) {
+    let dependencies = AppDependencies.hosted(transport: transport)
+    let run = MockRun(
+      store: dependencies.examStore, blockId: SettlingTransport.blockId, pace: Self.pace)
+    await run.mock.load()
+    let window = try show(
+      SettlingResult(run: run, presented: presented)
+        .appDependencies(dependencies)
+        .environment(AppRouter())
+        .zoonkStyles())
+    try await waitForTestCondition("The report didn't open: \(spoken(in: window))") {
+      self.spoken(in: window).contains("Back")
+    }
+    return (run, window)
+  }
+
   private func open(_ transport: SettlingTransport) async throws -> MockRun {
     let store = ExamStore(
       api: ExamAPI(
@@ -107,6 +212,30 @@ final class MockSettlingTests: XCTestCase {
     await run.mock.load()
     run.adopt(try XCTUnwrap(run.view))
     return run
+  }
+}
+
+/// The report as the mock screen shows it, following the run's reads; `presented` opens it over
+/// another page, as a task opens, so leaving it closes it.
+private struct SettlingResult: View {
+  let run: MockRun
+  let presented: Bool
+  @State private var isShown = true
+
+  var body: some View {
+    if presented {
+      Color.clear.sheet(isPresented: $isShown) { report }
+    } else {
+      report
+    }
+  }
+
+  private var report: some View {
+    NavigationStack {
+      if let view = run.view {
+        MockResultView(run: run, view: view)
+      }
+    }
   }
 }
 
@@ -122,6 +251,7 @@ private actor SettlingTransport: ClientTransport {
   private let handIn: String
   private(set) var gets = 0
   private(set) var finishes = 0
+  private(set) var planChanges = 0
 
   init(reads: [String], handIn: String) {
     self.reads = reads
@@ -145,13 +275,19 @@ private actor SettlingTransport: ClientTransport {
         HTTPResponse(status: .ok, headerFields: json),
         HTTPBody(#"{"status":"finished","mock":\#(handIn)}"#)
       )
+    case "adaptPlanFromMock":
+      planChanges += 1
+      throw URLError(.notConnectedToInternet)
     default:
       throw URLError(.notConnectedToInternet)
     }
   }
 
-  /// A one-section mock; settled, it reached a level and drew the week's rings.
-  static func view(_ status: Status, settling: Bool = false) -> String {
+  /// A one-section mock; settled, it reached a level and drew the week's rings unless it `earns`
+  /// nothing. With `adapt`, it offers to skip 3 lessons.
+  static func view(
+    _ status: Status, settling: Bool = false, adapt: Bool = false, earns: Bool = true
+  ) -> String {
     let result =
       status == .finished
       ? """
@@ -161,7 +297,7 @@ private actor SettlingTransport: ClientTransport {
        "scoring": "raw", "topics": [], "total": 10, "unansweredAtTimeout": 0}
       """
       : "null"
-    let earned = status == .finished && !settling
+    let earned = status == .finished && !settling && earns
     let reached =
       earned
       ? #"{"energy": null, "level": {"brainPower": 120, "color": "white", "level": 2}}"#
@@ -177,7 +313,8 @@ private actor SettlingTransport: ClientTransport {
 
     return """
       {
-        "adapt": null, "blockId": "\(blockId)", "brainPower": 0,
+        "adapt": \(adapt ? #"{"skip": {"lessons": 3, "topics": ["Fractions"]}}"# : "null"),
+        "blockId": "\(blockId)", "brainPower": 0,
         "breakUntil": null, "canMove": false, "ceremony": null, "certificates": [], "checklist": [],
         "current": null, "date": "2026-12-15", "day": null,
         "essays": [], "examDocument": "notice", "examName": "Sample Exam", "examQuestions": null,

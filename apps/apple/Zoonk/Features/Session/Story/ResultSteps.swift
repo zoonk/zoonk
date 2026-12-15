@@ -101,7 +101,8 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
   /// while it's read leaves them out, so its dots never change under the learner.
   var countsEarned = true
   /// What the result earned is still on its way: the last step's Continue, pressed, waits busy and
-  /// goes on by itself once it's in, into what was earned or else `leave`.
+  /// goes on by itself once it's in, into what was earned or else `leave`. A step with its own
+  /// actions has no Continue to press, and one that gains them meanwhile keeps the learner on it.
   var waits = false
   var leave: (() -> Void)?
   /// The last step's way on when nothing was earned after it.
@@ -133,7 +134,10 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
       .onChange(of: waits) { _, waits in
         guard !waits, continues else { return }
         continues = false
-        goOn(from: moves(wide: isWide))
+        let moves = moves(wide: isWide)
+        guard !steps.indices.contains(moves.current) || steps[moves.current].finalAction == nil
+        else { return }
+        goOn(from: moves)
       }
   }
 

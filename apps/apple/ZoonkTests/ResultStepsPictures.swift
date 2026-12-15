@@ -199,14 +199,10 @@ private struct MockResultTransport: ClientTransport {
 
   var settling = false
 
-  /// Settling, the plan's question and the preparation are still to come.
+  /// Settling, the preparation is still to come; the plan's question is there from the hand-in.
   private var json: String {
     settling
       ? Self.settled
-        .replacingOccurrences(
-          of: #""adapt": {"skip": {"lessons": 3, "topics": ["Pretérito indefinido"]}},"#,
-          with: #""adapt": null,"#
-        )
         .replacingOccurrences(
           of: #""preparation": {"after": 0.62, "before": 0.48}"#, with: #""preparation": null"#
         )
