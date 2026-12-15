@@ -24,9 +24,11 @@ model MockExam {
   startedAt         DateTime               @default(now()) @map("started_at")
   finishedAt        DateTime?              @map("finished_at")
   handInClaimedAt   DateTime?              @map("hand_in_claimed_at")
-  /// Measured before a hand-in records any answer, so a hand-in retried after a failure still shows the change.
+  /// The goal's preparation measured before the hand-in recorded its answers, and after it settled. A hand-in retried after
+  /// a failed finish shows these: its own "before" would count the answers already recorded, and its "after" any decay since.
   preparationBefore Float?                 @map("preparation_before")
-  /// What the hand-in's first settlement reached (a belt level, an Energy step): a retried settlement replays without it.
+  preparationAfter  Float?                 @map("preparation_after")
+  /// What an anytime mock's credit reached (a belt level, an Energy step), saved with the credit for a retried hand-in.
   settledReached    Json?                  @map("settled_reached")
   result            Json?
   listeningPlays    Json                   @default("{}") @map("listening_plays")
