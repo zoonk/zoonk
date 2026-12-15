@@ -23,7 +23,7 @@ export function JourneyPageBar({
       <LearnPageBar
         back={{ href: "/plan" }}
         listed={listed ? "learner" : undefined}
-        root
+        root="tab"
         title={title}
       >
         {children}

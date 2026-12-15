@@ -8,6 +8,54 @@ export type LanguageLessonInput = Omit<
 
 export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
   {
+    expectations: `Teach the standalone verbs "update" (atualizar), "address" (abordar) and "lead" (liderar). Each needs readingIpa. Check second-syllable stress in up-DATE and a-DRESS and the vowel in LEED. Reject missing readings, noun stress or the vowel in LED. The guide and sentences must match. Ordinary words such as "team" take null.`,
+    id: "pt-en-reading-team",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Dizer quem vai liderar a equipe e abordar um problema",
+      lessonDescription:
+        "Ensine os verbos ingleses update, address e lead como palavras isoladas. Pratique atualizar o plano, abordar o problema e liderar a equipe.",
+      lessonTitle: "Organizando a equipe",
+      level: "B1",
+      targetLanguage: "en",
+      unitCanDos: ["Combinar as próximas tarefas"],
+      unitTitle: "No trabalho",
+    },
+  },
+  {
+    expectations: `Teach "update" (a atualização), "address" (o endereço) and "lead" (chumbo) as standalone nouns. Require readingIpa on each. Check first-syllable stress in UP-date and AD-dress for this US reading and the vowel in LED for the metal. Reject verb readings or conflicting guides. Ordinary words such as "water" take null.`,
+    id: "pt-en-reading-report",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Pedir informações sobre a análise da água",
+      lessonDescription:
+        "Ensine os substantivos ingleses update, address e lead como palavras isoladas. Use a pronúncia dos EUA com a primeira sílaba forte nos dois primeiros. Peça uma atualização sobre o chumbo na água e confirme o endereço.",
+      lessonTitle: "O resultado da análise da água",
+      level: "B1",
+      targetLanguage: "en",
+      unitCanDos: ["Pedir uma atualização"],
+      unitTitle: "Serviços da cidade",
+    },
+  },
+  {
+    expectations: `Teach 行 as xíng for agreeing to a plan. Its readingIpa must indicate the rising tone and match the romanization and guide. Reject háng or a null readingIpa. For ordinary words with a single pronunciation, romanization is required and readingIpa must be null.`,
+    id: "pt-zh-reading-agreement",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Aceitar um convite",
+      lessonDescription:
+        "Ensine 行 como palavra isolada para dizer que o horário combinado está bom e 今天 para combinar algo para hoje.",
+      lessonTitle: "Combinando um horário",
+      level: "A1",
+      targetLanguage: "zh",
+      unitCanDos: ["Combinar um horário"],
+      unitTitle: "Convites",
+    },
+  },
+  {
     expectations: `Brazilian Portuguese speaker learning US English, A2, renting an apartment in Toronto. Words like "the rent", "the deposit", "utilities" or "the lease"; "rent" is "aluguel", and a note should catch that Portuguese "renda" means income. Tips should target sounds Portuguese speakers struggle with (English "r" at the start of a word, "th", final consonants, vowel length). Respellings are readable by a Brazilian (no "rr" for an English "r"). "Deposit" and "utilities" aren't in the known words, but "apartment" is and must not be taught again.`,
     id: "pt-en-a2-renting",
     userInput: {

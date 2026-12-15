@@ -1,5 +1,6 @@
 import { type ClipEnding } from "@zoonk/ai/tasks/audio/hear-clip-ending";
 import { PRONUNCIATION_LISTENS, judgeClip } from "@zoonk/ai/tasks/audio/judge-clip";
+import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
 import {
   type ClipAnalytics,
   type ClipCandidate,
@@ -19,6 +20,7 @@ export type VoiceClipInput = {
   analytics?: ContentAnalytics;
   destination: ClipDestination;
   language: string;
+  reading?: WordReading;
   /** Fewer voicings than the models available, such as for a clip already playing. */
   maxVoicings?: number;
   /** Models whose clip is being replaced. */
@@ -58,6 +60,7 @@ type Clip = {
   analytics: ClipAnalytics;
   destination: ClipDestination;
   language: string;
+  reading?: WordReading;
   text: string;
 };
 
@@ -78,15 +81,15 @@ async function hear(
   const { lookAlike } = plan;
   const { url } = candidate;
 
+  const listens = lookAlike ? PRONUNCIATION_LISTENS : 0;
+
   const [ending, ...readings] = await Promise.all([
     plan.owesEndingCheck
       ? hearCandidateEndingStep({ ...clip, strict: strictEnding, url })
       : ("clean" as const),
-    ...(lookAlike
-      ? Array.from({ length: PRONUNCIATION_LISTENS }, () =>
-          hearCandidateReadingStep({ ...clip, lookAlike, url }),
-        )
-      : []),
+    ...Array.from({ length: clip.reading ? 1 : listens }, () =>
+      hearCandidateReadingStep({ ...clip, lookAlike, url }),
+    ),
   ]);
 
   return { candidate, ending, verdict: judgeClip({ ending, readings }) };
@@ -174,6 +177,7 @@ export async function voiceClip({
   destination,
   language,
   maxVoicings,
+  reading,
   skipModels,
   strictEnding,
   text,
@@ -185,7 +189,7 @@ export async function voiceClip({
     traceId: getWorkflowMetadata().workflowRunId,
   };
 
-  const clip = { analytics, destination, language, text };
+  const clip = { analytics, destination, language, ...(reading ? { reading } : {}), text };
 
   const plan = await planClipStep({
     ...clip,

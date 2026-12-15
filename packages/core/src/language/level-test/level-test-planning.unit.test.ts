@@ -45,9 +45,18 @@ function deferred(level: CefrLevel): Answer {
 function place(level: string | null, answers: Answer[]) {
   const progress = { answers, speaking: null, ...getLevelTestStart(level) };
   const input = { bank: BANK, progress, start: progress.start };
-  const { planningStart, scores } = getLevelTestPlanning({ input, level, skipped: undefined });
 
-  return { scores, start: planningStart === null ? null : CEFR_LEVELS[planningStart] };
+  const { planningStart, scores, startingSkill } = getLevelTestPlanning({
+    input,
+    level,
+    skipped: undefined,
+  });
+
+  return {
+    scores,
+    start: planningStart === null ? null : CEFR_LEVELS[planningStart],
+    startingSkill,
+  };
 }
 
 const STRONG_READING: Taken[] = [
@@ -69,6 +78,7 @@ describe("a level test cut short", () => {
     expect(place("intermediate", [...reading, deferred("B1")])).toMatchObject({
       scores: { reading: 0 },
       start: "A1",
+      startingSkill: "reading",
     });
   });
 

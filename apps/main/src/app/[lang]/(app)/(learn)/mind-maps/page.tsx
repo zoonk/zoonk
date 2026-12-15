@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
@@ -57,11 +56,7 @@ async function MindMapsBody() {
   }
 
   if (result?.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   return (

@@ -70,6 +70,8 @@ sealed interface StoryBeat {
     data class Energy(
         override val id: String,
         val reached: Long,
+        val before: Double? = null,
+        val after: Double? = null,
     ) : StoryBeat
 
     data class Missions(
@@ -84,6 +86,7 @@ sealed interface StoryBeat {
         val kind: MilestoneKind,
         val key: String,
         val shownAt: Instant?,
+        val beltStartBrainPower: Long? = null,
     ) : StoryBeat {
         val belt: Belt? get() = Belt.fromKey(key).takeIf { kind == MilestoneKind.Belt }
         val glasses: BuddyGlasses? get() = BuddyGlasses.entries.firstOrNull { it.key == key }.takeIf { kind == MilestoneKind.Glasses }
@@ -201,7 +204,7 @@ private fun StudyStoryBeat.toBeat(): StoryBeat? =
         }
 
         is StudyStoryBeat.StudyStoryBeatEnergyValue -> {
-            StoryBeat.Energy(value.id, value.reached)
+            StoryBeat.Energy(value.id, value.reached, value.change?.before, value.change?.after)
         }
 
         is StudyStoryBeat.StudyStoryBeatMissionsValue -> {
@@ -283,6 +286,7 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
                     StudyStoryBeatDone.Marks.RIGHT -> AnswerMark.Right
                     StudyStoryBeatDone.Marks.WRONG -> AnswerMark.Wrong
                     StudyStoryBeatDone.Marks.PARTIAL -> AnswerMark.Almost
+                    StudyStoryBeatDone.Marks.SKIPPED -> AnswerMark.Done
                     else -> null
                 }
             },
@@ -303,7 +307,7 @@ private fun StudyStoryBeatDuelOutcome.toBeat(): StoryBeat.DuelOutcome =
     )
 
 private fun StudyStoryBeatMilestone.toBeat(): StoryBeat.Milestone? =
-    milestoneKind(milestoneKind.value)?.let { StoryBeat.Milestone(id, milestoneId, it, key, shownAt) }
+    milestoneKind(milestoneKind.value)?.let { StoryBeat.Milestone(id, milestoneId, it, key, shownAt, beltStartBrainPower) }
 
 private fun milestoneKind(value: String): MilestoneKind? =
     when (value) {

@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -89,6 +87,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -261,14 +260,12 @@ private fun PatternIntroPage(
 private fun PatternHeader(pattern: MistakePattern) {
     val count = pattern.occurrences.toInt()
 
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-        Text(pattern.title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.displaySmall)
+    PageTitleRow(pattern.title) {
         if (count > 1) {
             val spoken = pluralStringResource(R.plurals.pattern_seen_times, count, count)
             Text(
                 stringResource(R.string.pattern_times, formatNumber(count.toDouble(), currentLocale())),
                 Modifier
-                    .padding(top = 8.dp)
                     .clip(RoundedCornerShape(ZoonkRadius.md))
                     .background(MaterialTheme.zoonk.destructive.copy(alpha = 0.12f))
                     .padding(horizontal = 8.dp, vertical = 4.dp)

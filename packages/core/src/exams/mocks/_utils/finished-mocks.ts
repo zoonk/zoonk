@@ -9,6 +9,7 @@ import {
   mockConditionsSchema,
   readStoredMockResult,
 } from "../mock-contract";
+import { HANDED_IN } from "./handed-in-mock";
 
 export const FINISHED_MOCK_SELECT = {
   blockId: true,
@@ -89,10 +90,10 @@ export async function findLastMock(goalId: string): Promise<ExamMockSummary | nu
       const latest = await transaction.mockExam.findFirst({
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         select: FINISHED_MOCK_SELECT,
-        where: { goalId, status: "finished" },
+        where: { goalId, status: HANDED_IN },
       });
 
-      const total = await transaction.mockExam.count({ where: { goalId, status: "finished" } });
+      const total = await transaction.mockExam.count({ where: { goalId, status: HANDED_IN } });
 
       return [latest, total] as const;
     },

@@ -134,6 +134,7 @@ export async function recordSpokenLessonAnswer({
       userId,
     }),
     findPronunciationReviewWords({
+      lessonId: step.lessonId,
       missedIn: step.targetText,
       targetLanguage: step.targetLanguage,
       words: answer.wordsToPractice,

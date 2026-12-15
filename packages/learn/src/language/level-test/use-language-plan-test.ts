@@ -19,7 +19,12 @@ import {
   toBankRun,
   updateBankWait,
 } from "./level-test-bank";
-import { type LevelTestPhase, sendLevelAnswer, toOpenedLevelTestPhase } from "./level-test-phase";
+import {
+  type LevelTestPhase,
+  type ReadyLevelTest,
+  sendLevelAnswer,
+  toOpenedLevelTestPhase,
+} from "./level-test-phase";
 
 const POLL_MS = 3000;
 
@@ -57,6 +62,10 @@ function countQuestionFailure(phase: LevelTestPhase): LevelTestPhase {
 
 /** What a press on the screen acts on, so one pressed before the visit's read goes through only on it. */
 function screenOf(phase: LevelTestPhase): string {
+  if (phase.kind === "result") {
+    return `result:${phase.result?.attemptId}`;
+  }
+
   return "attemptId" in phase ? `${phase.kind}:${phase.attemptId}` : phase.kind;
 }
 
@@ -242,14 +251,19 @@ export function useLanguagePlanTest({
       save(button, () => onLeave().catch(() => false)),
     onOpenLesson: (lessonId: string, openLesson?: (lessonId: string) => Promise<boolean>) =>
       save("main", () => (openLesson ? openLesson(lessonId) : onLeave()).catch(() => false)),
+    onRetake: (offer: Extract<LevelTestPhase, { kind: "offer" }>["offer"]) =>
+      setPhase({ kind: "offer", offer }),
     onStart: () => save("main", start),
     onStop: (attemptId: string) => save("other", () => finish(attemptId)),
     onTestOut: (level: string, button: Exclude<TestPressed, null>) =>
       save(button, () => onStartTestOut?.(level).catch(() => false) ?? Promise.resolve(false)),
-    onView: (attemptId: string) => (view: LanguageLevelTestView) =>
-      run(async () => {
-        await show(view, attemptId);
-      }),
+    /** A read of the question on screen, such as its recording arriving: a failed save still shows. */
+    onView: (attemptId: string) => (view: ReadyLevelTest) =>
+      setPhase((current) =>
+        current.kind === "test" && current.attemptId === attemptId
+          ? { ...current, test: view }
+          : current,
+      ),
     phase,
     pressed,
     reopen,

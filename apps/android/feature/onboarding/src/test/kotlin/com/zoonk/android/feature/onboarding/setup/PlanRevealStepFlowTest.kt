@@ -6,9 +6,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -213,6 +217,11 @@ class PlanRevealStepFlowTest {
         restoration.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
         assertEquals(1, opened)
+        rule.onNodeWithText("Dawn songs").assertExists()
+        val ready = hasContentDescription(appString(R.string.warm_up_first_lesson_ready))
+        rule.onNode(ready and SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)).assertExists()
+        val plan = hasContentDescription(appString(R.string.generation_curriculum))
+        rule.onNode(plan and hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
         rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertExists()
     }
 

@@ -1,9 +1,11 @@
 import "server-only";
+import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
 import { prisma } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { type ClipCandidate } from "../../audio/voice-clip";
 import { deleteStoredFile } from "../../files/delete-stored-file";
 import { toAudioData } from "./_utils/audio-data";
+import { readingSelect, wordReading } from "./_utils/word-reading";
 
 type SilentAudioKind = "sentence" | "word";
 
@@ -11,6 +13,8 @@ export type SilentAudio = { id: string; kind: SilentAudioKind };
 
 /** What voicing a silent row needs, and the failures it had when read, so a retry counts once. */
 export type SilentRow = SilentAudio & {
+  reading?: WordReading;
+  readingKey?: string;
   audioFailures: number;
   language: string;
   orgSlug: string;
@@ -58,13 +62,17 @@ type SelectedRow = {
   targetLanguage: string;
 };
 
-function toWordRow(row: SelectedRow & { word: string }): SilentRow {
+function toWordRow(
+  row: SelectedRow & { word: string } & Parameters<typeof wordReading>[0],
+): SilentRow {
   return {
     audioFailures: row.audioFailures,
     id: row.id,
     kind: "word",
     language: row.targetLanguage,
     orgSlug: row.organization.slug,
+    reading: wordReading(row),
+    readingKey: row.readingKey,
     text: row.word,
   };
 }
@@ -123,7 +131,7 @@ export async function listLessonSilentAudio({
 
   const [words, sentences] = await Promise.all([
     prisma.word.findMany({
-      select: { ...select, word: true },
+      select: { ...select, ...readingSelect, word: true },
       where: { ...voiceable, id: { in: [...wordIds] } },
     }),
     prisma.sentence.findMany({
@@ -142,7 +150,7 @@ export async function findSilentAudio({ id, kind }: SilentAudio): Promise<Silent
   const row =
     kind === "word"
       ? await prisma.word
-          .findFirst({ select: { ...select, word: true }, where })
+          .findFirst({ select: { ...select, ...readingSelect, word: true }, where })
           .then((word) => (word ? toWordRow(word) : null))
       : await prisma.sentence
           .findFirst({ select: { ...select, sentence: true }, where })
@@ -179,7 +187,7 @@ export async function saveSilentAudio({
     row.kind === "word"
       ? await prisma.word.updateMany({
           data,
-          where: { audioUrl: null, id: row.id, word: row.text },
+          where: { audioUrl: null, id: row.id, readingKey: row.readingKey ?? "", word: row.text },
         })
       : await prisma.sentence.updateMany({
           data,
@@ -200,6 +208,9 @@ export async function recordUnvoiceableAudio(row: SilentRow): Promise<void> {
   const data = { audioFailures: row.audioFailures + 1 };
 
   await (row.kind === "word"
-    ? prisma.word.updateMany({ data, where: { ...where, word: row.text } })
+    ? prisma.word.updateMany({
+        data,
+        where: { ...where, readingKey: row.readingKey ?? "", word: row.text },
+      })
     : prisma.sentence.updateMany({ data, where: { ...where, sentence: row.text } }));
 }

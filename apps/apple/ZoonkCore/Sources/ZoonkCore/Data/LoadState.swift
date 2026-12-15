@@ -25,6 +25,7 @@ public enum DataDomain: Hashable, Sendable {
   case goals
   case learnerModel
   case learningProfile
+  case lessonProgress(String)
   case memory
   /// The learner's own maps, which main reads uncached: only this app's writes change them here.
   case ownMindMaps
