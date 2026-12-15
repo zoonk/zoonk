@@ -88,8 +88,7 @@ internal fun MockResult(
     val offersViewModel =
         viewModel(key = "mock-offers-$blockId-${app.sessions.current?.localId}") { MockPlanOffersViewModel(store, app.sessions, blockId) }
     val offers by offersViewModel.state.collectAsStateWithLifecycle()
-    val placement = view.purpose == MockExam.Purpose.PLACEMENT
-    val practice = view.mockId?.takeIf { view.practiceAvailable && !placement }?.let { AppRoute.MistakePractice(mockId = it.toString()) }
+    val practice = view.mockId?.takeIf { view.practiceAvailable }?.let { AppRoute.MistakePractice(mockId = it.toString()) }
     val essays = essaySteps(view)
     val speaking = view.speaking
     val preparation = result?.preparation
@@ -108,7 +107,7 @@ internal fun MockResult(
             if (planned) add(MockResultPart.Plan)
         }
     val about = result?.let { mockAboutLines(view) }.orEmpty()
-    val onContinue = { navigator.continueAfter(view, route) }
+    val onContinue = { navigator.continueAfter(route) }
     // A result opened again was celebrated then: it tells what it earned no more. What it earned is only known once settled.
     val earned =
         remember(view, viewModel.openedFinished) {
@@ -133,7 +132,7 @@ internal fun MockResult(
     Story(
         beats = earned,
         live = !viewModel.openedFinished,
-        onClose = if (placement) onContinue else navigator::closeTask,
+        onClose = navigator::closeTask,
         navigate = navigator::open,
         goalId = view.goalId,
         lastActions = { main ->
@@ -322,7 +321,7 @@ internal fun MockResult(
                 }
                 CelebrationScope(play = !viewModel.openedFinished && !page.returned) {
                     TaskScaffold(
-                        onClose = if (placement) onContinue else navigator::closeTask,
+                        onClose = navigator::closeTask,
                         title = { StepsTitle(mockTitle(view.number), shown.size, position) },
                         actions = {
                             if (result != null && hasDetails(view, result, about)) {
@@ -406,29 +405,13 @@ private fun MainAction(
     }
 }
 
-/**
- * Main's `continueHref`: onboarding's plan after a placement mock, the session it was played in,
- * else Today.
- */
-private fun AppNavigator.continueAfter(
-    view: MockExam,
-    route: AppRoute.Mock,
-) {
-    val goalId = view.goalId
-    when {
-        view.purpose == MockExam.Purpose.PLACEMENT && goalId != null -> {
-            closeTask()
-            open(AppRoute.GoalSetup(goalId.toString()))
-        }
-
-        route.sessionId != null -> {
-            closeTask()
-            if (currentRoute !is AppRoute.Session) open(AppRoute.Session())
-        }
-
-        else -> {
-            showRoot(AppTab.Today)
-        }
+/** Main's `continueHref`: the session it was played in, else Today. */
+private fun AppNavigator.continueAfter(route: AppRoute.Mock) {
+    if (route.sessionId == null) {
+        showRoot(AppTab.Today)
+    } else {
+        closeTask()
+        if (currentRoute !is AppRoute.Session) open(AppRoute.Session())
     }
 }
 

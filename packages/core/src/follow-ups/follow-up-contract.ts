@@ -190,12 +190,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("gradeMockEssays"),
   }),
   z.object({
-    input: z.object({
-      mockId: uuidSchema(),
-      /** A placement's missed skills to teach again, read before its answers change them. */
-      relearnSkillIds: z.array(uuidSchema()).optional(),
-      timeZone: z.string(),
-    }),
+    input: z.object({ mockId: uuidSchema(), timeZone: z.string() }),
     kind: z.literal("settleMock"),
   }),
   z.object({ input: z.object({ mockId: uuidSchema() }), kind: z.literal("writeSpeakingPaper") }),

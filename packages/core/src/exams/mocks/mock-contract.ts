@@ -42,7 +42,7 @@ export const MOCK_SCORINGS = ["irt", "net", "raw"] as const;
 
 export type MockScoring = (typeof MOCK_SCORINGS)[number];
 
-export const MOCK_PURPOSES = ["planned", "practice", "placement"] as const;
+export const MOCK_PURPOSES = ["planned", "practice"] as const;
 
 export type MockPurpose = (typeof MOCK_PURPOSES)[number];
 

@@ -411,7 +411,7 @@ async function progressSetup({ plus }: { plus: boolean }) {
 
   const taken = [
     {
-      conditions: sat({ purpose: "placement", shape: null }),
+      conditions: sat({ purpose: "planned", shape: null }),
       result: subjectResult({ Languages: 8, Mathematics: 4 }),
     },
     {
@@ -470,7 +470,7 @@ describe("progress across mocks", () => {
     const exam = result.status === "ready" ? result.exam : null;
 
     expect(exam?.progress?.mocks).toStrictEqual([
-      expect.objectContaining({ number: 1, percent: 38, purpose: "placement" }),
+      expect.objectContaining({ number: 1, percent: 38, purpose: "planned" }),
       expect.objectContaining({
         number: 2,
         percent: 50,

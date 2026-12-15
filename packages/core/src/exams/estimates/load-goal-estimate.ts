@@ -199,7 +199,6 @@ export async function loadGoalScoreEvidence({
 
         return (
           conditions &&
-          conditions.purpose !== "placement" &&
           conditions.examQuestions === null &&
           !conditions.unpicked?.length &&
           (!points?.max || points.asked === points.max)
@@ -226,7 +225,6 @@ export async function loadGoalScoreEvidence({
       ({ conditions }) =>
         isJsonObject(conditions) &&
         conditions.fullLength === false &&
-        conditions.purpose !== "placement" &&
         readMockShape(conditions)?.kind !== "area",
     );
 

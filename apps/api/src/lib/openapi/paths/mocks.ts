@@ -176,7 +176,7 @@ export const mockPaths = {
   "/mocks/{blockId}/finishes": {
     post: {
       description:
-        "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out). It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
+        "Ends the mock now, like leaving the exam early: unanswered questions count as blank. It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
       operationId: "finishMock",
       requestBody: {
         content: { "application/json": { schema: mockTimeZoneInputSchema } },

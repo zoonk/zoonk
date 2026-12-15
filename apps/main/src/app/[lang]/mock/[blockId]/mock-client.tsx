@@ -62,19 +62,18 @@ function MockVisit({ againHref, continueHref, mock, tutor }: MockProps) {
     [blockId, refresh],
   );
 
-  const exit = mock.purpose === "placement" ? continueHref : "/today";
   const waiting = useReadAgainAfterWrites(mock);
 
   const hrefs = useMemo(
     () => ({
       again: againHref,
       continue: continueHref,
-      exit,
+      exit: "/today",
       mistakes: (mockId: string) =>
         `/mistakes/practice?${new URLSearchParams({ mockId, mockPage: blockId })}`,
       speakingTask: (conversationId: string) => `/conversation/${conversationId}?mock=${blockId}`,
     }),
-    [againHref, blockId, continueHref, exit],
+    [againHref, blockId, continueHref],
   );
 
   if (waiting) {

@@ -46,10 +46,6 @@ function getPaceMs({ mock, section }: { mock: GradedSitting; section: number }):
     : null;
 }
 
-function isDiagnostic({ grade, mock }: { grade: MockItemGrade; mock: GradedSitting }) {
-  return !grade.answered || mock.conditions.purpose === "placement";
-}
-
 /** What grading reads: the asked items with their keys, and their skills' names. */
 export async function loadMockGrading(mock: Pick<MockSitting, "conditions">) {
   const itemIds = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
@@ -70,7 +66,7 @@ export type MockGrading = Awaited<ReturnType<typeof loadMockGrading>>;
 function listAsked({ grading, mock }: { grading: MockGrading; mock: GradedSitting }) {
   const drafts = new Map(mock.answers.map((draft) => [draft.itemId, draft]));
 
-  const asked = getAskedItemIds(mock.conditions).flatMap((entry): AskedQuestion[] => {
+  return getAskedItemIds(mock.conditions).flatMap((entry): AskedQuestion[] => {
     const item = grading.items.get(entry.itemId);
     const draft = drafts.get(entry.itemId);
     const answer = readMockAnswer(draft?.answer);
@@ -87,11 +83,6 @@ function listAsked({ grading, mock }: { grading: MockGrading; mock: GradedSittin
         ]
       : [];
   });
-
-  // Placement grades only what the learner answered; a blank there says nothing about a skill.
-  return mock.conditions.purpose === "placement"
-    ? asked.filter((question) => question.answer !== null)
-    : asked;
 }
 
 /**
@@ -192,7 +183,6 @@ export function toLearnerAnswers({
   return questions.map((question): LearnerAnswer => {
     const { durationMs, grade, item } = question;
     const paceMs = getPaceMs({ mock, section: question.section });
-    const diagnostic = isDiagnostic({ grade, mock });
 
     return {
       answer: grade.recorded,
@@ -200,12 +190,11 @@ export function toLearnerAnswers({
       graded: { durationMs, expectedDurationMs: paceMs ?? undefined, isCorrect: grade.isCorrect },
       itemId: item.id,
       language: item.language,
-      mistake:
-        grade.answered && !diagnostic
-          ? { questionText: grade.snapshot.question, snapshot: grade.snapshot, timeLimitMs: paceMs }
-          : null,
+      mistake: grade.answered
+        ? { questionText: grade.snapshot.question, snapshot: grade.snapshot, timeLimitMs: paceMs }
+        : null,
       mockExamId: mock.id,
-      purpose: diagnostic ? "diagnostic" : "learning",
+      purpose: grade.answered ? "learning" : "diagnostic",
       skillId: item.skillId,
       studySessionId: sessionId,
       timeZone,

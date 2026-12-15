@@ -10,7 +10,7 @@ import { getPickOutcome } from "../../scoring/partial-credit";
 import { type GradedQuestion } from "./grade-mock";
 import { type MockSitting } from "./owned-mock";
 
-/** Credits an anytime or placement mock at its hand-in, with the milestones that crossed, in `tx`. */
+/** Credits an anytime mock at its hand-in, with the milestones that crossed, in `tx`. */
 export async function creditAnytimeMock(
   tx: TransactionClient,
   {
@@ -62,7 +62,7 @@ export async function creditAnytimeMock(
         goalId: mock.goalId,
         incorrectAnswers: incorrect,
         kind: "mock",
-        lessonKind: mock.conditions.purpose === "placement" ? "placementMock" : "anytimeMock",
+        lessonKind: "anytimeMock",
         seconds,
         startedAt: mock.startedAt,
         titleSnapshot: null,

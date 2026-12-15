@@ -107,10 +107,6 @@ struct MockResultView: View {
   let run: MockRun
   let view: MockView
 
-  private var ask: TutorScope? {
-    view.purpose == .placement ? nil : .mock(blockId: view.blockId)
-  }
-
   /// A task's own result opens over the mock's, as main's link does, so its buddy can open over it.
   private func openTask(_ task: MockSpeaking.Task) {
     router.open(.conversation(conversationId: task.conversationId))
@@ -122,8 +118,8 @@ struct MockResultView: View {
   var body: some View {
     ResultStory(earned: view.earned, goalID: view.goalId) { page in
       ResultSteps(
-        page: page, steps: steps, ask: ask, aside: aside, countsEarned: false,
-        waits: view.settling, leave: { dismiss() }
+        page: page, steps: steps, ask: .mock(blockId: view.blockId), aside: aside,
+        countsEarned: false, waits: view.settling, leave: { dismiss() }
       ) {
         actions
       }

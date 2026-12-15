@@ -184,7 +184,7 @@ export const examViewResponseSchema = z
             }),
           purpose: z
             .enum(MOCK_PURPOSES)
-            .meta({ description: "The plan's mock, one taken any time, or placement" }),
+            .meta({ description: "The plan's mock or one taken any time" }),
           questions: z
             .number()
             .int()

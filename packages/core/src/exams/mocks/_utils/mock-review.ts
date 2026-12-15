@@ -1,6 +1,5 @@
 import "server-only";
 import { type MistakeCause, prisma } from "@zoonk/db";
-import { isStillAsked } from "../../../library/items/item-image";
 import { mockMistakeWhere } from "../../../mistakes/_utils/mock-practice";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { getPickOutcome } from "../../scoring/partial-credit";
@@ -97,15 +96,7 @@ export async function loadMockReview({
   const bySection = Map.groupBy(asked, (entry) => entry.section);
 
   const review = [...bySection].flatMap(([section, entries]) => {
-    const satQuestions = entries.filter(({ itemId }) => {
-      const item = items.get(itemId);
-
-      // Placement doesn't grade blanks, which still occupied a slot in the running paper.
-      return (
-        itemId in verdicts ||
-        (conditions.purpose === "placement" && item && isStillAsked({ answered: false, item }))
-      );
-    });
+    const satQuestions = entries.filter(({ itemId }) => itemId in verdicts);
 
     return numberMockQuestions(satQuestions).flatMap(({ number, question, total }) => {
       const item = items.get(question.itemId);

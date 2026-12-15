@@ -7,7 +7,6 @@ import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { mockConditionsSchema } from "./mock-contract";
 import { startAnytimeMock } from "./start-anytime-mock";
 import { submitMockSection } from "./submit-mock-section";
 
@@ -154,22 +153,5 @@ describe("a mock whose time ran out while the learner was away", () => {
     expect(again.status === "started" && again.id).not.toBe(first.id);
 
     await expect(getMock(first.id)).resolves.toMatchObject({ mock: { status: "expired" } });
-  });
-
-  it("keeps a placement mock, which the learner stops whenever they come back", async () => {
-    const { goal } = await scheduledMockSetup();
-    const { id } = await startAnytime(goal.id);
-
-    const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
-    const conditions = { ...mockConditionsSchema.parse(sitting.conditions), purpose: "placement" };
-    await prisma.mockExam.update({ data: { conditions }, where: { id } });
-
-    vi.setSystemTime(new Date(SESSION_NOW.getTime() + MS_PER_DAY));
-
-    await expect(getMock(id)).resolves.toMatchObject({ mock: { status: "running" } });
-
-    await expect(finishMock({ blockId: id, input: {} })).resolves.toMatchObject({
-      status: "finished",
-    });
   });
 });

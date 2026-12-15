@@ -158,12 +158,6 @@ export function resolveAnytimeOption({
   return findMockOption({ options: setup.options, shape: choice.shape });
 }
 
-const ANYTIME_MOCK_FILTER = {
-  OR: (["practice", "placement"] as const).map((purpose) => ({
-    conditions: { equals: purpose, path: ["purpose"] },
-  })),
-};
-
 export async function findRunningAnytimeMock({
   client = prisma,
   goalId,
@@ -178,7 +172,13 @@ export async function findRunningAnytimeMock({
   const active = await client.mockExam.findMany({
     include: { answers: { select: { answer: true } } },
     orderBy: { startedAt: "desc" },
-    where: { ...ANYTIME_MOCK_FILTER, blockId: null, goalId, status: "active", userId },
+    where: {
+      blockId: null,
+      conditions: { equals: "practice", path: ["purpose"] },
+      goalId,
+      status: "active",
+      userId,
+    },
   });
 
   const instant = requestInstant === undefined ? undefined : await requestInstant;

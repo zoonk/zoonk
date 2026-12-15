@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { analyzeMock, getMockMeasure } from "../mock-analysis";
 import {
@@ -44,9 +43,7 @@ export function withSectionTimeout({
 
 function isLike(mock: MockConditions, other: MockConditions): boolean {
   return (
-    other.purpose !== "placement" &&
-    other.scoring === mock.scoring &&
-    JSON.stringify(other.shape) === JSON.stringify(mock.shape)
+    other.scoring === mock.scoring && JSON.stringify(other.shape) === JSON.stringify(mock.shape)
   );
 }
 
@@ -55,7 +52,7 @@ function isLike(mock: MockConditions, other: MockConditions): boolean {
  * hand-in, once its typed answers are graded, never compares with one handed in later.
  */
 async function loadPreviousMeasure(mock: MockSitting): Promise<number | null> {
-  if (!mock.goalId || mock.conditions.purpose === "placement") {
+  if (!mock.goalId) {
     return null;
   }
 
@@ -81,19 +78,6 @@ async function loadPreviousMeasure(mock: MockSitting): Promise<number | null> {
   return result ? getMockMeasure(result) : null;
 }
 
-/** Only a placement teaches its misses again, from the skills it found before its answers count. */
-async function loadSkillsToRelearnOn(mock: MockSitting, grading: MockGrading) {
-  if (!mock.goalId || mock.conditions.purpose !== "placement") {
-    return new Set<string>();
-  }
-
-  return loadSkillsToRelearn({
-    goalId: mock.goalId,
-    skillIds: [...new Set([...grading.items.values()].map((item) => item.skillId))],
-    userId: mock.userId,
-  });
-}
-
 export async function readHandIn({ mock, timeZone }: { mock: MockSitting; timeZone: string }) {
   const [grading, planAreas, previous] = await Promise.all([
     loadMockGrading(mock),
@@ -103,8 +87,7 @@ export async function readHandIn({ mock, timeZone }: { mock: MockSitting; timeZo
     loadPreviousMeasure(mock),
   ]);
 
-  const relearn = await loadSkillsToRelearnOn(mock, grading);
-  return { areas: planAreas.areas, grading, planAreas, previous, relearn, timeZone };
+  return { areas: planAreas.areas, grading, planAreas, previous, timeZone };
 }
 
 export type HandInReads = Awaited<ReturnType<typeof readHandIn>>;

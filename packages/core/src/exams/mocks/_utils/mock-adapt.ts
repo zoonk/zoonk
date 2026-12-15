@@ -9,7 +9,7 @@ import {
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
 import { parsePlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
 import { findSkippableItems, getAcedSkillIds } from "../mock-adapt-rules";
-import { type MockPurpose, type MockResult } from "../mock-contract";
+import { type MockResult } from "../mock-contract";
 import { type MockAdaptView } from "../mock-view-contract";
 
 export type MockPlanOffers = { aced: Set<string>; plan: GoalPlan; view: MockAdaptView };
@@ -17,15 +17,13 @@ export type MockPlanOffers = { aced: Set<string>; plan: GoalPlan; view: MockAdap
 export async function loadMockPlanOffers({
   blueprint,
   goal,
-  purpose,
   result,
 }: {
   blueprint: LearnerExamBlueprint | null;
   goal: Goal | null;
-  purpose: MockPurpose;
   result: MockResult | null;
 }): Promise<MockPlanOffers | null> {
-  if (!goal || goal.status !== "active" || purpose === "placement" || !result) {
+  if (!goal || goal.status !== "active" || !result) {
     return null;
   }
 
