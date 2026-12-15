@@ -406,14 +406,15 @@ final class LessonPlayerStore {
     localPlace = nil
     let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
     state.resume(from: known, place: lesson.place)
-    if let firstAnswer {
+    workedHere = []
+    if let firstAnswer, state.results.isEmpty {
       state.pickFirst(firstAnswer)
+      workedHere.formUnion(state.results.keys)
     }
     leaveOutSpeaking(&state, opening: true)
     self.state = state
     works = [:]
     acted = false
-    workedHere = []
     screen = .playing
   }
 

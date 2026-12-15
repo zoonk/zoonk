@@ -1194,7 +1194,8 @@ class LessonPlayerViewModel(
 
         val result = revealGuess(first, optionId) ?: return this
         val picked = reduce(this, LessonAction.SelectAnswer(first.id, LessonAnswer.Hook(optionId)), now)
-        return reduce(picked, LessonAction.CheckResolved(first.id, result, counts = false), now)
+        val reveal = LessonAction.CheckResolved(first.id, result, counts = false)
+        return reduce(picked, reveal, now).recordPlace(picked, reveal)
     }
 
     private fun gradeOnServer(

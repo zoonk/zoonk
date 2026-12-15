@@ -384,6 +384,31 @@ class LessonStartTest {
             assertEquals(true, vm.lessonSaved)
         }
 
+    @Test fun reopeningAfterACatalogGuessKeepsItsRevealOneScreenBack() =
+        runTest(dispatcher) {
+            lesson = playable(listOf(hookGuessStep(ONE), explanationStep(TWO)))
+            api.load = LessonLoad.Ready(lesson)
+            val first = player(tapped = false, firstAnswer = "yes")
+            first.open(lesson)
+            val opening = first.state.value!!
+            assertEquals("No", opening.results[ONE]?.correctAnswer)
+            first.dispatch(LessonAction.Continue)
+            advanceUntilIdle()
+            runCurrent()
+            api.runPlace = api.places.last().place
+
+            val reopened = player(tapped = true)
+            reopened.open(lesson)
+            advanceUntilIdle()
+            val reading = reopened.state.value!!
+            assertEquals(TWO, reading.currentStep?.id)
+            reopened.dispatch(LessonAction.GoBack)
+            val back = reopened.state.value!!
+            assertEquals(LessonAnswer.Hook("yes"), back.answers[ONE])
+            assertEquals("No", back.results[ONE]?.correctAnswer)
+            assertTrue(api.checks.isEmpty())
+        }
+
     @Test fun catalogCheckKeepsThePickUntilCheckAndLetsTheLearnerChangeItDuringAdmission() =
         runTest(dispatcher) {
             lesson = playable(listOf(checkStep(ONE), explanationStep(LAST)))

@@ -467,6 +467,39 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.screen, .sessionRequired(nil))
   }
 
+  func testReopeningAfterACatalogGuessKeepsItsRevealOneScreenBack() async throws {
+    let guess = try JSONDecoder().decode(
+      LessonStep.self,
+      from: Data(
+        """
+        {"id":"first","position":0,"pictureWaitStartedAt":0,"kind":"hook",
+         "content":{"variant":"guess","question":"Do cells make up living things?",
+         "options":[{"id":"yes","isCorrect":true,"text":"Yes"},
+                    {"id":"no","isCorrect":false,"text":"No"}],"reveal":"Living things have cells."}}
+        """.utf8))
+    let lesson = PlayableLesson(
+      id: "lesson", title: "Cells", language: "en", targetLanguage: nil, chapterTitle: nil,
+      steps: [guess, try markedLesson().steps[1]], summary: nil, tutorSuggestions: [])
+    let transport = OpeningStartTransport(holds: false)
+    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
+    let first = player(
+      cache: cache, content: content, transport: transport, activated: false, firstAnswer: "no")
+    await first.load()
+    first.continueLesson()
+    try await waitForTestCondition { await transport.places.last?.place.stepId == "second" }
+    first.leave()
+
+    let reopened = openingPlayer(lesson, transport: transport)
+    await reopened.load()
+    XCTAssertEqual(reopened.state?.currentStep?.id, "second")
+    reopened.goBack()
+    XCTAssertEqual(reopened.state?.currentAnswer, .hookGuess(optionId: "no"))
+    XCTAssertEqual(reopened.state?.results["first"]?.isCorrect, false)
+    let checks = await transport.checks
+    XCTAssertTrue(checks.isEmpty)
+  }
+
   func testCatalogCheckWaitsForInputAndARecordedAnswerRefreshesProgress() async throws {
     var lesson = try checkLesson(["one", "two"])
     lesson.resume = [heldAnswer("removed", attemptId: UUID().uuidString, isCorrect: true).runAnswer]
