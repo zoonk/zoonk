@@ -17,11 +17,11 @@ A learner gives a screen about two seconds and knows only what earlier screens s
 - **Examples travel.** A placeholder or an example is one a learner in any country knows, or it's written per market.
 - **Code names stay in code.** Source strings are English, and Brazilian Portuguese is the main market. Code may say `journey` and `tutor`; everything learners see, aria labels included, says Plan and buddy. The [shared](../../../../packages/i18n/.eloqnt/styleguide.md) and [English](../../../../packages/i18n/.eloqnt/styleguide.en.md) style guides and the translations' glossaries apply to every string.
 
-When a review or a walk finds that a learner wouldn't understand something, fix it in this order and stop at the first that works:
+When a review or a walk finds that a learner wouldn't understand something, first look for what already says it: a pick's fill, the page's title, where a control sits. If something does, the finding closes with no change. A reader guessing at a still picture isn't a lost learner, and saying a thing twice (a check on a filled chip, a label beside a Save under the title it saves) only crowds the screen. An issue's suggested fix is a reader's guess too. Otherwise fix it in this order and stop at the first that works; each step takes away or replaces before the last one adds:
 
 1. Remove the thing that needs explaining.
 2. Rename it in the learner's words.
-3. Show it: let something already on the screen say it, or draw it (a mark, a number, a meter, an example).
+3. Show it: draw it (a mark, a number, a meter, an example) in place of its words.
 4. Move the explanation to the moment it matters.
 5. Add a sentence, and take another one out.
 

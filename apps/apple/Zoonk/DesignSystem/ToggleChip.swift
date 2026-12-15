@@ -1,39 +1,29 @@
 import SwiftUI
 
-/// The check keeps its place while off so a tap never reflows the choices.
-struct ToggleChip: View {
-  @ScaledMetric private var checkSize: CGFloat = 16
-
-  let title: Text
+/// Main's outline `Toggle`, a few words the learner turns on or off: off, the stronger line and
+/// muted words; on, the pick's fill in the line's place and ink words, so turning it never changes
+/// its width. VoiceOver reads it as a toggle that's on or off. Several wrap 8pt apart in a
+/// `FlowLayout`.
+struct ToggleChip<Label: View>: View {
   let isOn: Bool
-  let words: ToggleChipWords
+  var words = ToggleChipWords.label
   let action: () -> Void
-
-  init(
-    _ title: Text, isOn: Bool, words: ToggleChipWords = .label, action: @escaping () -> Void
-  ) {
-    self.title = title
-    self.isOn = isOn
-    self.words = words
-    self.action = action
-  }
+  @ViewBuilder let label: Label
 
   var body: some View {
     Button(action: action) {
-      title
-        .padding(.horizontal, checkSize + 8)
-        .overlay(alignment: .leading) {
-          if isOn {
-            Image(systemName: "checkmark")
-              .font(.system(size: checkSize, weight: .medium))
-              .frame(width: checkSize)
-              .padding(.leading, 4)
-              .accessibilityHidden(true)
-          }
-        }
+      label
     }
     .buttonStyle(ToggleChipStyle(isOn: isOn, words: words))
     .choiceTraits(.several, isPicked: isOn)
+  }
+}
+
+extension ToggleChip where Label == Text {
+  init(
+    _ title: Text, isOn: Bool, words: ToggleChipWords = .label, action: @escaping () -> Void
+  ) {
+    self.init(isOn: isOn, words: words, action: action) { title }
   }
 }
 
@@ -44,7 +34,7 @@ enum ToggleChipWords {
   case answer
 }
 
-struct ToggleChipStyle: ButtonStyle {
+private struct ToggleChipStyle: ButtonStyle {
   let isOn: Bool
   let words: ToggleChipWords
 
@@ -55,6 +45,7 @@ struct ToggleChipStyle: ButtonStyle {
       .multilineTextAlignment(.leading)
       .typeStyle(words == .label ? .rowTitle : .body)
       .foregroundStyle(isOn ? Color(.foreground) : .mutedForeground)
+      .padding(.horizontal, words == .label ? ZoonkButtonStyle.horizontalPadding(.large) : 14)
       .padding(.vertical, 6)
       .frame(minHeight: ZoonkButtonStyle.height(.large))
       .answerSurface(
