@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { instant } from "@next/playwright";
 import { type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
@@ -173,31 +172,70 @@ async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; p
   return { asked, runId };
 }
 
+/** Holds every later request for `pathname`, as a server that never answers would. */
+async function holdRequestsFor(page: Page, pathname: string) {
+  const held = Promise.withResolvers<null>();
+
+  await page.route(
+    (url) => url.pathname === pathname,
+    async (route) => {
+      await held.promise;
+      await route.fallback();
+    },
+  );
+
+  return held;
+}
+
 /**
  * Chapter and lesson pages are rendered on request, never stored, and the build doesn't check a tap
- * into them. Under `instant()` nothing the server renders at tap time arrives, so the lesson shows
- * only when its link's prefetch already brought the whole page.
+ * into them. With every later request for the page held, it shows only when its link's prefetch
+ * already brought the whole page.
  */
 test.describe("a tap inside the public Library", () => {
   test("shows a lesson from its link's prefetch on its chapter's page", async ({ page }) => {
-    const { chapterPath, lessonPath, written } = await createLibraryCourse();
+    const { chapterPath, id, lessonPath, written } = await createLibraryCourse();
     const prefetched = waitForFullPrefetch(page, lessonPath);
 
     await page.goto(chapterPath);
 
     const lesson = page.getByRole("main").getByRole("link", { name: written.title }).first();
 
-    // A tap before hydration would load the page as a document, which the lock stops at its shell.
     await expectHydrated(lesson);
     await prefetched;
 
-    await instant(page, async () => {
-      await lesson.click();
+    const held = await holdRequestsFor(page, lessonPath);
+    await lesson.click();
 
-      await expect(page.getByRole("heading", { level: 1, name: written.title })).toBeVisible();
-    });
-
+    await expect(page.getByRole("heading", { level: 1, name: written.title })).toBeVisible();
+    await expect(page.getByText(`The planet picture can't work ${id}`)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${lessonPath}$`, "u"));
+
+    held.resolve(null);
+  });
+
+  test("shows a chapter from its link's prefetch on its course's page", async ({ page }) => {
+    const { chapter, chapterPath, coursePath, written } = await createLibraryCourse();
+    const prefetched = waitForFullPrefetch(page, chapterPath);
+
+    await page.goto(coursePath);
+
+    const link = page.getByRole("main").getByRole("link", { name: chapter.title }).first();
+
+    await expectHydrated(link);
+
+    // A link prefetches once it's on screen, and the outline starts below the first screen.
+    await link.scrollIntoViewIfNeeded();
+    await prefetched;
+
+    const held = await holdRequestsFor(page, chapterPath);
+    await link.click();
+
+    await expect(page.getByRole("heading", { level: 1, name: chapter.title })).toBeVisible();
+    await expect(page.getByRole("link", { name: written.title }).first()).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${chapterPath}$`, "u"));
+
+    held.resolve(null);
   });
 });
 
