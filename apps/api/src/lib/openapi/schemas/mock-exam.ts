@@ -1,13 +1,11 @@
 import { unshownCertificatesSchema } from "@zoonk/core/certificates/certificate-contract";
 import { writingPromptSchema } from "@zoonk/core/exams/essays/writing-contract";
-import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { examDocumentSchema } from "@zoonk/core/exams/exam-document-schema";
 import { mockAnswerSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import { MOCK_CHECKLIST } from "@zoonk/core/exams/mocks/mock-checklist";
 import {
   MOCK_PURPOSES,
   MOCK_SCORINGS,
-  mockResultSchema,
   mockShapeSchema,
 } from "@zoonk/core/exams/mocks/mock-contract";
 import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
@@ -33,6 +31,7 @@ import {
   MOCK_QUESTION_FORMATS,
   mockAdaptSchema,
   mockEssaySchema,
+  mockResultViewSchema,
   mockReviewSchema,
   mockScoreNotesSchema,
   mockSectionSchema,
@@ -41,14 +40,6 @@ import {
 } from "./mock-parts";
 import { logicalDateSchema } from "./study-sessions";
 import { studyWeekBeatSchema } from "./study-week-beat";
-
-const mockResultViewSchema = mockResultSchema
-  .extend({
-    areas: z.array(
-      mockResultSchema.shape.areas.element.extend({ colorKey: examAreaColorKeySchema }),
-    ),
-  })
-  .meta({ id: "MockResult" });
 
 const mockQuestionSchema = z.object({
   area: z.string().nullable(),
@@ -78,6 +69,15 @@ const mockQuestionSchema = z.object({
   unit: questionUnitSchema,
   visual: questionVisualSchema,
   writing: writingPromptSchema.optional(),
+  wrongPenalty: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .meta({
+      description:
+        "In a net score, the fraction of a right answer lost for getting this question wrong. Zero means no penalty.",
+    }),
 });
 
 export const mockPurposeSchema = z

@@ -285,7 +285,6 @@ msgstr "{days, plural, other {Yaklaşık # gün kaldı}}"
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/unit/practice-conversation.tsx
 #: src/mistakes/practice-done.tsx
-#: src/mock/mock-entry.tsx
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
@@ -1025,6 +1024,20 @@ msgstr "Bu adımı açamadık. Tekrar dene."
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Geri dön"
+
+#: src/_components/steps.tsx
+#: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-questions.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/mock/mock-result-actions.tsx
+#: src/onboarding/steps/placement-waiting.tsx
+#: src/onboarding/steps/step-form.tsx
+#: src/plan/plan-bases-choices.tsx
+#: src/session/story/result-story.tsx
+#: src/today/today-action.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Atla"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -3477,17 +3490,6 @@ msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "İleri seviye"
 
-#: src/essay/essay-skip-button.tsx
-#: src/language/level-test/level-test-questions.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-#: src/onboarding/steps/step-form.tsx
-#: src/plan/plan-bases-choices.tsx
-#: src/today/today-action.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "Atla"
-
 #: src/essay/essay-status-line.tsx
 msgctxt "8injUu"
 msgid "That didn't go through. Your text is still here. Try again in a moment."
@@ -3548,6 +3550,7 @@ msgstr "{time} sürer"
 
 #: src/exam/exam-format-section.tsx
 #: src/exam/exam-hero.tsx
+#: src/plan/notice-day.tsx
 msgctxt "Yym2vP"
 msgid "Day {number, number}"
 msgstr "{number, number}. gün"
@@ -3594,6 +3597,7 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {# gün sonra} other {# gün içinde}}"
 
 #: src/exam/exam-hero.tsx
+#: src/mock/mock-chooser.tsx
 msgctxt "MtrTNy"
 msgid "Tomorrow"
 msgstr "Yarın"
@@ -3799,17 +3803,6 @@ msgid "Answer only when you're more than {share} sure."
 msgstr "Yalnızca cevabına güvenin {share} üzerindeyse cevapla."
 
 #: src/exam/exam-scoring-section.tsx
-msgctxt "CtVWjT"
-msgid "A wrong answer cancels a right one"
-msgstr "Bir yanlış cevap bir doğru cevabı götürür"
-
-#. {share} is a percentage, like "25%".
-#: src/exam/exam-scoring-section.tsx
-msgctxt "lJLTFK"
-msgid "A wrong answer costs {share} of a right one"
-msgstr "Bir yanlış cevap, bir doğru cevabın puanını {share} oranında azaltır"
-
-#: src/exam/exam-scoring-section.tsx
 msgctxt "5WNCuK"
 msgid "Missing an easy question costs more than missing a hard one, so solve the easy ones first."
 msgstr "Kolay bir soruyu yanlış yapmak, zor bir soruyu yanlış yapmaktan daha çok puan kaybettirir. Bu yüzden önce kolay soruları çöz."
@@ -3856,6 +3849,7 @@ msgid "To pass: {score} or more."
 msgstr "Geçmek için en az {score} gerekiyor."
 
 #: src/exam/exam-scoring-section.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "XffT_n"
 msgid "How the score works"
 msgstr "Puan nasıl hesaplanır"
@@ -3913,17 +3907,17 @@ msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
 msgstr "{answered, number} / {total, number} cevaplandı"
 
-#: src/exam/mock-columns.tsx
-msgctxt "oLkLww"
-msgid "Score"
-msgstr "Puan"
-
 #. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr "Doğru cevaplar"
+
+#: src/exam/mock-columns.tsx
+msgctxt "oLkLww"
+msgid "Score"
+msgstr "Puan"
 
 #: src/exam/target-cutoff.tsx
 msgctxt "sFQuMA"
@@ -3993,6 +3987,17 @@ msgstr "Toplam puana eklenmez"
 msgctxt "FX6NJh"
 msgid "{share} of your final score"
 msgstr "Final puana katkı: {share}"
+
+#: src/exam/use-wrong-answer-cost.ts
+msgctxt "CtVWjT"
+msgid "A wrong answer cancels a right one"
+msgstr "Bir yanlış cevap bir doğru cevabı götürür"
+
+#. {share} is a percentage, like "25%".
+#: src/exam/use-wrong-answer-cost.ts
+msgctxt "lJLTFK"
+msgid "A wrong answer costs {share} of a right one"
+msgstr "Bir yanlış cevap, bir doğru cevabın puanını {share} oranında azaltır"
 
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
@@ -8288,6 +8293,7 @@ msgstr "Mola bitince sonraki oturum kendiliğinden başlar."
 
 #: src/mock/mock-chooser-last-mock.tsx
 #: src/mock/mock-chooser-page.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "fdQ7Q-"
 msgid "Your last mock exam"
 msgstr "Son deneme sınavın"
@@ -8393,9 +8399,10 @@ msgid "Still handing it in. This is taking longer than usual."
 msgstr "Teslim işlemini henüz tamamlayamadık. Normalden uzun sürüyor."
 
 #: src/mock/mock-frame.tsx
-msgctxt "EWTtfJ"
-msgid "Try again before you move on"
-msgstr "Devam etmeden önce tekrar dene"
+#: src/writing/writing-write-screen.tsx
+msgctxt "g2F3WK"
+msgid "Your answer isn't saved yet"
+msgstr "Cevabın henüz kaydedilmedi"
 
 #: src/mock/mock-frame.tsx
 msgctxt "hM4teD"
@@ -8935,6 +8942,11 @@ msgctxt "ReJFaN"
 msgid "{range} estimated"
 msgstr "{range} tahmini"
 
+#: src/mock/mock-result-score.tsx
+msgctxt "P1OH13"
+msgid "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test."
+msgstr "Tahmin, cevapladığın soruların zorluk düzeyini dikkate alır. Hepsini doğru cevaplasan bile, daha zor bir testte daha yüksek puan alabilirsin."
+
 #: src/mock/mock-result-speaking.tsx
 msgctxt "VFOaix"
 msgid "The exam asks for at least {min, number} of {of, number} on this paper and listening together."
@@ -9092,9 +9104,9 @@ msgid "Task {number, number} · {time}"
 msgstr "{number, number}. bölüm · {time}"
 
 #: src/mock/mock-speaking.tsx
-msgctxt "xdlBRi"
-msgid "Do the tasks in order. Each one is a call."
-msgstr "Bölümleri sırayla tamamla. Her biri bir sohbet."
+msgctxt "VBXPHn"
+msgid "Each task is a live call with an examiner, as in the exam: an AI stands in for the person."
+msgstr "Her bölümde, sınavdaki gibi bir değerlendiriciyle canlı sohbet edersin: bu rolü yapay zekâ üstlenir."
 
 #: src/mock/mock-speaking.tsx
 msgctxt "fSmt4A"
@@ -9115,11 +9127,6 @@ msgstr "Tüm bölümler tamamlandı. Teslim ettikten sonra bu deneme sınavında
 msgctxt "i9hrw7"
 msgid "Your speaking paper opens as soon as it's ready."
 msgstr "Konuşma oturumun hazır olur olmaz açılır."
-
-#: src/mock/mock-speaking.tsx
-msgctxt "VBXPHn"
-msgid "Each task is a live call with an examiner, as in the exam: an AI stands in for the person."
-msgstr "Her bölümde, sınavdaki gibi bir değerlendiriciyle canlı sohbet edersin: bu rolü yapay zekâ üstlenir."
 
 #: src/mock/mock-summary-row.tsx
 msgctxt "TyZybQ"
@@ -13721,9 +13728,9 @@ msgid "No more grading today"
 msgstr "Bugünlük değerlendirme sınırına ulaştın"
 
 #: src/writing/writing-refused.tsx
-msgctxt "rMmqh8"
-msgid "You'll have more tomorrow."
-msgstr "Yarın daha fazla değerlendirme yapabileceksin."
+msgctxt "5gWCSO"
+msgid "You can write your answer tomorrow."
+msgstr "Cevabını yarın yazabilirsin."
 
 #: src/writing/writing-result.tsx
 msgctxt "LNSVOW"
@@ -13882,11 +13889,6 @@ msgstr "Yazmaya devam et"
 msgctxt "0kG74Q"
 msgid "It's kept on this device and saves when you're back online."
 msgstr "Bu cihazda saklanıyor ve tekrar çevrimiçi olduğunda kaydediliyor."
-
-#: src/writing/writing-write-screen.tsx
-msgctxt "g2F3WK"
-msgid "Your answer isn't saved yet"
-msgstr "Cevabın henüz kaydedilmedi"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "osZlj7"

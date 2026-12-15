@@ -6055,65 +6055,6 @@
         }
       }
     },
-    "Do the tasks in order. Each one is a call." : {
-      "comment" : "Mock speaking tasks still to do",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mach die Aufgaben der Reihe nach. Jede Aufgabe ist ein Gespräch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haz las tareas en orden. Cada una es una llamada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fais les tâches dans l’ordre. Un appel par tâche."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Svolgi i compiti in ordine. Ognuno è una conversazione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タスクを順番に進めてください。タスクごとに会話練習をします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "과제를 순서대로 하세요. 과제마다 한 번씩 대화해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wykonaj zadania po kolei. Każde z nich to rozmowa."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faça as tarefas em ordem. Cada uma é uma conversa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bölümleri sırayla tamamla. Her biri bir sohbet."
-          }
-        }
-      }
-    },
     "Doesn't count toward the total" : {
       "comment" : "A qualifying test that only has to reach its minimum",
       "localizations" : {
@@ -6287,6 +6228,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ değerinden düştü"
+          }
+        }
+      }
+    },
+    "Each task is a live call with an examiner, as in the exam: an AI stands in for the person." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Aufgabe ist ein Live-Gespräch mit einer prüfenden Person, wie in der Prüfung: Eine KI übernimmt diese Rolle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tarea es una llamada en vivo con un examinador, como en el examen: una IA ocupa el lugar de esa persona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque tâche se déroule lors d’un appel en direct avec un examinateur, comme à l’examen : une IA joue ce rôle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni compito è una conversazione in tempo reale con un esaminatore, come all’esame: un’IA svolge il ruolo dell’esaminatore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各タスクでは、本番と同じように、試験官役のAIとリアルタイムで会話します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "과제마다 실제 시험처럼 면접관과 실시간으로 대화해요. AI가 면접관 역할을 맡아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każde zadanie to rozmowa na żywo z egzaminatorem, tak jak na egzaminie: zastępuje go AI."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tarefa é uma conversa ao vivo com um examinador, como na prova: uma IA faz esse papel."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her bölümde, sınavdaki gibi bir değerlendiriciyle canlı sohbet edersin: bu rolü yapay zekâ üstlenir."
           }
         }
       }
@@ -11752,6 +11751,65 @@
         }
       }
     },
+    "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test." : {
+      "comment" : "Why all correct answers may still score below the top of the scale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schätzung berücksichtigt den Schwierigkeitsgrad der Fragen, die du beantwortet hast. Selbst wenn du alle richtig beantwortest, kannst du bei einem schwierigeren Test noch einen höheren Score erreichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La estimación toma en cuenta la dificultad de las preguntas que respondiste. Aunque las respondas todas correctamente, aún podrías obtener un puntaje más alto en un examen más difícil."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette estimation tient compte de la difficulté des questions auxquelles tu as répondu. Même avec toutes les bonnes réponses, un examen plus difficile peut encore te permettre d’obtenir un score plus élevé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La stima tiene conto della difficoltà delle domande a cui hai risposto. Anche rispondendo correttamente a tutte, puoi ottenere un punteggio più alto in una prova più difficile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推定スコアは、回答した問題の難易度をもとに算出されます。すべて正解していても、より難しいテストならさらに高いスコアを取れる余地があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상 점수는 답한 문제의 난이도를 반영해요. 모든 문제를 맞혔더라도 더 어려운 시험에서는 점수가 더 높을 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szacunek uwzględnia poziom trudności pytań, na które udało ci się odpowiedzieć. Nawet jeśli odpowiesz poprawnie na wszystkie, trudniejszy test może dać wyższy wynik."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A estimativa considera a dificuldade das questões que você respondeu. Mesmo acertando todas, ainda dá para alcançar uma pontuação maior em uma prova mais difícil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmin, cevapladığın soruların zorluk düzeyini dikkate alır. Hepsini doğru cevaplasan bile, daha zor bir testte daha yüksek puan alabilirsin."
+          }
+        }
+      }
+    },
     "The exam" : {
       "comment" : "Mock exams of a whole exam or exam day",
       "localizations" : {
@@ -11931,65 +11989,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu oturumdan en az %@ puan alman gerekiyor."
-          }
-        }
-      }
-    },
-    "The examiner gives you each task in turn, like on exam day." : {
-      "comment" : "Before a mock's speaking part starts",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du bekommst eine Aufgabe nach der anderen, genau wie am Prüfungstag."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El examinador te presenta las tareas una por una, como el día del examen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’examinateur te donne les exercices un par un, comme le jour de l’examen."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’esaminatore ti propone un compito alla volta, come il giorno dell’esame."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本番と同じように、試験官がタスクを1つずつ出します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실제 시험처럼 면접관이 과제를 하나씩 내줘요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzaminator podaje ci zadania po kolei, tak jak w dniu egzaminu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O examinador passa uma tarefa de cada vez, como no dia da prova."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Değerlendirici, sınav günündeki gibi her bölümde ne yapacağını sırayla söyler."
           }
         }
       }
@@ -13928,64 +13927,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar dene"
-          }
-        }
-      }
-    },
-    "Try again before you move on" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versuch es noch einmal, bevor du weitermachst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vuelve a intentarlo antes de continuar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réessaie avant de continuer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Riprova prima di continuare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次に進む前にもう一度試してください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계속하기 전에 다시 시도해 보세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spróbuj ponownie, zanim przejdziesz dalej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tente de novo antes de continuar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Devam etmeden önce tekrar dene"
           }
         }
       }

@@ -65,10 +65,10 @@
   "mock_result_question": "d0951198c80beed5fe9b58fd4a1fda17d08b914ed5e34643e13a7180cc9b1656",
   "mock_result_range": "bc347268e03dff0d8e7f7391bda9f5b579eca04237ce67e821312e91389a3a68",
   "mock_result_range_estimated": "9d66b093ab8ef2e28b67d2142ef1e931f4ab41c35972389f571d49667953fd1f",
+  "mock_result_range_help": "18ad081307cf3efd1d7e5177f3fdfb0ab27d8d6d089dc40d0b9b6e5ae43ada41",
   "mock_result_raw_points": "13d9d2a07c099baf8553dcf515a0620fa244c8a2f13474bbbcf3e4bde5cff360",
   "mock_result_relative": "f5fe45b9d709af56bd409c131dbd065bfe7ce3b2ea51cf91af8e4d3d3fb82bf0",
   "mock_result_repeats": "96a9f59aa5c1dcfbd8d026408dcbf03965196a6245a31d115065350aa38b0db1",
-  "mock_result_review": "a48821afd1b79b64ce9737eecce634c8c5e4c962a88888906dba076c4c6d517b",
   "mock_result_right": "a6071664708102485d3903f187e5e54bb483fa6222ad26a0174ea37d4fc55ca9",
   "mock_result_right_answers": "73f79e219d2664c498a03c3356223c92782ed767caf1a99478e8b5f5029107e5",
   "mock_result_right_of": "1ccc1db5519334fec532d394c6fd5ee0ce9ad314ad7a485b8e1b2d1185d076f4",
@@ -288,7 +288,6 @@
         <item quantity="other">Pozostawienie pustych odpowiedzi oznaczonych jako „Niepewne” dałoby %1$s punktów.</item>
     </plurals>
     <string name="mock_result_keep_answering">Za odpowiedzi, co do których nie masz pewności, też dostajesz punkty, więc odpowiadaj na nie.</string>
-    <string name="mock_result_review">Pytania do przejrzenia</string>
     <string name="mock_result_question">Pytanie %1$d</string>
     <string name="mock_result_left_blank">Brak odpowiedzi.</string>
     <string name="mock_result_grading">Oceniamy według kryteriów egzaminu. Może to potrwać do 30 sek.</string>
@@ -337,4 +336,5 @@
     </plurals>
     <string name="mock_result_after">Po tym egzaminie próbnym</string>
     <string name="mock_result_continue">Kontynuuj</string>
+    <string name="mock_result_range_help">Szacunek uwzględnia poziom trudności pytań, na które udało ci się odpowiedzieć. Nawet jeśli odpowiesz poprawnie na wszystkie, trudniejszy test może dać wyższy wynik.</string>
 </resources>

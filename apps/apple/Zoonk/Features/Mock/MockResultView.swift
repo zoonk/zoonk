@@ -161,8 +161,15 @@ struct MockResultView: View {
     }
 
     for (index, essay) in view.essays.enumerated() {
+      let pending = essay.status == .pending && run.essayGrading != .grading
       steps.append(
-        ResultStep(id: "essay-\(essay.itemId)") {
+        ResultStep(
+          id: "essay-\(essay.itemId)",
+          skipLabel: pending
+            ? LocalizedStringResource("Skip", table: "Essay", comment: "Goes on without rewriting")
+            : nil,
+          finalAction: pending ? AnyView(skipActions) : nil
+        ) {
           MockEssaySections(run: run, essay: essay, number: index + 1, total: view.essays.count)
         })
     }
@@ -214,7 +221,7 @@ struct MockResultView: View {
   }
 
   private var hasPlanChange: Bool {
-    view.result?.preparation.map { $0.after != $0.before } == true
+    view.result?.preparation?.hasMoved == true
       || view.adapt != nil || !(view.result?.movedTopics?.isEmpty ?? true)
   }
 
@@ -374,6 +381,25 @@ struct MockResultView: View {
         opened: $choices.opened)
     }
 
+  }
+
+  @ViewBuilder
+  private var skipActions: some View {
+    Button {
+      dismiss()
+    } label: {
+      Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
+    }.buttonStyle(.outline)
+    if let mockId = view.mistakesToPractice {
+      Button {
+        router.open(.mistakePractice(.mock(mockId)))
+      } label: {
+        Text(
+          LocalizedStringResource(
+            "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
+            comment: "Opens practice on the mistakes that are ready to fix."))
+      }.buttonStyle(.outline)
+    }
   }
 
   @ViewBuilder
@@ -594,10 +620,34 @@ struct MockScoreSections: View {
             ),
             style: .momentReadout)
 
+          let gain = result.points == nil && result.net == nil ? result.change : nil
+          let previous = (gain ?? 0) > 0 ? result.previous : nil
           BandScale(
-            low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page
+            low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page,
+            previous: previous
           )
-          .padding(.vertical, 10)
+          .padding(.top, 10)
+          if let previous, let gain {
+            let last = String(localized: "Your last mock exam", table: "Mock")
+            HStack(spacing: 6) {
+              Capsule().frame(width: 2, height: 12)
+              Text(verbatim: "\(last) \(MockLabels.number(previous))")
+              Text(verbatim: "+\(MockLabels.number(Double(gain)))").foregroundStyle(.success)
+            }
+            .typeStyle(.note)
+            .accessibilityElement(children: .combine)
+          }
+          DisclosureGroup {
+            Text(
+              "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.",
+              tableName: "Mock",
+              comment: "Why all correct answers may still score below the top of the scale"
+            )
+            .typeStyle(.note)
+          } label: {
+            let how = String(localized: "How the score works", table: "Exam")
+            Text(verbatim: [view.examName, how].compactMap { $0 }.joined(separator: " · "))
+          }
           if let objective {
             Text(objective).typeStyle(.note).foregroundStyle(.mutedForeground)
           }
@@ -642,7 +692,7 @@ struct MockScoreSections: View {
           } icon: {
             Image(systemName: "chart.line.uptrend.xyaxis")
           }
-          .typeStyle(.data)
+          .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
         }
 
@@ -805,7 +855,7 @@ struct MockScoreSections: View {
   /// What the learner gained since their last mock exam; a lower score says nothing.
   private var gain: String? {
     // The change measures right answers, never points, so a points headline can't take it.
-    guard let change = result.change, result.points == nil, change > 0 else {
+    guard result.irt == nil, let change = result.change, result.points == nil, change > 0 else {
       return nil
     }
 
@@ -926,13 +976,12 @@ private struct MockAreaSection: View {
   /// Stacked at accessibility sizes: the name and the figure, then the band across the row.
   @ViewBuilder
   private func row(_ area: MockResult.Area) -> some View {
-    let name = Text(area.name)
+    let label = Text(area.name).layoutPart(.label, text: Text(area.name))
 
     Group {
       if isStacked {
         VStack(alignment: .leading, spacing: 8) {
-          name
-            .layoutPart(.label, text: name)
+          label
 
           figure(area)
 
@@ -943,8 +992,7 @@ private struct MockAreaSection: View {
         }
       } else {
         HStack(spacing: 12) {
-          name
-            .layoutPart(.label, text: name)
+          label
             .frame(maxWidth: .infinity, alignment: .leading)
 
           if let score = area.score {
@@ -1198,8 +1246,10 @@ private struct MockEssaySections: View {
           run.start { await run.gradeEssays() }
         } label: {
           Text("Grade it", tableName: "Mock", comment: "Grades a mock's essays")
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.outline)
+        .buttonStyle(.mainAction)
+        .controlSize(.large)
       }
     }
   }
@@ -1361,6 +1411,10 @@ private struct MockMovedTopics: View {
   }
 }
 
+extension MockResult.Preparation {
+  fileprivate var hasMoved: Bool { (after * 100).rounded() != (before * 100).rounded() }
+}
+
 /// A readout's place while its number is still being worked out: a line as tall as the readout, then
 /// the meter's place, so nothing moves when they come in. The line says `title`, the step's
 /// heading; under a section that already says it (`isTitled`), it's a muted bar. The shapes pulse
@@ -1424,15 +1478,11 @@ private struct PendingHeading: ViewModifier {
   }
 }
 
-/// Main's `PreparationReadout` over its `PreparationMeter`: study progress, large,
-/// with the points it moved beside it as a day's end writes its gain, an arrow and the points; the
-/// meter's lighter part is what this mock added.
 private struct MockPreparationRow: View {
   let preparation: MockResult.Preparation
   var style = TypeStyle.momentReadout
 
   var body: some View {
-    let points = Int(((preparation.after - preparation.before) * 100).rounded())
 
     VStack(alignment: .leading, spacing: 12) {
       let figure = BigQuantity(
@@ -1443,13 +1493,13 @@ private struct MockPreparationRow: View {
 
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline, spacing: 12) {
+          if preparation.hasMoved { gain }
           figure
-          gain(points)
         }
 
         VStack(alignment: .leading, spacing: 4) {
+          if preparation.hasMoved { gain }
           figure
-          gain(points)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -1461,28 +1511,25 @@ private struct MockPreparationRow: View {
     .padding(.vertical, 4)
     .layoutBlock(.readout)
     .accessibilityElement(children: .combine)
-    .accessibilityValue(
-      points < 0
-        ? Text(
-          "Down from \(percent(preparation.before))", tableName: "Mock",
-          comment: "Preparation went down from this percent")
-        : points > 0
-          ? Text(
-            "Up from \(percent(preparation.before))", tableName: "Mock",
-            comment: "Preparation went up from this percent") : Text(verbatim: ""))
   }
 
-  @ViewBuilder private func gain(_ points: Int) -> some View {
-    if points != 0 {
-      Label {
-        Text(abs(points), format: .number.locale(.appLanguage))
-      } icon: {
-        Image(systemName: points > 0 ? "arrow.up" : "arrow.down")
-      }
-      .typeStyle(.body.weight(.medium))
+  private var gain: some View {
+    Text(verbatim: "\(percent(preparation.before)) →")
+      .accessibilityLabel(gainDescription)
+      .typeStyle(.note)
       .monospacedDigit()
-      .foregroundStyle(points > 0 ? Color.successText : .mutedForeground)
-      .accessibilityHidden(true)
+      .foregroundStyle(.mutedForeground)
+  }
+
+  private var gainDescription: Text {
+    if preparation.after < preparation.before {
+      Text(
+        "Down from \(percent(preparation.before))", tableName: "Mock",
+        comment: "Preparation went down from this percent")
+    } else {
+      Text(
+        "Up from \(percent(preparation.before))", tableName: "Mock",
+        comment: "Preparation went up from this percent")
     }
   }
 
@@ -1671,6 +1718,9 @@ private struct MockReviewSection: View {
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
               .accessibilityHidden(true)
+            if let set = item.set {
+              ItemSetStimulusView(set: set)
+            }
             if let context = item.context {
               LessonTextBlocks(context).typeStyle(.reading).foregroundStyle(.mutedForeground)
             }
@@ -1775,7 +1825,7 @@ private struct OutcomeMark: View {
 
   var body: some View {
     switch outcome {
-    case .blank: RowSymbol("circle.dashed").foregroundStyle(.mutedForeground)
+    case .blank: RowSymbol("circle").foregroundStyle(.mutedForeground)
     case .partial: RowSymbol("circle.lefthalf.filled").foregroundStyle(.mutedForeground)
     case .right: RowSymbol("checkmark").foregroundStyle(Color.successText)
     case .wrong: RowSymbol("xmark").foregroundStyle(Color.destructiveText)

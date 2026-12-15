@@ -3,12 +3,21 @@ import {
   writingResultSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
+import { mockResultSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import { MOCK_REVIEW_OUTCOMES } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { sectionNavigationSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { itemCitationSchema } from "./common";
 import { itemSetSchema } from "./item-set";
+
+export const mockResultViewSchema = mockResultSchema
+  .extend({
+    areas: z.array(
+      mockResultSchema.shape.areas.element.extend({ colorKey: examAreaColorKeySchema }),
+    ),
+  })
+  .meta({ id: "MockResult" });
 
 export const mockEssaySchema = z
   .object({

@@ -252,7 +252,7 @@ struct WritingRefusedView: View {
           PageHeader(
             LocalizedStringResource("No more grading today", table: "Essay"),
             supporting: Text(
-              "You'll have more tomorrow.", tableName: "Essay")
+              "You can write your answer tomorrow.", tableName: "Essay")
           ) {
             EmptyView()
           }

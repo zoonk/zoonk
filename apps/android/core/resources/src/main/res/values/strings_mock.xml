@@ -17,7 +17,6 @@
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">New mock exam</string>
     <string name="mock_take_exam">Take a mock exam</string>
-    <string name="mock_continue">Continue</string>
     <string name="mock_label">Mock exam</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->
     <string name="mock_label_shape">Mock exam · %1$s</string>
@@ -116,7 +115,6 @@
     <string name="mock_section_number">Section %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Handed in</string>
-    <string name="mock_save_retry">Try again before you move on</string>
     <string name="mock_try_again">Try again</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">An answer wasn\'t saved.</string>
@@ -155,8 +153,6 @@
     <string name="mock_speaking_writing_paper_line_2">Writing each card\'s instructions…</string>
     <string name="mock_speaking_writing_paper_line_3">Preparing what the examiner says…</string>
     <string name="mock_speaking_writing_paper_line_4">Adding phrases you can lean on…</string>
-    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Do the tasks in order. You speak each one out loud with the examiner.</string>
     <string name="mock_speaking_all_done">Every task is done. Hand in this section to go on.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Task %1$d · %2$s</string>

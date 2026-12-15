@@ -81,6 +81,7 @@ struct ExamView: Hashable, Decodable, Sendable {
   }
 
   struct NoticeDay: Hashable, Decodable, Sendable {
+    var dayNumber: Int?
     var date: String
     var estimated: Bool
   }

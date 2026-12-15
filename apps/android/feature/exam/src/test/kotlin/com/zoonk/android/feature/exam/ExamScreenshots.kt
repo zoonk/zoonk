@@ -281,7 +281,7 @@ class ExamScreenshots {
             """
             "stage":"finalStretch","daysEstimated":true,"daysLeft":24,
             "days":[{"date":"2026-11-08","label":null,"startTime":"13:30"},{"date":"2026-11-15","label":null,"startTime":"13:30"}],
-            "noticeDay":{"date":"2026-11-22","estimated":true},
+            "noticeDay":{"date":"2026-11-22","dayNumber":1,"estimated":true},
             "runningMocks":[{"answered":12,"deadline":"${Clock.System.now() + 80.minutes}","id":"$BLOCK","number":3,"purpose":"practice","questions":45,
              "shape":{"area":"Mathematics","day":null,"kind":"area"}}],
             "mocks":[{"blockId":"$BLOCK","correct":52,"examQuestions":180,"finishedAt":"2026-10-20T15:00:00Z","measure":52,"number":2,
@@ -306,7 +306,7 @@ class ExamScreenshots {
             PREPARING
                 .replace(""""daysEstimated":true""", """"daysEstimated":false""")
                 .replace(""""stage":"finalStretch"""", """"stage":"preparing"""")
-                .replace(""""noticeDay":{"date":"2026-11-22","estimated":true}""", """"noticeDay":null""")
+                .replace(""""noticeDay":{"date":"2026-11-22","dayNumber":1,"estimated":true}""", """"noticeDay":null""")
                 .replace(""""daysLeft":24""", """"daysLeft":${LocalDate.parse("2027-03-28").toEpochDay() - LocalDate.now().toEpochDay()}""")
                 .replace("2026-10-01T15:00:00Z", "${LocalDate.now().minusYears(1)}T15:00:00Z")
                 .replace(

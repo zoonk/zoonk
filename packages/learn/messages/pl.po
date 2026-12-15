@@ -285,7 +285,6 @@ msgstr "{days, plural, one {Został mniej więcej # dzień} few {Zostały mniej 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/unit/practice-conversation.tsx
 #: src/mistakes/practice-done.tsx
-#: src/mock/mock-entry.tsx
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
@@ -1025,6 +1024,20 @@ msgstr "Nie udało się przejść do tego kroku. Spróbuj ponownie."
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Wróć"
+
+#: src/_components/steps.tsx
+#: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-questions.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/mock/mock-result-actions.tsx
+#: src/onboarding/steps/placement-waiting.tsx
+#: src/onboarding/steps/step-form.tsx
+#: src/plan/plan-bases-choices.tsx
+#: src/session/story/result-story.tsx
+#: src/today/today-action.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Pomiń"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -3477,17 +3490,6 @@ msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "Zaawansowany"
 
-#: src/essay/essay-skip-button.tsx
-#: src/language/level-test/level-test-questions.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-#: src/onboarding/steps/step-form.tsx
-#: src/plan/plan-bases-choices.tsx
-#: src/today/today-action.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "Pomiń"
-
 #: src/essay/essay-status-line.tsx
 msgctxt "8injUu"
 msgid "That didn't go through. Your text is still here. Try again in a moment."
@@ -3548,6 +3550,7 @@ msgstr "{time} łącznie"
 
 #: src/exam/exam-format-section.tsx
 #: src/exam/exam-hero.tsx
+#: src/plan/notice-day.tsx
 msgctxt "Yym2vP"
 msgid "Day {number, number}"
 msgstr "Dzień {number, number}"
@@ -3594,6 +3597,7 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {Za # dzień} few {Za # dni} many {Za # dni} other {Za # dnia}}"
 
 #: src/exam/exam-hero.tsx
+#: src/mock/mock-chooser.tsx
 msgctxt "MtrTNy"
 msgid "Tomorrow"
 msgstr "Jutro"
@@ -3799,17 +3803,6 @@ msgid "Answer only when you're more than {share} sure."
 msgstr "Odpowiadaj tylko wtedy, gdy masz ponad {share} pewności."
 
 #: src/exam/exam-scoring-section.tsx
-msgctxt "CtVWjT"
-msgid "A wrong answer cancels a right one"
-msgstr "Błędna odpowiedź odbiera punkty za jedną poprawną"
-
-#. {share} is a percentage, like "25%".
-#: src/exam/exam-scoring-section.tsx
-msgctxt "lJLTFK"
-msgid "A wrong answer costs {share} of a right one"
-msgstr "Błędna odpowiedź odbiera {share} punktów za poprawną"
-
-#: src/exam/exam-scoring-section.tsx
 msgctxt "5WNCuK"
 msgid "Missing an easy question costs more than missing a hard one, so solve the easy ones first."
 msgstr "Błędna odpowiedź na łatwe pytanie kosztuje więcej niż na trudne, więc zacznij od łatwych pytań."
@@ -3856,6 +3849,7 @@ msgid "To pass: {score} or more."
 msgstr "Aby zdać: co najmniej {score}."
 
 #: src/exam/exam-scoring-section.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "XffT_n"
 msgid "How the score works"
 msgstr "Jak oblicza się wynik"
@@ -3913,17 +3907,17 @@ msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
 msgstr "{answered, number} z {total, number} pytań ma już odpowiedź"
 
-#: src/exam/mock-columns.tsx
-msgctxt "oLkLww"
-msgid "Score"
-msgstr "Wynik"
-
 #. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr "Poprawne odpowiedzi"
+
+#: src/exam/mock-columns.tsx
+msgctxt "oLkLww"
+msgid "Score"
+msgstr "Wynik"
 
 #: src/exam/target-cutoff.tsx
 msgctxt "sFQuMA"
@@ -3993,6 +3987,17 @@ msgstr "Nie wlicza się do sumy punktów"
 msgctxt "FX6NJh"
 msgid "{share} of your final score"
 msgstr "{share} wyniku końcowego"
+
+#: src/exam/use-wrong-answer-cost.ts
+msgctxt "CtVWjT"
+msgid "A wrong answer cancels a right one"
+msgstr "Błędna odpowiedź odbiera punkty za jedną poprawną"
+
+#. {share} is a percentage, like "25%".
+#: src/exam/use-wrong-answer-cost.ts
+msgctxt "lJLTFK"
+msgid "A wrong answer costs {share} of a right one"
+msgstr "Błędna odpowiedź odbiera {share} punktów za poprawną"
 
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
@@ -8288,6 +8293,7 @@ msgstr "Kolejna część rozpocznie się automatycznie po przerwie."
 
 #: src/mock/mock-chooser-last-mock.tsx
 #: src/mock/mock-chooser-page.tsx
+#: src/mock/mock-result-score.tsx
 msgctxt "fdQ7Q-"
 msgid "Your last mock exam"
 msgstr "Twój ostatni egzamin próbny"
@@ -8393,9 +8399,10 @@ msgid "Still handing it in. This is taking longer than usual."
 msgstr "Nadal oddajemy egzamin. Trwa to dłużej niż zwykle."
 
 #: src/mock/mock-frame.tsx
-msgctxt "EWTtfJ"
-msgid "Try again before you move on"
-msgstr "Spróbuj ponownie, zanim przejdziesz dalej"
+#: src/writing/writing-write-screen.tsx
+msgctxt "g2F3WK"
+msgid "Your answer isn't saved yet"
+msgstr "Odpowiedź nie jest jeszcze zapisana"
 
 #: src/mock/mock-frame.tsx
 msgctxt "hM4teD"
@@ -8935,6 +8942,11 @@ msgctxt "ReJFaN"
 msgid "{range} estimated"
 msgstr "{range} szacunkowo"
 
+#: src/mock/mock-result-score.tsx
+msgctxt "P1OH13"
+msgid "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test."
+msgstr "Szacunek uwzględnia poziom trudności pytań, na które udało ci się odpowiedzieć. Nawet jeśli odpowiesz poprawnie na wszystkie, trudniejszy test może dać wyższy wynik."
+
 #: src/mock/mock-result-speaking.tsx
 msgctxt "VFOaix"
 msgid "The exam asks for at least {min, number} of {of, number} on this paper and listening together."
@@ -9092,9 +9104,9 @@ msgid "Task {number, number} · {time}"
 msgstr "Zadanie {number, number} · {time}"
 
 #: src/mock/mock-speaking.tsx
-msgctxt "xdlBRi"
-msgid "Do the tasks in order. Each one is a call."
-msgstr "Wykonaj zadania po kolei. Każde z nich to rozmowa."
+msgctxt "VBXPHn"
+msgid "Each task is a live call with an examiner, as in the exam: an AI stands in for the person."
+msgstr "Każde zadanie to rozmowa na żywo z egzaminatorem, tak jak na egzaminie: zastępuje go AI."
 
 #: src/mock/mock-speaking.tsx
 msgctxt "fSmt4A"
@@ -9115,11 +9127,6 @@ msgstr "Wszystkie zadania są ukończone. Po oddaniu nie możesz ich powtórzyć
 msgctxt "i9hrw7"
 msgid "Your speaking paper opens as soon as it's ready."
 msgstr "Twój arkusz do części ustnej otworzy się, gdy tylko będzie gotowy."
-
-#: src/mock/mock-speaking.tsx
-msgctxt "VBXPHn"
-msgid "Each task is a live call with an examiner, as in the exam: an AI stands in for the person."
-msgstr "Każde zadanie to rozmowa na żywo z egzaminatorem, tak jak na egzaminie: zastępuje go AI."
 
 #: src/mock/mock-summary-row.tsx
 msgctxt "TyZybQ"
@@ -13721,9 +13728,9 @@ msgid "No more grading today"
 msgstr "Dziś nie ocenimy już więcej prac"
 
 #: src/writing/writing-refused.tsx
-msgctxt "rMmqh8"
-msgid "You'll have more tomorrow."
-msgstr "Jutro będzie można ocenić więcej prac."
+msgctxt "5gWCSO"
+msgid "You can write your answer tomorrow."
+msgstr "Możesz napisać odpowiedź jutro."
 
 #: src/writing/writing-result.tsx
 msgctxt "LNSVOW"
@@ -13882,11 +13889,6 @@ msgstr "Pisz dalej"
 msgctxt "0kG74Q"
 msgid "It's kept on this device and saves when you're back online."
 msgstr "Odpowiedź pozostaje na tym urządzeniu i zapisze się, gdy znów będziesz online."
-
-#: src/writing/writing-write-screen.tsx
-msgctxt "g2F3WK"
-msgid "Your answer isn't saved yet"
-msgstr "Odpowiedź nie jest jeszcze zapisana"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "osZlj7"

@@ -65,10 +65,10 @@
   "mock_result_question": "d5031e2f5b735f3f59f7752d2dede1f6a6e64dcb8ae3fa89090f5abf0891fe50",
   "mock_result_range": "aa3416c344a2ccff8dd3b9dfef92c2bd08c0cdae6e9394ad6931164859d0c64a",
   "mock_result_range_estimated": "9bed35286434d499c881ad842550f2177360b5938d4bf65511a0f5da1b4656da",
+  "mock_result_range_help": "11ca168be507e915a72c3c2a8bcca3090d5fa5a92d4b5387465b516825eb84ef",
   "mock_result_raw_points": "cb3670891306b5afd676870f059f43b7c58ee438e6b3b1163a937e1a5b8841b1",
   "mock_result_relative": "701404e498b28e9f9bad7e7f4b1e6a1fef24883d60deadd6e1a7769723a0c0c6",
   "mock_result_repeats": "28cdfa9dbec19dd3070a453fd97e0b7bb8dbab44a2049fd8d7b738e3aa3f78d0",
-  "mock_result_review": "1d41a4591f424efdc8b989739d9f873a478b8e470ff6594806b42c09303408a0",
   "mock_result_right": "394a947f015062de59136a2bda4c62a8c68faae7d3f99505c022df34ea80ea75",
   "mock_result_right_answers": "3d0f0521a2c95d22e01c67eda4516a6b4ed2683efa958450f4f53b8737281fd1",
   "mock_result_right_of": "88af607d5bd390c53ad7a003a795bea61516499a0208ab233f532d71d9955601",
@@ -276,7 +276,6 @@
         <item quantity="other">Lasciando in bianco le risposte che avevi segnato «In dubbio», avresti ottenuto %1$s punti.</item>
     </plurals>
     <string name="mock_result_keep_answering">Le risposte in dubbio ti hanno comunque fatto guadagnare punti, quindi continua a rispondere.</string>
-    <string name="mock_result_review">Domande da rivedere</string>
     <string name="mock_result_question">Domanda %1$d</string>
     <string name="mock_result_left_blank">Hai lasciato la risposta in bianco.</string>
     <string name="mock_result_grading">Stiamo valutando il tema secondo i criteri dell’esame. Possono volerci fino a 30 secondi.</string>
@@ -323,4 +322,5 @@
     </plurals>
     <string name="mock_result_after">Dopo questa simulazione</string>
     <string name="mock_result_continue">Continua</string>
+    <string name="mock_result_range_help">La stima tiene conto della difficoltà delle domande a cui hai risposto. Anche rispondendo correttamente a tutte, puoi ottenere un punteggio più alto in una prova più difficile.</string>
 </resources>

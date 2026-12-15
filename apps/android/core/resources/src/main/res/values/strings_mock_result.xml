@@ -153,7 +153,6 @@
         <item quantity="other">Leaving the ones you weren\'t sure of blank would have added %1$s points.</item>
     </plurals>
     <string name="mock_result_keep_answering">The answers you weren\'t sure of still earned points, so keep answering them.</string>
-    <string name="mock_result_review">Questions to review</string>
     <string name="mock_result_question">Question %1$d</string>
     <string name="mock_result_left_blank">You left it blank.</string>
     <string name="mock_result_grading">Grading it with the exam\'s rubric. It can take up to 30 seconds.</string>
@@ -198,4 +197,5 @@
     </plurals>
     <string name="mock_result_after">After this mock exam</string>
     <string name="mock_result_continue">Continue</string>
+    <string name="mock_result_range_help">The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.</string>
 </resources>

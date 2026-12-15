@@ -201,7 +201,7 @@ extension MockRun {
     switch save {
     case .retrying, .resending:
       return BarNote(
-        String(localized: "Try again before you move on", table: "Mock"),
+        String(localized: "Your answer isn't saved yet", table: "Essay"),
         tone: .waiting,
         action: BarNote.Action(
           label: Text("Try again", tableName: "Mock"), isBusy: save == .resending,
@@ -476,6 +476,12 @@ private struct MockSpeakingView: View {
   let view: MockView
   let current: MockCurrent
 
+  private var speakingIntro: Text {
+    Text(
+      "Each task is a live call with an examiner, as in the exam: an AI stands in for the person.",
+      tableName: "Mock")
+  }
+
   private var left: Int {
     view.speaking?.tasks.filter { $0.status != .completed }.count ?? 0
   }
@@ -496,9 +502,7 @@ private struct MockSpeakingView: View {
               "Your speaking paper opens as soon as it's ready.", tableName: "Mock",
               comment: "A mock's speaking part opens by itself once its paper is written"))
         } else {
-          Text(
-            "The examiner gives you each task in turn, like on exam day.", tableName: "Mock",
-            comment: "Before a mock's speaking part starts")
+          speakingIntro
         }
       } header: {
         SectionTitle(Text(view.currentSection?.name ?? view.speaking?.title ?? ""))
@@ -506,9 +510,7 @@ private struct MockSpeakingView: View {
         SectionFooter {
           if view.speaking != nil {
             if left > 0 {
-              Text(
-                "Do the tasks in order. Each one is a call.", tableName: "Mock",
-                comment: "Mock speaking tasks still to do")
+              speakingIntro
             } else {
               Text(
                 "Every task is done. Hand in this section to go on.", tableName: "Mock",
@@ -547,7 +549,7 @@ private struct MockSpeakingView: View {
         } label: {
           handInLabel
         }
-        .buttonStyle(.mainAction)
+        .buttonStyle(left > 0 ? .outline : .mainAction)
         .disabled(run.pending(besides: .submit))
       }
     }
@@ -602,7 +604,9 @@ private struct MockSpeakingView: View {
         } label: {
           Text("Start", tableName: "Mock", comment: "[start-button] Starts a speaking task's call")
         }
-        .buttonStyle(.outline)
+        .buttonStyle(
+          view.speaking?.tasks.first(where: { $0.status != .completed })?.id == task.id
+            ? .mainAction : .outline)
       }
     }
     // The Done label would otherwise start the row's separator under its title.

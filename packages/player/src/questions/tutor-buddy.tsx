@@ -4,6 +4,7 @@ import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contra
 import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { createContext, use, useMemo, useState } from "react";
+import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { type LessonQuestionNavigation } from "./lesson-question-navigation";
 import { LessonQuestionDrawer } from "./lesson-question-panel";
@@ -170,6 +171,7 @@ export function TutorBuddyProvider({
       {children}
       {context && (
         <LessonQuestionDrawer
+          finalFocus={() => getLessonFocusTarget() ?? true}
           identity={identity}
           navigation={navigation}
           open={drawerOpen}

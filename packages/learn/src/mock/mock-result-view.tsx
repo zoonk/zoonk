@@ -69,6 +69,7 @@ function MockResultSummary({
  */
 export function MockScoreCard({
   children,
+  examName,
   counts,
   result,
   scale,
@@ -77,6 +78,7 @@ export function MockScoreCard({
   verdict,
 }: {
   children?: React.ReactNode;
+  examName?: string | null;
   counts: MockView["scoreNotes"]["counts"];
   result: MockResult;
   scale?: MockView["scoreNotes"]["scale"];
@@ -87,7 +89,14 @@ export function MockScoreCard({
   return (
     <StepCard className="gap-8">
       <div className="flex w-full flex-col items-start gap-6">
-        <ScoreHeading counts={counts} result={result} scale={scale} title={title} total={total} />
+        <ScoreHeading
+          examName={examName}
+          counts={counts}
+          result={result}
+          scale={scale}
+          title={title}
+          total={total}
+        />
 
         {verdict && (
           <p className="text-reading font-medium" data-slot="mock-verdict">
@@ -127,6 +136,7 @@ function ScoreStep({ result }: { result: MockResult }) {
 
   return (
     <MockScoreCard
+      examName={runner.view.examName}
       counts={runner.view.scoreNotes.counts}
       result={result}
       scale={runner.view.scoreNotes.scale}
@@ -293,6 +303,7 @@ function MockResultSteps({ result }: { result: MockResult }) {
           finalSecondAction={page.next || view.settling || queued ? null : <MockResultContinue />}
           headerEnd={<MockResultDetails result={result} />}
           items={items}
+          skipFinalAction={page.skip ?? <MockResultActions skip />}
           startAtEnd={page.startAtEnd}
           title={title(runner.view)}
         />

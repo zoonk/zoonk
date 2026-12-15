@@ -65,10 +65,10 @@
   "mock_result_question": "0ab27e3132dd02552996107f90adb6171bb8f9351e59082badedfaf2177711c7",
   "mock_result_range": "df8b90eb065e19b9c747c64c9c4fffc7c8deeba3bc70d6d7276ad234a7317d56",
   "mock_result_range_estimated": "019d12d07346290fd45a75040b7188bdca67cb7bb88753c40744819926651c8d",
+  "mock_result_range_help": "1a09aeea25d7491e14b1d7f376167584732ef90dd96fb9ac5387f8c18b88629e",
   "mock_result_raw_points": "d60e99291915a42c58cc511677837ac7b7693939c0fc8a54046b9e565b250126",
   "mock_result_relative": "1d0744513f058b29eaeb2d11ded9e0911e08f4e56cdd07988b6636ca7def72aa",
   "mock_result_repeats": "0cc9ba06d527ce929af031a7aa19861cb5cf068098872c5e4a2fc0647e4e602a",
-  "mock_result_review": "bf2051191c08675d972d0bb779333621dc3b99660c407cd370696262af57af7c",
   "mock_result_right": "bd3922e5c9022a2e211f95020e6e43109e76bc4e562ccc1ecb50a7b27882c0b7",
   "mock_result_right_answers": "05ab782f2fe9cec501792800e7a29136928b5a3f75c77d59efa7428e4504f30f",
   "mock_result_right_of": "3baf06aecb49dd9701628390a97661fbcac0e70463532520721bbb124b8d7adf",
@@ -276,7 +276,6 @@
         <item quantity="other">Laisser vides les réponses pour lesquelles tu hésitais t’aurait rapporté %1$s points.</item>
     </plurals>
     <string name="mock_result_keep_answering">Les réponses où tu as hésité t’ont quand même rapporté des points, alors continue à répondre.</string>
-    <string name="mock_result_review">Questions à réviser</string>
     <string name="mock_result_question">Question %1$d</string>
     <string name="mock_result_left_blank">Tu n’as pas répondu.</string>
     <string name="mock_result_grading">Correction selon le barème de l’examen. Cela peut prendre jusqu’à 30 s.</string>
@@ -323,4 +322,5 @@
     </plurals>
     <string name="mock_result_after">Après cet examen blanc</string>
     <string name="mock_result_continue">Continuer</string>
+    <string name="mock_result_range_help">Cette estimation tient compte de la difficulté des questions auxquelles tu as répondu. Même avec toutes les bonnes réponses, un examen plus difficile peut encore te permettre d’obtenir un score plus élevé.</string>
 </resources>

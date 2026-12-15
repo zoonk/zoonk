@@ -12,7 +12,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
@@ -52,7 +51,6 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -65,8 +63,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.math.abs
-import kotlin.math.roundToLong
 
 sealed interface OfferAnswer {
     data class Outcome(
@@ -195,10 +191,6 @@ private fun StepLabel(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
-/**
- * Main's `PreparationReadout`: "18% study progress", then the points it moved on its baseline with an up or down arrow, the way a
- * day's end writes its gain; TalkBack hears where it came from.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PreparationReadout(
@@ -210,35 +202,22 @@ internal fun PreparationReadout(
     val shown = stringResource(R.string.plan_readout_study, formatPercent(preparation.after, locale))
     val from =
         stringResource(if (preparation.after < preparation.before) R.string.mock_result_down_from else R.string.mock_result_up_from, before)
-    val points = ((preparation.after - preparation.before) * PERCENT).roundToLong()
-    val said = if (points == 0L) shown else "$shown, $from"
+    val moved = before != formatPercent(preparation.after, locale)
+    val said = if (moved) "$shown, $from" else shown
 
     FlowRow(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Readout(shown, Modifier.alignByBaseline(), style = style)
-        if (points != 0L) {
-            val tint = if (points > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-            Row(
+        if (moved) {
+            Text(
+                "$before →",
                 Modifier.alignByBaseline(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(if (points > 0) R.drawable.ic_arrow_upward else R.drawable.ic_arrow_downward),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = tint,
-                )
-                Text(
-                    formatNumber(abs(points).toDouble(), locale),
-                    color = tint,
-                    style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
-                    fontWeight = FontWeight.Medium,
-                )
-            }
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+            )
         }
+        Readout(shown, Modifier.alignByBaseline(), style = style)
     }
 }
 
@@ -414,6 +393,5 @@ private fun answerLine(answer: OfferAnswer): String? =
         }
     }
 
-private const val PERCENT = 100.0
 private const val TOPICS_NAMED = 3
 private const val READOUT_SKELETON_WIDTH = 0.5f

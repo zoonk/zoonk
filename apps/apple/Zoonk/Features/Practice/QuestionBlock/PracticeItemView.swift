@@ -32,6 +32,7 @@ struct PracticeItemView: View {
   let labels: PracticeTrueFalseLabels
   /// Net-scored statements add "Leave blank", since a wrong answer cancels a right one.
   var allowsBlank = false
+  var blankDetail: String?
   var result: PracticeItemResult?
   var isLocked = false
   var showsStatement = true
@@ -51,6 +52,7 @@ struct PracticeItemView: View {
     case .trueFalse:
       TrueFalseItemView(
         statement: question.question, labels: labels, allowsBlank: allowsBlank,
+        blankDetail: blankDetail,
         showsStatement: showsStatement, result: result, isLocked: locked, draft: $draft,
         isReview: isReview)
     case .matchPairs:
@@ -156,6 +158,7 @@ struct TrueFalseItemView: View {
   let statement: String
   let labels: PracticeTrueFalseLabels
   let allowsBlank: Bool
+  var blankDetail: String?
   var showsStatement = true
   let result: PracticeItemResult?
   let isLocked: Bool
@@ -180,6 +183,8 @@ struct TrueFalseItemView: View {
               marker: isReview ? nil : index + 1,
               isPicked: shownPick == answer, result: mark, isLocked: isLocked,
               text: RichInline(text: AttributedString(localizedLabel(for: answer))),
+              detail: answer == .dontKnow
+                ? blankDetail.map { RichInline(text: AttributedString($0)) } : nil,
               action: isReview ? nil : { draft = draft == answer ? nil : answer }
             )
             .accessibilityAddTraits(isReview && shownPick == answer ? .isSelected : [])
