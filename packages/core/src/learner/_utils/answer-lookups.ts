@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearnerSkill, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { loadExamWritingSkillIdsForLearner } from "../writing-skills";
 import { loadSkillSurvivors } from "./update-learner-skill";
 
@@ -28,32 +28,4 @@ export async function loadAnswerLookups({
   });
 
   return { survivorOf, written };
-}
-
-/** The surviving skill an answer counts for and the learner's memory of it before this answer. */
-export async function loadAnswerSkill({
-  lookups,
-  skillId: askedSkillId,
-  transaction,
-  userId,
-}: {
-  lookups?: AnswerLookups;
-  skillId: string | null;
-  transaction: TransactionClient;
-  userId: string;
-}): Promise<{ before: LearnerSkill | null; skillId: string | null; written: boolean }> {
-  if (!askedSkillId) {
-    return { before: null, skillId: null, written: false };
-  }
-
-  const { survivorOf, written } =
-    lookups ?? (await loadAnswerLookups({ skillIds: [askedSkillId], transaction, userId }));
-
-  const skillId = survivorOf(askedSkillId);
-
-  const before = await transaction.learnerSkill.findUnique({
-    where: { userSkill: { skillId, userId } },
-  });
-
-  return { before, skillId, written: written.has(skillId) };
 }

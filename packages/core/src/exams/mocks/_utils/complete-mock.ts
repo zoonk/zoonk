@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { after } from "next/server";
 import { trackLearnerEvents } from "../../../analytics/track-learner-event";
 import "server-only";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
@@ -10,7 +11,6 @@ import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
 import { restorePathLessons } from "../../../learner/_utils/restore-path-lessons";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { grantGlasses } from "../../../milestones/grant-glasses";
-import { replanPathAfterMock } from "../../../plans/path/replan-path-after-mock";
 import { loadPreparationInputs } from "../../../preparation/_utils/load-preparation-inputs";
 import { measurePreparation } from "../../../preparation/section-preparation";
 import { readBlockPayload } from "../../../sessions/block-payload";
@@ -181,8 +181,8 @@ async function trackCompletion({
   });
 }
 
-/** After the mock counts as finished, so the plan reads it as the latest one. */
-async function replanForMock({
+/** Placement sets the plan's start, which its next screen shows; other mocks owe their replan. */
+async function restorePlacementLessons({
   graded,
   mock,
   toRelearn,
@@ -191,20 +191,13 @@ async function replanForMock({
   mock: MockSitting;
   toRelearn: ReadonlySet<string>;
 }): Promise<void> {
-  if (!mock.goalId) {
-    return;
-  }
-
-  const now = new Date();
-
-  if (mock.conditions.purpose !== "placement") {
-    await replanPathAfterMock({ goalId: mock.goalId, mockId: mock.id, now });
+  if (!mock.goalId || mock.conditions.purpose !== "placement") {
     return;
   }
 
   await restorePathLessons({
     goalId: mock.goalId,
-    now,
+    now: new Date(),
     skillIds: graded.flatMap((answer) =>
       answer.outcome !== "right" && toRelearn.has(answer.skill.id) ? [answer.skill.id] : [],
     ),
@@ -237,14 +230,14 @@ export async function completeMock({
   });
 
   const reached = await settleMock({ graded, mock, owned, timeZone });
-  const after = await measureGoalPreparation({ goalId: mock.goalId, userId: mock.userId });
+  const measured = await measureGoalPreparation({ goalId: mock.goalId, userId: mock.userId });
   const spentMs = graded.reduce((sum, answer) => sum + answer.durationMs, 0);
 
   const result = analyzeMock({
     answers: graded,
     conditions: mock.conditions,
     minutesUsed: Math.round(spentMs / MS_PER_MINUTE),
-    preparation: before === null || after === null ? null : { after, before },
+    preparation: before === null || measured === null ? null : { after: measured, before },
     previous,
   });
 
@@ -299,10 +292,14 @@ export async function completeMock({
         where: { OR: [{ spentAt: null }, { spentAt: { gt: now } }], mockExamId: mock.id },
       });
 
-      followUps.push({
-        input: { examBlueprintId: mock.examBlueprintId, goalId: mock.goalId, later: true },
-        kind: "prepareMockSupply",
-      });
+      followUps.push(
+        {
+          input: { examBlueprintId: mock.examBlueprintId, goalId: mock.goalId, later: true },
+          kind: "prepareMockSupply",
+        },
+        // After the mock counts as finished, so the plan reads it as the latest one.
+        { input: { goalId: mock.goalId, timeZone }, kind: "catchUpMockReplan" },
+      );
     }
 
     await oweFollowUps({ db: tx, followUps, userId: mock.userId });
@@ -313,10 +310,10 @@ export async function completeMock({
     return result;
   }
 
-  await replanForMock({ graded, mock, toRelearn });
+  await restorePlacementLessons({ graded, mock, toRelearn });
 
   revalidateCacheTags([getLearnerModelCacheTag(mock.userId)]);
-  await trackCompletion({ graded, mock, result });
+  after(() => trackCompletion({ graded, mock, result }));
 
   return result;
 }
