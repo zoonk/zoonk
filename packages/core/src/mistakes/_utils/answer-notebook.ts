@@ -167,25 +167,34 @@ async function fixEntries(notebook: Notebook, transaction: TransactionClient) {
   return new Map(groups.flat().map((entry): [string, FixedMistake] => [entry.id, entry]));
 }
 
+/** Entries a later miss waited a day again, written in one statement however many there are. */
 async function saveReused(notebook: Notebook, transaction: TransactionClient) {
   const entries = notebook.entries.filter(
     (entry) => notebook.reused.has(entry.id) && !notebook.created.has(entry.id),
   );
 
-  return Promise.all(
-    entries.map((entry) =>
-      transaction.mistake.update({
-        data: {
-          cause: entry.cause,
-          fixedAt: entry.fixedAt,
-          missedAt: entry.missedAt,
-          snapshot: toSnapshotInput(entry.snapshot),
-          status: entry.status,
-        },
-        where: { id: entry.id },
-      }),
-    ),
-  );
+  if (entries.length > 0) {
+    await transaction.$executeRaw`
+      UPDATE mistakes AS entry
+      SET cause = change.cause,
+        fixed_at = change.fixed_at,
+        missed_at = change.missed_at,
+        snapshot = change.snapshot,
+        status = change.status,
+        updated_at = now()
+      FROM unnest(
+        ${entries.map((reused) => reused.id)}::uuid[],
+        ${entries.map((reused) => reused.cause)}::"MistakeCause"[],
+        ${entries.map((reused) => reused.fixedAt?.toISOString() ?? null)}::timestamp[],
+        ${entries.map((reused) => reused.missedAt.toISOString())}::timestamp[],
+        ${entries.map((reused) => JSON.stringify(reused.snapshot))}::jsonb[],
+        ${entries.map((reused) => reused.status)}::"MistakeStatus"[]
+      ) AS change(id, cause, fixed_at, missed_at, snapshot, status)
+      WHERE entry.id = change.id
+    `;
+  }
+
+  return entries;
 }
 
 async function insertEntries(entries: readonly Mistake[], transaction: TransactionClient) {
