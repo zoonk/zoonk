@@ -313,7 +313,6 @@
   "onboarding_waitlist_sign_in": "d1d789347a22996af41e37c333692abb72840d4c5abfb83fd7a1bac956bb1e3a",
   "onboarding_what_you_wrote": "92c4a7a89ff356d21d1a80a860d843190201b8199568cf94a750e9a0b10011d4",
   "onboarding_whats_next": "3d7a4dd08e7dd8f5cb5674bd57be72a956315d56b1624336af67094617189d17",
-  "onboarding_write_again": "69dfe4aa3ffab2dcee295314a5ea4f2bc16ccaa67886a0a6e8a69bd11191bd9d",
   "onboarding_you_picked": "ba3835f898cb3e4548dd13bae95fca1797df7fdd472462fbab763608946acedf",
   "onboarding_your_answer": "c219b6159a71dffbf41560ff393877d7ba684f6eaaaaf9689266d8b26b72bdd0",
   "onboarding_your_plan_ready": "da4b86318816eb9fb738d9aa4035fff99ecf3c91b3832c595c6a7c3e2dee718d",
@@ -454,7 +453,6 @@
     <string name="onboarding_unclear_exam_description">“IELTS”나 “세포에 관한 생물 시험”처럼 시험 이름이나 범위를 추가해 주세요.</string>
     <string name="onboarding_unclear_task_title">어떤 일을 직접 해 보고 싶나요?</string>
     <string name="onboarding_unclear_task_description">에세이를 쓰거나 코드 오류를 고치는 등 직접 하는 방법을 알려 드릴게요.</string>
-    <string name="onboarding_write_again">목표 수정</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">아직 %1$s을(를) 가르쳐 드릴 수 없어요</string>
     <string name="onboarding_instrument_description">오늘부터 악보 읽기, 리듬 익히기, 음을 듣고 구별하기 같은 음악 기초를 배울 수 있어요.</string>

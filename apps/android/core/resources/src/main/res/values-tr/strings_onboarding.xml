@@ -313,7 +313,6 @@
   "onboarding_waitlist_sign_in": "e6452ea4146bde31bc0c801ad09ab4db1ead60d228c75a1b95178b54f083dfaf",
   "onboarding_what_you_wrote": "3cfe32255e34a7f3b3814e9b7fa90b73e5a0f96ffee62859f0e7345f33f52b2e",
   "onboarding_whats_next": "7e14e87ac1540e52e950697b259463ccdf3c71763365d381c5aca873596a8e58",
-  "onboarding_write_again": "c9f924042061bbd1c97b8ea982ed70d4cfe1822d059549ae3d176960bc5e28c1",
   "onboarding_you_picked": "080551822c9fff78b6e74b67707fad11bb9256470dbdf734cf01041bc2bfde0b",
   "onboarding_your_answer": "17cb2aba66ff04830c9eda17fb6b58996b491b78e7abef66a2eabed722c5caa3",
   "onboarding_your_plan_ready": "e2c5330b242ce2343e52522c025710622647eb4200d9df54d9f6fbe19253b8ba",
@@ -455,7 +454,6 @@
     <string name="onboarding_unclear_exam_description">Sınavın adını veya konusunu ekle. Örneğin “IELTS” veya “hücrelerle ilgili bir biyoloji sınavı”.</string>
     <string name="onboarding_unclear_task_title">Ne yapmayı öğrenmek istersin?</string>
     <string name="onboarding_unclear_task_description">Kompozisyon yazmak veya koddaki bir hatayı düzeltmek gibi işleri kendi başına yapmayı öğrenebilirsin.</string>
-    <string name="onboarding_write_again">Hedefi düzenle</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">Henüz %1$s dersleri veremiyoruz</string>
     <string name="onboarding_instrument_description">Bugün müziğin temelleriyle başlayabilirsin: nota okuma, ritim ve kulak eğitimi.</string>

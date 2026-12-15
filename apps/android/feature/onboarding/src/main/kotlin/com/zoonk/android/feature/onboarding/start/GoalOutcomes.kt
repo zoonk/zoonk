@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -29,9 +30,13 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
+import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.goalLimitMessage
+import com.zoonk.android.feature.onboarding.setup.AnswerField
+import com.zoonk.android.feature.onboarding.setup.MAX_ANSWER_LENGTH
 import com.zoonk.android.feature.onboarding.setup.PageActions
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
+import com.zoonk.android.feature.onboarding.setup.StepForm
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
@@ -236,25 +241,47 @@ internal fun ColumnScope.DeclinedGoal(
     }
 }
 
+/** Main's `UnclearGoal`: the learner answers here, and the answer is read with their goal as one more line of it. */
 @Composable
 internal fun ColumnScope.UnclearGoal(
     goal: String,
     reason: UnclearReason?,
-    onRetry: () -> Unit,
+    onAnswer: (String) -> Unit,
 ) {
-    TypedGoal(goal)
-    OutcomeIcon(R.drawable.ic_contact_support)
     val (title, description) =
         when (reason) {
             UnclearReason.EXAM -> R.string.onboarding_unclear_exam_title to R.string.onboarding_unclear_exam_description
             UnclearReason.TASK -> R.string.onboarding_unclear_task_title to R.string.onboarding_unclear_task_description
             else -> R.string.onboarding_unclear_title to R.string.onboarding_unclear_description
         }
-    OnboardingHeading(stringResource(title), stringResource(description))
-    OnboardingActions {
-        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.onboarding_write_again)) }
+    val answer = rememberTextFieldState()
+    val canAnswer = answer.text.isNotBlank()
+    val send = { onAnswer("$goal\n${answer.text.trim()}") }
+
+    StepForm(
+        title = stringResource(title),
+        description = stringResource(description),
+        pending = false,
+        canContinue = canAnswer,
+        onContinue = send,
+        lead = {
+            TypedGoal(goal)
+            OutcomeIcon(R.drawable.ic_contact_support)
+        },
+    ) {
+        AnswerField(
+            label = stringResource(title),
+            placeholder = stringResource(R.string.onboarding_your_answer),
+            state = answer,
+            hideLabel = true,
+            maxLength = answerRoom(goal),
+            onDone = { if (canAnswer) send() },
+        )
     }
 }
+
+/** An answer joins the goal on a line of its own, so together they still fit one goal's words. */
+private fun answerRoom(goal: String) = minOf(MAX_ANSWER_LENGTH, MAX_GOAL_LENGTH - goal.length - 1).coerceAtLeast(1)
 
 @Composable
 internal fun ColumnScope.InstrumentGoal(

@@ -313,7 +313,6 @@
   "onboarding_waitlist_sign_in": "d94706508e24947285f3ea31093d2cb6f723c7ab4cb97daeef4917d3c2ecca17",
   "onboarding_what_you_wrote": "4814c52cb430bbeef74a56c6fccc9ef765f07a3c006b13cd9e2f256c0f458832",
   "onboarding_whats_next": "6176229fc85be40e15d5d102c016b6608e2e69ecbce89f5aeff2f40122058a45",
-  "onboarding_write_again": "cd2a10200def7022f8f9667a5a6996f731e7cabc3a3536eac797891cc893f976",
   "onboarding_you_picked": "88702f5c1a5887bd8d095fb2e4abfe69b402dff1232ce68d9c7a39177f66ab0b",
   "onboarding_your_answer": "13c6180dc39f61683f48cfe0008abe74800fdab49fe52d13b1a3c88a51390ac3",
   "onboarding_your_plan_ready": "5673ab4896e3ac234d49b96377eb33029ec68609c1bc2a4f3ca8530db01ef405",
@@ -456,7 +455,6 @@
     <string name="onboarding_unclear_exam_description">Añade el nombre o los temas que cubre, como «IELTS» o «un examen de biología sobre las células».</string>
     <string name="onboarding_unclear_task_title">¿Qué te gustaría aprender a hacer?</string>
     <string name="onboarding_unclear_task_description">Podemos enseñarte a hacerlo por tu cuenta, como escribir un ensayo o corregir un error de programación.</string>
-    <string name="onboarding_write_again">Editar objetivo</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">Aún no podemos enseñarte %1$s</string>
     <string name="onboarding_instrument_description">Puedes empezar hoy con las bases de la música: lectura de notas, ritmo y entrenamiento del oído.</string>

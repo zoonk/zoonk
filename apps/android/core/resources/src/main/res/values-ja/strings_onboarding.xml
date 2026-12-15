@@ -313,7 +313,6 @@
   "onboarding_waitlist_sign_in": "6dcacf3124ae10d2ef121b7514e24e827f0390ad8b88a17a6dc75ccf87562de9",
   "onboarding_what_you_wrote": "127c9898fabd74953f59e504d37489d0d5675013410f01582e1281fc76018edd",
   "onboarding_whats_next": "a2a79de5ba395f25786d23afb005bcb020477cf87068f623a256de1f1a5912c9",
-  "onboarding_write_again": "1ebaed72ae0234a6d88286067096a50dd86529f04605fa2fd3be6fdd6668fa73",
   "onboarding_you_picked": "3a320d91b9f5a38dc66a710ff7948091c265ddeee7350edc7692bfde3816430c",
   "onboarding_your_answer": "ea2f72bc844a555c625582584691793a07b7f69c21c10341d859e1d630e1894e",
   "onboarding_your_plan_ready": "51f6b6a6a95b97c7935d5c6a410f0faf45f65e8fecd5b0ef8b8549b527295478",
@@ -454,7 +453,6 @@
     <string name="onboarding_unclear_exam_description">「IELTS」や「細胞についての生物のテスト」のように、試験名や出題内容を追加してください。</string>
     <string name="onboarding_unclear_task_title">どんなことができるようになりたいですか？</string>
     <string name="onboarding_unclear_task_description">作文の書き方やバグの直し方など、自分でできるようにお手伝いします。</string>
-    <string name="onboarding_write_again">目標を編集</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">まだ%1$sは教えられません</string>
     <string name="onboarding_instrument_description">今日から、音符の読み方やリズム、音感を鍛える練習など、音楽の基礎を学べます。</string>

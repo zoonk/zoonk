@@ -116,6 +116,8 @@ internal fun ColumnScope.StepForm(
     skipLabel: String? = null,
     @DrawableRes skipIcon: Int = R.drawable.ic_skip_next,
     notice: (@Composable () -> Unit)? = null,
+    /** What comes before the question, such as the words it answers. */
+    lead: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.(continueStep: () -> Unit) -> Unit = {},
 ) {
     SetupContent {
@@ -128,6 +130,7 @@ internal fun ColumnScope.StepForm(
         }
         val continueStep = { send(StepSender.Continue, onContinue) }
 
+        lead?.invoke(this)
         StepHeading(title, description, subject)
         content(continueStep)
         PlanStartNotice()
@@ -931,18 +934,19 @@ internal fun ColumnScope.BuddyStep(
 
 /** Only a screen's first field takes focus as it opens. */
 @Composable
-private fun AnswerField(
+internal fun AnswerField(
     label: String,
     placeholder: String?,
     state: TextFieldState,
     focusFirst: Boolean = true,
     hideLabel: Boolean = false,
+    maxLength: Int = MAX_ANSWER_LENGTH,
     onDone: (() -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
     OutlinedTextField(
         state = state,
-        maxLength = MAX_ANSWER_LENGTH,
+        maxLength = maxLength,
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { if (hideLabel) contentDescription = label },
         label = if (hideLabel) null else label,
         placeholder = placeholder?.let { { Text(it) } },
