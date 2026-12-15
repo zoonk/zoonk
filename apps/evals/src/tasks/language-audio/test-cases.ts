@@ -1,9 +1,12 @@
 import { type TestCase } from "@/lib/types";
+import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
 
 export type LanguageAudioInput = {
   caseId: string;
   language: string;
   text: string;
+  reading?: WordReading;
+  opposite?: WordReading;
   lookAlike?: LookAlike;
 };
 
@@ -18,7 +21,45 @@ function audioCase(
   return { id, userInput: { caseId: id, language, text, ...(lookAlike ? { lookAlike } : {}) } };
 }
 
+const noun = {
+  ipa: "ˈʌpdeɪt",
+  learnerLanguage: "pt",
+  pronunciation: "ÂP-deit",
+  romanization: null,
+  translation: "a atualização",
+};
+
+const verb = {
+  ipa: "ʌpˈdeɪt",
+  learnerLanguage: "pt",
+  pronunciation: "ap-DEIT",
+  romanization: null,
+  translation: "atualizar",
+};
+
 export const TEST_CASES: TestCase<never, LanguageAudioInput>[] = [
+  {
+    expectations: "Stress the first syllable, UP-date.",
+    id: "en-update-noun",
+    userInput: {
+      caseId: "en-update-noun",
+      language: "en",
+      opposite: verb,
+      reading: noun,
+      text: "update",
+    },
+  },
+  {
+    expectations: "Stress the second syllable, up-DATE.",
+    id: "en-update-verb",
+    userInput: {
+      caseId: "en-update-verb",
+      language: "en",
+      opposite: noun,
+      reading: verb,
+      text: "update",
+    },
+  },
   audioCase("en-word", "en", "comfortable"),
   audioCase("en-sentence", "en", "Could you tell me where the nearest train station is?"),
   audioCase("en-request", "en", "Can you help me carry these bags?"),

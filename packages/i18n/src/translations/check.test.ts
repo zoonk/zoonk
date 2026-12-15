@@ -52,6 +52,61 @@ function summary(catalogs: Catalog[]) {
 }
 
 describe(checkCatalogs, () => {
+  it("flags gendered invitations even when copies agree, without flagging a ready object", () => {
+    const messages = [
+      {
+        english: "Try another one when you're ready.",
+        translations: {
+          it: "Riprova quando sei pronta.",
+          pl: "Spróbuj, kiedy będziesz gotowy.",
+          pt: "Tente outro quando estiver pronto.",
+        },
+      },
+      {
+        english: "Ready when you are: {next}",
+        translations: {
+          it: "Quando vuoi, è tutto pronto: {next}",
+          pt: "Quando você estiver pronta: {next}",
+        },
+      },
+      {
+        english: "Ready to continue: {next}",
+        translations: { pt: "Pronto para continuar: {next}" },
+      },
+      { english: "Ready to continue", translations: { pt: "Tudo pronto para continuar" } },
+      { english: "Are you ready?", translations: { pt: "Você está pronta?" } },
+      { english: "See if you're ready.", translations: { it: "Scopri se sei preparato." } },
+      { english: "When you’re ready", translations: { pt: "Quando quiser" } },
+      { english: "Study to be ready.", translations: { pt: "Estude para você ficar preparade." } },
+      {
+        english: "When you’re ready, your plan is ready too.",
+        translations: { pt: "Quando quiser, seu plano está pronto também." },
+      },
+      {
+        english: "Your mock opens when it's ready.",
+        translations: { pt: "Seu simulado abre quando estiver pronto." },
+      },
+    ];
+
+    const copies = [catalog("learn", messages), catalog("android", messages)];
+    const { problems } = checkCatalogs(copies);
+
+    expect(
+      problems.map((problem) => problem.kind === "gendered-ready" && problem.text),
+    ).toStrictEqual(
+      copies.flatMap(() => [
+        "Riprova quando sei pronta.",
+        "Spróbuj, kiedy będziesz gotowy.",
+        "Tente outro quando estiver pronto.",
+        "Quando você estiver pronta: {next}",
+        "Pronto para continuar: {next}",
+        "Você está pronta?",
+        "Scopri se sei preparato.",
+        "Estude para você ficar preparade.",
+      ]),
+    );
+  });
+
   it("passes when every copy reads the same, whatever its comment or argument names", () => {
     const catalogs = [
       catalog("learn", [
@@ -202,6 +257,35 @@ describe(checkCatalogs, () => {
 
     expect(summary([learn, android])).toStrictEqual([
       { address: "android/android/android-0", kind: "branch", locale: "pt" },
+    ]);
+  });
+
+  it("catches breakable translations even without a second copy and keeps message syntax intact", () => {
+    const translations = {
+      de: "Bei 75 % und {value}%%, nicht 10 %1$s oder `5 % 2`. 10 %.",
+      fr: "{n, plural, one {# %} other {100 % et 95\u202F%}}",
+      pl: "{n, select, w {W domu i w <b>szkole</b>} other {Z {name} a o # i U nas}}",
+      pt: "75 % a seguir",
+    };
+
+    const controls = {
+      de: "Erst 75\u00A0%, dann 80\u202F%. <code>50 % 3</code> ID42 %, 5 %-3d, 1 %.2f, 4 %@",
+      pl: "Plan PDF-a i\u00A0twoje słowa, Żywi ludzie. foo_w bar \u2014 `a i b` <code>w x</code>.",
+    };
+
+    const { problems } = checkCatalogs([
+      catalog("learn", [
+        { english: "Score", translations },
+        { english: "Example", translations: controls },
+      ]),
+    ]);
+
+    expect(
+      problems.map((problem) => problem.kind === "spacing" && problem.translation),
+    ).toStrictEqual([
+      "Bei 75\u00A0% und {value}\u00A0%%, nicht 10 %1$s oder `5 % 2`. 10\u00A0%.",
+      "{n, plural, one {#\u00A0%} other {100\u00A0% et 95\u202F%}}",
+      "{n, select, w {W\u00A0domu i\u00A0w\u00A0<b>szkole</b>} other {Z\u00A0{name} a\u00A0o\u00A0# i\u00A0U\u00A0nas}}",
     ]);
   });
 });

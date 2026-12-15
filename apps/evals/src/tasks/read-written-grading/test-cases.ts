@@ -1,5 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { ENEM_SCALE, TEST_CASES as EXTRACTION_CASES } from "../extract-exam-blueprint/test-cases";
+import { TJPB_NOTICE } from "../read-subject-topics/test-cases";
 import { type WrittenGradingEvalInput } from "./generate";
 import { type WrittenGradingExpected } from "./task";
 
@@ -161,6 +162,37 @@ export const TEST_CASES: WrittenGradingCase[] = [
           lines: 30,
           points: 1.25,
           section: "Prova prático-profissional",
+        },
+      ],
+    },
+  },
+  {
+    expected: {
+      /** 10.7.2 says what the case study asks of the candidate, its only word on what earns credit. */
+      "2.1": {
+        conventions: [
+          "análise crítica",
+          "identificação dos problemas",
+          "aplicação dos conhecimentos",
+          "proposição de soluções",
+        ],
+        criterionPoints: [],
+        zeroKinds: ["blank", "offTopic", "wrongForm"],
+      },
+    },
+    id: "tjpb-2026-estudo-de-caso-pt",
+    language: "pt",
+    userInput: {
+      documents: [TJPB_NOTICE],
+      exam: "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+      tasks: [
+        {
+          description:
+            "Questão Discursiva na modalidade Estudo de Caso, sobre conteúdo de Conhecimentos Específicos do respectivo cargo.",
+          id: "2.1",
+          lines: 30,
+          points: 40,
+          section: "Prova Objetiva e Prova Discursiva",
         },
       ],
     },

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "missions_ask_buddy": "05241478e2154739e16569698b75be79c3fc6a351604b317faadcd939d16c4f8",
+  "missions_ask_buddy": "a2c200fc5aab5cd7b3f325ac7350ba63cd5653fd2babbf081397b36f6354f0dc",
   "missions_brain_power": "8733c75a1aa7c30a94b91bd11aff21ba012b3996bff7aaa5f336a7734a9c9635",
   "missions_brain_power_short": "0e672fd0b038c854ca78ba2df049f23fd9943dcd3bbe408a23c2dc23fc927865",
   "missions_call": "68cf7765ad1da69cb73541613fc52e62184afefa873025a26600cf456fa0f9e9",
   "missions_challenge": "60995bac42ec51403304843037d53b85909b3663963e722a147210d455079544",
-  "missions_done_of": "f5216da624c34d65eeb71e8aa025740c29342482d399d28e1eabd41af6667066",
+  "missions_done_of": "ca465170bd4ee0d32422f5bd31286ea91e338809ff709d020b8ca59be9caa986",
   "missions_essay": "8d76ff068ffb918a0012f4927867254290833826db31c46b9eedf085dc4c2809",
   "missions_finish_chapter": "df564bf80a6bd28e9f45e31468c0f22460682b77c2e9a4a30d71c01fcce1ec64",
   "missions_finish_chapter_named": "36ce72548dc18734d2dfda11ffb708625e2cdf1bf62ad3981b18e206f1d3dedd",
@@ -14,7 +14,7 @@
   "missions_open_buddy": "bc1ed06a34bce6812e3cce8e041560dc1a382063d8829596b3fa17d09854afd5",
   "missions_open_call": "df9994a115b030c8b0583cd59165c16851aedca1d2040038a4bccc8c291ddb5c",
   "missions_open_challenge": "3c17b7d70a254d922da3c26e0802ff82e060e8490b202b07a9e4185f305a8c78",
-  "missions_open_chapter": "3b8594c4dfa4248162b13ac99cb55ae44290b661d751afb3c9e77241ee97afff",
+  "missions_open_chapter": "3a8e39cb02da1fa7b256337592d764a7305afd91f3b91b5ea3952de0e8340b4c",
   "missions_open_essay": "72a15774c097e8f18439718dfca8d0b26ee083bc29bb5fa294cfd9b2e1dc1cc9",
   "missions_open_mock": "34e999f2886a1f0d9714aab361c5b79bfcded31f3a5337c02aa7ee3652f80d69",
   "missions_open_mock_chooser": "0cf997e4983645e39cc9efa47d27b12ac5c48b8b07cdda595ec767b5b588c110",
@@ -33,7 +33,7 @@
 -->
 <resources>
     <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
-    <string name="missions_done_of">%1$s z %2$s</string>
+    <string name="missions_done_of">%1$s z %2$s</string>
     <string name="missions_brain_power">Moc Umysłu</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">MU</string>
@@ -54,13 +54,13 @@
     <string name="missions_pronunciation">Ćwicz wymowę</string>
     <string name="missions_call">Porozmawiaj</string>
     <!-- %1$s is the learner's buddy's name. -->
-    <string name="missions_ask_buddy">Zapytaj o coś. Odpowie %1$s</string>
+    <string name="missions_ask_buddy">Zapytaj o coś. Odpowie %1$s</string>
     <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">Poćwicz: %1$s</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">Przejdź do dzisiejszej powtórki</string>
     <string name="missions_open_new_lesson">Przejdź do dzisiejszej nowej lekcji</string>
-    <string name="missions_open_chapter">Przejdź do następnej lekcji w rozdziale</string>
+    <string name="missions_open_chapter">Przejdź do następnej lekcji w rozdziale</string>
     <string name="missions_open_challenge">Przejdź do wyzwania</string>
     <string name="missions_open_mock_chooser">Wybierz egzamin próbny</string>
     <string name="missions_open_mock">Przejdź do dzisiejszego egzaminu próbnego</string>

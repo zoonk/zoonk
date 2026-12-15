@@ -47,7 +47,7 @@ const ids = { a1: "id-a1", a2: "id-a2", b1: "id-b1" };
 
 describe(groupGoalCourseBands, () => {
   it("orders courses and their bands by the first phase that needs them", () => {
-    const result = groupGoalCourseBands({ graph, idsByKey: ids });
+    const result = groupGoalCourseBands({ graph, idsByKey: ids, levels: {} });
 
     expect(result.map((course) => course.key)).toStrictEqual(["b", "a"]);
     expect(result[1]?.bands.map((band) => band.level)).toStrictEqual(["beginner", "intermediate"]);
@@ -68,8 +68,15 @@ describe(groupGoalCourseBands, () => {
     });
   });
 
+  it("outlines a saved skill in its Library band, not the band the graph named", () => {
+    const result = groupGoalCourseBands({ graph, idsByKey: ids, levels: { "id-a2": "beginner" } });
+
+    expect(result[1]?.bands.map((band) => band.level)).toStrictEqual(["beginner"]);
+    expect(result[1]?.bands[0]?.skills.map((ref) => ref.id)).toStrictEqual(["id-a2", "id-a1"]);
+  });
+
   it("leaves out bands and courses whose skills the Library didn't resolve", () => {
-    const result = groupGoalCourseBands({ graph, idsByKey: { a1: "id-a1" } });
+    const result = groupGoalCourseBands({ graph, idsByKey: { a1: "id-a1" }, levels: {} });
 
     expect(result.map((course) => course.key)).toStrictEqual(["a"]);
     expect(result[0]?.bands.map((band) => band.level)).toStrictEqual(["beginner"]);
@@ -105,7 +112,7 @@ describe(orderGoalCourses, () => {
 });
 
 describe(toGoalCourses, () => {
-  const needs = groupGoalCourseBands({ graph, idsByKey: ids });
+  const needs = groupGoalCourseBands({ graph, idsByKey: ids, levels: {} });
   const inputs = { courseIdsByKey: { a: "course-a", b: "course-b" }, graph, idsByKey: ids };
   const scope = { generalGoal: null, language: "en", ownerId: null, targetLanguage: null };
 
@@ -171,7 +178,7 @@ describe(toGoalCourses, () => {
 
 describe(keepNearCourseBands, () => {
   it("keeps the bands the plan reaches a skill of, and leaves the rest for later", () => {
-    const needs = groupGoalCourseBands({ graph, idsByKey: ids });
+    const needs = groupGoalCourseBands({ graph, idsByKey: ids, levels: {} });
     const near = keepNearCourseBands({ nearSkillIds: new Set(["id-a1"]), needs });
 
     expect(

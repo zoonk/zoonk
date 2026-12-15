@@ -98,7 +98,8 @@ final class UnsupportedStepShots: XCTestCase {
 /// whose two mistakes are on screens it can't show.
 private struct UnsupportedStepServer: ClientTransport {
   static let lessonId = "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
-  static let emptyPractice = #"{"trueFalseLabels": "trueFalse", "practice": []}"#
+  static let emptyPractice =
+    #"{"trueFalseLabels": "trueFalse", "roundId": "e24b324e-592e-4220-9d1a-169afae3867c", "progress": [], "practice": []}"#
 
   var practice = Self.unplayablePractice
 
@@ -140,7 +141,7 @@ private struct UnsupportedStepServer: ClientTransport {
   private static func entry(_ id: String, step: String) -> String {
     #"""
     {"cause": "misread", "drill": {"kind": "readCarefully", "lesson": null},
-     "mistakeId": "\#(id)", "questions": [], "showing": "mistake:\#(id):1",
+     "ideasFirst": false, "mistakeId": "\#(id)", "questions": [], "showing": "mistake:\#(id):1",
      "snapshot": {"answer": "0", "question": "Print the sum"}, "tutorAvailable": true,
      "lesson": {"language": "en", "lessonId": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
        "level": "beginner", "targetLanguage": null,
@@ -149,7 +150,7 @@ private struct UnsupportedStepServer: ClientTransport {
   }
 
   private static let unplayablePractice = """
-    {"trueFalseLabels": "trueFalse", "practice": [
+    {"trueFalseLabels": "trueFalse", "roundId": "e24b324e-592e-4220-9d1a-169afae3867c", "progress": [], "practice": [
       \(entry("0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a61", step: futureCanvas)),
       \(entry("0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a62", step: #""kind": "futureKind", "content": {}"#))]}
     """

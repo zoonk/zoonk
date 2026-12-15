@@ -2054,7 +2054,17 @@ describe(courseOutlineWorkflow, () => {
       lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
     ]);
 
-    mockHookConflict({ returnValue: Promise.resolve({ status: "written" }), runId: "other-run" });
+    vi.mocked(getRun).mockReturnValue({
+      exists: Promise.resolve(true),
+      status: Promise.resolve("completed"),
+    } as never);
+
+    mockHookConflict({
+      get returnValue(): Promise<unknown> {
+        throw new Error("The completed run's output has expired");
+      },
+      runId: "other-run",
+    });
 
     await expect(
       courseOutlineWorkflow({

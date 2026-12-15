@@ -528,6 +528,7 @@ class FakeOnboardingApi : OnboardingApi {
 
     var levelTest: LanguageLevelTest = levelTestOf()
     var levelTestReads = 0
+    var levelTestReadFailure: ApiException? = null
     var prepared = 0
     var levelTestAnswered: (LanguageLevelTestAnswerInput) -> LanguageLevelTest = { levelTestOf(answered = 1, next = DONE_NEXT) }
     val levelTestAnswers = mutableListOf<LanguageLevelTestAnswerInput>()
@@ -543,6 +544,7 @@ class FakeOnboardingApi : OnboardingApi {
         attemptId: UUID?,
     ): LanguageLevelTest {
         levelTestReads++
+        levelTestReadFailure?.let { throw it }
         return levelTest
     }
 

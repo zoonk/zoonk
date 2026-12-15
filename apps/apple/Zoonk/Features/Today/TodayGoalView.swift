@@ -90,6 +90,10 @@ struct TodayGoalView: View {
       }
     }
     .modifier(LanguageTodayLoading(goal: view.goal))
+    .environment(
+      \.barHoldsMainAction,
+      asksAfterExam || TodayActions.hasMainAction(next: view.next, isWriting: isPreparing)
+    )
     .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
     .task(id: isCovered ? [] : view.writingLessonIDs) {
       await store.followWriting(lessonIDs: isCovered ? [] : view.writingLessonIDs)
@@ -159,7 +163,8 @@ struct TodayGoalView: View {
   /// as main's `TodayStatusRows` does.
   private func status(leadsNotice: Bool) -> some View {
     TodayStatusSection(
-      view: view, disclosures: $disclosures, busy: busy, failed: failed, openMission: openMission
+      view: view, disclosures: $disclosures, busy: busy, failed: failed,
+      uploadDismissed: uploadDismissal.outcome == true, openMission: openMission
     ) {
       if leadsNotice, noticeIsRow, let rebuild = view.rebuild {
         TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)

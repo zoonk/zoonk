@@ -542,6 +542,14 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["raw:skills", "skill.updateMany"],
     },
   ],
+  "library/sources/read-public-pdf.ts": [
+    {
+      fields: ["sourceHash"],
+      verdict: "excluded",
+      why: "only the hash identifying the same notice changes, including a set-aside reading",
+      writes: ["raw:exam_blueprints"],
+    },
+  ],
   "library/tools/find-or-create-setup-lesson.ts": [
     {
       fields: ["canDo"],

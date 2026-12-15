@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { type PromptTrainingInput, runUnderPromptTrainingRule } from "../data-protection";
+import { zoonkDefaultProvider } from "../gateway";
 import { type AiGenerationContext } from "./ai-generation-event";
-import { captureAiGeneration } from "./ai-generation-sink";
-import { collectRunCalls, collectStreamCalls } from "./billed-calls";
+import { captureAiGeneration, captureUnansweredCall } from "./ai-generation-sink";
+import { collectRunCalls } from "./billed-calls";
 import {
   type FinishedGeneration,
   type GenerationStep,
@@ -34,112 +35,135 @@ export function startTaskRun({
   systemPrompt,
   task,
 }: TaskGenerationInput) {
+  // Text, streams and images all start here, before the SDK resolves a model by name.
+  globalThis.AI_SDK_DEFAULT_PROVIDER ??= zoonkDefaultProvider;
+
+  return startModelRun({
+    analytics,
+    promptVersion: getPromptVersion({ systemPrompt, version: promptVersion }),
+    task,
+  });
+}
+
+export function startModelRun({
+  analytics,
+  promptVersion,
+  task,
+}: Pick<TaskGenerationInput, "analytics" | "task"> & { promptVersion: string }) {
   const runId = randomUUID();
   const startedAt = performance.now();
-  const version = getPromptVersion({ systemPrompt, version: promptVersion });
+  const event = { context: analytics, task };
+  const steps: GenerationStep[] = [];
+  const attempt: { model?: string; started?: Promise<void> } = {};
 
-  return {
-    async finish(
-      build: (details: TaskRunDetails) => TaskProvenance,
-      failed?: true,
-    ): Promise<TaskProvenance> {
-      const provenance = build({
-        generatedAt: new Date().toISOString(),
-        latencyMs: Math.round(performance.now() - startedAt),
-        promptVersion: version,
-        runId,
-      });
+  function details(): TaskRunDetails {
+    return {
+      generatedAt: new Date().toISOString(),
+      latencyMs: Math.round(performance.now() - startedAt),
+      promptVersion,
+      runId,
+    };
+  }
 
-      await captureAiGeneration({ context: analytics, failed, provenance, task });
+  function unanswered(model: string): TaskProvenance {
+    return {
+      ...details(),
+      model,
+      provider: model.startsWith("azure/") ? "azure" : "gateway",
+      requestedModel: model,
+      usage: {},
+    };
+  }
 
-      return provenance;
-    },
-    promptVersion: version,
-    runId,
-  };
-}
+  function start(model: string) {
+    attempt.model ??= model;
 
-/** A call that failed before its provider answered: its model as requested, its usage unknown. */
-function unbilledStep(model: string): GenerationStep {
-  return {
-    model: { modelId: model, provider: "gateway" },
-    providerMetadata: undefined,
-    response: { modelId: model },
-    usage: {
-      inputTokenDetails: {
-        cacheReadTokens: undefined,
-        cacheWriteTokens: undefined,
-        noCacheTokens: undefined,
-      },
-      inputTokens: undefined,
-      outputTokenDetails: { reasoningTokens: undefined, textTokens: undefined },
-      outputTokens: undefined,
-      totalTokens: undefined,
-    },
-  };
-}
+    attempt.started ??= captureUnansweredCall({
+      ...event,
+      pending: true,
+      provenance: unanswered(model),
+    });
 
-function startTaskGeneration(input: TaskGenerationInput) {
-  const run = startTaskRun(input);
+    return attempt.started;
+  }
 
-  const finish = (generation: FinishedGeneration, failed?: true) =>
-    run.finish((details) => buildTaskProvenance({ ...details, generation }), failed);
+  async function finish(build: (input: TaskRunDetails) => TaskProvenance, failed?: true) {
+    await attempt.started;
+    const provenance = build(details());
+    await captureAiGeneration({ ...event, failed, provenance });
+    return provenance;
+  }
 
-  /**
-   * A failed run has no answer to read its calls from, so it logs the ones the provider billed, or,
-   * with the `requested` model, one that failed before any was billed.
-   */
-  const finishFailed = async (billed: readonly GenerationStep[], requested?: string) => {
-    const steps = billed.length === 0 && requested ? [unbilledStep(requested)] : billed;
+  function finishGeneration(generation: FinishedGeneration, failed?: true) {
+    return finish((input) => buildTaskProvenance({ ...input, generation }), failed);
+  }
+
+  async function fail(model = attempt.model): Promise<void> {
+    await attempt.started;
     const finalStep = steps.at(-1);
 
     if (finalStep) {
-      await finish({ finalStep, steps }, true);
+      await finishGeneration({ finalStep, steps }, true);
+    } else if (model) {
+      await captureUnansweredCall({ ...event, failed: true, provenance: unanswered(model) });
     }
-  };
+  }
 
   return {
-    attempt: async <T>(work: () => Promise<T>): Promise<T> => {
-      const billed: GenerationStep[] = [];
+    async attempt<T>(work: () => Promise<T>, model?: string): Promise<T> {
+      if (model) {
+        await start(model);
+      }
 
-      return collectRunCalls(billed, work).catch(async (error: unknown) => {
-        await finishFailed(billed);
+      try {
+        return await collectRunCalls({ start, steps }, work);
+      } catch (error) {
+        await fail();
         throw error;
-      });
+      }
     },
+    fail,
     finish,
-    finishFailed,
-    promptVersion: run.promptVersion,
-    runId: run.runId,
+    finishGeneration,
+    promptVersion,
+    runId,
+    stream: <T>(work: () => T) => collectRunCalls({ start, steps }, work),
   };
 }
 
-/** For a task that logs its own answer: logs what `work` was billed for when it throws. */
-export function logBilledCallsWhenFailed<T>(
-  input: TaskGenerationInput,
-  work: () => Promise<T>,
-): Promise<T> {
-  return startTaskGeneration(input).attempt(work);
-}
+/** Output validation can fail after a billed stream ends. Keep its usage available either way. */
+export function streamTaskGeneration<
+  TGeneration extends StreamedGeneration & {
+    finishReason: PromiseLike<string>;
+    output: PromiseLike<unknown>;
+  },
+>({ model, stream, ...input }: TaskGenerationInput & { model: string; stream: () => TGeneration }) {
+  const run = startTaskRun(input);
+  const generation = run.stream(stream);
 
-/**
- * `provenance` resolves once the stream ends, whether or not its output passes, and rejects when
- * it fails, after logging the failed run: the calls it was billed for, or one call of the `model`
- * it requested when it failed before any. Streamed runs always keep the no-training filter.
- */
-export function streamTaskGeneration<TGeneration extends StreamedGeneration>({
-  model,
-  stream,
-  ...input
-}: TaskGenerationInput & { model: string; stream: () => TGeneration }) {
-  const run = startTaskGeneration(input);
-  const billed: GenerationStep[] = [];
-  const generation = collectStreamCalls(billed, stream);
+  const valid = Promise.resolve(generation.output).then(
+    () => true,
+    () => false,
+  );
 
-  const provenance = Promise.all([generation.finalStep, generation.steps]).then(
-    ([finalStep, steps]) => run.finish({ finalStep, steps }),
+  const provenance = Promise.all([
+    generation.finalStep,
+    generation.steps,
+    generation.finishReason,
+    valid,
+  ]).then(
+    ([finalStep, steps, reason, parsed]) => {
+      const failed =
+        !parsed ||
+        reason === "error" ||
+        finalStep.finishReason === "content-filter" ||
+        reason === "content-filter" ||
+        (reason === "other" && finalStep.finishReason === "tool-calls");
+
+      return run.finishGeneration({ finalStep, steps }, failed || undefined);
+    },
     async (error: unknown) => {
-      await run.finishFailed(billed, model);
+      await run.fail(model);
       throw error;
     },
   );
@@ -159,7 +183,7 @@ export async function runTaskGeneration<TGeneration extends FinishedGeneration>(
   PromptTrainingInput & {
     generate: (rule: { promptTraining: boolean }) => Promise<TGeneration>;
   }): Promise<{ provenance: TaskProvenance; result: TGeneration }> {
-  const run = startTaskGeneration(input);
+  const run = startTaskRun(input);
 
   const result = await run.attempt(() =>
     runUnderPromptTrainingRule({
@@ -169,7 +193,7 @@ export async function runTaskGeneration<TGeneration extends FinishedGeneration>(
     }),
   );
 
-  const provenance = await run.finish(result);
+  const provenance = await run.finishGeneration(result);
 
   return { provenance, result };
 }

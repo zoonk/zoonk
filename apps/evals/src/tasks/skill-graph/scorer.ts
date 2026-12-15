@@ -1,4 +1,5 @@
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
+import { isAboveBand } from "@/lib/course-levels";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { findLateOutcome } from "@zoonk/ai/tasks/curriculum/_utils/bounded-graph-checks";
 import {
@@ -269,8 +270,12 @@ function isAskSkill({
   skill: SkillGraphOutput["skills"][number];
   terms: readonly string[][];
 }): boolean {
-  const text = normalizeString(`${skill.name} ${skill.description}`);
-  return terms.every((group) => group.some((term) => text.includes(normalizeString(term))));
+  return hasTerms({ terms, text: `${skill.name} ${skill.description}` });
+}
+
+function hasTerms({ terms, text }: { terms: readonly string[][]; text: string }): boolean {
+  const normalized = normalizeString(text);
+  return terms.every((group) => group.some((term) => normalized.includes(normalizeString(term))));
 }
 
 function checkAsk({
@@ -460,7 +465,6 @@ function checkFirstSkill({
 
   const kept =
     first?.name === given.name &&
-    first.level === given.level &&
     first.phase === 1 &&
     graph.skills.slice(0, index).every((skill) => builtOn.has(skill.key) && skill.phase === 1);
 
@@ -494,6 +498,33 @@ function checkFirstSkill({
         ]
       : []),
   ];
+}
+
+/** A skill's band is the depth of what it teaches, whoever studies it. */
+function checkLevels({
+  expected,
+  graph,
+}: {
+  expected: SkillGraphExpected;
+  graph: SkillGraphOutput;
+}): ExpectedCheck[] {
+  return (expected.levels ?? []).map(({ atMost, terms }) => {
+    const above = graph.skills.filter(
+      (skill) =>
+        hasTerms({
+          terms,
+          text: `${skill.name} ${skill.description} ${skill.key} ${skill.course}`,
+        }) && isAboveBand({ level: skill.level, max: atMost }),
+    );
+
+    return {
+      criterion: "goalFit",
+      problem:
+        above.length > 0
+          ? `Skills above the ${atMost} band: ${above.map((skill) => `"${skill.name}" (${skill.level})`).join(", ")}.`
+          : null,
+    };
+  });
 }
 
 function checkLanguageBands({
@@ -535,6 +566,7 @@ function checkExpected({
           ...checkReuse({ expected, graph }),
           ...checkCourses({ expected, graph }),
           ...checkNarrowShape({ expected, graph }),
+          ...checkLevels({ expected, graph }),
         ]
       : []),
     ...checkFirstSkill({ expected, graph, input }),

@@ -283,3 +283,19 @@ model SpokenTake {
   @@index([labeledById])
   @@map("spoken_takes")
 }
+
+/// A meaning can recur in several lessons. A change of translation starts a separate schedule.
+model WordMeaningReview {
+  userId         String   @map("user_id") @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wordId         String   @map("word_id") @db.Uuid
+  userLanguage   String   @map("user_language") @db.VarChar(10)
+  meaning        String
+  stage          Int      @db.SmallInt
+  dueOn          DateTime @map("due_on") @db.Date
+  lastReviewedAt DateTime @map("last_reviewed_at")
+
+  @@id([userId, wordId, userLanguage, meaning])
+  @@index([wordId])
+  @@map("word_meaning_reviews")
+}

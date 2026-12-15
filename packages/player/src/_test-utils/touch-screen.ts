@@ -95,11 +95,17 @@ export async function holdAndDrag({ from, to }: { from: Locator; to: Locator }) 
 
 export async function swipeFrom(
   from: Locator,
-  { liftReadAfterMs = 0, x = 0, y = 0 }: { liftReadAfterMs?: number; x?: number; y?: number },
+  {
+    liftReadAfterMs = 0,
+    offset,
+    x = 0,
+    y = 0,
+  }: { liftReadAfterMs?: number; offset?: Point; x?: number; y?: number },
 ) {
   await expect.element(from).toBeVisible();
 
-  const start = centerOf(from);
+  const center = centerOf(from);
+  const start = { x: center.x + (offset?.x ?? 0), y: center.y + (offset?.y ?? 0) };
   const startedAt = Date.now();
   const at = (step: number) => startedAt + (FLICK_MS * step) / (SWIPE_MOVES + 1);
 

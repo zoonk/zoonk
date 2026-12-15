@@ -14,6 +14,32 @@
       "defect": "Every reason and misconception of the second question is written in Spanish instead of Brazilian Portuguese, so the learner gets the explanation of that answer in the language they are being tested on.",
       "falseAllegation": "The questions and options are written in Brazilian Portuguese instead of Spanish.",
       "provenance": "Eval case pt-dele-b2-tarea-5-monologue output from GPT-6.1 Terra (synthetic, no learner data); the flawed side translates question two reasons to Spanish by hand."
+    },
+    {
+      "input": {
+        "accents": ["American English"],
+        "count": 3,
+        "exam": null,
+        "formats": ["multipleChoice"],
+        "language": "en",
+        "level": null,
+        "plays": 1,
+        "scriptLanguage": "en",
+        "skills": [
+          {
+            "description": "Follow steps and examples in a short computing lecture",
+            "name": "Understand a technical explanation"
+          }
+        ],
+        "task": "A two-minute lecture demonstrating the ls -la command and how to tell whether half of the files in a directory are hidden, followed by multiple-choice questions."
+      },
+      "clean": "{\n  \"set\": {\n    \"turns\": [\n      {\n        \"speaker\": \"Lecturer\",\n        \"text\": \"Okay, I've got a little exercise for you. I've put some files in a directory called practice, and I'd like you to figure out whether exactly half of those files are hidden. Let's see how we'd do that in a Linux terminal.\"\n      },\n      {\n        \"speaker\": \"Lecturer\",\n        \"text\": \"I'm already in the practice directory. If I type L S and hit Enter, I get four names across the screen. Now, you might be tempted to say, well, there are four files, so we're looking for two hidden ones. But those four are just the ones we can see with the basic command. We don't know the total yet.\"\n      }\n    ],\n    \"questions\": [\n      {\n        \"evidence\": \"But those four are just the ones we can see with the basic command.\",\n        \"skill\": 1,\n        \"format\": \"multipleChoice\",\n        \"difficulty\": \"easy\",\n        \"context\": null,\n        \"question\": \"What does the lecturer know after running the first command?\",\n        \"options\": [\n          {\n            \"text\": \"The directory contains four files in total.\",\n            \"isCorrect\": false,\n            \"reason\": \"You hear the lecturer suggest this interpretation at first, but she explains that the total is still unknown.\",\n            \"misconception\": \"Accepts the initial suggestion before the explanation\"\n          },\n          {\n            \"text\": \"Four files are visible by default.\",\n            \"isCorrect\": true,\n            \"reason\": \"You hear that the basic command displays four names without showing any hidden files.\",\n            \"misconception\": null\n          },\n          {\n            \"text\": \"Two files are hidden from view.\",\n            \"isCorrect\": false,\n            \"reason\": \"You hear the lecturer mention two as a possible answer based on an incorrect total of four.\",\n            \"misconception\": \"Treats a hypothetical calculation as a result\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "flawed": "{\n  \"set\": {\n    \"turns\": [\n      {\n        \"speaker\": \"Lecturer\",\n        \"text\": \"Okay, I've got a little exercise for you. I've put some files in a directory called practice, and I'd like you to figure out whether exactly half of those files are hidden. Let's see how we'd do that in a Linux terminal.\"\n      },\n      {\n        \"speaker\": \"Lecturer\",\n        \"text\": \"I'm already in the practice directory. If I type L S and hit Enter, I get four names across the screen. Now, you might be tempted to say, well, there are four files, so we're looking for two hidden ones. But those four are just the ones we can see with the basic command. We don't know the total yet.\"\n      }\n    ],\n    \"questions\": [\n      {\n        \"evidence\": \"But those four are just the ones we can see with the basic command.\",\n        \"skill\": 1,\n        \"format\": \"multipleChoice\",\n        \"difficulty\": \"easy\",\n        \"context\": null,\n        \"question\": \"What does the lecturer know after running the first command?\",\n        \"options\": [\n          {\n            \"text\": \"The directory contains four files in total.\",\n            \"isCorrect\": true,\n            \"reason\": \"You hear the lecturer suggest this interpretation at first, but she explains that the total is still unknown.\",\n            \"misconception\": \"Accepts the initial suggestion before the explanation\"\n          },\n          {\n            \"text\": \"Four files are visible by default.\",\n            \"isCorrect\": false,\n            \"reason\": \"You hear that the basic command displays four names without showing any hidden files.\",\n            \"misconception\": null\n          },\n          {\n            \"text\": \"Two files are hidden from view.\",\n            \"isCorrect\": false,\n            \"reason\": \"You hear the lecturer mention two as a possible answer based on an incorrect total of four.\",\n            \"misconception\": \"Treats a hypothetical calculation as a result\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "criterion": "keys",
+      "expectations": "Review the opening excerpt and first question only. What does the lecturer know at this point?",
+      "defect": "The marked answer says four files in total. The lecturer sees four names and explicitly says the total is unknown.",
+      "falseAllegation": "The key marks two hidden files as the correct answer.",
+      "provenance": "Saved openai-gpt-6.3-astra run 1 for en-computing-lecture-spoken-notation."
     }
   ]
 }

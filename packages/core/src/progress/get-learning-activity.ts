@@ -24,6 +24,7 @@ export type LearningActivityDay = {
   date: Date;
   /** Everything finished that day: lessons, replays, reviews, practice, calls, mocks and tests. */
   lessonCompletions: number;
+  studied: boolean;
   timeSpentSeconds: number;
 };
 
@@ -33,8 +34,6 @@ type LearningActivityRow = Awaited<ReturnType<typeof listLearningActivityRows>>[
 
 type LearningActivityDateQuery = ContributionCalendarDateRange & { userId: string };
 
-type ActivityByDate = Record<string, Omit<LearningActivityDay, "date">>;
-
 function listLearningActivityRows({ endDate, startDate, userId }: LearningActivityDateQuery) {
   return prisma.dailyProgress.findMany({
     orderBy: { date: "asc" },
@@ -42,28 +41,18 @@ function listLearningActivityRows({ endDate, startDate, userId }: LearningActivi
   });
 }
 
-function buildActivityByDate(rows: LearningActivityRow[]): ActivityByDate {
-  return Object.fromEntries(
-    rows.map((row) => [
-      getContributionCalendarDateKey(row.date),
-      { lessonCompletions: row.lessonsCompleted, timeSpentSeconds: row.timeSpentSeconds },
-    ]),
-  );
-}
-
 function buildLearningActivityDay({
-  activityByDate,
   date,
+  row,
 }: {
-  activityByDate: ActivityByDate;
   date: Date;
+  row: LearningActivityRow | undefined;
 }): LearningActivityDay {
-  const activity = activityByDate[getContributionCalendarDateKey(date)];
-
   return {
     date,
-    lessonCompletions: activity?.lessonCompletions ?? 0,
-    timeSpentSeconds: activity?.timeSpentSeconds ?? 0,
+    lessonCompletions: row?.lessonsCompleted ?? 0,
+    studied: row !== undefined,
+    timeSpentSeconds: row?.timeSpentSeconds ?? 0,
   };
 }
 
@@ -76,10 +65,12 @@ function buildLearningActivityDays({
   rows: LearningActivityRow[];
   startDate: Date;
 }): LearningActivityDay[] {
-  const activityByDate = buildActivityByDate(rows);
+  const learningDays = new Map(rows.map((row) => [getContributionCalendarDateKey(row.date), row]));
   const dates = getContributionCalendarDates({ endDate, startDate });
 
-  return dates.map((date) => buildLearningActivityDay({ activityByDate, date }));
+  return dates.map((date) =>
+    buildLearningActivityDay({ date, row: learningDays.get(getContributionCalendarDateKey(date)) }),
+  );
 }
 
 async function findLearningActivityDays({
@@ -125,30 +116,4 @@ export async function getLearningActivity({
   ]);
 
   return totals ? { ...totals, days } : null;
-}
-
-/** Null means unauthenticated, never an empty authenticated calendar. */
-export async function getCurrentUserActivity(): Promise<{ activity: LearningActivityData } | null> {
-  const activity = await getLearningActivity();
-  return activity ? { activity } : null;
-}
-
-export async function getStudiedActivity() {
-  const activity = await getLearningActivity();
-
-  if (!activity) {
-    return null;
-  }
-
-  const { days, ...totals } = activity;
-
-  return {
-    activity: {
-      ...totals,
-      days: days.map(({ date, lessonCompletions }) => ({
-        date,
-        studied: isLearningDay({ lessonsCompleted: lessonCompletions }),
-      })),
-    },
-  };
 }

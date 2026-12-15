@@ -36,10 +36,10 @@ export function OnboardingSectionPage({
     >
       <Page className="gap-6">
         {header}
+        {notice}
 
         <div className="flex flex-col" data-slot="onboarding-frame">
           <OnboardingBarRow bar={bar} />
-          {notice}
           {children}
         </div>
       </Page>

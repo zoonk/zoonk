@@ -2,8 +2,9 @@
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type LimitText } from "../../_components/comes-back-words";
 import { received } from "../../_components/help-limit-notice";
 import { type GoalError, useGoalLimitWords } from "../goal-errors";
@@ -23,18 +24,18 @@ function useCreateError() {
 export function useGoalCreation() {
   const createError = useCreateError();
   const [error, setError] = useState<GoalError | null>(null);
-  const [isCreating, startCreating] = useTransition();
-  const shown = useRef(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const shown = useRef<(() => boolean) | null>(null);
   const madeWhileHidden = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    shown.current = true;
+    shown.current = currentVisit();
     const open = madeWhileHidden.current;
     madeWhileHidden.current = null;
     open?.();
 
     return () => {
-      shown.current = false;
+      shown.current = null;
     };
   }, []);
 
@@ -46,21 +47,29 @@ export function useGoalCreation() {
     onCreated: (goalId: string, goalIds?: string[]) => void;
     onLimit?: () => void;
     run: () => Promise<CreateGoalsOutcome>;
-  }) =>
-    startCreating(async () => {
-      setError(null);
-      const { data } = await safeAsync(run);
+  }) => {
+    const here = currentVisit();
+    shown.current = here;
+    setIsCreating(true);
+    setError(null);
+
+    void safeAsync(run).then(({ data }) => {
+      setIsCreating(false);
       const outcome: CreateGoalsOutcome = data ?? { status: "failed" };
 
       if (outcome.status === "created") {
         const open = () => onCreated(outcome.goalId, outcome.goalIds);
 
-        if (shown.current) {
+        if (shown.current?.()) {
           open();
         } else {
           madeWhileHidden.current = open;
         }
 
+        return;
+      }
+
+      if (!here()) {
         return;
       }
 
@@ -77,6 +86,7 @@ export function useGoalCreation() {
         onLimit?.();
       }
     });
+  };
 
   const clearActiveGoalsError = (draft: OnboardingDraftView) => {
     if (draft.activeGoalsLeft !== 0) {

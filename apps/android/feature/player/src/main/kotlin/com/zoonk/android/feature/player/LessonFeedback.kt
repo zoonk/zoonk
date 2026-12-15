@@ -12,6 +12,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.links
+import com.zoonk.android.feature.activities.timelineHits
 import com.zoonk.android.feature.audio.DisputedVerdict
 import com.zoonk.android.feature.audio.SaidItRight
 import com.zoonk.android.feature.audio.TakeDispute
@@ -74,7 +75,7 @@ internal fun verdictOf(
     when {
         result.disputed -> Verdict.NotCounted
         kind == StepKind.Hook -> if (result.isCorrect) Verdict.GuessRight else Verdict.Guess
-        !result.checked -> if (result.answerText == null && result.correctAnswer != null) Verdict.SampleAnswer else Verdict.Unchecked
+        !result.checked -> if (result.answerText == null) Verdict.SampleAnswer else Verdict.Unchecked
         result.isCorrect -> if (result.spelling != null) Verdict.Typo else Verdict.Correct
         (result.score ?: 0.0) > 0 -> Verdict.Almost
         else -> Verdict.Incorrect
@@ -123,9 +124,6 @@ sealed interface BarAnswer {
     ) : BarAnswer
 }
 
-/** Past this, a right answer is a passage to read in Explain, not the bar's one line. */
-private const val ANSWER_LENGTH = 120
-
 private val SENTENCE_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading, StepKind.SpokenAnswer, StepKind.TypedAnswer)
 
 private const val BLANK = "[BLANK]"
@@ -152,7 +150,7 @@ private fun ShownVerdict.missAnswer(): BarAnswer? {
     if (placed != null) return BarAnswer.Diff(placed)
 
     val correct = result.correctAnswer
-    if (correct != null && correct.length <= ANSWER_LENGTH) {
+    if (correct != null && correct.length <= StepResult.BAR_ANSWER_LENGTH) {
         return written?.let { diffAnswer(it, correct) }?.let(BarAnswer::Diff) ?: BarAnswer.Text(correct)
     }
 
@@ -166,7 +164,7 @@ private fun ShownVerdict.missAnswer(): BarAnswer? {
 fun ShownVerdict.barAnswer(): BarAnswer? =
     when {
         fixing || step.kind == StepKind.MatchColumns || result.disputed -> null
-        !result.checked -> result.correctAnswer?.takeIf { it.length <= ANSWER_LENGTH }?.let(BarAnswer::Text)
+        !result.checked -> result.correctAnswer?.takeIf { it.length <= StepResult.BAR_ANSWER_LENGTH }?.let(BarAnswer::Text)
         result.isCorrect -> result.spelling?.let(BarAnswer::Text)
         else -> missAnswer()
     }
@@ -180,6 +178,11 @@ private fun countArrangement(
             val pairs = expected.value.pairs
             val firstTries = answer.assignmentPairs ?: answer.links?.asReversed()?.toMap()
             firstTries?.let { tried -> pairs.count { (item, place) -> tried[item] == place } to pairs.size }
+        }
+
+        expected is ActivityExpectedAnswer.ActivityExpectedTimelineValue -> {
+            val targets = expected.value.targets
+            timelineHits(answer, targets)?.let { it.size to targets.size }
         }
 
         answer is LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOrderValue &&
@@ -262,7 +265,8 @@ fun ShownVerdict.explains(
     if (fixing || result.disputed) return false
     val answer = barAnswer()
     val more = verdictReason(result.feedback, language).more
-    val longAnswer = result.correctAnswer != null && answer !is BarAnswer.Text
+    val inlineSample = step.kind == StepKind.TypedAnswer && verdict == Verdict.SampleAnswer
+    val longAnswer = result.correctAnswer != null && answer !is BarAnswer.Text && !inlineSample
 
     return more ||
         (longAnswer && !result.isCorrect && answer !is BarAnswer.Diff) ||
@@ -326,7 +330,7 @@ fun LessonVerdict(
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
-    val reason = verdictReason(result.feedback.takeIf { !whole && !shown.fixing && result.checked }, language).reason
+    val reason = verdictReason(result.feedback.takeIf { !whole && !shown.fixing && unchecked == null }, language).reason
     val comesBack = if (next?.willReturn == true && !shown.fixing) stringResource(R.string.player_comes_back_at_end) else null
     val count = shown.verdictCount()
     val save = next?.save.takeUnless { shown.fixing }

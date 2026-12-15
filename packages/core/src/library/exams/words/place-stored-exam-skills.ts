@@ -17,7 +17,12 @@ import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
 import { loadLearnerBlueprint } from "./learner-exam";
 import { inLanguage, lockExamLanguagePlans } from "./lock-exam-language";
 import { renameSettingNames } from "./rename-stored-names";
-import { listSettledAreaNames, settleStoredAreas, storedSkills } from "./settle-stored-areas";
+import {
+  listSettledAreaNames,
+  renameLessonSubjects,
+  settleStoredAreas,
+  storedSkills,
+} from "./settle-stored-areas";
 
 type Target = Extract<FollowUp, { kind: "placeExamSkills" }>["input"];
 
@@ -163,10 +168,9 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
         where: { id: target.id },
       });
 
-      const renamed = renameSettingNames(
-        settings,
-        listSettledAreaNames({ after: updated, before: graph }),
-      );
+      const areas = listSettledAreaNames({ after: updated, before: graph });
+      const renamed = renameSettingNames(settings, areas);
+      await renameLessonSubjects(tx, target.id, areas);
 
       // A new version retires the Undo of the change before, whose snapshot keeps the old groups.
       await tx.plan.update({

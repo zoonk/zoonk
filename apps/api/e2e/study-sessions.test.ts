@@ -6,6 +6,7 @@ import { startedStopSchema } from "@zoonk/core/sets/stop-action-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -13,6 +14,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import {
   buddyStatusResponseSchema,
@@ -105,6 +107,70 @@ test.describe("Study sessions API", () => {
     await expect(prisma.goalSet.findMany({ where: { goalId: goal.id } })).resolves.toMatchObject([
       { id: setId },
     ]);
+
+    await api.dispose();
+  });
+
+  test("serves and grades a due word board without a bank item", async () => {
+    const { api, userId } = await createBearerLearner({ baseURL, prefix: "review-words" });
+
+    const [session, org] = await Promise.all([
+      studySessionFixture({ userId }),
+      organizationFixture(),
+    ]);
+
+    const pairs = await Promise.all(
+      Object.entries({ agua: "water", casa: "house", pan: "bread" }).map(async ([left, right]) => {
+        const { id: wordId } = await wordFixture({ organizationId: org.id, word: left });
+
+        return { due: true, left, meaning: right, reviewedAt: null, right, stage: 0, wordId };
+      }),
+    );
+
+    const itemId = randomUUID();
+    const title = "Spanish → English";
+
+    const block = await studySessionBlockFixture({
+      kind: "review",
+      payload: {
+        capsules: [
+          {
+            format: "matchPairs",
+            itemIds: [itemId],
+            key: "wordMeanings",
+            lessonId: null,
+            skillIds: [],
+            title,
+          },
+        ],
+        daily: true,
+        wordBoard: { id: itemId, language: "en", pairs, question: title, skillId: randomUUID() },
+      },
+      sessionId: session.id,
+      startedAt: new Date(),
+      status: "active",
+    });
+
+    const path = `/v1/study-sessions/${session.id}/blocks/${block.id}`;
+
+    const detail = await readBody({
+      response: await api.get(path),
+      schema: studyBlockDetailResponseSchema,
+    });
+
+    const [question] = detail.questions;
+
+    expect(question).toMatchObject({ capsuleKey: "wordMeanings", format: "matchPairs", itemId });
+
+    const feedback = await readBody({
+      response: await api.post(`${path}/answers`, {
+        data: { answer: { matches: question?.key }, durationMs: 2000, itemId },
+      }),
+      schema: studyAnswerFeedbackResponseSchema,
+    });
+
+    expect(feedback).toMatchObject({ explanation: null, isCorrect: true, savedToNotebook: false });
+    expect(await prisma.wordMeaningReview.count({ where: { userId } })).toBe(pairs.length);
 
     await api.dispose();
   });

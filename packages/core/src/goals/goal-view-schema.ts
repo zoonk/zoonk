@@ -40,6 +40,11 @@ export const pathGoalSchema = z
       .object({
         currentPhase: z.int().nullable(),
         lessonsDone: z.int().min(0).meta({ description: "Lessons studied or already known" }),
+        lessonsKnown: z
+          .int()
+          .min(0)
+          .optional()
+          .meta({ description: "Of the lessons done, those the learner tested out of" }),
         lessonsTotal: z.int().min(0).meta({ description: "Every lesson on the current path" }),
         phaseCount: z.int().min(0),
         ready: z.boolean().meta({ description: "False while the planner is building the plan" }),

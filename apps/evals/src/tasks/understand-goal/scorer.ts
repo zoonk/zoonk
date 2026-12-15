@@ -323,40 +323,44 @@ export const scoreUnderstandGoal: TaskScorer<UnderstandGoalExpected> = ({ output
   const expected = testCase.expected;
   const parsed = readOutput(output);
 
-  if (!expected || !parsed) {
+  if (!expected) {
     return createFixedScore({ conclusion: "Unreadable output", score: MIN_SCORE });
   }
 
   const classification = {
     expected: expected.route,
-    predicted: typeof parsed.route === "string" ? parsed.route : null,
+    predicted: typeof parsed?.route === "string" ? parsed.route : null,
   };
 
-  if (parsed.route !== expected.route) {
+  if (parsed?.route !== expected.route) {
     return {
-      ...createFixedScore({ conclusion: `Route ${show(parsed.route)}`, score: MIN_SCORE }),
+      ...createFixedScore({ conclusion: `Route ${show(parsed?.route)}`, score: MIN_SCORE }),
+      classification,
+    };
+  }
+
+  const goals = Array.isArray(parsed.goals) ? parsed.goals : [];
+
+  if (expected.route === "goals" && goals.length === 0) {
+    return {
+      ...createFixedScore({ conclusion: "Missing or empty goals array.", score: MIN_SCORE }),
       classification,
     };
   }
 
   const routeOnly = Object.keys(parsed).length === 1;
-  const goals = Array.isArray(parsed.goals) ? parsed.goals : null;
 
   const problems = [
     ...(!routeOnly && expected.unclearReason && parsed.unclearReason !== expected.unclearReason
       ? [`unclear reason ${show(parsed.unclearReason)}`]
       : []),
-    ...(expected.goals && goals && goals.length !== expected.goals.length
-      ? [`${goals.length} goals`]
-      : []),
-    ...(goals
-      ? (expected.goals ?? []).flatMap((goal, index) =>
-          checkGoal({ expected: goal, goal: goals[index] }),
-        )
-      : []),
-    ...(goals && !checkFollowUp({ expected, output: parsed })
-      ? [`follow-ups ${show(parsed.followUps)}`]
-      : []),
+    ...(expected.goals && goals.length !== expected.goals.length ? [`${goals.length} goals`] : []),
+    ...(expected.goals ?? []).flatMap((goal, index) =>
+      checkGoal({ expected: goal, goal: goals[index] }),
+    ),
+    ...(checkFollowUp({ expected, output: parsed })
+      ? []
+      : [`follow-ups ${show(parsed.followUps)}`]),
   ];
 
   const score = Math.max(MIN_SCORE, FULL - problems.length * MISS_PENALTY);

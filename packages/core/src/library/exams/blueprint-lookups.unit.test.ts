@@ -38,7 +38,7 @@ describe(carryLookups, () => {
     expect(
       carryLookups({
         changedFields: new Set(["edition.questionCount"]),
-        latest: LOOKED_UP,
+        latest: { ...LOOKED_UP, oneDatePerCandidate: true },
         merged,
         read: READ,
         reading: merged,
@@ -47,6 +47,7 @@ describe(carryLookups, () => {
       ...merged,
       dates: LOOKED_UP.dates,
       expectedFrom: LOOKED_UP.expectedFrom,
+      oneDatePerCandidate: true,
       sourceIds: ["notice", "order"],
     });
   });

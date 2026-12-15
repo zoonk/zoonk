@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { type CourseStartFailure } from "@/components/public/use-course-start";
@@ -169,11 +168,7 @@ async function CourseStartContent({ params, searchParams }: Props) {
   const { course, existing, hasSession, limit, start } = await loadCourseStart(courseId, lang);
 
   if (!course || !start) {
-    return (
-      <NotFoundPage>
-        <OnboardingNotFound />
-      </NotFoundPage>
-    );
+    return <OnboardingNotFound />;
   }
 
   if (existing) {

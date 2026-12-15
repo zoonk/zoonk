@@ -45,7 +45,7 @@ private struct SpeakingPaperView: View {
   private var content: some View {
     switch paper.state {
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
     case .empty, .failed(.notFound):
       // Main's: a goal with no speaking format has no such page.
       NotFoundView()

@@ -3,7 +3,6 @@ package com.zoonk.android.feature.profile
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,7 +52,9 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.textIconSize
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 
@@ -265,7 +265,7 @@ fun ProfileQuestionBody(
             }
 
             else -> {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SelectionChips {
                     question.options.forEach { option ->
                         ProfileChip(option.label, option.id in draft.picks, enabled) { onChange(draft.toggle(option.id)) }
                     }
@@ -391,7 +391,7 @@ private fun TypedTools(
         lineLimits = TextFieldLineLimits.SingleLine,
     )
     if (draft.typed.isNotEmpty()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SelectionChips {
             draft.typed.forEachIndexed { index, tool ->
                 val remove = { send(latest.draft.removing(tool)) }
                 val name = stringResource(R.string.profile_questions_remove_tool, tool)
@@ -404,7 +404,7 @@ private fun TypedTools(
                         Icon(
                             painterResource(R.drawable.ic_close),
                             contentDescription = null,
-                            Modifier.size(FilterChipDefaults.IconSize * LocalDensity.current.fontScale),
+                            Modifier.size(textIconSize(FilterChipDefaults.IconSize)),
                         )
                     },
                     // The whole chip removes the tool, so TalkBack reads it as that one action.

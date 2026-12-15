@@ -22,6 +22,7 @@ struct SuggestionMark: View {
     case .sparkle:
       Image(systemName: "sparkle")
         .foregroundStyle(.warning)
+        .accessibilityHidden(true)
     case .done:
       StatusMark(status: .done)
     case .alert:
@@ -31,6 +32,7 @@ struct SuggestionMark: View {
     case .symbol(let name):
       Image(systemName: name)
         .foregroundStyle(.mutedForeground)
+        .accessibilityHidden(true)
     case .tile(let name):
       let tileSize = tileSize
       Image(systemName: name)
@@ -38,6 +40,7 @@ struct SuggestionMark: View {
         .foregroundStyle(.warning)
         .frame(width: tileSize, height: tileSize)
         .background(Color.muted, in: .rect(cornerRadius: 8))
+        .accessibilityHidden(true)
         // Its top meets the title's first line, as main's tile starts on the title's edge.
         .alignmentGuide(.firstTextBaseline) { $0[.top] + tileSize * 0.45 }
     }
@@ -109,7 +112,6 @@ struct TodaySuggestionCard<Content: View>: View {
     HStack(alignment: .firstTextBaseline, spacing: 10) {
       if let mark {
         SuggestionMark(kind: mark)
-          .accessibilityHidden(true)
       }
 
       VStack(alignment: .leading, spacing: 12) {
@@ -117,8 +119,7 @@ struct TodaySuggestionCard<Content: View>: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(14)
-    .panel()
+    .noticeCard()
     .layoutBlock(.card)
     .listRowSeparator(.hidden)
     .listRowInsets(.vertical, 0)
@@ -187,9 +188,7 @@ struct SuggestionLine<Mark: View, Summary: View, Action: View>: View {
     }
     // The same room on every side, as main's card: the mark sits as far from its edge as the
     // action from its own.
-    .padding(8)
-    .frame(minHeight: 48)
-    .panel()
+    .noticeCard()
     .layoutBlock(.card)
   }
 }
@@ -477,9 +476,6 @@ struct SuggestionSheet<Content: View>: View {
     // The home indicator's room the sheet adds itself. Until its body is drawn, such as while a
     // plan's suggestion loads, the sheet opens at half the screen.
     .presentationDetents(size.height.map { [.height($0 - homeIndicator)] } ?? [.medium, .large])
-    // A short sheet is glass by default, which lets the page show through its words and fades its
-    // outline buttons; main's sheet is the page's own surface.
-    .presentationBackground(.background)
     .closesOnNavigation()
   }
 }

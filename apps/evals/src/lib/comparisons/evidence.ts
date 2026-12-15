@@ -306,7 +306,15 @@ export function canAdjudicate(
     missingReaderFamilies(manifest, item.votes).length === 0
   );
 }
-export function readerRecords(comparison: Comparison, reads: ReturnType<typeof acceptedReads>) {
+export function readerRecords({
+  comparison,
+  reads,
+  cases,
+}: {
+  comparison: Comparison;
+  reads: ReturnType<typeof acceptedReads>;
+  cases: ReturnType<typeof caseVotes>;
+}) {
   const { manifest } = comparison;
 
   return manifest.readers.map((reader) => {
@@ -319,6 +327,12 @@ export function readerRecords(comparison: Comparison, reads: ReturnType<typeof a
     const opportunities = ownSide.length === 1 ? ballots.filter((record) => record.vote) : [];
 
     const withOwner = (reader.channel === "owner" ? [] : ballots).flatMap((record) => {
+      const ruling = cases.find((entry) => entry.caseId === record.mapping.caseId)?.adjudication;
+
+      if (ruling && record.vote) {
+        return [ruling.direction === record.vote];
+      }
+
       const owner = reads.find(
         (ownerRead) =>
           ownerRead.packet.reader.channel === "owner" &&
