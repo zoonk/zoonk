@@ -176,9 +176,9 @@ async function JourneyWithoutPlan({
   } as const;
 
   return stage === "building" ? (
-    <JourneyBuildingClient {...props} />
+    <JourneyBuildingClient {...props} key={goal.id} />
   ) : (
-    <JourneySetupClient {...props} stage={stage} />
+    <JourneySetupClient {...props} key={goal.id} stage={stage} />
   );
 }
 
@@ -295,6 +295,7 @@ async function JourneyContent() {
       goal={getPlanGoal({ activeGoal, goal })}
       goalId={goal.id}
       goalStatus={goalStatus}
+      key={goal.id}
       language={language}
       lessons={lessons}
       outliningNext={outliningNext}

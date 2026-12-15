@@ -80,12 +80,13 @@ fun GoalSwitcher(
     val explanations = goals.filter { it.kind == LearnerSummaryGoal.Kind.EXPLAIN }
     val selectedId = pending ?: learner.activeGoalId
     val selected = followed.firstOrNull { it.id == selectedId }
-    val viewModel = viewModel { GoalSwitcherViewModel(app) }
+    val viewModel = viewModel { GoalSwitcherViewModel(app.onboarding) }
+    val selectGoal = rememberGoalSelection(app, key = "header-goal")
     var expanded by rememberSaveable { mutableStateOf(false) }
     var makingRoomFor by rememberSaveable { mutableStateOf<String?>(null) }
     VisitOf(viewModel.visit)
     ActOn(viewModel.started) { navigator.open(AppRoute.GoalSetup(it)) }
-    ActOn(viewModel.failed) { app.snackbars.show(it.message) }
+    ActOn(viewModel.failed) { app.snackbars.show(R.string.goal_switcher_start_failed) }
 
     if (makingRoomFor != null) {
         VisitOf(viewModel.makeRoomSheet)
@@ -151,6 +152,7 @@ fun GoalSwitcher(
                 learner.waitingGoals,
                 explanations,
                 hasAccount = !learner.identity.isAnonymous,
+                onSelect = selectGoal,
                 onMakeRoom = { makingRoomFor = it.id },
                 onDismiss = { expanded = false },
                 navigator = navigator,
@@ -199,6 +201,7 @@ private fun MenuItems(
     waiting: List<LearnerSummaryWaitingGoal>,
     explanations: List<LearnerSummaryGoal>,
     hasAccount: Boolean,
+    onSelect: (LearnerSummaryGoal) -> Unit,
     onMakeRoom: (LearnerSummaryWaitingGoal) -> Unit,
     onDismiss: () -> Unit,
     navigator: AppNavigator,
@@ -221,7 +224,7 @@ private fun MenuItems(
                 trailingIcon = if (isSelected) ({ Icon(painterResource(R.drawable.ic_check), contentDescription = null) }) else null,
                 onClick = {
                     onDismiss()
-                    if (!isSelected) viewModel.select(goal.id)
+                    if (!isSelected) onSelect(goal)
                 },
                 modifier = Modifier.semantics { this.selected = isSelected },
             )
@@ -295,17 +298,8 @@ private fun MenuItems(
     )
 }
 
-/** What the switcher couldn't do: switch to a goal, or start a waiting one. */
-enum class SwitcherFailure(
-    @param:StringRes val message: Int,
-) {
-    Switch(R.string.goal_switcher_failed),
-    Start(R.string.goal_switcher_start_failed),
-}
-
 class GoalSwitcherViewModel(
-    private val app: AppContainer,
-    private val onboarding: OnboardingStore = app.onboarding,
+    private val onboarding: OnboardingStore,
 ) : ViewModel() {
     /** This visit to the tab the switcher tops: a goal it started opens, or the sheet says it failed, only on it. */
     val visit = Visit()
@@ -321,8 +315,7 @@ class GoalSwitcherViewModel(
     /** A goal the Make room sheet started: the sheet closes and its setup opens, only while that sheet is the one open. */
     val startedFromSheet = makeRoomSheet.outcome<String>()
 
-    /** A switch or a start that failed on this visit, which the tab's frame says in the app's snackbars. */
-    val failed = visit.outcome<SwitcherFailure>()
+    val failed = visit.outcome<Unit>()
 
     private var starting = false
 
@@ -333,16 +326,6 @@ class GoalSwitcherViewModel(
     val makeRoomFailed get() = makeRoomFailure.value != null
 
     fun forgetMakeRoomFailure() = makeRoomFailure.clear()
-
-    fun select(goalId: UUID) {
-        val session = app.sessions.current
-        val asked = visit.number
-        viewModelScope.launch {
-            val saved = app.switchGoal(goalId)
-            // A switch its session didn't outlive (sign-out, another account) isn't the next learner's to retry.
-            if (saved == false && app.sessions.current == session) failed.send(asked, SwitcherFailure.Switch)
-        }
-    }
 
     /**
      * Starts a goal its card left waiting, then asks its setup; one that didn't start stays listed.
@@ -367,7 +350,7 @@ class GoalSwitcherViewModel(
                 WriteOutcome.Obsolete -> {}
 
                 else -> {
-                    if (pauseGoalId == null) failed.send(asked, SwitcherFailure.Start) else makeRoomFailure.send(asked, Unit)
+                    if (pauseGoalId == null) failed.send(asked, Unit) else makeRoomFailure.send(asked, Unit)
                 }
             }
             pausing = null

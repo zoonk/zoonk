@@ -3882,7 +3882,6 @@ msgstr "Opções da prova"
 
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
-#: src/journey/plan-sections.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/mock/mock-chooser.tsx
 msgctxt "zP4GPk"
@@ -3903,7 +3902,6 @@ msgstr "Novo simulado"
 
 #: src/exam/exam-screen.tsx
 #: src/journey/journey-menu.tsx
-#: src/journey/plan-sections.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "Sobre a prova"
@@ -5208,6 +5206,13 @@ msgid "More"
 msgstr "Mais"
 
 #: src/journey/plan-sections.tsx
+#: src/mock/mock-frame.tsx
+#: src/session/use-block-copy.ts
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Simulado"
+
+#: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
 #: src/topic-outline/far-topic-sheet.tsx
@@ -5225,6 +5230,13 @@ msgstr "Suas aulas"
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "Mapas mentais"
+
+#: src/journey/plan-sections.tsx
+#: src/onboarding/steps-flow.tsx
+#: src/today/today-exam-moment.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Sua prova"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -5407,6 +5419,7 @@ msgstr "Avaliado por nível"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "dau4p7"
 msgid "Not measured yet"
 msgstr "Ainda não medido"
@@ -8409,12 +8422,6 @@ msgid "This one doesn't count."
 msgstr "Este simulado não conta."
 
 #: src/mock/mock-frame.tsx
-#: src/session/use-block-copy.ts
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "Simulado"
-
-#: src/mock/mock-frame.tsx
 msgctxt "9UlLLH"
 msgid "Still handing it in. This is taking longer than usual."
 msgstr "Ainda estamos enviando. Isso está demorando mais que o normal."
@@ -9881,12 +9888,6 @@ msgid "Why you're learning it"
 msgstr "Por que você está aprendendo esse idioma"
 
 #: src/onboarding/steps-flow.tsx
-#: src/today/today-exam-moment.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "Sua prova"
-
-#: src/onboarding/steps-flow.tsx
 #: src/onboarding/steps/date-step.tsx
 msgctxt "P7PLVj"
 msgid "Date"
@@ -10802,6 +10803,12 @@ msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Só {part}"
 
+#. Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.
+#: src/plan/plan-focus.tsx
+msgctxt "7Bd2_g"
+msgid "The subjects you pick come first."
+msgstr "As matérias que você escolher vêm primeiro."
+
 #: src/plan/plan-focus.tsx
 msgctxt "JLgN5q"
 msgid "Subjects to focus on"
@@ -10827,12 +10834,6 @@ msgstr "Remover foco"
 msgctxt "vCf1zw"
 msgid "Where to focus"
 msgstr "Onde focar"
-
-#. Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.
-#: src/plan/plan-focus.tsx
-msgctxt "7Bd2_g"
-msgid "The subjects you pick come first."
-msgstr "As matérias que você escolher vêm primeiro."
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"
@@ -12619,11 +12620,6 @@ msgid "New goal"
 msgstr "Novo objetivo"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.JIzivc"
-msgid "We couldn't switch goals. Try again."
-msgstr "Não conseguimos trocar de objetivo. Tente de novo."
-
-#: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.9_0KQP"
 msgid "We couldn't start this goal. Try again."
@@ -12696,6 +12692,11 @@ msgstr "Ou assine para estudar mais objetivos ao mesmo tempo."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Assinar"
+
+#: src/shell/use-goal-switch.ts
+msgctxt "goalSwitcher.JIzivc"
+msgid "We couldn't switch goals. Try again."
+msgstr "Não conseguimos trocar de objetivo. Tente de novo."
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"

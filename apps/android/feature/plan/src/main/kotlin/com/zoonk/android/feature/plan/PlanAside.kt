@@ -35,11 +35,11 @@ internal fun MoreSection(
     if (tests == null && !lessons && !mindMaps && !exam) return
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_more))
+        if (exam || lessons || mindMaps) SectionHeader(stringResource(R.string.plan_more))
         val rows =
             buildList<@Composable () -> Unit> {
                 tests?.let(::add)
-                if (exam) add { LinkRow(R.drawable.ic_timer, stringResource(R.string.plan_mock_exams)) { open(AppRoute.MockChooser) } }
+                if (exam) add { LinkRow(R.drawable.ic_timer, stringResource(R.string.navigation_mock_exam)) { open(AppRoute.MockChooser) } }
                 if (lessons) {
                     add {
                         LinkRow(
@@ -49,7 +49,7 @@ internal fun MoreSection(
                     }
                 }
                 if (mindMaps) add { LinkRow(R.drawable.ic_lan, stringResource(R.string.plan_mind_maps)) { open(AppRoute.MindMaps()) } }
-                if (exam) add { LinkRow(R.drawable.ic_school, stringResource(R.string.plan_about_exam)) { open(AppRoute.Exam()) } }
+                if (exam) add { LinkRow(R.drawable.ic_school, stringResource(R.string.navigation_exam)) { open(AppRoute.Exam()) } }
             }
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             rows.forEachIndexed { index, row ->

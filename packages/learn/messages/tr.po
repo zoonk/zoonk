@@ -3882,7 +3882,6 @@ msgstr "Sınav seçenekleri"
 
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
-#: src/journey/plan-sections.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/mock/mock-chooser.tsx
 msgctxt "zP4GPk"
@@ -3903,7 +3902,6 @@ msgstr "Yeni deneme sınavı"
 
 #: src/exam/exam-screen.tsx
 #: src/journey/journey-menu.tsx
-#: src/journey/plan-sections.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "Sınav hakkında"
@@ -5208,6 +5206,13 @@ msgid "More"
 msgstr "Diğer"
 
 #: src/journey/plan-sections.tsx
+#: src/mock/mock-frame.tsx
+#: src/session/use-block-copy.ts
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Deneme sınavı"
+
+#: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
 #: src/topic-outline/far-topic-sheet.tsx
@@ -5225,6 +5230,13 @@ msgstr "Derslerin"
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "Zihin haritaları"
+
+#: src/journey/plan-sections.tsx
+#: src/onboarding/steps-flow.tsx
+#: src/today/today-exam-moment.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Sınavın"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -5407,6 +5419,7 @@ msgstr "Düzeye göre puanlanıyor"
 
 #: src/journey/preparation/written-projection.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "dau4p7"
 msgid "Not measured yet"
 msgstr "Henüz ölçülmedi"
@@ -8409,12 +8422,6 @@ msgid "This one doesn't count."
 msgstr "Bu deneme sınavı sayılmıyor."
 
 #: src/mock/mock-frame.tsx
-#: src/session/use-block-copy.ts
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "Deneme sınavı"
-
-#: src/mock/mock-frame.tsx
 msgctxt "9UlLLH"
 msgid "Still handing it in. This is taking longer than usual."
 msgstr "Teslim işlemini henüz tamamlayamadık. Normalden uzun sürüyor."
@@ -9881,12 +9888,6 @@ msgid "Why you're learning it"
 msgstr "Bu dili öğrenme nedenin"
 
 #: src/onboarding/steps-flow.tsx
-#: src/today/today-exam-moment.tsx
-msgctxt "9HjIgh"
-msgid "Your exam"
-msgstr "Sınavın"
-
-#: src/onboarding/steps-flow.tsx
 #: src/onboarding/steps/date-step.tsx
 msgctxt "P7PLVj"
 msgid "Date"
@@ -10802,6 +10803,12 @@ msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Yalnızca {part}"
 
+#. Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.
+#: src/plan/plan-focus.tsx
+msgctxt "7Bd2_g"
+msgid "The subjects you pick come first."
+msgstr "Seçtiğin branşlar önce çalışılır."
+
 #: src/plan/plan-focus.tsx
 msgctxt "JLgN5q"
 msgid "Subjects to focus on"
@@ -10827,12 +10834,6 @@ msgstr "Odağı kaldır"
 msgctxt "vCf1zw"
 msgid "Where to focus"
 msgstr "Odaklanacağın alanlar"
-
-#. Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.
-#: src/plan/plan-focus.tsx
-msgctxt "7Bd2_g"
-msgid "The subjects you pick come first."
-msgstr "Seçtiğin branşlar önce çalışılır."
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"
@@ -12619,11 +12620,6 @@ msgid "New goal"
 msgstr "Yeni hedef"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.JIzivc"
-msgid "We couldn't switch goals. Try again."
-msgstr "Hedefini değiştiremedik. Tekrar dene."
-
-#: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.9_0KQP"
 msgid "We couldn't start this goal. Try again."
@@ -12696,6 +12692,11 @@ msgstr "Ya da aynı anda daha fazla hedef üzerinde çalışmak için abone ol."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Abone ol"
+
+#: src/shell/use-goal-switch.ts
+msgctxt "goalSwitcher.JIzivc"
+msgid "We couldn't switch goals. Try again."
+msgstr "Hedefini değiştiremedik. Tekrar dene."
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"

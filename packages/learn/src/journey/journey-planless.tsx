@@ -74,7 +74,11 @@ export function JourneySetup({
       </PageSection>
 
       {paused ? (
-        <ResumeGoalBar onResume={() => goalStatus.onSetStatus("active")} />
+        <ResumeGoalBar
+          activeGoals={goalStatus.activeGoals}
+          limited={goalStatus.limited}
+          onResume={() => goalStatus.onSetStatus("active")}
+        />
       ) : (
         <BottomBar>
           <BottomBarActions>
@@ -114,6 +118,14 @@ export function JourneyBuilding({
           </GenerationTimelineDescription>
         </GenerationWait>
       </section>
+
+      {goalStatus.status === "paused" && (
+        <ResumeGoalBar
+          activeGoals={goalStatus.activeGoals}
+          limited={goalStatus.limited}
+          onResume={() => goalStatus.onSetStatus("active")}
+        />
+      )}
     </Page>
   );
 }

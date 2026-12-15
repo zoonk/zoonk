@@ -175,6 +175,57 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await page.context().close();
   });
 
+  test("a refused resume works on returning to Plan after pausing another goal", async ({
+    browser,
+  }) => {
+    const { user } = await createLearnerFollowing(3);
+
+    const paused = await goalFixture({
+      status: "paused",
+      title: "Learn photography",
+      userId: user.id,
+    });
+
+    await planFixture({ goalId: paused.id });
+
+    await prisma.userLearningProfile.update({
+      data: { activeGoalId: paused.id },
+      where: { userId: user.id },
+    });
+
+    const page = await openAs(browser, user);
+    const resume = page.getByRole("button", { exact: true, name: "Resume" });
+    await page.goto("/plan");
+    await resume.click();
+    await page.getByRole("button", { exact: true, name: "Your goals" }).click();
+    await page.getByRole("menuitemradio", { name: "Followed goal 2" }).click();
+    const switcher = page.getByRole("button", { name: /^Followed goal 2.*Switch goal$/u });
+
+    await expect(switcher).toBeVisible();
+
+    await page.getByRole("button", { name: "Plan options" }).click();
+    await page.getByRole("menuitem", { name: "Pause goal" }).click();
+
+    await expect(resume).toBeVisible();
+
+    await switcher.click();
+    await page.getByRole("menuitemradio", { name: /Learn photography/u }).click();
+
+    await expect(
+      page.getByRole("button", { name: /^Learn photography.*Switch goal$/u }),
+    ).toBeVisible();
+
+    await resume.click();
+
+    await expect(resume).toBeHidden();
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: paused.id } }),
+    ).resolves.toMatchObject({ status: "active" });
+
+    await page.context().close();
+  });
+
   test("the waiting goal sits in the goal switcher, waiting for room on Free and started from there with Plus", async ({
     browser,
   }) => {
