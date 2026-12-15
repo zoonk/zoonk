@@ -110,6 +110,89 @@ export const TEST_CASES: TestCase<CheckReadingExpected, CheckReadingEvalInput>[]
     },
   },
   {
+    /** The written test is graded on its "registro formal culto da Língua Portuguesa": no subject. */
+    expected: { counts: [], missing: [] },
+    id: "pt-cgu-2026-graded-language",
+    userInput: {
+      documents: [
+        {
+          title: "Edital nº 1 – CGU – AFFC, de 8 de outubro de 2026 (Versão atualizada)",
+          url: "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf",
+        },
+        {
+          title: "Edital nº 3 – Retificação do subitem 13.14 do Edital nº 1",
+          url: "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/73234D1D0E80CD1BBF1DCDDF568C6DE78C7CE7E6FDD42386520B685E49290810.pdf",
+        },
+        {
+          title:
+            "Edital nº 2 – Retificação do subitem 6.2.4 e do Anexo I – Cronograma Previsto do Edital nº 1",
+          url: "https://cdn.cebraspe.org.br/concursos/cgu_26_affc/arquivos/8CC969EF9F81DD9088CC93655FE2734C95419BE8A9285A887D96D915605D867C.pdf",
+        },
+        {
+          title: "Concursos Públicos — Controladoria-Geral da União",
+          url: "https://www.gov.br/cgu/pt-br/acesso-a-informacao/concursos/concursos-publicos",
+        },
+      ],
+      exam: "Concurso CGU",
+      subjects: [
+        ...uncounted([
+          "Estado, Democracia, Direitos e Ciência Política",
+          "Sociedade Brasileira, Desigualdades, Diversidade e Desenvolvimento",
+          "Ética Pública e Responsabilidade Profissional",
+          "Administração Pública e Fundamentos de Políticas Públicas",
+          "Fundamentos de Governança, Riscos e Integridade Pública e Privada",
+          "Fundamentos de Transparência, Ouvidoria e Participação Social",
+          "Fundamentos de Direito Público Aplicado, Controle e Responsabilização",
+          "Fundamentos de Evidências, Dados e Inteligência Artificial",
+          "Fundamentos de Auditoria Governamental e Atuação Integrada da CGU",
+        ]),
+        {
+          headings: [
+            "Auditoria Governamental: Avaliação, Consultoria e Apuração",
+            "Finanças Públicas, Orçamento e Contabilidade Pública",
+            "Políticas Públicas e Métodos de Investigação e Avaliação",
+            "Auditoria de Contratações, Transferências e Execução de Recursos",
+            "Integridade, Transparência e Responsabilização Aplicadas ao Controle Público",
+          ],
+          name: "Auditoria",
+          questions: 90,
+        },
+        {
+          headings: [
+            "Estatística, Programação e Análise de Dados",
+            "Engenharia, Arquitetura e Governança de Dados",
+            "Aprendizado de Máquina e Inteligência Artificial",
+            "Operação, Governança e Gestão de Soluções de Dados e IA",
+          ],
+          name: "Tecnologia da Informação – Ciência de Dados",
+          questions: 90,
+        },
+        {
+          headings: [
+            "Redes, Sistemas e Plataformas de Dados",
+            "Computação em Nuvem, Virtualização e Automação",
+            "Cibersegurança, Privacidade e Continuidade de Serviços",
+            "Operação, Governança e Gestão de Serviços Digitais",
+          ],
+          name: "Tecnologia da Informação – Infraestrutura de TI",
+          questions: 90,
+        },
+        {
+          headings: [
+            "Engenharia de Software e Programação",
+            "Arquitetura e Integração de Sistemas",
+            "Persistência, Integração e Proteção de Dados",
+            "Desenvolvimento Seguro, Qualidade e Gestão da Entrega",
+          ],
+          name: "Tecnologia da Informação – Desenvolvimento de Sistemas",
+          questions: 90,
+        },
+        { name: "Prova discursiva", questions: null },
+      ],
+      total: 170,
+    },
+  },
+  {
     expected: { counts: [], missing: [] },
     id: "en-sat-complete",
     userInput: {
