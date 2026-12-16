@@ -157,9 +157,9 @@ describe(compareMindMapText, () => {
     });
 
     const german = compareMindMapText({
-      expected: ["Die Größe eines Atoms"],
+      expected: ["Die Größe eines Atoms", "Seine Masse und seine Maße"],
       language: "de",
-      transcript: ["DIE GRÖSSE EINES ATOMS"],
+      transcript: ["DIE GRÖSSE EINES ATOMS", "Seine Masse und seine Maße"],
     });
 
     expect(turkish).toStrictEqual({ missing: [], passed: true, unknown: [] });

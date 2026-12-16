@@ -63,13 +63,12 @@ function createSpeller(expected: ReadonlySet<string>): (word: string) => string[
   );
 
   return (word) => {
-    const parts = word.match(NUMBER_OR_LETTERS_PATTERN) ?? [];
-
-    if (expected.has(word) || !parts.every((part) => expected.has(part))) {
-      return [capitals.get(word) ?? word];
+    if (expected.has(word)) {
+      return [word];
     }
 
-    return parts;
+    const parts = word.match(NUMBER_OR_LETTERS_PATTERN) ?? [];
+    return parts.every((part) => expected.has(part)) ? parts : [capitals.get(word) ?? word];
   };
 }
 
