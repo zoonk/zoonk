@@ -82,6 +82,7 @@ export const instant = {
         day: null,
         draft: null,
         error: null,
+        focus: null,
         from: null,
         goal: null,
         lesson: null,

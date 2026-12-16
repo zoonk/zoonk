@@ -129,7 +129,7 @@ function AreaChoice({
   );
 }
 
-function FocusChoices({ onSaved }: { onSaved: () => void }) {
+function FocusChoices({ onSaved, showHint }: { onSaved: () => void; showHint: boolean }) {
   const t = useExtracted();
   const format = useFormatter();
   const formId = useId();
@@ -169,13 +169,15 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   return (
     <>
       <DrawerContent className="flex flex-col gap-5 pt-2" ref={choice.observe}>
-        <DrawerDescription>
-          {t({
-            description:
-              "Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.",
-            message: "The subjects you pick come first.",
-          })}
-        </DrawerDescription>
+        {showHint && (
+          <DrawerDescription>
+            {t({
+              description:
+                "Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.",
+              message: "The subjects you pick come first.",
+            })}
+          </DrawerDescription>
+        )}
         {plan.focusTest && testHref && <FocusTestLink focusTest={plan.focusTest} href={testHref} />}
         <form
           id={formId}
@@ -245,10 +247,12 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   );
 }
 
-function FocusSheet({
+export function FocusSheet({
+  goalName,
   onOpenChange,
   open,
 }: {
+  goalName?: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {
@@ -258,19 +262,16 @@ function FocusSheet({
     <Drawer onOpenChange={onOpenChange} open={open}>
       <DrawerPopup>
         <SheetHeader>
-          <DrawerTitle>{t("Where to focus")}</DrawerTitle>
+          <div className="flex flex-col gap-1">
+            <DrawerTitle>{t("Where to focus")}</DrawerTitle>
+            {goalName && <DrawerDescription>{goalName}</DrawerDescription>}
+          </div>
         </SheetHeader>
 
-        {open && <FocusChoices onSaved={() => onOpenChange(false)} />}
+        {open && <FocusChoices onSaved={() => onOpenChange(false)} showHint={!goalName} />}
       </DrawerPopup>
     </Drawer>
   );
-}
-
-/** Already open, for a link to the Plan that asks for it. */
-export function ArrivalFocusSheet() {
-  const [open, setOpen] = useState(true);
-  return <FocusSheet onOpenChange={setOpen} open={open} />;
 }
 
 function useFocusNames(): string | null {
