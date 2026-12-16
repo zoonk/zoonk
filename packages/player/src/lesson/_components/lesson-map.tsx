@@ -2,6 +2,7 @@
 
 import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/lesson-map";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -10,6 +11,8 @@ import { type IdeaSlot, getIdeaSlots, getSlotRows } from "../_utils/idea-slots";
 import { LessonIconImage } from "./lesson-icon";
 
 type MapIdea = LessonMapData["ideas"][number];
+
+const BRAND_NAME = "Zoonk";
 
 function IdeaContent({ idea, number }: { idea: MapIdea; number: number }) {
   return (
@@ -160,7 +163,7 @@ function NestingNote() {
   const t = useExtracted();
 
   return (
-    <p className="text-muted-foreground mt-4 text-start text-sm">
+    <p className="text-muted-foreground me-auto text-start text-sm">
       {t({
         description:
           "Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population.",
@@ -170,11 +173,28 @@ function NestingNote() {
   );
 }
 
+/** The brand's mark, as a drawn map's picture carries it: small and soft, in the bottom end corner. */
+function MapMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="text-faint flex items-center gap-1 text-xs font-semibold tracking-tight"
+      data-slot="lesson-map-mark"
+    >
+      <ZoonkLogo className="size-3.5" />
+      {BRAND_NAME}
+    </span>
+  );
+}
+
 export function LessonMap({ map, title }: { map: LessonMapData; title: string }) {
   return (
     <div className="w-full" data-shape={map.shape} data-slot="lesson-map">
       <MindMap ideas={map.ideas} title={title} />
-      {map.shape === "nested" && <NestingNote />}
+      <div className="mt-4 flex items-end justify-end gap-4">
+        {map.shape === "nested" && <NestingNote />}
+        <MapMark />
+      </div>
     </div>
   );
 }
