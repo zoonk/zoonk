@@ -71,7 +71,6 @@ internal fun PlanActivities(
 internal fun PlanPractice(
     page: PlanEditorState,
     edits: PlanEdits,
-    modifier: Modifier = Modifier,
 ) {
     val practice = page.plan.steering.practice
     val asked = edits.asked(PlanPart.Practice).filterIsInstance<PlanOp.Practice>().firstOrNull()
@@ -87,10 +86,35 @@ internal fun PlanPractice(
                 edits.change(PlanPart.Practice, listOf(PlanOp.Practice(it.value)), null)
             }
         },
-        modifier = modifier,
         pending = edits.isPending(PlanPart.Practice),
     )
 }
+
+@Composable
+internal fun PlanReview(
+    page: PlanEditorState,
+    edits: PlanEdits,
+) {
+    val review = page.plan.steering.review
+    val asked = edits.asked(PlanPart.Review).filterIsInstance<PlanOp.Review>().firstOrNull()
+    val off = asked?.off ?: review.off
+    SelectRow(
+        icon = LearnKind.Review.icon,
+        label = stringResource(R.string.session_block_review),
+        shown = reviewLabel(off),
+        options = listOf(false, true),
+        optionLabel = { reviewLabel(it) },
+        onPick = {
+            if (it != off || review.until != null) {
+                edits.change(PlanPart.Review, listOf(PlanOp.Review(it, until = null)), null)
+            }
+        },
+        pending = edits.isPending(PlanPart.Review),
+    )
+}
+
+@Composable
+private fun reviewLabel(off: Boolean) = stringResource(if (off) R.string.plan_off else R.string.plan_on)
 
 @Composable
 internal fun PlanMockCadence(

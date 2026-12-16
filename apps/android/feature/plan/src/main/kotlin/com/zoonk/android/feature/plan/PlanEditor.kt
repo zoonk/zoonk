@@ -351,8 +351,12 @@ internal fun ColumnScope.PlanEditorBody(
         if (page.isExam) {
             PlanExamSettings(page, edits, drafts) { Modifier.section(it) }
         } else {
-            PlanPractice(page, edits, Modifier.bleed(LIST_ITEM_INSET))
-            if (edits.hasFailed(PlanPart.Practice)) SaveFailedText()
+            Column(Modifier.bleed(LIST_ITEM_INSET)) {
+                PlanPractice(page, edits)
+                ListDivider()
+                PlanReview(page, edits)
+            }
+            if (studyParts.any(edits::hasFailed)) SaveFailedText()
         }
         PlanBases(page, edits, drafts)
         page.variety?.let { variety ->
@@ -572,6 +576,9 @@ internal fun ChoiceRow(
     )
 }
 
+/** The rows for what comes between lessons, which say a failed save once under their list. */
+private val studyParts = listOf(PlanPart.Practice, PlanPart.Review, PlanPart.Mocks, PlanPart.Writing)
+
 internal fun hasPlanChoices(page: PlanEditorState): Boolean = page.plan.state != Plan.State.FINISHED
 
 /**
@@ -598,6 +605,7 @@ private fun PlanExamSettings(
             if (canChooseFocus(page.plan)) add { FocusRow(page, edits) }
             ofOne.forEach { choice -> add { key(choice.group) { ExamChoiceRow(choice, edits, choiceModifier(choice)) } } }
             add { PlanPractice(page, edits) }
+            add { PlanReview(page, edits) }
             if (page.plan.steering.mocks != null) add { PlanMockCadence(page, edits) }
             if (page.plan.writtenPractice != null) add { PlanWrittenPractice(page, edits) }
         }
@@ -612,7 +620,7 @@ private fun PlanExamSettings(
             KeepStudyingRow(page, edits, Modifier)
         }
         if (edits.hasFailed(PlanPart.ExamChoices) && several.isEmpty()) SaveFailedText()
-        if (edits.hasFailed(PlanPart.Practice) || edits.hasFailed(PlanPart.Mocks) || edits.hasFailed(PlanPart.Writing)) SaveFailedText()
+        if (studyParts.any(edits::hasFailed)) SaveFailedText()
     }
     several.forEach { choice -> key(choice.group) { ExamChoiceSection(choice, edits, choiceModifier(choice)) } }
     if (edits.hasFailed(PlanPart.ExamChoices) && several.isNotEmpty()) SaveFailedText()

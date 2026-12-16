@@ -6,6 +6,7 @@ import com.zoonk.api.models.PathPlanOperationAddMockTurns
 import com.zoonk.api.models.PathPlanOperationFocusAreas
 import com.zoonk.api.models.PathPlanOperationOutput
 import com.zoonk.api.models.PathPlanOperationReduceAreas
+import com.zoonk.api.models.PathPlanOperationRemoveMockTurns
 import com.zoonk.api.models.PathPlanOperationRestoreActivities
 import com.zoonk.api.models.PathPlanOperationRestoreAreas
 import com.zoonk.api.models.PathPlanOperationSetAim
@@ -92,6 +93,11 @@ sealed interface PlanOp {
 
     data class AddMockTurns(
         val turns: List<PlanSteeringMocksTurnsInner>,
+    ) : PlanOp
+
+    /** The days of the dated mock exams a change takes out. */
+    data class RemoveMockTurns(
+        val froms: List<LocalDate>,
     ) : PlanOp
 
     /** `easier`, `standard` or `harder`. */
@@ -239,6 +245,10 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
             PlanOp.AddMockTurns(json.objects("turns").map { ApiJson.decodeFromJsonElement(it) })
         }
 
+        "removeMockTurns" -> {
+            PlanOp.RemoveMockTurns(json.strings("froms").map(LocalDate::parse))
+        }
+
         "setDifficultyBias" -> {
             PlanOp.DifficultyBias(json.string("bias").orEmpty())
         }
@@ -365,6 +375,15 @@ fun PlanOp.toOperation(): PathPlanOperation? =
         is PlanOp.AddMockTurns -> {
             PathPlanOperation.PathPlanOperationAddMockTurnsValue(
                 PathPlanOperationAddMockTurns(PathPlanOperationAddMockTurns.Kind.ADD_MOCK_TURNS, turns),
+            )
+        }
+
+        is PlanOp.RemoveMockTurns -> {
+            PathPlanOperation.PathPlanOperationRemoveMockTurnsValue(
+                PathPlanOperationRemoveMockTurns(
+                    froms.map { it.toKotlinLocalDate() },
+                    PathPlanOperationRemoveMockTurns.Kind.REMOVE_MOCK_TURNS,
+                ),
             )
         }
 

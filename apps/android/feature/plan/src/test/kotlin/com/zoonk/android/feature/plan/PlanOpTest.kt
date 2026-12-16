@@ -34,6 +34,7 @@ class PlanOpTest {
                 PlanOp.MockCadence("weekly") to """{"kind":"setMockCadence","cadence":"weekly"}""",
                 PlanOp.AddMockTurns(listOf(PlanSteeringMocksTurnsInner(null, kotlinx.datetime.LocalDate(2026, 12, 18)))) to
                     """{"kind":"addMockTurns","turns":[{"day":null,"from":"2026-12-18"}]}""",
+                PlanOp.RemoveMockTurns(listOf(LocalDate.of(2026, 12, 18))) to """{"kind":"removeMockTurns","froms":["2026-12-18"]}""",
                 PlanOp.DifficultyBias("harder") to """{"kind":"setDifficultyBias","bias":"harder"}""",
                 PlanOp.WrittenCadence("finalWeeks") to """{"kind":"setWrittenCadence","cadence":"finalWeeks"}""",
                 PlanOp.FullCourse(true) to """{"kind":"setFullCourse","fullCourse":true}""",

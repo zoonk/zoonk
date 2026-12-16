@@ -121,8 +121,9 @@ fun noticeDayText(
     )
 }
 
+/** Learners date a mock by its weekday, and a move names two days in one sentence. */
 @Composable
-private fun mockDates(op: PlanOp.AddMockTurns) = joinList(op.turns.map { longDate(it.from.toJavaLocalDate()) })
+private fun mockDates(days: List<LocalDate>) = joinList(days.map { formatDate(it, currentLocale(), DateStyle.WeekdayDay) })
 
 @Composable
 private fun datedWords(
@@ -205,7 +206,11 @@ private fun operationQuestion(op: PlanOp): String? =
         }
 
         is PlanOp.AddMockTurns -> {
-            stringResource(R.string.plan_ask_mock_dates, mockDates(op))
+            stringResource(R.string.plan_ask_mock_dates, mockDates(op.turns.map { it.from.toJavaLocalDate() }))
+        }
+
+        is PlanOp.RemoveMockTurns -> {
+            stringResource(R.string.plan_ask_remove_mock_dates, mockDates(op.froms))
         }
 
         is PlanOp.DifficultyBias -> {
@@ -315,7 +320,11 @@ private fun operationStatement(op: PlanOp): String =
         }
 
         is PlanOp.AddMockTurns -> {
-            stringResource(R.string.plan_change_mock_dates, mockDates(op))
+            stringResource(R.string.plan_change_mock_dates, mockDates(op.turns.map { it.from.toJavaLocalDate() }))
+        }
+
+        is PlanOp.RemoveMockTurns -> {
+            stringResource(R.string.plan_change_remove_mock_dates, mockDates(op.froms))
         }
 
         is PlanOp.DifficultyBias -> {

@@ -115,12 +115,22 @@ class TutorScreenshots {
             """{"kind":"setPractice","amount":"off","until":null},{"kind":"setReview","off":true,"until":"2026-12-18"}""",
         )
 
+    @Test
+    @Config(qualifiers = "w390dp-h844dp-xhdpi")
+    fun movedMock() =
+        captureDatedMocks(
+            "tutor-moved-mock",
+            "Move my Friday mock to Saturday.",
+            """{"kind":"removeMockTurns","froms":["2026-12-18"]}""",
+            mocks = """{"kind":"addMockTurns","turns":[{"day":null,"from":"2026-12-19"}]}""",
+        )
+
     private fun captureDatedMocks(
         name: String,
         question: String,
         changes: String,
+        mocks: String = """{"kind":"addMockTurns","turns":[{"day":1,"from":"2026-12-17"},{"day":2,"from":"2026-12-18"}]}""",
     ) {
-        val mocks = """{"kind":"addMockTurns","turns":[{"day":1,"from":"2026-12-17"},{"day":2,"from":"2026-12-18"}]}"""
         val change = planChange(operations = "[$changes,$mocks]", status = "proposed")
         val reply =
             turn(
@@ -494,6 +504,7 @@ class TutorScreenshots {
                 effect = effect(removed = 3, topics = listOf("Loops")),
             ),
             planChange(operations = """[{"kind":"setPractice","amount":"more","until":null}]"""),
+            planChange(operations = """[{"kind":"removeMockTurns","froms":["2026-12-18","2026-12-19"]}]""", status = "proposed"),
             planChange(operations = """[{"kind":"setDifficultyBias","bias":"harder"}]""", status = "declined"),
             planChange(operations = """[{"kind":"setDifficultyBias","bias":"easier"}]""", status = "replaced"),
             planChange(

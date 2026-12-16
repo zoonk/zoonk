@@ -240,6 +240,8 @@
     <string name="plan_change_mock_off">No mock exams on their own.</string>
     <string name="plan_change_mock_usual">Mock exams at the usual pace.</string>
     <string name="plan_change_mock_dates">Full mock exam on %1$s.</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days, such as "Friday, December 18". -->
+    <string name="plan_change_remove_mock_dates">No full mock exam on %1$s.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">Harder lessons from now on.</string>
     <string name="plan_change_easier">Easier lessons from now on.</string>
@@ -364,8 +366,10 @@
     <string name="plan_tool_writing_setup">Adding a setup lesson</string>
     <string name="plan_tool_writing_setup_phase">Writing the setup for your device</string>
     <string name="plan_tool_device">Your device</string>
-    <!-- [setting] The choice that takes practice or mock exams out of the plan. -->
+    <!-- [setting] The choice that takes practice, the daily review or mock exams out of the plan. One word serves all three settings, so it agrees with none of them. -->
     <string name="plan_off">Off</string>
+    <!-- [setting] The choice that keeps the daily review in the plan. -->
+    <string name="plan_on">On</string>
     <!-- [setting] How much practice the plan has: less than usual. -->
     <string name="plan_less">Less</string>
     <!-- [setting] How much practice the plan has: more than usual. -->
@@ -466,6 +470,8 @@
     <string name="plan_ask_mock_off">No mock exams on their own?</string>
     <string name="plan_ask_mock_usual">Mock exams at the usual pace?</string>
     <string name="plan_ask_mock_dates">Full mock exam on %1$s?</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days, such as "Friday, December 18". -->
+    <string name="plan_ask_remove_mock_dates">No full mock exam on %1$s?</string>
     <string name="plan_ask_harder">Harder lessons?</string>
     <string name="plan_ask_easier">Easier lessons?</string>
     <string name="plan_ask_usual_difficulty">Back to the usual difficulty?</string>
