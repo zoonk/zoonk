@@ -22,7 +22,7 @@ export type MockTile = {
 };
 
 const TILE_CLASS = cn(
-  "bg-muted/60 hover:bg-muted press has-focus-visible:ring-ring/50 has-data-checked:inset-ring-foreground flex min-h-20 cursor-pointer flex-col items-stretch justify-between gap-3 rounded-xl p-3 leading-normal font-normal [--press-scale:0.99] has-focus-visible:ring-[3px] has-data-checked:inset-ring-2",
+  "bg-muted/60 hover:bg-muted press has-focus-visible:ring-ring/50 has-data-checked:inset-ring-foreground relative flex min-h-20 cursor-pointer flex-col items-stretch justify-between gap-3 rounded-xl p-3 leading-normal font-normal [--press-scale:0.99] has-focus-visible:ring-[3px] has-data-checked:inset-ring-2",
   CHOICE_CARD_PICKED_CLASS,
 );
 
@@ -75,13 +75,16 @@ export function MockTiles({
             data-slot="mock-tile"
             key={tile.value}
           >
-            <span className="sr-only">
-              <RadioGroupItem value={tile.value} />
-            </span>
+            <RadioGroupItem
+              className="absolute inset-0 aspect-auto size-auto opacity-0"
+              value={tile.value}
+            />
 
             <span className="flex flex-col gap-0.5">
               <span className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 text-sm font-medium wrap-break-word">{tile.label}</span>
+                <span className="min-w-0 text-sm font-medium text-balance wrap-break-word">
+                  {tile.label}
+                </span>
                 {tile.lastPercent !== undefined && <LastPercent percent={tile.lastPercent} />}
               </span>
               {tile.day && <span className="text-muted-foreground text-xs">{tile.day}</span>}
