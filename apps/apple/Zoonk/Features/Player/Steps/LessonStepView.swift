@@ -270,7 +270,6 @@ struct ExplanationStepView: View {
 /// learner's page, right above the button that shows the next one.
 struct WorkedExampleStepView: View {
   @Environment(\.isPaneSplit) private var isPaneSplit
-  @Environment(\.legibilityWeight) private var legibilityWeight
 
   let step: LessonStep
   let content: WorkedExampleContent
@@ -308,7 +307,7 @@ struct WorkedExampleStepView: View {
     NumberedRows(Array(content.steps.prefix(shown)), divided: false) { solved in
       LessonTextBlocks(solved.text)
       if let math = solved.math {
-        Text(LessonMath.typeset(math), legibility: legibilityWeight)
+        DisplayFormula(inline: LessonMath.typeset(math))
       }
     }
     .announcesStatus(newestStep)

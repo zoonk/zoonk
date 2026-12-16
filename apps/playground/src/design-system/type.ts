@@ -103,14 +103,14 @@ export const TYPE_ROLES: readonly TypeRole[] = [
     className: "font-mono text-xs tabular-nums",
     name: "Mono",
     sample: "MON, OCT 26 · 3 lessons · 11 min",
-    use: "Data that lines up: minutes, counts, dates, eyebrows, a row's trailing value.",
+    use: "Comparable figures and compact facts such as durations, counts and dates.",
   },
 ];
 
 export const TYPE_RULES: readonly string[] = [
   "Geist for words, Geist Mono for data (`font-sans`, `font-mono`); no other family. Writing and quoting are words too: an essay's box, a typed answer and a quoted source are Geist, never a serif.",
   "The one exception is a formula: KaTeX's MathML keeps a math face, a serif, because math has its own conventions (italic variables, upright operators, fractions, stretchy brackets) that Geist can't set. Numbers in a sentence stay in the sentence's face; only real formulas take it.",
-  "Readouts are Geist with tabular figures; Geist Mono stays for standalone data in rows, eyebrows and facts lines. A number inside a sentence stays in the sentence's face.",
+  "Use Geist with tabular figures for large readouts and every value in a list of settings or properties, including dates. Keep a whole phrase in the text face. Use Geist Mono for figures people compare, like mock durations, and compact data like a date beside a result or a points amount in a facts line.",
   "Every size is a role's. No screen writes one (`text-[…]`), except a readout's 40 and 56px.",
   "Three weights, by name: 400 (`font-normal`), 500 (`font-medium`), 600 (`font-semibold`). No code writes a weight as a number; a button's label is 500 at every size.",
   "Three levels of type in a block at most: the main thing, its supporting line, its meta.",

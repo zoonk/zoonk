@@ -11,6 +11,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { NumberedLine } from "@zoonk/learn/_components/numbered-line";
 import {
   TaskAside,
   TaskAsideContent,
@@ -62,20 +63,12 @@ function WorkedExampleRecap({
           const key = `step-${index}`;
 
           return (
-            <li className={cn("flex gap-2.5", RECAP_TEXT_CLASS)} key={key}>
-              <span
-                aria-hidden="true"
-                className="text-muted-foreground font-mono text-xs leading-6 tabular-nums"
-              >
-                {index + 1}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <RichTextBlocks mark={mark} text={line.text} />
-                {line.math && (
-                  <RichInlineSegments segments={[{ kind: "displayMath", text: line.math }]} />
-                )}
-              </div>
-            </li>
+            <NumberedLine className={RECAP_TEXT_CLASS} key={key} number={index + 1} size="row">
+              <RichTextBlocks mark={mark} text={line.text} />
+              {line.math && (
+                <RichInlineSegments segments={[{ kind: "displayMath", text: line.math }]} />
+              )}
+            </NumberedLine>
           );
         })}
       </ol>
