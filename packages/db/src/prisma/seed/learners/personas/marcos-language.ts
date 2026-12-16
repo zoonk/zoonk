@@ -21,7 +21,7 @@ const marcos: SeedLearner = {
           explanation: "A caução é um preço, então é how much.",
           format: "fillBlank",
           misconception: "Usou how many para preço",
-          question: "How [BLANK] is the deposit?",
+          question: "Complete a pergunta",
         },
         status: "fixed",
       },

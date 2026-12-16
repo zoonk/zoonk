@@ -264,8 +264,7 @@ private struct TodayPreparing: View {
           },
           restart: { [onboarding, goalID] in try await onboarding.writeGoal(goalID: goalID) },
           readResult: readUntilShown,
-          leading: { EmptyView() },
-          trailing: { EmptyView() })
+          leading: { EmptyView() })
       }
     }
     .loads(setup, refreshable: false)

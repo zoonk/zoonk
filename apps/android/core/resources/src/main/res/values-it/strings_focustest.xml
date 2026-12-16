@@ -50,7 +50,6 @@
   "focustest_title_skips": "f028e391cbd2550b3399b2dbb5528b93073f252a0324da7f6a1292fdd2c376e3",
   "focustest_title_suggests": "b69e7f496c45f14cde1a5d632af5728d95dcedcafd45b8d437266ac97abca0f3",
   "focustest_undo": "4ffe5160c5a135d949d77a4065b554b1960e9db4f2ae5dc6169ef795b47478a2",
-  "focustest_update_plan": "45c275afe1036c5cd816e6ffbcc831abac8975e61e7f6b6ddbd5b656ab8db779",
   "focustest_written_not_checked": "589f86c7ce047ef248b54ca9f70a94e1eedf171c7d3138654263c9a049f9683c"
 }
 -->
@@ -87,7 +86,6 @@
     <string name="focustest_proposal_title">Vuoi dedicare più tempo a queste materie?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
     <string name="focustest_proposal_picked">Scelti in base alle tue risposte e a quanto contano nel tuo esame.</string>
-    <string name="focustest_update_plan">Aggiorna il mio piano</string>
     <string name="focustest_proposal_applied">Ora il tuo piano dedica più tempo a queste materie.</string>
     <string name="focustest_proposal_declined">Il tuo piano resta com’era.</string>
     <string name="focustest_proposal_undone">Modifica annullata. Il tuo piano è tornato com’era.</string>

@@ -11,6 +11,7 @@ import { matchActivityCredit } from "../library/activities/match-attempts";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { gradeChallengePath } from "../library/challenges/challenge-run";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
+import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
 import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
 import { type LessonStepAnswer } from "./contract";
@@ -183,7 +184,9 @@ function describeExerciseAnswer({
         ? findOptionText(exercise.content.options, answer.selectedOptionId)
         : null;
     case "fillBlank":
-      return answer.userAnswers.join(", ");
+      return "template" in exercise.content
+        ? fillBlankSentence(exercise.content.template, answer.userAnswers)
+        : null;
     case "matchColumns":
       return answer.userPairs.map((pair) => `${pair.left} → ${pair.right}`).join("; ");
     case "translation":

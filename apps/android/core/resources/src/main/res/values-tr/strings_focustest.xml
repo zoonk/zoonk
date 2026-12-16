@@ -50,7 +50,6 @@
   "focustest_title_skips": "86f4672a930f4521b517153d616987d81475b9ec6016865aa2f59e809fc9ca0b",
   "focustest_title_suggests": "811156a3092b040e08c77a0e0a56bc3612e8db3d5d09df0122098bde8a10cf3a",
   "focustest_undo": "efa5d5e01fc1676d4e4dce902f235c6f6af084da573cd62a08740f9563270a86",
-  "focustest_update_plan": "4819c5f34950b937ddf4ea7155df03df15b0821172bb029df3b0470141fd4b3c",
   "focustest_written_not_checked": "c6f25db5621de729ee767daa64ded61fa9f207c7ee56e3e5b87fd78dae24db6e"
 }
 -->
@@ -86,7 +85,6 @@
     <string name="focustest_proposal_title">Bu branşlara daha fazla zaman ayıralım mı?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
     <string name="focustest_proposal_picked">Bu seçim, verdiğin cevaplara ve sınavında her branştan kaç soru çıktığına dayanıyor.</string>
-    <string name="focustest_update_plan">Planımı güncelle</string>
     <string name="focustest_proposal_applied">Planın artık bu branşlara daha fazla zaman ayırıyor.</string>
     <string name="focustest_proposal_declined">Planın olduğu gibi kalıyor.</string>
     <string name="focustest_proposal_undone">Geri alındı. Planın önceki hâline döndü.</string>

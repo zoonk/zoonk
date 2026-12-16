@@ -50,7 +50,6 @@
   "focustest_title_skips": "63e5d3537639c77d594812df4bc265edb045979e9970d1f1f6fb2a72d3fd0ee5",
   "focustest_title_suggests": "5722a68f92a38f4ddcad19e077bf6ec7b91e213a0fda066fbe7965da3e1dd046",
   "focustest_undo": "95b5e53c00b8f4bd1c197eacd743be53b79eabb08f9c9c8c87b3ea7575b5509c",
-  "focustest_update_plan": "380e42dac015e0a561055bee82df7c8b508e0e35e1615fde074aad9cdffe56c3",
   "focustest_written_not_checked": "7e2aecf4a85271cbca3ba2cf9b5616d3d9a5bf88733eb5299633f6d2b7e2eed2"
 }
 -->
@@ -85,7 +84,6 @@
     <string name="focustest_proposal_title">これらの科目の学習時間を増やしますか？</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
     <string name="focustest_proposal_picked">回答と、試験で各科目がどれくらい出題されるかをもとに選びました。</string>
-    <string name="focustest_update_plan">学習計画を更新する</string>
     <string name="focustest_proposal_applied">これらの科目の学習時間を増やしました。</string>
     <string name="focustest_proposal_declined">学習計画はこれまでのままです。</string>
     <string name="focustest_proposal_undone">変更を取り消しました。学習計画は元どおりです。</string>

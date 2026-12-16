@@ -50,7 +50,6 @@
   "focustest_title_skips": "2da4f002aef20c57f0eb455a7eb943fdd661dcc81b605cf145cc307760e93225",
   "focustest_title_suggests": "27c15f7abd8533365438f536874dceb06c44d08df677e19815421bd2af0f9044",
   "focustest_undo": "0e2d31e1fd086c2ac5cd4aea25078ad68ea166d983643635c714043158cc192b",
-  "focustest_update_plan": "cb2ef9e0885cecbf6f0f74eae0df59e1cfbc94f1c61e4d10d2dd4615925c2c41",
   "focustest_written_not_checked": "9d0f7ca64a1f8359671ce7c86fae3a5aedcbf405829f2fed6577b485f497f92c"
 }
 -->
@@ -85,7 +84,6 @@
     <string name="focustest_proposal_title">이 과목들에 시간을 더 쓸까요?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
     <string name="focustest_proposal_picked">내 답변과 시험에서 각 과목이 얼마나 다뤄지는지를 바탕으로 선정했어요.</string>
-    <string name="focustest_update_plan">내 계획 바꾸기</string>
     <string name="focustest_proposal_applied">계획에서 이 과목들에 시간을 더 배정했어요.</string>
     <string name="focustest_proposal_declined">계획은 그대로예요.</string>
     <string name="focustest_proposal_undone">변경을 취소했어요. 계획이 원래대로 돌아갔어요.</string>
