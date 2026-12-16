@@ -8,13 +8,7 @@ import { useFormatShare } from "../_utils/percent";
 
 type Preparation = NonNullable<MockResult["preparation"]>;
 
-export function PreparationReadout({
-  change,
-  className,
-}: {
-  change: Preparation;
-  className?: string;
-}) {
+export function PreparationReadout({ change }: { change: Preparation }) {
   const t = useExtracted();
   const formatShare = useFormatShare();
   const before = formatShare(change.before);
@@ -35,7 +29,7 @@ export function PreparationReadout({
           </span>
         </span>
       )}
-      <BigQuantity className={className ?? "text-6xl"}>
+      <BigQuantity>
         {t({
           description: 'The exam preparation readout. {percent} is like "14%".',
           message: "{percent} study progress",

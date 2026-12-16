@@ -47,7 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -181,7 +180,6 @@ internal fun CurrentUserProgressResponse?.studied(): Boolean = this != null && (
 private fun DaysStudied(days: Long) {
     Readout(
         pluralStringResource(R.plurals.stats_days_studied_count, days.toInt(), whole(days, currentLocale())),
-        style = MaterialTheme.typography.displaySmall,
     )
 }
 
@@ -431,7 +429,6 @@ private fun LevelProgression(
             ) {
                 Readout(
                     stringResource(R.string.stats_level_readout, whole(level.level, locale), stringResource(belt.label)),
-                    style = MaterialTheme.typography.displayMedium,
                 )
                 Text(
                     stringResource(R.string.stats_bp, whole(level.totalBrainPower, locale)),
@@ -518,7 +515,6 @@ internal fun EnergyPage(context: StatsContext) {
             EnergyBattery(share, Modifier.width(ENERGY_HERO), size = BatterySize.Object)
             Readout(
                 stringResource(R.string.stats_energy_today, percent(energy.currentEnergy, locale)),
-                style = MaterialTheme.typography.displayMedium,
             )
         }
 
@@ -849,7 +845,7 @@ private fun PatternsFinding(patterns: CurrentUserScorePatternsResponsePatterns) 
         if (days.size > 1) {
             MaterialTheme.typography.headlineLarge
         } else {
-            MaterialTheme.typography.displayLarge.copy(fontSize = FINDING_SIZE, lineHeight = FINDING_SIZE)
+            MaterialTheme.typography.displayMedium
         }
 
     Column {
@@ -975,7 +971,6 @@ private val WIDE_PATTERN_BAR = 144.dp
 private val PATTERNS_BESIDE = 720.dp
 private val FINDING_ICON = 32.dp
 private val FINDING_GAP = 12.dp
-private val FINDING_SIZE = 48.sp
 private const val PERCENT = 100.0
 private const val DASH = "–"
 private const val LEVELS_PER_BELT = 10L

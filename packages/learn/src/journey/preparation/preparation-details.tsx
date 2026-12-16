@@ -81,7 +81,7 @@ function EstimatedScore({ preparation }: { preparation: Preparation }) {
     <div className="flex flex-col" data-slot="estimated-score">
       <p className="flex min-w-0 flex-col gap-1">
         <span className="text-label">{t("Estimated score")}</span>
-        <span className="text-readout text-3xl leading-tight">{scoreRange(score)}</span>
+        <BigQuantity>{scoreRange(score)}</BigQuantity>
         <span className="text-muted-foreground text-xs">{source}</span>
       </p>
     </div>
@@ -116,22 +116,16 @@ function Readout({
   forExam: boolean;
   scoreFirst: boolean;
   share: number;
-  value: React.ReactNode;
+  value: string;
 }) {
   const t = useExtracted();
 
   return (
     <div className="flex flex-col gap-2" data-slot="preparation-readout">
       {forExam && <span className="text-label">{t("Study progress")}</span>}
-      <span
-        className={
-          scoreFirst
-            ? "text-readout text-xl leading-tight"
-            : "text-readout text-[2.5rem] leading-none"
-        }
-      >
-        {typeof value === "string" ? <BigQuantity>{value}</BigQuantity> : value}
-      </span>
+      <BigQuantity className={scoreFirst ? "text-xl leading-tight" : undefined}>
+        {value}
+      </BigQuantity>
       <Meter>
         <MeterFill className="bg-success" share={share} />
       </Meter>
@@ -259,7 +253,7 @@ export function PreparationDetails({
   share: number;
   stillNeeded: PathProgressView["stillNeeded"];
   topics: PlanTopics | null;
-  value: React.ReactNode;
+  value: string;
 }) {
   const t = useExtracted();
   const note = useMeasureNote({ forExam, preparation });

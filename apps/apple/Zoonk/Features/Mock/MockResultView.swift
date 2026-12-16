@@ -348,10 +348,9 @@ struct MockResultView: View {
       if settling || preparation != nil {
         Section {
           if settling {
-            MockReadoutPending(
-              title: MockPlanWords.preparationTitle, isTitled: true, style: .readout)
+            MockReadoutPending(title: MockPlanWords.preparationTitle, isTitled: true)
           } else if let preparation {
-            MockPreparationRow(preparation: preparation, style: .readout)
+            MockPreparationRow(preparation: preparation)
           }
         } header: {
           SectionTitle(MockPlanWords.preparation)
@@ -617,8 +616,7 @@ struct MockScoreSections: View {
               table: "Mock",
               comment:
                 "A mock exam's estimated score range, like “450–570 estimated”: the range large, the word small after it."
-            ),
-            style: .momentReadout)
+            ))
 
           let gain = result.points == nil && result.net == nil ? result.change : nil
           let previous = (gain ?? 0) > 0 ? result.previous : nil
@@ -1413,14 +1411,13 @@ extension MockResult.Preparation {
 struct MockReadoutPending: View {
   let title: LocalizedStringResource
   var isTitled = false
-  var style = TypeStyle.momentReadout
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       if isTitled {
         HStack(spacing: 0) {
           Text(verbatim: "0")
-            .typeStyle(style)
+            .typeStyle(.momentReadout)
             .hidden()
             .frame(maxWidth: .infinity)
             .background { MediaPendingFill() }
@@ -1432,13 +1429,13 @@ struct MockReadoutPending: View {
       } else {
         HStack(alignment: .lastTextBaseline, spacing: 0) {
           Text(verbatim: "0")
-            .typeStyle(style)
+            .typeStyle(.momentReadout)
             .fixedSize()
             .hidden()
             .frame(width: 0, alignment: .leading)
 
           // The readout's own words, so the number arrives beside where they stand.
-          BigQuantity(String(localized: title), style: style)
+          BigQuantity(String(localized: title))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
@@ -1471,7 +1468,6 @@ private struct PendingHeading: ViewModifier {
 
 private struct MockPreparationRow: View {
   let preparation: MockResult.Preparation
-  var style = TypeStyle.momentReadout
 
   var body: some View {
 
@@ -1479,8 +1475,7 @@ private struct MockPreparationRow: View {
       let figure = BigQuantity(
         String(
           localized: "\(percent(preparation.after)) study progress", table: "Mock",
-          comment: "Study progress after a mock exam, like “18% study progress”."),
-        style: style)
+          comment: "Study progress after a mock exam, like “18% study progress”."))
 
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline, spacing: 12) {

@@ -126,7 +126,7 @@ export function WeekReadouts() {
   return (
     <div className="flex w-full flex-wrap gap-x-10 gap-y-4">
       <p className="flex flex-col gap-1">
-        <BigQuantity className="text-4xl">{formatDuration(recap.week.minutes)}</BigQuantity>
+        <BigQuantity>{formatDuration(recap.week.minutes)}</BigQuantity>
         {minutes > 0 && (
           <Gain>
             {t({
@@ -139,7 +139,7 @@ export function WeekReadouts() {
         )}
       </p>
       <p className="flex flex-col gap-1">
-        <BigQuantity className="text-4xl">{questionCount(recap.week.questions)}</BigQuantity>
+        <BigQuantity>{questionCount(recap.week.questions)}</BigQuantity>
         {minutes <= 0 && questions > 0 && (
           <Gain>
             {t({
@@ -189,8 +189,12 @@ function NameRow({
   return (
     <StepRow>
       {icon}
-      <span className="shrink-0 font-medium">{label}</span>
-      <span className="text-muted-foreground min-w-0 flex-1 text-end">{children}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-x-3 gap-y-1 wrap-anywhere @max-xs:flex-col @max-xs:items-stretch">
+        <span className="font-medium">{label}</span>
+        <span className="text-muted-foreground min-w-0 flex-1 text-end @max-xs:text-start">
+          {children}
+        </span>
+      </span>
       {chevronSpace && <ListRowChevronSpace />}
     </StepRow>
   );
@@ -244,7 +248,7 @@ export function WeekRows() {
   const { turnaround } = recap;
 
   return (
-    <StepRows>
+    <StepRows className="@container">
       <CountRow
         chevronSpace={chevronSpace}
         icon={<KindRowMark kind="lesson" />}

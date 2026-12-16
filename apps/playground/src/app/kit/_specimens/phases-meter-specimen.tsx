@@ -60,7 +60,7 @@ export function PhasesMeterSpecimen({ state }: { state: string }) {
   return (
     <SpecimenPage>
       <div className="flex flex-col gap-2.5">
-        <BigQuantity className="text-4xl leading-none">{shot.start}</BigQuantity>
+        <BigQuantity>{shot.start}</BigQuantity>
         <PhasesMeter parts={shot.parts} />
       </div>
     </SpecimenPage>
