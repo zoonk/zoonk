@@ -34,7 +34,7 @@ const PUBLIC_SIZES = [
 
 /**
  * A tool's own page opens on the tool's box, whose button is filled, and closes on the goal box, in
- * every language: a web capture's screen is the page without its language.
+ * every language. A dialog or a sheet over it is held to one.
  */
 const TOOL_PAGES = ["/features/mind-maps", "/features/short-lessons"];
 
@@ -50,6 +50,7 @@ export const EXCEPTIONS: AlignmentException[] = [
           'A tool page fills the tool\'s own button in its box and "Build my plan" in the closing band, a screen apart',
         relation: "one-filled" as const,
         scenario,
+        words: "on page",
       })),
     ),
   ),

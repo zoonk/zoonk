@@ -20,18 +20,18 @@ function undeclaredLoneWord(screen: string): AlignmentFinding {
 }
 
 /** A public page's filled actions as a load reads them, one per label. */
-function filledOn(path: string, labels: string[]): AlignmentFinding[] {
+function filledOn(path: string, labels: string[], surface = "page"): AlignmentFinding[] {
   const capture = webCapture({
     app: "main",
     page: {
-      activeSurface: "page",
+      activeSurface: surface,
       elements: labels.map((text, index) =>
         element({
           group: null,
           id: `action.${index}`,
           part: "action",
           piece: "action",
-          surface: "page",
+          surface,
           text,
           variant: "filled",
         }),
@@ -52,6 +52,8 @@ describe("a tool page's two filled actions", () => {
       filledOn("/en/features/mind-maps", ["Make my map", "Build my plan"]),
       filledOn("/pt/features/mind-maps", ["Criar meu mapa", "Montar meu plano"]),
       filledOn("/ja/features/short-lessons", ["解説する", "プランを作る"]),
+      filledOn("/pt/features/mind-maps?utm_source=x", ["Criar meu mapa", "Montar meu plano"]),
+      filledOn("/en/features/short-lessons/", ["Explain it", "Build my plan"]),
     ];
 
     for (const findings of granted) {
@@ -60,11 +62,13 @@ describe("a tool page's two filled actions", () => {
     }
   });
 
-  it("stay a failure with a third one, and on a page that isn't a tool's", () => {
+  it("stay a failure with a third one, in a dialog over the page, and on a page that isn't a tool's", () => {
     const third = filledOn("/pt/features/mind-maps", ["Criar meu mapa", "Montar meu plano", "Ver"]);
+    const dialog = filledOn("/features/mind-maps", ["Log in", "Build my plan"], "dialog");
     const other = filledOn("/pt/features/study-plan", ["Criar meu mapa", "Montar meu plano"]);
 
     assert.equal(summarize(third).unresolved, 1);
+    assert.equal(summarize(dialog).unresolved, 1);
     assert.equal(summarize(other).unresolved, 1);
   });
 

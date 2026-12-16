@@ -2,6 +2,7 @@ import {
   type Bounds,
   type Capture,
   type CaptureElement,
+  LOCALE_PREFIX,
   PAGE_RULES,
 } from "./alignment-capture.mts";
 /* oxlint-disable max-lines, max-lines-per-function, max-statements, complexity, unicorn/consistent-function-scoping -- `readAlignment` is sent to the page as one function, so its helpers live inside it (`probe.mts`). */
@@ -2038,15 +2039,8 @@ export function readAlignment({
 }
 
 /** The UI's locale is the path's first segment where it names one (`/pt/plan`). */
-const LOCALE_PREFIX = /^\/(?<locale>[a-z]{2})(?=\/|$)/u;
-
 function localeOf(path: string) {
   return LOCALE_PREFIX.exec(path)?.groups?.locale ?? "en";
-}
-
-/** The page without its language (`/plan` for `/pt/plan` and `/en/plan`), which the configuration names. */
-function screenOf(path: string) {
-  return path.replace(LOCALE_PREFIX, "") || "/";
 }
 
 /** The design site (`/design/*` in the playground) shows pieces as specimens: its own surface. */
@@ -2089,7 +2083,7 @@ export function webCapture({
     platform: "web",
     scale: size.deviceScaleFactor ?? 1,
     scenario: null,
-    screen: screenOf(path),
+    screen: path,
     unit: "px",
     version: 2,
   };
