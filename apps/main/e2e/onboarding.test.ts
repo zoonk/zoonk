@@ -140,6 +140,25 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(page).toHaveURL(GOAL_URL);
 
     const original = page.url();
+
+    // The menu's "New goal" link loads the empty goal box that Back must not show.
+    const menu = page.getByRole("button", { name: /Switch goal/u });
+
+    await expect(menu).toBeVisible();
+
+    const emptyStart = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/start" &&
+        response.request().headers()["next-router-prefetch"] === "2",
+    );
+
+    await menu.click();
+    const loaded = await emptyStart;
+    await loaded.finished();
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("menuitem", { name: "New goal" })).toBeHidden();
+
     await page.goBack();
     await page.getByRole("button", { name: "Edit Language" }).click();
     await page.getByLabel("Country", { exact: true }).selectOption("ES");
@@ -162,6 +181,46 @@ test.describe("Onboarding from a typed goal", () => {
     expect(goals).toHaveLength(2);
     expect(goals).toContainEqual({ status: "archived", targetRegion: "AR" });
     expect(goals).toContainEqual({ status: "active", targetRegion: "ES" });
+  });
+
+  test("Back through other sections reopens a card the learner hadn’t confirmed", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = `learn Spanish in Argentina ${uniqueTag()}`;
+
+    await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId: noProgressUser.id });
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await page.getByRole("button", { name: "Build my plan" }).click();
+
+    await expect(page.getByRole("button", { name: "Looks right" })).toBeVisible();
+
+    await page.getByRole("link", { exact: true, name: "Plan" }).click();
+
+    await expect(page).toHaveURL(/\/plan$/u);
+
+    await page.getByRole("link", { exact: true, name: "Level" }).click();
+
+    await expect(page).toHaveURL(/\/level$/u);
+
+    await page.getByRole("button", { name: /User menu/u }).click();
+    await page.getByRole("menuitem", { name: "Settings" }).click();
+
+    await expect(page).toHaveURL(/\/settings$/u);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(/\/level$/u);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(/\/plan$/u);
+
+    await page.goBack();
+
+    await expect(page.getByRole("button", { name: "Looks right" })).toBeVisible();
+    await expect(page.getByText(goal, { exact: true })).toBeVisible();
   });
 
   test("a signed-in learner at the daily goal limit can still resume the confirmed setup", async ({

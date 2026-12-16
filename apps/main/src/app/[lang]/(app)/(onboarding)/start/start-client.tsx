@@ -72,11 +72,7 @@ export function StartClient({
   const opensEmpty = reset.key > 0;
   const { toExplanation, toSteps, ...navigation } = useOnboardingNavigation();
 
-  const { actions, confirmed, setConfirmed } = useStartActions({
-    confirmation,
-    planId,
-    visit: reset.key,
-  });
+  const { actions, confirmed } = useStartActions({ confirmation, planId });
 
   const leaveForGoal = () => {
     reset.done();
@@ -110,17 +106,7 @@ export function StartClient({
               toExplanation(goalId);
             },
             toSteps: (goalId, card) => {
-              if (card) {
-                // A reloaded draft has its own page key. Only the shared entry needs clearing for New goal.
-                if (!initialDraft) {
-                  reset.done();
-                }
-
-                setConfirmed(card);
-              } else {
-                leaveForGoal();
-              }
-
+              leaveForGoal();
               toSteps(goalId, card);
             },
           }}

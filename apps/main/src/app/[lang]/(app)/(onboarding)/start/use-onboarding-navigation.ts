@@ -4,13 +4,13 @@ import { getPathname, useRouter } from "@/i18n/navigation";
 import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type OnboardingNavigation } from "@zoonk/learn/onboarding/onboarding-actions";
-import { DRAFT_PARAM, START_AGAIN_PARAM } from "./start-params";
+import { DRAFT_PARAM, REVIEW_PARAM, START_AGAIN_PARAM } from "./start-params";
 
 /** Without a navigation: the screen already shows the draft, and a refresh reads it back. */
 function replaceDraftParam(draftId: string | null) {
   const url = new URL(globalThis.location.href);
 
-  url.searchParams.delete("review");
+  url.searchParams.delete(REVIEW_PARAM);
   url.searchParams.delete(GOAL_PARAM);
   url.searchParams.delete(START_AGAIN_PARAM);
 
@@ -52,7 +52,7 @@ export function useOnboardingNavigation(): OnboardingNavigation {
 
       url.search = new URLSearchParams({
         [DRAFT_PARAM]: card.draft.id,
-        review: card.goalIds.join(","),
+        [REVIEW_PARAM]: card.goalIds.join(","),
       }).toString();
 
       if (plan) {

@@ -20,6 +20,7 @@ import { type Metadata, type Viewport } from "next";
 import { lang } from "next/root-params";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
+import { ReturnToCards } from "./(app)/(onboarding)/start/return-to-cards";
 import { AccountDeletedToast } from "./account-deleted-toast";
 import { AppAnalytics } from "./app-analytics";
 import { AppCommandPalette } from "./app-command-palette";
@@ -173,6 +174,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <Suspense fallback={null}>
           <LearnerSummarySync />
           <RefreshStalePages />
+          <ReturnToCards />
         </Suspense>
         <AppAnalytics locale={locale} />
       </body>
