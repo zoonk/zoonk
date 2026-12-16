@@ -20,6 +20,7 @@ const REGION_CLASS: Record<BaseMapRegionTone, string> = {
 };
 
 const LABEL_HALO = 3;
+// Streets are wide roads in the page's color, as on a printed street map, not thin dark lines: a learner finds them by their names.
 const STREET_WIDTH = 9;
 const TRUE_SPOT_RADIUS = 3.5;
 
