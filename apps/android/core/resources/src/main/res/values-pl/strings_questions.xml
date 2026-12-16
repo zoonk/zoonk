@@ -10,7 +10,7 @@
   "questions_drill_redo": "7342e90212fe4a4ff3c903c315a5d004c3a54c5da2bddd5a2bdb522b6454da42",
   "questions_drill_spot_the_trap": "97c38eb8db0acf6959654f7af9a403467f6d48aa84b5cbdad362ac41e7796e91",
   "questions_drill_start": "81c0e77a28e1aa879337ba77b0428237c8aa740a30cf6271b567a60e683a9a6e",
-  "questions_drill_trap": "9e52f9227d82ad2125e09607da04342153fbe906d0edca86a3de47b6cbd474e2",
+  "questions_drill_trap": "29b6b7b6fd2e3f61c915941cd4599b981c260aa2ec6b99e3aa979d32f33cd8da",
   "questions_entry_decimals": "ac03cdeb2deacd5a033d68b3d21d4d3a8db2a8e7f290737d8faa936c4c580676",
   "questions_entry_fraction": "f9660dabbaae1a52888acff9c6fc5795968fa20ea5c3920c744355034a9753fe",
   "questions_entry_integer": "d2ada4bb9c8d3efc6b028347542db6fc881f8e5fb72a6b293aabeabb3795a0aa",
@@ -108,7 +108,7 @@ Marks the learner's answer as wrong. -->
     <!-- [start-button] Starts the practice questions. -->
     <string name="questions_drill_start">Zacznij</string>
     <string name="questions_drill_not_sure_praise">Dobra decyzja. Lepiej powiedzieć, że nie masz pewności, niż zgadywać.</string>
-    <string name="questions_drill_trap">Pułapka:</string>
+    <string name="questions_drill_trap">Pułapka: %1$s</string>
     <string name="questions_drill_not_sure">Nie mam pewności</string>
     <string name="questions_drill_open_lesson">Przejrzyj lekcję</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->

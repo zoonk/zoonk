@@ -10,7 +10,7 @@
   "questions_drill_redo": "8c0f30ec390190944b93ba80399da8eb13806ad6583f6f652c5439fd341ab23a",
   "questions_drill_spot_the_trap": "556a9ad4c2b9f2a137646a41f5fc4467d07656e282f68b0c1b1a39cfd2ce226a",
   "questions_drill_start": "eb92776805e01824f5ad8924dc027b58a0d1c107774279a4e77ae25bab039025",
-  "questions_drill_trap": "34b791d073480a2ddd7bc01990049a1b302f35985000e9200dd3b676acdf4ba6",
+  "questions_drill_trap": "d5ecc93b498bc215cfe72c2cd720a461fcf62c68935f9bccdded37e544158e9a",
   "questions_entry_decimals": "4d1caf9dfdf61abb330ad1727bad976de75b90cbf93fa4c471bda1183d874364",
   "questions_entry_fraction": "e389f2e91d1c24cc1414487db559f7bdc6bdccfb921419b1b66711fbc8febb7e",
   "questions_entry_integer": "5de16fc709c02f018eb5f0156e47c26037718bc0a241f19d0691fbb66c607b1a",
@@ -102,7 +102,7 @@ Marks the learner's answer as wrong. -->
     <!-- [start-button] Starts the practice questions. -->
     <string name="questions_drill_start">시작</string>
     <string name="questions_drill_not_sure_praise">좋은 판단이에요. 찍기보다는 잘 모르겠다고 말하는 게 나아요.</string>
-    <string name="questions_drill_trap">함정:</string>
+    <string name="questions_drill_trap">함정: %1$s</string>
     <string name="questions_drill_not_sure">잘 모르겠어요</string>
     <string name="questions_drill_open_lesson">레슨 복습하기</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->

@@ -587,7 +587,6 @@ private struct CheckpointReviewRow: View {
   let answer: Components.Schemas.CheckpointReviewAnswer
   let labels: PracticeTrueFalseLabels
 
-  @Environment(\.legibilityWeight) private var legibility
   @State private var reportedQuestion: FeedbackContext?
 
   var body: some View {
@@ -635,7 +634,7 @@ private struct CheckpointReviewRow: View {
               MistakeAnswerRow(answer: yours, isRight: false)
               MistakeAnswerRow(answer: words, isRight: true)
             } else {
-              Text(PracticeAnswerText.rightAnswerLine(words), legibility: legibility)
+              FeedbackLine(message: PracticeAnswerText.rightAnswer, value: words, labelStyle: .body)
                 .typeStyle(.body)
             }
           }

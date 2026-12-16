@@ -1,8 +1,8 @@
 "use client";
 
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Check, X } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { ExplainLine, ExplainLines } from "../_components/activity-explain-lines";
 import { type ActivityCheckedProps } from "../activity-renderer";
 
@@ -11,7 +11,6 @@ export function DialogueSimulatorExplain({
   answer,
   content,
 }: ActivityCheckedProps<"dialogueSimulator">) {
-  const t = useExtracted();
   const pickedId = answer?.kind === "selection" ? answer.ids[0] : null;
 
   return (
@@ -31,16 +30,22 @@ export function DialogueSimulatorExplain({
             <>
               <p>{reply.translation}</p>
               <p className="text-foreground mt-1">
-                {reply.isBest && (
-                  <span className="text-success-text font-medium">{t("Best reply:")} </span>
+                {reply.isBest ? (
+                  <FeedbackLine kind="bestReply" labelClassName="text-success-text font-medium">
+                    <LessonRichText text={reply.why} />
+                  </FeedbackLine>
+                ) : (
+                  <LessonRichText text={reply.why} />
                 )}
-                <LessonRichText text={reply.why} />
               </p>
             </>
           }
         >
-          {reply.id === pickedId && <span className="sr-only">{t("Your answer:")} </span>}
-          {reply.text}
+          {reply.id === pickedId ? (
+            <FeedbackLine kind="yourAnswer">{reply.text}</FeedbackLine>
+          ) : (
+            reply.text
+          )}
         </ExplainLine>
       ))}
     </ExplainLines>
