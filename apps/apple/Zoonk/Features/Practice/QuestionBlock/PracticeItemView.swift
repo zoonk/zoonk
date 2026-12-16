@@ -32,7 +32,6 @@ struct PracticeItemView: View {
   let labels: PracticeTrueFalseLabels
   /// Net-scored statements add "Leave blank", since a wrong answer cancels a right one.
   var allowsBlank = false
-  var blankDetail: String?
   var result: PracticeItemResult?
   var isLocked = false
   var showsStatement = true
@@ -52,7 +51,6 @@ struct PracticeItemView: View {
     case .trueFalse:
       TrueFalseItemView(
         statement: question.question, labels: labels, allowsBlank: allowsBlank,
-        blankDetail: blankDetail,
         showsStatement: showsStatement, result: result, isLocked: locked, draft: $draft,
         isReview: isReview)
     case .matchPairs:
@@ -139,16 +137,11 @@ struct PickRule: View {
   let select: PracticeSelect
 
   var body: some View {
-    Group {
-      switch select {
-      case .all:
-        Text("Select all that apply.", tableName: "Practice")
-      case .count(let count):
-        Text("Choose \(count) options.", tableName: "Practice")
-      }
+    if case .count(let count) = select {
+      Text("Choose \(count) options.", tableName: "Practice")
+        .typeStyle(.note.weight(.medium))
+        .foregroundStyle(.mutedForeground)
     }
-    .typeStyle(.note.weight(.medium))
-    .foregroundStyle(.mutedForeground)
   }
 }
 
@@ -158,7 +151,6 @@ struct TrueFalseItemView: View {
   let statement: String
   let labels: PracticeTrueFalseLabels
   let allowsBlank: Bool
-  var blankDetail: String?
   var showsStatement = true
   let result: PracticeItemResult?
   let isLocked: Bool
@@ -183,8 +175,6 @@ struct TrueFalseItemView: View {
               marker: isReview ? nil : index + 1,
               isPicked: shownPick == answer, result: mark, isLocked: isLocked,
               text: RichInline(text: AttributedString(localizedLabel(for: answer))),
-              detail: answer == .dontKnow
-                ? blankDetail.map { RichInline(text: AttributedString($0)) } : nil,
               action: isReview ? nil : { draft = draft == answer ? nil : answer }
             )
             .accessibilityAddTraits(isReview && shownPick == answer ? .isSelected : [])
@@ -196,9 +186,8 @@ struct TrueFalseItemView: View {
   }
 
   private var answers: [PracticeAnswer] {
-    if isReview { return [.trueFalse(true), .trueFalse(false)] }
-    return allowsBlank
-      ? [.trueFalse(false), .dontKnow, .trueFalse(true)] : [.trueFalse(false), .trueFalse(true)]
+    let sides: [PracticeAnswer] = [.trueFalse(true), .trueFalse(false)]
+    return allowsBlank ? sides + [.dontKnow] : sides
   }
 
   private func localizedLabel(for answer: PracticeAnswer) -> String {
@@ -226,9 +215,7 @@ struct TrueFalseStatementCard: View {
   private static let swipeThreshold: CGFloat = 90
 
   var body: some View {
-    LessonTextBlocks(statement)
-      .typeStyle(.section)
-      .foregroundStyle(result == nil ? Color(.foreground) : .mutedForeground)
+    QuestionTitle(text: statement, isMuted: result != nil)
       .padding(20)
       .frame(maxWidth: .infinity, alignment: .topLeading)
       .panel()
@@ -238,7 +225,6 @@ struct TrueFalseStatementCard: View {
         swipe,
         isEnabled: !isLocked && !RichTextBlock.parse(statement).contains(where: \.scrollsSideways)
       )
-      .accessibilityAddTraits(.isHeader)
   }
 
   private var swipe: some Gesture {
@@ -571,18 +557,31 @@ struct OrderItemView: View {
     // The process board's drawing: checked, the steps stand in the right order, each that moved
     // with the place the learner gave it struck. A check that keeps the right order back leaves
     // the learner's order as it was, unmarked.
-    if let result {
-      let placed: [Int] = if case .order(let order) = result.answer { order } else { [] }
+    let answer = result?.answer ?? draft
+    let placed: [Int] = if case .order(let order) = answer { order } else { [] }
+    if result != nil || isLocked {
       let shown = correctOrder ?? (placed.isEmpty ? Array(steps.indices) : placed)
 
       OrderSteps(
         order: shown, selectedId: $selectedId, text: text,
         checked: { step in check(step, placed: placed, shown: shown) }, onReorder: { _ in })
-    } else if case .order(let order) = question.answerToSubmit(draft) {
-      OrderSteps(
-        order: order, selectedId: $selectedId, text: text, onReorder: { draft = .order($0) }
-      )
-      .disabled(isLocked)
+    } else {
+      let order = placed.isEmpty ? Array(steps.indices) : placed
+      VStack(alignment: .leading, spacing: 12) {
+        OrderSteps(
+          order: order, selectedId: $selectedId, text: text, onReorder: { draft = .order($0) })
+        if steps.count == 2, draft == nil {
+          Button {
+            selectedId = nil
+            draft = .order(order)
+          } label: {
+            Text(
+              "Keep this order", tableName: "Practice",
+              comment: "Chooses the two steps as shown without submitting them.")
+          }
+          .buttonStyle(.outline)
+        }
+      }
     }
   }
 

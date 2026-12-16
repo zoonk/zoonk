@@ -5,7 +5,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -45,8 +44,10 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
@@ -260,22 +261,36 @@ fun SaveErrorText(
     failures: Int,
     onRetry: (() -> Unit)? = null,
     onReport: () -> Unit,
-    firstFailureMessage: String = stringResource(R.string.practice_save_error),
+    firstFailureMessage: String = stringResource(R.string.player_not_saved),
+    onReconnect: (() -> Unit)? = onRetry,
     retryLabel: String = stringResource(R.string.practice_try_again),
     liveRegion: LiveRegionMode = LiveRegionMode.Polite,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
+    val offline = rememberOffline(onReconnect)
     Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = if (failures > 1) stringResource(R.string.practice_save_error_repeat) else firstFailureMessage,
-                modifier = Modifier.weight(1f, fill = false).semantics { this.liveRegion = liveRegion },
-                color = MaterialTheme.colorScheme.error,
-                style = textStyle,
-            )
-            onRetry?.let { TextButton(onClick = it, modifier = Modifier.focusOnShow(failures)) { Text(retryLabel) } }
-        }
-        if (failures > 1) {
+        val message =
+            when {
+                offline -> stringResource(R.string.generation_connection_lost)
+                failures > 1 -> stringResource(R.string.practice_save_error_repeat)
+                else -> firstFailureMessage
+            }
+        Text(
+            text =
+                buildAnnotatedString {
+                    append(message)
+                    if (onRetry != null) {
+                        append(spaceAfterSentence(message))
+                        append(statusLink(retryLabel, onRetry))
+                    }
+                },
+            modifier =
+                (if (onRetry != null) Modifier.focusOnShow(failures) else Modifier)
+                    .semantics { this.liveRegion = liveRegion },
+            color = MaterialTheme.colorScheme.error,
+            style = textStyle,
+        )
+        if (!offline && failures > 1) {
             TextButton(
                 onClick = onReport,
                 edge = ButtonEdge.Start,

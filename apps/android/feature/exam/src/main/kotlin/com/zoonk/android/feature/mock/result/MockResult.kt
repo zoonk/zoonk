@@ -457,7 +457,7 @@ private fun ResultAside(
         summary?.invoke()
         if (preparation != null) {
             AsideSection(stringResource(R.string.mock_result_your_preparation)) {
-                PreparationReadout(preparation, MaterialTheme.typography.headlineMedium)
+                PreparationReadout(preparation)
                 PreparationMeter(preparation)
             }
         } else if (measuring) {
@@ -465,7 +465,7 @@ private fun ResultAside(
                 stringResource(R.string.mock_result_your_preparation),
                 Modifier.semantics(mergeDescendants = true) { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
             ) {
-                ReadoutSkeleton(MaterialTheme.typography.headlineMedium)
+                ReadoutSkeleton()
                 MeterSkeleton()
             }
         }

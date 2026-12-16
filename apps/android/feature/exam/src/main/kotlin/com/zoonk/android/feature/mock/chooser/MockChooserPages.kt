@@ -48,8 +48,10 @@ import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockSummaryRow
 import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.subscription.GateWords
+import com.zoonk.android.feature.writing.choiceAction
 import com.zoonk.android.feature.writing.choiceLine
 import com.zoonk.android.feature.writing.gradingReturnsLine
+import com.zoonk.android.feature.writing.writtenTaskFacts
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -156,19 +158,32 @@ internal fun PracticeChooser(
     val action: @Composable (Modifier) -> Unit = { modifier ->
         val label =
             when {
-                gated -> R.string.subscription_subscribe
-                signUp -> R.string.limit_create_account
-                pickedChoice != null -> R.string.essay_choose_on_today
-                preparing -> R.string.mock_preparing_keep_studying
-                else -> R.string.mock_chooser_start
+                gated -> stringResource(R.string.subscription_subscribe)
+                signUp -> stringResource(R.string.limit_create_account)
+                pickedChoice != null -> choiceAction(pickedChoice)
+                preparing -> stringResource(R.string.mock_preparing_keep_studying)
+                else -> stringResource(R.string.mock_chooser_start)
             }
         Button(
             busy = busy,
             onClick = mainAction,
             modifier = replacementFocus?.let { modifier.focusMoveTarget(it) } ?: modifier,
             enabled = gated || signUp || pickedChoice != null || preparing || (option != null && !blocked),
-        ) { Text(stringResource(label)) }
+        ) { Text(label) }
     }
+
+    val lastMock: (@Composable ColumnScope.() -> Unit)? =
+        view.lastMock?.let { last ->
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionHeader(stringResource(R.string.mock_chooser_last_mock))
+                    MockSummaryRow(
+                        last,
+                        onOpen = last.blockId?.let { { navigator.open(AppRoute.Mock(it.toString())) } },
+                    )
+                }
+            }
+        }
 
     ChooserPage(
         listState = listState,
@@ -204,19 +219,7 @@ internal fun PracticeChooser(
                 else -> null
             },
         bar = { TaskActions { main -> action(main) } },
-        aside =
-            view.lastMock?.let { last ->
-                {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SectionHeader(stringResource(R.string.mock_chooser_last_mock))
-                        MockSummaryRow(
-                            last,
-                            onOpen = last.blockId?.let { { navigator.open(AppRoute.Mock(it.toString())) } },
-                            stacked = true,
-                        )
-                    }
-                }
-            },
+        aside = lastMock,
     ) { asideBeside ->
         item(key = "hero", contentType = "hero") {
             PageTitleRow(stringResource(R.string.mock_chooser_bar_title))
@@ -235,6 +238,9 @@ internal fun PracticeChooser(
                     }
                 }
             }
+        }
+        if (!asideBeside && lastMock != null) {
+            item(key = "lastMock") { Column(content = lastMock) }
         }
     }
 }
@@ -358,14 +364,10 @@ private fun mockOptionDetail(
     }
     facts += sections.mapNotNull { it.session }.distinct()
     if (option.areas.isNotEmpty()) facts += formatList(option.areas, currentLocale())
-    if (option.kind != MockOption.Kind.WRITTEN) {
-        for (name in option.written) {
-            facts += name
-            val count = sections.firstOrNull { it.kind == MockOptionSectionsInner.Kind.WRITTEN && it.name == name }?.questions?.toInt()
-            if (option.questions > 0 && count != null && count > 0) {
-                facts += pluralStringResource(R.plurals.exam_questions, count, count)
-            }
-        }
+    for (name in option.written) {
+        if (option.kind != MockOption.Kind.WRITTEN) facts += name
+        val part = sections.firstOrNull { it.kind == MockOptionSectionsInner.Kind.WRITTEN && it.name == name }
+        facts += writtenTaskFacts(part?.tasks, currentLocale())
     }
     return facts.factsLine().ifEmpty { null }
 }
@@ -417,7 +419,7 @@ private fun ChoiceRow(
 ) {
     // At large text the counts move under the bar, so the name keeps its whole words.
     val stacked = LocalDensity.current.fontScale >= STACK_SCALE
-    val dataStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize)
+    val dataStyle = MaterialTheme.zoonkType.data
     val interaction = remember { MutableInteractionSource() }
     val size: @Composable () -> Unit = {
         choice.questions?.let { Text(it, style = dataStyle) }

@@ -45,7 +45,7 @@ function QueryFailure({ run }: { run: Exclude<QueryRun, { status: "done" }> }) {
   if (run.status === "unavailable") {
     return (
       <RunFailure role="status" tone="neutral">
-        {t("SQLite didn't load. Check your connection and try again.")}
+        {t("SQLite didn’t load. Check your connection and try again.")}
       </RunFailure>
     );
   }
@@ -55,6 +55,7 @@ function QueryFailure({ run }: { run: Exclude<QueryRun, { status: "done" }> }) {
       {run.status === "error" && <RunText>{run.message}</RunText>}
       {run.status === "tooManyRows" &&
         t("The query returned too many rows. Is a join missing its condition?")}
+      {run.status === "tooWide" && t("Select fewer columns or give them shorter names.")}
       {run.status === "timeout" &&
         t("The query took more than {seconds} seconds and was stopped.", {
           seconds: String(PROGRAM_TIME_LIMIT_MS.sql / MS_PER_SECOND),

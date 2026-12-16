@@ -22,16 +22,28 @@ struct SectionTitle<Trailing: View>: View {
   }
 
   var body: some View {
-    AccessibilityStack(alignment: alignment) {
-      title
-        .sectionTitleStyle(role)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      trailing
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(isStacked ? .leading : .trailing)
+    let heading = title.sectionTitleStyle(role)
+    let detail = trailing.typeStyle(.data).foregroundStyle(.mutedForeground)
+    let stacked = VStack(alignment: .leading, spacing: 4) {
+      heading
+      detail
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+
+    Group {
+      if isStacked {
+        stacked
+      } else {
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: alignment) {
+            heading.fixedSize().frame(maxWidth: .infinity, alignment: .leading)
+            detail.fixedSize()
+          }
+          stacked
+        }
+      }
+    }
+    .fixedSize(horizontal: false, vertical: true)
     .textCase(nil)
   }
 }

@@ -17,7 +17,7 @@ export function PlanReadyHeading() {
   const t = useExtracted();
 
   return (
-    <WaitHeading description={t("See it whenever you're ready.")} title={t("Your plan is ready")} />
+    <WaitHeading description={t("See it whenever you’re ready.")} title={t("Your plan is ready")} />
   );
 }
 

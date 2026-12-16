@@ -6,6 +6,7 @@ import { loadPracticeEntries } from "../../../mistakes/_utils/practice-entries";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { NOTHING_REACHED } from "../../../sessions/reached";
 import { reachedSchema } from "../../../sessions/reached-schema";
+import { subjectLabels } from "../../_utils/subject-labels";
 import { getExamAreaColor } from "../../exam-area-colors";
 import { type MockConditions, type MockResult, readStoredMockResult } from "../mock-contract";
 import { withMockWrittenPoints } from "../mock-written-points";
@@ -50,7 +51,17 @@ export async function loadMockAreas(owned: OwnedMock, known?: PlanAreas) {
   const exam = owned.blueprint && readLearnerExamContent(owned.blueprint);
   const colorFor = getExamAreaColor({ graph, structure: exam?.structure ?? null });
 
-  return { areas, colorFor, year: exam?.edition.year ?? null };
+  const nameOf = subjectLabels({
+    areas: [...areas.values()],
+    subjects: owned.structure?.subjects ?? [],
+  });
+
+  return {
+    areas: new Map([...areas].map(([id, area]) => [id, nameOf(area)])),
+    colorFor,
+    nameOf,
+    year: exam?.edition.year ?? null,
+  };
 }
 
 async function loadOffers({

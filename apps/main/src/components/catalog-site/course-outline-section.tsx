@@ -41,7 +41,7 @@ export async function CourseOutlineSection({
 
   const titles: Record<CourseKind, string> = {
     course: tMarketing("The whole course"),
-    exam: tMarketing("What's on the test"),
+    exam: tMarketing("What’s on the test"),
     language: tMarketing("The whole course"),
     new: tMarketing("What it covers"),
   };
@@ -52,7 +52,7 @@ export async function CourseOutlineSection({
         <h2 className="st-h2 st-trim" id="outline-title">
           {titles[kind]}
         </h2>
-        <p className="st-gline st-ohead-facts st-trim">
+        <p className="st-gline st-ohead-facts">
           {kind === "new" ? (
             tMarketing("Lessons are written when you build your plan")
           ) : (

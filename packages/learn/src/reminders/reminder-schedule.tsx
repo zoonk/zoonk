@@ -53,7 +53,7 @@ export function ReminderTimeReadout({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <BigQuantity className={canChange ? "text-6xl" : "text-muted-foreground text-6xl"}>
+        <BigQuantity className={canChange ? undefined : "text-muted-foreground"}>
           {formatTime(time)}
         </BigQuantity>
         {canChange && (

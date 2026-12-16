@@ -10,7 +10,7 @@ import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
-import { type SpokenAudio } from "../../library/language/_utils/hear-spoken-sentence";
+import { type SpokenAudio } from "../../library/language/_utils/spoken-audio";
 import { type SpokenWordResult } from "../../library/language/spoken-answer-match";
 
 /** A held take another write already counted or deleted, so this write must count nothing. */

@@ -10,7 +10,7 @@ import { type SetFacts } from "./set-facts";
 /** Recheck the preview after waiting for the plan and learner. Only a successful start moves the goal. */
 export function writeStop<T extends { status: string }>(
   { facts, goal, timeZone }: { facts: SetFacts; goal: Goal; timeZone?: string },
-  write: (tx: TransactionClient) => Promise<T>,
+  write: (tx: TransactionClient, locked: Goal) => Promise<T | null>,
 ) {
   const { userId } = goal;
 
@@ -19,7 +19,7 @@ export function writeStop<T extends { status: string }>(
     async (tx) => {
       const current = await tx.goal.findFirst({ where: { id: goal.id, status: "active", userId } });
 
-      if (!current) {
+      if (!current || current.examBlueprintId !== goal.examBlueprintId) {
         return unchanged({ status: "stale" });
       }
 
@@ -31,7 +31,11 @@ export function writeStop<T extends { status: string }>(
         return unchanged({ status: "stale" });
       }
 
-      const result = await write(tx);
+      const result = await write(tx, locked);
+
+      if (!result) {
+        return unchanged({ status: "stale" });
+      }
 
       if (result.status === "started" && locked.timezone !== current.timezone) {
         await tx.goal.update({ data: { timezone: locked.timezone }, where: { id: goal.id } });

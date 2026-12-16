@@ -1,6 +1,6 @@
 import { type DataTableSearchRequest } from "@zoonk/ai/tasks/data-tables/find-data-table";
 import { normalizeString } from "@zoonk/utils/string";
-import { toRegistrableDomain } from "../products/product-keys";
+import { toRegistrableDomain } from "../products/registrable-domain";
 
 type KeyFields = Pick<
   DataTableSearchRequest,
@@ -49,14 +49,14 @@ export function toDataTableKey(request: KeyFields): string {
   return [...parts, toPublisherDomains(request.officialDomains).join(",")].join("|");
 }
 
-export function withPublisherDomains<Request extends KeyFields>(request: Request): Request {
+function withPublisherDomains<Request extends KeyFields>(request: Request): Request {
   return {
     ...request,
     officialDomains: request.officialDomains.filter((domain) => toRegistrableDomain(domain)),
   };
 }
 
-export function getDataTableLookupToken(request: KeyFields): string {
+function getDataTableLookupToken(request: KeyFields): string {
   return `data-table:${toDataTableKey(request)}`;
 }
 
@@ -69,5 +69,23 @@ export function canLookUpDataTable(request: DataTableSearchRequest): boolean {
     ) &&
     toPublisherDomains(request.officialDomains).length > 0 &&
     request.queries.length > 0
+  );
+}
+
+export type DataTableLookup = { request: DataTableSearchRequest; token: string };
+
+/**
+ * Each request worth looking up, once, trusting only its publisher's own sites, with the token its
+ * lookup run claims. A step builds these, since every workflow run evaluates whatever workflow code
+ * imports, and the public suffix list behind publisher domains is the heaviest of it.
+ */
+export function listDataTableLookups(
+  requests: readonly DataTableSearchRequest[],
+): DataTableLookup[] {
+  const trusted = requests.map((request) => withPublisherDomains(request));
+  const unique = new Map(trusted.map((request) => [getDataTableLookupToken(request), request]));
+
+  return [...unique].flatMap(([token, request]) =>
+    canLookUpDataTable(request) ? [{ request, token }] : [],
   );
 }

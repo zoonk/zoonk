@@ -364,7 +364,7 @@ private fun BlockActions(
     when (run.phase) {
         RunPhase.FinishReady, RunPhase.FinishFailed -> {
             val failed = run.phase == RunPhase.FinishFailed
-            if (failed) SaveErrorText(run.saveFailures, onReport = onReportSaveFailure)
+            if (failed) SaveErrorText(run.saveFailures, onReport = onReportSaveFailure, onReconnect = viewModel::finish)
             TaskActions { width ->
                 Button(onClick = viewModel::finish, modifier = width.focusOnShow()) {
                     Text(stringResource(if (failed) R.string.practice_try_again else R.string.practice_finish))

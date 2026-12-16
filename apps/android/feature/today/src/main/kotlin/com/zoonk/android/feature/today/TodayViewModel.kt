@@ -84,7 +84,7 @@ class TodayViewModel(
         val lesson = model.writtenLesson(stop)
         val destination =
             when {
-                model.isLocked(stop) || stop.writing -> {
+                model.isLocked(stop) || stop.writing || stop.needsIntro -> {
                     AppRoute.Session(goalId = model.goalId.toString(), stopKey = stop.key)
                 }
 

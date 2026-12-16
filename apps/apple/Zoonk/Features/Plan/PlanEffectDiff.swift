@@ -7,12 +7,12 @@ enum PlanChangeEffect {
     audience.after == "practitioner"
       ? String(
         localized:
-          "Your next lessons will use the field's terms and cases. Finished lessons stay done.",
+          "Your next lessons will use the field’s terms and cases. Finished lessons stay done.",
         table: "Plan",
         comment: "What switching to lessons for someone who works in the goal's field does")
       : String(
         localized:
-          "Your next lessons will explain the field's terms as they come up. Finished lessons stay done.",
+          "Your next lessons will explain the field’s terms as they come up. Finished lessons stay done.",
         table: "Plan",
         comment: "What switching to lessons for someone new to the goal's field does")
   }
@@ -60,6 +60,7 @@ struct PlanEffectDiff: View {
   let effect: PlanEffect?
   var repriced = false
   var summary = true
+  var title: String?
 
   var body: some View {
     let moves = effect?.movesLessons == true && effect?.audience == nil
@@ -71,7 +72,7 @@ struct PlanEffectDiff: View {
           Group {
             if effect != nil {
               Text(
-                "Your plan changed since you saw this. Here's what it does now.", tableName: "Plan",
+                "Your plan changed since you saw this. Here’s what it does now.", tableName: "Plan",
                 comment:
                   "Over a plan change the learner accepted: its numbers changed since it was worked out, so it asks again with today's"
               )
@@ -96,8 +97,9 @@ struct PlanEffectDiff: View {
               .monospacedDigit()
           }
 
-          if !topics.isEmpty {
-            Text(planTopicList(topics))
+          let names = planTopicList(topics)
+          if !topics.isEmpty, title?.contains(names) != true {
+            Text(names)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
           }
@@ -107,17 +109,21 @@ struct PlanEffectDiff: View {
   }
 }
 
-/// Main's `useShortList` for topics: a notice's item number ("12 Noções…") would read as a count.
+/// Main's `useTopicNames`: a notice's item number ("12 Noções…") would read as a count.
 func planTopicList(_ names: [String], named: Int = 3) -> String {
-  let words = names.map(planTopicWords)
+  let words = names.prefix(named).map {
+    String(
+      localized: "“\(planTopicWords($0))”", table: "Plan", locale: .appLanguage,
+      comment: "One topic title in a list of topics affected by a plan change")
+  }
 
-  guard words.count > named else {
+  guard names.count > named else {
     return words.formatted(.list(type: .and))
   }
 
   return String(
     localized:
-      "\(words.prefix(named).joined(separator: ", ")) and \(words.count - named) more topics",
+      "\(words.joined(separator: ", ")) and \(names.count - named) more topics",
     table: "Plan", locale: .appLanguage, comment: "A few topic names and how many more")
 }
 

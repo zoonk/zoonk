@@ -282,9 +282,9 @@ struct ProfileQuestionSections: View {
         if opensNote || !draft.text.isEmpty {
           SectionFooter {
             context.inSettings
-              ? Text("We'll remember this. You can delete it anytime.", tableName: "AboutYou")
+              ? Text("We’ll remember this. You can delete it anytime.", tableName: "AboutYou")
               : Text(
-                "We'll remember this. You can delete it anytime in Settings.",
+                "We’ll remember this. You can delete it anytime in Settings.",
                 tableName: "AboutYou", comment: "Under the box for what helps the learner learn")
           }
         }
@@ -448,7 +448,7 @@ enum ProfileCopy {
       nil
     case .work:
       Text(
-        "We use this to pick examples you'll care about.", tableName: "AboutYou",
+        "We use this to pick examples you’ll care about.", tableName: "AboutYou",
         comment: "Under What do you do now?")
     case .studies:
       Text(
@@ -471,7 +471,7 @@ enum ProfileCopy {
   static func decline(_ question: ProfileQuestion, _ decline: ProfileDraft.Decline) -> Text {
     switch decline {
     case .ratherNotSay:
-      Text("I'd rather not say", tableName: "AboutYou", comment: "Declines an About you question")
+      Text("I’d rather not say", tableName: "AboutYou", comment: "Declines an About you question")
     }
   }
 
@@ -495,7 +495,7 @@ enum ProfileCopy {
         comment: "Box for favorites to read")
     default:
       Text(
-        "Anything else you're into? (optional)", tableName: "AboutYou",
+        "Anything else you’re into? (optional)", tableName: "AboutYou",
         comment: "Box for other things the learner likes to do")
     }
   }

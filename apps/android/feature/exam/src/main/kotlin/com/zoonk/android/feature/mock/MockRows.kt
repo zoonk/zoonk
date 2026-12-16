@@ -13,75 +13,33 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamMockSummary
 import com.zoonk.api.models.MockOptions
 
-/**
- * A finished mock exam: its number, when (and its subject when it had one), and how it went; [onOpen] opens its result.
- * [stacked] puts how it went under the line; [chevronSpace] keeps a chevron's room on a row that can't open in a list
- * whose other rows can.
- */
 @Composable
 fun MockSummaryRow(
     mock: ExamMockSummary,
     onOpen: (() -> Unit)?,
-    stacked: Boolean,
     modifier: Modifier = Modifier,
-    points: Boolean = mock.hasPartMarks,
-    chevronSpace: Boolean = false,
 ) {
     val subject = mockSubject(mock.shape)
-    val date = mockDate(mock.finishedAt)
-
-    MockListRow(
-        headline = { Text(mockTitle(mock.number)) },
-        supporting = if (subject.isEmpty()) date else stringResource(R.string.mock_row_detail, date, subject),
-        trailing = mockMeasure(mock, points),
-        leading = { StatusMark(MarkStatus.Done) },
-        onClick = onOpen,
-        modifier = modifier,
-        stacked = stacked,
-        chevronSpace = chevronSpace,
-    )
-}
-
-/**
- * Main's list row for mocks in the page's column (the shared `ListRow`, reaching past the column's
- * margin): a mark, a title over a line, and a short fact at the end, or under the line when
- * [stacked]. [current] is the row the learner is on, on its fill, and TalkBack says so.
- */
-@Composable
-fun MockListRow(
-    headline: @Composable () -> Unit,
-    supporting: String,
-    trailing: String?,
-    leading: @Composable () -> Unit,
-    onClick: (() -> Unit)?,
-    stacked: Boolean,
-    modifier: Modifier = Modifier,
-    current: Boolean = false,
-    chevronSpace: Boolean = false,
-) {
+    val score = mockMeasure(mock)
+    val detail =
+        when {
+            subject.isEmpty() -> score
+            score == null -> subject
+            else -> stringResource(R.string.mock_row_detail, score, subject)
+        }
     ListRow(
-        headline = headline,
+        headline = { Text(mockTitle(mock.number)) },
         modifier = modifier.bleed(LIST_ITEM_INSET),
-        onClick = onClick,
-        highlighted = current,
-        stateDescription = if (current) stringResource(R.string.exam_current) else null,
-        leading = leading,
-        supporting = {
-            Text(supporting)
-            // Under the line, the fact is the row's quietest words.
-            if (trailing != null && stacked) Text(trailing, style = factStyle())
-        },
-        meta = if (trailing != null && !stacked) ({ Text(trailing) }) else null,
-        chevronSpace = chevronSpace,
+        onClick = onOpen,
+        leading = { StatusMark(MarkStatus.Done) },
+        supporting = detail?.let { { Text(it, style = MaterialTheme.typography.bodySmall.withTabularFigures()) } },
+        meta = { Text(mockDate(mock.finishedAt)) },
     )
 }
-
-@Composable
-private fun factStyle() = MaterialTheme.zoonkType.data
 
 /**
  * Where a mock taken any time starts or continues; null when the goal offers none. [runningId] is a mock the plan

@@ -41,8 +41,7 @@ struct QuestionBlockScreen: View {
           label: LocalizedStringResource("Leave. Your answers are saved.", table: "Practice")
         ) { dismiss() }
       }
-      .navigationTitle(title)
-      .navigationBarTitleDisplayMode(.inline)
+      .taskTitle(Text(title), isShown: !title.isEmpty)
     }
     .task(id: session.authenticatedSession) { await read() }
   }
@@ -337,7 +336,7 @@ struct QuestionBlockView: View {
     let question = run.question
     let checked = graded(phase) != nil
     let accepts = phase.acceptsAnswer
-    let answer = question?.answerToSubmit(run.draft)
+    let answer = run.draft?.complete
 
     PracticeActionRow {
       if !checked {

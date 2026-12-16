@@ -2,9 +2,10 @@
 
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { SoundsLike } from "@zoonk/learn/speech/sounds-like";
+import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { SnailIcon, Volume2Icon } from "lucide-react";
+import { AudioLinesIcon, SnailIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type SpokenAnswerHeard } from "../lesson-player-types";
@@ -45,11 +46,13 @@ function PracticePanel({
   id,
   language,
   onPlay,
+  onReplay,
   word,
 }: {
   id: string;
   language: string;
   onPlay: (slow: boolean) => void;
+  onReplay?: () => void;
   word: PracticeWord;
 }) {
   const t = useExtracted();
@@ -63,18 +66,26 @@ function PracticePanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SoundsLike language={language} respelling={word.respelling} word={word.text} />
-        {(word.audioUrl || !word.respelling) && (
-          <span className="flex gap-1.5">
-            <Button onClick={() => onPlay(false)} size="sm" variant="outline">
-              <Volume2Icon aria-hidden="true" />
-              {t("Listen")}
+        <span className="flex flex-wrap gap-1.5">
+          {onReplay && (
+            <Button onClick={onReplay} size="sm" variant="outline">
+              <AudioLinesIcon aria-hidden="true" />
+              {t("Your answer")}
             </Button>
-            <Button onClick={() => onPlay(true)} size="sm" variant="outline">
-              <SnailIcon aria-hidden="true" />
-              {t("Slowly")}
-            </Button>
-          </span>
-        )}
+          )}
+          {(word.audioUrl || !word.respelling) && (
+            <>
+              <Button onClick={() => onPlay(false)} size="sm" variant="outline">
+                <Volume2Icon aria-hidden="true" />
+                {t("Listen")}
+              </Button>
+              <Button onClick={() => onPlay(true)} size="sm" variant="outline">
+                <SnailIcon aria-hidden="true" />
+                {t("Slowly")}
+              </Button>
+            </>
+          )}
+        </span>
       </div>
       {word.tip && (
         <p className="text-sm leading-relaxed">
@@ -85,10 +96,18 @@ function PracticePanel({
   );
 }
 
+export function localTake(dispute: SpokenDispute | null | undefined, visible = true): Blob | null {
+  return visible && (dispute?.status === "open" || dispute?.status === "failed")
+    ? dispute.audio
+    : null;
+}
+
 export function LessonSpokenWords({
   heard,
   language,
+  take,
 }: {
+  take?: Blob | null;
   heard: SpokenAnswerHeard;
   language: string;
 }) {
@@ -98,17 +117,16 @@ export function LessonSpokenWords({
   const [selected, setSelected] = useState(0);
   const word = practice[selected];
 
-  const audio = usePracticeWordAudio({
-    audioUrls: practice.map((item) => item.audioUrl),
-    language,
-  });
+  const audio = usePracticeWordAudio({ language, take });
+
+  const canCompare = word && audio.canCompare(word);
 
   const select = (index: number) => {
     const next = practice[index];
     setSelected(index);
 
     if (next) {
-      audio.playBoth(next);
+      void audio.play(next, "compare");
     }
   };
 
@@ -122,7 +140,7 @@ export function LessonSpokenWords({
           </p>
         </>
       )}
-      {practice.length > 1 && (
+      {(practice.length > 1 || canCompare) && (
         <div className="flex flex-wrap gap-1.5" lang={language}>
           {practice.map((item, index) => (
             <PracticeWordButton
@@ -139,7 +157,8 @@ export function LessonSpokenWords({
         <PracticePanel
           id={panelId}
           language={language}
-          onPlay={(slow) => audio.play(word, { slow })}
+          onPlay={(slow) => void audio.play(word, slow ? "slow" : "normal")}
+          onReplay={canCompare ? () => void audio.play(word, "take") : undefined}
           word={word}
         />
       )}

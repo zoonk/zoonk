@@ -160,7 +160,7 @@ struct MockResultView: View {
         })
     }
 
-    for (index, essay) in view.essays.enumerated() {
+    for essay in view.essays {
       let pending = essay.status == .pending && run.essayGrading != .grading
       steps.append(
         ResultStep(
@@ -170,7 +170,7 @@ struct MockResultView: View {
             : nil,
           finalAction: pending ? AnyView(skipActions) : nil
         ) {
-          MockEssaySections(run: run, essay: essay, number: index + 1, total: view.essays.count)
+          MockEssaySections(run: run, essay: essay)
         })
     }
 
@@ -293,9 +293,9 @@ struct MockResultView: View {
   /// Each part's result.
   @ViewBuilder
   private var partSections: some View {
-    ForEach(Array(view.essays.enumerated()), id: \.element.id) { index, essay in
+    ForEach(view.essays) { essay in
       MockEssaySections(
-        run: run, essay: essay, number: index + 1, total: view.essays.count)
+        run: run, essay: essay)
     }
 
     if let speaking = view.speaking {
@@ -348,10 +348,9 @@ struct MockResultView: View {
       if settling || preparation != nil {
         Section {
           if settling {
-            MockReadoutPending(
-              title: MockPlanWords.preparationTitle, isTitled: true, style: .readout)
+            MockReadoutPending(title: MockPlanWords.preparationTitle, isTitled: true)
           } else if let preparation {
-            MockPreparationRow(preparation: preparation, style: .readout)
+            MockPreparationRow(preparation: preparation)
           }
         } header: {
           SectionTitle(MockPlanWords.preparation)
@@ -617,8 +616,7 @@ struct MockScoreSections: View {
               table: "Mock",
               comment:
                 "A mock exam's estimated score range, like “450–570 estimated”: the range large, the word small after it."
-            ),
-            style: .momentReadout)
+            ))
 
           let gain = result.points == nil && result.net == nil ? result.change : nil
           let previous = (gain ?? 0) > 0 ? result.previous : nil
@@ -885,7 +883,7 @@ struct MockScoreSections: View {
           }
             ?? String(
               localized:
-                "About \(shown) on the exam's scale, from \(min) to \(max).",
+                "About \(shown) on the exam’s scale, from \(min) to \(max).",
               table: "Mock", comment: "The mock's score on the exam's scale"))
       } else if scale.score == nil {
         lines.append(
@@ -1128,7 +1126,7 @@ private struct MockInsightsSection: View {
 
         if let calibration = unsure {
           NoteRow(
-            Text("Answers you weren't sure of", tableName: "Mock"),
+            Text("Answers you weren’t sure of", tableName: "Mock"),
             systemImage: "bookmark"
           ) {
             Text(
@@ -1136,11 +1134,11 @@ private struct MockInsightsSection: View {
               tableName: "Mock")
             if calibration.advice == .blankUnsure {
               Text(
-                "Leaving the ones you weren't sure of blank would have added \(Int(calibration.blankingGain.rounded())) points.",
+                "Leaving the ones you weren’t sure of blank would have added \(Int(calibration.blankingGain.rounded())) points.",
                 tableName: "Mock")
             } else if calibration.advice == .keepAnswering {
               Text(
-                "The answers you weren't sure of still earned points, so keep answering them.",
+                "The answers you weren’t sure of still earned points, so keep answering them.",
                 tableName: "Mock")
             }
           }
@@ -1178,14 +1176,12 @@ private struct MockInsightsSection: View {
 private struct MockEssaySections: View {
   static var grading: String {
     String(
-      localized: "Grading it with the exam's rubric. It can take up to 30 seconds.", table: "Mock",
+      localized: "Grading it with the exam’s rubric. It can take up to 30 seconds.", table: "Mock",
       comment: "An essay is being graded")
   }
 
   let run: MockRun
   let essay: MockEssay
-  let number: Int
-  let total: Int
 
   var body: some View {
     Section {
@@ -1200,14 +1196,7 @@ private struct MockEssaySections: View {
         status
       }
     } header: {
-      if total > 1 {
-        SectionTitle(
-          Text(
-            "Written part\u{00A0}· \(number) of \(total)", tableName: "Mock",
-            comment: "Essay of essays"))
-      } else {
-        SectionTitle(Text("Written part", tableName: "Mock", comment: "A full mock's essay part"))
-      }
+      SectionTitle(Text(verbatim: MockLabels.writtenPlace(essay.writing, area: essay.area)))
     }
 
     if let grade = essay.grade {
@@ -1236,10 +1225,10 @@ private struct MockEssaySections: View {
         if run.essayGrading == .failed {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't go through. Try again in a moment.", table: "Mock",
+              "That didn’t go through. Try again in a moment.", table: "Mock",
               comment: "Grading failed"))
         } else {
-          Text("It hasn't been graded yet.", tableName: "Mock", comment: "An ungraded essay")
+          Text("It hasn’t been graded yet.", tableName: "Mock", comment: "An ungraded essay")
             .foregroundStyle(.mutedForeground)
         }
         Button {
@@ -1273,7 +1262,7 @@ private struct MockSpeakingSection: View {
           Text(estimateDetail)
           if paper.estimate.typed, paper.estimate.points != nil {
             Text(
-              "We didn't score pronunciation for tasks you answered only by typing.",
+              "We didn’t score pronunciation for tasks you answered only by typing.",
               tableName: "Mock", comment: "A speaking estimate with a typed task")
           }
           if let passRule {
@@ -1331,19 +1320,19 @@ private struct MockSpeakingSection: View {
 
     if paper.tasks.contains(where: { $0.status != .completed }) {
       return String(
-        localized: "Not every task was done, so there's no estimate for this paper.",
+        localized: "Not every task was done, so there’s no estimate for this paper.",
         table: "Mock", comment: "A speaking paper with tasks left undone")
     }
 
     if paper.estimate.typed {
       return String(
         localized:
-          "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate.",
+          "We couldn’t score pronunciation or fluency from typed answers. Speak in every task to get an estimate.",
         table: "Mock", comment: "A speaking paper with a typed task")
     }
 
     return String(
-      localized: "A task couldn't be graded, so the speaking part has no estimate.", table: "Mock",
+      localized: "A task couldn’t be graded, so the speaking part has no estimate.", table: "Mock",
       comment: "A speaking paper with a task that couldn't be graded")
   }
 
@@ -1361,7 +1350,7 @@ private struct MockSpeakingSection: View {
     case .floor(let min):
       String(
         localized:
-          "Below \(MockLabels.number(min)) on this paper, the whole exam isn't passed.",
+          "Below \(MockLabels.number(min)) on this paper, the whole exam isn’t passed.",
         table: "Mock", comment: "A speaking paper's floor for the whole exam")
     case .none:
       nil
@@ -1422,14 +1411,13 @@ extension MockResult.Preparation {
 struct MockReadoutPending: View {
   let title: LocalizedStringResource
   var isTitled = false
-  var style = TypeStyle.momentReadout
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       if isTitled {
         HStack(spacing: 0) {
           Text(verbatim: "0")
-            .typeStyle(style)
+            .typeStyle(.momentReadout)
             .hidden()
             .frame(maxWidth: .infinity)
             .background { MediaPendingFill() }
@@ -1441,13 +1429,13 @@ struct MockReadoutPending: View {
       } else {
         HStack(alignment: .lastTextBaseline, spacing: 0) {
           Text(verbatim: "0")
-            .typeStyle(style)
+            .typeStyle(.momentReadout)
             .fixedSize()
             .hidden()
             .frame(width: 0, alignment: .leading)
 
           // The readout's own words, so the number arrives beside where they stand.
-          BigQuantity(String(localized: title), style: style)
+          BigQuantity(String(localized: title))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
@@ -1480,7 +1468,6 @@ private struct PendingHeading: ViewModifier {
 
 private struct MockPreparationRow: View {
   let preparation: MockResult.Preparation
-  var style = TypeStyle.momentReadout
 
   var body: some View {
 
@@ -1488,8 +1475,7 @@ private struct MockPreparationRow: View {
       let figure = BigQuantity(
         String(
           localized: "\(percent(preparation.after)) study progress", table: "Mock",
-          comment: "Study progress after a mock exam, like “18% study progress”."),
-        style: style)
+          comment: "Study progress after a mock exam, like “18% study progress”."))
 
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline, spacing: 12) {
@@ -1657,7 +1643,7 @@ private struct MockSkipRows: View {
         if answers.answer == .failed {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't go through. Try again in a moment.", table: "Mock",
+              "That didn’t go through. Try again in a moment.", table: "Mock",
               comment: "Applying the plan change failed"))
         }
 
@@ -1690,7 +1676,7 @@ private struct MockSkipRows: View {
         comment: "Lessons skipped")
     case .outcome(.unchanged):
       String(
-        localized: "Your plan didn't need to change.", table: "Mock",
+        localized: "Your plan didn’t need to change.", table: "Mock",
         comment: "A plan change the plan already had")
     case .failed, nil:
       nil
@@ -1866,7 +1852,7 @@ private struct MockNotesSection: View {
     guard let examQuestions = view.examQuestions, examQuestions > view.questions else { return nil }
     return String(
       localized:
-        "This mock exam had \(view.questions) of the exam's \(examQuestions) questions.",
+        "This mock exam had \(view.questions) of the exam’s \(examQuestions) questions.",
       table: "Mock", locale: .appLanguage,
       comment: "A mock that asked fewer questions than the exam")
   }

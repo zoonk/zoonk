@@ -52,7 +52,7 @@ export function EmailField({
     <Field>
       <FieldContent>
         <FieldLabel htmlFor={emailId}>
-          {required ? t("Your email, for our reply") : t("Your email, if you'd like a reply")}
+          {required ? t("Your email, for our reply") : t("Your email, if you’d like a reply")}
         </FieldLabel>
         <Input
           autoComplete="email"

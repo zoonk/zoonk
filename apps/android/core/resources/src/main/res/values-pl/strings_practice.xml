@@ -4,7 +4,6 @@
   "practice_already_answered": "ec1f5bb59d4e6d5d9ac7da224fe27305e2d72cf4252181f6c653eb8151a90a13",
   "practice_check": "2742d49f71a8965b833609b9aa70e135de1abcb1e97ca6921212295a0d360506",
   "practice_continue": "fd25579a07c0cd3b6bcff17905309305157246f40d6bcf327c3e9bfcb04206a4",
-  "practice_count": "d907c5a007e06fe0f39d5e1d6169fbea007ae84364a8c14d145849be70d02436",
   "practice_done_review": "1ed13b519da905b3fb4656fb564c9efe801fa340b0771ba53aa90bb7f02edbec",
   "practice_done_title": "77addb99a3e2b45e3e59c989ad7771ae1d062cfc6ad2bddbdf9ab0faba6e9a1b",
   "practice_finish": "4766a2dc3852a7b8dcd2cf53d2e0d73287b3953a60e03b11fc45722807670261",
@@ -17,11 +16,10 @@
   "practice_net_wrong": "aa70d02750bc22a47b7dd598a080fce51c979cf49e753f68697760350c08c1cb",
   "practice_next": "db5842247527a7dceca527a2cd6df1dcb109b1be2a02dfd2b6632bf64b0c2e06",
   "practice_progress": "6ff18a2db3315e139d117af162a34884fb2d460a575af817cc76980d923115bd",
-  "practice_save_error": "93fb049ab782f7702b498355f494032d6e634ad383e00d5b1af046c329fc0c3d",
   "practice_save_error_repeat": "9aff8583bd1d46205c6bba294b5b375c2bbd2b94e86ce26e76202a7e7618ecac",
   "practice_try_again": "5f8fcdce5874ccd9d0649e13dc2ed5b3120620af80a79b0e9af00a2079bf7fa2",
   "practice_undo": "a5c9b6b240f0fece8ff899b45a50de8db01237455a8963513435fc54fa379fd5",
-  "practice_undo_failed": "c92602014ff29d295293db1535919f34e18a8233b568be34b4d2913a8873ee09"
+  "practice_undo_failed": "b1fcde58e5f8030e1c0ea9be6b7e9901b1502c441f7ffdb7f815d48ae93db116"
 }
 -->
 <resources>
@@ -36,12 +34,10 @@
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_undo">Cofnij</string>
     <string name="practice_undo_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
-    <string name="practice_count">%1$d z %2$d</string>
     <string name="practice_try_again">Spróbuj ponownie</string>
     <string name="practice_finish_ready_title">To już wszystkie pytania</string>
     <string name="practice_finish_ready_detail">Zakończ, żeby zobaczyć, jak ci poszło.</string>
     <string name="practice_already_answered">Twoja odpowiedź na to pytanie jest już zapisana.</string>
-    <string name="practice_save_error">Nie udało się przesłać odpowiedzi. Nic nie przepadło.</string>
     <string name="practice_save_error_repeat">Znowu nie udało się przesłać odpowiedzi. Możesz wrócić później.</string>
     <plurals name="practice_net_right">
         <item quantity="one">%d poprawna odpowiedź</item>

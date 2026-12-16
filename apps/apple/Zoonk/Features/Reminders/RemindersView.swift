@@ -43,7 +43,7 @@ struct RemindersView: View {
           Section {
             Label {
               Text(
-                "Paused while you're away. Studying turns them back on.", tableName: "Reminders")
+                "Paused while you’re away. Studying turns them back on.", tableName: "Reminders")
             } icon: {
               Image(systemName: "pause")
             }
@@ -184,9 +184,6 @@ private struct ReminderTimeReadout: View {
       HStack(alignment: .lastTextBaseline, spacing: 16) {
         BigQuantity(
           ReminderTime.formatted(ReminderTime.string(time)),
-          style: TypeStyle(
-            size: 56, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
-            isTabular: true),
           color: canChange ? Color(.foreground) : .mutedForeground
         )
         .lineLimit(1)

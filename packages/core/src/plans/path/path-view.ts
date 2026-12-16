@@ -13,7 +13,7 @@ import { readOpenSetLessonKey } from "../../learner/facts/open-set-lesson";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import {
-  loadLearnerBlueprint,
+  type LearnerExamBlueprint,
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { loadLearnerReleases } from "../../library/products/learner-releases";
@@ -46,7 +46,10 @@ import { loadPlanPathData } from "./path-items";
 import { pathPhasesView } from "./path-phases-view";
 import { getPathPhaseStates, isPathFinished } from "./path-progress";
 
-async function readExamDate(context: PlanContext): Promise<PlanPathView["examDate"]> {
+async function readExamDate(
+  context: PlanContext,
+  blueprint: LearnerExamBlueprint | null,
+): Promise<PlanPathView["examDate"]> {
   const { goal, state, today } = context;
 
   if (goal.kind !== "exam") {
@@ -54,10 +57,6 @@ async function readExamDate(context: PlanContext): Promise<PlanPathView["examDat
   }
 
   const date = goal.targetDate ? toIsoDate(goal.targetDate) : null;
-
-  const blueprint = goal.examBlueprintId
-    ? await loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
-    : null;
 
   const notice = await loadNoticeDates({
     blueprint,
@@ -88,15 +87,10 @@ async function readExamDate(context: PlanContext): Promise<PlanPathView["examDat
 }
 
 /** Whether the exam has a notice the Plan can open, and the written practice it asks for. */
-async function readNoticeFacts({ goal, state: { graph, settings } }: PlanContext) {
-  const blueprint =
-    goal.kind === "exam" && goal.examBlueprintId
-      ? await readLearnerExamBlueprint({
-          blueprintId: goal.examBlueprintId,
-          language: goal.language,
-        })
-      : null;
-
+async function readNoticeFacts(
+  { goal, state: { graph, settings } }: PlanContext,
+  blueprint: LearnerExamBlueprint | null,
+) {
   const [notice, writtenPractice] = await Promise.all([
     loadNotice(goal, blueprint, settings),
     loadWrittenPracticeView({
@@ -124,15 +118,17 @@ async function readPendingRedos(context: PlanContext): Promise<PlanPathView["pen
 }
 
 async function readPathBases({
+  blueprint,
   context,
   now,
   projectedBases,
 }: {
+  blueprint: LearnerExamBlueprint | null;
   context: PlanContext;
   now: Date;
   projectedBases?: Awaited<ReturnType<typeof loadSavedPathBases>>;
 }): Promise<PlanPathView["bases"]> {
-  const bases = projectedBases ?? (await loadSavedPathBases({ context, now }));
+  const bases = projectedBases ?? (await loadSavedPathBases({ blueprint, context, now }));
 
   if (bases.length === 0) {
     return null;
@@ -163,12 +159,19 @@ export async function buildPathView({
     state: { settings },
   } = context;
 
-  const [{ bases: projectedBases, graph, items, phases }, phaseChallengesRequired, openSetKey] =
-    await Promise.all([
-      loadPlanPathData({ context, now }),
-      readPhaseChallengeAccess(goal),
-      readOpenSetLessonKey(goal.userId, goal.id),
-    ]);
+  const [
+    { bases: projectedBases, graph, items, phases },
+    phaseChallengesRequired,
+    openSetKey,
+    blueprint,
+  ] = await Promise.all([
+    loadPlanPathData({ context, now }),
+    readPhaseChallengeAccess(goal),
+    readOpenSetLessonKey(goal.userId, goal.id),
+    goal.examBlueprintId
+      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+      : null,
+  ]);
 
   const { current } = getPathPhaseStates({
     items,
@@ -205,22 +208,22 @@ export async function buildPathView({
     tools,
   ] = await Promise.all([
     getPlanAccess({ goalKind: goal.kind, phaseChallengesRequired }),
-    readPathBases({ context, now, projectedBases }),
+    readPathBases({ blueprint, context, now, projectedBases }),
     readPlanUnitCalls({ goal, items, session: null }),
     readPathChangeViews(context),
     loadChapterTitles(chapterIds),
     planCourse,
-    loadExamChoiceViews({ goal, picks: settings }),
-    readExamDate(context),
+    loadExamChoiceViews({ blueprint, goal, picks: settings }),
+    readExamDate(context, blueprint),
     finished
       ? getNextLevelOffer({ goal, graph, items, phaseChallengesRequired, planCourse })
       : null,
     loadGraphPartAreas({ goal, graph }),
     readPendingRedos(context),
     readPlanPlacementTest(context, now),
-    readNoticeFacts(context),
+    readNoticeFacts(context, goal.kind === "exam" ? blueprint : null),
     loadLearnerReleases({ goal, graph: context.state.graph }),
-    loadPlanTools({ currentPhase: current, goal, items }),
+    loadPlanTools({ blueprint, currentPhase: current, goal, items }),
   ]);
 
   const path = pathPhasesView({

@@ -42,13 +42,12 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
-import com.zoonk.android.ui.format.languageName
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.EstimatedScore
 import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgressStillNeeded
+import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.PreparationComponentsMocks
 import kotlin.math.min
 
@@ -59,15 +58,8 @@ internal fun standingTitle(standing: Standing) =
             stringResource(R.string.plan_your_preparation)
         }
 
-        is Standing.Progress -> {
+        is Standing.Progress, is Standing.Language -> {
             stringResource(R.string.plan_your_progress)
-        }
-
-        is Standing.Language -> {
-            stringResource(
-                R.string.plan_your_level,
-                languageName(standing.progress.goal.targetLanguage, currentLocale()),
-            )
         }
     }
 
@@ -104,9 +96,15 @@ internal fun DetailsSheetBody(
 internal fun LanguageDetails(
     standing: Standing.Language,
     links: PlanLinks,
+    ranges: Map<String, LanguageLevelTestResultResultRangesValue> = emptyMap(),
 ) {
     val language = standing.progress
-    SkillLevelsCard(language)
+    SectionHeader(
+        stringResource(R.string.language_lesson_level),
+        detail =
+            language.level?.label ?: stringResource(R.string.stats_not_yet),
+    )
+    SkillLevelsCard(language, ranges)
     CanDoList(language.canDo)
     if (language.speaking != null) SpeakingPracticeRow(onOpen = links::speaking, modifier = Modifier.bleed(LIST_ITEM_INSET))
     language.speakingMock?.let { exam ->
@@ -146,7 +144,7 @@ internal fun PreparationDetails(
         if (forExam) PreparationLabel(stringResource(R.string.plan_study_progress))
         Readout(
             if (lessons == null) formatPercent(share, locale) else formatProgressShare(share, locale),
-            style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall,
+            style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displayMedium,
         )
         Meter(share.toFloat())
     }
@@ -180,7 +178,7 @@ private fun EstimatedScoreBlock(
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PreparationLabel(stringResource(R.string.plan_estimated_score))
-        Text(scoreRange(score.low, score.high, score.scale), style = MaterialTheme.typography.headlineMedium.withTabularFigures())
+        Readout(scoreRange(score.low, score.high, score.scale))
         MetaLine(estimateSource(score, mocks))
     }
 }

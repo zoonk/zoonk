@@ -112,8 +112,8 @@ struct LanguageTestResultView: View {
         } else {
           Text("\(label(range.low)) to \(label(range.high))", tableName: "Onboarding")
         }
-        LevelRangeBar(
-          range: range,
+        LanguageLevelBar(
+          value: .range(range),
           start: undo?.restored == nil && result?.startingSkill == skill.rawValue
             ? result?.startLevel : nil)
       } else {
@@ -133,36 +133,5 @@ struct LanguageTestResultView: View {
         : String(localized: "Your listening answers set the starting level.", table: "Onboarding")
     }
     return languageSkillName(skill.rawValue)
-  }
-}
-
-private struct LevelRangeBar: View {
-  private static let levels = ["A1", "A2", "B1", "B2", "C1", "C2"]
-  let range: LevelRange
-  let start: String?
-
-  var body: some View {
-    let low = Self.levels.firstIndex(of: range.low) ?? 0
-    let high = Self.levels.firstIndex(of: range.high) ?? low
-    HStack(spacing: 3) {
-      ForEach(Self.levels.indices, id: \.self) { band in
-        ZStack {
-          RoundedRectangle(cornerRadius: 2, style: .continuous)
-            .fill(band >= low && band <= high ? Color.success : Color.surface3)
-            .frame(height: 4)
-          if let start, Self.levels[band] == start {
-            Text(verbatim: start)
-              .font(.caption.monospaced().weight(.medium))
-              .lineLimit(1)
-              .minimumScaleFactor(0.6)
-              .padding(.horizontal, 6)
-              .padding(.vertical, 2)
-              .foregroundStyle(.background)
-              .background(Color.primary, in: Capsule())
-          }
-        }
-      }
-    }
-    .accessibilityHidden(true)
   }
 }

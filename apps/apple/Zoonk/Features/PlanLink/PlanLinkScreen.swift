@@ -36,7 +36,7 @@ struct PlanLinkScreen: View {
             StateMessage {
               Label {
                 Text(
-                  "This plan isn't available", tableName: "PlanLink",
+                  "This plan isn’t available", tableName: "PlanLink",
                   comment: "A shared plan link that doesn't exist")
               } icon: {
                 Image(systemName: "link")
@@ -46,7 +46,7 @@ struct PlanLinkScreen: View {
           case .failed:
             PageLoadFailure {
               Text(
-                "We couldn't load this plan", tableName: "PlanLink",
+                "We couldn’t load this plan", tableName: "PlanLink",
                 comment: "A shared plan failed to load")
             } retry: {
               await resource.refresh()
@@ -144,7 +144,7 @@ struct PlanLinkScreen: View {
 
       Section {
         Text(
-          "That's as many goals as you can study at once. Pause one to start this one.",
+          "That’s as many goals as you can study at once. Pause one to start this one.",
           tableName: "Navigation"
         )
         .typeStyle(.note)
@@ -294,7 +294,7 @@ struct PlanLinkScreen: View {
           ? refused
           : GoalError(
             message: LocalizedStringResource(
-              "That didn't work. Try again in a moment.", table: "PlanLink",
+              "That didn’t work. Try again in a moment.", table: "PlanLink",
               comment: "Starting from a shared plan failed"), isFailure: true)
       }
     }
@@ -342,13 +342,14 @@ private struct PlanLinkReadout: View {
   @ViewBuilder
   private var count: some View {
     if let estimatedMinutes {
-      BigQuantity(catalogDurationText(minutes: estimatedMinutes))
+      BigQuantity(
+        catalogDurationText(minutes: estimatedMinutes), style: .pageTitle.monospacedDigit())
     } else {
       FigureLine(
         AttributedString(
           localized: "**\(phases.count)** phases", table: "PlanLink",
           comment: "How many phases a shared plan has, its number drawn large"),
-        figure: .readout)
+        figure: .pageTitle.monospacedDigit())
     }
   }
 }

@@ -10,6 +10,7 @@ import {
   TaskHeaderSide,
   TaskHeaderTitle,
 } from "@zoonk/learn/_components/task-header";
+import { TaskHeaderMiddle } from "@zoonk/learn/_components/task-layout";
 import { LessonSaveButton } from "@zoonk/learn/saved-lessons/lesson-save-button";
 import { type LessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { Button } from "@zoonk/ui/components/button";
@@ -39,7 +40,7 @@ function LessonClose() {
     ? {
         cancel: t("Keep writing"),
         confirm: t("Leave"),
-        description: t("Your answer hasn't been checked, so it won't be kept."),
+        description: t("Your answer hasn’t been checked, so it won’t be kept."),
         title: t("Leave for now?"),
       }
     : null;
@@ -75,7 +76,7 @@ function UnsavedAnswers() {
 
           <PopoverContent align="end" className="w-64">
             <PopoverDescription className="text-popover-foreground">
-              {t("Some answers aren't saved yet. We'll keep trying while this lesson is open.")}
+              {t("Some answers aren’t saved yet. We’ll keep trying while this lesson is open.")}
             </PopoverDescription>
           </PopoverContent>
         </Popover>
@@ -173,12 +174,14 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
 
   return (
     <TaskHeader data-slot="lesson-player-header">
-      <TaskHeaderBar>
+      <TaskHeaderBar data-lesson="">
         <TaskHeaderSide align="start">
           <LessonClose />
         </TaskHeaderSide>
 
-        <TaskHeaderTitle spoken={endShowsTitle} title={lesson.title} />
+        <TaskHeaderMiddle>
+          <TaskHeaderTitle spoken={endShowsTitle} title={lesson.title} />
+        </TaskHeaderMiddle>
 
         <TaskHeaderSide align="end">
           <LessonHeaderEnd saves={saves} />

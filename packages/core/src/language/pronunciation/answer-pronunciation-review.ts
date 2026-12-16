@@ -7,11 +7,8 @@ import { type RefusedUsage } from "../../entitlements/contract";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
-import {
-  type SpokenAudio,
-  hearSpokenSentence,
-  isValidSpokenAudio,
-} from "../../library/language/_utils/hear-spoken-sentence";
+import { hearSpokenSentence } from "../../library/language/_utils/hear-spoken-sentence";
+import { type SpokenAudio, isValidSpokenAudio } from "../../library/language/_utils/spoken-audio";
 import { hasMissedStart } from "../../library/language/spoken-answer-match";
 import { saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
 import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";

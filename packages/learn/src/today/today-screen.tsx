@@ -33,7 +33,7 @@ export type { TodayHostNotices } from "./today-context";
 
 const WRITING_REFRESH_MS = 5000;
 
-const NO_MISTAKES: MistakeAvailability = { ready: 0, resume: false };
+const NO_MISTAKES = { ready: 0 };
 
 const NOTICE_CLASS = "max-[72rem]:-mt-4";
 
@@ -167,7 +167,7 @@ export function TodayScreen({
   buddy: LearnBuddy | null;
   examOver?: boolean;
   lessons?: boolean;
-  mistakes?: MistakeAvailability;
+  mistakes?: Pick<MistakeAvailability, "ready">;
   mockEntry?: React.ReactNode;
   notices?: TodayHostNotices;
   readAt: number;

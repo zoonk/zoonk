@@ -87,7 +87,7 @@ private struct MockStage: View {
     case .failed:
       PageLoadFailure {
         Label {
-          Text("The mock exam didn't load", tableName: "Mock", comment: "Loading a mock failed")
+          Text("The mock exam didn’t load", tableName: "Mock", comment: "Loading a mock failed")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -201,7 +201,7 @@ extension MockRun {
     switch save {
     case .retrying, .resending:
       return BarNote(
-        String(localized: "Your answer isn't saved yet", table: "Essay"),
+        String(localized: "Your answer isn’t saved yet", table: "Essay"),
         tone: .waiting,
         action: BarNote.Action(
           label: Text("Try again", tableName: "Mock"), isBusy: save == .resending,
@@ -214,17 +214,17 @@ extension MockRun {
       return BarNote(
         save == .saved
           ? String(
-            localized: "That didn't go through. Your answers are saved. Try again in a moment.",
+            localized: "That didn’t go through. Your answers are saved. Try again in a moment.",
             table: "Mock", comment: "A mock step failed; the answers are saved")
           : String(
-            localized: "That didn't go through. Try again in a moment.", table: "Mock",
+            localized: "That didn’t go through. Try again in a moment.", table: "Mock",
             comment: "A mock step failed"))
     }
 
     if save == .refused {
       return BarNote(
         LocalizedStringResource(
-          "An answer wasn't saved.", table: "Mock",
+          "An answer wasn’t saved.", table: "Mock",
           comment: "During a mock exam: one of the learner's answers couldn't be saved."))
     }
 
@@ -295,7 +295,7 @@ private struct MockTimeUpView: View {
   var body: some View {
     MockStepCard(
       systemImage: "timer",
-      title: Text("Time's up", tableName: "Mock", comment: "A mock section's time ran out"),
+      title: Text("Time’s up", tableName: "Mock", comment: "A mock section's time ran out"),
       detail: run.queue.status == .saved
         ? Text(
           "Your answers are saved.", tableName: "Mock",
@@ -386,7 +386,7 @@ private struct MockExpiredView: View {
       title: Text(
         "Time ran out while you were away", tableName: "Mock", comment: "An abandoned mock"),
       detail: Text(
-        "This one doesn't count.",
+        "This one doesn’t count.",
         tableName: "Mock", comment: "Why an abandoned mock has no result")
     )
     .bottomBar {
@@ -499,7 +499,7 @@ private struct MockSpeakingView: View {
               "Writing your speaking paper", tableName: "Mock",
               comment: "A mock's speaking paper is being written"),
             hint: Text(
-              "Your speaking paper opens as soon as it's ready.", tableName: "Mock",
+              "Your speaking paper opens as soon as it’s ready.", tableName: "Mock",
               comment: "A mock's speaking part opens by itself once its paper is written"))
         } else {
           speakingIntro
@@ -567,11 +567,11 @@ private struct MockSpeakingView: View {
     } message: {
       if left > 0 {
         Text(
-          "\(left) tasks aren't done, so this paper gets no estimate. After this, you can't do them in this mock.",
+          "\(left) tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock.",
           tableName: "Mock", comment: "Handing in speaking with tasks left")
       } else {
         Text(
-          "Every task is done. After this, you can't do them again in this mock exam.",
+          "Every task is done. After this, you can’t do them again in this mock exam.",
           tableName: "Mock", comment: "Handing in speaking with every task done")
       }
     }

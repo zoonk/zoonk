@@ -28,6 +28,8 @@ import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
+import com.zoonk.android.feature.catalog.toUuidOrNull
+import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.HeardWords
 import com.zoonk.android.feature.player.LessonExplain
@@ -94,6 +96,7 @@ import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.focusReadingAction
+import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.MistakePracticeProgress.Verdict
 
 @Composable
@@ -242,7 +245,14 @@ internal fun MistakeLessonQuestion(
         onClose = viewModel::leave,
         mainAction = actions::runPrimary,
         singlePage = !ideas && task.step.standaloneCheck,
-        report = null,
+        report =
+            if (ideas) {
+                null
+            } else {
+                task.step.id
+                    .toUuidOrNull()
+                    ?.let { FeedbackTarget("mistake-practice", FeedbackSubmissionContext.ContentKind.STEP, it) }
+            },
         progress = { MistakeSegments(state) },
         note =
             when {
@@ -319,7 +329,7 @@ internal fun MistakeLessonQuestion(
                     DrillNote(task.drill, openLesson)
                 }
                 StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
-                if (part.showsTurn) HeardWords(lesson, task.step)
+                if (part.showsTurn) HeardWords(lesson, task.step, state.dispute?.localTake)
             }
         }
     }

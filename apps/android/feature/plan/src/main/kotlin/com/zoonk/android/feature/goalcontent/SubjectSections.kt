@@ -107,7 +107,6 @@ internal fun SubjectReadouts(
                     if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study,
                     formatProgressShare(bar.studied, locale),
                 ),
-                style = MaterialTheme.typography.displaySmall,
             )
             mastery?.let {
                 Readout(
@@ -272,7 +271,7 @@ private fun SubjectDetails(
 
     Column {
         if (questions != null) {
-            PropertyRow(stringResource(R.string.goalcontent_questions), listOfNotNull(number(questions), edition).factsLine())
+            PropertyRow(listOfNotNull(stringResource(R.string.goalcontent_questions), edition).factsLine(), number(questions))
         }
         if (subject.lessonsKnown > 0) {
             val known = subject.lessonsKnown.toInt()

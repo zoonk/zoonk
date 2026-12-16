@@ -40,7 +40,7 @@ function ComposerError({
   const t = useExtracted();
 
   if (requestError?.kind === "unknown" && isResolvingPreviousQuestion) {
-    return <>{t("We couldn't send your last question. Try again.")}</>;
+    return <>{t("We couldn’t send your last question. Try again.")}</>;
   }
 
   return <RequestErrorMessage error={requestError} />;

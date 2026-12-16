@@ -68,11 +68,12 @@ import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.LocalOptionKeys
+import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PickKeys
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActionBar
@@ -97,7 +98,7 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.MockExamCurrent
 import com.zoonk.api.models.MockExamSectionsInner
-import com.zoonk.api.models.MockShape
+import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -117,6 +118,7 @@ internal fun MockRunnerView(
     var confirming by rememberSaveable { mutableStateOf(false) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     val handIn = { confirming = true }
+    val picks = remember { PickKeys() }
     val tip = rememberTooltipState(isPersistent = true)
     val tipSeen = rememberUnsureTipSeen()
     val scope = rememberCoroutineScope()
@@ -130,7 +132,7 @@ internal fun MockRunnerView(
 
     TaskScaffold(
         onClose = onClose,
-        modifier = Modifier.screenKeys { runnerKey(it, viewModel, run, toggleUnsure) },
+        modifier = Modifier.screenKeys { runnerKey(it, viewModel, run, picks, toggleUnsure) },
         title = {
             if (taskAsideBeside()) {
                 Text(mockTitle(run.view.number), Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -184,10 +186,9 @@ internal fun MockRunnerView(
                 RunnerProgress(run, pace, titled = !beside, onQuestionTimeUp = viewModel::timeOutQuestion)
                 Column(Modifier.padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                     key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
-                    // The runner's number keys pick the options (`runnerKey`), so they show their keys.
-                    key(
-                        question.itemId,
-                    ) { CompositionLocalProvider(LocalOptionKeys provides true) { MockQuestionCard(viewModel, run, question) } }
+                    key(question.itemId) {
+                        CompositionLocalProvider(LocalPickKeys provides picks) { MockQuestionCard(viewModel, run, question) }
+                    }
                     if (!beside) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             QuestionMap(run, onPick = viewModel::go)
@@ -267,9 +268,10 @@ private fun runnerKey(
     event: KeyEvent,
     viewModel: MockRunnerViewModel,
     run: MockRun,
+    picks: PickKeys,
     onUnsure: () -> Unit,
 ): Boolean {
-    event.key.pickIndex()?.let { return viewModel.pickOption(it) }
+    event.key.pickIndex()?.let { return picks.press(it) }
     val last = run.position >= run.questions.lastIndex
     return when (event.key) {
         Key.DirectionRight -> {
@@ -347,9 +349,9 @@ private fun RunnerProgress(
                 style = meta,
             )
             run.moves.itemSeconds?.let { key(question.itemId) { ItemCountdown(it, onTimeUp = onQuestionTimeUp) } }
-            if (place != null || run.view.shape?.kind != MockShape.Kind.WRITTEN) {
+            if (place != null) {
                 Text(
-                    place?.let { stringResource(R.string.mock_place, it.number, it.total) } ?: stringResource(R.string.mock_written_part),
+                    stringResource(R.string.mock_place, place.number, place.total),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = meta,
                 )
@@ -365,15 +367,18 @@ private fun questionPlace(
     question: MockQuestion,
 ): String {
     val area = question.question.area
-    if (place == null) {
-        return area?.let { stringResource(R.string.mock_written_part_area, it) }
-            ?: stringResource(R.string.mock_written_part)
-    }
-    return if (question.essay) {
-        stringResource(R.string.mock_written_question_place, place.number, place.total)
-    } else {
-        mockQuestionPlace(place.number, place.total, area)
-    }
+    if (question.essay || place == null) return writtenPlace(question.writing, area)
+    return mockQuestionPlace(place.number, place.total, area)
+}
+
+@Composable
+internal fun writtenPlace(
+    writing: WritingPromptOutput?,
+    area: String?,
+): String {
+    val name = writing?.part ?: area ?: stringResource(R.string.mock_written_part)
+    val place = writing?.place ?: return name
+    return if (place.total > 1) factsLine(name, stringResource(R.string.mock_place, place.number, place.total)) else name
 }
 
 /** A timer isn't a live region, so it never reads every second; only a change of pace is announced. */

@@ -20,7 +20,7 @@ struct WritingAnswerScreen: View {
         case .failed:
           PageLoadFailure {
             Label {
-              Text("The answer didn't load", tableName: "Essay", comment: "Loading failed")
+              Text("The answer didn’t load", tableName: "Essay", comment: "Loading failed")
             } icon: {
               Image(systemName: "wifi.exclamationmark")
             }
@@ -34,8 +34,7 @@ struct WritingAnswerScreen: View {
           .lonePage()
         }
       }
-      .navigationTitle(attempt.value?.writing.title ?? "")
-      .navigationBarTitleDisplayMode(.inline)
+      .taskTitle(Text(attempt.value?.writing.title ?? ""))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) { dismiss() }

@@ -28,6 +28,7 @@ import {
   TASK_COLUMN_CLASS,
   TASK_HEADER_BAR_CLASS,
   TASK_HEADER_SIDE_CLASS,
+  TASK_TITLE_CLASS,
 } from "./task-layout";
 
 export { getTaskMainAction } from "../_utils/task-focus";
@@ -146,17 +147,17 @@ export function TaskHeaderMenu({
   );
 }
 
-/** A task's title, wherever its header shows one: the Study view's and its zoom alike. */
-export const TASK_TITLE_CLASS = "text-foreground text-sm leading-5 font-medium";
-
 export function TaskHeaderTitle({
   announce = true,
   detail,
+  heading = true,
   spoken = false,
   title,
 }: {
   announce?: boolean;
   detail?: React.ReactNode;
+  /** False when the body names this screen and the bar just names the task. */
+  heading?: boolean;
   /** For a screen whose body shows the same title large: only screen readers get it here. */
   spoken?: boolean;
   title: string;
@@ -165,10 +166,13 @@ export function TaskHeaderTitle({
     return <h1 className="sr-only">{title}</h1>;
   }
 
+  const Title = heading ? "h1" : "span";
+
   return (
-    // One line, so a long title never moves what's under the bar.
     <div className="flex max-w-full min-w-0 flex-col items-center text-center">
-      <h1 className={cn(TASK_TITLE_CLASS, "max-w-full truncate")}>{title}</h1>
+      <Title className={TASK_TITLE_CLASS} data-slot="task-title">
+        {title}
+      </Title>
       {detail && (
         <p
           aria-live={announce ? "polite" : undefined}

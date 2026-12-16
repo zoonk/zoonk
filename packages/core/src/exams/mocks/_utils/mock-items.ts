@@ -106,14 +106,18 @@ export function serveMockMath({ item, mockId }: { item: MathItem; mockId: string
 }
 
 export type MockShowing = {
-  conditions: Pick<MockConditions, "partialCredit" | "shufflesOptions">;
+  conditions: Pick<MockConditions, "partialCredit" | "shufflesOptions" | "sortsOptions">;
   id: string;
 };
 
 /** A mock shows each question's options in an order of its own; show and grade from this item. */
 export function showMockChoice({ item, mock }: { item: ChoiceItem; mock: MockShowing }) {
   return mock.conditions.shufflesOptions
-    ? showChoiceItem({ item, seed: `${mock.id}:${item.id}` })
+    ? showChoiceItem({
+        item,
+        seed: `${mock.id}:${item.id}`,
+        sortsOptions: mock.conditions.sortsOptions === true,
+      })
     : item;
 }
 

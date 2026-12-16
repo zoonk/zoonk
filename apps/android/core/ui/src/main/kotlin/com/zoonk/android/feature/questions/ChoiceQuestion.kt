@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -62,36 +64,55 @@ fun ChoiceQuestion(
         if (select != null && multi) PickRule(select)
 
         PickKeyOptions(count = options.size, enabled = !locked, onPick = ::pick) {
-            AnswerOptionGroup {
-                options.forEachIndexed { index, option ->
-                    AnswerOption(
-                        marker = index + 1,
-                        picked = index in shown,
-                        result = optionResult(index, check),
-                        onClick = { pick(index) },
-                        enabled = !locked,
-                        role = if (multi) Role.Checkbox else Role.RadioButton,
-                    ) { ItemLine(option) }
-                }
-            }
+            ChoiceRows(
+                options = options,
+                picked = shown,
+                enabled = !locked,
+                multi = multi,
+                result = { optionResult(it, check) },
+                onPick = ::pick,
+            )
         }
     }
 }
 
-/** "Choose 2 options." or "Select all that apply." above a question with several picks. */
+@Composable
+fun ChoiceRows(
+    options: List<String>,
+    picked: List<Int>,
+    enabled: Boolean,
+    multi: Boolean = false,
+    guessed: Boolean = false,
+    label: String = stringResource(R.string.player_answer_options),
+    result: (Int) -> AnswerResult? = { null },
+    optionModifier: (Int) -> Modifier = { Modifier },
+    onPick: (Int) -> Unit,
+) {
+    AnswerOptionGroup(Modifier.semantics { contentDescription = label }) {
+        options.forEachIndexed { index, option ->
+            AnswerOption(
+                marker = index + 1,
+                picked = index in picked,
+                result = result(index),
+                modifier = optionModifier(index),
+                onClick = { onPick(index) },
+                enabled = enabled,
+                guessed = guessed,
+                role = if (multi) Role.Checkbox else Role.RadioButton,
+            ) { ItemLine(option) }
+        }
+    }
+}
+
 @Composable
 fun PickRule(
     select: Select,
     modifier: Modifier = Modifier,
 ) {
-    val text =
-        when (select) {
-            Select.All -> stringResource(R.string.questions_pick_all)
-            is Select.Count -> pluralStringResource(R.plurals.questions_pick_count, select.count, select.count)
-        }
+    if (select !is Select.Count) return
 
     Text(
-        text = text,
+        text = pluralStringResource(R.plurals.questions_pick_count, select.count, select.count),
         modifier = modifier,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,

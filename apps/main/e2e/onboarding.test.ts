@@ -73,7 +73,7 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
 
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
     await expect(page.getByText("Spanish (Argentina)", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Edit Language" }).click();
@@ -103,7 +103,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(language).toBeVisible();
 
-    await page.getByRole("button", { name: "Back to What's your goal?" }).click();
+    await page.getByRole("button", { name: "Back to What’s your goal?" }).click();
     await page.getByRole("button", { name: "Build my plan" }).click();
 
     await expect(language).toBeVisible();
@@ -230,7 +230,7 @@ test.describe("Onboarding from a typed goal", () => {
     await words.fill(correction);
     await words.press("Enter");
 
-    await expect(page.getByText(/We couldn't read your goal/u)).toBeVisible();
+    await expect(page.getByText(/We couldn’t read your goal/u)).toBeVisible();
 
     await page.getByRole("button", { name: "Looks right" }).click();
 
@@ -255,7 +255,7 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
     await page.getByRole("button", { name: "Looks right" }).click();
-    await page.getByRole("button", { name: "Back to Here's what we understood" }).click();
+    await page.getByRole("button", { name: "Back to Here’s what we understood" }).click();
 
     await expect(page.getByRole("button", { name: "Fix something" })).toBeVisible();
 
@@ -313,7 +313,7 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("button", { name: "Back to Change careers" }).click();
     await page.getByRole("button", { name: "Back to Your level" }).click();
     await page.getByRole("button", { name: "Back to What you want from it" }).click();
-    const back = page.getByRole("button", { name: "Back to Here's what we understood" });
+    const back = page.getByRole("button", { name: "Back to Here’s what we understood" });
     await back.click();
 
     await expect(back).toBeDisabled();
@@ -339,7 +339,7 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
 
-    await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
 
     await page.getByRole("button", { name: "Looks right" }).click();
 

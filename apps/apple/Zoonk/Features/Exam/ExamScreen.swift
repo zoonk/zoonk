@@ -40,14 +40,14 @@ private struct ExamContent: View {
         }
       } description: {
         Text(
-          "Your exam's areas, how ready you are for each, and its mock exams.", tableName: "Exam",
+          "Your exam’s areas, how ready you are for each, and its mock exams.", tableName: "Exam",
           comment: "What the exam page shows, for a goal that isn't an exam")
       }
       .lonePage()
     case .failed:
       PageLoadFailure {
         Label {
-          Text("Your exam didn't load", tableName: "Exam", comment: "Loading the exam failed")
+          Text("Your exam didn’t load", tableName: "Exam", comment: "Loading the exam failed")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -62,6 +62,8 @@ private struct ExamContent: View {
 
 struct ExamList: View {
   @Environment(AppRouter.self) private var router
+  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   let exam: ExamView
   let options: MockOptions?
   var opensAtSpeaking = false
@@ -74,6 +76,7 @@ struct ExamList: View {
   /// False when the result didn't save, while the learner is on the page.
   @State private var resultSave = VisitRequest<Bool>()
   @State private var checklist: Set<ExamView.ChecklistItem> = []
+  @State private var reporting: FeedbackContext?
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
 
@@ -93,9 +96,15 @@ struct ExamList: View {
       resultSave.leave()
     }
     .barTitleAfterHero(exam.examName)
-    .reportProblemMenu(
-      FeedbackContext(screen: "exam"),
-      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu"))
+    .pageOptions(
+      inHeader: horizontalSizeClass == .regular && !isStacked,
+      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
+    ) {
+      ReportProblemItem {
+        reporting = FeedbackContext(screen: "exam")
+      }
+    }
+    .reportProblemSheet($reporting)
   }
 
   /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
@@ -249,6 +258,7 @@ struct ExamList: View {
 }
 
 private struct ExamHero: View {
+  @Environment(\.pageOptions) private var options
   @Environment(PlanStore.self) private var plan
   let exam: ExamView
   let change: VisitRequest<Bool>
@@ -256,7 +266,7 @@ private struct ExamHero: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 24) {
-        PageHeader(exam.examName)
+        PageHeader(exam.examName) { options }
         ExamDays(exam: exam)
       }
       .listRowSeparator(.hidden)
@@ -278,7 +288,7 @@ private struct ExamHero: View {
           if change.outcome == false {
             FailureLine(
               message: LocalizedStringResource(
-                "That didn't go through. Try again in a moment.", table: "Exam",
+                "That didn’t go through. Try again in a moment.", table: "Exam",
                 comment: "Changing the date failed"))
           }
         }
@@ -379,7 +389,7 @@ private struct ExamDays: View {
     let facts = [day.startTime.flatMap(examTimeOfDay), dayName(index, count: count)]
       .compactMap(\.self)
 
-    return HStack(spacing: 24) {
+    return FlowLayout(spacing: 24, rowSpacing: 12) {
       DateLeaf(isoDate: day.date, size: .page, soon: true, today: PlanDate.today())
 
       VStack(alignment: .leading, spacing: 8) {
@@ -447,7 +457,7 @@ private struct ExamDateTag: View {
     if exam.namedMonth {
       return (
         String(localized: "Day not set yet", table: "Exam"),
-        String(localized: "We'll tell you the day once it's set.", table: "Exam")
+        String(localized: "We’ll tell you the day once it’s set.", table: "Exam")
       )
     }
 
@@ -456,7 +466,7 @@ private struct ExamDateTag: View {
         String(
           localized: "Estimated dates", table: "Exam", comment: "Tag after estimated exam dates"),
         String(
-          localized: "The official dates aren't out yet. We'll tell you when they are.",
+          localized: "The official dates aren’t out yet. We’ll tell you when they are.",
           table: "Exam", comment: "Opened from the Estimated dates tag")
       )
       : nil
@@ -557,7 +567,7 @@ private struct ExamResultSection: View {
       if saving.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't go through. Try again in a moment.", table: "Exam",
+            "That didn’t go through. Try again in a moment.", table: "Exam",
             comment: "Saving the result failed"))
       }
 
@@ -877,7 +887,7 @@ private struct ExamMapSection: View {
       } header: {
         if index == 0 {
           SectionTitle(
-            Text("What's on the exam", tableName: "Exam", comment: "The exam's subjects"))
+            Text("What’s on the exam", tableName: "Exam", comment: "The exam's subjects"))
         }
       } footer: {
         if index == groups.count - 1, let source = map.questionsSource {
@@ -976,7 +986,7 @@ private struct ExamSpeakingSection: View {
 }
 
 /// Start opens its call; a learner's tap writes it if it isn't written yet.
-private struct SpeakingMockSection: View {
+struct SpeakingMockSection: View {
   let goalId: String
   let mock: ExamView.SpeakingMock
   let paused: Bool
@@ -1014,7 +1024,7 @@ private struct SpeakingMockSection: View {
           VStack(alignment: .leading, spacing: 2) {
             Text("Calls are paused", tableName: "Exam", comment: "Live calls are paused")
             Text(
-              "It's the same for everyone right now. Try again later.", tableName: "Exam",
+              "It’s the same for everyone right now. Try again later.", tableName: "Exam",
               comment: "Why calls are paused"
             )
             .foregroundStyle(.mutedForeground)
@@ -1029,7 +1039,7 @@ private struct SpeakingMockSection: View {
           title: Text(
             "Writing your mock", tableName: "Exam", comment: "A speaking mock is being written"),
           hint: Text(
-            "Your mock opens as soon as it's ready.", tableName: "Exam",
+            "Your mock opens as soon as it’s ready.", tableName: "Exam",
             comment: "A speaking mock opens by itself once it's written"))
       } else if !pinsAction {
         ExamSpeakingMockAction(
@@ -1053,7 +1063,7 @@ private struct SpeakingMockSection: View {
 }
 
 private let speakingMockFailure = LocalizedStringResource(
-  "The mock didn't start. Try again in a moment.", table: "Exam",
+  "The mock didn’t start. Try again in a moment.", table: "Exam",
   comment: "Starting the speaking mock failed")
 
 extension ExamView.SpeakingMock {
@@ -1076,6 +1086,8 @@ private struct ExamSpeakingMockAction: View {
   @Environment(VoiceServices.self) private var voice
   @Environment(AppRouter.self) private var router
 
+  @Environment(\.planSheetOpen) private var sheetOpen
+
   let goalId: String
   let start: CallStart
   let label: Text
@@ -1086,7 +1098,12 @@ private struct ExamSpeakingMockAction: View {
         .LanguageConversationStartInputSpeakingMock(.init(goalId: goalId, kind: .speakingMock)),
         voice: voice
       ) {
-        router.open(.conversation(conversationId: $0))
+        let route = AppRoute.conversation(conversationId: $0)
+        if let sheetOpen {
+          sheetOpen.open(route)
+        } else {
+          router.open(route)
+        }
       }
     } label: {
       label
@@ -1133,11 +1150,11 @@ private struct ExamScoringRow: View {
             .foregroundStyle(Color(.foreground))
             if calibration.advice == .blankUnsure {
               Text(
-                "When you're not sure, leave it blank: those answers cost more than they earn.",
+                "When you’re not sure, leave it blank: those answers cost more than they earn.",
                 tableName: "Exam")
             } else if calibration.advice == .keepAnswering {
               Text(
-                "When you're not sure, still answer: those answers earn points.",
+                "When you’re not sure, still answer: those answers earn points.",
                 tableName: "Exam")
             }
           }
@@ -1185,7 +1202,7 @@ private struct ExamScoringRow: View {
         wrongAnswerCost(penalty),
         String(
           localized:
-            "Answer only when you're more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
+            "Answer only when you’re more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
           table: "Exam", comment: "When answering pays")
       )
     case .irt:

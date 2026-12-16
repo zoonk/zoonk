@@ -79,7 +79,7 @@ export function SpeakingPaperSection({
               {t({
                 description:
                   'Under the title "Calls are paused": the pause applies to every learner, not only this one.',
-                message: "It's the same for everyone right now. Try again later.",
+                message: "It’s the same for everyone right now. Try again later.",
               })}
             </NoticeCardDescription>
           </NoticeCardContent>
@@ -103,7 +103,7 @@ export function SpeakingPaperSection({
                   startedTask === task.key && (
                     <CallStartNote
                       call={call}
-                      failed={t("The task didn't start. Try again in a moment.")}
+                      failed={t("The task didn’t start. Try again in a moment.")}
                     />
                   )
                 }
