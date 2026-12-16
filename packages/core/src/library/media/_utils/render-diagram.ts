@@ -46,9 +46,17 @@ function readLines(text: string): string[] {
     .filter(Boolean);
 }
 
-/** The same words however they break: a long compound word takes a hyphen at its line break. */
-function toComparable(text: string): string {
-  return text.replaceAll(/(?<=\p{L})-\s*(?=\p{L})/gu, "").replaceAll(/\s+/gu, "");
+function withoutSpaces(text: string): string {
+  return text.replaceAll(/\s+/gu, "");
+}
+
+/** The scene's label as drawn, also when a long word took a hyphen at its line break. */
+function readLabel({ asked, text }: { asked: ReadonlySet<string>; text: string }): string {
+  const written = withoutSpaces(text);
+
+  return asked.has(written)
+    ? written
+    : withoutSpaces(text.replaceAll(/(?<=\p{L})-\n\s*(?=\p{L})/gu, ""));
 }
 
 function clamp(value: number, low: number, high: number): number {
@@ -71,9 +79,10 @@ function quoteTexts(entries: readonly [string, number][]): string {
  * picture whose labels are numbers has no others, since a question asks what each one marks.
  */
 function assertSceneLabels({ labels, scene }: { labels: DiagramLabel[]; scene: ImageScene }): void {
-  const asked = countByText(scene.labels.map((label) => toComparable(label.text)));
+  const asked = countByText(scene.labels.map((label) => withoutSpaces(label.text)));
   const takesNumbers = [...asked.keys()].some((text) => !PLAIN_NUMBER.test(text));
-  const drawn = countByText(labels.map((label) => toComparable(label.text)));
+  const names = new Set(asked.keys());
+  const drawn = countByText(labels.map(({ text }) => readLabel({ asked: names, text })));
 
   const missing = [...asked].filter(([text, count]) => (drawn.get(text) ?? 0) < count);
 
@@ -93,12 +102,14 @@ function assertSceneLabels({ labels, scene }: { labels: DiagramLabel[]; scene: I
   }
 }
 
+/** The weight goes in the markup: in the font's name Pango measures another one than it draws. */
 async function measureWidth({ size, text }: { size: number; text: string }): Promise<number> {
   const { width } = await sharp({
     text: {
       dpi: 72,
-      font: `${FONT} ${String(FONT_WEIGHT)} ${String(size)}`,
-      text: escapeText(text),
+      font: `${FONT} ${String(size)}`,
+      rgba: true,
+      text: `<span font_weight="${String(FONT_WEIGHT)}">${escapeText(text)}</span>`,
     },
   }).metadata();
 
@@ -151,8 +162,27 @@ function assertApart(labels: readonly PlacedLabel[]): void {
   }
 }
 
-function drawPointer({ pointTo, style, x, y }: PlacedLabel): string {
-  if (!pointTo || style !== "pill") {
+function assertPointersInside({
+  canvas,
+  labels,
+}: {
+  canvas: { height: number; width: number };
+  labels: readonly DiagramLabel[];
+}): void {
+  const lost = labels.filter(
+    ({ pointTo }) =>
+      pointTo &&
+      (pointTo.x < 0 || pointTo.y < 0 || pointTo.x > canvas.width || pointTo.y > canvas.height),
+  );
+
+  if (lost.length > 0) {
+    const names = lost.map(({ text }) => `"${text}"`).join(", ");
+    throw new DiagramFlawError(`the pointers of ${names} end outside the canvas`);
+  }
+}
+
+function drawPointer({ pointTo, x, y }: PlacedLabel): string {
+  if (!pointTo) {
     return "";
   }
 
@@ -202,10 +232,17 @@ export async function renderDiagram({
   assertSceneLabels({ labels: diagram.labels, scene });
 
   const size = getCanvasSize(canvas);
+  assertPointersInside({ canvas: size, labels: diagram.labels });
   const shapes = readDiagramShapes(diagram.shapes);
 
   const labels = await Promise.all(
-    diagram.labels.map((label) => placeLabel({ canvas: size, label })),
+    diagram.labels.map((label) =>
+      placeLabel({
+        canvas: size,
+        // Its line starts behind the label, so one that points at a part sits on a pill.
+        label: label.pointTo ? { ...label, style: "pill" } : label,
+      }),
+    ),
   );
 
   assertApart(labels);

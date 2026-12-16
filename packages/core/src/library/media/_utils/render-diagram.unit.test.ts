@@ -75,6 +75,17 @@ describe(renderDiagram, () => {
       labels: [label("1"), label("2", { x: 300 }), label("3", { y: 600 })],
     },
     { asked: [], flaw: 'add "7"', labels: [label("7")] },
+    { asked: ["x-y"], flaw: 'leave out "x-y"', labels: [label("xy")] },
+    {
+      asked: ["1"],
+      flaw: "outside the canvas",
+      labels: [label("1", { pointTo: { x: -300, y: 200 } })],
+    },
+    {
+      asked: ["Horizontal component", "Vertical component"],
+      flaw: "cover each other",
+      labels: [label("Horizontal component", { x: 524 }), label("Vertical component", { x: 1013 })],
+    },
     {
       asked: ["Start", "Finish"],
       flaw: "cover each other",
@@ -84,10 +95,28 @@ describe(renderDiagram, () => {
     await expect(render({ asked, labels })).rejects.toThrow(flaw);
   });
 
+  it("draws a numbered label's pointer and a clipped shape as they were calculated", async () => {
+    const clipped = `<defs><clipPath id="left"><rect x="0" y="0" width="768" height="1024"/></clipPath></defs><circle cx="768" cy="700" r="200" fill="#8b93f8" clip-path="url('#left')"/>`;
+    const numbered = label("1", { pointTo: { x: 700, y: 700 }, style: "plain", y: 120 });
+
+    const { data, info } = await sharp(
+      await render({ asked: ["1"], labels: [numbered], shapes: clipped }),
+    )
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    const isInk = (x: number, y: number) =>
+      (data[(y * info.width + x) * info.channels] ?? 255) < 200;
+
+    expect([isInk(700, 700), isInk(734, 410), isInk(850, 700)]).toStrictEqual([true, true, false]);
+  });
+
   it.each([
     { name: "an image", shapes: '<image href="https://example.com/a.png" width="9" height="9"/>' },
     { name: "a script", shapes: "<script>fetch('/')</script>" },
     { name: "text of its own", shapes: '<text x="9" y="9">Answer</text>' },
+    { name: "an attribute we don't know", shapes: '<circle r="9" style="fill:red"/>' },
     { name: "nothing", shapes: "" },
   ])("refuses a drawing that holds $name", async ({ shapes }) => {
     await expect(

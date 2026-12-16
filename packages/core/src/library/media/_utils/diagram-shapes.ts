@@ -50,10 +50,15 @@ const ATTRIBUTES = new Set([
   "y2",
 ]);
 
-/** Numbers, colors, path data and transforms; `url(#id)` only points inside the drawing. */
-const SAFE_VALUE = /^(?:url\(#[\w-]+\)|[\w\s#%+,.()-]*)$/u;
+/** Numbers, colors, path data and transforms. */
+const PLAIN_VALUE = /^[\w\s#%+,.()-]*$/u;
+
+/** Points at a clip the drawing defines, never outside it. */
+const OWN_CLIP = /^url\(\s*["']?#(?<id>[\w-]+)["']?\s*\)$/u;
 
 const MAX_SHAPES = 1500;
+
+const QUOTED_VALUE_LENGTH = 40;
 
 /** What's wrong with a drawing that can't be used, in words its next drawing can act on. */
 export class DiagramFlawError extends Error {
@@ -64,15 +69,29 @@ function isElement(node: Node): node is Element {
   return "tagName" in node;
 }
 
+/** Leaving out an attribute would change what's drawn, so one we don't know refuses the drawing. */
+function writeAttribute({ name, value }: { name: string; value: string }): string {
+  const clip = OWN_CLIP.exec(value)?.groups?.id;
+
+  if (ATTRIBUTES.has(name) && clip) {
+    return ` ${name}="url(#${clip})"`;
+  }
+
+  if (ATTRIBUTES.has(name) && PLAIN_VALUE.test(value)) {
+    return ` ${name}="${value}"`;
+  }
+
+  throw new DiagramFlawError(
+    `it uses ${name}="${value.slice(0, QUOTED_VALUE_LENGTH)}", which isn't allowed`,
+  );
+}
+
 function writeElement(element: Element): string {
   if (!ELEMENTS.has(element.tagName)) {
     throw new DiagramFlawError(`it uses a ${element.tagName} element, which isn't allowed`);
   }
 
-  const attributes = element.attrs
-    .filter(({ name, value }) => ATTRIBUTES.has(name) && SAFE_VALUE.test(value))
-    .map(({ name, value }) => ` ${name}="${value}"`)
-    .join("");
+  const attributes = element.attrs.map((attribute) => writeAttribute(attribute)).join("");
 
   return `<${element.tagName}${attributes}>${writeNodes(element.childNodes)}</${element.tagName}>`;
 }
