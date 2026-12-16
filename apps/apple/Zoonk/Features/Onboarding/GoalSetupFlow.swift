@@ -76,7 +76,9 @@ final class GoalSetupFlow {
   @ObservationIgnored private let send: Send
   @ObservationIgnored private let deadline: Duration
   @ObservationIgnored private var isSending = false
-  @ObservationIgnored private var touchedAt: ContinuousClock.Instant?
+  /// The last touch not yet spent by a press: a busy phone can receive it long after it began.
+  @ObservationIgnored private var touch:
+    (beganAt: ContinuousClock.Instant, receivedAt: ContinuousClock.Instant)?
   @ObservationIgnored private var waitingTouch: Int?
   /// Start over drops the answers not sent, and a reply still on its way changes nothing.
   @ObservationIgnored private var round = 0
@@ -110,7 +112,7 @@ final class GoalSetupFlow {
       answer, for: step, skipsProfile: input["question"] as? String == "skipProfile",
       waits: waits, steps: steps)
 
-    let byTouch = SecondTap.isTouchPress(touchedAt: touchedAt, at: now)
+    let byTouch = takeTouch(at: now)
     if answers.current != shown {
       followUpIndex = 0
       shownByTouchAt = byTouch ? now : nil
@@ -122,15 +124,29 @@ final class GoalSetupFlow {
   }
 
   /// A touch began on setup's screen.
-  func touched(at now: ContinuousClock.Instant = .now) {
-    touchedAt = now
+  func touched(
+    at beganAt: ContinuousClock.Instant = .now, receivedAt: ContinuousClock.Instant? = nil
+  ) {
+    touch = (beganAt, receivedAt ?? beganAt)
+  }
+
+  /// Whether a touch made this press. It's spent either way, so a key pressed next isn't taken for it.
+  private func takeTouch(at now: ContinuousClock.Instant) -> Bool {
+    defer { touch = nil }
+    return SecondTap.isTouchPress(receivedAt: touch?.receivedAt, at: now)
   }
 
   /// A press on the bar that's the second touch of a tap that just moved the screen on.
   func ignoresBarPress(at now: ContinuousClock.Instant = .now) -> Bool {
-    SecondTap.ignores(
-      byTouch: SecondTap.isTouchPress(touchedAt: touchedAt, at: now),
-      shownByTouchAt: shownByTouchAt, at: now)
+    guard let touch, let shownByTouchAt,
+      SecondTap.isTouchPress(receivedAt: touch.receivedAt, at: now),
+      touch.beganAt - shownByTouchAt < SecondTap.window
+    else {
+      return false
+    }
+
+    self.touch = nil
+    return true
   }
 
   func retry() {
@@ -174,7 +190,7 @@ final class GoalSetupFlow {
   func nextFollowUp(at now: ContinuousClock.Instant = .now) {
     guard answers.current == .followUps, pendingLeave == nil, !answers.isWaiting else { return }
     followUpIndex += 1
-    shownByTouchAt = SecondTap.isTouchPress(touchedAt: touchedAt, at: now) ? now : nil
+    shownByTouchAt = takeTouch(at: now) ? now : nil
   }
 
   func back(followUpCount: Int, returns: (Components.Schemas.PathOnboardingStep) -> Bool) {
@@ -304,31 +320,21 @@ final class GoalSetupFlow {
 }
 
 /// Two quick touches on Continue answer one screen and press the same place on the next. Only a
-/// touch right after a touch moved the screen on is ignored; a keyboard, Switch Control or
-/// VoiceOver press always counts.
+/// touch that began right after a touch moved the screen on is ignored, however late a busy phone
+/// delivers it; a keyboard, Switch Control or VoiceOver press always counts.
 enum SecondTap {
   static let window = Duration.milliseconds(400)
-  /// A press longer than this after its touch began came from somewhere else, such as a keyboard.
+  /// A press longer than this after its touch arrived came from somewhere else, such as a keyboard.
   static let pressLength = Duration.seconds(2)
 
   static func isTouchPress(
-    touchedAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
+    receivedAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
   ) -> Bool {
-    guard let touchedAt else {
+    guard let receivedAt else {
       return false
     }
 
-    return now - touchedAt < pressLength
-  }
-
-  static func ignores(
-    byTouch: Bool, shownByTouchAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
-  ) -> Bool {
-    guard byTouch, let shownByTouchAt else {
-      return false
-    }
-
-    return now - shownByTouchAt < window
+    return now - receivedAt < pressLength
   }
 }
 

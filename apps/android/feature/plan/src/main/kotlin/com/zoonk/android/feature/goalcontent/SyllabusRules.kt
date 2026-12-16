@@ -1,21 +1,11 @@
 package com.zoonk.android.feature.goalcontent
 
-import com.zoonk.api.models.GoalProgressGoal
-import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusChapter
 import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.PathSyllabusTopic
 
 internal val List<PathSyllabusChapter>.doneChapters: List<PathSyllabusChapter>
     get() = filter { it.state == PathSyllabusChapter.State.DONE }
-
-/** An exam's plan lists subjects; any other plan lists modules, and its pages call each one a module. */
-internal val PathSyllabus.isExam: Boolean
-    get() = goal.kind == GoalProgressGoal.Kind.EXAM
-
-/** Language units and single-course paths keep the plan's path; exams and multi-module plans have subject pages. */
-val PathSyllabus.hasSubjectPages: Boolean
-    get() = goal.kind != GoalProgressGoal.Kind.LANGUAGE && (kind == PathSyllabus.Kind.NOTICE || subjects.size > 1)
 
 /** Shares from 0 to 1: an exam subject's preparation, or its lessons studied and known. */
 data class SubjectBar(
@@ -73,12 +63,6 @@ internal fun groupSubjects(
 /** Optional study beyond what the exam tests, such as exam strategy: it counts lessons, never readiness. */
 internal val PathSyllabusSubject.isExtra: Boolean
     get() = extra == true
-
-/** "Asked a lot" on every row tells nothing, so it only marks rows when it sets some apart: [asked] says which are. */
-fun setsApart(asked: List<Boolean>): Boolean {
-    val frequent = asked.count { it }
-    return frequent > 0 && frequent < asked.size
-}
 
 internal data class HeadingRun(
     val heading: String?,

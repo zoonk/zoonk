@@ -126,6 +126,7 @@ export async function checkMindMapImage({
   const comparison = compareMindMapText({
     allowedWords,
     expected: listMindMapTexts({ language, structure }),
+    language,
     transcript,
   });
 

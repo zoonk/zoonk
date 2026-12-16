@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "next build",
+    "build:clear": "node ../../scripts/dev/build-output.mts .next",
     "dev": "node ../../scripts/dev/run-service.mts playground",
     "dev:app": "next dev",
     "dev:direct": "next dev -p 3202",

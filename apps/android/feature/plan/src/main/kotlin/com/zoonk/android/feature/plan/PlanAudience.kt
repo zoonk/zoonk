@@ -29,7 +29,6 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GoalAudience
 
-internal const val PRACTITIONER = "practitioner"
 private const val GENERAL = "general"
 
 private class AudienceChoice(

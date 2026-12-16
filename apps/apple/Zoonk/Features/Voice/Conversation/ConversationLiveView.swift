@@ -114,7 +114,7 @@ struct ConversationLiveView: View {
       }
       // The controls belong to the call's column, so they stay beside the aside rather than under
       // it, and one column moves them off iPhone Duo's fold.
-      .safeAreaBar(edge: .bottom) {
+      .bottomSafeAreaBar {
         VStack(spacing: 12) {
           if call.phase == .ended || saving != nil {
             CallEndedStatus(

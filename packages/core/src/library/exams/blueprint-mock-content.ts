@@ -53,11 +53,14 @@ function toSections({
 }) {
   const ids = mock.sections.map((_, index) => `mock.sections.${index}`);
 
-  const confirmedSections = mock.sections.map(
-    (section, index) =>
-      kept.has(ids[index] ?? "") ||
-      (section.kind === "written" &&
-        section.tasks.some((_, taskIndex) => kept.has(`${ids[index]}.tasks.${taskIndex}`))),
+  // A part's question count and tasks are each claimed under its own name, so a kept one confirms
+  // the part as well as the bare name does; its time can be the whole sitting's.
+  const confirmedSections = mock.sections.map((section, index) =>
+    [
+      ids[index],
+      `${ids[index]}.questions`,
+      ...section.tasks.map((_, taskIndex) => `${ids[index]}.tasks.${taskIndex}`),
+    ].some((id) => kept.has(id ?? "")),
   );
 
   if (!confirmedSections.every(Boolean)) {

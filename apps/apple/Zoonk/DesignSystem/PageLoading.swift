@@ -7,5 +7,6 @@ struct PageLoading: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.trailing, PaneSpace(proxy).lonePageInset)
     }
+    .ignoresStaleKeyboard()
   }
 }

@@ -9,17 +9,10 @@ android {
 }
 
 dependencies {
-    implementation(project(":feature:account"))
-    implementation(project(":feature:conversation"))
-    implementation(project(":feature:exam"))
-    implementation(project(":feature:onboarding"))
-    implementation(project(":feature:plan"))
-    implementation(project(":feature:player"))
+    implementation(project(":core:tutor"))
 
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
-
-    testImplementation(testFixtures(project(":feature:plan")))
 }
 
 val rootDir = isolated.rootProject.projectDirectory

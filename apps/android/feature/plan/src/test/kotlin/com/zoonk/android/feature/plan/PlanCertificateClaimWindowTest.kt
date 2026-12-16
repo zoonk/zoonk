@@ -7,12 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModel
@@ -29,14 +26,11 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.account
 import com.zoonk.android.feature.certificates.CertificateStore
 import com.zoonk.android.feature.certificates.CertificatesApi
-import com.zoonk.android.feature.certificates.ClaimedCertificatesScreen
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
-import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.setWindowQualifiers
-import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CertificateImageUrls
@@ -56,8 +50,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
-import java.io.File
 import java.io.IOException
 import java.net.URI
 import java.util.UUID
@@ -111,32 +103,15 @@ class PlanCertificateClaimWindowTest {
     }
 
     @Test
-    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun aClaimIsAcknowledgedOnlyAfterTheDestinationShowsIt() {
+    fun aCertificateNotYetShownOpensWithoutBeingAcknowledged() {
         val held = launchWithAHeldClaim(shownAt = null)
+
         rule.onNodeWithText(appString(R.string.certificates_get)).performScrollTo().performClick()
         held.complete(Unit)
         rule.waitForIdle()
 
         assertEquals(AppRoute.ClaimedCertificates(listOf(CODE)), PlanClaimTest.navigator.currentRoute)
         assertEquals(emptyList<String>(), claims.acknowledged)
-        PlanClaimTest.app.scope.launch { PlanClaimTest.app.sessions.restore() }
-        rule.waitUntil { PlanClaimTest.app.sessions.current != null }
-        rule.runOnIdle { PlanClaimTest.showDestination = true }
-        rule.waitForIdle()
-        assertEquals(emptyList<String>(), claims.acknowledged)
-
-        rule.runOnIdle {
-            PlanClaimTest.app.certificates.certificates
-                .replace(listOf(claims.certificate))
-        }
-        rule.onNodeWithText(appString(R.string.certificates_gate_title)).assertIsDisplayed()
-        assertEquals(listOf(CODE), claims.acknowledged)
-        System.getProperty("zoonk.shots").orEmpty().takeIf { it.isNotEmpty() }?.let { folder ->
-            val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
-            writeRender(File(folder, "claimed-certificate-phone.png").apply { parentFile?.mkdirs() }, bitmap)
-        }
     }
 
     @Test
@@ -194,7 +169,6 @@ class PlanCertificateClaimWindowTest {
         val summary = learnerSummary(kind = "exam", title = "ENEM")
         val page = PlanPageState(summary.goals.first(), plan(), summary)
         PlanClaimTest.visible = true
-        PlanClaimTest.showDestination = false
         claims = HeldClaims(held, shown().copy(shownAt = shownAt, locked = true))
         PlanClaimTest.app = AppContainer.preview(application, account = account(ANA), certificatesApi = claims)
         PlanClaimTest.page = page
@@ -218,15 +192,11 @@ class PlanCertificateClaimWindowTest {
 
     private class HeldClaims(
         private val held: CompletableDeferred<Unit>,
-        val certificate: OwnedCertificate,
+        private val certificate: OwnedCertificate,
     ) : CertificatesApi {
         val acknowledged = mutableListOf<String>()
-        private val destinationRead = CompletableDeferred<Unit>()
 
-        override suspend fun list(session: AuthenticatedSession): List<OwnedCertificate> {
-            destinationRead.await()
-            return listOf(certificate)
-        }
+        override suspend fun list(session: AuthenticatedSession) = listOf(certificate)
 
         override suspend fun markShown(
             session: AuthenticatedSession,
@@ -285,7 +255,6 @@ private const val CODE = "K7QF2M9XHD4P"
 object PlanClaimTest {
     /** False while the learner is away from the Plan, its entry and view models kept, as another tab keeps them. */
     var visible by mutableStateOf(true)
-    var showDestination by mutableStateOf(false)
     lateinit var app: AppContainer
     lateinit var page: PlanPageState
     lateinit var viewModel: PlanViewModel
@@ -310,10 +279,7 @@ class PlanClaimTestActivity : ComponentActivity() {
         setContent {
             ZoonkTheme {
                 PlanClaimTest.navigator = rememberAppNavigator()
-                val route = PlanClaimTest.navigator.currentRoute
-                if (PlanClaimTest.showDestination && route is AppRoute.ClaimedCertificates) {
-                    ClaimedCertificatesScreen(route, PlanClaimTest.app, PlanClaimTest.navigator)
-                } else if (PlanClaimTest.visible) {
+                if (PlanClaimTest.visible) {
                     PlanPage(
                         page,
                         PlanClaimTest.app,

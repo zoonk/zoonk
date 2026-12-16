@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { type AlignmentFinding } from "./alignment-capture.mts";
-import { failures, real } from "./alignment-fixtures.mts";
+import { element, failures, real } from "./alignment-fixtures.mts";
+import { webCapture } from "./alignment-probe.mts";
 import { summarize } from "./alignment-summary.mts";
-import { applyExceptions } from "./alignment.mts";
+import { applyExceptions, evaluateCapture } from "./alignment.mts";
 
 function undeclaredLoneWord(screen: string): AlignmentFinding {
   return {
@@ -17,6 +18,60 @@ function undeclaredLoneWord(screen: string): AlignmentFinding {
     screen,
   };
 }
+
+function filledOn(path: string, labels: string[], surface = "page"): AlignmentFinding[] {
+  const capture = webCapture({
+    app: "main",
+    page: {
+      activeSurface: surface,
+      elements: labels.map((text, index) =>
+        element({
+          group: null,
+          id: `action.${index}`,
+          part: "action",
+          piece: "action",
+          surface,
+          text,
+          variant: "filled",
+        }),
+      ),
+    },
+    path,
+    scheme: "light",
+    viewport: "phone",
+  });
+
+  return applyExceptions(evaluateCapture(capture).filter((item) => item.rule === "one-filled"));
+}
+
+describe("a tool page's two filled actions", () => {
+  it("are granted in every language and at any address of the page, and nowhere else", () => {
+    const granted = [
+      filledOn("/features/mind-maps", ["Make my map", "Build my plan"]),
+      filledOn("/en/features/mind-maps", ["Make my map", "Build my plan"]),
+      filledOn("/pt/features/mind-maps", ["Criar meu mapa", "Montar meu plano"]),
+      filledOn("/ja/features/short-lessons", ["解説する", "プランを作る"]),
+      filledOn("/pt/features/mind-maps?utm_source=x", ["Criar meu mapa", "Montar meu plano"]),
+      filledOn("/en/features/short-lessons/", ["Explain it", "Build my plan"]),
+    ];
+
+    const refused = [
+      filledOn("/pt/features/mind-maps", ["Criar meu mapa", "Montar meu plano", "Ver"]),
+      filledOn("/features/mind-maps", ["Log in", "Build my plan"], "dialog"),
+      filledOn("/pt/features/study-plan", ["Criar meu mapa", "Montar meu plano"]),
+    ];
+
+    assert.deepEqual(
+      granted.map((findings) => [findings.length, summarize(findings).unresolved]),
+      granted.map(() => [1, 0]),
+    );
+
+    assert.deepEqual(
+      refused.map((findings) => summarize(findings).unresolved),
+      refused.map(() => 1),
+    );
+  });
+});
 
 describe("alignment exceptions", () => {
   it("keeps an excepted fault listed but resolved", () => {

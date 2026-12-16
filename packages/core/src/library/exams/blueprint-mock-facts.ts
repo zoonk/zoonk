@@ -152,9 +152,24 @@ function sectionFacts({
 
   return mock.sections.flatMap((section, index) => {
     const id = `mock.sections.${index}`;
+
     // "Section" reads as a subject area to the check when a notice splits its exam into areas, and
     // "timed" is a detail a part the notice gives no time for doesn't state.
-    const name = `${section.minutes === null ? "Part" : "Timed part"} of the exam "${section.name}"`;
+    const kind = section.minutes === null ? "Part" : "Timed part";
+
+    // Parts of one sitting share their paper's name, clock and day. The name alone reads to the
+    // check as the whole paper, so the rest of a part's claims name it by its place in the paper
+    // ("Часть 1 | 20" supports part 1's 20 questions).
+    const paper = mock.sections.filter(
+      (other) => other.name === section.name && other.day === section.day,
+    );
+
+    const sitting = `${kind} of the exam "${section.name}"`;
+
+    const name =
+      paper.length > 1
+        ? `${kind} ${paper.indexOf(section) + 1} of ${paper.length} of the exam "${section.name}"`
+        : sitting;
 
     const written = listWrittenParts({ section, sections: mock.sections });
 
@@ -175,9 +190,9 @@ function sectionFacts({
       claims: [
         section.minutes !== null && {
           id: `${id}.minutes`,
-          statement: `${name}${isMultiDay && day ? ` ${day}` : ""} lasts ${section.minutes} minutes`,
+          statement: `${sitting}${isMultiDay && day ? ` ${day}` : ""} lasts ${section.minutes} minutes`,
         },
-        day !== null && { id: `${id}.day`, statement: `${name} takes place ${day}` },
+        day !== null && { id: `${id}.day`, statement: `${sitting} takes place ${day}` },
       ],
       documents,
       passages: day ? uniquePassages([...passages, ...examDates.passages]) : passages,

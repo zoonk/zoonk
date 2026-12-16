@@ -2,7 +2,10 @@ import { useLayoutEffect, useRef } from "react";
 
 const REPEAT_TAP_MS = 400;
 
-/** Touch browsers can send two single clicks across a screen change, even after a slow save. */
+/**
+ * Touch browsers can send two single clicks across a screen change, even after a slow save. A slow
+ * phone can deliver the second one long after it was made, so when it was made decides.
+ */
 export function useStepTapGuard(step: string) {
   const touchDown = useRef<number | null>(null);
   const touched = useRef<string | null>(null);
@@ -17,11 +20,8 @@ export function useStepTapGuard(step: string) {
 
   return {
     onClickCapture: (event: React.MouseEvent) => {
-      const down = touchDown.current;
-      touchDown.current = null;
-
       if (
-        down === null ||
+        touchDown.current === null ||
         event.detail === 0 ||
         !(event.target instanceof Element) ||
         !event.target.closest("button")
@@ -30,7 +30,8 @@ export function useStepTapGuard(step: string) {
         return;
       }
 
-      if (down < guardUntil.current) {
+      // iPhone Safari stamps a click as it delivers it, and a later tap's down can come before this click.
+      if (Math.min(touchDown.current, event.timeStamp) < guardUntil.current) {
         event.preventDefault();
         event.stopPropagation();
         return;
@@ -40,7 +41,7 @@ export function useStepTapGuard(step: string) {
     },
     // WebKit can report a touch as a mouse click. Pointer down still knows what the learner used.
     onPointerDownCapture: (event: React.PointerEvent) => {
-      touchDown.current = event.pointerType === "touch" ? performance.now() : null;
+      touchDown.current = event.pointerType === "touch" ? event.timeStamp : null;
     },
   };
 }

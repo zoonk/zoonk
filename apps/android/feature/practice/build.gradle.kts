@@ -7,13 +7,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":feature:account"))
-    implementation(project(":feature:activities"))
-    implementation(project(":feature:conversation"))
-    implementation(project(":feature:exam"))
-    implementation(project(":feature:plan"))
-    implementation(project(":feature:player"))
+    implementation(project(":core:lesson"))
+    implementation(project(":core:tutor"))
 
-    testImplementation(testFixtures(project(":feature:activities")))
-    testImplementation(testFixtures(project(":feature:plan")))
+    testImplementation(testFixtures(project(":core:lesson")))
 }

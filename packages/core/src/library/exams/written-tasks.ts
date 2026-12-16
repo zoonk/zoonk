@@ -122,8 +122,22 @@ export function withWrittenTaskKeys({
 
   const legacyCounts = Map.groupBy(incoming, ({ section, task }) => legacyKey(section, task));
 
+  // A task carried whole from the stored mock keeps its key, which saved answers point to.
+  const storedTasks = new Map(old.map(({ task }) => [task.key ?? "", JSON.stringify(task)]));
+  const carried = Map.groupBy(incoming, ({ task }) => task.key ?? "");
+
   const keys = new Map(
     incoming.map((entry) => {
+      const stored = entry.task.key;
+
+      if (
+        stored &&
+        carried.get(stored)?.length === 1 &&
+        storedTasks.get(stored) === JSON.stringify(entry.task)
+      ) {
+        return [entry.task, stored] as const;
+      }
+
       const [prior, ...ambiguous] = match(entry, old);
       const sameIncoming = match(entry, incoming);
 
