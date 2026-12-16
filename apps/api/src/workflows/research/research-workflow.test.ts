@@ -1694,6 +1694,44 @@ describe(researchWorkflow, () => {
     });
   });
 
+  it("keeps a published file a learner uploads from changing the exam other learners share", async () => {
+    const { goal } = await examGoal();
+    const { plan } = await replayTcdfResearch();
+    const notice = await readFixture("tcdf-2026-notice.txt");
+
+    const [shared, upload] = await Promise.all([
+      examBlueprintFixture({
+        examDate: new Date(Date.now() + 90 * 86_400_000),
+        identityKey: buildExamIdentityKey({
+          country: plan.country,
+          name: plan.name,
+          ownerId: null,
+          role: plan.role,
+        }),
+        language: "pt",
+        name: plan.name,
+        role: plan.role,
+      }),
+      sourceFixture({
+        extractedText: notice,
+        language: "pt",
+        mimeType: "text/plain",
+        visibility: "public",
+      }),
+    ]);
+
+    const result = await researchWorkflow({ goalId: goal.id, sourceIds: [upload.id] });
+
+    const [kept, own] = await Promise.all([
+      prisma.examBlueprint.findUniqueOrThrow({ where: { id: shared.id } }),
+      prisma.examBlueprint.findFirstOrThrow({ where: { goals: { some: { id: goal.id } } } }),
+    ]);
+
+    expect(result).toMatchObject({ status: "ready" });
+    expect(kept).toStrictEqual(shared);
+    expect(own).toMatchObject({ ownerId: goal.userId, visibility: "private" });
+  });
+
   it("never searches the web or shares a blueprint for a teacher's test", async () => {
     const { goal } = await examGoal();
     const { plan } = await replayTcdfResearch();
@@ -1884,7 +1922,7 @@ describe(researchWorkflow, () => {
       data: {
         ...plan,
         board: "Instituto Veritas",
-        edition: "47º Exame, veritas.example",
+        edition: "47º Exame 2026, veritas.example",
         officialDomains: ["veritas.example"],
         queries: ["edital TCDF Instituto Veritas"],
         searchTerms: [...plan.searchTerms, "veritas.example"],
@@ -1896,7 +1934,7 @@ describe(researchWorkflow, () => {
     const [, sharedPlan] = vi.mocked(generateExamResearchPlan).mock.calls;
 
     expect(sharedPlan?.[0]).toMatchObject({
-      details: JSON.stringify({ board: null, country: "BR", edition: "47" }),
+      details: JSON.stringify({ board: null, country: "BR", edition: "47 2026" }),
       goal: `${plan.name}, ${plan.role}`,
     });
 

@@ -651,7 +651,6 @@
     "./library/sources/source-lookup-identity": "./src/library/sources/source-lookup-identity.ts",
     "./library/sources/source-lookups": "./src/library/sources/source-lookups.ts",
     "./library/sources/source-read-status": "./src/library/sources/source-read-status.ts",
-    "./library/sources/source-visibility": "./src/library/sources/source-visibility.ts",
     "./library/sources/stored-research-sources": "./src/library/sources/stored-research-sources.ts",
     "./library/sources/web-sources": "./src/library/sources/web-sources.ts",
     "./library/sources/write-source-notice": "./src/library/sources/write-source-notice.ts",

@@ -24,7 +24,6 @@ import { detectResearchTopic } from "./research-topic";
 import { lookUpChoiceOptionsStep } from "./steps/choice-options-step";
 import { lookUpCourseWeightsStep } from "./steps/course-weights-step";
 import { findExamBlueprintStep } from "./steps/find-exam-blueprint-step";
-import { hasPrivateUploadsStep } from "./steps/inspect-uploads-step";
 import {
   linkGoalToBlueprintStep,
   refreshFollowerSummariesStep,
@@ -171,8 +170,8 @@ async function joinRunningResearch({
   });
 }
 
-/** An edition's year or number ("2026", "2026.1", "47º Exame"), never the words around it. */
-const EDITION_NUMBER = /\b\d{1,4}(?:[./]\d{1,4})?\b/u;
+/** An edition's year and number ("47º Exame", "1º semestre de 2026"), never the words around them. */
+const EDITION_NUMBERS = /\b\d{1,4}(?:[./]\d{1,4})?\b/gu;
 
 async function findExamSources({
   context: { analytics, goal, plan, uploads },
@@ -187,7 +186,7 @@ async function findExamSources({
 
   const search = await planSharedExamSearchStep({
     analytics: toPlanAnalytics({ analytics, personal: goal.planPersonal }),
-    edition: plan.edition?.match(EDITION_NUMBER)?.[0] ?? null,
+    edition: plan.edition?.match(EDITION_NUMBERS)?.join(" ") ?? null,
     identity,
     wait: "learner",
   });
@@ -214,7 +213,8 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
     return { reason: "classMaterial", status: "needsUpload" };
   }
 
-  const isPrivate = plan.classTest || (await hasPrivateUploadsStep(uploads));
+  // Whatever a learner uploads, even a file published somewhere, describes the exam only to them.
+  const isPrivate = plan.classTest || uploads.length > 0;
 
   const lookup = await findExamBlueprintStep({
     contentCountry: goal.contentCountry,

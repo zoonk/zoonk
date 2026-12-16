@@ -247,6 +247,7 @@ export async function getWebSourceSearchSubject(
   return (await search.findExact()) ? null : search.aiSubject;
 }
 
+/** Only a copy from the document's own site: another site's file can carry its title and say something else. */
 export async function findWebSourceCopy({
   analytics,
   searchTerms,
@@ -261,7 +262,17 @@ export async function findWebSourceCopy({
     searchTerms,
   });
 
-  return resolution.kind === "existing" && resolution.match === "search" ? resolution.id : null;
+  if (resolution.kind !== "existing" || resolution.match !== "search") {
+    return null;
+  }
+
+  const copy = await prisma.source.findUnique({
+    select: { url: true },
+    where: { id: resolution.id },
+  });
+
+  const site = toRegistrableDomain(input.url);
+  return site && copy?.url && toRegistrableDomain(copy.url) === site ? resolution.id : null;
 }
 
 export async function listReadableSourceIds(sourceIds: readonly string[]): Promise<string[]> {
