@@ -32,7 +32,6 @@ struct PracticeItemView: View {
   let labels: PracticeTrueFalseLabels
   /// Net-scored statements add "Leave blank", since a wrong answer cancels a right one.
   var allowsBlank = false
-  var blankDetail: String?
   var result: PracticeItemResult?
   var isLocked = false
   var showsStatement = true
@@ -52,7 +51,6 @@ struct PracticeItemView: View {
     case .trueFalse:
       TrueFalseItemView(
         statement: question.question, labels: labels, allowsBlank: allowsBlank,
-        blankDetail: blankDetail,
         showsStatement: showsStatement, result: result, isLocked: locked, draft: $draft,
         isReview: isReview)
     case .matchPairs:
@@ -153,7 +151,6 @@ struct TrueFalseItemView: View {
   let statement: String
   let labels: PracticeTrueFalseLabels
   let allowsBlank: Bool
-  var blankDetail: String?
   var showsStatement = true
   let result: PracticeItemResult?
   let isLocked: Bool
@@ -178,8 +175,6 @@ struct TrueFalseItemView: View {
               marker: isReview ? nil : index + 1,
               isPicked: shownPick == answer, result: mark, isLocked: isLocked,
               text: RichInline(text: AttributedString(localizedLabel(for: answer))),
-              detail: answer == .dontKnow
-                ? blankDetail.map { RichInline(text: AttributedString($0)) } : nil,
               action: isReview ? nil : { draft = draft == answer ? nil : answer }
             )
             .accessibilityAddTraits(isReview && shownPick == answer ? .isSelected : [])
@@ -191,9 +186,8 @@ struct TrueFalseItemView: View {
   }
 
   private var answers: [PracticeAnswer] {
-    if isReview { return [.trueFalse(true), .trueFalse(false)] }
-    return allowsBlank
-      ? [.trueFalse(false), .dontKnow, .trueFalse(true)] : [.trueFalse(false), .trueFalse(true)]
+    let sides: [PracticeAnswer] = [.trueFalse(true), .trueFalse(false)]
+    return allowsBlank ? sides + [.dontKnow] : sides
   }
 
   private func localizedLabel(for answer: PracticeAnswer) -> String {
@@ -221,9 +215,7 @@ struct TrueFalseStatementCard: View {
   private static let swipeThreshold: CGFloat = 90
 
   var body: some View {
-    LessonTextBlocks(statement)
-      .typeStyle(.section)
-      .foregroundStyle(result == nil ? Color(.foreground) : .mutedForeground)
+    QuestionTitle(text: statement, isMuted: result != nil)
       .padding(20)
       .frame(maxWidth: .infinity, alignment: .topLeading)
       .panel()
@@ -233,7 +225,6 @@ struct TrueFalseStatementCard: View {
         swipe,
         isEnabled: !isLocked && !RichTextBlock.parse(statement).contains(where: \.scrollsSideways)
       )
-      .accessibilityAddTraits(.isHeader)
   }
 
   private var swipe: some Gesture {

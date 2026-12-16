@@ -8400,13 +8400,6 @@ msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "Dia {day}"
 
-#: src/mock/mock-options.tsx
-#: src/session/question-block/block-question.tsx
-#: src/session/question-block/true-false-question.tsx
-msgctxt "-IhwDy"
-msgid "Leave blank"
-msgstr "Deixar em branco"
-
 #. Shown right under a line saying the mock exam is being prepared; 'it' is the mock exam, so don't repeat the noun.
 #: src/mock/mock-preparing.tsx
 msgctxt "UaRfLh"
@@ -12025,6 +12018,12 @@ msgstr "Texto"
 msgctxt "5jOH04"
 msgid "What the question is about"
 msgstr "Sobre o que é a questão"
+
+#: src/session/question-block/block-question.tsx
+#: src/session/question-block/true-false-question.tsx
+msgctxt "-IhwDy"
+msgid "Leave blank"
+msgstr "Deixar em branco"
 
 #: src/session/question-block/order-question.tsx
 msgctxt "jI4Ikl"

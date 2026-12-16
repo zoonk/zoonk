@@ -14,6 +14,7 @@ const sittingSchema = z.object({
   id: z.string(),
   kind: z.enum(["continuation", "first"]),
   questions: z.int().min(1),
+  sortsOptions: z.literal(true).optional(),
 });
 
 const suggestedSubjectSchema = z.object({

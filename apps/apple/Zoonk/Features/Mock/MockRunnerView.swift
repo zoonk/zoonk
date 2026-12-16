@@ -293,7 +293,6 @@ private struct MockQuestionCard: View {
       let asked = PracticeQuestionView(
         question: practice, labels: view.trueFalseLabels,
         allowsBlank: allowsBlank,
-        blankDetail: question.wrongPenalty.flatMap { $0 > 0 ? wrongAnswerCost($0) : nil },
         isLocked: isLocked, continuesSet: previous?.set?.id == question.set?.id,
         askedIn: view.blockId, recordingQuestions: recordingQuestions, served: served,
         draft: run.answerBinding(for: question))

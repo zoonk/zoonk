@@ -204,7 +204,12 @@ async function recordPlacementAnswer({
       return unchanged(null);
     }
 
-    const graded = gradePlacementAnswer({ answer: request.answer, item });
+    const graded = gradePlacementAnswer({
+      answer: request.answer,
+      item,
+      sortsOptions: (attempt ?? sitting)?.sortsOptions === true,
+    });
+
     const { snapshot } = graded;
 
     const input: LearnerAnswer = {

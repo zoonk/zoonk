@@ -57,6 +57,7 @@ export async function openTestSitting({
                   id: randomUUID(),
                   kind: offer.kind,
                   questions: offer.questions,
+                  sortsOptions: true,
                 },
                 startedAt: record.startedAt ?? at,
               },
