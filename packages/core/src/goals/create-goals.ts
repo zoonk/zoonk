@@ -30,16 +30,18 @@ import {
 } from "./goal-contract";
 import { type PathGoalCreateInput, pathGoalCreateInputSchema } from "./goal-path-contract";
 
-type CreateOrigin = { courseStart?: CourseGoalOrigin; keptReading?: GoalReading };
+type CreateOrigin = {
+  courseStart?: CourseGoalOrigin;
+  keptReading?: GoalReading;
+  sourcePlanId?: string;
+};
+
 type SharedCreateInput = GoalCreateInput;
 
 export type GoalRefusal = { decision: RefusedUsage; index: number };
 
-/** The runs each goal has saved, which a card confirmed again follows instead of paying again. */
-export type SavedRuns = { generationId: string | null; goalId: string; researchId: string | null };
-
 type GoalCreateResult<View = GoalView> =
-  | { goals: View[]; refused: GoalRefusal[]; saved: SavedRuns[]; status: "created" }
+  | { goals: View[]; refused: GoalRefusal[]; status: "created" }
   | { refused: GoalRefusal[]; status: "refused" }
   | { status: "invalidReference" }
   | { status: "unauthorized" };
@@ -152,13 +154,10 @@ type CreatedGoals = {
 
 export type PathGoalCreateResult = GoalCreateResult<GoalPathView>;
 
+export function createPathGoals(requested: PathGoalCreateInput): Promise<PathGoalCreateResult>;
 export function createPathGoals(
   requested: PathGoalCreateInput,
-  origin?: { courseStart?: never; keptReading: GoalReading },
-): Promise<PathGoalCreateResult>;
-export function createPathGoals(
-  requested: PathGoalCreateInput,
-  origin: { courseStart: CourseGoalOrigin; keptReading?: never },
+  origin: { courseStart: CourseGoalOrigin } | { keptReading: GoalReading; sourcePlanId: string },
 ): Promise<PathGoalCreateResult | { goalId: string; status: "existing" }>;
 export async function createPathGoals(requested: PathGoalCreateInput, origin: CreateOrigin = {}) {
   const viewer = await getEntitlementViewer();
@@ -180,7 +179,7 @@ export async function createPathGoals(requested: PathGoalCreateInput, origin: Cr
 
 async function saveGoals({
   input,
-  origin: { courseStart, keptReading },
+  origin: { courseStart, keptReading, sourcePlanId },
   viewer,
 }: {
   input: SharedCreateInput;
@@ -215,6 +214,7 @@ async function saveGoals({
         keptReading,
         select: draft.kind === "explain" ? state.ids.length === 0 : !state.createdStudy,
         sentSourceIds: index === 0 ? input.sourceIds : undefined,
+        sourcePlanId,
         testedLanguage:
           (draft.kind === "exam" && testedLanguages.get(draft.examBlueprintId ?? "")) || null,
         userId,
@@ -222,7 +222,7 @@ async function saveGoals({
       });
 
       if (decision.status === "existing") {
-        return courseStart
+        return courseStart || sourcePlanId
           ? { ...state, existingId: decision.goalId }
           : {
               ...state,
@@ -249,6 +249,10 @@ async function saveGoals({
   );
 
   if (results.existingId) {
+    if (sourcePlanId) {
+      revalidateCacheTags([getGoalsCacheTag(userId), getLearningProfileCacheTag(userId)]);
+    }
+
     return { goalId: results.existingId, status: "existing" };
   }
 
@@ -288,11 +292,6 @@ async function saveGoals({
   return {
     goals: await loadGoalViews({ activeGoalId, goals }),
     refused: results.refused,
-    saved: goals.map((goal) => ({
-      generationId: goal.generationRunId,
-      goalId: goal.id,
-      researchId: goal.researchRunId,
-    })),
     status: "created",
   };
 }

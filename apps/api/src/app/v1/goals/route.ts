@@ -1,6 +1,6 @@
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { startGoalWork } from "@/lib/goal-content";
+import { prepareGoals } from "@/lib/goal-content";
 import { goalCreateRequestSchema } from "@/lib/openapi/schemas/goals";
 import { goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody } from "@/lib/request-input";
@@ -52,7 +52,7 @@ async function createGoal(request: NextRequest) {
     return first ? goalRefusedError(first.decision) : errors.internal();
   }
 
-  const { generations, research } = await startGoalWork(result.goals, result.saved);
+  const { generations, research } = await prepareGoals(result.goals);
 
   return NextResponse.json(
     {

@@ -30,22 +30,18 @@ import { type PathOnboardingAnswerInput } from "./path-onboarding-contract";
 
 /**
  * A saved answer says which goal onboarding goes on with: `movedTo` is the exam goal a language
- * goal moved to ("Pass a certificate" naming one it knows), null when the goal stays. `created` is true
- * only for the request that created it, whose caller starts its research and curriculum.
+ * goal moved to ("Pass a certificate" naming one it knows), null when the goal stays.
  */
 export type OnboardingAnswerResult =
-  | { movedTo: { created: boolean; goal: GoalView } | null; status: "saved" }
+  | { movedTo: GoalView | null; status: "saved" }
   | { status: "invalid" }
   | { status: "memoryOff" }
   | { status: "consentRequired" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-/** The exam goal a move gave, and whether this request created it. */
 function toMovedGoal(moved: MoveLanguageGoalResult) {
-  return moved.status === "moved" || moved.status === "alreadyMoved"
-    ? { created: moved.status === "moved", goal: moved.goal }
-    : null;
+  return moved.status === "moved" || moved.status === "alreadyMoved" ? moved.goal : null;
 }
 
 function isCertificateAnswer(input: OnboardingAnswerInput): boolean {
@@ -221,16 +217,7 @@ export async function answerPathOnboardingQuestion({
   ...request
 }: Omit<AnswerRequest, "input"> & { input: PathOnboardingAnswerInput }): Promise<
   | Exclude<OnboardingAnswerResult, { status: "saved" | "dayTooShort" }>
-  | { movedTo: { created: boolean; goal: GoalPathView } | null; status: "saved" }
+  | { movedTo: GoalPathView | null; status: "saved" }
 > {
-  const saved = await saveOnboardingQuestion({ ...request, input });
-
-  if (saved.status !== "saved") {
-    return saved;
-  }
-
-  return {
-    movedTo: saved.movedTo ? { ...saved.movedTo, goal: saved.movedTo.goal } : null,
-    status: "saved",
-  };
+  return saveOnboardingQuestion({ ...request, input });
 }

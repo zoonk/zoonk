@@ -24,11 +24,7 @@ export async function createGoalsFromPlanLinkAction(
     planId,
   });
 
-  if (result.status === "owner") {
-    return { generationId: null, goalId: result.goalId, status: "created" };
-  }
-
-  if (result.status !== "created") {
+  if (result.status !== "started") {
     return result;
   }
 

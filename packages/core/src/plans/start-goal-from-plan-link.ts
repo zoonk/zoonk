@@ -1,22 +1,15 @@
 import { prisma } from "@zoonk/db";
 import "server-only";
-import { isUuid } from "@zoonk/utils/uuid";
 import { findActiveGoalId, loadGoalViews } from "../goals/_utils/goal-view";
 import { type GoalRefusal, createPathGoals } from "../goals/create-goals";
 import { type GoalDraft, type GoalPathView, type GoalView } from "../goals/goal-contract";
-import { toExamOutline } from "../library/curriculum/exam-curriculum-outline";
-import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
-import { ensureGoalExamWords } from "../library/exams/words/ensure-exam-words";
-import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { getSession } from "../users/get-session";
-import { getLinkSubject, keepPublicGraph, loadLinkedPlan } from "./_utils/linked-plan";
-import { createGoalPath } from "./create-goal-plan";
-import { joinOptionSkills } from "./path/option-skills";
-import { parsePlanGraph } from "./path/plan-state";
+import { getLinkSubject, type loadLinkedPlan } from "./_utils/linked-plan";
+import { copyLinkedPlan, loadWordedLinkedPlan } from "./copy-linked-plan";
 import { type PathLinkStartInput, pathLinkStartInputSchema } from "./plan-link-contract";
 
 type PlanLinkStartResult<View = GoalView> =
-  | { goal: View; status: "created" | "owner" }
+  | { goal: View; status: "created" | "existing" | "owner" }
   | { refusals: GoalRefusal[]; status: "refused" }
   | { status: "invalidReference" | "notFound" | "titleRequired" | "unauthorized" };
 
@@ -30,52 +23,6 @@ async function getOwnGoalView({ goalId, userId }: { goalId: string; userId: stri
   return view;
 }
 
-async function readLinkedGraph(source: NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>) {
-  const [graph, blueprint] = await Promise.all([
-    keepPublicGraph(joinOptionSkills(parsePlanGraph(source.graph))),
-    source.goal.examBlueprint?.visibility === "public"
-      ? loadLearnerBlueprint({
-          examBlueprintId: source.goal.examBlueprint.id,
-          language: source.goal.language,
-          wording: "store",
-        })
-      : null,
-  ]);
-
-  if (!blueprint) {
-    return graph;
-  }
-
-  const { graph: pruned } = await prunePlanNoticeGraph({
-    graph,
-    subjects: toExamOutline(blueprint).subjects,
-  });
-
-  return pruned;
-}
-
-async function loadWordedLinkedPlan(planId: string, userId: string) {
-  if (!isUuid(planId)) {
-    return null;
-  }
-
-  // A rebuild can publish a new graph and audience while the link is being opened.
-  const read = () =>
-    prisma.$transaction((db) => loadLinkedPlan({ db, planId }), {
-      isolationLevel: "RepeatableRead",
-    });
-
-  const source = await read();
-  const exam = source?.goal.examBlueprint;
-
-  if (!source || source.goal.userId === userId || exam?.visibility !== "public") {
-    return source;
-  }
-
-  await ensureGoalExamWords({ examBlueprintId: exam.id, language: source.goal.language });
-  return read();
-}
-
 /**
  * Copies only the plan's structure: the owner's answers, dates, pace and progress stay theirs.
  * Guests can start one too.
@@ -84,10 +31,12 @@ export type PathLinkStartResult = PlanLinkStartResult<GoalPathView> | { status: 
 
 function createLinkedGoal({
   input,
+  planId,
   source,
   title,
 }: {
   input: PathLinkStartInput;
+  planId: string;
   source: NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>;
   title: string;
 }) {
@@ -104,7 +53,11 @@ function createLinkedGoal({
     title,
   };
 
-  const origin = { keptReading: { subjectIsDiscipline: source.goal.subjectIsDiscipline } };
+  const origin = {
+    keptReading: { subjectIsDiscipline: source.goal.subjectIsDiscipline },
+    sourcePlanId: planId,
+  };
+
   return createPathGoals({ goals: [draft], timeZone: input.timeZone }, origin);
 }
 
@@ -144,31 +97,26 @@ async function startLinkedGoal({
     return { status: "notExam" };
   }
 
-  const created = await createLinkedGoal({ input, source, title });
+  const created = await createLinkedGoal({ input, planId, source, title });
 
   if (created.status === "refused") {
     return { refusals: created.refused, status: "refused" };
   }
 
-  if (created.status !== "created" || !created.goals[0]) {
-    return { status: created.status === "created" ? "notFound" : created.status };
+  if (created.status !== "created" && created.status !== "existing") {
+    return { status: created.status };
   }
 
-  const [goal] = created.goals;
+  const goalId = created.status === "existing" ? created.goalId : created.goals[0]?.id;
 
-  // The learner goes from the link straight to this plan's page, so no reveal is owed.
-  await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
+  if (!goalId) {
+    return { status: "notFound" };
+  }
 
-  await createGoalPath({
-    fromPlanLink: { audience: source.goal.audience },
-    goalId: goal.id,
-    graph: await readLinkedGraph(source),
-  });
+  await copyLinkedPlan(goalId);
 
-  const view = await getOwnGoalView({ goalId: goal.id, userId: session.user.id });
-  const resolved = view ?? goal;
-
-  return { goal: resolved, status: "created" };
+  const goal = await getOwnGoalView({ goalId, userId: session.user.id });
+  return goal ? { goal, status: created.status } : { status: "notFound" };
 }
 
 export function startGoalFromPathLink({
