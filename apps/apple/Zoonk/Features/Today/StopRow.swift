@@ -20,7 +20,7 @@ extension GoalStop {
     return kind.name
   }
 
-  fileprivate var questionCount: String? {
+  var questionCount: String? {
     guard let questions else { return nil }
     if kind == .mock { return MockLabels.questionCount(questions) }
     return String(
@@ -29,7 +29,7 @@ extension GoalStop {
   }
 
   var tileLine: String? {
-    summary ?? (kind == .mock || kind == .test ? nil : questionCount)
+    kind == .mock || kind == .test ? nil : summary ?? questionCount
   }
 
   fileprivate var facts: [String] {
@@ -37,6 +37,7 @@ extension GoalStop {
 
     return [
       questionCount,
+      summary,
       fullPaper
         ? String(
           localized: "The real paper", table: "Session",

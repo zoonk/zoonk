@@ -203,6 +203,7 @@ private fun stopFacts(stop: SetStop): List<String> {
     if (!stop.kind.isLong) return emptyList()
     return listOfNotNull(
         stopQuestionCount(stop),
+        stop.summary,
         if (stop.fullPaper) stringResource(R.string.session_stop_real_paper) else null,
     )
 }

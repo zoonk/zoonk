@@ -21,8 +21,13 @@ struct LessonCompletionSummary: Hashable, Sendable {
 }
 
 extension PlayableLesson {
-  /// The map the opening scene and the strip draw from, once tagging has reached the lesson.
-  var taggedSummary: LessonSummary? {
-    steps.contains { $0.marks != nil } || summary?.isTagged == true ? summary : nil
+  var openingMap: LessonSummary? {
+    guard let summary,
+      summary.ideas.allSatisfy({
+        !($0.about ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      })
+    else { return nil }
+
+    return summary
   }
 }

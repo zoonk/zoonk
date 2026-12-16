@@ -101,8 +101,9 @@ function toAgendaContext(
   return {
     ...context,
     client: prisma,
-    readMockPaper: () =>
+    readMockPaper: (day?: number | null) =>
       loadMockPaper({
+        day,
         goal: context.goal,
         known: { blueprint: readGoalBlueprint(context.goal), picks: context.examPicks },
       }),

@@ -15641,6 +15641,110 @@
         }
       }
     },
+    "/goals/{goalId}/mock-deferrals": {
+      "post": {
+        "description": "Moves an unstarted full paper behind the next lesson set. A repeated request or a paper that has started or changed returns the current set without moving it.",
+        "operationId": "deferGoalMock",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Move a mock exam after the next set of lessons",
+        "tags": [
+          "Goal sets"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalMockDeferralInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What comes next",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalNext"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The goal is paused, completed or archived (GOAL_NOT_ACTIVE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/goals/{goalId}/next": {
       "get": {
         "description": "What comes next in a goal: the set that's open or opens next with its stops, the day's review, and what follows. A set stays open across days until its stops are done or skipped. It only reads: starting or skipping a stop opens the set.",
@@ -28067,6 +28171,32 @@
         },
         "additionalProperties": false,
         "minProperties": 1
+      },
+      "GoalMockDeferralInput": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "description": "The exam day being moved. Omit or send null only for a paper without a numbered day.",
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "setId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "timeZone": {
+            "description": "The device's IANA time zone for the day shown. Moving a paper does not change the saved zone.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "setId"
+        ],
+        "additionalProperties": false
       },
       "GoalNextPreparationInput": {
         "type": "object",
@@ -44884,6 +45014,13 @@
             "exclusiveMinimum": true,
             "maximum": 9007199254740991
           },
+          "paper": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStopPaper"
+              }
+            ]
+          },
           "planItemId": {
             "nullable": true,
             "description": "The plan item it stands for. Null for a stop the plan doesn't hold as an item",
@@ -44921,7 +45058,7 @@
           },
           "summary": {
             "nullable": true,
-            "description": "A lesson's one line on what it teaches",
+            "description": "What a lesson teaches, or the tasks on a written paper",
             "type": "string"
           },
           "title": {
@@ -45032,6 +45169,32 @@
           "status"
         ]
       },
+      "GoalStopPaper": {
+        "type": "object",
+        "properties": {
+          "canDefer": {
+            "type": "boolean",
+            "description": "Whether this unstarted paper can move behind the next lesson set"
+          },
+          "day": {
+            "nullable": true,
+            "description": "The exam day, null for a single-day exam",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "requested": {
+            "type": "boolean",
+            "description": "A request for this paper exists and its preparation can be followed"
+          }
+        },
+        "required": [
+          "canDefer",
+          "day",
+          "requested"
+        ]
+      },
       "GoalSet": {
         "type": "object",
         "properties": {
@@ -45134,6 +45297,13 @@
             "exclusiveMinimum": true,
             "maximum": 9007199254740991
           },
+          "paper": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStopPaper"
+              }
+            ]
+          },
           "planItemId": {
             "nullable": true,
             "description": "The plan item it stands for. Null for a stop the plan doesn't hold as an item",
@@ -45171,7 +45341,7 @@
           },
           "summary": {
             "nullable": true,
-            "description": "A lesson's one line on what it teaches",
+            "description": "What a lesson teaches, or the tasks on a written paper",
             "type": "string"
           },
           "title": {

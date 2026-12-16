@@ -16,9 +16,11 @@
   "questions_entry_integer": "96e5be57f412258544296577b9c9a849bc22116b41e5c7fa90811154bd97217b",
   "questions_entry_round_to_whole": "c3b6b86b159a7c25f3fc99d51608deec9e3335def7d81a1a7079cc249b7eed2f",
   "questions_false": "97a5439a132b9c4e005c09d540cd08db106b685238b429ba1f90330f4e11f76b",
+  "questions_hold_step": "c7af049042e36a72656befcffefaca0cc4fea5b5207bb257f0bb030d1379b099",
   "questions_invalid_fraction": "7a732fc826e2f44c123e7c7497113a140f9429998dc50e8ed9387af50f013449",
   "questions_invalid_integer": "6e6d8dacfe3bd79081bcadd09a00727375664c08fe04e1aae0e0ed7162cc2bb2",
   "questions_invalid_number": "71bb9df585c9832bd0cd91b213fe9a42ef19b8f33f4695f1c4dff21bb520c308",
+  "questions_keep_order": "5812f6ae029e7e32afae10e186d81bb26d5d0982483e312aa36c2ebc807f146d",
   "questions_leave_blank": "6a2e9ab2f964ad50430106957b00ddbf6b49ccd07d1c70563ff33f36d5f4ce39",
   "questions_left_blank": "4514577168503460d06482efffc481da7058881ff515aac39368bc78cd6d8389",
   "questions_mark_correct": "45a73447264b8877fc597305791ee4bf6dd0b6db2ff06ea77d885b5796318a39",
@@ -29,7 +31,6 @@
   "questions_match_unpaired": "fb4ffd38a1bb71df8a07bd7c48fb909e1254eb56df10794b010c35ecac64291d",
   "questions_matched_with": "11598db986b902cdbf09c02a943b7af1ae7f07267070cfa80fc5781e32c35416",
   "questions_not_quite": "3cb5439bcc39ddee31e890dbca3efabde317fe32740f74210344fa874b41a737",
-  "questions_pick_all": "4b50b2e5b5fa1f13cc6bb3743261ad9bc8ee90d4a6037058c46cb654df54f9c4",
   "questions_pick_count": "d50b2066b0faa848622b7d420f15dc691e5fe8848be959a2275df479a419404a",
   "questions_quoted_source": "27675a50128a60222f68fd273bd3e680a96334e06de7c1f93c6dea7046b70e87",
   "questions_read_again": "328760e123c7fd4730cda8be468b086bf396618a51c6538d583a2695165a2c61",
@@ -48,7 +49,8 @@
 }
 -->
 <resources>
-    <string name="questions_pick_all">Selecciona todas las opciones que correspondan.</string>
+    <string name="questions_hold_step">Mantén pulsado un paso para moverlo.</string>
+    <string name="questions_keep_order">Mantener este orden</string>
     <plurals name="questions_pick_count">
         <item quantity="one">Elige %d opción.</item>
         <item quantity="many">Elige %d opciones.</item>

@@ -4,6 +4,12 @@ enum PracticeLayout {
   static let readableWidth: CGFloat = 680
 }
 
+func questionProgressLabel(_ current: Int, of total: Int) -> Text {
+  Text(
+    "Question \(current) of \(total)", tableName: "Practice",
+    comment: "VoiceOver label of a run's progress: the question in view and how many there are.")
+}
+
 private enum PracticeTaskKind {
   case spread
   case result
@@ -108,9 +114,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
 
   private func segmentsBar(_ segments: [TaskSegment]) -> some View {
     let current = min(index + 1, segments.count)
-    let label = Text(
-      "Question \(current) of \(segments.count)", tableName: "Practice",
-      comment: "VoiceOver label of a run's progress: the question in view and how many there are.")
+    let label = questionProgressLabel(current, of: segments.count)
     return HStack(spacing: 12) {
       if segments.count > 40 {
         Meter(value: Double(index), total: Double(segments.count), height: 4)

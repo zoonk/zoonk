@@ -8,9 +8,12 @@
   "essay_back_tomorrow": "e29d29439e9dcdafa20f43a96f21cb553dc95db488a84bd8d996c677611685c0",
   "essay_choose_groups": "72128a29c40fed06efd21780102d9dbbfa380e5b57167439d1a4d5aa46db7929",
   "essay_comments": "ef5a861138bc1c3867d6147fb1a15eaaa6b1dc65e8232cbaec6e66f0c2dd28f1",
-  "essay_conflict_body": "797788e3313912857f12e3279bdb5aa2890c76189a36765eb5369819c30dd3e6",
+  "essay_conflict_body": "68a652dd8fb48f492e70c194b7c051ee733a4bc6db810dab3a24295f68eb5699",
+  "essay_conflict_empty": "8820c363994b4cdafbfc314e8f16f2c3f5b2cc76cc8f0acebd45ef294f333b30",
+  "essay_conflict_here": "e17a9ac1bf2952efb17bec887dc3a6e2770245bbfe3d48b80b535f42ee49e61c",
   "essay_conflict_keep": "bc766a14c2fe68b0eac103aba9edca98047a35e1052e6a0393a3848cb6da60f9",
-  "essay_conflict_title": "7b6204617b10594bdbaaa5ff6901cd1bb9164d136b9e11053aac9fe9809ca6c9",
+  "essay_conflict_other": "ea9aca1f20edcfdf31ce279757c2e3770062df1566d87683a155ab6a87aa8411",
+  "essay_conflict_title": "1d1bd0e2023de14732226b45719e64f00600b5195a89d57baacfc8774153d021",
   "essay_conflict_use_other": "7e83cb47f0cf75e5c8bbb9ad9d428dd257bdf7220acfc5a170ad090c858dad25",
   "essay_content": "8263be9403f100530ef8cd02696cd953099ec8fbf6c0431d1e830623df1df7e2",
   "essay_continue": "e8daef277a2c623dfbe515043de060a8e6d57e2e505865afd1f1c51c445d7edb",
@@ -205,8 +208,11 @@
         <item quantity="many">cerca de %1$d de %2$d linhas · o final não será lido</item>
         <item quantity="other">cerca de %1$d de %2$d linhas · o final não será lido</item>
     </plurals>
-    <string name="essay_conflict_title">Esta resposta mudou em outro dispositivo</string>
-    <string name="essay_conflict_body">Mantenha a versão que você está escrevendo aqui ou troque pela outra.</string>
+    <string name="essay_conflict_title">Esta resposta mudou em outro aparelho</string>
+    <string name="essay_conflict_body">A versão escolhida vai substituir a outra.</string>
+    <string name="essay_conflict_here">Este aparelho</string>
+    <string name="essay_conflict_other">Outro aparelho</string>
+    <string name="essay_conflict_empty">Resposta vazia</string>
     <!-- A choice between two versions of one written answer: keep what's typed on this device and save it over the other. -->
     <string name="essay_conflict_keep">Manter esta versão</string>
     <!-- A choice between two versions of one written answer: replace what's typed here with the version saved on another device. -->
