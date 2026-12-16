@@ -17,14 +17,11 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
@@ -33,18 +30,16 @@ import com.zoonk.android.data.recode
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepVisual
+import com.zoonk.android.feature.questions.ItemText
+import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.PendingPicture
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
-import com.zoonk.android.ui.components.keptWhole
-import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.findCodeFenceLines
 import com.zoonk.android.ui.richtext.findMarkdownTableLines
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
-import com.zoonk.android.ui.theme.balanced
-import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * Main's `LessonStepPicture`: the picture, centered in a compact window and start-aligned otherwise,
@@ -141,7 +136,7 @@ fun splitQuestionData(text: String): Pair<String?, String> {
 val LocalStepChecked = compositionLocalOf { false }
 
 /**
- * A question as a TalkBack heading, with any table of data or code above it; a reveal scrolls it away whole ([keptWhole]).
+ * A question as a TalkBack heading, with any table of data or code above it; a reveal scrolls it away whole.
  * Once checked it steps back, so the eye goes to the verdict.
  */
 @Composable
@@ -150,21 +145,12 @@ fun QuestionText(text: String) {
 
     if (data != null) ContextText(data)
     if (question.isNotBlank()) {
-        RichText(
-            text = question,
-            modifier = Modifier.keptWhole().semantics { heading() },
-            style =
-                MaterialTheme.typography.titleLarge
-                    .copy(
-                        color = if (LocalStepChecked.current) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                        fontWeight = FontWeight.SemiBold,
-                    ).balanced(),
-        )
+        QuestionTitle(text = question, graded = LocalStepChecked.current)
     }
 }
 
 @Composable
 fun ContextText(text: String?) {
     if (text.isNullOrBlank()) return
-    RichText(text = text, style = MaterialTheme.zoonkType.context)
+    ItemText(text, style = MaterialTheme.typography.bodyLarge)
 }
