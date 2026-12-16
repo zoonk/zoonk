@@ -1,10 +1,11 @@
 import { type TestCase } from "@/lib/types";
 import { type GenerateConversationScenarioParams } from "@zoonk/ai/tasks/language/conversation-scenario";
 
-type ConversationScenarioInput = Omit<
-  GenerateConversationScenarioParams,
-  "analytics" | "model" | "reasoning" | "useFallback"
->;
+type ScenarioInput<T> = T extends unknown
+  ? Omit<T, "analytics" | "model" | "reasoning" | "useFallback">
+  : never;
+
+type ConversationScenarioInput = ScenarioInput<GenerateConversationScenarioParams>;
 
 const PT_RENTING_UNIT = {
   canDo: [
@@ -19,6 +20,17 @@ const PT_RENTING_UNIT = {
 };
 
 export const TEST_CASES: TestCase<unknown, ConversationScenarioInput>[] = [
+  {
+    expectations:
+      "A private call at A2 in English. The learner wants to order breakfast. Let them choose what to eat and arrange pickup or delivery by phone. Explain the situation, objectives and hints in Brazilian Portuguese.",
+    id: "pt-en-a2-personal-breakfast",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "A2",
+      situation: "Pedir café da manhã",
+      targetLanguage: "en",
+    },
+  },
   {
     expectations: `Brazilian learner of US English at A2, renting an apartment. A call to a landlord or agent to ask about a flat and book a viewing, with objectives like asking the rent, asking what's included and booking a day. US name and dollars. Opening line and hints short and simple (A2). Title, situation and descriptions in Brazilian Portuguese.`,
     id: "pt-en-a2-renting",

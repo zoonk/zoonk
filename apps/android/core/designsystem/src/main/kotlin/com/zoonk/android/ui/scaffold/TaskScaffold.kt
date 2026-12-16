@@ -88,7 +88,7 @@ class TaskAside(
 private fun TaskTopBar(
     title: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
-    onClose: () -> Unit,
+    onClose: (() -> Unit)?,
     closeLabel: String?,
     focus: TitleTarget,
     reserveActions: Boolean,
@@ -100,7 +100,17 @@ private fun TaskTopBar(
             foldStart = if (passageBeside()) null else screenSplit(maxWidth, span)?.start,
             reserveActions = reserveActions,
             navigationIcon = {
-                CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = pageMargin() - ICON_BUTTON_BLANK - 5.dp))
+                onClose?.let {
+                    CloseButton(
+                        onClick = it,
+                        label = closeLabel,
+                        modifier =
+                            Modifier.offset(
+                                x =
+                                    pageMargin() - ICON_BUTTON_BLANK - 5.dp,
+                            ),
+                    )
+                }
             },
             title = {
                 Box(Modifier.titleTarget(focus)) {
@@ -203,6 +213,7 @@ fun TaskScaffold(
     barBand: (@Composable () -> Unit)? = null,
     barTone: FeedbackTone? = null,
     barArrives: Boolean = false,
+    showCloseButton: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var isConfirmingExit by rememberSaveable { mutableStateOf(false) }
@@ -218,7 +229,7 @@ fun TaskScaffold(
                 topBar = {
                     Box(
                         Modifier.pageBar(focus),
-                    ) { TaskTopBar(title, actions, onClose = leave, closeLabel, focus.bar, reserveActions) }
+                    ) { TaskTopBar(title, actions, onClose = leave.takeIf { showCloseButton }, closeLabel, focus.bar, reserveActions) }
                 },
                 bottomBar = {
                     // A verdict drawn in the page ([BottomBarBand]) still gets a bar when the task has no buttons left.

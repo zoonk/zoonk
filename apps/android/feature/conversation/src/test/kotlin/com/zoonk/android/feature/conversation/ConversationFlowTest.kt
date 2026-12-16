@@ -17,7 +17,9 @@ import com.zoonk.android.feature.livecall.LiveServerEvent
 import com.zoonk.android.feature.livecall.characterSays
 import com.zoonk.android.feature.livecall.learnerSays
 import com.zoonk.android.feature.livecall.setup
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.api.models.LanguageConversationUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -48,11 +50,13 @@ class ConversationFlowTest {
 
     @Test
     fun aLearnerTalksTypesEndsAndReadsTheFeedback() {
+        val chapter = UUID.randomUUID()
+        val goal = UUID.randomUUID()
+        api.stored = api.stored.copy(unit = LanguageConversationUnit(chapter, "At the café"), goalId = goal)
         show()
 
         compose.onNodeWithText("Order at the café").assertExists()
         seen("Ask for a coffee")
-        seen(appString(R.string.conversation_sound_note))
 
         goLive()
         assertTrue(transport.microphone)
@@ -92,8 +96,10 @@ class ConversationFlowTest {
         compose.onNodeWithText("Add please.").assertExists()
         compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         compose.onNodeWithText(appString(R.string.conversation_brain_power)).assertExists()
-        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
+        compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
         assertEquals(1, closed)
+        assertEquals(AppRoute.Call("practice", goal.toString(), chapter.toString(), after = harness.id.toString()), harness.opened.single())
+        assertEquals(1, client.connects.size)
     }
 
     @Test
@@ -102,7 +108,7 @@ class ConversationFlowTest {
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.onNodeWithText(appString(R.string.conversation_calling, "Lucía")).assertExists()
 
-        compose.onNodeWithContentDescription(appString(R.string.conversation_end)).performClick()
+        compose.onNodeWithContentDescription(appString(R.string.conversation_cancel)).performClick()
         compose.waitForIdle()
 
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
@@ -234,7 +240,7 @@ class ConversationFlowTest {
         transport.onLost()
         compose.waitForIdle()
 
-        compose.onNodeWithText(appString(R.string.conversation_end_call)).performClick()
+        compose.onNodeWithText(appString(R.string.conversation_leave)).performClick()
         compose.waitForIdle()
 
         assertEquals(

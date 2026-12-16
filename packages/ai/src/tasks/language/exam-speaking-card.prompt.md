@@ -60,12 +60,12 @@ The app lays the card out itself, so no line refers to where something is on it 
 {{#partner}}
 - As the other candidate, a short opener that starts the task and asks the candidate something ("So, what do you think about the first one?").
 {{/partner}}
-- `hints`: 3 to 5 complete phrases in {{TARGET_LANGUAGE}} a candidate can use in this task to buy time, give and justify an opinion, agree or disagree, or ask a question, at `LEVEL`. Never an answer about the topic, since the candidate gives their own.
+- `hints`: pair each `phrase` in {{TARGET_LANGUAGE}} with its `meaning`, a short natural translation in {{LEARNER_LANGUAGE}} of what the learner would say in this situation. Write 3 to 5 complete phrases in {{TARGET_LANGUAGE}} a candidate can use in this task to buy time, give and justify an opinion, agree or disagree, or ask a question, at `LEVEL`. Never an answer about the topic, since the candidate gives their own.
 
 # Language
 
 - `summary`{{#photos}}, every photo's `alt`{{/photos}} and `character.role`: {{LEARNER_LANGUAGE}}.
-- `instructions`, `prompts`{{#text}}, `text`{{/text}}{{#data}}, `table`{{/data}}, `character.place`, `openingLine` and every hint: {{TARGET_LANGUAGE}}, in its variety.
+- `instructions`, `prompts`{{#text}}, `text`{{/text}}{{#data}}, `table`{{/data}}, `character.place`, `openingLine` and every hint phrase: {{TARGET_LANGUAGE}}, in its variety.
 - `characterBrief`{{#photos}} and every photo's `scene`{{/photos}}: English, with the lines the voice model says in {{TARGET_LANGUAGE}}.
 - No emojis. Use commas or periods instead of dashes between clauses.
 
@@ -88,4 +88,4 @@ Before you answer, check that every field is in its language, that the prompts a
 - `character`: `name`, `role`, `place`
 - `characterBrief`
 - `openingLine`
-- `hints`
+- `hints`: each with `phrase` and `meaning`

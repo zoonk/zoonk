@@ -14,5 +14,6 @@ fun EntryProviderScope<NavKey>.conversationEntries(
     navigator: AppNavigator,
     ask: @Composable (TutorScope.Call) -> Unit,
 ) {
+    entry<AppRoute.Call> { route -> CallPageScreen(route, app, navigator, ask) }
     entry<AppRoute.Conversation> { route -> ConversationScreen(route, app, navigator, ask) }
 }

@@ -116,6 +116,7 @@ filter:
     - finishTestOut
     - getBaseMap
     - getBuddyConversationQuestionThread
+    - getCallPage
     - getCatalogLesson
     - getChallenge
     - getChallengeTeam
@@ -201,6 +202,7 @@ filter:
     - gradeMockEssays
     - joinInstrumentWaitlist
     - leaveInstrumentWaitlist
+    - listCalls
     - listCertificates
     - listBuddyConversations
     - listChapterLessonMaps
@@ -221,6 +223,7 @@ filter:
     - listOwnMindMaps
     - listPronunciationReviews
     - listSavedLessons
+    - listUnitCalls
     - markCertificateShown
     - markPlanRevealed
     - openMistakeLesson
@@ -228,6 +231,7 @@ filter:
     - shareMindMap
     - shareSpokenTakeRecording
     - practiceMistakePattern
+    - prepareCall
     - prepareGoalNext
     - previewPlanChange
     - recordMockPlay

@@ -9,7 +9,7 @@ import {
   SPEAKING_MOCK_SCALES,
 } from "@zoonk/core/language/conversations/speaking-mock-format";
 import { LightbulbIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { DetailsDrawer } from "../../_components/details-drawer";
 import { Eyebrow } from "../../_components/eyebrow";
 import {
@@ -20,34 +20,16 @@ import {
   StepTitle,
   StepTitleNumber,
 } from "../../_components/step-card";
-import { Steps, type StepsItem } from "../../_components/steps";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { BandScale } from "../../mock/band-scale";
-import { ResultStory } from "../../session/story/result-story";
 import { type StoryBeat } from "../../session/story/story-beats";
-import { TaskMainLink } from "../../shell/task-frame";
 import { CallNote } from "./call-note";
+import { CallResultLink, CallResultSteps } from "./call-result-steps";
 import { useConversationTitle, useCriterionName } from "./conversation-labels";
 import { EstimateNote, ResultRow, ResultRows } from "./result-rows";
-import { TryCallAgain } from "./try-call-again";
-import { type CallStartOutcome } from "./use-call-start";
-
-const BAND_DIGITS = 1;
+import { useBandRange } from "./use-band-range";
 
 type Criterion = SpeakingMockFeedback["criteria"][number];
-
-function useBandRange() {
-  const format = useFormatter();
-
-  const band = (value: number) =>
-    format.number(value, {
-      maximumFractionDigits: BAND_DIGITS,
-      minimumFractionDigits: BAND_DIGITS,
-    });
-
-  return ({ bandHigh, bandLow }: { bandHigh: number; bandLow: number }) =>
-    bandHigh === bandLow ? band(bandLow) : `${band(bandLow)}–${band(bandHigh)}`;
-}
 
 function BandStep({
   conversation,
@@ -189,7 +171,8 @@ export function SpeakingMockResult({
   exitHref,
   feedback,
   nextHref,
-  onTryAgain,
+  replayHref,
+  historyHref,
 }: {
   ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
@@ -199,52 +182,46 @@ export function SpeakingMockResult({
   exitHref: string;
   feedback: SpeakingMockFeedback | null;
   nextHref: string;
-  onTryAgain: (() => Promise<CallStartOutcome>) | null;
+  replayHref?: string;
+  historyHref?: string;
 }) {
   const t = useExtracted();
   const focus = feedback?.criteria.find((criterion) => criterion.criterion === feedback.focus);
 
-  const items: StepsItem[] = feedback
+  const steps = feedback
     ? [
-        { content: <BandStep conversation={conversation} feedback={feedback} />, id: "band" },
+        {
+          content: <BandStep conversation={conversation} feedback={feedback} />,
+          id: "band",
+          title: null,
+        },
         feedback.criteria.length > 0 && {
           content: (
             <CriteriaStep feedback={feedback} typed={conversation.result?.spokenSeconds === 0} />
           ),
           id: "criteria",
+          title: t("By criterion"),
         },
-        focus && { content: <FocusStep criterion={focus} />, id: "focus" },
+        focus && {
+          content: <FocusStep criterion={focus} />,
+          id: "focus",
+          title: t("Work on this first"),
+        },
       ].filter((step) => step !== false && step !== undefined)
-    : [{ content: <NoScoreStep />, id: "noScore" }];
-
-  const wayOn = <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>;
+    : [{ content: <NoScoreStep />, id: "noScore", title: null }];
 
   return (
-    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
-      {(page) => (
-        <Steps
-          after={page.after}
-          ask={ask}
-          exitHref={exitHref}
-          finalAction={page.next ?? wayOn}
-          finalSecondAction={
-            <>
-              {onTryAgain && (
-                <TryCallAgain
-                  hint={t("Your mock opens as soon as it’s ready.")}
-                  kind="speakingMock"
-                  onTryAgain={onTryAgain}
-                >
-                  {t("Try another mock")}
-                </TryCallAgain>
-              )}
-              {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
-            </>
-          }
-          items={items}
-          startAtEnd={page.startAtEnd}
-        />
-      )}
-    </ResultStory>
+    <CallResultSteps
+      ask={ask}
+      buddy={buddy}
+      earned={earned}
+      exitHref={exitHref}
+      nextHref={nextHref}
+      steps={steps}
+    >
+      {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
+      {replayHref && <CallResultLink href={replayHref}>{t("Try another mock")}</CallResultLink>}
+      {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
+    </CallResultSteps>
   );
 }

@@ -77,11 +77,7 @@ enum CallCompletion: Equatable, Sendable {
 }
 
 struct LiveCallAPI: Sendable {
-  private let clients: APIClientFactory
-
-  init(clients: APIClientFactory) {
-    self.clients = clients
-  }
+  let clients: APIClientFactory
 
   /// Only on the learner's tap.
   func start(
@@ -126,16 +122,6 @@ struct LiveCallAPI: Sendable {
       case .badRequest, .internalServerError, .undocumented:
         throw APIError.unavailable
       }
-    }
-  }
-
-  func startOnceWritten(
-    _ input: Components.Schemas.LanguageConversationStartInput,
-    token: String,
-    whileWriting: @MainActor () -> Void
-  ) async throws -> Refusable<String> {
-    try await clients.sendOnceWritten(token: token, whileWriting: whileWriting) {
-      try await start(input, token: token)
     }
   }
 

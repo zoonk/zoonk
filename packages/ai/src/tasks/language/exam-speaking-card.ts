@@ -11,6 +11,7 @@ import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../pro
 import { formatCast } from "../_utils/cast";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { type CallHints, callHints, hintPairsSchema } from "./_utils/scenario-schema";
 import taskPrompt from "./exam-speaking-card.prompt.md";
 import {
   SPEAKING_EXAM_LANGUAGES,
@@ -77,7 +78,7 @@ const cardSchema = z.object({
   character: z.object({ name: z.string(), role: z.string(), place: z.string() }),
   characterBrief: z.string(),
   openingLine: z.string(),
-  hints: z.array(z.string()),
+  hints: hintPairsSchema,
 });
 /* oxlint-enable eslint/sort-keys */
 
@@ -93,11 +94,8 @@ function cardOutputSchema(stimulus: Stimulus) {
   });
 }
 
-export type ExamSpeakingCardOutput = Omit<Card, Material> & {
-  photos: Card["photos"];
-  table: Card["table"] | null;
-  text: Card["text"] | null;
-};
+export type ExamSpeakingCardOutput = Omit<Card, Material | "hints"> &
+  CallHints & { photos: Card["photos"]; table: Card["table"] | null; text: Card["text"] | null };
 
 type PreviousCard = Pick<
   ExamSpeakingCardOutput,
@@ -191,6 +189,7 @@ function repairCard({
 
   return {
     ...repaired,
+    ...callHints(repaired.hints),
     photos: repaired.photos?.slice(0, MAX_PHOTOS) ?? [],
     table: repaired.table ?? null,
     text: repaired.text ?? null,

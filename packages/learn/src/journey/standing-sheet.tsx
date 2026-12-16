@@ -9,7 +9,6 @@ import { useExtracted } from "next-intl";
 import { ListGroup } from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
-import { type CallStartOutcome } from "../language/conversation/use-call-start";
 import { SpeakingPracticeRow } from "../language/exam-speaking/speaking-practice-row";
 import { CanDoList } from "../language/progress/can-do-list";
 import { SkillLevelsCard } from "../language/progress/skill-levels-card";
@@ -30,7 +29,7 @@ export type JourneyStanding =
       kind: "language";
       language: LanguageProgressView;
       speakingHref: string;
-      startSpeakingMock: () => Promise<CallStartOutcome>;
+      speakingMockHref: string;
     };
 
 export function useStandingTitle(standing: JourneyStanding | null): string | null {
@@ -87,7 +86,7 @@ export function StandingBody({
     );
   }
 
-  const { language, speakingHref, startSpeakingMock } = standing;
+  const { language, speakingHref, speakingMockHref } = standing;
 
   return (
     <div className="flex flex-col gap-7">
@@ -101,7 +100,7 @@ export function StandingBody({
       {language.speakingMock && (
         <SpeakingMockCard
           exam={language.speakingMock}
-          onStart={startSpeakingMock}
+          href={speakingMockHref}
           paused={language.speakingMockPaused}
         />
       )}

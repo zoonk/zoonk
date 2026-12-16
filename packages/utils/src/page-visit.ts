@@ -1,11 +1,21 @@
 export const LEFT = Symbol("left");
 
 let next = Promise.withResolvers<typeof LEFT>();
+const listeners = new Set<() => void>();
+
+export function onNavigationStart(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 
 /** Called by the host's onRouterTransitionStart, before React can hide the old page. */
 export function noteNavigationStart(): void {
   next.resolve(LEFT);
   next = Promise.withResolvers();
+
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 /**

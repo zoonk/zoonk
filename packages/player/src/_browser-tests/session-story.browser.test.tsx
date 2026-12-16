@@ -29,6 +29,7 @@ const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
     buddy: "/buddy",
     journey: "/plan",
     signUp: "/login",
+    speaking: "/speaking",
     today: "/today",
     upgrade: "/subscription",
   },

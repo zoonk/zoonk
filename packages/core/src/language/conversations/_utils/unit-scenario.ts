@@ -21,7 +21,16 @@ export function getScenarioRegion(goal: Pick<Goal, "targetLanguage" | "targetReg
 export async function findUnitScenario(
   chapterLevelRegion: ScenarioKey,
 ): Promise<ConversationScenario | null> {
-  const saved = await prisma.conversationScenario.findUnique({ where: { chapterLevelRegion } });
+  const saved = await findSavedScenario(chapterLevelRegion);
+  return saved.scenario;
+}
+
+export async function findSavedScenario(chapterLevelRegion: ScenarioKey) {
+  const saved = await prisma.conversationScenario.findUnique({
+    select: { content: true, id: true },
+    where: { chapterLevelRegion },
+  });
+
   const parsed = conversationScenarioSchema.safeParse(saved?.content);
-  return parsed.success ? parsed.data : null;
+  return { previewId: saved?.id ?? null, scenario: parsed.data ?? null };
 }

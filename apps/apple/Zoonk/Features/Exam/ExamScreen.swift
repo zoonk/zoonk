@@ -67,11 +67,7 @@ struct ExamList: View {
   let exam: ExamView
   let options: MockOptions?
   var opensAtSpeaking = false
-  /// Above the split: folding iPhone Duo recreates its panes, and the result form and the speaking
-  /// mock's start are in one.
   @State private var result = ExamResultForm()
-  @State private var callStart = CallStart()
-  @State private var speakingStart = SpeakingPaperStart()
   @State private var dateChange = VisitRequest<Bool>()
   /// False when the result didn't save, while the learner is on the page.
   @State private var resultSave = VisitRequest<Bool>()
@@ -81,30 +77,22 @@ struct ExamList: View {
   @State private var landedAtSpeaking = false
 
   var body: some View {
-    // A refused start's notice follows the limit's clock: once the limit opens, the bar offers the
-    // start alone again.
-    OpeningClock(availableAt: speakingLimit?.availableAt) { now in
-      panes
-        .bottomBar(note: speakingMockNote(at: now)) {
-          bar(at: now)
-        }
-    }
-    .onDisappear {
-      callStart.leave()
-      speakingStart.leave()
-      dateChange.leave()
-      resultSave.leave()
-    }
-    .barTitleAfterHero(exam.examName)
-    .pageOptions(
-      inHeader: horizontalSizeClass == .regular && !isStacked,
-      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
-    ) {
-      ReportProblemItem {
-        reporting = FeedbackContext(screen: "exam")
+    panes
+      .bottomBar { bar }
+      .onDisappear {
+        dateChange.leave()
+        resultSave.leave()
       }
-    }
-    .reportProblemSheet($reporting)
+      .barTitleAfterHero(exam.examName)
+      .pageOptions(
+        inHeader: horizontalSizeClass == .regular && !isStacked,
+        label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
+      ) {
+        ReportProblemItem {
+          reporting = FeedbackContext(screen: "exam")
+        }
+      }
+      .reportProblemSheet($reporting)
   }
 
   /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
@@ -128,7 +116,7 @@ struct ExamList: View {
             case .map: map
             case .speaking:
               ExamSpeakingSection(
-                exam: exam, callStart: callStart, paperStart: speakingStart,
+                exam: exam,
                 pinsAction: pinsSpeakingAction)
             case .subjects: ExamSubjectsSection(exam: exam)
             case .about: about
@@ -157,7 +145,7 @@ struct ExamList: View {
   }
 
   @ViewBuilder
-  private func bar(at now: Date) -> some View {
+  private var bar: some View {
     let runningId = exam.runningMocks.first?.id ?? options?.running?.id
     if let options, runningId != nil || options.offersMock, !exam.isLastDays {
       Button {
@@ -176,12 +164,7 @@ struct ExamList: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     } else if pinsSpeakingAction {
-      if let limit = speakingLimit, !limit.isOpen(at: now) {
-        LimitWayOn(limit: limit)
-          .buttonStyle(.outline)
-      }
-
-      ExamSpeakingMockAction(goalId: exam.goalId, start: callStart, label: startSpeakingMock)
+      ExamSpeakingMockAction(goalId: exam.goalId, label: startSpeakingMock)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
     }
@@ -200,29 +183,6 @@ struct ExamList: View {
   private var pinsSpeakingAction: Bool {
     exam.speakingMock != nil && !exam.speakingMockPaused
       && (exam.isLastDays || (exam.runningMocks.isEmpty && options?.offersMock == false))
-  }
-
-  /// The limit a start from the bar ran into.
-  private var speakingLimit: HelpLimit? {
-    guard pinsSpeakingAction, case .limit(let limit) = callStart.refusal else {
-      return nil
-    }
-
-    return limit
-  }
-
-  /// A start from the bar says how it ended over the bar, where the learner tapped.
-  private func speakingMockNote(at now: Date) -> BarNote? {
-    guard pinsSpeakingAction, let refusal = callStart.refusal else {
-      return nil
-    }
-
-    guard case .limit(let limit) = refusal else {
-      return BarNote(speakingMockFailure)
-    }
-
-    return limit.isOpen(at: now)
-      ? nil : BarNote(limit.sentence(.callTime, now: now), reports: nil)
   }
 
   /// An exam with no format shows what's on it after the mocks, as main's page does.
@@ -972,33 +932,25 @@ private struct ExamMapSubjectRow: View {
 private struct ExamSpeakingSection: View {
   static let place = "exam-speaking"
 
-  @Environment(ExamStore.self) private var store
   let exam: ExamView
-  let callStart: CallStart
-  let paperStart: SpeakingPaperStart
   let pinsAction: Bool
 
   var body: some View {
     if let paper = exam.speaking {
-      SpeakingPaperSection(paper: paper, goalId: exam.goalId, start: paperStart) {
-        [store, goalId = exam.goalId] in
-        await store.speakingRefused(goalId: goalId)
-      }
-      .id(Self.place)
+      SpeakingPaperSection(paper: paper, goalId: exam.goalId)
+        .id(Self.place)
     } else if let mock = exam.speakingMock {
       SpeakingMockSection(
-        goalId: exam.goalId, mock: mock, paused: exam.speakingMockPaused, start: callStart,
+        goalId: exam.goalId, mock: mock, paused: exam.speakingMockPaused,
         pinsAction: pinsAction)
     }
   }
 }
 
-/// Start opens its call; a learner's tap writes it if it isn't written yet.
 struct SpeakingMockSection: View {
   let goalId: String
   let mock: ExamView.SpeakingMock
   let paused: Bool
-  let start: CallStart
   let pinsAction: Bool
 
   var body: some View {
@@ -1042,37 +994,13 @@ struct SpeakingMockSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .noticeCard()
-      } else if start.isWriting {
-        WritingWait(
-          title: Text(
-            "Writing your mock", tableName: "Exam", comment: "A speaking mock is being written"),
-          hint: Text(
-            "Your mock opens as soon as it’s ready.", tableName: "Exam",
-            comment: "A speaking mock opens by itself once it's written"))
       } else if !pinsAction {
-        ExamSpeakingMockAction(
-          goalId: goalId, start: start,
-          label: startSpeakingMock
-        )
-        .buttonStyle(.outline)
-
-        switch start.refusal {
-        case .limit(let limit):
-          LimitNotice(limit: limit, kind: .callTime)
-            .announcesAlert(limit.words(.callTime).said)
-        case nil:
-          EmptyView()
-        case .some:
-          FailureLine(message: speakingMockFailure)
-        }
+        ExamSpeakingMockAction(goalId: goalId, label: startSpeakingMock)
+          .buttonStyle(.outline)
       }
     }
   }
 }
-
-private let speakingMockFailure = LocalizedStringResource(
-  "The mock didn’t start. Try again in a moment.", table: "Exam",
-  comment: "Starting the speaking mock failed")
 
 extension ExamView.SpeakingMock {
   fileprivate var name: Text {
@@ -1091,28 +1019,13 @@ private var startSpeakingMock: Text {
 }
 
 private struct ExamSpeakingMockAction: View {
-  @Environment(VoiceServices.self) private var voice
   @Environment(AppRouter.self) private var router
-
-  @Environment(\.planSheetOpen) private var sheetOpen
-
   let goalId: String
-  let start: CallStart
   let label: Text
 
   var body: some View {
-    BusyButton(isBusy: start.isStarting || start.isWriting) {
-      start.start(
-        .LanguageConversationStartInputSpeakingMock(.init(goalId: goalId, kind: .speakingMock)),
-        voice: voice
-      ) {
-        let route = AppRoute.conversation(conversationId: $0)
-        if let sheetOpen {
-          sheetOpen.open(route)
-        } else {
-          router.open(route)
-        }
-      }
+    Button {
+      router.open(.call(.speakingMock(goalId: goalId)))
     } label: {
       label
     }

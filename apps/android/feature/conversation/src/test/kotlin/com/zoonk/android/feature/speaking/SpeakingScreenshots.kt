@@ -9,12 +9,11 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.feature.conversation.CallStart
-import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.SpeakingPaperTaskLastTry
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -48,19 +47,32 @@ class SpeakingScreenshots {
         capture("speaking-task-phone-font200")
     }
 
-    private fun capture(name: String) {
+    @Test
+    fun openTaskWhilePaused() = capture("speaking-task-paused-phone", paused = true)
+
+    private fun capture(
+        name: String,
+        paused: Boolean = false,
+    ) {
+        val paper =
+            if (paused) {
+                val first = speakingPaper("callsPaused")
+                val last = SpeakingPaperTaskLastTry(1, UUID.randomUUID(), 1, 2)
+                first.copy(tasks = first.tasks.map { if (it.key == "1") it.copy(lastTry = last) else it })
+            } else {
+                speakingPaper()
+            }
+        val goal = UUID.randomUUID()
         compose.setContent {
             ZoonkTheme {
                 Surface {
                     Column(Modifier.padding(horizontal = LIST_ITEM_INSET)) {
                         SpeakingPaperSection(
-                            paper = speakingPaper(),
-                            goalId = UUID.randomUUID(),
+                            paper = paper,
+                            goalId = goal,
                             openTask = "1",
-                            start = callStarter { CallStart.Failed },
                             open = {},
                             openWeb = {},
-                            onRefused = {},
                         )
                     }
                 }

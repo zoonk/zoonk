@@ -11,7 +11,7 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
-import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
+import { callHref } from "@/lib/language/call-href";
 import { getLearnerGeneration, mergeLearnerSummary } from "@/lib/learner/learner-store";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
@@ -26,6 +26,8 @@ import { useTutorAppLinks } from "./use-tutor-app-links";
 import { useTutorPlanDecision } from "./use-tutor-plan-decision";
 
 const TOOL_HREFS: TutorCardActions["tools"]["hrefs"] = {
+  call: ({ chapterId, goalId }) =>
+    callHref({ from: "buddy", source: { chapterId, goalId, kind: "practice" } }),
   chooseFocus: getChooseFocusHref,
   chooseMock: MOCK_ENTRY_HREFS.choose,
   course: ({ brandSlug, slug }) => getCourseHref({ brandSlug, courseSlug: slug }),
@@ -41,7 +43,6 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
   const router = useRouter();
   const decide = useTutorPlanDecision(goalId);
   const startTestOut = useStartTestOut();
-  const startConversation = useOpenLanguageConversation();
   const sendGoal = useSendGoal();
   const learner = useFrameLearner();
   const summary = learner.status === "ready" ? learner.summary : null;
@@ -74,13 +75,11 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
           apply(() => applyGoalContentCountryAction(id, country)),
         setGoalRegion: ({ goalId: id, region }) => apply(() => applyGoalCountryAction(id, region)),
         setHomeCountry: (country) => apply(() => applyHomeCountryAction(country)),
-        startConversation: ({ chapterId, goalId: callGoalId, minutes }) =>
-          startConversation({ chapterId, goalId: callGoalId, kind: "practice", minutes }),
         startTestOut: ({ chapterId, goalId: testGoalId }) =>
           startTestOut({ goalId: testGoalId, scope: { chapterId } }),
       },
     };
-  }, [decide, goals, homeCountry, router, sendGoal, startConversation, startTestOut]);
+  }, [decide, goals, homeCountry, router, sendGoal, startTestOut]);
 }
 
 export type MainTutorCards = TutorCards & { appLinks: ReturnType<typeof useTutorAppLinks> };

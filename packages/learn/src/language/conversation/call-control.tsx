@@ -299,7 +299,11 @@ export function CallControls({
       >
         {isOff ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
       </CallControl>
-      <CallControl label={t("End")} onClick={onEnd} variant="destructive">
+      <CallControl
+        label={call.phase === "connecting" && !call.continuing ? t("Cancel") : t("End")}
+        onClick={onEnd}
+        variant="destructive"
+      >
         <PhoneOffIcon aria-hidden="true" />
       </CallControl>
     </div>

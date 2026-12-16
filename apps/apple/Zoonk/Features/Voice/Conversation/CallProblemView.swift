@@ -107,6 +107,7 @@ struct DroppedCallView: View {
   let limit: HelpLimit?
   /// Whom the learner talks with, for the microphone's explanation.
   let name: String
+  var lock = CallLock.planned
   let onAction: (CallProblemAction) -> Void
 
   var body: some View {
@@ -114,7 +115,8 @@ struct DroppedCallView: View {
       // A limit's words change when its day comes, in the room they had.
       GateScreen(title: title(now), symbol: symbol, held: limit?.isOpen(at: now) == false) {
         reason(now)
-      } actions: {
+      }
+      .bottomBar {
         actions(now)
       }
     }
@@ -130,7 +132,7 @@ struct DroppedCallView: View {
     case .microphone:
       CallMicrophoneOff.title
     case .plusRequired:
-      CallStartFooter.lockedTitle
+      lock.title
     case .callInProgress:
       CallRefusal.title(.callInProgress, limit: nil)
     case .callsPaused:
@@ -162,7 +164,7 @@ struct DroppedCallView: View {
     case .microphone:
       CallMicrophoneOff.text(name: name)
     case .plusRequired:
-      CallStartFooter.lockedLine
+      lock.line
     case .callInProgress:
       CallRefusal.text(.callInProgress, limit: nil)
     case .callsPaused:
@@ -217,9 +219,6 @@ struct DroppedCallView: View {
         LimitWayOn(limit: limit)
           .buttonStyle(.mainAction)
           .controlSize(.large)
-      } else {
-        callAgainButton
-          .disabled(true)
       }
     case nil:
       if dropped.reason == .plusRequired {
@@ -253,7 +252,8 @@ struct DroppedCallView: View {
   }
 
   private var endLabel: Text {
-    Text("End call", tableName: "Voice")
+    Text(
+      "Leave call", tableName: "Voice", comment: "Ends a disconnected call and saves what was said")
   }
 }
 

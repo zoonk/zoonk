@@ -159,7 +159,7 @@ extension AppRoute {
     case .checkpoint: .checkpoint
     case .essay, .writingAnswer: .essay
     case .pronunciation: .pronunciation
-    case .conversation: .conversation
+    case .conversation, .call: .conversation
     case .startGoal, .goalSetup, .courseStart: .start
     case .explain: .explain
     case .planLink: .planLink
@@ -190,7 +190,6 @@ extension AppSheet {
     case .mindMapMaker: .mindMaps
     case .signIn: .login
     case .subscription: .subscription
-    case .practiceCall: .speaking
     case .tutor: .buddy
     }
   }

@@ -64,14 +64,21 @@ describe(findPlainTextProblems, () => {
     const result = checkScenarioText({
       character: { name: "Tom", place: "Hotel", role: "Guest" },
       characterBrief,
-      hints: [],
+      hintPairs: [{ meaning: "The **station**", phrase: "M&uuml;nchen" }],
+      hints: ["M&uuml;nchen"],
       objectives: [{ description: "Ask for a room.", label: "<b>Book</b>" }],
       openingLine: "Hi",
       situation: "Book a room",
       title: "M&uuml;nchen",
     });
 
-    expect(result.scenario).toMatchObject({ characterBrief, title: "München" });
+    expect(result.scenario).toMatchObject({
+      characterBrief,
+      hintPairs: [{ meaning: "The station", phrase: "München" }],
+      hints: ["München"],
+      title: "München",
+    });
+
     expect(result.remaining).toStrictEqual([expect.stringContaining("<b>Book</b>")]);
   });
 });

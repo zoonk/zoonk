@@ -20,7 +20,6 @@ struct ExamSpeakingSteps {
     var id: String { criterion.key }
   }
 
-  let conversation: LanguageConversation
   let task: Components.Schemas.ExamSpeakingTask
   let feedback: Components.Schemas.ExamSpeakingFeedback?
 
@@ -52,7 +51,7 @@ struct ExamSpeakingSteps {
     var steps = [
       ResultStep(id: "criteria") {
         ExamCriteriaStep(
-          conversation: conversation, task: task, feedback: feedback, rows: rows)
+          task: task, feedback: feedback, rows: rows)
       }
     ]
 
@@ -96,10 +95,6 @@ struct ExamSpeakingSteps {
             tableName: "Voice"
           )
           .typeWeight(.semibold)
-          Text(item.criterion.name)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-            .typesettingLanguage(.init(identifier: conversation.targetLanguage))
           Text(item.grade.evidence)
             .foregroundStyle(.mutedForeground)
           Text(item.grade.tip)
@@ -110,13 +105,11 @@ struct ExamSpeakingSteps {
 }
 
 private struct ExamCriteriaStep: View {
-  let conversation: LanguageConversation
   let task: Components.Schemas.ExamSpeakingTask
   let feedback: Components.Schemas.ExamSpeakingFeedback
   let rows: [ExamSpeakingSteps.Row]
 
   var body: some View {
-    let language = conversation.targetLanguage
 
     Section {
       VStack(alignment: .leading, spacing: 6) {
@@ -138,21 +131,10 @@ private struct ExamCriteriaStep: View {
         let name = Text(speakingCriterionName(row.criterion.key, officialName: row.criterion.name))
 
         HStack(spacing: 12) {
-          VStack(alignment: .leading, spacing: 2) {
-            name
-              .typeWeight(.medium)
-              .layoutPart(.label, text: name)
-            if speakingCriterionName(row.criterion.key, officialName: row.criterion.name)
-              .lowercased() != row.criterion.name.lowercased()
-            {
-              Text(row.criterion.name)
-                .typeStyle(.meta)
-                .foregroundStyle(.mutedForeground)
-                .typesettingLanguage(.init(identifier: language))
-                .layoutPart(.note, text: Text(row.criterion.name))
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
+          name
+            .typeWeight(.medium)
+            .layoutPart(.label, text: name)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
           if let grade = row.grade {
             estimate(grade)
