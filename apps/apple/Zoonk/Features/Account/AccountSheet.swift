@@ -17,7 +17,7 @@ private enum AccountDestination: Hashable {
   case privacy
   case profile
   case reminders
-  case subscription(UUID)
+  case subscription
 }
 
 enum AccountPage: Hashable {
@@ -143,7 +143,8 @@ struct AccountSheet: View {
       await session.reconcileSynchronizedCredential()
     }
     .onChange(of: isSignedInForGood) { wasSignedIn, isSignedIn in
-      if wasSignedIn == false, isSignedIn == true {
+      // A guest who signed in to subscribe stays on the offer.
+      if wasSignedIn == false, isSignedIn == true, path.last != .subscription {
         dismiss()
       }
     }
@@ -243,12 +244,9 @@ struct AccountSheet: View {
     case .plus(let subscription):
       PlusStatusView(subscription: subscription)
         .subscriptionPageTitle()
-    case .subscription(let appAccountToken):
-      SubscriptionView(
-        appAccountToken: appAccountToken,
-        restorePlacement: isBeside ? .topBarLeading : .topBarTrailing
-      )
-      .subscriptionPageTitle()
+    case .subscription:
+      SubscriptionView(restorePlacement: isBeside ? .topBarLeading : .topBarTrailing)
+        .subscriptionPageTitle()
     }
   }
 
@@ -338,7 +336,9 @@ struct AccountSheet: View {
       || previous.account?.user.id == account.user.id:
       break
     case .signedIn:
-      path.removeAll()
+      if path.last != .subscription {
+        path.removeAll()
+      }
     case .signedOut, .unavailable:
       switch path.last {
       case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .createAccount, .memory,
@@ -525,7 +525,6 @@ private struct SettingsHubView: View {
       Section {
         AccountSubscriptionRow(
           access: account.account,
-          appAccountToken: UUID(uuidString: account.user.id),
           sectionOpen: sectionOpen)
 
         contactRow(
@@ -678,7 +677,6 @@ private func makeDeletionDestination(_ account: CurrentAccount) -> AccountDeleti
 /// A subscriber's row shows the plain value "Plus"; a free learner's shows nothing.
 private struct AccountSubscriptionRow: View {
   let access: AccountAccess
-  let appAccountToken: UUID?
   let sectionOpen: AccountSectionOpen?
 
   var body: some View {
@@ -701,12 +699,8 @@ private struct AccountSubscriptionRow: View {
     }
   }
 
-  private var destination: AccountDestination? {
-    if let subscription = access.subscription {
-      .plus(subscription)
-    } else {
-      appAccountToken.map(AccountDestination.subscription)
-    }
+  private var destination: AccountDestination {
+    access.subscription.map(AccountDestination.plus) ?? .subscription
   }
 }
 

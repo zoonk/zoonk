@@ -739,6 +739,31 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertEqual(session.state, .signedIn(account))
   }
 
+  /// Otherwise a learner who just got Plus elsewhere pays for it twice.
+  @MainActor
+  func testRefreshShowsPlusBoughtElsewhereWhileAnotherReadIsOnItsWay() async {
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
+    let session = makeSession(
+      api: api,
+      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
+    await session.restore()
+
+    let earlierRead = CurrentAccountRequestGate()
+    api.currentAccountHandler = { _ in try await earlierRead.load() }
+    let earlierTask = Task { await session.reconcileSynchronizedCredential() }
+    await earlierRead.waitUntilStarted()
+
+    let subscribedAccount = makeAccount(
+      subscription: AccountSubscription(plan: "plus", provider: "google", status: "active"))
+    api.currentAccountHandler = { _ in subscribedAccount }
+    await session.refreshAccount()
+
+    XCTAssertEqual(session.account, subscribedAccount)
+
+    earlierRead.resume(returning: subscribedAccount)
+    await earlierTask.value
+  }
+
   @MainActor
   func testAppleSubscriptionSynchronizationWinsAgainstAnEarlierCredentialRefresh() async {
     let freeAccount = makeAccount()

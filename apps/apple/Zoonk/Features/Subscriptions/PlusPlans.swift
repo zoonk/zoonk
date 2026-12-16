@@ -26,7 +26,6 @@ struct PlusPlans: Equatable, Sendable {
     products.first { $0.id == id } ?? products.first
   }
 
-  /// How much less a year costs than twelve months; nil when it doesn't.
   var yearlySavings: String? {
     guard let monthly = products.first(where: { $0.id == AppStoreSubscriptionProduct.plusMonthly }),
       let yearly = products.first(where: { $0.id == AppStoreSubscriptionProduct.plusYearly }),

@@ -3,7 +3,6 @@ import SwiftUI
 
 struct SubscriptionScreen: View {
   @Environment(\.dismiss) private var dismiss
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
 
   var body: some View {
@@ -14,17 +13,12 @@ struct SubscriptionScreen: View {
         } else if session.state == .restoring {
           ProgressView()
         } else {
-          SubscriptionView(appAccountToken: appAccountToken, restorePlacement: .topBarLeading)
+          SubscriptionView(restorePlacement: .topBarLeading)
         }
       }
       .subscriptionPageTitle()
       .sheetClose { dismiss() }
     }
-  }
-
-  private var appAccountToken: UUID? {
-    guard learner.summary.value?.identity.isAnonymous != true else { return nil }
-    return session.account.flatMap { UUID(uuidString: $0.user.id) }
   }
 }
 
@@ -54,8 +48,6 @@ struct SubscriptionView: View {
   @State private var isPaymentPending = false
   @State private var isSigningIn = false
 
-  /// Nil for a visitor and a guest, who log in before they subscribe.
-  let appAccountToken: UUID?
   let restorePlacement: ToolbarItemPlacement
 
   var body: some View {
@@ -74,7 +66,10 @@ struct SubscriptionView: View {
     // Plus bought elsewhere since the account was read must show as the plan, not as an offer to
     // pay twice.
     .loads(settings.webPlus, refreshable: false)
-    .task(id: appAccountToken) {
+    .onChange(of: session.account?.user.id) {
+      isPaymentPending = false
+    }
+    .task(id: session.account?.user.id) {
       await session.reconcileSynchronizedCredential()
       openedPlan = session.account?.account.subscription
     }
@@ -112,8 +107,12 @@ struct SubscriptionView: View {
   }
 
   private var viewer: PlusViewer {
-    if appAccountToken == nil {
-      return learner.summary.value?.identity.isAnonymous == true ? .guest : .visitor
+    guard session.account != nil else {
+      return .visitor
+    }
+
+    if learner.summary.value?.identity.isAnonymous == true {
+      return .guest
     }
 
     return settings.allowance.value?.tier == .free ? .free : .subscribed
@@ -138,7 +137,7 @@ struct SubscriptionView: View {
     }
     .loads(settings.allowance, settings.freePlan, settings.plusPlans, refreshable: false)
     .toolbar {
-      if appAccountToken != nil {
+      if viewer == .free || viewer == .subscribed {
         ToolbarItem(placement: restorePlacement) {
           restorePurchasesButton
         }
@@ -183,23 +182,16 @@ struct SubscriptionView: View {
   }
 
   private func subscribe(to plan: Product) {
-    guard let appAccountToken else {
+    guard let buyer = session.account?.user.id, viewer != .guest else {
       isSigningIn = true
       return
     }
 
     boughtHere = true
-    UsageAnalytics.track(.subscriptionCheckoutStarted(.init(productID: plan.id)))
 
     Task {
       boughtHere = await subscriptions.purchase(
-        {
-          let outcome = await StoreKitSubscriptionClient.purchaseOutcome {
-            try await purchase(plan, options: [.appAccountToken(appAccountToken)])
-          }
-          if case .pending = outcome { isPaymentPending = true }
-          return outcome
-        },
+        { await buy(plan, for: buyer) },
         owner: { session.subscriptionOwner },
         synchronize: { signedTransaction, expectedAccountID in
           await session.synchronizeAppleSubscription(
@@ -207,6 +199,43 @@ struct SubscriptionView: View {
             expectedAccountID: expectedAccountID)
         })
     }
+  }
+
+  /// Reads the account again first: it can be a guest's, which no purchase could be restored to, or
+  /// have got Plus elsewhere, which the page then shows instead of the App Store's sheet.
+  private func buy(
+    _ plan: Product, for buyer: String
+  ) async -> AppStoreSubscriptionPurchaseOutcome {
+    await session.refreshAccount()
+    await learner.summary.load()
+
+    guard let account = session.account, account.user.id == buyer,
+      let appAccountToken = UUID(uuidString: buyer),
+      let isGuest = learner.summary.value?.identity.isAnonymous
+    else {
+      return .failed
+    }
+
+    if isGuest {
+      isSigningIn = true
+      return .cancelled
+    }
+
+    guard account.account.subscription == nil else {
+      return .cancelled
+    }
+
+    UsageAnalytics.track(.subscriptionCheckoutStarted(.init(productID: plan.id)))
+
+    let outcome = await StoreKitSubscriptionClient.purchaseOutcome {
+      try await purchase(plan, options: [.appAccountToken(appAccountToken)])
+    }
+
+    if case .pending = outcome {
+      isPaymentPending = true
+    }
+
+    return outcome
   }
 
   private var alertIsPresented: Binding<Bool> {
@@ -352,7 +381,6 @@ struct SubscriptionView: View {
   }
 }
 
-/// The picked plan's price with how often it's paid; while prices load, the room it will take.
 private struct PlanPrice: View {
   let plan: Product?
 
