@@ -33,25 +33,30 @@ function toStretches({ marked, passage }: { marked: boolean; passage: string }):
     .filter((stretch) => stretch.trim());
 }
 
-type Stretch = { end: number; start: number };
-
-/** Where each stretch sits in `line`, in the passage's order, or null when one is missing. */
-function findInOrder({ line, stretches }: { line: string; stretches: string[] }): Stretch[] | null {
-  const found: Stretch[] = [];
+function hasInOrder({ line, stretches }: { line: string; stretches: string[] }): boolean {
   let from = 0;
 
-  for (const stretch of stretches) {
-    const start = line.indexOf(stretch, from);
+  return stretches.every((stretch) => {
+    const at = line.indexOf(stretch, from);
+    from = at + stretch.length - 1;
+    return at !== -1;
+  });
+}
 
-    if (start === -1) {
-      return null;
-    }
-
-    found.push({ end: start + stretch.length, start });
-    from = start + stretch.length - 1;
-  }
-
-  return found;
+/** Whether some stretch sits in `line` over the character at `position`. */
+function coversPosition({
+  line,
+  position,
+  stretches,
+}: {
+  line: string;
+  position: number;
+  stretches: string[];
+}): boolean {
+  return stretches.some((stretch) => {
+    const at = line.indexOf(stretch, Math.max(0, position - stretch.length + 1));
+    return at !== -1 && at <= position;
+  });
 }
 
 let lastLines: { lines: string[]; text: string } | null = null;
@@ -90,17 +95,12 @@ export function isQuotedInRow({
 
     for (let at = line.indexOf(rule); at !== -1; at = line.indexOf(rule, at + 1)) {
       const from = Math.max(0, at - ROW_MARGIN);
-      const end = at + rule.length;
-      const found = findInOrder({ line: line.slice(from, end + ROW_MARGIN), stretches });
-
-      const placed = found?.map((stretch) => ({
-        end: stretch.end + from,
-        start: stretch.start + from,
-      }));
+      const row = line.slice(from, at + rule.length + ROW_MARGIN);
+      const ends = [at + 1, at + rule.length - 2].map((position) => position - from);
 
       if (
-        placed?.some((stretch) => stretch.start <= at && stretch.end > at + 1) &&
-        placed.some((stretch) => stretch.start < end - 1 && stretch.end >= end)
+        hasInOrder({ line: row, stretches }) &&
+        ends.every((position) => coversPosition({ line: row, position, stretches }))
       ) {
         return true;
       }

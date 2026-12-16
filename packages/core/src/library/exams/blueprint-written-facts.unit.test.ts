@@ -15,12 +15,16 @@ const DRAWN_SOLUTION =
 const EXPANSION =
   "Expand (x + y)2 fully, showing each term and the coefficient of every power of x and y";
 
+const REPEATED_ENDING =
+  "The answer states all relevant laws and correctly defines every symbol used in the calculation; the correct answer without working earns no credit; all steps must support the correct answer";
+
 const LINES = {
   argument: "Argument (0–4 marks): how well the essay supports its position.",
   argumentDrawn: `${DRAWN_SOLUTION} | 3 |`,
   argumentExpansion: `${EXPANSION} | 2 |`,
   argumentFour: "4 marks: a clear position supported by two developed reasons.",
   argumentLong: `${FULL_SOLUTION} | 2 |`,
+  argumentRepeated: `${REPEATED_ENDING} | 2 |`,
   argumentTwo: "2 marks: a position with one undeveloped reason.",
   argumentZero: "0 marks: no position is taken.",
   average: "The essay mark is the mean of the two criteria, given in half marks.",
@@ -253,6 +257,25 @@ describe("citing a written task's scoring sheet", () => {
     const said = statements(sheet({ criteria: [{ ...criterion, awards: [level] }] }));
 
     expect(said.get("criteria.0.awards.0")).toContain(`the level "${text}"`);
+  });
+
+  it("names a long level that repeats its closing words by its opening words", () => {
+    const level = {
+      ...award({
+        passage:
+          "The answer states all relevant laws and correctly defines every symbol … the correct answer",
+        points: 2,
+      }),
+      text: REPEATED_ENDING,
+    };
+
+    const [criterion] = sheet().criteria;
+    assert(criterion);
+    const said = statements(sheet({ criteria: [{ ...criterion, awards: [level] }] }));
+
+    expect(said.get("criteria.0.awards.0")).toContain(
+      'the level that begins "The answer states all relevant laws and correctly defines every symbol"',
+    );
   });
 
   it("names a long convention its passage skips part of by its opening words", () => {
