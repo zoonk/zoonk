@@ -82,7 +82,7 @@ export function Grant({ email }: { email: string }) {
         >
           <p className="text-muted-foreground">
             {t(
-              "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours.",
+              "It can run the repairs a release adds to learners’ plans and progress. Each repair is logged as yours.",
             )}
           </p>
         </SheetRow>

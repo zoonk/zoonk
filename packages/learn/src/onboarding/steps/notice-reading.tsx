@@ -41,8 +41,8 @@ export function useNoticeTitle(lastNotice: boolean): string {
   const t = useExtracted();
 
   return lastNotice
-    ? t("Reading the last edition's official documents")
-    : t("Reading the exam's official documents");
+    ? t("Reading the last edition’s official documents")
+    : t("Reading the exam’s official documents");
 }
 
 export function NoticeReading({
@@ -78,10 +78,10 @@ export function NoticeReading({
               description={
                 lastNotice
                   ? t(
-                      "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out.",
+                      "The next edition’s documents aren’t out yet, so your plan follows the last one’s subjects and topics. We’ll tell you when the new ones are out.",
                     )
                   : t(
-                      "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}}",
+                      "{document, select, notice {Your plan will follow the exam’s subjects, topics and dates.} other {Your plan will follow the official guide’s parts, topics and dates.}}",
                       { document },
                     )
               }

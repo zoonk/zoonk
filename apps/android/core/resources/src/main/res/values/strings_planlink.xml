@@ -9,14 +9,14 @@
     <string name="planlink_make_it_yours">You get your own plan for the same goal. It starts from what you already know.</string>
     <!-- Under a shared plan, for a reader who isn't signed in. -->
     <string name="planlink_signed_out">We build you your own study plan for the same goal, from what you already know. Start free, no account needed.</string>
-    <string name="planlink_refused">You can\'t start another goal right now. Finish or pause one first.</string>
-    <string name="planlink_failed">That didn\'t work. Try again in a moment.</string>
+    <string name="planlink_refused">You can’t start another goal right now. Finish or pause one first.</string>
+    <string name="planlink_failed">That didn’t work. Try again in a moment.</string>
     <plurals name="planlink_phases">
         <item quantity="one">%d phase</item>
         <item quantity="other">%d phases</item>
     </plurals>
     <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
-    <string name="planlink_whats_in_it">What\'s in it</string>
+    <string name="planlink_whats_in_it">What’s in it</string>
     <!-- Beside "Your goals" on a shared plan when the learner's goals fill every slot: how many they hold of how many they can, as in "3 of 3". -->
     <string name="planlink_goals_held">%1$s of %2$s</string>
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->

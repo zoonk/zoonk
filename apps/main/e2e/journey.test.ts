@@ -101,7 +101,7 @@ test.describe("Journey", () => {
       held.resolve(null);
 
       await expect(
-        page.getByRole("alert").filter({ hasText: "That didn't save. Try again." }),
+        page.getByRole("alert").filter({ hasText: "That didn’t save. Try again." }),
       ).toBeVisible();
 
       await expect(keepStudying).not.toBeChecked();
@@ -139,7 +139,7 @@ test("Undo explains why an earlier change cannot be undone after another device 
 
       await expect(
         focus.getByText(
-          "Your plan changed after this, so it can't be undone. Adjust it again instead.",
+          "Your plan changed after this, so it can’t be undone. Adjust it again instead.",
         ),
       ).toBeVisible();
 

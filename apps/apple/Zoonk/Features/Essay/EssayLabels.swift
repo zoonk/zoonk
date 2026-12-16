@@ -267,7 +267,7 @@ enum WritingLabels {
     if count.ignoredFrom != nil {
       return (
         String(
-          localized: "about \(used) of \(limit) lines · the end won't be read",
+          localized: "about \(used) of \(limit) lines · the end won’t be read",
           table: "Essay",
           comment:
             "The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end."

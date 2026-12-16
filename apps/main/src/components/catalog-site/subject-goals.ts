@@ -26,7 +26,7 @@ export async function getSubjectGoal(category: CourseCategory): Promise<string> 
     culture: t({
       description:
         "A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.",
-      message: "understand the world's religions",
+      message: "understand the world’s religions",
     }),
     economics: t({
       description:

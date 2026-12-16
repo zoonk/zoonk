@@ -54,7 +54,7 @@ struct CatalogFirstQuestion: View {
     VStack(alignment: .leading, spacing: 16) {
       if progress.value == true {
         Text(
-          "You've started this lesson. It picks up where you left off.", tableName: "Courses",
+          "You’ve started this lesson. It picks up where you left off.", tableName: "Courses",
           comment: "In place of a lesson's opening question once an answer is saved"
         )
         .typeStyle(.body)
@@ -91,7 +91,7 @@ struct CatalogFirstQuestion: View {
       if screen.guess {
         Chip(
           Text(
-            "Just a guess, it doesn't count", tableName: "Courses",
+            "Just a guess, it doesn’t count", tableName: "Courses",
             comment:
               "Over a lesson's first question on its Library page, which the learner answers before being taught: it's only a guess, and a guess never earns or loses points."
           ), systemImage: "dice")

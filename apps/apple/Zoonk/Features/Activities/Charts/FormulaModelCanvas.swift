@@ -375,7 +375,7 @@ struct FormulaModelCanvas: View {
       parts.append(
         String(
           localized:
-            "For comparison, at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)) it's \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit)).",
+            "For comparison, at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)) it’s \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit)).",
           table: "ActivitiesCharts"))
     }
 
