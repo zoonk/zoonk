@@ -15,6 +15,7 @@ import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { callHref } from "@/lib/language/call-href";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
+import { useTutorPlanDecision } from "@/lib/learn/use-tutor-plan-decision";
 import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
 import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
@@ -247,6 +248,7 @@ export function JourneyClient({
   const router = useRouter();
   const actions = usePlanActions(goalId);
   const refreshOnPlanChange = useRefreshOnPlanChange({ goalId, readAt, watch: "plan" });
+  const decide = useTutorPlanDecision(goalId);
   const languageStanding = getLanguageStanding(language);
   const status = useGoalStatus({ goalId, status: goalStatus });
   const arrival = useArrivalChoice(goalId);
@@ -338,7 +340,7 @@ export function JourneyClient({
         openFocus={arrival === "choose"}
         refresh={refreshOnPlanChange}
         standing={languageStanding ?? preparation}
-        tutor={{ buddy, href: "/buddy" }}
+        tutor={{ buddy, decide, href: "/buddy" }}
       />
     </TopicOutlineProvider>
   );

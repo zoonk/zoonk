@@ -1,6 +1,8 @@
 import { prisma } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
+import { cacheTag } from "next/cache";
+import { getBuddyConversationsCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
 import { mistakeQuestionWhere } from "./_utils/mistake-scope";
 import {
@@ -108,6 +110,11 @@ export async function getLessonQuestionThread({
   }
 
   const userId = session.user.id;
+
+  if (access.subject.kind === "plan") {
+    cacheTag(getBuddyConversationsCacheTag(userId, access.subject.goal.id));
+  }
+
   const found = await findTutorThread({ subject: access.subject, userId });
 
   if (found.status !== "ready") {

@@ -138,6 +138,24 @@ export const lessonQuestionPaths = {
       tags: ["Plans"],
     },
   },
+  "/goals/{goalId}/buddy/conversations/{conversationId}": {
+    delete: {
+      description:
+        "Permanently removes the learner's conversation, messages and offers. Progress, plan changes, memory, feedback and usage remain. An answer in progress returns 409. A deleted conversation ID cannot be reused.",
+      operationId: "deleteBuddyConversation",
+      requestParams: { path: goalBuddyConversationPathParamsSchema },
+      responses: {
+        "204": { description: "The conversation was deleted or had already been deleted" },
+        "400": badRequestResponse,
+        "401": unauthorizedResponse,
+        "404": notFoundResponse,
+        "409": conflictResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Delete a Buddy conversation",
+      tags: ["Plans"],
+    },
+  },
   "/goals/{goalId}/buddy/conversations/{conversationId}/questions": tutorQuestionPaths({
     about: "a Buddy conversation for one of the learner's goals",
     context: `The first send creates a conversation at the supplied ID. ${PLAN_QUESTION_CONTEXT}`,

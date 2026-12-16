@@ -19,6 +19,7 @@ import {
 } from "@zoonk/learn/buddies/buddy-screen";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useBuddyPages } from "./buddy-pages";
 import { useBuddyConversations } from "./use-buddy-conversations";
 
@@ -39,11 +40,13 @@ function BuddyConversation({
   conversationId,
   goalId,
   onQuestionSaved,
+  onConversationState,
   thread,
 }: {
   canAsk: boolean;
   conversationId: string;
   goalId: string;
+  onConversationState: (value: { id: string; busy: boolean; populated: boolean }) => void;
   onQuestionSaved: (saved: { conversationId: string; question: LessonQuestionResource }) => void;
   thread: ThreadPage;
 }) {
@@ -60,6 +63,7 @@ function BuddyConversation({
       conversationId={conversationId}
       draft={question}
       goalId={goalId}
+      onConversationState={onConversationState}
       onMissionMoment={() => router.refresh()}
       onQuestionSaved={onQuestionSaved}
       thread={thread}
@@ -92,7 +96,13 @@ export function BuddyClient({
 
   const pages = useBuddyPages(null);
 
-  const { list, open, questionSaved } = useBuddyConversations({
+  const [conversation, setConversation] = useState<{
+    id: string;
+    busy: boolean;
+    populated: boolean;
+  }>();
+
+  const { list, open, questionSaved, remove } = useBuddyConversations({
     goalId,
     isOfAnotherGoal: pages.isOfAnotherGoal,
     read: conversations,
@@ -110,6 +120,10 @@ export function BuddyClient({
     <BuddyScreen
       actions={{
         decidePlanChange: decide,
+        deletion:
+          canAsk && conversation?.id === open.id && conversation.populated && remove
+            ? { disabled: conversation.busy, id: open.id, remove }
+            : undefined,
         saveBuddy: async (buddy) => {
           const saved = await saveBuddyAction(buddy);
 
@@ -130,6 +144,7 @@ export function BuddyClient({
         canAsk={canAsk}
         conversationId={open.id}
         goalId={goalId}
+        onConversationState={setConversation}
         onQuestionSaved={questionSaved}
         thread={open.blank ? NOTHING_ASKED : pages.readOf(open.id)}
       />

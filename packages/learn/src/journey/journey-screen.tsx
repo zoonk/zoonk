@@ -9,6 +9,7 @@ import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
 import { CourseReleaseLabel } from "../course/course-release-label";
 import { type AlphabetLink } from "../language/units/alphabet-row";
+import { PlanBuddyProposals } from "../plan/buddy-proposals";
 import { PlanExamOverBar } from "../plan/exam-over-actions";
 import {
   type PlanActions,
@@ -174,6 +175,7 @@ function JourneyBody({
           </PlanHeader>
 
           <PlanRebuildNotice />
+          <PlanBuddyProposals />
           <PlanTestedOutChange />
 
           <div className="flex flex-col gap-4 empty:hidden min-[72rem]:hidden">

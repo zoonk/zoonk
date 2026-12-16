@@ -26,9 +26,9 @@ async function findSourceGoal({
   }
 
   if (kind === "buddyQuestion") {
-    const question = await prisma.lessonQuestion.findFirst({
+    const question = await prisma.tutorQuestionActivity.findUnique({
       select: { goalId: true },
-      where: { id, thread: { userId } },
+      where: { questionId: id, userId },
     });
 
     return findGoal({ goalId: question?.goalId, userId });

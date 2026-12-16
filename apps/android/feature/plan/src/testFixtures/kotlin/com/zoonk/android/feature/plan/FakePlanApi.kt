@@ -45,6 +45,7 @@ class FakePlanApi : PlanApi {
     val statuses = mutableListOf<LearnerSummaryGoal.Status>()
     val askedSince = mutableListOf<Instant>()
     var changeFailure: ApiException? = null
+    var decisionGate: CompletableDeferred<Unit>? = null
     var decisionFailure: ApiException? = null
 
     /** What a change answers in place of applying, such as core's unchanged. */
@@ -232,6 +233,7 @@ class FakePlanApi : PlanApi {
     ): PlanChange {
         decisions += status
         decisionQuotes += quote
+        decisionGate?.await()
         decisionFailure?.let { throw it }
         return repriced?.takeIf { status == PathPlanChangeDecisionInput.Status.APPLIED }?.also { repriced = null }
             ?: planChange(status = status.value)

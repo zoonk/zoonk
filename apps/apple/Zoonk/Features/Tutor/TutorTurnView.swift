@@ -3,6 +3,7 @@ import SwiftUI
 struct TutorTurnView: View {
   let turn: TutorTurn
   let conversation: TutorConversation
+  let decisions: TutorPlanDecisions
   let buddyName: String
   let isPage: Bool
   /// "About …" above the question, where its topic changes.
@@ -29,7 +30,11 @@ struct TutorTurnView: View {
       // A card comes with the words that say it, never alone under "Thinking…".
       if turn.showsCards {
         if let change = turn.planChange {
-          TutorPlanChangeCard(change: change, turnID: turn.id, conversation: conversation)
+          TutorPlanChangeCard(
+            change: change, lessonId: conversation.scope.lessonId, decisions: decisions
+          ) { decision in
+            await conversation.decide(change, in: turn.id, decision: decision)
+          }
         }
 
         if let offer = turn.toolOffer {
