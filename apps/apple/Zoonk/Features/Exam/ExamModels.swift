@@ -81,6 +81,7 @@ struct ExamView: Hashable, Decodable, Sendable {
   }
 
   struct NoticeDay: Hashable, Decodable, Sendable {
+    var dayNumber: Int?
     var date: String
     var estimated: Bool
   }
@@ -132,7 +133,6 @@ struct ExamView: Hashable, Decodable, Sendable {
     var deadline: Date?
     var id: String
     var number: Int
-    var purpose: MockPurpose
     var questions: Int
     var shape: MockShape?
   }

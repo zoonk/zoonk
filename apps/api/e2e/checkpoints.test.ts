@@ -202,7 +202,7 @@ test.describe("Checkpoints API", () => {
       });
     }, Promise.resolve());
 
-    await readBody({
+    const finished = await readBody({
       response: await api.post(`${block}/completions`, { data: {} }),
       schema: studyBlockCompletionSchema,
     });
@@ -212,7 +212,11 @@ test.describe("Checkpoints API", () => {
       schema: checkpointResponseSchema,
     });
 
-    expect(lost.result).toMatchObject({ passed: false });
+    expect(finished.checkpoint?.answers[0]).toMatchObject({
+      givenAnswer: tapOption(checkpoint.questions[0]?.options ?? [], { right: false }),
+    });
+
+    expect(lost.result).toMatchObject({ answers: finished.checkpoint?.answers, passed: false });
     expect(lost.retry).toBe("open");
 
     const replay = await readBody({

@@ -2,6 +2,7 @@ import {
   type LibrarySkill,
   type SkillGraphParams,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
+import { type CourseLevel } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 
 /** Skills other exams use in a course, named by its title: the frame picks its own course keys. */
@@ -23,6 +24,8 @@ export type SkillGraphExpected = {
    */
   ask?: { terms: string[][]; withinLessons?: number };
   coursesByArea?: Record<string, string[]>;
+  /** Every skill whose name, description, key or course holds one term of every group sits at most at this band. */
+  levels?: { atMost: CourseLevel; terms: string[][] }[];
   /** A skill the first skill lists as a prerequisite, whose name holds one term of every group. */
   firstSkillBuildsOn?: string[][];
   courses?: string[][];

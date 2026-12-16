@@ -3,10 +3,7 @@ package com.zoonk.android.feature.conversation
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -21,7 +18,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -32,8 +28,8 @@ import com.zoonk.android.feature.audio.MicrophoneOff
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.LanguageConversationIntro
@@ -50,10 +46,9 @@ enum class CallIntroStart { Idle, Starting, Failed, PlusRequired }
 internal fun CallIntro(
     conversation: LanguageConversationIntro,
     start: CallIntroStart,
-    launcher: CallLauncher?,
+    launcher: CallLauncher,
     onSubscribe: () -> Unit,
     onClose: () -> Unit,
-    actions: (@Composable ColumnScope.() -> Unit)? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     val locale = currentLocale()
@@ -74,45 +69,21 @@ internal fun CallIntro(
         onClose = onClose,
         blockSkip = blockSkip,
         bottomBar = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                when {
-                    actions != null -> {
-                        actions()
-                    }
-
-                    start == CallIntroStart.PlusRequired || launcher == null -> {
-                        TrackShown(AnalyticsEvent.SubscriptionGateShown)
-                        GateWords(
-                            stringResource(R.string.conversation_challenge_gate_title),
-                            stringResource(R.string.conversation_challenge_gate_line),
-                        )
-                        Button(
-                            onClick = onSubscribe,
-                            modifier = Modifier.barAction(),
-                        ) { Text(stringResource(R.string.subscription_subscribe)) }
-                    }
-
-                    else -> {
-                        val label = if (rolePlay) stringResource(R.string.conversation_call, character.name) else null
-                        CallStartActions(
-                            launcher,
-                            character.name,
-                            starting = start == CallIntroStart.Starting,
-                            failed =
-                                start == CallIntroStart.Failed,
-                            label = label,
-                        )
-                    }
-                }
-            }
+            CallStartActions(
+                launcher,
+                character.name,
+                start,
+                onSubscribe,
+                label = if (rolePlay) stringResource(R.string.conversation_call, character.name) else null,
+            )
         },
         aside = { goals() },
-        barUnderAside = true,
+        introNote = { CallIntroNote(start, launcher, it) },
     ) { beside ->
         item(key = "header") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Eyebrow(stringResource(R.string.conversation_intro_meta, time, conversation.level.value))
-                Text(conversation.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                StepTitle(conversation.title)
                 Text(conversation.situation, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
             }
         }
@@ -126,9 +97,23 @@ internal fun CallIntro(
         if (!beside) {
             item(key = "goals") { Column(Modifier.callItem()) { goals() } }
         }
-        item(key = "sound") {
-            CallNote(stringResource(R.string.conversation_sound_note), R.drawable.ic_volume_up, Modifier.callItem())
-        }
+    }
+}
+
+@Composable
+internal fun CallIntroNote(
+    start: CallIntroStart,
+    launcher: CallLauncher,
+    modifier: Modifier,
+) {
+    if (start == CallIntroStart.PlusRequired) {
+        GateWords(
+            stringResource(R.string.conversation_challenge_gate_title),
+            stringResource(R.string.conversation_challenge_gate_line),
+            modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    } else if (!launcher.micBlocked) {
+        CallNote(stringResource(R.string.conversation_sound_note), R.drawable.ic_volume_up, modifier)
     }
 }
 
@@ -140,10 +125,16 @@ internal fun CallIntro(
 internal fun CallStartActions(
     launcher: CallLauncher,
     characterName: String,
-    starting: Boolean = false,
-    failed: Boolean = false,
+    start: CallIntroStart,
+    onSubscribe: () -> Unit,
     label: String? = null,
 ) {
+    if (start == CallIntroStart.PlusRequired) {
+        TrackShown(AnalyticsEvent.SubscriptionGateShown)
+        Button(onClick = onSubscribe, modifier = Modifier.barAction()) { Text(stringResource(R.string.subscription_subscribe)) }
+        return
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (launcher.micBlocked) {
             // The message takes the place of the button that had focus, so focus moves to it.
@@ -157,7 +148,7 @@ internal fun CallStartActions(
             }
             return@Column
         }
-        if (failed) {
+        if (start == CallIntroStart.Failed) {
             Text(
                 stringResource(R.string.conversation_start_failed),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -166,7 +157,7 @@ internal fun CallStartActions(
             )
         }
         StartCallButton(
-            starting = starting,
+            starting = start == CallIntroStart.Starting,
             onClick = { launcher.start(false) },
             modifier = Modifier.barAction(),
             label = label ?: stringResource(R.string.conversation_start),

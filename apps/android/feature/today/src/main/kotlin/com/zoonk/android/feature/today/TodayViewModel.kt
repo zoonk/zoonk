@@ -80,22 +80,38 @@ class TodayViewModel(
         tap: TodayTap,
     ) {
         val next = model.set ?: return
-        if (model.isLocked(stop) || stop.writing) {
-            if (pending != null) return
-            tapFailure.clear()
-            route.send(
-                visit,
-                TodayRoute(AppRoute.Session(goalId = model.goalId.toString(), stopKey = stop.key), model.goalId, model.read.week.today),
-            )
-        } else {
-            open(model.read, tap, next.ref(model.goalId, stop))
-        }
+        if (pending != null) return
+        val lesson = model.writtenLesson(stop)
+        val destination =
+            when {
+                model.isLocked(stop) || stop.writing || stop.needsIntro -> {
+                    AppRoute.Session(goalId = model.goalId.toString(), stopKey = stop.key)
+                }
+
+                lesson != null -> {
+                    AppRoute.Lesson(
+                        lesson,
+                        stop = AppRoute.Lesson.Stop(model.goalId.toString(), next.set.id.toString(), stop.key),
+                    )
+                }
+
+                else -> {
+                    return open(model.read, tap, next.ref(model.goalId, stop))
+                }
+            }
+        tapFailure.clear()
+        route.send(visit, TodayRoute(destination, model.goalId, model.read.week.today))
     }
 
-    fun openMission(
-        read: TodayRead.Day,
+    internal fun openMission(
+        model: TodayModel,
         stop: StopRef,
-    ) = open(read, TodayTap.Mission(stop.key), stop)
+    ) {
+        val next = model.set
+        val shown = next?.rows?.firstOrNull { next.ref(model.goalId, it) == stop }
+        val tap = TodayTap.Mission(stop.key)
+        if (shown != null) start(model, shown, tap) else open(model.read, tap, stop)
+    }
 
     /** A stop that's gone by now opens nothing: Today already draws what came back. */
     private fun open(
@@ -122,10 +138,11 @@ class TodayViewModel(
         }
     }
 
-    private val resumeFailed = visits.outcome<ResumeFailure>()
+    private var resumeGoalId: UUID? = null
+    private val resumeVisit = visits.opening { resumeGoalId = null }
+    private val resumeFailed = resumeVisit.outcome<ResumeFailure>()
 
-    /** Why Resume didn't save, on this visit. */
-    val resumeFailure: ResumeFailure? get() = resumeFailed.value
+    fun resumeFailure(goalId: UUID?): ResumeFailure? = resumeFailed.value?.takeIf { resumeGoalId == goalId }
 
     /** The goal being resumed; it stays busy once saved, until Today's next read shows its day. */
     var resuming by mutableStateOf<UUID?>(null)
@@ -134,8 +151,9 @@ class TodayViewModel(
     fun resume(goalId: UUID) {
         if (resuming != null) return
         resuming = goalId
+        resumeGoalId = goalId
         resumeFailed.clear()
-        val started = visit
+        val started = resumeVisit.number
 
         viewModelScope.launch {
             when (val result = store.resume(goalId)) {
@@ -156,8 +174,9 @@ class TodayViewModel(
         }
     }
 
-    /** Today no longer shows a paused goal, so a resume that failed says nothing about a later pause. */
-    fun resumed() = resumeFailed.clear()
+    fun keepResumeFor(pausedGoalId: UUID?) {
+        if (resumeGoalId != null && resumeGoalId != pausedGoalId) resumeVisit.end()
+    }
 
     /**
      * Returns once a read of Today has succeeded since the write, which dropped any read already on its way, so a saved

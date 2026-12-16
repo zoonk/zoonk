@@ -247,8 +247,14 @@ describe("Original notebook questions", () => {
     const user = await userFixture();
     const skill = await skillFixture();
 
+    const original = choiceItemContent("Original question");
+    const prices = ["$40", "$30", "$80", "$60"];
+
     const item = await itemFixture({
-      content: choiceItemContent("Original question"),
+      content: {
+        ...original,
+        options: original.options.map((option, index) => ({ ...option, text: prices[index] })),
+      },
       skillId: skill.id,
     });
 
@@ -277,7 +283,9 @@ describe("Original notebook questions", () => {
         itemId: item.id,
         userId: user.id,
       }),
-    ).resolves.toMatchObject({ question: { text: "Original question" } });
+    ).resolves.toMatchObject({
+      question: { options: ["$30", "$40", "$60", "$80"], text: "Original question" },
+    });
 
     mockSession(user.id);
 
@@ -285,7 +293,7 @@ describe("Original notebook questions", () => {
 
     await answerMistakePractice({
       input: {
-        answer: { selectedIndex: shown.indexOf("Wrong answer") },
+        answer: { selectedIndex: shown.indexOf("$30") },
         durationMs: 5000,
         itemId: item.id,
         showing: await mistakeShowing(mistake.id),
@@ -300,7 +308,7 @@ describe("Original notebook questions", () => {
         userId: user.id,
       }),
     ).resolves.toMatchObject({
-      answer: { correctAnswer: "Right answer", isCorrect: false, learnerAnswer: "Wrong answer" },
+      answer: { correctAnswer: "$40", isCorrect: false, learnerAnswer: "$30" },
       question: { text: "Original question" },
     });
   });

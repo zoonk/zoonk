@@ -17,7 +17,7 @@ export function PracticeOutcomeMessage({
   }
 
   const messages: Record<Exclude<AreaPracticeOutcome, "started">, string> = {
-    failed: t("That didn't work. Try again in a moment."),
+    failed: t("That didn’t work. Try again in a moment."),
     nothingToPractice,
   };
 

@@ -14,10 +14,11 @@ export type AnswerResult = {
   feedback: string | null;
 };
 
-function getFillBlankCorrectAnswer(content: FillBlankStepContent): string {
-  return content.template
+/** The template with each blank filled in order, as the learner reads it back. */
+export function fillBlankSentence(template: string, words: string[]): string {
+  return template
     .split("[BLANK]")
-    .map((segment, index) => `${segment}${content.answers[index] ?? ""}`)
+    .map((segment, index) => `${segment}${words[index] ?? ""}`)
     .join("");
 }
 
@@ -43,7 +44,7 @@ export function checkFillBlankAnswer(
   content: FillBlankStepContent,
   userAnswers: string[],
 ): AnswerResult {
-  const correctAnswer = getFillBlankCorrectAnswer(content);
+  const correctAnswer = fillBlankSentence(content.template, content.answers);
   const isSameLength = content.answers.length === userAnswers.length;
 
   const isCorrect =

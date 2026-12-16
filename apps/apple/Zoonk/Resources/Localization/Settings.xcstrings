@@ -306,25 +306,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowe zmiany"
+                  "value" : "i jeszcze %lld dodatkowe zmiany"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowych zmian"
+                  "value" : "i jeszcze %lld dodatkowych zmian"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowa zmiana"
+                  "value" : "i jeszcze %lld dodatkowa zmiana"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowej zmiany"
+                  "value" : "i jeszcze %lld dodatkowej zmiany"
                 }
               }
             }
@@ -880,7 +880,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -1014,7 +1014,7 @@
         }
       }
     },
-    "Couldn't load this page" : {
+    "Couldn’t load this page" : {
       "comment" : "Title shown when a settings page couldn't load",
       "localizations" : {
         "de" : {
@@ -1073,7 +1073,7 @@
         }
       }
     },
-    "Couldn't undo. It changed since." : {
+    "Couldn’t undo. It changed since." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1114,7 +1114,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły."
+            "value" : "Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły."
           }
         },
         "pt" : {
@@ -1131,7 +1131,7 @@
         }
       }
     },
-    "Couldn't undo. Try again." : {
+    "Couldn’t undo. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1526,7 +1526,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary z podnoszonymi szkłami"
+            "value" : "Okulary z podnoszonymi szkłami"
           }
         },
         "pt" : {
@@ -1585,7 +1585,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z rozmowy"
+            "value" : "Z rozmowy"
           }
         },
         "pt" : {
@@ -1643,7 +1643,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z czatu"
+            "value" : "Z czatu"
           }
         },
         "pt" : {
@@ -1879,7 +1879,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie serc"
+            "value" : "Okulary w kształcie serc"
           }
         },
         "pt" : {
@@ -2056,7 +2056,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopasowuje lekcje i plany do twojego życia. Gdy funkcja jest wyłączona, twoje notatki zostają tutaj i nie są używane."
+            "value" : "Dopasowuje lekcje i plany do twojego życia. Gdy funkcja jest wyłączona, twoje notatki zostają tutaj i nie są używane."
           }
         },
         "pt" : {
@@ -2132,60 +2132,60 @@
         }
       }
     },
-    "Memory updated:" : {
+    "Memory updated: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gedächtnis aktualisiert:"
+            "value" : "Gedächtnis aktualisiert: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memoria actualizada:"
+            "value" : "Memoria actualizada: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mémoire mise à jour :"
+            "value" : "Mémoire mise à jour : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memoria aggiornata:"
+            "value" : "Memoria aggiornata: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メモリを更新しました："
+            "value" : "メモリを更新しました：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "메모리 업데이트:"
+            "value" : "메모리 업데이트: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaktualizowano pamięć:"
+            "value" : "Zaktualizowano pamięć: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memória atualizada:"
+            "value" : "Memória atualizada: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bellek güncellendi:"
+            "value" : "Bellek güncellendi: %@"
           }
         }
       }
@@ -2350,7 +2350,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na razie nic. To, czym się dzielisz, pojawia się tutaj, gdy się uczysz i rozmawiasz."
+            "value" : "Na razie nic. To, czym się dzielisz, pojawia się tutaj, gdy się uczysz i rozmawiasz."
           }
         },
         "pt" : {
@@ -2702,7 +2702,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapamiętuj informacje o tobie"
+            "value" : "Zapamiętuj informacje o tobie"
           }
         },
         "pt" : {
@@ -2715,6 +2715,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seninle ilgili şeyleri hatırla"
+          }
+        }
+      }
+    },
+    "Removed from memory" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Gedächtnis entfernt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminó de la memoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimé de la mémoire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimosso dalla memoria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリから削除しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모리에서 삭제했어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięto z pamięci"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removido da memória"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bellekten kaldırıldı"
           }
         }
       }
@@ -2896,7 +2954,7 @@
         }
       }
     },
-    "Say it the way it's true for you." : {
+    "Say it the way it’s true for you." : {
       "comment" : "\"It\" is the note Zoonk keeps about the learner, edited in this dialog.",
       "localizations" : {
         "de" : {
@@ -2938,7 +2996,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Napisz to tak, jak jest u ciebie."
+            "value" : "Napisz to tak, jak jest u ciebie."
           }
         },
         "pt" : {
@@ -2996,7 +3054,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udostępniasz dane o korzystaniu z aplikacji"
+            "value" : "Udostępniasz dane o korzystaniu z aplikacji"
           }
         },
         "pt" : {
@@ -3054,7 +3112,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje nam, jak korzystasz z Zoonka, żebyśmy mogli go ulepszać"
+            "value" : "Pokazuje nam, jak korzystasz z Zoonka, żebyśmy mogli go ulepszać"
           }
         },
         "pt" : {
@@ -3231,7 +3289,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie gwiazdek"
+            "value" : "Okulary w kształcie gwiazdek"
           }
         },
         "pt" : {
@@ -3248,7 +3306,7 @@
         }
       }
     },
-    "That didn't save. Try again." : {
+    "That didn’t save. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3424,7 +3482,7 @@
         }
       }
     },
-    "We couldn't prepare the download. Try again." : {
+    "We couldn’t prepare the download. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

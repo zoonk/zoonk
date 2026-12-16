@@ -50,54 +50,22 @@ function useDefinesWords(): boolean {
   return targetLanguage ? isSameLanguage({ learnerLanguage: language, targetLanguage }) : false;
 }
 
-function ListeningWayOuts({
-  canListen,
-  isLocked,
-  onCantListenChange,
-  wayOut,
-}: {
-  canListen: boolean;
-  isLocked: boolean;
-  onCantListenChange?: () => void;
-  wayOut: React.ReactNode;
-}) {
-  const [cantListen, setCantListen] = useTodayChoice(CANT_LISTEN_TODAY);
-
-  const change = (next: boolean) => {
-    onCantListenChange?.();
-    setCantListen(next);
-  };
-
-  return (
-    <>
-      {canListen && (
-        <CantListenSwitch cantListen={cantListen} disabled={isLocked} onChange={change} />
-      )}
-      {wayOut}
-    </>
-  );
-}
-
 export function ExerciseStepView({
   answer,
   isLocked,
   onAnswer,
   result,
-  onCantListenChange,
   step,
-  wayOut,
-}: LessonStepViewProps<PlayableLanguageStep> & {
-  /** Another way around the step, shown after "I can't listen now" ("I can talk now"). */
-  wayOut?: React.ReactNode;
-  onCantListenChange?: () => void;
-}) {
+}: LessonStepViewProps<PlayableLanguageStep>) {
   const { exercise } = step;
+  const [cantListen, setCantListen] = useTodayChoice(CANT_LISTEN_TODAY);
   const selectedAnswer = toSelectedAnswer(answer);
   const definesWords = useDefinesWords();
 
   const stepResult: StepResult | undefined = result
     ? {
         answer: selectedAnswer,
+        checked: result.checked,
         result: {
           correctAnswer: result.correctAnswer,
           feedback: result.feedback,
@@ -132,17 +100,18 @@ export function ExerciseStepView({
           isLocked={isLocked}
           result={stepResult}
           wayOuts={
-            <ListeningWayOuts
-              canListen={getPlayerStepAudioUrl(exercise) !== null}
-              isLocked={isLocked}
-              onCantListenChange={onCantListenChange}
-              wayOut={wayOut}
-            />
+            getPlayerStepAudioUrl(exercise) !== null && (
+              <CantListenSwitch
+                cantListen={cantListen}
+                disabled={isLocked}
+                onChange={setCantListen}
+              />
+            )
           }
         />
       );
     case "matchColumns":
-      return <MatchColumnsStep {...shared} />;
+      return <MatchColumnsStep {...shared} revealed={Boolean(result && !answer)} />;
     case "multipleChoice":
       return <MultipleChoiceStep {...shared} result={stepResult} />;
     case "reading":

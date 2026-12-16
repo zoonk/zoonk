@@ -2,7 +2,18 @@ import SwiftUI
 
 enum GoalRingTrack {
   case standard
+  case week
   case today
+  case reminder
+
+  func color(contrast: ColorSchemeContrast) -> Color {
+    switch self {
+    case .standard: .primary.opacity(0.1)
+    case .week: .studyTrack(contrast)
+    case .today: Color(.foreground).opacity(contrast == .increased ? 0.65 : 0.35)
+    case .reminder: Color.success.opacity(contrast == .increased ? 0.8 : 0.5)
+    }
+  }
 }
 
 /// Main's `GoalRing`: a ring filled in `success` this far, over its track, with a mark inside. A day
@@ -18,12 +29,14 @@ struct GoalRing<Mark: View>: View {
   var isQuiet = false
   @ViewBuilder let mark: Mark
 
+  @Environment(\.colorSchemeContrast) private var contrast
+
   var body: some View {
     let lineWidth = size * (isKey ? 5.5 : 3) / 36
 
     ZStack {
       Circle()
-        .stroke(.primary.opacity(track == .today ? 0.25 : 0.1), lineWidth: lineWidth)
+        .stroke(track.color(contrast: contrast), lineWidth: lineWidth)
 
       if share > 0 {
         Circle()

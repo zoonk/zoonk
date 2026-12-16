@@ -137,16 +137,11 @@ struct PickRule: View {
   let select: PracticeSelect
 
   var body: some View {
-    Group {
-      switch select {
-      case .all:
-        Text("Select all that apply.", tableName: "Practice")
-      case .count(let count):
-        Text("Choose \(count) options.", tableName: "Practice")
-      }
+    if case .count(let count) = select {
+      Text("Choose \(count) options.", tableName: "Practice")
+        .typeStyle(.note.weight(.medium))
+        .foregroundStyle(.mutedForeground)
     }
-    .typeStyle(.note.weight(.medium))
-    .foregroundStyle(.mutedForeground)
   }
 }
 
@@ -191,9 +186,8 @@ struct TrueFalseItemView: View {
   }
 
   private var answers: [PracticeAnswer] {
-    if isReview { return [.trueFalse(true), .trueFalse(false)] }
-    return allowsBlank
-      ? [.trueFalse(false), .dontKnow, .trueFalse(true)] : [.trueFalse(false), .trueFalse(true)]
+    let sides: [PracticeAnswer] = [.trueFalse(true), .trueFalse(false)]
+    return allowsBlank ? sides + [.dontKnow] : sides
   }
 
   private func localizedLabel(for answer: PracticeAnswer) -> String {
@@ -221,9 +215,7 @@ struct TrueFalseStatementCard: View {
   private static let swipeThreshold: CGFloat = 90
 
   var body: some View {
-    LessonTextBlocks(statement)
-      .typeStyle(.section)
-      .foregroundStyle(result == nil ? Color(.foreground) : .mutedForeground)
+    QuestionTitle(text: statement, isMuted: result != nil)
       .padding(20)
       .frame(maxWidth: .infinity, alignment: .topLeading)
       .panel()
@@ -233,7 +225,6 @@ struct TrueFalseStatementCard: View {
         swipe,
         isEnabled: !isLocked && !RichTextBlock.parse(statement).contains(where: \.scrollsSideways)
       )
-      .accessibilityAddTraits(.isHeader)
   }
 
   private var swipe: some Gesture {
@@ -349,12 +340,36 @@ struct MatchPairsItemView: View {
         partner: partner(of: card, pairs: pairs),
         action: isLocked ? nil : { tap(card, pairs: pairs) }
       ) {
-        LessonRichText(text(of: card))
+        if let miss = firstMiss(for: card, pairs: pairs),
+          let said = PracticeAnswerText.misses(
+            for: .matches([], misses: [miss]), question: question)?.said
+        {
+          VStack(alignment: .leading, spacing: 4) {
+            LessonRichText(text(of: card))
+            Text(verbatim: right[miss.right])
+              .strikethrough()
+              .typeStyle(.body)
+              .foregroundStyle(.destructiveText)
+              .accessibilityLabel(Text(verbatim: said))
+          }
+        } else {
+          LessonRichText(text(of: card))
+        }
       }
     }
     .matchBoardFeedback(
       $picking, locked: question.checksEachPair ? pairs.count { $0 != nil } : 0,
       isPlaying: !isLocked)
+  }
+
+  private func firstMiss(for card: MatchCardRef, pairs: [Int?]) -> MatchTry? {
+    guard !question.isBankQuestion, card.side == .right, isSolved(pairs),
+      let key = question.key, case .matches(_, let attempts?) = result?.answer ?? draft
+    else { return nil }
+    return attempts.first {
+      key.indices.contains($0.left) && key[$0.left] == card.index
+        && right.indices.contains($0.right)
+    }
   }
 
   private func text(of card: MatchCardRef) -> String {
@@ -542,18 +557,31 @@ struct OrderItemView: View {
     // The process board's drawing: checked, the steps stand in the right order, each that moved
     // with the place the learner gave it struck. A check that keeps the right order back leaves
     // the learner's order as it was, unmarked.
-    if let result {
-      let placed: [Int] = if case .order(let order) = result.answer { order } else { [] }
+    let answer = result?.answer ?? draft
+    let placed: [Int] = if case .order(let order) = answer { order } else { [] }
+    if result != nil || isLocked {
       let shown = correctOrder ?? (placed.isEmpty ? Array(steps.indices) : placed)
 
       OrderSteps(
         order: shown, selectedId: $selectedId, text: text,
         checked: { step in check(step, placed: placed, shown: shown) }, onReorder: { _ in })
-    } else if case .order(let order) = question.answerToSubmit(draft) {
-      OrderSteps(
-        order: order, selectedId: $selectedId, text: text, onReorder: { draft = .order($0) }
-      )
-      .disabled(isLocked)
+    } else {
+      let order = placed.isEmpty ? Array(steps.indices) : placed
+      VStack(alignment: .leading, spacing: 12) {
+        OrderSteps(
+          order: order, selectedId: $selectedId, text: text, onReorder: { draft = .order($0) })
+        if steps.count == 2, draft == nil {
+          Button {
+            selectedId = nil
+            draft = .order(order)
+          } label: {
+            Text(
+              "Keep this order", tableName: "Practice",
+              comment: "Chooses the two steps as shown without submitting them.")
+          }
+          .buttonStyle(.outline)
+        }
+      }
     }
   }
 
@@ -591,8 +619,11 @@ struct NumericItemView: View {
   @State private var isInvalid = false
 
   var body: some View {
+    let locale = entry?.numberLocale ?? .appLanguage
     NumericAnswerBox(
-      text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
+      text: Binding(
+        get: { typedText ?? NumericEntryParser.text(for: draft, locale: locale) }, set: type),
+      locale: locale,
       unit: unit?.symbol, unitLeads: unit?.position == .prefix, rule: rule,
       invalidHint: isInvalid ? invalidHint : nil, isRight: mark.map { $0 == .right },
       isLocked: isLocked,
@@ -637,7 +668,7 @@ struct NumericItemView: View {
   }
 
   private var invalidHint: LocalizedStringResource {
-    let example = 2.5.formatted(.number.locale(.appLanguage))
+    let example = 2.5.formatted(.number.locale(entry?.numberLocale ?? .appLanguage))
 
     switch entry?.kind {
     case .fraction:
@@ -675,7 +706,7 @@ struct TypedItemView: View {
     HStack {
       FittedTextInput(text: Binding(get: { shown }, set: type), limit: 500) { text, selection in
         // As on main, the label is for VoiceOver: the question over the field says what goes in it.
-        TextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
+        LabeledTextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
           Text("Your answer", tableName: "Practice")
         }
         .typeStyle(.lessonText)
@@ -733,8 +764,9 @@ enum NumericEntryParser {
   }
 
   static func parse(
-    _ text: String, entry: PracticeNumericEntry?, locale: Locale = .appLanguage
+    _ text: String, entry: PracticeNumericEntry?, locale fallback: Locale = .appLanguage
   ) -> Double? {
+    let locale = entry?.numberLocale ?? fallback
     let trimmed = text.trimmingCharacters(in: .whitespaces)
 
     if entry?.kind == .fraction, trimmed.contains("/") {

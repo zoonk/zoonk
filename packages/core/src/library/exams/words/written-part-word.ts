@@ -101,3 +101,29 @@ export function toWrittenPartWord({
     ...(subject && { sameAs: subject.name }),
   };
 }
+
+export function sharedWrittenNames({
+  day,
+  structure,
+}: {
+  day: number | null;
+  structure: ExamStructure | null;
+}) {
+  const names = new Map<string, string | undefined>();
+  const sections = structure?.mock?.sections ?? [];
+
+  if (structure) {
+    for (const section of sections) {
+      if (
+        section.kind === "written" &&
+        (section.day ?? 1) === (day ?? 1) &&
+        sharesObjectiveClock({ section, sections })
+      ) {
+        const paper = section.name;
+        names.set(paper, section.ownName ?? toWrittenPartWord({ paper, structure }).sameAs);
+      }
+    }
+  }
+
+  return names;
+}

@@ -115,6 +115,7 @@ class SignInViewModel(
     fun checkCode() {
         val email = codeSentTo ?: return
         if (work != null || needsNewCode || isCodeRejected) return
+        resend = null
         if (code.length != CODE_LENGTH) {
             failure = AccountFailure.WrongCode
             return
@@ -132,6 +133,7 @@ class SignInViewModel(
     fun resendCode() {
         val email = codeSentTo ?: return
         if (work != null) return
+        resend = null
         run(SignInWork.Resend) {
             resend =
                 when (account.sendEmailCode(email)) {

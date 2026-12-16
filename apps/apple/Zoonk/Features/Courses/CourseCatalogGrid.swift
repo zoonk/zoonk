@@ -21,7 +21,7 @@ struct CourseCatalogGrid: View {
         // the text grows.
         ForEach(lines(of: hinge.count), id: \.lowerBound) { line in
           grid(page.courses[line], columns: hinge)
-            .listRowInsets(.vertical, 0)
+            .rowInsets(.all, 0)
             .padding(.top, line.lowerBound == 0 ? 8 : Self.spacing / 2)
             .padding(.bottom, line.upperBound == page.courses.count ? 8 : Self.spacing / 2)
         }
@@ -106,7 +106,7 @@ struct CourseCatalogGrid: View {
   private func link(_ course: CourseSummary, isColumn: Bool) -> some View {
     let destination = CourseDestination.course(CourseReference(course))
     let cell = CourseCell(
-      course: course, isColumn: isColumn, showsSubject: course.subject != category)
+      course: course, isColumn: isColumn, showsSubject: category == nil)
 
     // The grid is one list row, and a row fires its links together, so each cell is a plain
     // button, which takes only its own taps.
@@ -132,8 +132,6 @@ private struct CourseCatalogPaginationTaskID: Equatable {
 }
 
 private struct CourseCell: View {
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
   let course: CourseSummary
   let isColumn: Bool
   let showsSubject: Bool
@@ -170,7 +168,8 @@ private struct CourseCell: View {
           Text(lead)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
             .layoutPart(.note, text: Text(lead))
         }
 
@@ -261,12 +260,12 @@ struct CourseGridLoadMoreView: View {
     switch failure {
     case .network:
       Text(
-        "Couldn't load more while offline.",
+        "Couldn’t load more while offline.",
         tableName: "Courses",
         comment: "Message when another course page cannot load because the device is offline.")
     case .unavailable:
       Text(
-        "Couldn't load more courses.",
+        "Couldn’t load more courses.",
         tableName: "Courses",
         comment: "Message when another course page cannot be loaded.")
     }

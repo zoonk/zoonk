@@ -10,10 +10,6 @@ export function isLessonQuestionAnswerInProgress(question: LessonQuestionResourc
   return question.status === "pending" || question.status === "running";
 }
 
-export function doesLessonQuestionBlockNewQuestion(question: LessonQuestionResource) {
-  return question.status !== "completed";
-}
-
 export function hasOtherAnswerInProgress({
   questionId,
   questions,
@@ -41,7 +37,7 @@ export function getComposerAvailability({
     state.activeQuestionId !== null ||
     state.creating !== null ||
     state.isRefreshing ||
-    state.questions.some(doesLessonQuestionBlockNewQuestion);
+    state.questions.some(isLessonQuestionAnswerInProgress);
 
   const createNavigationError =
     state.error === "create" &&
@@ -54,4 +50,12 @@ export function getComposerAvailability({
     canSend: isReady && !isBusy && !limited && !createNavigationError && hasQuestionToSend,
     createNavigationError,
   };
+}
+
+export function showsTutorCards(question: LessonQuestionResource) {
+  return Boolean(question.answer) || question.status !== "running";
+}
+
+export function hasTutorOffer(question: LessonQuestionResource) {
+  return showsTutorCards(question) && (question.toolOffer !== null || question.planChange !== null);
 }

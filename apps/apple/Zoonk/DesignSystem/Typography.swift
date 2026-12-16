@@ -79,9 +79,6 @@ extension TypeStyle {
   /// Text in the app; text without a role takes it.
   static let body = TypeStyle(size: 14, relativeTo: .subheadline, weight: .regular)
   static let rowTitle = TypeStyle(size: 14, relativeTo: .subheadline, weight: .medium)
-  /// Main's next block on Today: its title a size up from the rows around it.
-  static let nextBlockTitle = TypeStyle(
-    size: 18, relativeTo: .body, weight: .semibold, tracking: -0.025)
   /// Main's `PageSectionTitle`: a page's block, in the primary color.
   static let sectionTitle = TypeStyle(
     size: 14, relativeTo: .subheadline, weight: .semibold, tracking: -0.01)
@@ -113,17 +110,14 @@ extension TypeStyle {
   static let chip = TypeStyle(size: 11.5, relativeTo: .caption2, weight: .medium)
   /// Plot labels and marks too small for `meta`.
   static let small = TypeStyle(size: 11, relativeTo: .caption2, weight: .regular)
-  /// A block's one big number, its unit beside it in `.body` and the secondary color.
+  /// A compact figure in a row, grid or chart.
   static let readout = TypeStyle(
     size: 24, relativeTo: .title2, weight: .semibold, tracking: -0.04, isTabular: true)
   /// Main's `LevelValue`: the level aimed for, after the one reached in a `readout`.
   static let readoutTarget = TypeStyle(size: 16, relativeTo: .callout, weight: .semibold)
-  /// The number a moment or a result leads with.
+  /// A block’s leading figure, the default for BigQuantity and FigureLine.
   static let momentReadout = TypeStyle(
     size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
-  /// The one finding a page leads with, main's `text-readout text-5xl`, such as the best day.
-  static let findingReadout = TypeStyle(
-    size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
   /// A step's one big letter, main's `text-readout text-5xl`.
   static let letterReadout = TypeStyle(
     size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, lineHeight: 1)
@@ -278,6 +272,10 @@ extension Text {
   /// each strong run takes `typeWeight(strong, legibility:)` instead, bold unless a label asks for
   /// main's `font-medium`.
   init(_ text: AttributedString, strong: Font.Weight = .bold, legibility: LegibilityWeight?) {
+    var text = text
+    for (url, range) in text.runs[\.link] where url != nil {
+      text[range].underlineStyle = .softLink
+    }
     let runs = text.runs[\.inlinePresentationIntent]
 
     guard runs.contains(where: { $0.0?.contains(.stronglyEmphasized) == true }) else {

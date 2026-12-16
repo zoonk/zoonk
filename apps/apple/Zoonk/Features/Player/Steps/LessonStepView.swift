@@ -1,5 +1,17 @@
 import SwiftUI
 
+extension LessonStep {
+  var hasPassage: Bool {
+    switch content {
+    case .check(let check): check.context?.contains { !$0.isWhitespace } == true
+    case .typedAnswer(let typed): typed.context?.contains { !$0.isWhitespace } == true
+    case .language(let exercise, _) where exercise.kind == .multipleChoice:
+      exercise.content.context?.contains { !$0.isWhitespace } == true
+    default: false
+    }
+  }
+}
+
 enum LessonStepPart {
   case screen
   case turn
@@ -26,7 +38,7 @@ struct LessonStepView: View {
     case .hook(let content):
       HookStepView(
         step: step, content: content, context: context, part: part,
-        openingMap: store.lesson?.taggedSummary)
+        openingMap: store.lesson?.openingMap)
     case .explanation(let content):
       ExplanationStepView(step: step, content: content, part: part)
     case .workedExample(let content):
@@ -134,7 +146,6 @@ struct LessonStepContext {
 
 private struct HookStepView: View {
   @Environment(\.isPaneSplit) private var isPaneSplit
-  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
   let step: LessonStep
   let content: HookContent
@@ -168,7 +179,7 @@ private struct HookStepView: View {
     if content.asksGuess, let question = content.question {
       Chip(
         Text(
-          "Just a guess, it doesn't count", tableName: "Player",
+          "Just a guess, it doesn’t count", tableName: "Player",
           comment:
             "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored."
         ),
@@ -188,9 +199,7 @@ private struct HookStepView: View {
       }
 
       if showsOpeningMap, let openingMap {
-        // A large screen centers it in the room under the scene; a phone keeps it under the text.
         LessonOpeningMap(summary: openingMap)
-          .frame(maxHeight: horizontalSizeClass == .regular ? .infinity : nil)
       }
     }
   }
@@ -201,7 +210,8 @@ private struct HookStepView: View {
       LessonOptionList(
         options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },
-        isChecked: context.result != nil,
+        isChecked: context.result?.checked == true,
+        pickedCorrect: context.result?.isCorrect,
         isLocked: context.isLocked || context.waitsForPicture,
         isGuess: true
       ) { context.select(.hookGuess(optionId: $0)) }
@@ -272,7 +282,6 @@ struct ExplanationStepView: View {
 /// learner's page, right above the button that shows the next one.
 struct WorkedExampleStepView: View {
   @Environment(\.isPaneSplit) private var isPaneSplit
-  @Environment(\.legibilityWeight) private var legibilityWeight
 
   let step: LessonStep
   let content: WorkedExampleContent
@@ -310,7 +319,7 @@ struct WorkedExampleStepView: View {
     NumberedRows(Array(content.steps.prefix(shown)), divided: false) { solved in
       LessonTextBlocks(solved.text)
       if let math = solved.math {
-        Text(LessonMath.typeset(math), legibility: legibilityWeight)
+        DisplayFormula(inline: LessonMath.typeset(math))
       }
     }
     .announcesStatus(newestStep)
@@ -345,6 +354,7 @@ private struct CheckStepView: View {
   let step: LessonStep
   let content: CheckContent
   let context: LessonStepContext
+  @Environment(\.passageBeside) private var passageBeside
   let part: LessonStepPart
 
   var body: some View {
@@ -360,8 +370,9 @@ private struct CheckStepView: View {
         LessonVisualView(visual: visual, isQuestion: true)
       }
 
-      LessonQuestionText(text: content.question)
+      if !passageBeside { LessonQuestionText(text: content.question) }
     case .turn:
+      if passageBeside { LessonQuestionText(text: content.question) }
       LessonOptionList(
         options: content.options.map {
           LessonOption(
@@ -369,7 +380,8 @@ private struct CheckStepView: View {
             picture: step.optionPictures[$0.id])
         },
         selectedId: context.answer.flatMap { if case .check(let id) = $0 { id } else { nil } },
-        isChecked: context.result != nil,
+        isChecked: context.result?.checked == true,
+        pickedCorrect: context.result?.isCorrect,
         isLocked: context.isLocked || context.waitsForPicture,
         picturesPending: step.imagePending
       ) { context.select(.check(optionId: $0)) }
@@ -380,6 +392,7 @@ private struct CheckStepView: View {
 private struct TypedAnswerStepView: View {
   let content: TypedAnswerContent
   let context: LessonStepContext
+  @Environment(\.passageBeside) private var passageBeside
   let part: LessonStepPart
   @FocusState private var isFocused: Bool
 
@@ -397,23 +410,31 @@ private struct TypedAnswerStepView: View {
           systemImage: "pencil.line")
       }
 
-      LessonQuestionText(text: content.question)
+      if !passageBeside { LessonQuestionText(text: content.question) }
 
       if let visual = content.visual {
         LessonVisualView(visual: visual, isQuestion: true)
       }
     case .turn:
-      let question = LessonQuestionParts(content.question).question
+      if passageBeside { LessonQuestionText(text: content.question) }
+      if let result = context.result, result.isSampleAnswer, let sample = result.correctAnswer {
+        if sample.count > ShownVerdict.answerLength {
+          LessonRichText(sample)
+            .typeStyle(.reading)
+        }
+      } else {
+        let question = LessonQuestionParts(content.question).question
 
-      LessonAnswerField(
-        label: question.isEmpty ? nil : Text(verbatim: LessonRichText.spoken(question)),
-        text: context.answer?.text ?? "",
-        isLocked: context.isLocked,
-        isNumber: content.isNumberAnswer,
-        isFocused: $isFocused,
-        check: context.check
-      ) { context.select($0.isEmpty ? nil : .typedAnswer(text: $0)) }
-      .onAppear { isFocused = !context.isLocked && context.opensKeyboard }
+        LessonAnswerField(
+          label: question.isEmpty ? nil : Text(verbatim: LessonRichText.spoken(question)),
+          text: context.answer?.text ?? "",
+          isLocked: context.isLocked,
+          isNumber: content.isNumberAnswer,
+          isFocused: $isFocused,
+          check: context.check
+        ) { context.select($0.isEmpty ? nil : .typedAnswer(text: $0)) }
+        .onAppear { isFocused = !context.isLocked && context.opensKeyboard }
+      }
     }
   }
 }
@@ -454,10 +475,9 @@ struct LessonAnswerField: View {
 
     if isNumber {
       FittedTextInput(text: answer, limit: Self.answerLimit) { text, selection in
-        TextField(text: text, selection: selection, prompt: prompt.fieldPrompt()) {
+        LabeledTextField(text: text, selection: selection, prompt: prompt) {
           label ?? prompt
         }
-        .accessibilityLabel(label ?? prompt)
         .keyboardType(.numbersAndPunctuation)
         .onSubmit(submit)
       }
@@ -495,19 +515,15 @@ private struct SpokenAnswerStepView: View {
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 
   private var mode: SpokenAnswerMode {
-    SpokenAnswerMode(
-      canListen: listening != nil, canSpeak: recording.input != nil, cantTalk: cantTalk,
-      cantListen: cantListen, lockedAnswer: context.isLocked ? context.answer : nil,
-      heard: context.result?.heard)
+    step.spokenAnswerMode(
+      canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
+      answer: context.answer, heard: context.result?.heard) ?? .cantAnswer
   }
 
   var body: some View {
     if mode == .listen, let listening {
       ArrangeWordsView(
-        exercise: listening, context: context, part: part, cantListen: leavingWhenCantListen
-      ) {
-        modeSwitch
-      }
+        exercise: listening, context: context, part: part, cantListen: $cantListen)
     } else {
       switch part {
       case .screen: screen
@@ -560,7 +576,7 @@ private struct SpokenAnswerStepView: View {
     case .cantAnswer:
       // Only where nothing leaves this screen out, such as the mistakes notebook.
       if recording.input == nil {
-        Text("This device can't record your voice.", tableName: "Player")
+        Text("This device can’t record your voice.", tableName: "Player")
           .foregroundStyle(.mutedForeground)
       }
     case .listen:
@@ -568,20 +584,10 @@ private struct SpokenAnswerStepView: View {
     }
   }
 
-  /// Not listening leaves this screen out, and an answer started by listening doesn't carry over.
-  private var leavingWhenCantListen: Binding<Bool> {
-    Binding {
-      cantListen
-    } set: {
-      context.select(nil)
-      cantListen = $0
-    }
-  }
-
   /// An answer started one way doesn't carry over.
   @ViewBuilder
   private var modeSwitch: some View {
-    if !context.isLocked, recording.input != nil {
+    if recording.input != nil, mode != .typed {
       Button {
         context.select(nil)
         cantTalk = mode == .speak
@@ -589,7 +595,7 @@ private struct SpokenAnswerStepView: View {
         if mode == .speak {
           Label {
             Text(
-              "I can't talk now", tableName: "Player"
+              "I can’t talk now", tableName: "Player"
             )
           } icon: {
             Image(systemName: "mic.slash")
@@ -605,13 +611,30 @@ private struct SpokenAnswerStepView: View {
       }
       .buttonStyle(.outline)
       .controlSize(.large)
+      .modifier(LessonWayOut(isLocked: context.isLocked))
       // Main's label says where it leads when the screen has a listening version.
       .accessibilityHint(
-        mode == .speak && listening != nil && !cantListen
+        mode == .speak && listening?.promptAudio != nil && !cantListen
           ? Text(
             LocalizedStringResource(
               "listenInstead", defaultValue: "Listen", table: "Player"))
           : Text(verbatim: ""))
+    }
+  }
+}
+
+/// Keep the prompt still when the check hides the switches. Large text needs that space for
+/// the learner's answer and verdict.
+struct LessonWayOut: ViewModifier {
+  @Environment(\.stacksContent) private var isStacked
+  let isLocked: Bool
+
+  func body(content: Content) -> some View {
+    if !isLocked || !isStacked {
+      ButtonRow { content }
+        .disabled(isLocked)
+        .opacity(isLocked ? 0 : 1)
+        .accessibilityHidden(isLocked)
     }
   }
 }

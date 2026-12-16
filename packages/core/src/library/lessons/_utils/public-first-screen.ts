@@ -1,4 +1,5 @@
 import { type StepKind } from "@zoonk/db";
+import { showChoices } from "../../../sessions/_utils/choice-order";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 
 type PublicOption = { id: string; text: string };
@@ -55,7 +56,7 @@ function toCheckScreen(content: unknown): PublicFirstScreen {
   };
 }
 
-export function toPublicFirstScreen(step: { content: unknown; kind: StepKind }): PublicFirstScreen {
+function readFirstScreen(step: { content: unknown; kind: StepKind }): PublicFirstScreen {
   if (step.kind === "hook") {
     return toHookScreen(step.content);
   }
@@ -65,4 +66,19 @@ export function toPublicFirstScreen(step: { content: unknown; kind: StepKind }):
   }
 
   return { kind: "start" };
+}
+
+export function toPublicFirstScreen(step: {
+  content: unknown;
+  kind: StepKind;
+  language?: string;
+}): PublicFirstScreen {
+  const screen = readFirstScreen(step);
+
+  return screen.kind === "choice"
+    ? {
+        ...screen,
+        options: showChoices({ items: screen.options, language: step.language ?? "en" }),
+      }
+    : screen;
 }

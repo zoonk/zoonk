@@ -36,7 +36,7 @@ describe("an example lesson's buddy", () => {
     });
 
     await expect
-      .element(aside().getByRole("button", { name: "I want to go deeper" }))
+      .element(aside().getByRole("button", { name: "Explain in more detail" }))
       .toBeVisible();
 
     await page
@@ -46,7 +46,7 @@ describe("an example lesson's buddy", () => {
     await page.getByRole("button", { exact: true, name: "Check" }).click();
 
     await expect
-      .element(aside().getByRole("button", { name: "I want to go deeper" }))
+      .element(aside().getByRole("button", { name: "Explain in more detail" }))
       .toBeVisible();
 
     expect(aside().getByRole("button", { name: "Walk me through this answer" }).query()).toBeNull();

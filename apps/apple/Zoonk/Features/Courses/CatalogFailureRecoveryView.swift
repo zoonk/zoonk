@@ -9,12 +9,21 @@ enum CatalogFailureContext {
 
 struct CatalogFailureRecoveryView: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(SessionStore.self) private var session
 
   let context: CatalogFailureContext
   let failure: APIError
   let retry: @MainActor () async -> Void
 
   var body: some View {
+    if failure == .notFound, session.account != nil {
+      NotFoundView()
+    } else {
+      recovery
+    }
+  }
+
+  private var recovery: some View {
     StateMessage {
       Label {
         title
@@ -55,7 +64,7 @@ struct CatalogFailureRecoveryView: View {
   private var title: some View {
     if failure == .network {
       Text(
-        "You're offline",
+        "You’re offline",
         tableName: "Courses",
         comment: "Title when catalog content cannot load because the device is offline.")
     } else {

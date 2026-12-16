@@ -61,6 +61,7 @@ import com.zoonk.android.ui.components.TaskBarKeys
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.focusReadingAction
 import com.zoonk.android.ui.components.screenKeys
+import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
 import kotlinx.coroutines.launch
@@ -276,84 +277,86 @@ fun Story(
             }
         val choice = ask?.choice ?: key(beat.id) { beatChoice(beat, host, wearsGlasses = learnerBuddy != null) }?.takeUnless { taken }
 
-        TaskScaffold(
-            onClose = onClose,
-            modifier = modifier,
-            title = { StepDots(total, lead + position) },
-            actions = headerActions,
-            note = choice?.note ?: doneNote.takeIf { isLast },
-            bottomBar = {
-                key(beat.id) {
-                    BeatBar(
-                        beat = beat,
-                        canGoBack = position > 0 || hasOpening,
-                        onBack = { go(position - 1) },
-                        onChoose = { accept -> accepted = accepted + (beat.id to accept) },
-                        onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
-                        busy = isLast && doneBusy,
-                        lastActions = lastActions.takeIf { isLast },
-                        second = secondAction,
-                        choice = choice,
-                        onView = { navigate(AppRoute.Certificate(it)) },
-                    )
-                }
-            },
-        ) { padding ->
-            CelebrationScope(play = arrives) {
-                key(beat.id) {
-                    Stage(
-                        Modifier.padding(padding),
-                        align = if (beat is StoryBeat.NextLevel) StageAlign.Start else StageAlign.Center,
-                    ) {
-                        when (beat) {
-                            is StoryBeat.Done -> {
-                                DoneScreen(beat, buddy, testedOut, arrives)
-                            }
+        ResultScreen {
+            TaskScaffold(
+                onClose = onClose,
+                modifier = modifier,
+                title = { StepDots(total, lead + position) },
+                actions = headerActions,
+                note = choice?.note ?: doneNote.takeIf { isLast },
+                bottomBar = {
+                    key(beat.id) {
+                        BeatBar(
+                            beat = beat,
+                            canGoBack = position > 0 || hasOpening,
+                            onBack = { go(position - 1) },
+                            onChoose = { accept -> accepted = accepted + (beat.id to accept) },
+                            onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
+                            busy = isLast && doneBusy,
+                            lastActions = lastActions.takeIf { isLast },
+                            second = secondAction,
+                            choice = choice,
+                            onView = { navigate(AppRoute.Certificate(it)) },
+                        )
+                    }
+                },
+            ) { padding ->
+                CelebrationScope(play = arrives) {
+                    key(beat.id) {
+                        Stage(
+                            Modifier.padding(padding),
+                            align = if (beat is StoryBeat.NextLevel) StageAlign.Start else StageAlign.Center,
+                        ) {
+                            when (beat) {
+                                is StoryBeat.Done -> {
+                                    DoneScreen(beat, buddy, testedOut, arrives)
+                                }
 
-                            is StoryBeat.DuelOutcome -> {
-                                DuelShowdown(beat, buddy, arrives, duelRematch.takeUnless { beat.won })
-                            }
+                                is StoryBeat.DuelOutcome -> {
+                                    DuelShowdown(beat, buddy, arrives, duelRematch.takeUnless { beat.won })
+                                }
 
-                            is StoryBeat.Level -> {
-                                LevelScreen(beat)
-                            }
+                                is StoryBeat.Level -> {
+                                    LevelScreen(beat)
+                                }
 
-                            is StoryBeat.Energy -> {
-                                EnergyScreen(beat, arrives)
-                            }
+                                is StoryBeat.Energy -> {
+                                    EnergyScreen(beat, arrives)
+                                }
 
-                            is StoryBeat.Missions -> {
-                                MissionsScreen(beat, buddy)
-                            }
+                                is StoryBeat.Missions -> {
+                                    MissionsScreen(beat, buddy)
+                                }
 
-                            is StoryBeat.Milestone -> {
-                                MilestoneScreen(beat, buddy, arrives, accepted[beat.id])
-                            }
+                                is StoryBeat.Milestone -> {
+                                    MilestoneScreen(beat, buddy, arrives, accepted[beat.id])
+                                }
 
-                            is StoryBeat.Certificate -> {
-                                CertificateScreen(beat, arrives)
-                            }
+                                is StoryBeat.Certificate -> {
+                                    CertificateScreen(beat, arrives)
+                                }
 
-                            is StoryBeat.Chapter -> {
-                                ChapterScreen(
-                                    beat,
-                                    arrives,
-                                    (goalId ?: next?.goalId)?.let { goal ->
-                                        host.chapterMap?.let { { it(goal, beat) } }
-                                    },
-                                )
-                            }
+                                is StoryBeat.Chapter -> {
+                                    ChapterScreen(
+                                        beat,
+                                        arrives,
+                                        (goalId ?: next?.goalId)?.let { goal ->
+                                            host.chapterMap?.let { { it(goal, beat) } }
+                                        },
+                                    )
+                                }
 
-                            is StoryBeat.Week -> {
-                                WeekScreen(beat, ask, reminded = taken)
-                            }
+                                is StoryBeat.Week -> {
+                                    WeekScreen(beat, ask, reminded = taken)
+                                }
 
-                            is StoryBeat.SetDone -> {
-                                SetDoneScreen(beat)
-                            }
+                                is StoryBeat.SetDone -> {
+                                    SetDoneScreen(beat)
+                                }
 
-                            is StoryBeat.NextLevel -> {
-                                NextLevelOffer(beat.offer) { navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
+                                is StoryBeat.NextLevel -> {
+                                    NextLevelOffer(beat.offer) { navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
+                                }
                             }
                         }
                     }
@@ -376,7 +379,6 @@ internal class BeatChoice(
     val onAccept: () -> Unit,
     val note: (@Composable () -> Unit)? = null,
     val failed: Boolean? = null,
-    val keepsBack: Boolean = false,
     val then: (() -> Unit)? = null,
 )
 
@@ -401,7 +403,6 @@ private fun beatChoice(
                 busy = model.busy,
                 onAccept = { model.accept(glasses) },
                 failed = model.failure.value != null,
-                keepsBack = true,
             )
         }
 
@@ -453,7 +454,7 @@ private fun BeatBar(
             Box(if (failed && open != null) Modifier else Modifier.clearAndSetSemantics {}.drawWithContent {}) { SuggestionSaveError() }
         }
         TaskActions(
-            back = if (open == null || open.keepsBack) ({ StepBackButton(onClick = onBack, enabled = canGoBack) }) else null,
+            back = if (canGoBack && open == null) ({ StepBackButton(onClick = onBack) }) else null,
         ) { width ->
             val main = if (chosen) width.focusOnShow() else width.focusReadingAction()
             if (open != null) {
@@ -467,7 +468,7 @@ private fun BeatBar(
             }
             second?.invoke(beat)
             if (beat is StoryBeat.Certificate) {
-                OutlinedButton(onClick = { onView(beat.code) }) { Text(stringResource(R.string.story_view)) }
+                OutlinedButton(onClick = { onView(beat.code) }) { Text(stringResource(R.string.certificates_view)) }
             }
             when {
                 open != null -> {

@@ -56,7 +56,7 @@ function microphone() {
 }
 
 function cue() {
-  return document.querySelector("[data-slot=record-cue]")?.textContent;
+  return document.querySelector<HTMLElement>("[data-slot=record-cue]")?.innerText.trim();
 }
 
 function openRecorder({ retained = false }: { retained?: boolean } = {}) {
@@ -279,7 +279,7 @@ describe("recorder ownership", () => {
     await page.getByRole("button", { exact: true, name: "Record" }).click();
 
     await expect
-      .element(page.getByText("We can't use your microphone. Check it, then press Record."))
+      .element(page.getByText("We can’t use your microphone. Check it, then press Record."))
       .toBeVisible();
 
     expect(mic.stop).toHaveBeenCalledOnce();

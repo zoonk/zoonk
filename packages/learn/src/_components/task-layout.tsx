@@ -3,6 +3,7 @@ import { SidebarToggleRoom } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
+import { TaskAsideScroll } from "./aside-scroll";
 import { PageSectionTitle } from "./page";
 
 /** A column inside a task's body, such as a lesson step in mistake practice, is already in its gutter. */
@@ -32,21 +33,24 @@ export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export const TASK_HEADER_BAR_CLASS =
-  "task-header-row flex w-full items-center gap-2 px-[16px] py-2 lg:px-frame xl:py-3";
+  "task-header-row grid w-full grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-[16px] py-2 data-lesson:[--reserve:calc(2*var(--task-control)-14px)] lg:px-frame xl:py-3";
 
-/** The title leaves each side the close button's room, so the two sides stay equal around it. */
-export const TASK_HEADER_MIDDLE_CLASS =
-  "flex min-w-0 max-w-[calc(100%-(--spacing(22)))] justify-center text-center";
+/** A task's title, wherever its header shows one: one line, so a long title never moves what's under the bar. */
+export const TASK_TITLE_CLASS = "text-foreground max-w-full truncate text-sm leading-5 font-medium";
 
 /**
- * A side keeps the bar's first 36 px line, so a taller middle (a clock) never moves the close
- * button, and every button centers on that line: a 44 px one hangs past it instead of growing it,
- * so the bar is as tall as the aside's header beside it.
+ * The middle sits on the bar's middle while it fits there; a long title takes the room up to the
+ * buttons and is cut short, as a system bar's title is.
  */
+export function TaskHeaderMiddle({ className, ...props }: React.ComponentProps<"div">) {
+  const base = "col-start-2 row-start-1 flex min-w-0 items-center justify-center text-center";
+  return <div className={cn(base, className)} {...props} />;
+}
+
 export const TASK_HEADER_SIDE_CLASS = {
-  end: "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-end self-start *:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
+  end: "col-start-3 row-start-1 flex min-h-9 w-max min-w-[var(--reserve,var(--task-control))] items-center justify-end justify-self-end lg:self-start lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
   start:
-    "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-start self-start *:-my-1 [&_[data-slot=task-close]]:-translate-x-[min(0.125rem,2px)] rtl:[&_[data-slot=task-close]]:translate-x-[min(0.125rem,2px)]",
+    "col-start-1 row-start-1 flex min-h-9 w-max items-center justify-self-start lg:self-start lg:*:-my-1 [&_[data-slot=task-close]]:-translate-x-[min(0.125rem,2px)] rtl:[&_[data-slot=task-close]]:translate-x-[min(0.125rem,2px)]",
 } as const;
 
 /**
@@ -131,9 +135,9 @@ function TaskAsideHeader({
   return (
     <div className={cn(TASK_ASIDE_HEADER_CLASS, className)} data-slot="task-aside-header">
       {title && (
-        <h2 className="text-muted-foreground min-w-0 truncate text-xs font-medium" id={titleId}>
+        <PageSectionTitle className="truncate text-nowrap" id={titleId}>
           {title}
-        </h2>
+        </PageSectionTitle>
       )}
       {meta && (
         <p className="text-muted-foreground ml-auto flex shrink-0 items-center font-mono text-xs tabular-nums empty:hidden">
@@ -149,14 +153,12 @@ export function TaskAside({
   footer,
   label,
   meta,
-  scrollsByKeyboard = false,
   title,
 }: {
   children?: React.ReactNode;
   footer?: React.ReactNode;
   label: string;
   meta?: React.ReactNode;
-  scrollsByKeyboard?: boolean;
   title?: React.ReactNode;
 }) {
   const titleId = useId();
@@ -169,22 +171,16 @@ export function TaskAside({
         TASK_ASIDE_RAIL_CLASS,
       )}
       data-slot="task-aside"
+      id={title ? undefined : titleId}
     >
       <TaskAsideHeader meta={meta} title={title} titleId={titleId} />
 
-      <div
-        aria-labelledby={scrollsByKeyboard ? titleId : undefined}
-        className={cn(
-          "px-frame flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto pb-6",
-          scrollsByKeyboard &&
-            "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px] focus-visible:ring-inset",
-        )}
+      <TaskAsideScroll
+        className="px-frame flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto pb-6"
         data-slot="task-aside-body"
-        role={scrollsByKeyboard ? "region" : undefined}
-        tabIndex={scrollsByKeyboard ? 0 : undefined}
       >
         {children}
-      </div>
+      </TaskAsideScroll>
 
       {footer && (
         <div
@@ -209,9 +205,9 @@ export function TaskAside({
  */
 export function TaskAsideContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
+    <TaskAsideScroll
       className={cn(
-        "with-aside:group-data-aside/task:scroll-fade-b with-aside:top-[calc(var(--task-bar)+var(--task-top))] with-aside:right-0 with-aside:bottom-(--task-aside-inset) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-aside-cover/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
+        "with-aside:top-[calc(var(--task-bar)+var(--task-top))] with-aside:right-0 with-aside:bottom-(--task-aside-inset) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-aside-cover/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
         className,
       )}
       data-slot="task-aside-content"
@@ -265,7 +261,7 @@ export function TaskSkeleton({
   /** `true` keeps an empty aside until the screen arrives. */
   aside?: React.ReactNode;
   children: React.ReactNode;
-  menu?: boolean;
+  menu?: boolean | "lesson";
   progress?: boolean;
   title?: React.ReactNode;
 }) {
@@ -277,17 +273,17 @@ export function TaskSkeleton({
       data-aside={root?.["data-aside"]}
     >
       <div className="border-b border-transparent">
-        <div className={TASK_HEADER_BAR_CLASS}>
+        <div className={TASK_HEADER_BAR_CLASS} data-lesson={menu === "lesson" ? "" : undefined}>
           <div className={TASK_HEADER_SIDE_CLASS.start}>
-            <Skeleton className="-ml-3 size-11 rounded-lg lg:-ml-2.5 lg:size-10" />
+            <Skeleton className="ms-[-12px] size-(--task-control) rounded-lg lg:-ms-2.5 lg:size-10" />
           </div>
-          <div className={TASK_HEADER_MIDDLE_CLASS}>{title}</div>
+          <TaskHeaderMiddle>{title}</TaskHeaderMiddle>
           <div className={TASK_HEADER_SIDE_CLASS.end}>
             {menu && (
               <Skeleton
                 className={cn(
-                  "-mr-3.5 size-11 rounded-lg lg:-mr-3 lg:size-10",
-                  aside && "lg:without-aside:mr-0",
+                  "me-[-14px] size-(--task-control) rounded-lg lg:-me-3 lg:size-10",
+                  aside && "lg:without-aside:me-0",
                 )}
               />
             )}

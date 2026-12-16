@@ -1,5 +1,31 @@
 import SwiftUI
 
+enum TutorPrimaryAction {
+  case tool, change, neither
+
+  @MainActor var toolStyle: ZoonkButtonStyle { self == .tool ? .mainAction : .outline }
+  @MainActor var changeStyle: ZoonkButtonStyle { self == .change ? .mainAction : .outline }
+}
+
+extension EnvironmentValues {
+  @Entry var tutorPrimaryAction: TutorPrimaryAction?
+}
+
+extension TutorTurn {
+  var showsCards: Bool { answer != nil || status != .running }
+
+  var offerAction: TutorPrimaryAction {
+    guard showsCards else { return .neither }
+    if let toolOffer {
+      switch toolOffer {
+      case .TutorToolOfferUnknown: break
+      default: return .tool
+      }
+    }
+    return planChange != nil ? .change : .neither
+  }
+}
+
 /// Reading the thread is the only request it makes on its own: an answer (paid AI) comes only after
 /// the learner sends something. A `draft` suggestion waits in the composer for the learner's own
 /// send, unless the tap that opened the panel already asked for it.
@@ -55,6 +81,7 @@ private struct TutorConversationView<Header: View>: View {
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var position = ScrollPosition(idType: String.self)
+  @State private var decisions = TutorPlanDecisions()
   @State private var pendingAsk: Task<Void, Never>?
 
   var body: some View {
@@ -70,7 +97,7 @@ private struct TutorConversationView<Header: View>: View {
                   FailureLine(
                     message: failure == .failed
                       ? String(
-                        localized: "We couldn't send your last question. Try again.", table: "Tutor"
+                        localized: "We couldn’t send your last question. Try again.", table: "Tutor"
                       )
                       : failure.message,
                     reports: failure == .failed ? .line : nil
@@ -145,7 +172,10 @@ private struct TutorConversationView<Header: View>: View {
         conversation.prepare(draft)
       }
     }
-    .onDisappear { pendingAsk?.cancel() }
+    .onDisappear {
+      pendingAsk?.cancel()
+      decisions.leave()
+    }
     .onChange(of: conversation.turns.last?.id) { previous, latest in
       if previous != nil || conversation.turns.count == 1 {
         reveal(latest)
@@ -215,6 +245,8 @@ private struct TutorConversationView<Header: View>: View {
     case .loaded, .empty:
       let turns = conversation.turns + [conversation.asking].compactMap(\.self)
 
+      let latestOffer = turns.last { $0.offerAction != .neither }
+
       earlierMessages
 
       ForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
@@ -228,9 +260,11 @@ private struct TutorConversationView<Header: View>: View {
           }
 
           TutorTurnView(
-            turn: turn, conversation: conversation, buddyName: buddyName, isPage: isPage,
+            turn: turn, conversation: conversation, decisions: decisions, buddyName: buddyName,
+            isPage: isPage,
             showsTopic: !turn.sharesTopic(with: index > 0 ? turns[index - 1] : nil))
         }
+        .environment(\.tutorPrimaryAction, turn.id == latestOffer?.id ? turn.offerAction : .neither)
         .id(turn.id)
       }
     }
@@ -243,7 +277,7 @@ private struct TutorConversationView<Header: View>: View {
         if conversation.earlierFailed {
           FailureLine(
             message: LocalizedStringResource(
-              "Couldn't load earlier messages. Try again.", table: "Tutor")
+              "Couldn’t load earlier messages. Try again.", table: "Tutor")
           )
           .typeStyle(.note)
         }

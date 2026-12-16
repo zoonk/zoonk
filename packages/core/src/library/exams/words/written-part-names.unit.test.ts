@@ -72,7 +72,7 @@ describe("a written part that shares its paper's name", () => {
     expect(list.find(({ text }) => text === PAPER)).not.toHaveProperty("asks");
   });
 
-  it("has its own name in the plan and the mocks, while the exam day shows the one paper it sits in", () => {
+  it("has its own name in the plan and the mocks, and on the exam day without adding a second clock", () => {
     const { structure } = exam;
 
     expect(toExamOutline({ ...exam, officialRole: null }).writtenTasks).toMatchObject([
@@ -101,7 +101,13 @@ describe("a written part that shares its paper's name", () => {
     expect(options.find(({ kind }) => kind === "written")).toMatchObject({ written: [OWN_NAME] });
 
     expect(getExamFormat({ days: [], structure })).toMatchObject([
-      { minutes: 235, parts: [{ name: "Exam Paper", questions: 20 }] },
+      {
+        minutes: 235,
+        parts: [
+          { name: "Exam Paper", questions: 20 },
+          { name: OWN_NAME, written: true },
+        ],
+      },
     ]);
   });
 

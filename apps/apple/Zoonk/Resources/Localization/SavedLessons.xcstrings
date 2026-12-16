@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Couldn't remove this lesson. Try again." : {
+    "Couldn’t remove this lesson. Try again." : {
       "comment" : "Taking the lesson out of the saved lessons didn't work, so it's still saved.",
       "localizations" : {
         "de" : {
@@ -60,7 +60,7 @@
         }
       }
     },
-    "Couldn't save this lesson. Try again." : {
+    "Couldn’t save this lesson. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -277,7 +277,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń %@ z zapisanych lekcji"
+            "value" : "Usuń %@ z zapisanych lekcji"
           }
         },
         "pt" : {
@@ -336,7 +336,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń z zapisanych"
+            "value" : "Usuń z zapisanych"
           }
         },
         "pt" : {
@@ -688,7 +688,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyj zakładki w dowolnej lekcji."
+            "value" : "Użyj zakładki w dowolnej lekcji."
           }
         },
         "pt" : {

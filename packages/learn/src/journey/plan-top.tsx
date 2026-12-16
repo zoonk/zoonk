@@ -12,9 +12,6 @@ import { ExamDateSheet } from "../plan/plan-exam-date";
 import { listWalkedPhases } from "./path-phases";
 import { type JourneyStanding } from "./standing-sheet";
 
-/** A readout over the plan's meter. */
-export const READOUT_CLASS = "text-readout text-[2.5rem] leading-none";
-
 /**
  * A readout that opens its own sheet, its ink on the column's edges. Beside another, it takes the
  * row's height and keeps its words on the row's bottom.
@@ -70,7 +67,7 @@ export function PlanTopEnd() {
 
 /** An exam's preparation as one bar; any other plan's phases, each as wide as its lessons. */
 export function PlanMeter({ standing }: { standing: JourneyStanding | null }) {
-  const { plan } = usePlanScreen();
+  const { goal, plan } = usePlanScreen();
 
   if (standing?.kind === "preparation" && standing.forExam) {
     return (
@@ -78,6 +75,10 @@ export function PlanMeter({ standing }: { standing: JourneyStanding | null }) {
         <MeterFill className="bg-success" share={standing.preparation.value} />
       </Meter>
     );
+  }
+
+  if (goal.kind === "exam") {
+    return null;
   }
 
   const parts = getPhaseParts(listWalkedPhases(plan.phases));

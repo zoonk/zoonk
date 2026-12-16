@@ -17,6 +17,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
 import { gradingTranscriptions } from "../_test-utils/transcriptions";
+import { getAllowance } from "../entitlements/get-allowance";
 import { getUsageRule } from "../entitlements/limits";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
 import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
@@ -95,6 +96,11 @@ function targetTranscript(text = TARGET_TEXT) {
       usage: {},
     },
   };
+}
+
+async function assistsUsed() {
+  const allowance = await getAllowance();
+  return allowance?.items.find((item) => item.kind === "assist")?.usedToday;
 }
 
 function hearTarget() {
@@ -303,6 +309,8 @@ describe("Original notebook questions", () => {
       status: "active",
     });
 
+    const roundId = crypto.randomUUID();
+
     const record = (attemptId: string) =>
       gradeSpokenAnswer({
         audio: AUDIO,
@@ -311,6 +319,7 @@ describe("Original notebook questions", () => {
           blockId: block.id,
           durationMs: 2400,
           mistakeId: mistake.id,
+          roundId,
           timeZone: "UTC",
         },
         stepId: step.id,
@@ -333,7 +342,15 @@ describe("Original notebook questions", () => {
     assert(heldId);
 
     await expect(
-      finishMistakePractice({ answerIds: [heldId], blockId: block.id, timeZone: "UTC" }),
+      getMistakePractice({ blockId: block.id, includeAllFormats: true, timeZone: "UTC" }),
+    ).resolves.toMatchObject({
+      practice: [],
+      progress: [{ answerId: heldId, disputed: false, verdict: "wrong" }],
+      roundId,
+    });
+
+    await expect(
+      finishMistakePractice({ answerIds: [heldId], blockId: block.id, roundId, timeZone: "UTC" }),
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(1);
@@ -342,10 +359,19 @@ describe("Original notebook questions", () => {
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
     ).resolves.toMatchObject({ status: "completed" });
 
-    await expect(record(crypto.randomUUID())).resolves.toMatchObject({
-      grade: { isCorrect: false },
-      status: "graded",
-    });
+    await expect(
+      gradeSpokenAnswer({
+        audio: AUDIO,
+        fields: {
+          attemptId: crypto.randomUUID(),
+          blockId: block.id,
+          durationMs: 2400,
+          mistakeId: mistake.id,
+          timeZone: "UTC",
+        },
+        stepId: step.id,
+      }),
+    ).resolves.toMatchObject({ grade: { isCorrect: false }, status: "graded" });
 
     expect(gradingTranscriptions()).toHaveLength(2);
     await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(2);
@@ -453,7 +479,7 @@ describe("Original notebook questions", () => {
     ).resolves.toMatchObject({ status: "open" });
   });
 
-  it("releases a failed recording grade so its retry can finish without another usage charge", async () => {
+  it("returns a failed recording’s help and admits the retry before hearing it again", async () => {
     const { mistake, step, user } = await setup();
 
     vi.mocked(transcribeSpeech)
@@ -477,14 +503,18 @@ describe("Original notebook questions", () => {
 
     await expect(gradeSpokenAnswer(input)).rejects.toThrow("Speech provider unavailable");
 
+    await expect(assistsUsed()).resolves.toBe(0);
+
     await expect(gradeSpokenAnswer(input)).resolves.toMatchObject({
       grade: { practice: { fixed: true } },
       status: "graded",
     });
 
+    await expect(assistsUsed()).resolves.toBe(1);
+
     await expect(
       prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
-    ).resolves.toBe(1);
+    ).resolves.toBe(2);
 
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
   });

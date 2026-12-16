@@ -1,3 +1,4 @@
+import { gradeOwedMockEssay } from "@zoonk/core/exams/mocks/grade-mock-essays";
 import { checkMistakePattern } from "@zoonk/core/language/patterns/find-mistake-pattern";
 import { checkFactSensitivity } from "@zoonk/core/memory/check-fact-sensitivity";
 import {
@@ -17,6 +18,11 @@ import {
   endWebPlusBesideStore,
 } from "@zoonk/core/subscriptions/settle-store-plus";
 import { type ProposedMemory } from "../../_shared/remember-memory";
+
+export async function gradeMockEssayStep(input: Parameters<typeof gradeOwedMockEssay>[0]) {
+  "use step";
+  await gradeOwedMockEssay(input);
+}
 
 export async function resolveMistakeCauseStep(input: Parameters<typeof resolveMistakeCause>[0]) {
   "use step";

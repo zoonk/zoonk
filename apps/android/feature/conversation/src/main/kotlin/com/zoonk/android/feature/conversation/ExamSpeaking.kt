@@ -33,6 +33,7 @@ import coil3.compose.AsyncImage
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
@@ -280,10 +281,12 @@ internal fun SpeakingCardView(
 internal fun ExamTaskIntro(
     conversation: LanguageConversation,
     task: ExamSpeakingTask,
+    start: CallIntroStart,
+    launcher: CallLauncher,
     prepStartedAt: Long?,
     onStartPrep: () -> Unit,
     onClose: () -> Unit,
-    actions: @Composable () -> Unit,
+    onSubscribe: () -> Unit,
 ) {
     val partner = task.task.role == SpeakingTask.Role.PARTNER
     val name = conversation.character.name
@@ -292,20 +295,14 @@ internal fun ExamTaskIntro(
     CallFrame(
         title = { CallTitle(examTaskTitle(task)) },
         onClose = onClose,
-        bottomBar = actions,
+        bottomBar = { CallStartActions(launcher, name, start, onSubscribe) },
         aside = { card() },
-        barUnderAside = true,
+        introNote = { CallIntroNote(start, launcher, it) },
     ) { beside ->
         item(key = "header") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Eyebrow(taskMinutes(task.task.minutes.min, task.task.minutes.max))
-                Text(
-                    taskActivity(task.task.activity, task.task.name),
-                    Modifier.semantics {
-                        heading()
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                )
+                StepTitle(taskActivity(task.task.activity, task.task.name))
                 Text(task.card.summary, style = MaterialTheme.typography.bodyLarge)
             }
         }
@@ -313,8 +310,9 @@ internal fun ExamTaskIntro(
         if (task.task.prepMinutes > 0) {
             item(key = "prep") { PrepClock(task, prepStartedAt, onStartPrep, Modifier.callItem()) }
         }
-        if (!beside) item(key = "card") { Column(Modifier.callItem()) { card() } }
-        item(key = "sound") { CallNote(stringResource(R.string.conversation_sound_note), R.drawable.ic_volume_up, Modifier.callItem()) }
+        if (!beside) {
+            item(key = "card") { Column(Modifier.callItem()) { card() } }
+        }
     }
 }
 

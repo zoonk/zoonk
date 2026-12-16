@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.plan
 
+import com.zoonk.android.feature.goalcontent.toTopicWords
 import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.PathPlanOperation
 import kotlinx.serialization.json.Json
@@ -44,8 +45,8 @@ class PlanOpTest {
 
     @Test
     fun aNoticesNumberingLeavesTheTopic() {
-        assertEquals("Noções de lógica", topicWords("12 Noções de lógica"))
-        assertEquals("Identify the theme", topicWords("H18 - Identify the theme"))
-        assertEquals("2026 in numbers", topicWords("2026 in numbers"))
+        assertEquals("Noções de lógica", toTopicWords("12 Noções de lógica"))
+        assertEquals("Identify the theme", toTopicWords("H18 - Identify the theme"))
+        assertEquals("2026 in numbers", toTopicWords("2026 in numbers"))
     }
 }

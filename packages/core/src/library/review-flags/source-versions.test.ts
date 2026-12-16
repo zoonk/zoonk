@@ -32,7 +32,8 @@ import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-util
 import { checkPublishedLesson, publishFixedVersion } from "../quality/published-lesson-check";
 import { createSourceChangeNotice } from "../sources/content-review-flags";
 import { recordSourceChangeNotice } from "../sources/source-change-notices";
-import { PAGE_BREAK, PDF_CONTENT_TYPE } from "../sources/source-contract";
+import { PAGE_BREAK } from "../sources/source-contract";
+import { PDF_CONTENT_TYPE } from "../sources/source-limits";
 import { prepareFlaggedContent } from "./flagged-content";
 import { replaceFlaggedDrills } from "./rewrite-flagged-drills";
 

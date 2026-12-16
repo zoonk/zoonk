@@ -15,7 +15,9 @@
   "session_block_review": "4b7f4d080a0f534a6ff786c0d9ee413d2a1b933464af8f56e4a11b529d4842c2",
   "session_block_what_you_know": "18d36f3a50e7473f4c70af5421894bcbfb67dca65c339b5c45b9356c462d1822",
   "session_day_done_caption": "09d26039d5b9f95265d634343794ecd7b633daa5ea33f1c518ab12ee3d1b5844",
+  "session_defer_mock": "03d3994cc256213f32fe482629fdf26395f586f7c098aac6b314aa99ad0c179b",
   "session_next_continue": "e0fabce12834cc2bd85645092b456a1fcd3fa2de57648fd60bbc4081578ee889",
+  "session_next_lesson_failed": "232a9eb8a1cac194ec891f0e1ca2dce774263ace2802cc4c6dbfef82e03888ab",
   "session_next_lesson_ready": "0ecf5ee001d9b58732bd7036ec908c85cc61f538ce88c7369dae8f16b5842869",
   "session_next_review_now": "02f94ccb03efccbd4109434d250e7054717982adf080f9f56b3edf62c592b924",
   "session_next_start": "021d5fd57401310be35ac9615815d1764c7aad1e820a00b8ec16cea93b5d414b",
@@ -23,11 +25,11 @@
   "session_opening_slow": "6061836f7e7b4108249b9b59bb760cff69dacd5ef39f880686d7453defdd3df4",
   "session_opening_very_slow": "f24984e66e269aa831b5459d35f8c78181aae1c6c419bad3638a61d4f7b2d4d6",
   "session_review_intro_early": "6f24e6ffac8006ef098628caba153aa54df5bdbcadef55edb0c608781e8ec540",
-  "session_review_intro_forget": "51bcb7815bc3beb7ffb8bfe77e31c5bfbaee21f8ec17fb55977bb0aeff2bbb87",
+  "session_review_intro_forget": "3e103f570bc016b14083bd88827749de047a05f2af13b6075020534c52fd5493",
   "session_review_intro_forget_title": "a6f6f55c14c7550d70a058a3b67c6a2129e88ea21e8770b83d4098b19006ff20",
   "session_review_intro_short": "3a4292cf93d36afdcfcf172017d05aadf082aebfa429c96a5ab9d4bd6b503a22",
   "session_review_intro_short_title": "11c8f1855d16f0b78dfcf9d347c70b940623906f0ff30f8a49f1c99ef08b26b1",
-  "session_review_intro_spacing": "7368675044bd7d8ac4948d4b1c604bf753ad2e42e8ebc9150e6ff841c51dc894",
+  "session_review_intro_spacing": "fa200cd0e749462dc4c78b36ef8d65593faf72d64213392d5c28f9294de39a80",
   "session_review_intro_spacing_title": "5dbf9dfebdca7c87a1b3b0947f20c86b76cc2130c373fe3899dd8cbe4aa21c9a",
   "session_review_intro_title": "c131cf52a0656c3e89aedc5890b5e04e4a0f3b34e6ed94a66d0db5048cbca460",
   "session_set_lessons": "79a612d540d728f4471a26d9d6365dfec5707982d4ebbdf10cdc3d47509d5a05",
@@ -63,7 +65,7 @@
     </plurals>
     <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
     <string name="session_block_practice_pattern">練習：%1$s</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
+    <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
         <item quantity="other">%d問</item>
     </plurals>
@@ -73,6 +75,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">始める</string>
     <string name="session_next_continue">続ける</string>
+    <string name="session_next_lesson_failed">このレッスンの作成が完了しませんでした。</string>
     <string name="session_review_intro_title">復習のしくみ</string>
     <string name="session_review_intro_forget_title">忘れる直前に</string>
     <string name="session_review_intro_forget">学んだポイントは、忘れ始める直前にもう一度出てきます。</string>
@@ -105,4 +108,5 @@
     <plurals name="session_set_lessons">
         <item quantity="other">%1$sレッスン</item>
     </plurals>
+    <string name="session_defer_mock">次のレッスンの後に移動</string>
 </resources>

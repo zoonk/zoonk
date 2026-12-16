@@ -546,7 +546,7 @@ describe("a minimum this mock can't put in its unit", () => {
 });
 
 describe("mocks that judge nothing", () => {
-  it("only adds up the points of a one-subject or placement mock", () => {
+  it("only adds up the points of a one-subject mock", () => {
     const marking = mark({ planned: CGU_FULL, structure: CGU });
 
     const points = scoreMockPoints({

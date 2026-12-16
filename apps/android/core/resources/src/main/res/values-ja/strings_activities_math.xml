@@ -14,7 +14,6 @@
   "activities_math_balance_left_side": "328b665c085b0829b516609b4976fa7b85774419e36a39d8c4974bccf797a23d",
   "activities_math_balance_level": "4df01624d1185ee6d20b68e8d2dc9d010cb268e403cd7d9e13284b498bc24fbc",
   "activities_math_balance_next": "c83d2e2ac855fc9bf3a3c381053baf570a1f7869e71cb4b5539a10e296cb4d2e",
-  "activities_math_balance_not_quite": "c408a9c3e71fc3903c5bb9e31d9e6e93fec3ec233a27f273d08dcd2c396c20da",
   "activities_math_balance_pick_move": "e57b0378ec99cb81f84e4d5da36da467d5f19ca2b5fb63fa31f75d3f7c2e66ab",
   "activities_math_balance_right_heavier": "8846d5e3af1189f2f056bac515346c04887945cdf0567716e038750b7d905eb5",
   "activities_math_balance_right_side": "07d68dc2279d7da3c074e0a5f194c85df7320e36314b45c1837fcc84b063dbd0",
@@ -43,7 +42,7 @@
   "activities_math_formula_before": "12fcdc7d8a1b1beda9e1e6e4030cad8c46354e13a2c7538703e29626cfc69b32",
   "activities_math_formula_before_curve": "3611b898e118ff5c48f994686fa56664aa3376b5fde8863d31ad484855a6b08b",
   "activities_math_formula_compared": "eb4852e8d78e787af2f3cb94c06e555ee942161f988665b40371df7cd806a75f",
-  "activities_math_formula_comparison": "09475c3ce2c80a3f8105005190de561edd6bca4a6a24435a465bd695df4af62c",
+  "activities_math_formula_comparison": "e7e38dd8379534dc8faa51bacc1ca787d1c9813f793f451d12040301e25e5cac",
   "activities_math_formula_description": "c5a9cbb37bb50da81b9024e9d05a1ba9051248f0a924cf9fc90f960e09e8f469",
   "activities_math_formula_from_start": "1eee3c49b277995862c1ae560f6257874569fdb4b53090764bc9d21c8b785b5c",
   "activities_math_formula_no_what_ifs": "0005f5d93642481b7b15b47e379c215bb4dfc91251195f86834ac25dc00ac193",
@@ -53,7 +52,6 @@
   "activities_math_formula_slider_value": "77c8f92c64f9073f68c8ac4ecf89ae646066e24a355b977c076f3bbf38bca09c",
   "activities_math_formula_what_if_events": "a42f23d6a6ba02b542f4373a74733fb96f8892e99e38fc095917aa399cb5f48e",
   "activities_math_formula_what_ifs_on": "9ef6eb39c9d9bffbaf72a15262790de3a5a4b3342b026a47bc4e45006146a04b",
-  "activities_math_formula_with_what_ifs": "c20530bf85be2caef521fb049769ebbd4d57877e480f2675e8de7e88b07110f1",
   "activities_math_number_line_answer": "0e970184f00fe2943da34f2a8493a13e11acd8b38158837c1d367d35146bdd54",
   "activities_math_number_line_description": "e10cb87ffac02d86d20974ada864cd3ea2056af7b1aff699826ffd8953f16fcd",
   "activities_math_number_line_explore_description": "90bc7bb36a8cab8235b9e92b5223495330f0127b9db35132acc27b9f204f9ab2",
@@ -103,8 +101,6 @@
     <string name="activities_math_formula_readout_note">%1$s：%2$s、%3$s。</string>
     <string name="activities_math_formula_comparison">参考として、%1$sのときは%2$sです。</string>
     <string name="activities_math_formula_what_if_events">想定する出来事</string>
-    <!-- The chart legend's solid line when what-ifs are on. -->
-    <string name="activities_math_formula_with_what_ifs">想定を加えた場合</string>
     <string name="activities_math_formula_now">現在</string>
     <string name="activities_math_formula_before_curve">変更前</string>
     <string name="activities_math_formula_at_start">開始時</string>
@@ -130,8 +126,6 @@
     <string name="activities_math_balance_left_heavier">左の皿のほうが重いです。</string>
     <string name="activities_math_balance_right_heavier">右の皿のほうが重いです。</string>
     <string name="activities_math_balance_heavier">重いほう</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">少し違います：</string>
     <string name="activities_math_balance_left_side">左側</string>
     <string name="activities_math_balance_right_side">右の皿</string>
     <string name="activities_math_balance_take_left">左の皿から%1$sを取り除く</string>

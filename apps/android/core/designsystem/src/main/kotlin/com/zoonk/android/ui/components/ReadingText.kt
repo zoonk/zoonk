@@ -1,13 +1,13 @@
 package com.zoonk.android.ui.components
 
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
@@ -40,17 +40,29 @@ fun ReadingText(
     color: Color = Color.Unspecified,
     style: TextStyle = LocalTextStyle.current,
     maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
+    drawOverlay: (ContentDrawScope.(TextLayoutResult) -> Unit)? = null,
     drawMarks: (DrawScope.(TextLayoutResult) -> Unit)? = null,
 ) {
     val readingStyle = if (style.textAlign == TextAlign.Center) style.balanced() else style
     val paragraph = modifier.paragraphWidth(text, readingStyle, maxLines)
-    val layout = if (drawMarks == null) null else remember { mutableStateOf<TextLayoutResult?>(null) }
-    Text(
+    val layout = if (drawMarks == null && drawOverlay == null) null else remember(text) { mutableStateOf<TextLayoutResult?>(null) }
+    LinkText(
         text,
-        if (drawMarks == null) paragraph else paragraph.drawBehind { layout?.value?.let { drawMarks(it) } },
+        if (layout == null) {
+            paragraph
+        } else {
+            paragraph.drawWithContent {
+                val result = layout.value
+                if (result != null) drawMarks?.invoke(this, result)
+                drawContent()
+                if (result != null) drawOverlay?.invoke(this, result)
+            }
+        },
         color = color,
         style = readingStyle,
         maxLines = maxLines,
+        softWrap = softWrap,
         overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
         onTextLayout = { layout?.value = it },
     )

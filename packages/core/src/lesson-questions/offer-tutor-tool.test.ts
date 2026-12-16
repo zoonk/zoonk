@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { mistakeFixture, playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -14,13 +14,16 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { normalizeString } from "@zoonk/utils/string";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { keepRequestReads } from "../_test-utils/keep-request-reads";
 import { mockSession } from "../_test-utils/mock-session";
 import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
+import * as subscription from "../learner/facts/subscription";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
+import { getLessonQuestion } from "./get-lesson-question";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
 import { offerTutorTool } from "./offer-tutor-tool";
 
@@ -184,6 +187,7 @@ describe("app tools the buddy offers", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -324,6 +328,44 @@ describe("app tools the buddy offers", () => {
     ).resolves.toMatchObject({ toolOffer: { access: "plusRequired", kind: "mockExam" } });
   });
 
+  it("opens a saved free mock with Plus and checks membership again at start", async () => {
+    const { goal } = await examSetup({ notice: false, plus: false });
+    const asked = await askBuddy(goal.id, ASKED_FOR_MOCK);
+    await offerTutorTool({ ...asked, tool: "mockExam" });
+    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+
+    const membership = await prisma.subscription.create({
+      data: { plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" },
+    });
+
+    const kept = keepRequestReads(subscription.readActiveSubscription);
+    const read = vi.spyOn(subscription, "readActiveSubscription").mockImplementation(kept);
+    const thread = await getLessonQuestionThread({ target: buddyTarget(goal.id) });
+
+    expect(thread.status === "ready" && thread.thread?.questions[0]?.toolOffer).toMatchObject({
+      access: "open",
+      kind: "mockExam",
+    });
+
+    const start = () =>
+      startAnytimeMock({
+        goalId: goal.id,
+        input: { shape: { area: null, day: null, kind: "full" } },
+      });
+
+    await expect(start()).resolves.toMatchObject({ status: "preparing" });
+
+    await prisma.subscription.delete({ where: { id: membership.id } });
+
+    await expect(start()).resolves.toMatchObject({ status: "plusRequired" });
+
+    read.mockRestore();
+
+    await expect(getLessonQuestion(asked)).resolves.toMatchObject({
+      question: { toolOffer: { access: "plusRequired" } },
+    });
+  });
+
   it("offers a mock that can be prepared from the plan's topics without an exam notice", async () => {
     const { goal } = await examSetup({ notice: false, plus: true });
     const asked = await askBuddy(goal.id, ASKED_FOR_MOCK);
@@ -440,6 +482,83 @@ describe("every feature the buddy can suggest", () => {
     ).resolves.toMatchObject({ offer: { access: "plusRequired", kind: "startGoal" } });
   });
 
+  it("updates existing goal, Plus and practice call cards without rewriting the answers", async () => {
+    const { goal } = await learnSetup();
+    await usageRecordsFixture({ count: 3, createdAt: NOW, kind: "goal", userId: goal.userId });
+
+    const saved = [
+      { access: "plusRequired", course: null, goal: "Play guitar", kind: "startGoal" },
+      { kind: "plus", subscribed: false },
+      {
+        call: {
+          character: null,
+          defaultMinutes: 2,
+          limit: { period: "day", tier: "free" },
+          minutes: [],
+          paused: false,
+          plusMinutes: [],
+        },
+        chapterId: randomUUID(),
+        goalId: goal.id,
+        kind: "conversationCall",
+        unitTitle: "At the cafe",
+      },
+    ];
+
+    await prisma.lessonQuestionThread.create({
+      data: {
+        goalId: goal.id,
+        id: goal.id,
+        kind: "plan",
+        questions: {
+          create: saved.map((toolOffer) => ({
+            answer: "Here you go.",
+            contextKind: "plan" as const,
+            contextSnapshot: {},
+            goalId: goal.id,
+            question: toolOffer.kind,
+            requestFingerprint: randomUUID(),
+            requestId: randomUUID(),
+            status: "completed" as const,
+            toolOffer,
+          })),
+        },
+        userId: goal.userId,
+      },
+    });
+
+    const membership = await prisma.subscription.create({
+      data: { plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" },
+    });
+
+    const read = async () => {
+      const result = await getLessonQuestionThread({ target: buddyTarget(goal.id) });
+      return result.status === "ready" && result.thread?.questions.map((turn) => turn.toolOffer);
+    };
+
+    await expect(read()).resolves.toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ access: "open", goal: "Play guitar" }),
+        { kind: "plus", subscribed: true },
+        expect.objectContaining({
+          call: expect.objectContaining({ limit: null, minutes: [1, 2, 3, 5], plusMinutes: [] }),
+        }),
+      ]),
+    );
+
+    await prisma.subscription.delete({ where: { id: membership.id } });
+
+    await expect(read()).resolves.toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ access: "plusRequired", goal: "Play guitar" }),
+        { kind: "plus", subscribed: false },
+        expect.objectContaining({
+          call: expect.objectContaining({ minutes: [1, 2], plusMinutes: [3, 5] }),
+        }),
+      ]),
+    );
+  });
+
   it("starts a new goal openly with Plus, without a course when none matches", async () => {
     const { goal } = await examSetup({ plus: true });
     const asked = await askBuddy(goal.id, "I want to study for another exam");
@@ -489,10 +608,10 @@ describe("every feature the buddy can suggest", () => {
 
     await Promise.all([
       lessonSkillFixture({ lessonId: library.lessons[0]?.id ?? "", skillId: finer.id }),
-      mistakeFixture({ skillId, userId: user.id }),
-      mistakeFixture({ skillId: finer.id, userId: user.id }),
+      playableMistakeFixture({ skillId, userId: user.id }),
+      playableMistakeFixture({ skillId: finer.id, userId: user.id }),
       mistakeFixture({ skillId, status: "fixed", userId: user.id }),
-      mistakeFixture({ skillId: otherSkill.id, userId: user.id }),
+      playableMistakeFixture({ skillId: otherSkill.id, userId: user.id }),
     ]);
 
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });

@@ -56,6 +56,7 @@ import com.zoonk.android.feature.practice.UndoButton
 import com.zoonk.android.feature.practice.UndoFailed
 import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
@@ -69,7 +70,9 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.MomentReadouts
+import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -143,6 +146,7 @@ fun TestOutScreen(
                 createSavedStateHandle(),
             )
         }
+    TrackQuestionTime(viewModel.questionClock)
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     if (ui.nothingToSkip) {
@@ -250,9 +254,17 @@ internal fun TestOutPreparing(
 ) {
     val run by viewModel.run.collectAsStateWithLifecycle()
     val waiting = ui.writing || ui.startFailed || (ui.starting && ui.testOutId == null)
+    val shown =
+        when {
+            ui.writing -> run
+            ui.startFailed -> GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted)
+            else -> GenerationRun()
+        }
+    val failed = shown.status == GenerationRun.Status.Failed
     val focus =
         rememberPressFocus(
             when {
+                failed -> "retry"
                 waiting -> "wait"
                 ui.refused != null -> "limit"
                 else -> "start"
@@ -267,21 +279,48 @@ internal fun TestOutPreparing(
         viewModel.retryWriting()
     }
 
+    val retry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start
     RunPage(
         onClose = navigator::closeTask,
         title = { LessonTitle(title) },
         bottomBar =
-            if (waiting) {
-                null
-            } else {
-                { TaskActionBar { StartActions(ui, navigator, focus.requester, start) } }
+            when {
+                failed && retry != null -> {
+                    {
+                        TaskActionBar {
+                            TaskActions { width ->
+                                Button(onClick = retry, modifier = width.focusMoveTarget(focus.requester)) {
+                                    Text(
+                                        stringResource(
+                                            if (shown.failure ==
+                                                GenerationFailure.Connection
+                                            ) {
+                                                R.string.generation_reconnect
+                                            } else {
+                                                R.string.generation_try_again
+                                            },
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                waiting -> {
+                    null
+                }
+
+                else -> {
+                    { TaskActionBar { StartActions(ui, navigator, focus.requester, start) } }
+                }
             },
     ) {
         if (waiting) {
             GenerationWait(
                 kind = GenerationKind.TestOutQuestions,
-                run = if (ui.startFailed) GenerationRun(GenerationRun.Status.Failed, GenerationFailure.NotStarted) else run,
-                onRetry = if (ui.writing) retryWriting.takeIf { viewModel.canRestart } else start.takeIf { ui.startFailed },
+                run = shown,
+                onRetry = null,
             ) {
                 RunIntro(stringResource(R.string.testout_writing_title), titleFocus = focus.requester)
             }
@@ -366,16 +405,15 @@ internal fun TestOutQuestions(
         onRetry = viewModel::retry,
         onClose = onClose,
         stop = TestStop(enabled = !ui.pending, onStop = viewModel::stop),
-        // The label shows over the first question only; the others keep its line so the count never moves.
         hint = { question -> label.takeIf { question == questions.first() } },
-        aside = { TestOutAside(page.topic, page.lessonsAhead, rule) },
+        aside = { TestOutAside(page.topic, page.lessonsAhead.takeIf { given > 0 }, rule) },
     )
 }
 
 @Composable
 private fun TestOutAside(
     topic: String,
-    lessonsAhead: Int,
+    lessonsAhead: Int?,
     rule: String,
 ) {
     val title = stringResource(R.string.testout_aside_title)
@@ -384,7 +422,7 @@ private fun TestOutAside(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(topic, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            lessonsAhead.takeIf { it > 0 }?.let {
+            lessonsAhead?.takeIf { it > 0 }?.let {
                 Text(
                     pluralStringResource(R.plurals.testout_lessons_left, it, it),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -443,17 +481,21 @@ internal fun TestOutResult(
         opening = { page ->
             RunFinished(
                 title =
-                    stringResource(
-                        when {
-                            outcome.passed -> R.string.testout_passed
-                            outcome.stoppedEarly -> R.string.testout_stopped
-                            else -> R.string.testout_not_passed
-                        },
-                    ),
+                    if (undone) {
+                        detail
+                    } else {
+                        stringResource(
+                            when {
+                                outcome.passed -> R.string.testout_passed
+                                outcome.stoppedEarly -> R.string.testout_stopped
+                                else -> R.string.testout_not_passed
+                            },
+                        )
+                    },
                 action = stringResource(R.string.testout_continue),
                 saving = false,
                 onClose = onClose,
-                detail = detail,
+                detail = detail.takeUnless { undone },
                 actions = {
                     UndoFailed(ui.undo)
                     TaskActions { width ->
@@ -464,7 +506,17 @@ internal fun TestOutResult(
                     }
                 },
             ) {
-                MomentReadouts(brainPower = 0, facts = scoreLines(outcome))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MomentReadouts(
+                        brainPower = 0,
+                        score = if (outcome.stoppedEarly) null else MomentScore(answered = outcome.total, correct = outcome.correct),
+                        facts = scoreLines(outcome),
+                    )
+                    if (outcome.total > 0) {
+                        val shown = if (outcome.stoppedEarly) outcome.answered else outcome.correct
+                        Meter(share = shown.toFloat() / outcome.total)
+                    }
+                }
             }
         },
     )
@@ -472,17 +524,15 @@ internal fun TestOutResult(
 
 private val TestOutOutcome.stoppedEarly: Boolean get() = answered < total
 
-/** A test stopped early counts against all its questions, so a right answer never reads as all. */
 @Composable
 private fun scoreLines(outcome: TestOutOutcome): List<String> {
+    if (!outcome.stoppedEarly) return emptyList()
     val locale = currentLocale()
-    val correct = formatNumber(outcome.correct.toDouble(), locale)
+    val answered = formatNumber(outcome.answered.toDouble(), locale)
     val total = formatNumber(outcome.total.toDouble(), locale)
-    if (!outcome.stoppedEarly) {
-        return listOf(pluralStringResource(R.plurals.moment_score, outcome.correct, correct, total))
-    }
+    val correct = formatNumber(outcome.correct.toDouble(), locale)
     return listOf(
-        stringResource(R.string.testout_answered, formatNumber(outcome.answered.toDouble(), locale), total),
+        stringResource(R.string.testout_answered, answered, total),
         pluralStringResource(R.plurals.testout_right, outcome.correct, correct),
     )
 }

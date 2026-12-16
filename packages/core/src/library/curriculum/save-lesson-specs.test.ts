@@ -240,7 +240,7 @@ describe(saveLessonSpecs, () => {
     );
   });
 
-  it("resolves several split parts together, with one search-terms call for their skills and one for the lessons", async () => {
+  it("batches the split parts’ skills and skips searching lessons whose skills are all new", async () => {
     const { chapter, first, planned } = await chapterWithLessons();
     const workflowRunId = randomUUID();
     const parts = [splitPart("Temperatures, part two"), splitPart("Temperatures, part three")];
@@ -273,14 +273,7 @@ describe(saveLessonSpecs, () => {
       }),
     ]);
 
-    expect(calls).toHaveLength(2);
-
-    expect(calls).toStrictEqual(
-      expect.arrayContaining([
-        parts.map((part) => part.title),
-        parts.flatMap((part) => part.skills.map((skill) => skill.name)),
-      ]),
-    );
+    expect(calls).toStrictEqual([parts.flatMap((part) => part.skills.map((skill) => skill.name))]);
 
     expect(splitIds.map((id) => splits.find((lesson) => lesson.id === id)?.title)).toStrictEqual(
       parts.map((part) => part.title),

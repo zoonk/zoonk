@@ -6,11 +6,14 @@ struct PlanToolbar: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
 
+  @State private var reporting: FeedbackContext?
+
   let context: PlanContext
 
   func body(content: Content) -> some View {
     content
       .modifier(GoalOptionsToolbar(goal: context.goal, inPageHeader: true) { planItems })
+      .reportProblemSheet($reporting)
   }
 
   @ViewBuilder
@@ -62,16 +65,8 @@ struct PlanToolbar: ViewModifier {
       }
     }
 
-    Button {
-      context.report()
-    } label: {
-      Label {
-        Text(
-          "Report a problem", tableName: "Plan", comment: "Opens the feedback form about the plan"
-        )
-      } icon: {
-        Image(systemName: "flag")
-      }
+    ReportProblemItem {
+      reporting = FeedbackContext(contentID: context.plan.planId, contentKind: .plan)
     }
   }
 
@@ -83,7 +78,7 @@ struct PlanToolbar: ViewModifier {
 /// Main's `PlanHeader`: "Adjust plan" and the "…" options after the title. A finished plan has
 /// nothing left to adjust: its next level is the way on.
 struct PlanHeaderActions: View {
-  @Environment(\.planOptions) private var options
+  @Environment(\.pageOptions) private var options
 
   let context: PlanContext
 

@@ -3,11 +3,12 @@
 import { type Allowance, type AllowanceItem } from "@zoonk/core/entitlements/contract";
 import { createContext, use, useState } from "react";
 
-type Spent = Partial<Record<AllowanceItem["kind"], number>>;
+type AllowanceActions = {
+  startUpload: () => void;
+  finishUpload: (outcome: "refresh" | "refused") => void;
+};
 
-type Spend = (kind: AllowanceItem["kind"], count?: number) => void;
-
-type AllowanceState = { allowance: Allowance | null; spend: Spend };
+type AllowanceState = AllowanceActions & { allowance: Allowance | null };
 
 const AllowanceContext = createContext<AllowanceState | null>(null);
 
@@ -28,39 +29,53 @@ function withSpent(item: AllowanceItem, spent: number): AllowanceItem {
 export function AllowanceProvider({
   allowance,
   children,
+  refresh,
 }: {
   allowance: Allowance | null;
   children: React.ReactNode;
+  refresh: () => void;
 }) {
   const [read, setRead] = useState(allowance);
-  const [spent, setSpent] = useState<Spent>({});
+
+  const [pending, setPending] = useState(0);
+  const [settled, setSettled] = useState(0);
 
   if (allowance !== read) {
     setRead(allowance);
-    setSpent({});
+    setSettled(0);
   }
+
+  const startUpload = () => setPending((count) => count + 1);
+
+  const finishUpload = (outcome: "refresh" | "refused") => {
+    setPending((count) => count - 1);
+
+    if (outcome === "refresh") {
+      setSettled((count) => count + 1);
+      refresh();
+    }
+  };
 
   const shown = allowance && {
     ...allowance,
-    items: allowance.items.map((item) => withSpent(item, spent[item.kind] ?? 0)),
+    items: allowance.items.map((item) =>
+      item.kind === "upload" ? withSpent(item, pending + settled) : item,
+    ),
   };
 
-  const spend: Spend = (kind, count = 1) =>
-    setSpent((current) => ({ ...current, [kind]: Math.max(0, (current[kind] ?? 0) + count) }));
-
-  return <AllowanceContext value={{ allowance: shown, spend }}>{children}</AllowanceContext>;
+  return (
+    <AllowanceContext value={{ allowance: shown, finishUpload, startUpload }}>
+      {children}
+    </AllowanceContext>
+  );
 }
 
 export function useLearnerAllowance(): Allowance | null {
   return use(AllowanceContext)?.allowance ?? null;
 }
 
-/**
- * Counts a use the page just made, so what's left shows it before the next read; a negative count
- * gives back one that didn't happen.
- */
-export function useSpendAllowance(): Spend {
-  return use(AllowanceContext)?.spend ?? noSpend;
+export function useAllowanceActions(): AllowanceActions {
+  return use(AllowanceContext) ?? { finishUpload: noSpend, startUpload: noSpend };
 }
 
 function noSpend() {

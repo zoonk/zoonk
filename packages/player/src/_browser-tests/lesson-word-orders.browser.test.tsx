@@ -121,7 +121,7 @@ describe("word orders", () => {
   );
 });
 
-const CHECK_FAILED = "We couldn't check your answer this time. Try again.";
+const CHECK_FAILED = "We couldn’t check your answer this time. Try again.";
 const WRONG_ORDER = ["pioveva", "Quando", "l'autobus", "è", "arrivato"];
 
 describe("pending word orders", () => {
@@ -162,7 +162,7 @@ describe("pending word orders", () => {
       });
 
       if (spoken) {
-        await page.getByRole("button", { name: "I can't talk now" }).click();
+        await page.getByRole("button", { name: "I can’t talk now" }).click();
       }
 
       await placeWords(words);

@@ -3,7 +3,7 @@
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { hashSeed } from "@zoonk/utils/seeded-random";
-import { RotateCcw } from "lucide-react";
+import { Play } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import {
@@ -202,7 +202,7 @@ export function SamplingSimulation({ content, labelId, phase }: SamplingProps) {
           size="lg"
           variant="outline"
         >
-          <RotateCcw aria-hidden="true" />
+          <Play aria-hidden="true" />
           {t("Run again")}
         </Button>
       </div>

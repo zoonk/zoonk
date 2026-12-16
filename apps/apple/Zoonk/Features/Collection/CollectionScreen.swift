@@ -27,8 +27,7 @@ struct CollectionScreen: View {
           _ = await (collection, status)
         }
       default:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       }
     }
     .barTitleAfterHero(String(localized: CollectionCopy.title))
@@ -90,7 +89,6 @@ private struct CollectionContent: View {
         CollectionHero(look: look, trophy: collection.trophy?.value1) {
           isTrophyOpen = true
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
 
@@ -102,13 +100,12 @@ private struct CollectionContent: View {
             previewing = PreviewedPair(pair: pair)
           }
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
 
         if wearing.outcome == false {
           FailureLine(
             message: LocalizedStringResource(
-              "We couldn't save your buddy. Try again.", table: "Buddy",
+              "We couldn’t save your buddy. Try again.", table: "Buddy",
               comment: "Saving the buddy failed")
           )
           .typeStyle(.note)
@@ -137,7 +134,7 @@ private struct CollectionContent: View {
         Section {
           FailureLine(
             message: LocalizedStringResource(
-              "We couldn't open this step. Try again.", table: "Today",
+              "We couldn’t open this step. Try again.", table: "Today",
               comment: "Under a step of the day, or a mission, that didn't open")
           )
           .typeStyle(.note)
@@ -262,7 +259,7 @@ private struct CollectionHero: View {
               .frame(width: medal, height: medal)
               .padding(.bottom, 4)
 
-            BigQuantity(trophy.count.formatted(.number.locale(.appLanguage)))
+            BigQuantity(trophy.count.formatted(.number.locale(.appLanguage)), style: .readout)
 
             Text(CollectionCopy.challengeWins)
               .typeStyle(.meta)

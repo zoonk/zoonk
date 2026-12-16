@@ -2,6 +2,7 @@ public struct EmailVerificationCode {
   public static let length = 6
 
   public var text = ""
+  public private(set) var needsNewCode = false
   private var rejectedCode: String?
 
   public init(text: String = "") {
@@ -13,7 +14,7 @@ public struct EmailVerificationCode {
   }
 
   public var canSubmit: Bool {
-    normalized.count == Self.length && !isRejected
+    normalized.count == Self.length && !isRejected && !needsNewCode
   }
 
   private var isRejected: Bool {
@@ -21,7 +22,9 @@ public struct EmailVerificationCode {
   }
 
   public mutating func recordFailure(_ failure: AccountFailure?, for submittedCode: String) {
-    if failure == .invalidCode {
+    if failure == .expiredCode || failure == .lockedCode {
+      needsNewCode = true
+    } else if failure == .invalidCode {
       rejectedCode = submittedCode
     }
   }

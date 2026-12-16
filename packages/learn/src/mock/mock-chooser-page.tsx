@@ -60,6 +60,7 @@ function useChooserNote({
   gated,
   goalId,
   preparing,
+  refusal,
   status,
   writing,
 }: ChooserBarProps): ReactNode {
@@ -70,6 +71,14 @@ function useChooserNote({
       <div role="alert">
         <GateWords title={t("Mock exams need a subscription")} />
       </div>
+    );
+  }
+
+  if (refusal) {
+    return (
+      <p className="text-muted-foreground text-sm" role="status">
+        {refusal}
+      </p>
     );
   }
 
@@ -91,7 +100,7 @@ function useChooserNote({
   if (!busy && status.kind === "failed") {
     return (
       <p className="text-destructive-text text-sm" role="alert">
-        {t("We couldn't start the mock exam. Try again.")}
+        {t("We couldn’t start the mock exam. Try again.")}
       </p>
     );
   }
@@ -105,6 +114,7 @@ type ChooserBarProps = {
   goalId: string;
   /** The picked option's key while it's being prepared. */
   preparing: string | null;
+  refusal: string | null;
   status: MockChooserStatus;
   writing: MockWritingWait;
 };
@@ -144,13 +154,13 @@ function ChooserMainAction({
 
 /** Start on every screen size, after the list: the choice comes before the action. */
 export function ChooserBar({
-  choose = false,
+  choose,
   disabled,
   onStart,
   ...props
 }: ChooserBarProps & {
   /** The picked option waits for an exam choice, which its row names: the way on is Today's question. */
-  choose?: boolean;
+  choose?: readonly string[] | null;
   disabled: boolean;
   onStart: () => void;
 }) {
@@ -161,7 +171,7 @@ export function ChooserBar({
       {props.gated && <SubscribeMainAction />}
       {!props.gated && choose && (
         <BottomBarActions>
-          <ChooseOnTodayLink />
+          <ChooseOnTodayLink choiceGroups={choose} />
         </BottomBarActions>
       )}
       {!props.gated && !choose && (

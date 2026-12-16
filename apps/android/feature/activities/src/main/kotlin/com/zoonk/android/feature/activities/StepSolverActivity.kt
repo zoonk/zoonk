@@ -44,7 +44,9 @@ import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -138,12 +140,12 @@ private fun SolverStepRow(
     onPick: (String) -> Unit,
 ) {
     val correct = step.choices.firstOrNull { it.isCorrect }
-    val wrongPicks = step.choices.filter { it.id in picks && !it.isCorrect }
+    val lastWrong = step.choices.firstOrNull { it.id == picks.lastOrNull() && !it.isCorrect }
     val firstPick = picks.firstOrNull()
     val firstPickWrong = firstPick != null && firstPick != correct?.id
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StepMarker(index, status, wrong = isChecked && firstPickWrong)
+        StepMarker(index, status)
         Column(Modifier.weight(1f).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val heading = MaterialTheme.typography.bodyLarge
             RichText(
@@ -170,19 +172,22 @@ private fun SolverStepRow(
                 }
             }
             if (status == StepStatus.Current) {
-                wrongPicks.lastOrNull()?.let { Verdict(stringResource(R.string.activities_solver_not_quite), it.reason, right = false) }
+                lastWrong?.let { Verdict(it.reason, right = false) }
             }
             if (status == StepStatus.Done && correct != null) {
                 StepWork(step, maxValue)
-                Verdict(stringResource(R.string.activities_solver_right), correct.reason, right = true)
+                Verdict(correct.reason, right = true)
             }
             if (status == StepStatus.Done && firstPickWrong) {
                 step.choices.firstOrNull { it.id == firstPick }?.let {
-                    Text(
-                        stringResource(R.string.activities_solver_first_pick, it.text),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.ic_close), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
+                        Text(
+                            stringResource(R.string.activities_solver_first_pick, it.text),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
         }
@@ -193,7 +198,6 @@ private fun SolverStepRow(
 private fun StepMarker(
     index: Int,
     status: StepStatus,
-    wrong: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val modifier = Modifier.size(MARKER).clip(CircleShape).clearAndSetSemantics {}
@@ -202,12 +206,12 @@ private fun StepMarker(
     }
     when (status) {
         StepStatus.Done -> {
-            Box(modifier.background(if (wrong) colors.error else colors.tertiary), contentAlignment = Alignment.Center) {
+            Box(modifier.background(colors.tertiary), contentAlignment = Alignment.Center) {
                 Icon(
-                    painterResource(if (wrong) R.drawable.ic_close else R.drawable.ic_check),
+                    painterResource(R.drawable.ic_check),
                     null,
                     Modifier.size(16.dp),
-                    tint = if (wrong) colors.onError else colors.onTertiary,
+                    tint = colors.onTertiary,
                 )
             }
         }
@@ -275,17 +279,14 @@ private fun StepWork(
 
 @Composable
 private fun Verdict(
-    lead: String,
     reason: String,
     right: Boolean,
 ) {
     val color = if (right) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.error
-    Text(
-        buildAnnotatedString {
-            withStyle(SpanStyle(color = color, fontWeight = FontWeight.SemiBold)) { append(lead) }
-            append(" ")
-            append(reason)
-        },
+    FeedbackLine(
+        if (right) R.string.activities_solver_right else R.string.activities_solver_not_quite,
+        richLine(reason),
+        label = SpanStyle(color = color, fontWeight = FontWeight.SemiBold),
         modifier = if (right) Modifier else Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.bodyMedium,
     )

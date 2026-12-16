@@ -1,6 +1,6 @@
 "use client";
 
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { TaskClose } from "../../_components/task-close";
 import {
   TaskHeader,
@@ -10,6 +10,7 @@ import {
   TaskHeaderTitle,
   type TaskSegment,
 } from "../../_components/task-header";
+import { TaskHeaderMiddle } from "../../_components/task-layout";
 
 const PERCENT = 100;
 
@@ -34,18 +35,29 @@ export function QuestionBlockHeader({
   total: number;
 }) {
   const t = useExtracted();
+  const format = useFormatter();
   const current = Math.min(index + 1, total);
 
   return (
     <TaskHeader className="bg-background sticky top-0">
       <TaskHeaderBar>
         <TaskHeaderSide align="start">{close}</TaskHeaderSide>
-        <TaskHeaderTitle title={title} />
+        <TaskHeaderMiddle>
+          <TaskHeaderTitle title={title} />
+        </TaskHeaderMiddle>
         <TaskHeaderSide align="end">{menu}</TaskHeaderSide>
       </TaskHeaderBar>
 
       {total > 0 && (
         <TaskHeaderSegments
+          count={
+            <span
+              aria-hidden="true"
+              className="text-muted-foreground shrink-0 text-sm tabular-nums"
+            >
+              {`${format.number(current)} / ${format.number(total)}`}
+            </span>
+          }
           label={t("Question {current, number} of {total, number}", { current, total })}
           segments={segments}
           value={(index / total) * PERCENT}

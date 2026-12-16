@@ -53,10 +53,10 @@ struct PlanStandingSheet: View {
         calculated(
           preparation.components.mocks.kind == "fullReviews"
             ? Text(
-              "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once.",
+              "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you review every topic once.",
               tableName: "Plan")
             : Text(
-              "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam.",
+              "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam.",
               tableName: "Plan", comment: "How the exam preparation number is worked out"))
       } else {
         let lessons = context.plan.numbers
@@ -64,7 +64,7 @@ struct PlanStandingSheet: View {
         readout(
           share: lessons.share, text: goalProgressPercent(lessons.share),
           line: Text(
-            "The share of your plan's lessons you've studied or already knew.", tableName: "Plan",
+            "The share of your plan’s lessons you’ve studied or already knew.", tableName: "Plan",
             comment: "What the goal's progress number is made of"))
 
         Section {
@@ -81,7 +81,7 @@ struct PlanStandingSheet: View {
 
         calculated(
           Text(
-            "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.",
+            "The share of your plan’s lessons you’ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.",
             tableName: "Plan", comment: "How the goal's progress number is worked out"))
       }
     }
@@ -100,7 +100,7 @@ struct PlanStandingSheet: View {
     } else if let score = preparation.estimatedScore {
       Section {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Estimated score", tableName: "Plan").typeStyle(.note)
+          PreparationLabel(Text("Estimated score", tableName: "Plan"))
           BigQuantity(PlanScore.range(low: score.low, high: score.high, scale: score.scale))
           estimateSource(score, preparation).typeStyle(.note).foregroundStyle(.mutedForeground)
         }
@@ -137,10 +137,10 @@ struct PlanStandingSheet: View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
         if line == nil {
-          Text("Study progress", tableName: "Plan", comment: "The study measure on an exam plan")
-            .typeStyle(.note)
+          PreparationLabel(
+            Text("Study progress", tableName: "Plan", comment: "The study measure on an exam plan"))
         }
-        BigQuantity(text, style: scoreFirst ? .section : .readout)
+        BigQuantity(text, style: scoreFirst ? .section : .momentReadout)
 
         Meter(value: share, fill: .success)
           .accessibilityHidden(true)
@@ -160,7 +160,7 @@ struct PlanStandingSheet: View {
           .foregroundStyle(.mutedForeground)
       } label: {
         Text(
-          "How it's calculated", tableName: "Plan",
+          "How it’s calculated", tableName: "Plan",
           comment: "Shows how a plan's number is worked out")
       }
     }
@@ -170,5 +170,17 @@ struct PlanStandingSheet: View {
     context.goal.kind == .exam
       ? Text("Your preparation", tableName: "Plan", comment: "Title of the exam preparation sheet")
       : Text("Your progress", tableName: "Plan", comment: "Title of the goal progress sheet")
+  }
+}
+
+struct PreparationLabel: View {
+  let title: Text
+
+  init(_ title: Text) {
+    self.title = title
+  }
+
+  var body: some View {
+    title.typeStyle(.label).foregroundStyle(.faint)
   }
 }

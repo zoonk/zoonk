@@ -27,7 +27,7 @@ import { WORD_CHIP_CLASS } from "./word-bank-option-content";
 function DragOverlayWord({ option }: { option: WordBankOption }) {
   return (
     <div className={cn(WORD_CHIP_CLASS, "bg-background contrast-more:ring-foreground shadow-lg")}>
-      <span>{option.word}</span>
+      <span>{option.tileWord ?? option.word}</span>
       <RomanizationText>{option.romanization}</RomanizationText>
     </div>
   );

@@ -1,8 +1,7 @@
 /**
  * Where each lesson-map idea sits around the map's center, in reading order: with three or more
  * ideas the first two sit above the center, the rest below in pairs, and a last idea without a pair
- * is centered. The strip's mini map, the opening map and the end mind map all place ideas this way,
- * so an idea keeps its place from the first screen to the last.
+ * is centered. The strip's mini map and the end mind map both place ideas this way.
  */
 export type IdeaSlot = { column: -1 | 0 | 1; row: number };
 

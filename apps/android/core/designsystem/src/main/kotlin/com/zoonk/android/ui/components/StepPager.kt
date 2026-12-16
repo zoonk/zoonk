@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -31,12 +32,15 @@ fun StepPagerActions(
     onIndexChange: (Int) -> Unit,
     ask: (@Composable () -> Unit)? = null,
     nextLabel: String? = null,
+    skipLabel: String? = null,
     finalAction: @Composable (main: Modifier) -> Unit,
 ) {
     BackHandler(enabled = index > 0) { onIndexChange(index - 1) }
 
     TaskActions(back = { StepBackButton(onClick = { onIndexChange(index - 1) }, enabled = index > 0) }, ask = ask) { main ->
-        if (index < count - 1) {
+        if (index < count - 1 && skipLabel != null) {
+            OutlinedButton(onClick = { onIndexChange(index + 1) }, modifier = main) { Text(skipLabel) }
+        } else if (index < count - 1) {
             Button(onClick = { onIndexChange(index + 1) }, modifier = main) { Text(nextLabel ?: stringResource(R.string.steps_continue)) }
         } else {
             finalAction(main)
@@ -63,7 +67,13 @@ fun StepsTitle(
     index: Int,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+        Text(
+            title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.titleSmall,
+        )
         if (count > 1) StepDots(count, index)
     }
 }

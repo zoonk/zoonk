@@ -1,5 +1,12 @@
 import SwiftUI
 
+extension PracticeQuestion {
+  var hasPassage: Bool {
+    context?.contains { !$0.isWhitespace } == true
+      || (set?.listening == nil && set?.text?.contains { !$0.isWhitespace } == true)
+  }
+}
+
 /// A spread draws it in two parts: `stimulus` on the leading page and `response` on the trailing
 /// one. In one column `stimulus` draws the question whole and `response` draws nothing.
 struct PracticeQuestionView: View {
@@ -10,6 +17,7 @@ struct PracticeQuestionView: View {
   }
 
   let question: PracticeQuestion
+  @Environment(\.passageBeside) private var passageBeside
   let translation: String
   let labels: PracticeTrueFalseLabels
   let allowsBlank: Bool
@@ -29,7 +37,8 @@ struct PracticeQuestionView: View {
 
   init(
     question: PracticeQuestion, translation: String = "", labels: PracticeTrueFalseLabels,
-    allowsBlank: Bool = false, result: PracticeItemResult? = nil, isLocked: Bool = false,
+    allowsBlank: Bool = false, result: PracticeItemResult? = nil,
+    isLocked: Bool = false,
     continuesSet: Bool = false, askedIn: String? = nil,
     recordingQuestions: (prompts: [String], current: Int)? = nil,
     transcript: [PracticeTranscriptLine]? = nil, served: ServedPlays? = nil,
@@ -69,6 +78,7 @@ struct PracticeQuestionView: View {
         }
       }
     case .response:
+      if passageBeside { title }
       responseContent
     case nil:
       EmptyView()
@@ -88,7 +98,7 @@ struct PracticeQuestionView: View {
   }
 
   private var statementLeads: Bool {
-    drawn != .whole && question.format == .trueFalse
+    !passageBeside && drawn != .whole && question.format == .trueFalse
   }
 
   private var showsStatementCard: Bool {
@@ -117,14 +127,7 @@ struct PracticeQuestionView: View {
 
     ItemSupportView(context: question.context, image: question.image, visual: question.visual)
 
-    if showsTitle {
-      VStack(alignment: .leading, spacing: 4) {
-        QuestionTitle(text: question.question, isMuted: result != nil)
-        if !translation.isEmpty {
-          Text(translation).foregroundStyle(.mutedForeground)
-        }
-      }
-    }
+    if !passageBeside || drawn == .whole { title }
 
     if showsStatementCard {
       TrueFalseStatementCard(
@@ -135,9 +138,21 @@ struct PracticeQuestionView: View {
     }
   }
 
+  @ViewBuilder private var title: some View {
+    if showsTitle {
+      VStack(alignment: .leading, spacing: 4) {
+        QuestionTitle(text: question.question, isMuted: result != nil)
+        if !translation.isEmpty {
+          Text(translation).foregroundStyle(.mutedForeground)
+        }
+      }
+    }
+  }
+
   private var responseContent: some View {
     PracticeItemView(
-      question: question, labels: labels, allowsBlank: allowsBlank, result: result,
+      question: question, labels: labels, allowsBlank: allowsBlank,
+      result: result,
       isLocked: isLocked, showsStatement: !statementLeads, draft: $draft, onSubmit: onSubmit
     )
     .id(question.id)
@@ -151,6 +166,7 @@ struct PracticeQuestionView: View {
 }
 
 struct QuestionTitle: View {
+  @Environment(\.passageBeside) private var passageBeside
   let text: String
   var isMuted = false
   /// False where the question is a sentence in a list, not the screen's heading.
@@ -158,7 +174,7 @@ struct QuestionTitle: View {
 
   var body: some View {
     LessonTextBlocks(text, wordTraits: isHeading ? .isHeader : [])
-      .typeStyle(.section)
+      .typeStyle(passageBeside ? .reading.weight(.semibold) : .section)
       .foregroundStyle(isMuted ? .mutedForeground : Color(.foreground))
   }
 }
@@ -232,8 +248,7 @@ enum PracticeVerdict: Equatable {
       LocalizedStringResource(
         "Left blank", table: "Practice")
     case .notSure:
-      LocalizedStringResource(
-        "I don't know yet", table: "Practice")
+      LocalizedStringResource("Here’s a good answer", table: "Player")
     }
   }
 
@@ -258,15 +273,13 @@ enum PracticeVerdict: Equatable {
 struct WorkedStepsView: View {
   let steps: [String]
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
         let result = index == steps.count - 1
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-          if result { Text(verbatim: "+").accessibilityHidden(true) }
-          Text(LessonRichText.typeset(step), legibility: legibilityWeight)
+          if result { Text(verbatim: "✓").accessibilityHidden(true) }
+          LessonRichText(step)
         }
         .typeStyle(.meta.monospacedDigit())
         .foregroundStyle(result ? Color.successText : .mutedForeground)
@@ -293,17 +306,9 @@ enum PracticeAnswerText {
     joined([LessonRichText.typeset(left), LessonRichText.typeset(right)], separator: " → ")
   }
 
-  static func rightAnswerLine(_ answer: RichInline) -> RichInline {
-    RichInline(
-      text: AttributedString(
-        localized: "Right answer: \(answer.text)", table: "Practice",
-        comment: "The right answer in words, under a wrong answer's verdict."),
-      spoken: answer.spoken.map {
-        String(
-          localized: "Right answer: \($0)", table: "Practice",
-          comment: "The right answer in words, under a wrong answer's verdict.")
-      })
-  }
+  static let rightAnswer = LocalizedStringResource(
+    "Right answer: \(placeholder: .object)", table: "Practice", locale: .appLanguage,
+    comment: "The right answer in words, under a wrong answer's verdict.")
 
   /// The pairs the learner first mixed up on a match checked pair by pair, so the reason that
   /// follows has something to explain.
@@ -347,10 +352,10 @@ enum PracticeAnswerText {
       }
       return joined(pairs, separator: "; ")
     case .number(let number):
-      let value = number.formatted(.number.locale(.appLanguage))
-      guard let unit = question.unit else { return plain(value) }
       return plain(
-        unit.position == .prefix ? "\(unit.symbol) \(value)" : "\(value) \(unit.symbol)")
+        ActivityNumberFormat.format(
+          number, unit: question.unit?.symbol, digits: 15,
+          locale: question.entry?.numberLocale ?? .appLanguage))
     case .dontKnow, .partial, .pairing, .typing:
       return nil
     }

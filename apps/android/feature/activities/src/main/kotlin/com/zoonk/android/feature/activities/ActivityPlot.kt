@@ -202,7 +202,6 @@ fun ActivityPlot(
     formatX: (Double) -> String,
     modifier: Modifier = Modifier,
     xTicks: List<Double>? = null,
-    allowTickLabelOverhang: Boolean = false,
     xFallbackTicks: List<List<Double>>? = null,
     area: Dp = 148.dp,
     xTitle: String? = null,
@@ -242,7 +241,7 @@ fun ActivityPlot(
             val x = LinearScale(xDomain, left to right)
             val y = LinearScale(yDomain, bottom to top)
             val xStyle = style.copy(color = muted)
-            val bounds = if (allowTickLabelOverhang) 0f to size.width else x.range
+            val bounds = 0f to size.width
             val xLabels =
                 xTicks?.let { ticks ->
                     val labels = mutableMapOf<Double, TextLayoutResult>()
@@ -322,7 +321,6 @@ internal fun DrawScope.drawPlotAxes(
     }
 }
 
-/** Where the axis draws a label [width] wide for [tick]: centered on it, pulled inside the plot at its ends. */
 private fun LinearScale.labelSpan(
     tick: Double,
     width: Int,

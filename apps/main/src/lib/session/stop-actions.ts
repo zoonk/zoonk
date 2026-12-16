@@ -5,12 +5,15 @@ import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { logRefusedInput } from "@/lib/refused-input";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
+import { deferMock } from "@zoonk/core/sets/defer-mock";
 import { type GoalNext, goalNextSchema } from "@zoonk/core/sets/set-contract";
 import { skipStop } from "@zoonk/core/sets/skip-stop";
 import {
+  type DeferMockInput,
   type SkipStopInput,
   type SkipStopResult,
   type StartStopInput,
+  deferMockBodySchema,
   prepareGoalNextBodySchema,
   skipStopBodySchema,
   startStopBodySchema,
@@ -114,6 +117,18 @@ export async function prepareGoalNextAction({
   return response.status === ACCEPTED
     ? { status: "preparing", writing: true }
     : (goalNextSchema.safeParse(response.json).data ?? null);
+}
+
+export async function deferMockAction({ goalId, ...fields }: DeferMockInput) {
+  const body = deferMockBodySchema.safeParse(fields);
+
+  if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
+    await logRefusedInput("deferMockAction", body.error);
+    return null;
+  }
+
+  const result = await deferMock({ ...body.data, goalId });
+  return result.status === "ready" ? result.next : null;
 }
 
 export async function skipStopAction(

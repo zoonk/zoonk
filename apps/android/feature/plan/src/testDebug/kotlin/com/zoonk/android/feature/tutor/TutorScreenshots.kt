@@ -301,7 +301,7 @@ class TutorScreenshots {
         val suggestions =
             listOf(
                 TutorSuggestion("Explain it more simply", "simpler"),
-                TutorSuggestion("I want to go deeper", "deeper"),
+                TutorSuggestion("Explain in more detail", "deeper"),
                 TutorSuggestion("Give me another example", "example"),
             )
         compose.setContent {

@@ -54,10 +54,19 @@ internal fun MatchColumnsView(
             name = words,
             content,
             rightItems,
-            initial = { MatchWork(pairs = initialMatches(answer, lefts, rightItems).toMap()) },
+            initial = {
+                val pairs = (answer as? LessonAnswer.MatchColumns)?.pairs.orEmpty()
+                MatchWork(pairs = placesOf(pairs, lefts, rightItems).toMap())
+            },
         )
     val work = board.work
-    val ended = board.isComplete
+    val ended = board.isComplete || checked
+    val solved =
+        when {
+            board.isComplete -> lefts.indices.map { it to work.pairs.getValue(it) }
+            checked -> placesOf(content.pairs.map { it.left to it.right }, lefts, rightItems)
+            else -> null
+        }
 
     fun answerOf(next: MatchWork) =
         LessonAnswer.MatchColumns(lefts.indices.map { lefts[it] to rightItems[next.pairs.getValue(it)] }, earlier + next.misses.size)
@@ -73,8 +82,8 @@ internal fun MatchColumnsView(
     // The verdict names the first misses from the board's saved work, so a recreated screen still shows them.
     val showMisses = LocalBoardMisses.current
     val misses = @Composable { MatchMisses(work.misses) { side, index -> SpokenText(AnnotatedString(words(MatchSpot(side, index)))) } }
-    LaunchedEffect(ended, showMisses) {
-        if (ended) showMisses?.value = misses
+    LaunchedEffect(board.isComplete, showMisses) {
+        if (board.isComplete) showMisses?.value = misses
     }
 
     fun tap(spot: MatchSpot) {
@@ -97,7 +106,7 @@ internal fun MatchColumnsView(
 
         val card: @Composable (MatchSide, Int, Modifier) -> Unit = { side, index, modifier ->
             val spot = MatchSpot(side, index)
-            val partner = work.partnerOf(spot)
+            val partner = work.partnerOf(spot) ?: spot.partnerInRows(solved)
             val state = work.stateOf(spot, held = false, ended = ended)
             MatchEntry(
                 state = state,
@@ -113,7 +122,7 @@ internal fun MatchColumnsView(
             MatchBoard(
                 lefts.indices.toList(),
                 rightItems.indices.toList(),
-                solved = if (ended) lefts.indices.map { it to work.pairs.getValue(it) } else null,
+                solved = solved,
                 card = card,
             )
         }
@@ -121,12 +130,11 @@ internal fun MatchColumnsView(
     }
 }
 
-private fun initialMatches(
-    answer: LessonAnswer?,
+private fun placesOf(
+    pairs: List<Pair<String, String>>,
     lefts: List<String>,
     rights: List<String>,
 ): List<Pair<Int, Int>> {
-    val pairs = (answer as? LessonAnswer.MatchColumns)?.pairs ?: return emptyList()
     val usedLeft = mutableSetOf<Int>()
     val usedRight = mutableSetOf<Int>()
     return pairs.mapNotNull { (left, right) ->

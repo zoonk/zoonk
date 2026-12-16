@@ -163,7 +163,7 @@ function AnsweredTally({ view }: { view: ProfileQuestionsView }) {
 
   return (
     <div className="flex flex-col gap-3" data-slot="about-you-tally">
-      <p className="text-readout font-sans text-4xl">
+      <p className="text-readout font-sans">
         {t.rich({
           description:
             "About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller.",

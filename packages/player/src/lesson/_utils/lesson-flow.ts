@@ -1,4 +1,4 @@
-import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { getChallengeProgress } from "./challenge-progress";
@@ -9,7 +9,6 @@ import {
   getExplanationsAfter,
   getQuickCheckQueue,
   isQuestionStep,
-  isRetryStep,
 } from "./lesson-steps";
 import { omitKeys } from "./records";
 
@@ -55,6 +54,7 @@ export function showPosition(state: LessonPlayerState, position: number): Lesson
     ...state,
     checkFailed: false,
     checkIssue: null,
+    failedTake: undefined,
     missedTry: null,
     notice: reviewing ? null : getEntryNotice(state, id),
     phase: reviewing ? "feedback" : "playing",
@@ -239,6 +239,7 @@ function offerSelfCorrection({
   return {
     ...state,
     checkFailed: false,
+    failedTake: undefined,
     firstVerdicts: isFirst ? { ...state.firstVerdicts, [stepId]: false } : state.firstVerdicts,
     missedTry: result,
     phase: "playing",
@@ -275,7 +276,7 @@ export function resolveCheck(
   if (
     isMiss &&
     step &&
-    canSelfCorrect(step) &&
+    canSelfCorrect({ answer: state.answers[stepId], step }) &&
     !state.quickCheck &&
     !state.selfCorrected.includes(stepId)
   ) {
@@ -292,6 +293,7 @@ export function resolveCheck(
   const resolved: LessonPlayerState = {
     ...state,
     checkFailed: false,
+    failedTake: undefined,
     firstVerdicts: isFirst
       ? { ...state.firstVerdicts, [stepId]: result.isCorrect }
       : state.firstVerdicts,

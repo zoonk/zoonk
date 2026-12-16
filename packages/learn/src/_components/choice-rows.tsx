@@ -3,7 +3,8 @@
 import { Badge } from "@zoonk/ui/components/badge";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CHOICE_GROUP_CLASS, CHOICE_ROW_CLASS } from "../onboarding/choice-list";
+import { CHOICE_ROW_CLASS } from "../onboarding/choice-list";
+import { CHOICE_GROUP_CLASS } from "../onboarding/choice-styles";
 import {
   ListRowBody,
   ListRowContent,

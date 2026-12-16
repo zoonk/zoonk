@@ -1,5 +1,4 @@
 import { type PAGE_RULES } from "./alignment-capture.mts";
-import androidBaseline from "./alignment-exceptions-android.json" with { type: "json" };
 import { type Relation } from "./alignment-table.mts";
 
 /**
@@ -21,21 +20,6 @@ export type AlignmentException = {
   /** Words of the failure's detail, so a categorical entry covers only that text on its screen. */
   words?: string;
 } & ({ grantedBy: "user" } | { issue: number });
-
-function androidExceptions(): AlignmentException[] {
-  return androidBaseline.map(({ relation, ...entry }) => {
-    switch (relation) {
-      case "cut":
-      case "end-edge":
-      case "lone-word":
-      case "one-height":
-      case "text-column":
-        return { ...entry, relation };
-      default:
-        throw new Error(`Invalid Android alignment exception rule: ${relation}`);
-    }
-  });
-}
 
 /** Every size a public page is checked at. */
 const PUBLIC_SIZES = [
@@ -87,15 +71,6 @@ export const EXCEPTIONS: AlignmentException[] = [
   },
   {
     configuration: "phone touch",
-    issue: 3774,
-    maxMeasured: 50,
-    piece: "list-group",
-    reason: "Apple's Today rows keep an empty 44 pt slot for a menu they don't have, on main too",
-    relation: "end-edge",
-    scenario: "goal-connection-today",
-  },
-  {
-    configuration: "phone touch",
     issue: 2929,
     maxMeasured: null,
     piece: "page",
@@ -123,32 +98,25 @@ export const EXCEPTIONS: AlignmentException[] = [
     relation: "line",
     scenario: "exam.detail",
   },
-  ...androidExceptions(),
   {
     configuration: "phone touch",
-    issue: 4009,
-    maxMeasured: 28,
-    piece: "list-group",
-    reason: "The CLI login grant list ends its one chevron-less value past the others, on main too",
-    relation: "end-edge",
-    scenario: "/device",
-  },
-  {
-    configuration: "laptop keys",
-    issue: 4009,
-    maxMeasured: 28,
-    piece: "list-group",
-    reason: "The CLI login grant list ends its one chevron-less value past the others, on main too",
-    relation: "end-edge",
-    scenario: "/device",
-  },
-  {
-    configuration: "laptop keys",
-    issue: 4009,
-    maxMeasured: 384,
+    grantedBy: "user",
+    maxMeasured: 2,
     piece: "page",
-    reason: "The CLI login grant list sits in a narrow column inside the page's, on main too",
-    relation: "column",
+    reason:
+      "The CLI login header centers its title under the centered terminal-to-account diagram; the user chose it over a start-aligned header",
+    relation: "centered-lines",
+    scenario: "/device",
+    words: "Log in to the Zoonk CLI",
+  },
+  {
+    configuration: "phone touch text ×2",
+    grantedBy: "user",
+    maxMeasured: 3,
+    piece: "page",
+    reason:
+      "At twice the text size the CLI login header's centered title and account email wrap under the stacked diagram; the user chose the centered header",
+    relation: "centered-lines",
     scenario: "/device",
   },
 ];

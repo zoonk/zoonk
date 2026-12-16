@@ -128,5 +128,4 @@ private actor HeldClaims: CertificatesAPIClient {
 
   func list(token: String) async throws -> [OwnedCertificate] { [] }
   func markShown(token: String, code: String) async throws {}
-  func upNext(token: String) async throws -> [CertificateUpNext] { [] }
 }

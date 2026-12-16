@@ -13,14 +13,14 @@ msgstr "Zaloguj się do Zoonka"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "Lgbcpa"
-msgid "Temporary emails don't work. Use another."
+msgctxt "vfGboh"
+msgid "Temporary emails don’t work. Use another."
 msgstr "Nie przyjmujemy tymczasowych adresów e-mail. Podaj inny."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "QDMzfE"
-msgid "We couldn't log you in. Try again."
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
 msgstr "Nie udało się zalogować. Spróbuj ponownie."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
@@ -70,27 +70,27 @@ msgstr "Lub"
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
-msgstr "Kontynuując, akceptujesz nasz <terms>Regulamin</terms> i naszą <privacy>Politykę prywatności</privacy>."
+msgstr "Kontynuując, akceptujesz nasz <terms>Regulamin</terms> i naszą <privacy>Politykę prywatności</privacy>."
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
-msgstr "Kontynuuj z Google"
+msgstr "Kontynuuj z Google"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "BmecBA"
 msgid "Continue with Apple"
-msgstr "Kontynuuj z Apple"
+msgstr "Kontynuuj z Apple"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "bWxjFV"
-msgid "We couldn't send a new code. Try again."
+msgctxt "53BU5b"
+msgid "We couldn’t send a new code. Try again."
 msgstr "Nie udało się wysłać nowego kodu. Spróbuj ponownie."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Poczekaj minutę, a potem poproś o nowy kod."
+msgstr "Poczekaj minutę, a potem poproś o nowy kod."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "eHPJeo"
@@ -103,34 +103,29 @@ msgid "Something went wrong. Try again in a moment."
 msgstr "Coś poszło nie tak. Spróbuj ponownie za chwilę."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "__wP3o"
-msgid "This code expired. Get a new one."
-msgstr "Ten kod wygasł. Poproś o nowy."
+msgctxt "ldhOgu"
+msgid "This code expired."
+msgstr "Ten kod już wygasł."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "5F-3fe"
-msgid "Too many wrong tries. Get a new code."
-msgstr "Zbyt wiele błędnych prób. Poproś o nowy kod."
+msgctxt "Ginhup"
+msgid "Too many wrong tries."
+msgstr "Zbyt wiele nieudanych prób."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "vnORxw"
-msgid "That code isn't right. Try again."
+msgctxt "egXm40"
+msgid "That code isn’t right. Try again."
 msgstr "Ten kod jest nieprawidłowy. Spróbuj ponownie."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "5UeJRL"
 msgid "Code from the email"
-msgstr "Kod z wiadomości e-mail"
+msgstr "Kod z wiadomości e-mail"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "gdlGkp"
 msgid "Send a new code"
 msgstr "Wyślij nowy kod"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "X1bhjS"
-msgid "Didn't get it?"
-msgstr "Kod nie dotarł?"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "qs4xBq"
@@ -163,8 +158,8 @@ msgid "What should we call you?"
 msgstr "Jak mamy się do ciebie zwracać?"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
-msgctxt "bz5AYp"
-msgid "We couldn't save your profile. Try again."
+msgctxt "3r-8pk"
+msgid "We couldn’t save your profile. Try again."
 msgstr "Nie udało się zapisać profilu. Spróbuj ponownie."
 
 #. [profile-or-buddy-name] Label for the learner’s name during account setup.
@@ -181,11 +176,11 @@ msgstr "Wpisz maksymalnie 150 znaków."
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"
 msgid "Go to Zoonk and log in again."
-msgstr "Przejdź do Zoonka i zaloguj się ponownie."
+msgstr "Przejdź do Zoonka i zaloguj się ponownie."
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
-msgctxt "cUktz7"
-msgid "That link didn't work"
+msgctxt "-qGEan"
+msgid "That link didn’t work"
 msgstr "Ten link nie zadziałał"
 
 #: src/app/global-not-found.tsx
@@ -199,8 +194,8 @@ msgid "The link may be old or mistyped."
 msgstr "Link może być nieaktualny lub zawierać literówkę."
 
 #: src/app/global-not-found.tsx
-msgctxt "qFSQAX"
-msgid "This page isn't here"
+msgctxt "d12dsY"
+msgid "This page isn’t here"
 msgstr "Tej strony tu nie ma"
 
 #. The link shows only the word "Zoonk", so keep "Zoonk" as a separate word, with no ending or particle attached.
@@ -255,7 +250,7 @@ msgstr "Powtórka"
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "jpMe3K"
 msgid "Test on every topic"
-msgstr "Test z każdego tematu"
+msgstr "Test z każdego tematu"
 
 #. A short game against the Trickster, a character, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
@@ -272,12 +267,12 @@ msgstr "{days, plural, =0 {{goal} jest dziś.} one {{goal} już jutro.} few {{go
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "yeX19f"
 msgid "It picks up where you left off in your {goal} plan."
-msgstr "Plan {goal} możesz kontynuować od miejsca, w którym skończono."
+msgstr "Plan {goal} możesz kontynuować od miejsca, w którym skończono."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "-tRdY4"
-msgid "You've started it. Your {goal} plan is right where you left it."
-msgstr "Już zaczynasz. W planie {goal} możesz wrócić do miejsca, w którym skończono."
+msgctxt "Ok9D8H"
+msgid "You’ve started it. Your {goal} plan is right where you left it."
+msgstr "Już zaczynasz. W planie {goal} możesz wrócić do miejsca, w którym skończono."
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "YWH7h9"
@@ -287,7 +282,7 @@ msgstr "Możesz kontynuować plan {goal}, kiedy tylko chcesz."
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "eqgodj"
 msgid "Pick up where you left off: {next}"
-msgstr "Wróć do miejsca, w którym skończono: {next}"
+msgstr "Wróć do miejsca, w którym skończono: {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "yqRIOX"
@@ -312,12 +307,12 @@ msgstr "Wyłącz przypomnienia e-mail"
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "TMLja4"
 msgid "You get this because you turned on study reminders in Zoonk."
-msgstr "Otrzymujesz tę wiadomość, bo masz włączone przypomnienia o nauce w Zoonku."
+msgstr "Otrzymujesz tę wiadomość, bo masz włączone przypomnienia o nauce w Zoonku."
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "jAIq7s"
 msgid "The next step in your {goal} plan."
-msgstr "Kolejny krok w planie {goal}."
+msgstr "Kolejny krok w planie {goal}."
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "RMnAKZ"
@@ -337,12 +332,12 @@ msgstr "Twój kolejny krok: {next}"
 #: src/lib/tutor-confirmation.ts
 msgctxt "Sd1Qq1"
 msgid "Below is a short test on {chapter}: passing it skips the lessons you already know."
-msgstr "Poniżej znajdziesz krótki test z rozdziału: {chapter}. Jeśli go zdasz, pominiesz lekcje z materiałem, który już znasz."
+msgstr "Poniżej znajdziesz krótki test z rozdziału: {chapter}. Jeśli go zdasz, pominiesz lekcje z materiałem, który już znasz."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "OPj8y4"
-msgid "Below you can choose where to focus, or take a short test that chooses for you."
-msgstr "Poniżej możesz wybrać, na czym się skupić, albo zrobić krótki test, który wybierze za ciebie."
+msgctxt "kIQXUu"
+msgid "Below you can choose where to focus."
+msgstr "Poniżej możesz wybrać, na czym się skupić."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "lW8O7a"
@@ -350,19 +345,19 @@ msgid "Below you can change the country your lessons are about."
 msgstr "Poniżej możesz zmienić kraj, którego dotyczą twoje lekcje."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "ejo0Qg"
-msgid "Below you can start a short practice call whenever you're ready."
-msgstr "Poniżej możesz poćwiczyć w krótkiej rozmowie, kiedy tylko zechcesz."
+msgctxt "PX5SPX"
+msgid "Below you can start a short practice call whenever you’re ready."
+msgstr "Poniżej możesz poćwiczyć w krótkiej rozmowie, kiedy tylko zechcesz."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "c7OWI5"
 msgid "Below you can see when your plan practices {subject}."
-msgstr "Poniżej zobaczysz, kiedy w twoim planie są ćwiczenia z przedmiotu: {subject}."
+msgstr "Poniżej zobaczysz, kiedy w twoim planie są ćwiczenia z przedmiotu: {subject}."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "3zTiTF"
 msgid "Below you can save where you live for new goals and your examples."
-msgstr "Poniżej możesz zapisać, gdzie mieszkasz, na potrzeby nowych celów i przykładów dla ciebie."
+msgstr "Poniżej możesz zapisać, gdzie mieszkasz, na potrzeby nowych celów i przykładów dla ciebie."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "zPC6bz"
@@ -372,17 +367,17 @@ msgstr "Poniżej znajdziesz podsumowanie swojego tygodnia."
 #: src/lib/tutor-confirmation.ts
 msgctxt "CinPvg"
 msgid "Below you can see and change what I remember about you."
-msgstr "Poniżej możesz zobaczyć i zmienić to, co o tobie pamiętam."
+msgstr "Poniżej możesz zobaczyć i zmienić to, co o tobie pamiętam."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "u6lEYv"
 msgid "Below is your mistakes notebook, with practice for each one."
-msgstr "Poniżej znajdziesz swój zeszyt błędów z ćwiczeniami do każdego z nich."
+msgstr "Poniżej znajdziesz swój zeszyt błędów z ćwiczeniami do każdego z nich."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "qmjNYT"
 msgid "Below you can choose a mock exam to take now."
-msgstr "Poniżej możesz wybrać egzamin próbny i od razu go rozwiązać."
+msgstr "Poniżej możesz wybrać egzamin próbny i od razu go rozwiązać."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "cO6qa4"
@@ -395,14 +390,14 @@ msgid "Below you can say again the words that were hard to pronounce."
 msgstr "Poniżej możesz jeszcze raz powiedzieć słowa, które trudno było wymówić."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "BXdAAo"
-msgid "I've put the change to your plan below. Nothing changes until you apply it."
+msgctxt "xgEEN0"
+msgid "I’ve put the change to your plan below. Nothing changes until you apply it."
 msgstr "Poniżej jest propozycja zmiany twojego planu. Nic się nie zmieni, dopóki jej nie zastosujesz."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "cVQNWB"
 msgid "Below you can start it as a new goal."
-msgstr "Poniżej możesz ustawić to jako nowy cel i zacząć naukę."
+msgstr "Poniżej możesz ustawić to jako nowy cel i zacząć naukę."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "40I13C"
@@ -412,4 +407,4 @@ msgstr "Poniżej znajdziesz swoje statystyki."
 #: src/lib/tutor-confirmation.ts
 msgctxt "v3uUXk"
 msgid "Below you can choose that variety for your buddy and practice calls."
-msgstr "Poniżej możesz wybrać tę odmianę języka dla swojego kumpla i do rozmów treningowych."
+msgstr "Poniżej możesz wybrać tę odmianę języka dla swojego kumpla i do rozmów treningowych."

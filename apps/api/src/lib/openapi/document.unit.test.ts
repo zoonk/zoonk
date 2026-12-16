@@ -95,6 +95,11 @@ const CANONICAL_OPERATIONS = [
     path: "/goals/{goalId}/buddy/conversations",
   },
   {
+    method: "delete",
+    operationId: "deleteBuddyConversation",
+    path: "/goals/{goalId}/buddy/conversations/{conversationId}",
+  },
+  {
     method: "get",
     operationId: "getBuddyConversationQuestionThread",
     path: "/goals/{goalId}/buddy/conversations/{conversationId}/questions",
@@ -131,6 +136,11 @@ const CANONICAL_OPERATIONS = [
     method: "post",
     operationId: "updateLibraryLessonClock",
     path: "/library/lessons/{lessonId}/clock",
+  },
+  {
+    method: "post",
+    operationId: "updateLibraryLessonPlace",
+    path: "/library/lessons/{lessonId}/place",
   },
   { method: "post", operationId: "createStepCheck", path: "/steps/{stepId}/checks" },
   {

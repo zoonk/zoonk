@@ -73,7 +73,7 @@ export function RequestErrorMessage({ error }: { error: LessonQuestionApiError |
   const t = useExtracted();
 
   if (error?.kind === "authentication") {
-    return <>{t("You've been logged out.")}</>;
+    return <>{t("You’ve been logged out.")}</>;
   }
 
   if (error?.kind === "subscription") {
@@ -85,7 +85,7 @@ export function RequestErrorMessage({ error }: { error: LessonQuestionApiError |
   }
 
   if (error?.kind === "invalid") {
-    return <>{t("We couldn't send this question. Try again.")}</>;
+    return <>{t("We couldn’t send this question. Try again.")}</>;
   }
 
   const limit = toHelpLimit(error);

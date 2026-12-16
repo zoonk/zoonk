@@ -7,10 +7,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import {
-  type SpokenAudio,
-  isValidSpokenAudio,
-} from "../library/language/_utils/hear-spoken-sentence";
+import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
 import { getSession } from "../users/get-session";
 import { hashSpokenAudio } from "./_utils/held-takes";
 import {

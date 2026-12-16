@@ -1,11 +1,7 @@
 import "server-only";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { prisma } from "@zoonk/db";
-import {
-  type ImageAnalytics,
-  type LibraryPicture,
-  drawLibraryImage,
-} from "./_utils/draw-library-image";
+import { type ImageAnalytics, type LibraryImageRequest } from "./_utils/draw-library-image";
 
 type ImageRequest = NonNullable<Extract<GeneratedItem, { image: unknown }>["image"]>;
 
@@ -71,7 +67,7 @@ export async function loadItemImageScope(skillId: string): Promise<ItemImageScop
 }
 
 /** Internal workflow bridge: the caller must check newly drawn pictures in the background. */
-export async function drawItemImage({
+export function planItemImage({
   analytics,
   item,
   language,
@@ -81,19 +77,19 @@ export async function drawItemImage({
   item: GeneratedItem;
   language: string;
   scope: ItemImageScope;
-}): Promise<LibraryPicture | null> {
+}): LibraryImageRequest | null {
   const request = getItemImageRequest(item);
 
   if (!request) {
     return null;
   }
 
-  return drawLibraryImage({
+  return {
     ...scope,
     alt: request.alt,
     analytics,
     language,
     request: request.prompt,
     screenText: getQuestionText(item),
-  });
+  };
 }

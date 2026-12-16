@@ -52,22 +52,35 @@ export async function startPlacementSitting({
   }
 
   const plan = await loadPlacementPlan(goalId);
-  const open = await loadPlacementWithSummary({ goalId, plan, userId });
+  const open = await loadPlacementWithSummary({ goalId, plan, today, userId });
   const test = open.focusTest;
 
   if (!test || (test.sittingId && !test.sittingOver)) {
     return { placement: open.state, status: "ready" };
   }
 
-  const { offer, state } = test.sittingId
+  const finished = test.sittingId
     ? await completePlacement({ goal, plan, sittingId: test.sittingId, timeZone })
     : { offer: test.offer, state: open.state };
+
+  if (!finished) {
+    const { state } = await loadPlacementWithSummary({ goalId, userId });
+    return { placement: state, status: "ready" };
+  }
+
+  const { offer, state } = finished;
 
   if (!state.focusTest || !offer) {
     return { placement: state, status: "ready" };
   }
 
-  await openTestSitting({ goal, now, offer, planId: test.planId });
+  await openTestSitting({
+    focusChoiceAtStart: test.focusChoiceId,
+    goal,
+    now,
+    offer,
+    planId: test.planId,
+  });
 
   const opened = await saveTestSummary({ goalId, timeZone, today, userId });
 

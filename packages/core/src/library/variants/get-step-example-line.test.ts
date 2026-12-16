@@ -80,6 +80,29 @@ function shareFact(userId: string, statement = "Works at a pharmacy") {
 }
 
 describe(getStepExampleLine, () => {
+  it("returns an empty example attempt, then charges the saved line only once", async () => {
+    const learner = await createLearner();
+    const step = await createExplanation();
+    await shareFact(learner.id);
+    const request = () => requestStepExampleLine({ stepId: step.id });
+    vi.mocked(generateExampleLines).mockRejectedValueOnce(new Error("offline"));
+
+    await expect(request()).rejects.toThrow("offline");
+
+    const used = () =>
+      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: learner.id } });
+
+    await expect(used()).resolves.toBe(0);
+
+    mockLines(["Na farmácia, 25% de desconto em R$ 40 poupa R$ 10."]);
+
+    await expect(request()).resolves.toMatchObject({ status: "ready" });
+
+    await request();
+
+    await expect(used()).resolves.toBe(1);
+  });
+
   it("excludes support notes on GET and POST while keeping ordinary learning facts", async () => {
     const learner = await createLearner();
     const step = await createExplanation();

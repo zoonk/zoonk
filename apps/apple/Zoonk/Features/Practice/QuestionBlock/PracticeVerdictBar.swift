@@ -14,7 +14,7 @@ struct CheckedQuestion {
   private static let language = Locale.appLanguage.language.languageCode?.identifier
 
   var count: VerdictCount? {
-    guard isCorrect, let key = question.key, key.count > 1,
+    guard question.isBankQuestion, isCorrect, let key = question.key, key.count > 1,
       case .matches(_, let misses?) = answer, misses.count == 1
     else { return nil }
     return (key.count - 1, key.count)
@@ -68,7 +68,7 @@ struct CheckedQuestion {
     [
       reason.more,
       listedAnswer != nil,
-      misses?.said != nil,
+      question.isBankQuestion && misses?.said != nil,
       !workedSteps.isEmpty,
       question.citation != nil,
       notes,
@@ -149,8 +149,6 @@ struct PracticeExplainView<Notes: View>: View {
   let checked: CheckedQuestion
   @ViewBuilder var notes: Notes
 
-  @Environment(\.legibilityWeight) private var legibility
-
   init(checked: CheckedQuestion, @ViewBuilder notes: () -> Notes = { EmptyView() }) {
     self.checked = checked
     self.notes = notes()
@@ -159,14 +157,10 @@ struct PracticeExplainView<Notes: View>: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
       if let listed = checked.listedAnswer {
-        VStack(alignment: .leading, spacing: 4) {
-          Text("Right answer:", tableName: "Practice")
-            .typeStyle(.meta.weight(.medium))
-            .foregroundStyle(.mutedForeground)
-          Text(listed, legibility: legibility)
-            .typeStyle(.reading)
-        }
-        .accessibilityElement(children: .combine)
+        FeedbackLine(
+          message: PracticeAnswerText.rightAnswer, value: listed, labelStyle: .meta.weight(.medium)
+        )
+        .typeStyle(.reading)
       }
 
       checked.misses
