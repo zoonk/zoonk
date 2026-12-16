@@ -46088,7 +46088,7 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "Names the dated mock in the requests that start, skip or move it, sent as their `setId`"
+            "description": "Sent as `setId` to start, skip or move it"
           }
         },
         "required": [
@@ -53745,7 +53745,7 @@
                         "from"
                       ]
                     },
-                    "description": "Mock exams the learner dated, each due from its day until it's taken or skipped (taken ones included)"
+                    "description": "Mock exams the learner dated and hasn't started yet, each due from its day"
                   }
                 },
                 "required": [
