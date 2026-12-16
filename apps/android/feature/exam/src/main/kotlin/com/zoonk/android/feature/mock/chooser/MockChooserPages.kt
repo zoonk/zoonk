@@ -1,68 +1,43 @@
 package com.zoonk.android.feature.mock.chooser
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
-import com.zoonk.android.feature.mock.DurationBar
 import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockSummaryRow
 import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.writing.choiceAction
-import com.zoonk.android.feature.writing.choiceLine
 import com.zoonk.android.feature.writing.gradingReturnsLine
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListDivider
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.isMainKey
 import com.zoonk.android.ui.components.screenKeys
@@ -71,8 +46,7 @@ import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
-import com.zoonk.android.ui.theme.balanced
-import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockOption
 import com.zoonk.api.models.MockOptionSectionsInner
@@ -104,9 +78,8 @@ internal fun PracticeChooser(
     // The exam, or each of its tests and all of them, then one subject at a time.
     val tests = if (severalDays) 0 else examTests(options)
     val leads = { it: MockOption -> it.kind != MockOption.Kind.AREA }
-    val longest = options.maxOfOrNull { it.minutes } ?: 0L
-    val examChoices = practiceChoices(options.filter(leads), severalDays, tests, refusal = refusal)
-    val subjectChoices = practiceChoices(options.filterNot(leads), severalDays, 0, refusal = refusal)
+    val examTiles = mockTiles(options.filter(leads), severalDays, tests, refusal = refusal)
+    val subjectTiles = mockTiles(options.filterNot(leads), severalDays, 0, refusal = refusal)
     val blocked = option?.hasWrittenTest() == true && refusal is MockStartOutcome.GradesUsed
     val pickedChoice = option?.let { pendingChoice(it, refusal) }
     val examTitle =
@@ -213,6 +186,8 @@ internal fun PracticeChooser(
 
                 failed -> ({ StartFailed() })
 
+                option != null -> ({ OptionSize(option) })
+
                 else -> null
             },
         bar = { TaskActions { main -> action(main) } },
@@ -224,14 +199,14 @@ internal fun PracticeChooser(
         // One pick across both lists, as on main: the subjects are a titled group of the same choice.
         item(key = "choices", contentType = "choices") {
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (subjectChoices.isNotEmpty() || tests > 1) SectionHeader(examTitle)
-                    ChoiceRows(examChoices, picked, longest, onEnter = mainAction) { if (!busy) picked = it }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (subjectTiles.isNotEmpty() || tests > 1) SectionHeader(examTitle)
+                    MockTiles(examTiles, picked, onEnter = mainAction, spanLast = true) { if (!busy) picked = it }
                 }
-                if (subjectChoices.isNotEmpty()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (subjectTiles.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         SectionHeader(restTitle)
-                        ChoiceRows(subjectChoices, picked, longest, onEnter = mainAction) { if (!busy) picked = it }
+                        MockTiles(subjectTiles, picked, onEnter = mainAction) { if (!busy) picked = it }
                     }
                 }
             }
@@ -285,6 +260,15 @@ private fun StartFailed() {
     )
 }
 
+@Composable
+private fun OptionSize(option: MockOption) {
+    Text(
+        mockOptionSize(option),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.zoonkType.data.withTabularFigures(),
+    )
+}
+
 private fun MockOption.hasWrittenTest(): Boolean =
     kind == MockOption.Kind.WRITTEN ||
         (
@@ -300,35 +284,24 @@ private fun pendingChoice(
         ?: option.sections.orEmpty().firstNotNullOfOrNull { it.availability?.choiceGroups }
         ?: (refusal as? MockStartOutcome.NeedsChoice)?.choiceGroups?.takeIf { option.hasWrittenTest() }
 
+/** A written test that used the day's gradings shows when they come back, on its own tile. */
 @Composable
-private fun rowLimit(
+private fun tileLimit(
     option: MockOption,
     refusal: MockStartOutcome?,
 ): String? {
-    val groups = pendingChoice(option, refusal)
-    val used = refusal as? MockStartOutcome.GradesUsed
-    return when {
-        groups != null -> {
-            choiceLine(groups)
-        }
-
-        used != null && option.hasWrittenTest() -> {
-            val date = used.returnsOn
-            if (date == null || !date.isAfter(LocalDate.now().plusDays(1))) {
-                stringResource(R.string.exam_coming_tomorrow)
-            } else {
-                formatDate(date, currentLocale())
-            }
-        }
-
-        else -> {
-            null
-        }
+    val used = refusal as? MockStartOutcome.GradesUsed ?: return null
+    if (!option.hasWrittenTest() || pendingChoice(option, refusal) != null) return null
+    val date = used.returnsOn
+    return if (date == null || !date.isAfter(LocalDate.now().plusDays(1))) {
+        stringResource(R.string.exam_coming_tomorrow)
+    } else {
+        formatDate(date, currentLocale())
     }
 }
 
 /** Enter runs [action] once per press, as main's screen keys do, and is spent whether held or not. */
-private fun enterTakes(
+internal fun enterTakes(
     event: KeyEvent,
     action: () -> Unit,
 ): Boolean {
@@ -337,129 +310,22 @@ private fun enterTakes(
     return true
 }
 
-internal data class RowChoice(
-    val key: String,
-    val label: String,
-    val description: String?,
-    val questions: String?,
-    val minutes: Long,
-    /** Why the choice can't be taken now, under its description. */
-    val note: String? = null,
-    val gradingLimit: Boolean = false,
-)
-
 @Composable
-private fun mockOptionDetail(
-    option: MockOption,
-    severalDays: Boolean,
-): String? {
-    val partial = option.kind == MockOption.Kind.OBJECTIVE || option.kind == MockOption.Kind.WRITTEN
-    return if (severalDays && partial) stringResource(R.string.mock_chooser_day, (option.day ?: 1).toInt()) else null
-}
-
-@Composable
-private fun practiceChoices(
+private fun mockTiles(
     options: List<MockOption>,
     severalDays: Boolean,
     tests: Int,
     refusal: MockStartOutcome?,
-): List<RowChoice> =
+): List<MockTile> =
     options.map { option ->
-        RowChoice(
+        MockTile(
             key = option.key,
             label = mockOptionName(option, severalDays, tests),
-            description = mockOptionDetail(option, severalDays),
-            questions = mockOptionQuestions(option),
-            minutes = option.minutes,
-            note = rowLimit(option, refusal),
-            gradingLimit = refusal is MockStartOutcome.GradesUsed && pendingChoice(option, refusal) == null,
+            day = mockOptionDay(option, severalDays),
+            lastPercent = option.lastPercent?.toInt(),
+            limit = tileLimit(option, refusal),
+            scored = option.kind != MockOption.Kind.WRITTEN,
         )
     }
 
-/** Main's `ChoiceRows`: one pick of a few, each with its name over its length, its size at the end. */
-@Composable
-private fun ChoiceRows(
-    choices: List<RowChoice>,
-    picked: String?,
-    longest: Long,
-    onEnter: () -> Unit,
-    onPick: (String) -> Unit,
-) {
-    Column(Modifier.bleed(LIST_ITEM_INSET).selectableGroup()) {
-        choices.forEachIndexed { index, choice ->
-            if (index > 0) ListDivider(besideHighlight = choice.key == picked || choices[index - 1].key == picked)
-            ChoiceRow(choice, selected = choice.key == picked, longest = longest, onEnter = onEnter) { onPick(choice.key) }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChoiceRow(
-    choice: RowChoice,
-    selected: Boolean,
-    longest: Long,
-    onEnter: () -> Unit,
-    onClick: () -> Unit,
-) {
-    // At large text the counts move under the bar, so the name keeps its whole words.
-    val stacked = LocalDensity.current.fontScale >= STACK_SCALE
-    val dataStyle = MaterialTheme.zoonkType.data
-    val interaction = remember { MutableInteractionSource() }
-    val size: @Composable () -> Unit = {
-        choice.questions?.let { Text(it, style = dataStyle) }
-        Text(minutesText(choice.minutes), style = dataStyle)
-    }
-
-    ListRow(
-        headline = {
-            Text(choice.label, style = MaterialTheme.typography.bodyLarge.balanced())
-        },
-        modifier =
-            Modifier
-                .onPreviewKeyEvent { event -> enterTakes(event, if (selected) onEnter else onClick) }
-                .selectable(
-                    selected = selected,
-                    interactionSource = interaction,
-                    indication = null,
-                    role = Role.RadioButton,
-                    onClick = onClick,
-                ),
-        interactionSource = interaction,
-        highlighted = selected,
-        highlightColor = MaterialTheme.zoonk.selectedTint,
-        footer = {
-            Column {
-                DurationBar(choice.minutes, longest, Modifier.padding(top = 8.dp, bottom = 2.dp))
-                if (stacked) size()
-                choice.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                choice.note?.let {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (choice.gradingLimit) {
-                            Icon(
-                                painterResource(R.drawable.ic_schedule),
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                        Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        },
-        meta =
-            if (stacked) {
-                null
-            } else {
-                (
-                    {
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) { size() }
-                    }
-                )
-            },
-        trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk()) },
-    )
-}
-
 private val READ_AGAIN = 15.seconds
-private const val STACK_SCALE = 1.5f

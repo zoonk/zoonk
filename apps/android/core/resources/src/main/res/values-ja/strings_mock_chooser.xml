@@ -11,6 +11,7 @@
   "mock_chooser_full_exam": "a9aa2b8cf1cd1af9a394d0e15050c0a782c0e2fe12225f1df56412627fe6330e",
   "mock_chooser_full_exam_without": "5a9d8a6aec0fd37d8f8dd0c5a0824b3baec343ee20d01c800c1487bad0446d9e",
   "mock_chooser_last_mock": "5f93d093cd1b8418c611f269cdba232daa381a29bbb1bbd39121bf6f66d9e9b8",
+  "mock_chooser_last_result": "8c3211d24257765a9d07019b7f212351fcfd3e2fcd37f36c3290b6e5c41b8c0d",
   "mock_chooser_one_subject": "3d8c1764fb2465009277fbb2a852901709764481ab66061a4125e2d18804601c",
   "mock_chooser_start": "d8ea5868138ea2bf2fc4d361e2f99400494fa030b534cf38048b3438a62c9f25",
   "mock_chooser_the_exam": "03f44920bc0dc8e93a6314a8ff53302b04766023fa6ad331a690f12ad49a43e9"
@@ -42,4 +43,5 @@
     <string name="mock_chooser_full_exam_without">試験全体（%1$sを除く）</string>
     <string name="mock_chooser_failed">模試を始められませんでした。もう一度試してください。</string>
     <string name="mock_chooser_last_mock">前回の模試</string>
+    <string name="mock_chooser_last_result">前回の結果</string>
 </resources>

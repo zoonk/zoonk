@@ -530,7 +530,7 @@ fun largeButtonHeight(): Dp =
     }
 
 @Composable
-internal fun Modifier.keyboardRing(
+fun Modifier.keyboardRing(
     shape: Shape,
     insetBy: Dp = 0.dp,
 ): Modifier {

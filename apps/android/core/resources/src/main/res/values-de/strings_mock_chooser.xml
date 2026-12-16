@@ -11,6 +11,7 @@
   "mock_chooser_full_exam": "66c85a2e43b8d2f7c1f2e122f9ce361645ee875e823524fa374dc2e2a450656b",
   "mock_chooser_full_exam_without": "cd406a1b1c1eb79f00a91541e74e888f4f0c212c4b42b2497068772ac995cdad",
   "mock_chooser_last_mock": "3f26ce94a6c4ffeb49f73d7d347217959bbee5e47914c1e508337f2e79b276bc",
+  "mock_chooser_last_result": "f26a5bd6584ea58c6dba7c48f93a6151425643ecad120922420e76ac303c1ac7",
   "mock_chooser_one_subject": "063908ea394847a8be0d174e05a1019e45d5720d7eec41ee1c02a551302d8a90",
   "mock_chooser_start": "80a37114fade7fff5078ca7bb3916a332d94d0f2ab5b2b1604b36101f8f51273",
   "mock_chooser_the_exam": "20359cfff94b5e9c396166be434915b16dad272d3dc416c803b290cba2bf70a6"
@@ -44,4 +45,5 @@
     <string name="mock_chooser_full_exam_without">Die ganze Prüfung ohne %1$s</string>
     <string name="mock_chooser_failed">Wir konnten die Probeprüfung nicht starten. Versuch es noch einmal.</string>
     <string name="mock_chooser_last_mock">Deine letzte Probeprüfung</string>
+    <string name="mock_chooser_last_result">Letztes Ergebnis</string>
 </resources>

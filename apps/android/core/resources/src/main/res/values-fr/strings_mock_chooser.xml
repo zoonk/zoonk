@@ -11,6 +11,7 @@
   "mock_chooser_full_exam": "65ded4bc1469dd4d1cfe78ff25f104a6e4561fcbec04e58650d093c08ae40233",
   "mock_chooser_full_exam_without": "8740abbed6a78aed8fefb1c28960809dd9ee6ec0b70281e61f3d5e66beca35d4",
   "mock_chooser_last_mock": "b2e972243280a3559ab4134d39bca3b8bd0623035af9359da85ee0a784402e29",
+  "mock_chooser_last_result": "1fb35d6468eb639001b5a5e463bad608283a57f0effc145dcbe9c811fe9ef747",
   "mock_chooser_one_subject": "7dda8105567554fac64b787135170ffa872153a626b7af6ee5323c419c1a5ee5",
   "mock_chooser_start": "021340f3ccf74b4e97ffb10d15c9749be48e1f967086b087b5797e67416ccb23",
   "mock_chooser_the_exam": "492313b49670fa036527cee12bdc46e36d00a70e319b0128378efee502e79327"
@@ -46,4 +47,5 @@
     <string name="mock_chooser_full_exam_without">L’examen complet, sans %1$s</string>
     <string name="mock_chooser_failed">Impossible de lancer l’examen blanc. Réessaie.</string>
     <string name="mock_chooser_last_mock">Ton dernier examen blanc</string>
+    <string name="mock_chooser_last_result">Dernier résultat</string>
 </resources>

@@ -11,6 +11,7 @@
   "mock_chooser_full_exam": "5e4e5a0d4704e7dfbf6c3cf12bb311e6267956926e88cfc6fde9cb501d62ac9a",
   "mock_chooser_full_exam_without": "9b94f1c7291c3d1e85d44c2727ab75a44f6ae121b116dd89ce03a6df1019ef20",
   "mock_chooser_last_mock": "891cd274ee03dc3675921d13a62271cba3b7a16a9ed2b91f0545b89614b3db5c",
+  "mock_chooser_last_result": "3a79a74687ad35b6d7ae8bc1d5b958ee940effe522b3885eb3ee509b17bc92b6",
   "mock_chooser_one_subject": "7a32d5dafda1a1dae2d31075aab2e60e8066856c8f2faaab2336934bf80d7a81",
   "mock_chooser_start": "c1f87f1be888a3c40b1bd8ab7bf91c09639baa563d65041f7d854d1fdebd0ea7",
   "mock_chooser_the_exam": "ed675343269a8d5188b4f851c5c3ce94961c626bd81f4fc54836db6ba671f884"
@@ -46,4 +47,5 @@
     <string name="mock_chooser_full_exam_without">El examen completo, sin %1$s</string>
     <string name="mock_chooser_failed">No pudimos empezar el simulacro. Inténtalo de nuevo.</string>
     <string name="mock_chooser_last_mock">Tu último simulacro de examen</string>
+    <string name="mock_chooser_last_result">Último resultado</string>
 </resources>
