@@ -214,7 +214,7 @@ function BlockOpenFailed() {
 
   return (
     <p className="text-destructive-text mt-2 text-sm" role="alert">
-      {t("We couldn't open this step. Try again.")}
+      {t("We couldn’t open this step. Try again.")}
     </p>
   );
 }
@@ -227,7 +227,7 @@ function BlockUnavailable() {
       {t({
         description:
           "Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since",
-        message: "This step isn't available anymore.",
+        message: "This step isn’t available anymore.",
       })}
     </p>
   );

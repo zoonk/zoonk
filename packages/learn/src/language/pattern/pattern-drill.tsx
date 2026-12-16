@@ -105,7 +105,7 @@ export function PatternDrillResult({ result }: { result: PatternPracticeResult }
 
   return (
     <MomentHeader
-      detail={allRight ? t("You've got this rule.") : undefined}
+      detail={allRight ? t("You’ve got this rule.") : undefined}
       title={t("Practice done")}
     >
       <MomentReadouts

@@ -206,7 +206,7 @@ struct CallLoadFailed: View {
   var body: some View {
     PageLoadFailure {
       Label {
-        Text("The call didn't load", tableName: "Voice", comment: "Loading a conversation failed")
+        Text("The call didn’t load", tableName: "Voice", comment: "Loading a conversation failed")
       } icon: {
         Image(systemName: "wifi.exclamationmark")
       }

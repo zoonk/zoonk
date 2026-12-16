@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activities_code_runtime_failed">%1$s didn\'t load. Check your connection and try again.</string>
+    <string name="activities_code_runtime_failed">%1$s didn’t load. Check your connection and try again.</string>
     <string name="activities_code_run">Run</string>
     <string name="activities_code_run_again">Run again</string>
     <string name="activities_code_start_over">Start over</string>
@@ -11,7 +11,7 @@
     <!-- In a code exercise's output box while the program runs. -->
     <string name="activities_code_phase_running">Running…</string>
     <string name="activities_code_run_offline">Running %1$s code needs a connection.</string>
-    <string name="activities_code_run_failed">We couldn\'t run your code.</string>
+    <string name="activities_code_run_failed">We couldn’t run your code.</string>
     <string name="activities_code_too_long">This program is too long to run. Shorten it and try again.</string>
     <string name="activities_code_code">Code</string>
 
@@ -69,10 +69,10 @@
     <string name="activities_code_snippet_parentheses">Parentheses</string>
     <string name="activities_code_should_match">Should match</string>
     <string name="activities_code_finish_pattern">Finish the pattern</string>
-    <string name="activities_code_repeating_group">Don\'t repeat a repeating group</string>
+    <string name="activities_code_repeating_group">Don’t repeat a repeating group</string>
     <string name="activities_code_should_not_match">Should not match</string>
     <string name="activities_code_sample_matches">matches</string>
-    <string name="activities_code_sample_doesnt_match">doesn\'t match</string>
+    <string name="activities_code_sample_doesnt_match">doesn’t match</string>
     <string name="activities_code_sample_no_match">no match</string>
     <string name="activities_code_sample_matched">matched</string>
     <!-- How many examples of a list pass, like "1 of 3 pass". -->
@@ -88,13 +88,13 @@
     <string name="activities_code_formula_open_bracket">Close the bracket to see your results.</string>
     <string name="activities_code_formula_unfinished">Finish the formula to see your results.</string>
     <!-- Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1. -->
-    <string name="activities_code_formula_unknown_name">There\'s no %1$s in this task. Use %2$s.</string>
+    <string name="activities_code_formula_unknown_name">There’s no %1$s in this task. Use %2$s.</string>
     <!-- Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read. -->
-    <string name="activities_code_formula_stopped_at">Can\'t read what comes after “%1$s”.</string>
-    <string name="activities_code_formula_unreadable">Can\'t read this formula.</string>
+    <string name="activities_code_formula_stopped_at">Can’t read what comes after “%1$s”.</string>
+    <string name="activities_code_formula_unreadable">Can’t read this formula.</string>
     <string name="activities_code_formula_alternative">A text box for a formula, tested live against examples.</string>
     <string name="activities_code_spreadsheet_alternative">A text box for a spreadsheet formula, tested live against example cells.</string>
-    <string name="activities_code_regex_alternative">A text box for a regular expression, tested live against examples that should and shouldn\'t match.</string>
+    <string name="activities_code_regex_alternative">A text box for a regular expression, tested live against examples that should and shouldn’t match.</string>
     <string name="activities_code_formula_examples">Examples for your formula</string>
     <string name="activities_code_should_give">Should give</string>
     <string name="activities_code_your_result">Your result</string>
@@ -119,7 +119,7 @@
     <string name="activities_code_table_named">Table %1$s</string>
     <string name="activities_code_row_extra">not expected</string>
     <string name="activities_code_row_missing">missing from your result</string>
-    <string name="activities_code_no_table">The query ran but didn\'t return a table. Use SELECT to get rows.</string>
+    <string name="activities_code_no_table">The query ran but didn’t return a table. Use SELECT to get rows.</string>
     <string name="activities_code_result_no_rows">Your result has no rows</string>
     <plurals name="activities_code_your_result_rows">
         <item quantity="one">Your result: %d row</item>
@@ -153,10 +153,10 @@
         <item quantity="other">%1$s. %2$d of %3$d input lines read.</item>
     </plurals>
     <string name="activities_code_predict_first">Predict first. Then step forward to see what happens.</string>
-    <string name="activities_code_step_to_see">Step forward to see if you\'re right.</string>
-    <string name="activities_code_predict_ahead">We\'ll stop for you to predict a value.</string>
-    <string name="activities_code_whole_run">That\'s the whole run. Check your predictions when you\'re ready.</string>
-    <string name="activities_code_whole_run_explored">That\'s the whole run.</string>
+    <string name="activities_code_step_to_see">Step forward to see if you’re right.</string>
+    <string name="activities_code_predict_ahead">We’ll stop for you to predict a value.</string>
+    <string name="activities_code_whole_run">That’s the whole run. Check your predictions when you’re ready.</string>
+    <string name="activities_code_whole_run_explored">That’s the whole run.</string>
     <string name="activities_code_your_predictions">Your predictions</string>
     <string name="activities_code_you_said_right">You said %1$s, and it was.</string>
     <string name="activities_code_you_said_wrong">You said %1$s; it was %2$s.</string>

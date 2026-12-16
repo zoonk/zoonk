@@ -44,7 +44,7 @@ export function useOwnLevelLabels(): Record<OnboardingOwnLevel, string> {
       message: "The basics",
     }),
     intermediate: t("I studied it before"),
-    none: t("Nothing, I'm just starting"),
+    none: t("Nothing, I’m just starting"),
   };
 }
 
@@ -71,7 +71,7 @@ export function LevelChoiceList({
       label: labels.intermediate,
       value: "intermediate",
     },
-    { description: t("Only what's new or hard"), label: labels.advanced, value: "advanced" },
+    { description: t("Only what’s new or hard"), label: labels.advanced, value: "advanced" },
     {
       description: t({
         description:

@@ -27,17 +27,17 @@
     <string name="collection_kind_final_boss">Last challenge</string>
     <!-- A button under the list of challenge wins that loads older wins. -->
     <string name="collection_show_earlier_wins">Show earlier wins</string>
-    <string name="collection_more_wins_failed">Couldn\'t load more wins. Try again.</string>
+    <string name="collection_more_wins_failed">Couldn’t load more wins. Try again.</string>
     <string name="collection_wins_failed">Something went wrong. Try again.</string>
-    <string name="collection_save_failed">That didn\'t save. Try again.</string>
-    <string name="collection_open_failed">We couldn\'t open this step. Try again.</string>
+    <string name="collection_save_failed">That didn’t save. Try again.</string>
+    <string name="collection_open_failed">We couldn’t open this step. Try again.</string>
     <!-- Progress toward a pair of glasses, under its meter. -->
     <string name="collection_pair_count">%1$s of %2$s</string>
 
     <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
     <string name="collection_do_star">Start the challenge</string>
     <string name="collection_do_aviator">Beat the Trickster</string>
-    <string name="collection_do_cat_eye">Do today\'s missions</string>
+    <string name="collection_do_cat_eye">Do today’s missions</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Review</string>
     <string name="collection_do_monocle">Start the last challenge</string>

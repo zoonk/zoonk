@@ -17,7 +17,7 @@ export function useSpeakingMockCopy(): KindCopy<"speakingMock"> {
 
   return {
     name: t("Writing your mock"),
-    phases: { write: { label: t("Writing the examiner's script") } },
+    phases: { write: { label: t("Writing the examiner’s script") } },
   };
 }
 
@@ -26,7 +26,7 @@ export function useExamSpeakingCopy(): KindCopy<"examSpeaking"> {
 
   return {
     name: t("Writing your task"),
-    phases: { write: { label: t("Writing a card like the exam's") } },
+    phases: { write: { label: t("Writing a card like the exam’s") } },
   };
 }
 

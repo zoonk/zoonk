@@ -106,7 +106,7 @@ struct CourseOutlineSections: View {
       if chapters.isEmpty {
         Label {
           Text(
-            "Once you build your plan, we prepare this course's lessons, starting from what you already know.",
+            "Once you build your plan, we prepare this course’s lessons, starting from what you already know.",
             tableName: "Courses", comment: "A course outline before its chapters are written")
         } icon: {
           Image(systemName: "sparkles")

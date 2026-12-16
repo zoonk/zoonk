@@ -32,7 +32,7 @@ struct FeedbackTopics: View {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
       Text(
-        "What's your message about?", tableName: "Feedback",
+        "What’s your message about?", tableName: "Feedback",
         comment: "Names the Question, Problem and Idea choices on the Help page."))
   }
 }

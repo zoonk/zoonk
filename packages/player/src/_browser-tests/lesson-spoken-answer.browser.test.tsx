@@ -128,7 +128,7 @@ describe("spoken answers", () => {
     });
 
     await expect
-      .element(page.getByRole("heading", { name: "You've used your free lessons" }))
+      .element(page.getByRole("heading", { name: "You’ve used your free lessons" }))
       .toBeVisible();
 
     await expect.element(page.getByText("more tomorrow", { exact: true })).toBeVisible();
@@ -144,7 +144,7 @@ describe("spoken answers", () => {
 
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
 
-    await page.getByRole("button", { name: "I can't talk now" }).click();
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
 
     const bank = page.getByRole("group", { name: "Word bank" });
 
@@ -219,7 +219,7 @@ describe("spoken answers", () => {
 
     await sayIt();
     await vi.advanceTimersByTimeAsync(CHECK_BOUNDS.timeoutMs.spoken + 1000);
-    await page.getByRole("button", { name: "I can't talk now" }).click();
+    await page.getByRole("button", { name: "I can’t talk now" }).click();
 
     const bank = page.getByRole("group", { name: "Word bank" });
 
@@ -257,7 +257,7 @@ describe("spoken answers", () => {
 
     await expect.element(blocked).toBeVisible();
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "I can't talk now" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "I can’t talk now" })).toBeVisible();
 
     allowMicrophone();
     await page.getByRole("button", { name: "Record" }).click();

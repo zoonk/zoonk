@@ -30,7 +30,7 @@ export function PageErrorMessage({
       <StatusMessage
         description={t("Check your connection and try again.")}
         icon={<TriangleAlertIcon aria-hidden="true" />}
-        title={t("This page didn't load")}
+        title={t("This page didn’t load")}
       >
         {homeLink}
       </StatusMessage>
