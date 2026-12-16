@@ -16,6 +16,7 @@ import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartFlow } from "@zoonk/learn/onboarding/start-flow";
 import { getString } from "@zoonk/utils/json";
+import { useRef } from "react";
 import { useMenuStartsGoal } from "../../(learn)/_components/switcher-goals";
 import { useStartActions, useWebOnboardingRoutes } from "./onboarding-client-actions";
 import { useOnboardingNavigation } from "./use-onboarding-navigation";
@@ -70,13 +71,9 @@ export function StartClient({
   const reset = useResetWhenDone();
   // The goal made here used the words and draft this page opened with.
   const opensEmpty = reset.key > 0;
-  const { toExplanation, toSteps, ...navigation } = useOnboardingNavigation();
-
-  const { actions, confirmed, setConfirmed } = useStartActions({
-    confirmation,
-    planId,
-    visit: reset.key,
-  });
+  const page = useRef<HTMLDivElement>(null);
+  const { actions, confirmed } = useStartActions({ confirmation, planId });
+  const { toExplanation, toSteps, ...navigation } = useOnboardingNavigation({ confirmed, page });
 
   const leaveForGoal = () => {
     reset.done();
@@ -92,43 +89,35 @@ export function StartClient({
   const flow = (
     <AllowanceProvider allowance={allowance} refresh={navigation.refreshPages}>
       <GenerationFollowerProvider follower={WorkflowRunFollower}>
-        <StartFlow
-          key={reset.key}
-          actions={actions}
-          buddy={buddy}
-          canAttach={canAttach}
-          confirmed={Boolean(confirmed)}
-          defaultGoal={opensEmpty ? "" : defaultGoal}
-          entryNotice={entryNotice}
-          fromSharedPlan={planId !== null}
-          goalLimit={confirmed ? null : goalLimit}
-          initialDraft={confirmed?.draft ?? (opensEmpty ? null : initialDraft)}
-          navigation={{
-            ...navigation,
-            toExplanation: (goalId) => {
-              leaveForGoal();
-              toExplanation(goalId);
-            },
-            toSteps: (goalId, card) => {
-              if (card) {
-                // A reloaded draft has its own page key. Only the shared entry needs clearing for New goal.
-                if (!initialDraft) {
-                  reset.done();
-                }
-
-                setConfirmed(card);
-              } else {
+        <div className="contents" ref={page}>
+          <StartFlow
+            key={reset.key}
+            actions={actions}
+            buddy={buddy}
+            canAttach={canAttach}
+            confirmed={Boolean(confirmed)}
+            defaultGoal={opensEmpty ? "" : defaultGoal}
+            entryNotice={entryNotice}
+            fromSharedPlan={planId !== null}
+            goalLimit={confirmed ? null : goalLimit}
+            initialDraft={confirmed?.draft ?? (opensEmpty ? null : initialDraft)}
+            navigation={{
+              ...navigation,
+              toExplanation: (goalId) => {
                 leaveForGoal();
-              }
-
-              toSteps(goalId, card);
-            },
-          }}
-          needsAccount={needsAccount && !confirmed}
-          routes={routes}
-          takesHandedOffGoal={!embedded}
-          unsent={!opensEmpty && unsent ? { ...unsent, save: saveMaterial } : undefined}
-        />
+                toExplanation(goalId);
+              },
+              toSteps: (goalId, card) => {
+                leaveForGoal();
+                toSteps(goalId, card);
+              },
+            }}
+            needsAccount={needsAccount && !confirmed}
+            routes={routes}
+            takesHandedOffGoal={!embedded}
+            unsent={!opensEmpty && unsent ? { ...unsent, save: saveMaterial } : undefined}
+          />
+        </div>
       </GenerationFollowerProvider>
     </AllowanceProvider>
   );

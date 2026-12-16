@@ -7,6 +7,7 @@ import {
   PAGE_RULES,
   PLATFORM_LIMITS,
   UNDECLARED_SCENARIO,
+  pageOf,
 } from "./alignment-capture.mts";
 import { heightLeads } from "./alignment-controls.mts";
 import {
@@ -319,7 +320,7 @@ export function evaluateCapture(capture: Capture): AlignmentFinding[] {
 
 function excepted(item: AlignmentFinding, exceptions: AlignmentException[]) {
   const scenario =
-    item.scenario && item.scenario !== UNDECLARED_SCENARIO ? item.scenario : item.screen;
+    item.scenario && item.scenario !== UNDECLARED_SCENARIO ? item.scenario : pageOf(item.screen);
 
   return exceptions.find(
     (exception) =>
