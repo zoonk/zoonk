@@ -41,11 +41,10 @@ async function createOnboardingAnswer(
     return profileQuestionError(result.status);
   }
 
-  if (result.movedTo) {
-    await prepareGoals([result.movedTo]);
-  }
-
   const goalId = result.movedTo?.id ?? path.goalId;
+
+  // Starts an exam goal this answer made, and a goal whose own request ended before its run did.
+  await prepareGoals([{ id: goalId }]);
 
   const read = {
     goalId,

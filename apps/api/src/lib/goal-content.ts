@@ -26,18 +26,19 @@ export async function startGoalGeneration({
     throw new Error("The goal is no longer available to start.");
   }
 
-  // A goal whose first run never started still owes its research and its shared plan's copy.
-  const prepared = previous.generationId || researchId ? null : await prepareGoal(goal.id);
+  const platform = await getRequestPlatform();
 
-  if (prepared?.generationId) {
+  // A goal whose first run never started may also miss its research and its shared plan's copy.
+  const prepared =
+    previous.generationId || researchId || goal.followUp
+      ? null
+      : await prepareGoal({ goalId: goal.id, platform });
+
+  if (prepared) {
     return toGoalGeneration(goal, prepared.generationId);
   }
 
-  const generationId = await startGoalRun({
-    goal,
-    platform: await getRequestPlatform(),
-    researchId,
-  });
+  const generationId = await startGoalRun({ goal, platform, researchId });
 
   await recordGoalGeneration({
     clearFailure: false,
@@ -50,11 +51,16 @@ export async function startGoalGeneration({
   return toGoalGeneration(goal, generationId);
 }
 
-async function prepareGoalOrReport(goalId: string): Promise<GoalPreparation | null> {
-  const { data, error } = await safeAsync(() => prepareGoal(goalId));
+async function prepareGoalOrReport(
+  input: Parameters<typeof prepareGoal>[0],
+): Promise<GoalPreparation | null> {
+  const { data, error } = await safeAsync(() => prepareGoal(input));
 
   if (error) {
-    reportFailure("A goal's preparation didn't start", { error, tags: { "goal.id": goalId } });
+    reportFailure("A goal's preparation didn't start", {
+      error,
+      tags: { "goal.id": input.goalId },
+    });
   }
 
   return data;
@@ -62,13 +68,15 @@ async function prepareGoalOrReport(goalId: string): Promise<GoalPreparation | nu
 
 /** A start that fails never undoes the goal, whose preparation stays owed. */
 export async function prepareGoals(goals: readonly Pick<GoalRef, "id">[]) {
+  const platform = await getRequestPlatform();
+
   const prepared = await Promise.all(
-    goals.map(async ({ id }) => ({ id, run: await prepareGoalOrReport(id) })),
+    goals.map(async ({ id }) => ({ id, run: await prepareGoalOrReport({ goalId: id, platform }) })),
   );
 
   return {
     generations: prepared.flatMap(({ id, run }) =>
-      run?.generationId ? [toGoalGeneration({ id, kind: run.kind }, run.generationId)] : [],
+      run ? [toGoalGeneration({ id, kind: run.kind }, run.generationId)] : [],
     ),
     research: prepared.flatMap(({ id, run }) =>
       run?.researchId ? [{ goalId: id, researchId: run.researchId }] : [],

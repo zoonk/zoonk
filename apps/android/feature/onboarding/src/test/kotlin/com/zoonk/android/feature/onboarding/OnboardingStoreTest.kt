@@ -232,6 +232,10 @@ class OnboardingStoreTest {
         assertNull(allowance("free", room, """{"limit":3,"used":2}""").heldGoals(active.take(2)))
         assertNull(allowance("free", room, """{"limit":3,"used":2}""").goalStartLimit())
 
+        // Pausing a goal wouldn't help here, so the cap that only waiting or subscribing lifts is the one said.
+        val noneThisMonth = """"dailyLimit":null,"rollingLimit":3,"totalLimit":null,"usedToday":0,"usedLast30Days":3,"usedTotal":3"""
+        assertTrue(allowance("free", noneThisMonth, """{"limit":3,"used":3}""").goalStartLimit() is GoalLimitReason.MonthlyGoals)
+
         val noneToday = """"dailyLimit":3,"rollingLimit":10,"totalLimit":null,"usedToday":3,"usedLast30Days":3,"usedTotal":3"""
         assertEquals(GoalLimitReason.ActiveGoals, allowance("free", noneToday, """{"limit":3,"used":3}""").goalStartLimit())
         assertEquals(GoalLimitReason.DailyGoals, allowance("free", noneToday, """{"limit":3,"used":2}""").goalStartLimit())

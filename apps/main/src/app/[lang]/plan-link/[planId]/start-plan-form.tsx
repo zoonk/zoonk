@@ -5,6 +5,7 @@ import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { useRouter } from "@/i18n/navigation";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -48,12 +49,14 @@ export function StartPlanForm({
         router.push("/plan");
       }
 
-      return result;
+      return result && "failure" in result && result.failure.status === "limitReached"
+        ? { failure: received(result.failure) }
+        : result;
     },
     null,
   );
 
-  const failure = state && "failure" in state ? state.failure : null;
+  const failure = useLiveLimit(state && "failure" in state ? state.failure : null);
   const blocked = isStartBlocked(failure);
 
   return (

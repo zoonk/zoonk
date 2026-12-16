@@ -146,7 +146,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "prepareMockSupply":
       return startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
     case "prepareGoal":
-      return prepareGoal(followUp.input.goalId);
+      return prepareGoal(followUp.input);
     case "prepareGoalLessons":
       await retryPlanConflicts(refreshPathStep, { goalId: followUp.input.goalId });
 

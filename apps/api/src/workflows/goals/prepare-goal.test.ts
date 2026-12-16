@@ -1,4 +1,5 @@
 import { POST as startCourseGoal } from "@/app/v1/courses/[courseId]/goals/route";
+import { POST as answerSetup } from "@/app/v1/goals/[goalId]/onboarding/answers/route";
 import { type Goal, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -76,7 +77,10 @@ describe(prepareGoal, () => {
 
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
 
-    await expect(prepareGoal(goal.id)).resolves.toMatchObject({ generationId: "wrun_goal" });
+    await expect(prepareGoal({ goalId: goal.id, platform: null })).resolves.toMatchObject({
+      generationId: "wrun_goal",
+    });
+
     expect(start).toHaveBeenCalledOnce();
   });
 
@@ -105,6 +109,22 @@ describe(prepareGoal, () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ id: goal.id });
     expect(startedWorkflows()).toStrictEqual([goalContentWorkflow]);
+  });
+
+  it("starts a goal left behind when the learner answers its setup", async () => {
+    const goal = await owedGoal({ details: { answered: [] } });
+    mockSession(goal.userId);
+
+    const response = await answerSetup(
+      new NextRequest(`http://localhost/v1/goals/${goal.id}/onboarding/answers`, {
+        body: JSON.stringify({ purpose: "overview", question: "purpose" }),
+        method: "POST",
+      }),
+      { params: Promise.resolve({ goalId: goal.id }) },
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ generationId: "wrun_goal" });
   });
 
   it("keeps a goal owed when its start fails, and starts it on the next pass", async () => {
@@ -163,7 +183,7 @@ describe(prepareGoal, () => {
       // oxlint-disable-next-line no-await-in-loop -- Each case reads the starts its own goal made.
       const goal = await owedGoal(attrs);
       // oxlint-disable-next-line no-await-in-loop -- Each case reads the starts its own goal made.
-      await prepareGoal(goal.id);
+      await prepareGoal({ goalId: goal.id, platform: null });
 
       expect(startedWorkflows()).toStrictEqual(starts);
     }
