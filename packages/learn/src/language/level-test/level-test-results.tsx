@@ -86,9 +86,16 @@ export function LevelResult({
   const action = useResultAction({ nextLesson: onRetake ? null : nextLesson, onboarding });
   const { lessonId } = action;
 
-  const title = result?.startLevel
-    ? t("Start at {level}", { level: label(result.startLevel) })
-    : t("Your {language} level", { language: languageName(targetLanguage) });
+  const startLevel = result?.startLevel;
+
+  const title = startLevel ? (
+    <>
+      <span aria-hidden="true">{t("Start at {level}", { level: startLevel })}</span>
+      <span className="sr-only">{t("Start at {level}", { level: label(startLevel) })}</span>
+    </>
+  ) : (
+    t("Your {language} level", { language: languageName(targetLanguage) })
+  );
 
   return (
     <TestOutcome

@@ -63,13 +63,6 @@ struct LineCrossingCanvas: View {
 
       if isMoved {
         VStack(alignment: .leading, spacing: 4) {
-          if let selected = fields.lines.first(where: { offsets[$0.id, default: 0] != 0 }) {
-            VStack(alignment: .leading, spacing: 4) {
-              Text("Your answer", tableName: "Player").typeStyle(.note).foregroundStyle(
-                .mutedForeground)
-              Text(verbatim: movedText(selected, offset: offsets[selected.id, default: 0]))
-            }
-          }
           changeRow(fields.yLabel, change: yChange)
           changeRow(fields.xLabel, change: xChange)
         }

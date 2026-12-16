@@ -223,11 +223,7 @@ struct ChallengeStepView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
               FlowLayout(spacing: 6, alignment: .firstTextBaseline, rowSpacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                  Text(meter.value, format: .number)
-                  Text("out of 100", tableName: "Player")
-                    .foregroundStyle(.mutedForeground)
-                }
+                Text(meter.value, format: .number)
                 if !decisions.isEmpty {
                   move(meter.change, of: meter.meter)
                 }
@@ -237,12 +233,11 @@ struct ChallengeStepView: View {
             .typeStyle(.body)
 
             Meter(value: Double(meter.value), total: 100, fill: .mutedForeground)
-              .accessibilityHidden(true)
-            (meter.meter.goodWhen == .high
-              ? Text("higher is better", tableName: "Player")
-              : Text("lower is better", tableName: "Player"))
-              .typeStyle(.meta)
-              .foregroundStyle(.mutedForeground)
+              .accessibilityElement()
+              .accessibilityLabel(
+                meter.meter.goodWhen == .high
+                  ? Text("higher is better", tableName: "Player")
+                  : Text("lower is better", tableName: "Player"))
           }
           .accessibilityElement(children: .combine)
         }

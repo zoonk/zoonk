@@ -347,6 +347,7 @@ internal fun ColumnScope.TestOutcome(
     enabled: Boolean = true,
     failed: Boolean = false,
     undo: PlacementUndoViewModel? = null,
+    spokenTitle: String? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     SetupContent {
@@ -355,6 +356,7 @@ internal fun ColumnScope.TestOutcome(
             if (restored != null) lessonsSkippedLine(0) else title,
             if (restored != null) restoredLessonsLine(restored) else lead,
             announceDescription = restored != null,
+            spokenTitle = spokenTitle.takeIf { restored == null },
         )
         content()
         TestActions(action, onAction, busy, enabled, failed, undo)

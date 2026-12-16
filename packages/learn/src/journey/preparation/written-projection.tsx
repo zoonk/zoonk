@@ -2,7 +2,6 @@
 
 import { type WrittenProjection } from "@zoonk/core/exams/scoring/written-points-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { EnterButton } from "../../_components/enter-button";
@@ -147,16 +146,12 @@ function ObjectiveSource({
 
   const label = () => {
     if (projection.objectiveSource === "short") {
-      const evidence = mocks
+      return mocks
         ? t(
             "{count, plural, one {From your last shorter mock exam} other {From your last # shorter mock exams}}",
             { count: mocks },
           )
         : t("From shorter mock exams");
-
-      return projection.max === null
-        ? evidence
-        : [evidence, t("Full mock exam needed for a combined score")].join(FACT_SEPARATOR);
     }
 
     return projection.objectiveSource === "full" ? t("From full mock exams") : source;

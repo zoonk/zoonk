@@ -5,7 +5,6 @@ import { BusyContent, Button, buttonVariants } from "@zoonk/ui/components/button
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   BookOpenIcon,
-  CheckIcon,
   EyeIcon,
   HandIcon,
   LightbulbIcon,
@@ -141,7 +140,6 @@ export function MistakeEntryCard({
   trueFalseLabels: TrueFalseLabels;
 }) {
   const { answerText } = useTrueFalseLabels(trueFalseLabels);
-  const t = useExtracted();
   const formatDate = useFormatMomentDate();
   const { snapshot } = mistake;
   const fixed = mistake.status === "fixed";
@@ -167,15 +165,6 @@ export function MistakeEntryCard({
       <MistakeStimulus continued={continued} snapshot={snapshot} />
 
       <QuestionTitle heading={false} text={snapshot.question} />
-
-      {fixed && !correct && (
-        <Eyebrow icon={<CheckIcon aria-hidden="true" />} tone="success">
-          {t({
-            description: "[mistake-status] A mistake the learner fixed in practice.",
-            message: "Fixed",
-          })}
-        </Eyebrow>
-      )}
 
       {(answer || correct) && (
         <AnswerPair

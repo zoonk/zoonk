@@ -229,7 +229,7 @@ function LongStopChips({ stop }: { stop: GoalStop }) {
       {stop.questions && (
         <span className={CHIP_CLASS}>{questionCount(stop.questions, stop.kind)}</span>
       )}
-      {stop.summary && (
+      {stop.summary && !stop.questions && (
         <span
           className={cn(CHIP_CLASS, "h-auto min-h-5.5 max-w-full py-1 leading-snug wrap-anywhere")}
         >

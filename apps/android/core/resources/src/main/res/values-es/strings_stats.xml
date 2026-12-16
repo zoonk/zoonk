@@ -6,7 +6,6 @@
   "stats_answer_count": "630f395bfc2c8194def59ba664962e82c76153d2742ebc831bd82f514ba33512",
   "stats_answer_more": "4b2ceabd8df8974111852e315072b2c43c220867bb9d0f07b0bd52b643381c49",
   "stats_answers_to_count": "15f51156f9067ada03523768a117d40cd86f1255894045f94a4689c86eb1fcc4",
-  "stats_battery": "efe751c2afcb4ab98dc104ce8c2dfa4557151710d72d1b2365365ce5705b7f3e",
   "stats_belt_at": "b38e2e189de5f955d27d34e51faac22fd0a5ad7b98be495b45e605c0953e9b70",
   "stats_belt_black": "11e1613f370908bb83e1d225e6abaf77777ecb167cd13dd7aee67cdcba6f818a",
   "stats_belt_blue": "94bf3ea52e3a53960709ceeb9be153dbcf891a17d27334f68d982b0b7b791173",
@@ -48,7 +47,6 @@
   "stats_level_readout": "49081031384cef564720d6f65b405809f33b8de20ea8c71a2461260a346615e6",
   "stats_more": "3c9b415621969a20d3937c6cdeed6aa58b9fc2a2686926306e935d3b09069dc3",
   "stats_morning": "d7e399f5c196ac79d79b3d388364feeb5d1fcca0e5f513bc1ff65f3f9305bfea",
-  "stats_next_level": "cf1014b7392d7667663e9e97ac099ae9b27394e711aaea99aabe69e969db84e5",
   "stats_night": "65629ca6bc00acda94ef12ea600740c4f29f8f658a8ee428092899df5083ca54",
   "stats_no_answers": "65dc192d7fa09e784cbaff201d7ec6650aa62da3d3902434feab9b1584d0324c",
   "stats_no_energy": "05320e5c748718ae75ff70a2382d1e5c66ccb0889456c67406b066fdd615d651",
@@ -92,8 +90,6 @@
     <string name="stats_best_day">Mejor día</string>
     <string name="stats_best_days">Mejores días</string>
     <string name="stats_similar">Puntajes similares</string>
-    <string name="stats_battery">Las respuestas correctas cargan la batería de tu compa.</string>
-    <string name="stats_next_level">Siguiente nivel %1$s</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Por día</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->

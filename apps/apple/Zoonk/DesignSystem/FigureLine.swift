@@ -7,6 +7,7 @@ import SwiftUI
 struct FigureLine: View {
   let text: AttributedString
   var figure: TypeStyle = .momentReadout
+  private var said: String?
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
@@ -16,7 +17,23 @@ struct FigureLine: View {
     self.figure = figure
   }
 
+  /// A share over its meter: the number alone, with what it measures for VoiceOver.
+  init(share: String, said: AttributedString) {
+    var number = AttributedString(share)
+    number.inlinePresentationIntent = .stronglyEmphasized
+    text = number
+    self.said = String(said.characters)
+  }
+
   var body: some View {
+    if let said {
+      line.accessibilityLabel(Text(verbatim: said))
+    } else {
+      line
+    }
+  }
+
+  private var line: Text {
     var environment = EnvironmentValues()
     environment.dynamicTypeSize = dynamicTypeSize
     environment.legibilityWeight = legibilityWeight

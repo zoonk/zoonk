@@ -19,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -140,11 +142,19 @@ internal fun LessonListRow(
     onOpen: () -> Unit,
     leading: (@Composable () -> Unit)? = null,
     available: Boolean = true,
+    spokenDetail: String? = null,
 ) {
+    val shown = listRowDescription(detail)
+    val supporting: (@Composable () -> Unit)? =
+        if (shown != null && spokenDetail != null) {
+            { Box(Modifier.clearAndSetSemantics { contentDescription = spokenDetail }) { shown() } }
+        } else {
+            shown
+        }
     if (!available) {
         ListRow(
             headline = { Text(title) },
-            supporting = listRowDescription(detail),
+            supporting = supporting,
             leading = leading,
             trailing = { LessonRowBookmarkSpace() },
         )
@@ -153,7 +163,7 @@ internal fun LessonListRow(
     LessonSaveRow(saved, onToggle) { longPressLabel, onLongPress ->
         ListRow(
             headline = { Text(title) },
-            supporting = listRowDescription(detail),
+            supporting = supporting,
             leading = leading,
             onClick = onOpen,
             onLongClickLabel = longPressLabel,

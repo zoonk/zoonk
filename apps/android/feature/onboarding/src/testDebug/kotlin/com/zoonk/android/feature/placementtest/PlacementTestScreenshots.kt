@@ -520,7 +520,7 @@ class PlacementTestScreenshots(
         if (waysOut) compose.onNodeWithContentDescription(appString(R.string.task_leave)).tapForRender()
         capture(name)
         if (captureUndo) {
-            compose.onNodeWithText(appString(R.string.placementtest_restore)).tapForRender()
+            compose.onNodeWithText(appString(R.string.plan_undo)).tapForRender()
             compose.onNodeWithText(undone).assertExists()
             capture("$name-undo")
         }

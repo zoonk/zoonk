@@ -17,11 +17,8 @@ export function LevelValue({ progress: { level, target } }: { progress: Language
   const t = useExtracted();
 
   return (
-    <span className="flex flex-col gap-1">
-      <span className="text-muted-foreground text-sm font-medium tracking-normal">
-        {t("Lesson level")}
-      </span>
-      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <>
+      <span aria-hidden="true">
         {level ? (
           level.label
         ) : (
@@ -30,11 +27,16 @@ export function LevelValue({ progress: { level, target } }: { progress: Language
           </span>
         )}
         {target && (
-          <span className="text-muted-foreground text-base tracking-normal">
-            {t("Goal {level}", { level: target.label })}
+          <span className="text-muted-foreground text-base tracking-normal whitespace-nowrap">
+            {" → "}
+            {target.label}
           </span>
         )}
       </span>
-    </span>
+      <span className="sr-only">
+        {t("Lesson level")} {level ? level.label : <NoLessonLevel />}
+        {target && `, ${t("Goal {level}", { level: target.label })}`}
+      </span>
+    </>
   );
 }

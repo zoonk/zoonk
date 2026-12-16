@@ -51,6 +51,7 @@
   "goalcontent_save_failed": "f2049dfc1380366e635081db0221f12cae5ec25a80e2e4f215c10397ce212c85",
   "goalcontent_score_share": "662f433df4616dd0e3678e9f9e22016957018610ee5984fbe99b8e64d809f24e",
   "goalcontent_see_all": "d15382a6e1855dca0077f291de8574b440f0a3e45c8ed34efe852c8457d68a7f",
+  "goalcontent_share_of_exam": "37ebcb387da2021d5be4b7d9e22ab95ff4596936b6f57da87d9e5161031acff7",
   "goalcontent_shared_exams_counted": "cd465353242facc74f29e44eeaddbd536294d2d2566ee0705e5c892d679feb52",
   "goalcontent_shared_exams_named": "4361acd4e78d3f12dbc32198aeeee66c7620536564e456f50a14b65d8be36707",
   "goalcontent_shared_exams_practice": "97e25e774f881834d3496ef85dd1c444efe39d36c7d338e98dd62a57874ccc26",
@@ -150,6 +151,8 @@
         <item quantity="other">%d sınavla da ortak</item>
     </plurals>
     <string name="goalcontent_from_material">Materyalinden</string>
+    <!-- How much of the exam a subject is: "20% of the exam". -->
+    <string name="goalcontent_share_of_exam">Sınavdaki payı: %1$s</string>
     <string name="goalcontent_score_share">Final puana katkı: %1$s</string>
     <string name="goalcontent_pass_required">Geçmek şart</string>
     <plurals name="goalcontent_topics_known_skipped">

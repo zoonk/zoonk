@@ -301,7 +301,6 @@ describe("exact lesson mistake practice", () => {
     openPractice(null, {}, bankQuestion("multipleChoice"), undefined, { progress });
 
     await expect.element(page.getByRole("progressbar", { name: "Question 2 of 2" })).toBeVisible();
-    await expect.element(page.getByText("2 / 2", { exact: true })).toBeVisible();
 
     await expect
       .element(page.getByRole("button", { name: "I don’t know yet" }))
@@ -598,8 +597,8 @@ describe("the end of a mistake practice run", () => {
     await answerAndContinue();
     await page.getByRole("button", { name: "Try again" }).click();
 
-    await expect.element(page.getByText("1 of 2 right")).toBeVisible();
     await expect.element(page.getByText("1 mistake fixed")).toBeVisible();
+    await expect.element(page.getByText("1 of 2 right")).not.toBeInTheDocument();
 
     expect(finish).toHaveBeenLastCalledWith({
       answerIds: ["earlier", "saved-answer"],

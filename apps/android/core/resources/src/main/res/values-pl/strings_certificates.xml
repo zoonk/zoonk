@@ -74,7 +74,6 @@
   "certificates_see_full": "4800aae572b87a2a7cbbed4ce54e68a061e1d52f192da91c07abe6614588df2a",
   "certificates_share": "dcfcf6a13d789b6f2ef1ac7915646a63265f438b98256508e98d04b1bd776d37",
   "certificates_study": "6cd64e1f0f25efdf89bc1235a2c27c7000f7d66ffe046355a1c18ae3a156e7cd",
-  "certificates_tested_out": "b05eba4a02faee87cf21975017e6c496e6cb7abfcff32f2108bcbcdb2d46af4e",
   "certificates_title": "28b3e99cab61d01238f1f0266858ac40f4727e64cc98e1bdc9225f0e350c67a0",
   "certificates_topics_covered": "43899ea75e1f3d160f5d4795b1cb3d2fab3afab73dcc5fb79e90f4024d3cf3b3",
   "certificates_verified": "cbf0672d4bfd0e66f3d26f6baf3b2f0c32b1b245d7a99737fc7645f0e38e70af",
@@ -93,7 +92,6 @@
     <string name="certificates_continue_learning">Ucz się dalej</string>
     <string name="certificates_finish">Ukończ poziom lub plan</string>
     <string name="certificates_study">Przerób co najmniej połowę lekcji</string>
-    <string name="certificates_tested_out">Lekcje pominięte w teście nie liczą się jako przerobione.</string>
     <string name="certificates_challenges">Wygraj wymagane wyzwania</string>
     <string name="certificates_gate_title">Certyfikaty wymagają subskrypcji</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->

@@ -42,7 +42,7 @@ internal fun MistakesTally(
     val locale = currentLocale()
     val number = formatNumber(open.toDouble(), locale)
     val fixedNumber = formatNumber(fixed.toDouble(), locale)
-    val fixedCount = pluralStringResource(R.plurals.story_mistakes_fixed, fixed.toInt(), fixed)
+    val fixedCount = pluralStringResource(R.plurals.mistakes_fixed_count, fixed.toInt(), fixedNumber)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(

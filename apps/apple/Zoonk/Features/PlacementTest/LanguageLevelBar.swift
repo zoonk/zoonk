@@ -59,6 +59,7 @@ struct LanguageLevelBar: View {
 struct LanguageLevelRanges: View {
   let ranges: [String: LevelRange]?
   var stacked = false
+  var start: (skill: String, level: String)?
 
   var body: some View {
     Grid(horizontalSpacing: 16, verticalSpacing: 0) { rows }
@@ -80,18 +81,21 @@ struct LanguageLevelRanges: View {
   private func row(_ skill: LevelTest.Skill) -> some View {
     let range = ranges?[skill.rawValue]
 
+    let starts = range != nil && start?.skill == skill.rawValue
     let name = Text(verbatim: languageSkillName(skill.rawValue))
       .typeStyle(.meta.weight(.medium))
       .accessibilityLabel(
-        range.map { Text(PlacementTestCopy.skillRange(skill, $0)) }
-          ?? Text(
-            verbatim: [languageSkillName(skill.rawValue), String(localized: TestCopy.notTested)]
-              .joinedFacts()))
+        Text(
+          verbatim: [
+            languageSkillName(skill.rawValue),
+            range.map(PlacementTestCopy.spokenRange) ?? String(localized: TestCopy.notTested),
+            starts ? startDescription(skill) : nil,
+          ].compactMap(\.self).joinedFacts()))
 
     if stacked { name.gridCellColumns(2).padding(.top, 8) }
     GridRow {
       if !stacked { name.gridColumnAlignment(.leading) }
-      LanguageLevelBar(value: .range(range))
+      LanguageLevelBar(value: .range(range), start: starts ? start?.level : nil)
         .frame(minHeight: 44)
         .frame(minWidth: 32, maxWidth: .infinity)
 
@@ -111,5 +115,11 @@ struct LanguageLevelRanges: View {
           .accessibilityHidden(true)
       }
     }
+  }
+
+  private func startDescription(_ skill: LevelTest.Skill) -> String {
+    skill == .reading
+      ? String(localized: "Your reading answers set the starting level.", table: "Onboarding")
+      : String(localized: "Your listening answers set the starting level.", table: "Onboarding")
   }
 }

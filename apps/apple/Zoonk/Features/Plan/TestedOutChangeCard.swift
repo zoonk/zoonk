@@ -31,7 +31,7 @@ struct TestedOutChangeCard: View {
 
           if change.canUndo {
             BusyButton(isBusy: isSaving, icon: .undo, action: onUndo) {
-              Text("Restore lessons", tableName: "Onboarding")
+              Text("Undo", tableName: "Plan")
             }
             .buttonStyle(.outline)
             .controlSize(.small)

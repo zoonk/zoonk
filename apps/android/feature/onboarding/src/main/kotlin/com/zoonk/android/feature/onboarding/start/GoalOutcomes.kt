@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -54,10 +55,17 @@ internal fun OnboardingHeading(
     title: String,
     description: String? = null,
     announceDescription: Boolean = false,
+    spokenTitle: String? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Each step swaps the whole screen: naming it as a pane makes TalkBack say which one arrived.
-        StepTitle(title, Modifier.pageTitle().semantics { paneTitle = title })
+        StepTitle(
+            title,
+            Modifier.pageTitle().semantics {
+                paneTitle = spokenTitle ?: title
+                spokenTitle?.let { contentDescription = it }
+            },
+        )
         if (description != null) {
             Text(
                 text = description,

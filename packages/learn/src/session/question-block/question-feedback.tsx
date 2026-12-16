@@ -14,7 +14,6 @@ import {
   type Verdict,
   VerdictBar,
   VerdictBarAnswer,
-  VerdictBarCount,
   VerdictBarHeader,
   VerdictBarReason,
   VerdictBarVerdict,
@@ -22,7 +21,6 @@ import {
 } from "../../_components/verdict-bar";
 import { VerdictBarEnd } from "../../_components/verdict-bar-end";
 import { VerdictExplainRow } from "../../_components/verdict-explain";
-import { useCountOf } from "../../_utils/count-of";
 import { useAppLocale } from "../../_utils/locale";
 import { getVerdictReason } from "../../_utils/verdict-reason";
 import { ItemLine, ItemText } from "../../questions/item-text";
@@ -164,15 +162,6 @@ function getVerdict({ answer, feedback }: CheckedQuestion): Verdict {
   return "dontKnow" in answer ? "sampleAnswer" : "incorrect";
 }
 
-export function correctedMatchTotal({ answer, feedback, question }: CheckedQuestion): number {
-  return !isWordBoard(question) &&
-    feedback.isCorrect &&
-    "misses" in answer &&
-    answer.misses?.length === 1
-    ? (question.key?.length ?? 0)
-    : 0;
-}
-
 export function getQuestionTone(checked: CheckedQuestion): VerdictTone {
   return VERDICT_TONE[getVerdict(checked)];
 }
@@ -268,17 +257,12 @@ export function QuestionVerdict({
       });
 
   const { reason } = getVerdictReason({ feedback: checked.feedback.explanation, language: locale });
-  const countOf = useCountOf();
-  const total = correctedMatchTotal(checked);
 
   return (
     <VerdictBar aria-label={t("Answer feedback")} tone={getQuestionTone(checked)}>
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={getVerdict(checked)} />
-        <VerdictBarEnd>
-          {total > 1 && <VerdictBarCount>{countOf(total - 1, total)}</VerdictBarCount>}
-          {end}
-        </VerdictBarEnd>
+        <VerdictBarEnd>{end}</VerdictBarEnd>
       </VerdictBarHeader>
 
       {line && <VerdictBarAnswer>{line}</VerdictBarAnswer>}

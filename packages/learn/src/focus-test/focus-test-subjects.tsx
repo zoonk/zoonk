@@ -97,13 +97,6 @@ export function FocusComparison({
 
   return (
     <>
-      {focus.suggestionChanged !== undefined && (
-        <p className="text-muted-foreground text-sm">
-          {focus.suggestionChanged
-            ? t("Your answers changed the suggested focus.")
-            : t("The suggested focus stayed the same.")}
-        </p>
-      )}
       <FocusSubjects rows={focus.rows} subjects={subjects} />
       {focus.currentSubjects?.length && !applied ? (
         <div className="flex flex-col gap-1">
