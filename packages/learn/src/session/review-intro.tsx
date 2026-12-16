@@ -86,13 +86,13 @@ export function ReviewIntro() {
       >
         <ListGroup>
           <IntroRow
-            description={t("Each idea you study comes back right before you'd start to forget it.")}
+            description={t("Each idea you study comes back right before you’d start to forget it.")}
             icon={<HourglassIcon />}
             title={t("Just before you forget")}
           />
           <IntroRow
             description={t(
-              "Get it right and it returns in days, then weeks, then months. Miss it and it's back sooner.",
+              "Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner.",
             )}
             icon={<CalendarClockIcon />}
             title={t("Right answers wait longer")}

@@ -36,7 +36,7 @@ async function TutorHero() {
         <Stage
           key="why"
           notes={[
-            { at: 0.26, side: "left", text: t("It sees the question you're on") },
+            { at: 0.26, side: "left", text: t("It sees the question you’re on") },
             { at: 0.6, side: "left", text: t("And the answer you picked") },
             { at: 0.42, side: "right", text: t("It explains with the same numbers") },
             { at: 0.86, side: "right", text: t("Then ask whatever comes next") },
@@ -46,14 +46,14 @@ async function TutorHero() {
             {[
               <Plate
                 alt={t(
-                  "A lesson's question on percent change, a town growing from 40,000 to 50,000 people, with the learner's answer picked.",
+                  "A lesson’s question on percent change, a town growing from 40,000 to 50,000 people, with the learner’s answer picked.",
                 )}
                 key="question"
                 name="tutorHeroQuestion"
               />,
               <Plate
                 alt={t(
-                  "The tutor answering why a percent change divides by where it started, with the same town's numbers.",
+                  "The tutor answering why a percent change divides by where it started, with the same town’s numbers.",
                 )}
                 key="why"
                 name="tutorHeroWhy"
@@ -64,7 +64,7 @@ async function TutorHero() {
         <Stage
           key="business"
           notes={[
-            { at: 0.3, side: "left", text: t("It sees the lesson you're on") },
+            { at: 0.3, side: "left", text: t("It sees the lesson you’re on") },
             { at: 0.5, side: "right", text: t("It answers about your own case") },
             { at: 0.86, side: "right", text: t("Then ask whatever comes next") },
           ]}
@@ -72,7 +72,7 @@ async function TutorHero() {
           <Pair>
             {[
               <Plate
-                alt={t("A lesson's screen on where a business's first customers come from.")}
+                alt={t("A lesson’s screen on where a business’s first customers come from.")}
                 key="lesson"
                 name="tutorHeroLesson"
               />,
@@ -102,19 +102,19 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
   return {
     closing: example,
     description: t(
-      "Ask Zoonk's personal tutor about the exercise you're on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free.",
+      "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free.",
     ),
     example,
     headline: t.rich({
       description:
         "The Personal tutor page's headline: in a lesson, you can ask about the exercise on screen. <em> marks the highlighted phrase.",
-      message: "Ask about the question <em>you're on.</em>",
+      message: "Ask about the question <em>you’re on.</em>",
       values: { em },
     }),
     hero: <TutorHero />,
     ideas: [
       {
-        headline: t("Didn't click? Ask it another way."),
+        headline: t("Didn’t click? Ask it another way."),
         label: t({
           description: "The word beside an idea's number: asking the tutor again, differently.",
           message: "Another way",
@@ -184,9 +184,9 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
       description:
         "The Personal tutor page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>Getting stuck is where most people stop.</b> A textbook can't tell which line lost you, and at 11 pm there's nobody to ask. <b>Now there is.</b>",
+        "<b>Getting stuck is where most people stop.</b> A textbook can’t tell which line lost you, and at 11 pm there’s nobody to ask. <b>Now there is.</b>",
       values: { b },
     }),
-    title: t("Personal tutor: ask about the exercise you're on | Zoonk"),
+    title: t("Personal tutor: ask about the exercise you’re on | Zoonk"),
   };
 }

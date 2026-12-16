@@ -70,7 +70,7 @@ export function GoalEntry({
         <PageSectionTitle className={host.titleClassName}>{t("Start a goal")}</PageSectionTitle>
       ) : (
         <OnboardingHeading>
-          <OnboardingTitle>{t("What's your goal?")}</OnboardingTitle>
+          <OnboardingTitle>{t("What’s your goal?")}</OnboardingTitle>
           {fromSharedPlan && (
             <OnboardingDescription>
               {t("Your plan starts from the plan someone shared with you.")}

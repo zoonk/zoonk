@@ -46,8 +46,8 @@ function WritingNextStep({
         quote={null}
         text={
           lines
-            ? t("Graders stop at line {lines}, so the rest isn't read.", { lines: String(lines) })
-            : t("Graders stop at the line limit, so the rest isn't read.")
+            ? t("Graders stop at line {lines}, so the rest isn’t read.", { lines: String(lines) })
+            : t("Graders stop at the line limit, so the rest isn’t read.")
         }
         title={
           lines

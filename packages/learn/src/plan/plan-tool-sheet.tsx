@@ -29,15 +29,15 @@ function useToolChoices(): Choice<ToolChoice>[] {
   const t = useExtracted();
 
   return [
-    { description: t("You'll practice on your own device."), label: t("I have it"), value: "have" },
+    { description: t("You’ll practice on your own device."), label: t("I have it"), value: "have" },
     {
       description: t("A short lesson shows how, right before you need it."),
-      label: t("I'll set it up"),
+      label: t("I’ll set it up"),
       value: "setup",
     },
     {
-      description: t("You'll practice with examples instead."),
-      label: t("I won't use it"),
+      description: t("You’ll practice with examples instead."),
+      label: t("I won’t use it"),
       value: "none",
     },
   ];
@@ -94,7 +94,7 @@ function ToolChoiceForm({ onClose, tool }: { onClose: () => void; tool: PlanTool
     return (
       <DrawerContent>
         <WritingWait
-          hint={t("Your plan updates as soon as it's ready.")}
+          hint={t("Your plan updates as soon as it’s ready.")}
           kind="setupLesson"
           writing={writing}
         />

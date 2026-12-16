@@ -839,7 +839,7 @@ describe("lesson question answer route", () => {
     await Promise.all(afterTasks);
 
     const confirmation =
-      "I've put the change to your plan below. Nothing changes until you apply it.";
+      "I’ve put the change to your plan below. Nothing changes until you apply it.";
 
     expect(body).toContain('"type":"data-plan-change"');
     expect(body).not.toContain('"type":"data-tool-offer"');

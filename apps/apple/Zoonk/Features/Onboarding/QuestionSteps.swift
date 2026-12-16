@@ -470,7 +470,7 @@ private struct CountryQuestion: View {
       StepHeader(
         subject: subject,
         title: isExam
-          ? Text("Which country's exam is it?", tableName: "Onboarding")
+          ? Text("Which country’s exam is it?", tableName: "Onboarding")
           : Text(
             "Which country should your lessons be about?", tableName: "Onboarding",
             comment: "Onboarding question for a goal whose content changes from country to country"),
@@ -830,7 +830,7 @@ private struct RoleQuestion: View {
             text: $role, limit: onboardingAnswerLimit)
           LabeledField(
             label: Text(
-              "What you'll use it for", tableName: "Onboarding",
+              "What you’ll use it for", tableName: "Onboarding",
               comment: "Box for what the learner uses the subject for at work"),
             prompt: Text(
               "E.g., reports, A/B tests", tableName: "Onboarding", comment: "Example uses at work"),
@@ -1073,7 +1073,7 @@ private struct DateQuestion: View {
           skipLabel: booked
             ? Text("Not booked yet", tableName: "Onboarding")
             : Text(
-              "I don't know yet", tableName: "Onboarding",
+              "I don’t know yet", tableName: "Onboarding",
               comment: "Answers the exam date question: the learner doesn't know the date yet"),
           skipIcon: .skip
         ) {
@@ -1465,7 +1465,7 @@ enum OwnLevel: String {
     switch self {
     case .none:
       LocalizedStringResource(
-        "Nothing, I'm just starting", table: "Onboarding", comment: "Level choice")
+        "Nothing, I’m just starting", table: "Onboarding", comment: "Level choice")
     case .basic:
       LocalizedStringResource("The basics", table: "Onboarding", comment: "Level choice")
     case .intermediate:
@@ -1507,7 +1507,7 @@ enum LevelChoices {
         value: OwnLevel.advanced.rawValue,
         label: title(OwnLevel.advanced.label),
         detail: Text(
-          "Only what's new or hard", tableName: "Onboarding", comment: "Level choice detail")),
+          "Only what’s new or hard", tableName: "Onboarding", comment: "Level choice detail")),
       .init(
         value: quickTest,
         label: title(

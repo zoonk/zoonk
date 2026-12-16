@@ -212,7 +212,7 @@ test.describe("A lesson that isn't written yet", () => {
     const retry = page.getByRole("button", { name: "Try again" });
 
     await expect(
-      page.getByRole("status").filter({ hasText: "We couldn't get this lesson ready" }),
+      page.getByRole("status").filter({ hasText: "We couldn’t get this lesson ready" }),
     ).toBeVisible();
 
     await expectHydrated(retry);

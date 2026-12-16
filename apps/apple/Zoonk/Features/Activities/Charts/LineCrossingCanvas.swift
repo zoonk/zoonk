@@ -476,7 +476,7 @@ extension LineCrossingFields {
   func movedText(_ line: LineCrossingFields.Line, offset: Double) -> String {
     guard offset != 0 else {
       return String(
-        localized: "\(line.label) hasn't moved.", table: "ActivitiesCharts")
+        localized: "\(line.label) hasn’t moved.", table: "ActivitiesCharts")
     }
 
     switch LineCrossingModel.direction(of: offset, axis: axis) {

@@ -24,7 +24,7 @@ async function SubjectBody({ params }: Props) {
         <title>{`${t("Plan")} | Zoonk`}</title>
         <LearnNoGoal
           bar={<JourneyPageBar root={Boolean(session)} />}
-          description={t("What you'll study until your goal, and what it covers.")}
+          description={t("What you’ll study until your goal, and what it covers.")}
           next={`/plan/${key}`}
           title={t("Plan")}
         />
