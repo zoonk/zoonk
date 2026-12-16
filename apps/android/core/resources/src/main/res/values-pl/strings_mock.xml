@@ -71,7 +71,6 @@
   "mock_speaking_hand_in_done": "b20236f75753a643afbe48a7d9129dfd5e3d5ec0722175d3997ce36f10a3ed6c",
   "mock_speaking_hand_in_left": "00d989f3b2f80ff6cb2e16fe96b19c33313087fa2af77c53e898bce9a0641f6e",
   "mock_speaking_intro": "ed9d73f0d0ab91836821db5711a6eddc887b961acd2140be3cf9b516b0f295ad",
-  "mock_speaking_left": "21df75b02aecf93f7c68e1a09866ba02f5cf305302e6956fe751e9278d841673",
   "mock_speaking_paper_opens": "8f1e5057ab010996c947d2e6ac34cd985434714277697e97e6264e0583f145b3",
   "mock_speaking_start": "0f9317817c0dd8ac48f3cd47e0e60afe00d4f797711caabc6e31d25af3c17894",
   "mock_speaking_start_task": "63ef142f750249e910f50f056d5459fb43d7e40f46e4200225fb850c2d9d1c68",
@@ -273,8 +272,6 @@
     <string name="mock_speaking_paper_opens">Twój arkusz do części ustnej otworzy się, gdy tylko będzie gotowy.</string>
     <string name="mock_speaking_writing_paper">Przygotowujemy twój arkusz do części ustnej</string>
     <string name="mock_speaking_writing_paper_phase">Przygotowujemy kartę do każdego zadania</string>
-    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Wykonaj zadania po kolei. Każde z nich to rozmowa.</string>
     <string name="mock_speaking_all_done">Wszystkie zadania są ukończone. Oddaj tę część, by przejść dalej.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Zadanie %1$d · %2$s</string>

@@ -6056,65 +6056,6 @@
         }
       }
     },
-    "Do the tasks in order. Each one is a call." : {
-      "comment" : "Mock speaking tasks still to do",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mach die Aufgaben der Reihe nach. Jede Aufgabe ist ein Gespräch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haz las tareas en orden. Cada una es una llamada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fais les tâches dans l’ordre. Un appel par tâche."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Svolgi i compiti in ordine. Ognuno è una conversazione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タスクを順番に進めてください。タスクごとに会話練習をします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "과제를 순서대로 하세요. 과제마다 한 번씩 대화해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wykonaj zadania po kolei. Każde z nich to rozmowa."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faça as tarefas em ordem. Cada uma é uma conversa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bölümleri sırayla tamamla. Her biri bir sohbet."
-          }
-        }
-      }
-    },
     "Doesn’t count toward the total" : {
       "comment" : "A qualifying test that only has to reach its minimum",
       "localizations" : {
@@ -11079,6 +11020,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şimdi başla"
+          }
+        }
+      }
+    },
+    "Start task %lld" : {
+      "comment" : "Spoken name of a speaking task's Start button, such as “Start task 2”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe %lld starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar la tarea %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer la tâche %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia il compito %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスク%lldを始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld번 과제 시작하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij zadanie %lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar tarefa %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. bölüme başla"
           }
         }
       }

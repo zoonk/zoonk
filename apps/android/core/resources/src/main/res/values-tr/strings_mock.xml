@@ -71,7 +71,6 @@
   "mock_speaking_hand_in_done": "553fb37607d245056e1920d8b40562bc4ecbd5ff95e5841e61fee92408aea190",
   "mock_speaking_hand_in_left": "d37e7313594ab804919367bf43cd5e208ab8ef040feff9b5788cfd492e370f09",
   "mock_speaking_intro": "716984746be5a82af0314c2adb7c51a2acaa0350f7773b3bc01fcaff1733bec2",
-  "mock_speaking_left": "2ad07901cba65bbccf9c0961487c09813ddd8ad72fb175790cea754df9cf454c",
   "mock_speaking_paper_opens": "f21f72981e3ab67e0336664e84424e7b9953785e79fe15ff5391b11ead245934",
   "mock_speaking_start": "2a8b85631d8a773abad72fcd7e6179f6dd90c60030af2caf1d390f3177362125",
   "mock_speaking_start_task": "bd49a60e2540c0627481de667ee285d983e4fb3173b7cd443ad7bc5505b94174",
@@ -251,8 +250,6 @@
     <string name="mock_speaking_paper_opens">Konuşma oturumun hazır olur olmaz açılır.</string>
     <string name="mock_speaking_writing_paper">Konuşma sınavı kâğıdını hazırlıyoruz</string>
     <string name="mock_speaking_writing_paper_phase">Her bölüm için bir kart hazırlanıyor</string>
-    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Bölümleri sırayla tamamla. Her biri bir sohbet.</string>
     <string name="mock_speaking_all_done">Tüm bölümler tamamlandı. Devam etmek için bu oturumu teslim et.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">%1$d. bölüm · %2$s</string>

@@ -71,7 +71,6 @@
   "mock_speaking_hand_in_done": "0a502e57cb11933655c75c2b09654bce560c867215e68d49b6205c35d0eb78bd",
   "mock_speaking_hand_in_left": "2814adf48cff7cd60382e8228bc63db9c59990fd00c43c320b123a4f099efcf5",
   "mock_speaking_intro": "f7154c47a2c74ed693c63ebad4fd8f181b69f6231f620abdb9dbf597f5d40a0a",
-  "mock_speaking_left": "f79d948b3904d6c5e5ee205cbb53107aa4cadb9480b3d71aa3c95603a33a38ef",
   "mock_speaking_paper_opens": "09e40f0e2c17e4e71f3b20846ca9d9c70f588c155ac3ffbb2de3cd9419459017",
   "mock_speaking_start": "3ab931d2f7a35df9f897400815390e122b842a5a9ca977eb6a72c849081c67e0",
   "mock_speaking_start_task": "ac528f9b96bd1808ac43e742180b5a7af96c1d058b2cdff0337b3294c31aaf66",
@@ -262,8 +261,6 @@
     <string name="mock_speaking_paper_opens">Ton épreuve d’expression orale s’ouvrira dès qu’elle sera prête.</string>
     <string name="mock_speaking_writing_paper">Préparation de ton épreuve d’expression orale</string>
     <string name="mock_speaking_writing_paper_phase">Préparation d’une fiche pour chaque tâche</string>
-    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Fais les tâches dans l’ordre. Un appel par tâche.</string>
     <string name="mock_speaking_all_done">Toutes les tâches sont terminées. Rends cette partie pour continuer.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Tâche %1$d · %2$s</string>

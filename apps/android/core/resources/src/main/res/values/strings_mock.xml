@@ -146,8 +146,6 @@
     <string name="mock_speaking_paper_opens">Your speaking paper opens as soon as it’s ready.</string>
     <string name="mock_speaking_writing_paper">Writing your speaking paper</string>
     <string name="mock_speaking_writing_paper_phase">Writing a card for each task</string>
-    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Do the tasks in order. Each one is a call.</string>
     <string name="mock_speaking_all_done">Every task is done. Hand in this section to go on.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Task %1$d · %2$s</string>

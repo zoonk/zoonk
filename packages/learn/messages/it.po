@@ -7859,9 +7859,9 @@ msgstr "{count, plural, =0 {# pronti per esercitarti} one {# pronto per esercita
 
 #. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.
 #: src/mistakes/mistakes-tally.tsx
-msgctxt "YVZ2Ms"
-msgid "{count, number} fixed"
-msgstr "Corretti: {count, number}"
+msgctxt "xTxSxo"
+msgid "{count, plural, one {# fixed} other {# fixed}}"
+msgstr "{count, plural, one {# corretto} other {# corretti}}"
 
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 #: src/mistakes/mistakes-tally.tsx
@@ -8831,9 +8831,9 @@ msgid "Task {number, number} · {time}"
 msgstr "Compito {number, number} · {time}"
 
 #: src/mock/mock-speaking.tsx
-msgctxt "xdlBRi"
-msgid "Do the tasks in order. Each one is a call."
-msgstr "Svolgi i compiti in ordine. Ognuno è una conversazione."
+msgctxt "oSNheC"
+msgid "Start task {number, number}"
+msgstr "Inizia il compito {number, number}"
 
 #: src/mock/mock-speaking.tsx
 msgctxt "fSmt4A"

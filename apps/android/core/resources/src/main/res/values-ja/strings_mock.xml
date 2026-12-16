@@ -71,7 +71,6 @@
   "mock_speaking_hand_in_done": "0518b07afb5ae7b07296c2fef6f34fc3a6205c39d24c696a24ff322d844c06ec",
   "mock_speaking_hand_in_left": "4a949a01511aebb158cd234ceaaec8f65021d904b62ce91cf4d74202407e9498",
   "mock_speaking_intro": "4fe0253d13627aac3339162b61c8284103402f4e5cb8fc91f0a9b0cfc30acbe0",
-  "mock_speaking_left": "3076ab8de5fdb75974c311276d93c140658a5e27da6dfc3a7e7cd1e2dc3d8e18",
   "mock_speaking_paper_opens": "0d67433ed145750eb1fa1bcd32178ccd6d44ca28c1fabdf54c3f620e8de510ec",
   "mock_speaking_start": "74af07b479b9d2503e217904c95534b84ba089f6074fa4be9fd0161a00cf2dc0",
   "mock_speaking_start_task": "ba9b56b7c9b640c57c7d9c2130daa69d5c104fc8b16b115a9fb9d69ad19c58f8",
@@ -240,8 +239,6 @@
     <string name="mock_speaking_paper_opens">準備ができ次第、スピーキングのパートが自動で開きます。</string>
     <string name="mock_speaking_writing_paper">スピーキングの試験問題を作成しています</string>
     <string name="mock_speaking_writing_paper_phase">タスクごとのカードを作成しています</string>
-    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">タスクを順番に進めてください。タスクごとに会話練習をします。</string>
     <string name="mock_speaking_all_done">すべてのタスクが終わりました。このセクションを提出して次に進んでください。</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">タスク%1$d・%2$s</string>

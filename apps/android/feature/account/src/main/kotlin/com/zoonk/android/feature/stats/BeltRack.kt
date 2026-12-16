@@ -98,7 +98,7 @@ private fun BeltNames(current: Belt) {
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
     ) { measurables, constraints ->
         val names = measurables.map { it.measure(Constraints()) }
-        val spots = beltNameSpots(constraints.maxWidth, names.map { it.width }, current.ordinal, NAME_GAP.roundToPx())
+        val spots = beltNameSpots(constraints.maxWidth, names.map { it.width }, NAME_GAP.roundToPx())
         layout(constraints.maxWidth, spots.maxOfOrNull { (index, _) -> names[index].height } ?: 0) {
             spots.forEach { (index, x) -> names[index].placeRelative(x, 0) }
         }
@@ -109,5 +109,5 @@ private const val RACK_FILL = 0.8f
 private val RACK_WIDTH = 32.dp
 private val RACK_HEIGHT = 26.dp
 
-/** The least room between two belts' names before only the current belt keeps its name. */
+/** The least room between two belts' names before they all go. */
 private val NAME_GAP = 8.dp

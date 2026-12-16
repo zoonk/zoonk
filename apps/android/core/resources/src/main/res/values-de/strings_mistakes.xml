@@ -10,7 +10,7 @@
   "mistakes_empty_fixed": "585727e71bced9077d932771d4a39ed608f390a3e05940f8e12f75ae5be2984e",
   "mistakes_empty_open": "4327e966d293987f35320e9cc1da90dd4c3b15e53e7e18ea3c8c9c088fe054f0",
   "mistakes_empty_unavailable": "d24708ee4736d2a28ce18e2baca5e928c26407b9fcb19d659536ee5f810600f7",
-  "mistakes_fixed_count": "1d1fab9ed340a14b3ae15702b1b1f09a1cf468593c48359448269a75a214bcf7",
+  "mistakes_fixed_count": "5037f846af152eb82ffa654db2d0161a2c676ebdfb26f6397696fadc2ff2315f",
   "mistakes_more_failed": "047818792237adcd2be6f97bf3af81b123e5520f8c1972541e3e95b67c2ec1e2",
   "mistakes_notebook_title": "9d522a70062774d41e060250e33422e848d799bae85ab764eb3128c93de3859d",
   "mistakes_nothing_title": "1361ebbee63b7f8dcfb555f7a8e2abdb6aa5ef0144a36d9b9e2de5bd23d56ae5",
@@ -53,7 +53,10 @@
     <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
     <string name="mistakes_to_fix_count">%1$s noch offen</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
-    <string name="mistakes_fixed_count">%1$s korrigiert</string>
+    <plurals name="mistakes_fixed_count">
+        <item quantity="one">%1$s behoben</item>
+        <item quantity="other">%1$s behoben</item>
+    </plurals>
     <string name="mistakes_tab_open">Noch offen</string>
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Korrigiert</string>

@@ -7859,9 +7859,9 @@ msgstr "{count, plural, =0 {연습할 문제 #개} other {연습할 문제 #개}
 
 #. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.
 #: src/mistakes/mistakes-tally.tsx
-msgctxt "YVZ2Ms"
-msgid "{count, number} fixed"
-msgstr "고친 문제 {count, number}개"
+msgctxt "xTxSxo"
+msgid "{count, plural, one {# fixed} other {# fixed}}"
+msgstr "{count, plural, other {고친 문제 #개}}"
 
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 #: src/mistakes/mistakes-tally.tsx
@@ -8831,9 +8831,9 @@ msgid "Task {number, number} · {time}"
 msgstr "과제 {number, number} · {time}"
 
 #: src/mock/mock-speaking.tsx
-msgctxt "xdlBRi"
-msgid "Do the tasks in order. Each one is a call."
-msgstr "과제를 순서대로 하세요. 과제마다 한 번씩 대화해요."
+msgctxt "oSNheC"
+msgid "Start task {number, number}"
+msgstr "{number, number}번 과제 시작하기"
 
 #: src/mock/mock-speaking.tsx
 msgctxt "fSmt4A"

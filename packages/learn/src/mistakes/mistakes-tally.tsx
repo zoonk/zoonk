@@ -46,7 +46,7 @@ export function MistakesTally({ fixed, open }: { fixed: number; open: number }) 
   const fixedCount = t({
     description:
       "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.",
-    message: "{count, number} fixed",
+    message: "{count, plural, one {# fixed} other {# fixed}}",
     values: { count: fixed },
   });
 
