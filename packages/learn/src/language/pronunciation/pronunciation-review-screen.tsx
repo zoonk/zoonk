@@ -87,10 +87,10 @@ function useWordTake({
 
   const note = useRecordNote({
     checking: pending,
-    noSpeech: t("We couldn't hear the whole sentence. Try again."),
+    noSpeech: t("We couldn’t hear the whole sentence. Try again."),
     problem: ready?.notice,
     recording: on,
-    unavailable: mic.available ? null : t("We can't use your microphone"),
+    unavailable: mic.available ? null : t("We can’t use your microphone"),
   });
 
   const prompt = ready?.notice

@@ -5,8 +5,9 @@ import { type KeptFacts } from "./blueprint-kept";
 import { type ExtractionDocument, type Passage } from "./blueprint-passages";
 import {
   type CriterionPlace,
+  describeConvention,
   describeLevel,
-  isWordForWord,
+  isQuotedInRow,
   nameCriterion,
 } from "./written-claim-names";
 import { writtenGradingSchema } from "./written-grading";
@@ -75,8 +76,8 @@ function describeCriterion({ points, weight }: Criterion): string {
 }
 
 function describeAward({ award, quoted }: { award: Award; quoted: boolean }): string {
-  const { count, points, pointsHigh, text } = award;
-  const level = describeLevel({ quoted, text });
+  const { count, points, pointsHigh } = award;
+  const level = describeLevel({ ...award, quoted });
   const counted = count === null ? "" : `, given for ${count} of the counted elements`;
 
   if (points === null) {
@@ -188,7 +189,7 @@ function gradingClaims({ grading, isQuoted }: { grading: Grading; isQuoted: IsQu
     ...conventions.map((rule, index) => ({
       key: `conventions.${index}`,
       rule,
-      statement: rule.text,
+      statement: describeConvention({ ...rule, quoted: isQuoted(rule) }),
     })),
     ...(language
       ? [{ key: "language", rule: language, statement: describeLanguage(language) }]
@@ -226,9 +227,9 @@ export function writtenRuleFacts({
 }) {
   const part = `In the written task "${task.officialIdentifier ?? task.description}"`;
 
-  const isQuoted: IsQuoted = ({ document, text }) => {
+  const isQuoted: IsQuoted = ({ document, passage, text }) => {
     const source = documents[document - 1]?.text;
-    return Boolean(source) && isWordForWord({ quote: text, text: source ?? "" });
+    return Boolean(source) && isQuotedInRow({ passage, quote: text, text: source ?? "" });
   };
 
   return task.grading

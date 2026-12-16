@@ -54,7 +54,7 @@ export type PlanActions = {
     choice: ToolChoice;
     system: ToolSystem | null;
     tools: string[];
-  }) => Promise<boolean | { generationId: string }>;
+  }) => Promise<{ change: PathChangeView | null } | { generationId: string } | null>;
 };
 
 /** A null `buddy` uses the default buddy. */

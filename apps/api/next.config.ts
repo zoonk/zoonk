@@ -13,6 +13,14 @@ import { withWorkflow } from "workflow/next";
 import { E2E_MAIN_APP_URL } from "./e2e/main-app-url";
 import { AUTH_BASE_PATH } from "./src/lib/auth-base-path";
 
+/**
+ * Every workflow run evaluates the workflow bundle, and following imports into dependencies adds AI
+ * SDK providers and Sandbox classes no workflow body uses. `withWorkflow` reads this only from the
+ * environment. The SDK's own steps (`start`, `Run`'s methods) still register, since `run-token.ts`'s
+ * steps import them and `withWorkflow` compiles them.
+ */
+process.env.WORKFLOW_DISCOVER_NODE_MODULES ??= "0";
+
 const isE2E = process.env.E2E_TESTING === "true";
 const catalogs = getBuildCatalogs({ app: "api", e2e: isE2E });
 

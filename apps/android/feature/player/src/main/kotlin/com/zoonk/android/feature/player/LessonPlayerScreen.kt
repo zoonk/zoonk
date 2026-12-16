@@ -141,6 +141,7 @@ import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.player.steps.rememberScreenWork
 import com.zoonk.android.feature.player.steps.standaloneCheck
+import com.zoonk.android.feature.practice.rememberOffline
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StudyBlockSkipAction
@@ -278,6 +279,10 @@ fun LessonPlayer(
     val promptStep = shownStep?.takeIf { viewModel.todayChoicesRead }
     language.prompt?.let { PromptAudioEffect(promptStep, state, viewModel.cantTalk, viewModel.cantListen, it) }
     val activity = LocalActivity.current
+    rememberOffline {
+        viewModel.resendUnsaved()
+        viewModel.retryFailedFinish()
+    }
     LifecycleStartEffect(viewModel) {
         viewModel.resume()
         viewModel.resendUnsaved()
@@ -855,7 +860,7 @@ private fun Content(
                         ) {
                             work.Page(turn = true) { StepView(step, state, screen, actions, navigator, language, part) }
                         }
-                        HeardWords(state, step)
+                        HeardWords(state, step, viewModel.disputeFor(step.id)?.localTake)
                         if (!reading && offer != null && screen.quickCheck == null && language.languages.isLanguageLesson) {
                             StrugglePause(step, state.position, touches) { offer() }
                         }
@@ -916,6 +921,16 @@ private fun Notice(
 
     if (!part.showsScreen) return
 
+    if (state.currentStep?.id in viewModel.refusedSteps && state.notice == null) {
+        val message =
+            listOf(
+                stringResource(R.string.mock_answer_not_saved),
+                stringResource(R.string.player_comes_back_at_end),
+            ).joinToString(" ")
+        NoticeLine(R.drawable.ic_cloud_off, message)
+        return
+    }
+
     if (quickCheck != null) {
         Eyebrow(
             text = stringResource(R.string.player_quick_check, count(quickCheck.first + 1), count(quickCheck.second)),
@@ -952,7 +967,7 @@ private fun Notice(
             }
         }
 
-    NoticeLine(icon, text) {
+    NoticeLine(icon, stringResource(text)) {
         if (state.notice == LessonNotice.SkillSkipped && state.phase == LessonPhase.Playing) {
             TextButton(onClick = viewModel::restoreSkill, edge = ButtonEdge.End) { Text(stringResource(R.string.player_turn_back_on)) }
         }
@@ -962,7 +977,7 @@ private fun Notice(
 @Composable
 private fun NoticeLine(
     icon: Int,
-    text: Int,
+    text: String,
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
@@ -977,7 +992,7 @@ private fun NoticeLine(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = stringResource(text),
+            text = text,
             modifier = Modifier.weight(1f),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,

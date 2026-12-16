@@ -1,7 +1,9 @@
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPartQuestions } from "../../library/exams/part-questions";
+import { sharedWrittenNames } from "../../library/exams/words/written-part-word";
 import { namesMatch } from "../_utils/name-match";
+import { type SubjectLabel } from "../_utils/subject-labels";
 import { type MockOptionView, type MockShape } from "./mock-contract";
 import { isWrittenDay, listDayOptions } from "./mock-day-options";
 import { estimateMockMinutes } from "./mock-estimate";
@@ -190,33 +192,34 @@ export function listMockOptions({
 }
 
 export function nameOptionAreas({
-  goalAreas,
+  nameOf,
   options,
   structure,
 }: {
-  goalAreas: readonly string[];
-  options: readonly MockOption[];
   structure: ExamStructure | null;
+  nameOf: SubjectLabel;
+  options: readonly MockOption[];
 }): MockOption[] {
-  const planNames = Map.groupBy(goalAreas, (area) => findAreaSubject({ area, structure })?.name);
-
-  const nameOf = (name: string) => {
-    const subject = structure?.subjects.find((candidate) => candidate.name === name);
-    const matching = planNames.get(name) ?? [];
-    return (matching.length === 1 ? matching[0] : undefined) ?? subject?.shortName ?? name;
-  };
-
   return options.map((option) => {
     const areas = option.areas.map((name) => nameOf(name));
+
+    const names = sharedWrittenNames({ day: option.day, structure });
+    const written = option.written.map((name) => names.get(name) ?? name);
+
+    const sections = option.sections?.map((section) =>
+      section.kind === "written"
+        ? { ...section, name: names.get(section.name) ?? section.name }
+        : section,
+    );
 
     const sharedTitle = option.sections?.some(
       ({ kind, name }) =>
         kind === "objective" &&
-        option.written.includes(name) &&
+        written.includes(name) &&
         areas.every((area) => name.includes(area)),
     );
 
-    return { ...option, areas: sharedTitle ? [] : areas };
+    return { ...option, areas: sharedTitle ? [] : areas, ...(sections && { sections }), written };
   });
 }
 

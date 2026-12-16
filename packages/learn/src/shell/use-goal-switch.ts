@@ -53,7 +53,7 @@ export function useGoalSwitch(
   onSelect: (id: string) => Promise<boolean>,
 ) {
   const t = useExtracted("goalSwitcher");
-  const switchFailed = t("We couldn't switch goals. Try again.");
+  const switchFailed = t("We couldn’t switch goals. Try again.");
   const [isPending, startTransition] = useGoalSwitchTransition();
   const [selectedId, setSelectedId] = useOptimistic(activeGoalId);
 

@@ -10,6 +10,7 @@ import {
   toLevelTestView,
 } from "./_utils/level-test-state";
 import { skipSilentListening } from "./_utils/silent-listening";
+import { getLanguageLevelTest } from "./get-language-level-test";
 import {
   LANGUAGE_LEVEL_TEST_OFFER,
   type LanguageLevelTestView,
@@ -187,7 +188,9 @@ export async function answerLanguageLevelTest({
       attemptId: progress.attemptId,
       goalId: owned.goal.id,
       input,
+      language: owned.goal.targetLanguage,
       question: step.question,
+      sortsOptions: progress.sortsOptions === true,
     }),
     progress,
     question: step.question,
@@ -228,7 +231,7 @@ export async function answerLanguageLevelTest({
   });
 
   if (!saved) {
-    return { status: "invalid" };
+    return getLanguageLevelTest(goalId, input.attemptId);
   }
 
   trackAcceptedAnswer({

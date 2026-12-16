@@ -68,9 +68,7 @@ test.describe("Mistakes notebook", () => {
 
     await page.getByRole("button", { name: /^Check/u }).click();
 
-    await expect(
-      page.getByRole("alert").filter({ hasText: "Your answers are kept" }),
-    ).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Not saved yet" })).toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();
 
@@ -91,10 +89,10 @@ test.describe("Mistakes notebook", () => {
 
     await expect(page.getByRole("progressbar", { name: "Question 2 of 2" })).toBeVisible();
 
-    await page.getByRole("button", { name: "I'm not sure" }).click();
+    await page.getByRole("button", { name: "I’m not sure" }).click();
 
     await expect(page.getByRole("region", { name: "Answer feedback" })).toContainText(
-      "Here's a good answer",
+      "Here’s a good answer",
     );
 
     await page.getByRole("button", { name: /^Continue/u }).click();

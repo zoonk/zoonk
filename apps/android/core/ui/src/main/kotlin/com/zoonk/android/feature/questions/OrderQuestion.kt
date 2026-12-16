@@ -13,6 +13,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivitySortableList
 import com.zoonk.android.feature.activities.SortableItem
 import com.zoonk.android.feature.activities.sorting.stepResults
+import com.zoonk.android.ui.components.OutlinedButton
 
 @Composable
 internal fun OrderQuestion(
@@ -45,13 +46,17 @@ internal fun OrderQuestion(
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
             )
         }
-        if (enabled) {
+        if (enabled && order == null) {
             Text(
-                text = stringResource(R.string.activities_sorting_drag_steps),
+                text = stringResource(R.string.questions_hold_step),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.bodySmall,
             )
+            if (steps.size == 2) {
+                OutlinedButton(onClick = { onAnswer(Answer.Order(displayed)) }) {
+                    Text(stringResource(R.string.questions_keep_order))
+                }
+            }
         }
     }
 }

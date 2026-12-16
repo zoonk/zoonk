@@ -13,6 +13,7 @@ import {
   loadChapterTaughtLessons,
   mergePlannerLessons,
 } from "../../library/curriculum/chapter-taught-lessons";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { QUICK_LESSON_KEY_WHERE } from "../../library/quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
 import { type PlanGraph } from "../path/plan-state";
@@ -98,6 +99,7 @@ async function loadLessons({
   });
 
   const lessons = new Map(taught.map((row) => [row.lesson.id, row]));
+  const byLesson = Map.groupBy(taught, (row) => row.lesson.id);
 
   return [...lessons.values()]
     .map(({ chapters, lesson, skillId }) => {
@@ -117,7 +119,7 @@ async function loadLessons({
         lessonId: lesson.id,
         minutes: lesson.estimatedMinutes,
         order: getCourseOrder({ lessonPosition: chapter?.position ?? 0, placement }),
-        skillIds: taught.filter((row) => row.lesson.id === lesson.id).map((row) => row.skillId),
+        skillIds: (byLesson.get(lesson.id) ?? []).map((row) => row.skillId),
         title: lesson.title,
       };
     })
@@ -131,19 +133,21 @@ async function loadLessons({
 }
 
 export async function loadSkillLessons({
+  blueprint,
   db = prisma,
   goal,
   skillCourses = new Map(),
   skillIds,
   userId,
 }: {
+  blueprint?: LearnerExamBlueprint | null;
   db?: TransactionClient;
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
   skillCourses?: SkillCourses;
   skillIds: string[];
   userId: string | null;
 }): Promise<PlannerLesson[]> {
-  const withToolChapters = await goalUsesTools(goal, undefined, db);
+  const withToolChapters = await goalUsesTools(goal, blueprint, db);
 
   const [taught, chapterTaught] = await Promise.all([
     loadLessons({ db, skillCourses, skillIds, userId, withToolChapters }),
@@ -207,12 +211,14 @@ async function withGoalCourse({
 }
 
 export async function loadGoalPlannerLessons({
+  blueprint,
   courseChapters,
   db = prisma,
   goal,
   graph,
   userId,
 }: {
+  blueprint?: LearnerExamBlueprint | null;
   courseChapters?: readonly CourseOutlineChapter[];
   db?: TransactionClient;
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "primaryCourseId"> &
@@ -230,7 +236,7 @@ export async function loadGoalPlannerLessons({
     userId,
   });
 
-  const linked = await loadSkillLessons({ db, goal, skillCourses, skillIds, userId });
+  const linked = await loadSkillLessons({ blueprint, db, goal, skillCourses, skillIds, userId });
 
   const lessons =
     goal.kind === "exam"

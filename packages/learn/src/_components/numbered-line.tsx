@@ -26,11 +26,11 @@ export function NumberedLine({
         <span
           aria-hidden="true"
           className={cn(
-            "text-muted-foreground w-4 shrink-0 font-mono tabular-nums",
-            size === "row" ? "text-xs" : "text-sm",
+            "text-faint min-w-4 shrink-0 font-semibold tabular-nums",
+            size === "row" && "text-sm",
           )}
         >
-          {number}
+          {number}.
         </span>
       )}
       <div

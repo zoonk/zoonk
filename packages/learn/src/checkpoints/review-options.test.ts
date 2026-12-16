@@ -27,17 +27,17 @@ describe(getReviewedOptions, () => {
     ]);
   });
 
-  it("reads a statement's true as the first option and false as the second", () => {
+  it("keeps True before False when showing a missed statement", () => {
     expect(
       getReviewedOptions({
-        correctAnswer: { isTrue: false },
-        given: { isTrue: true },
+        correctAnswer: { isTrue: true },
+        given: { isTrue: false },
         isCorrect: false,
         optionCount: 2,
       }),
     ).toStrictEqual([
-      { index: 0, picked: true, result: "wrong" },
-      { index: 1, picked: false, result: "right" },
+      { index: 0, picked: false, result: "right" },
+      { index: 1, picked: true, result: "wrong" },
     ]);
   });
 

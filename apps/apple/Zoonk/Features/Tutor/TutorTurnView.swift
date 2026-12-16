@@ -200,7 +200,7 @@ struct TutorTurnView: View {
     switch failure {
     case .signUpRequired, .slowDown, .limit:
       return String(
-        localized: "This one wasn't answered.", table: "Tutor")
+        localized: "This one wasn’t answered.", table: "Tutor")
     case .signedOut, .plusRequired, .gone:
       return failure.message
     case .invalid, .conflict, .failed:
@@ -209,7 +209,7 @@ struct TutorTurnView: View {
   }
 
   private static let unfinished = String(
-    localized: "We couldn't finish this answer.", table: "Tutor")
+    localized: "We couldn’t finish this answer.", table: "Tutor")
 
   private static let noAnswer = String(
     localized: "No answer available.", table: "Tutor")
@@ -219,7 +219,6 @@ struct TutorTurnView: View {
 /// links.
 struct TutorAnswerText: View {
   @Environment(AppRouter.self) private var router
-  @Environment(\.legibilityWeight) private var legibilityWeight
   @ScaledMetric private var listIndent = 20.0
   @State private var blockOpen: Task<Void, Never>?
   @State private var blockOpenFailed = false
@@ -272,9 +271,7 @@ struct TutorAnswerText: View {
       RichInlineText(block.text)
         .padding(.leading, continuationIndent(block))
     case .formula:
-      Text(block.text, legibility: legibilityWeight)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
+      DisplayFormula(inline: block.text)
         .padding(.leading, continuationIndent(block))
     case .heading:
       RichInlineText(block.text)
@@ -352,12 +349,12 @@ struct TutorAnswerText: View {
 extension LocalizedStringResource {
   fileprivate static var blockOpenFailed: LocalizedStringResource {
     LocalizedStringResource(
-      "We couldn't open this step. Try again.", table: "Tutor")
+      "We couldn’t open this step. Try again.", table: "Tutor")
   }
 
   fileprivate static var blockClosed: LocalizedStringResource {
     LocalizedStringResource(
-      "This step isn't available anymore.", table: "Tutor",
+      "This step isn’t available anymore.", table: "Tutor",
       comment:
         "Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since"
     )
@@ -485,7 +482,7 @@ struct TutorAnswerBlock: Identifiable {
       let formula = formulas[index]
       let math = LessonMath.typeset(formula.latex)
 
-      if formula.display {
+      if formula.display || FormulaMark.hasStackedWords(in: math.text) {
         endLine()
         pieces.append(Piece(isFormula: true, text: math))
       } else {

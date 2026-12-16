@@ -182,20 +182,26 @@ final class MockRun {
     }
   }
 
-  /// A partial answer, or text as typed, stays on the device; the mock saves only its answer.
+  /// Mocks can award partial credit, so every pick counts even before the requested total.
   func answerBinding(for question: MockQuestion) -> Binding<PracticeAnswer?> {
     Binding(
       get: { [weak self] in
         self?.partials[question.itemId] ?? self?.drafts[question.itemId]?.answer
       },
       set: { [weak self] answer in
-        guard self?.pending == false else { return }
-        self?.partials[question.itemId] = answer?.complete == answer ? nil : answer
-        let saved = answer?.complete
+        guard let self, !pending else { return }
 
         switch question.format {
-        case .typed, .numeric, .essay: self?.write(saved)
-        case .multipleChoice, .trueFalse: self?.answer(saved)
+        case .typed, .numeric, .essay:
+          partials[question.itemId] = answer?.complete == answer ? nil : answer
+          write(answer?.complete)
+        case .multipleChoice, .trueFalse:
+          if case .partial(let picks) = answer {
+            self.answer(.choices(picks.compactMap(\.self)))
+          } else if answer != nil || question.practice?.select.isMulti == true || !moves.mustAnswer
+          {
+            self.answer(answer)
+          }
         }
       })
   }
@@ -298,7 +304,7 @@ final class MockRun {
   /// once per question.
   private func countChange(_ itemId: String, at index: Int, to next: PracticeAnswer?) {
     guard moves.reviewing, moves.canChange(index), index < reached, !changed.contains(index),
-      drafts[itemId]?.answer != next
+      drafts[itemId]?.answer?.mockAnswer != next?.mockAnswer
     else {
       return
     }

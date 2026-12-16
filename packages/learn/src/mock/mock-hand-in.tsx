@@ -24,7 +24,7 @@ function useQuestionsLeftOpen(): string {
       description:
         'Before handing in a mock exam: how many of its questions are blank, or marked with the "Not sure" button.',
       message:
-        "{blank, plural, one {# question is blank} other {# questions are blank}} and you're not sure of {unsure, plural, one {#} other {#}}.",
+        "{blank, plural, one {# question is blank} other {# questions are blank}} and you’re not sure of {unsure, plural, one {#} other {#}}.",
       values: { blank, unsure },
     });
   }
@@ -42,12 +42,17 @@ function useQuestionsLeftOpen(): string {
       description:
         'Before handing in a mock exam: how many of its questions are blank, or marked with the "Not sure" button.',
       message:
-        "{count, plural, one {You're not sure of # answer.} other {You're not sure of # answers.}}",
+        "{count, plural, one {You’re not sure of # answer.} other {You’re not sure of # answers.}}",
       values: { count: unsure },
     });
   }
 
-  return total > essays ? t("Every question is answered.") : "";
+  return total > essays
+    ? t({
+        description: "A mock exam hand-in. Every exam item has an answer.",
+        message: "All questions answered",
+      })
+    : "";
 }
 
 /** A whole written answer is a question: "written" tells it apart only beside objective ones. */
@@ -107,7 +112,7 @@ export function MockHandInDialog({
           <AlertDialogDescription>
             {leftOpen}
             {space}
-            {t("After this, your answers can't change.")}
+            {t("After this, your answers can’t change.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

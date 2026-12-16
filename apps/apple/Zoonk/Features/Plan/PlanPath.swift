@@ -547,7 +547,9 @@ struct PlanSyllabusSection: View {
   var body: some View {
     let pending = choices.filter { $0.subjects.isEmpty && $0.section != nil }
     let isExam = goalKind == .exam
-    let showQuestions = syllabus.subjects.allSatisfy { ($0.questions ?? 0) > 0 }
+    let showQuestions =
+      syllabus.subjects.contains { ($0.questions ?? 0) > 0 }
+      && syllabus.subjects.allSatisfy { $0.writtenPart != nil || ($0.questions ?? 0) > 0 }
 
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)
@@ -567,6 +569,7 @@ struct PlanSyllabusSection: View {
             SyllabusSubjectRow(
               subject: subject, isExam: isExam, showQuestions: showQuestions,
               sharedExams: syllabus.sharedExams(of: subject),
+              tasks: syllabus.writtenPractice?.subject(for: subject)?.tasks,
               width: $rowWidth)
           }
         }
@@ -740,6 +743,7 @@ struct SyllabusSubjectRow: View {
   let isExam: Bool
   var showQuestions = false
   var sharedExams: [GoalSyllabus.SharedExam] = []
+  let tasks: [WrittenTaskFact]?
   /// The row's own width, which its section's headings follow.
   @Binding var width: CGFloat
 
@@ -858,6 +862,12 @@ struct SyllabusSubjectRow: View {
           subject.notPlannedReason == nil ? Color(.foreground) : .mutedForeground
         )
         .layoutPart(.label, text: Text(subject.shortName))
+
+      if subject.questions == nil, let tasks, !tasks.isEmpty {
+        FactSegments(tasks.map(\.label))
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+      }
 
       AlsoInExams(exams: sharedExams)
     }

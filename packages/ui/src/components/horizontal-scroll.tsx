@@ -24,9 +24,13 @@ const SCROLL_BUTTON_CLASS = cn(
 function HorizontalScroll({
   className,
   children,
+  controls = "overlay",
   labels,
   ...props
-}: React.ComponentProps<"div"> & { labels: { left: string; right: string } }) {
+}: React.ComponentProps<"div"> & {
+  controls?: "beside" | "overlay";
+  labels: { left: string; right: string };
+}) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -72,13 +76,17 @@ function HorizontalScroll({
 
   return (
     <div
-      className={cn("relative overflow-x-clip", className)}
+      className={cn(
+        "relative overflow-x-clip",
+        controls === "beside" && "pointer-fine:flex pointer-fine:gap-1",
+        className,
+      )}
       data-slot="horizontal-scroll"
       {...props}
     >
       <div
         className={cn(
-          "scrollbar-none overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden",
+          "min-w-0 scrollbar-none overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden",
           canScrollLeft &&
             canScrollRight &&
             "mask-[linear-gradient(to_right,transparent,black_64px,black_calc(100%-64px),transparent)]",
@@ -97,7 +105,12 @@ function HorizontalScroll({
       {canScrollLeft && (
         <button
           aria-label={labels.left}
-          className={cn(SCROLL_BUTTON_CLASS, "left-(--scroll-inset,0px)")}
+          className={cn(
+            SCROLL_BUTTON_CLASS,
+            controls === "beside"
+              ? "relative order-first size-(--control-height)"
+              : "left-(--scroll-inset,0px)",
+          )}
           onClick={() => scroll("left")}
           type="button"
         >
@@ -108,7 +121,12 @@ function HorizontalScroll({
       {canScrollRight && (
         <button
           aria-label={labels.right}
-          className={cn(SCROLL_BUTTON_CLASS, "right-(--scroll-inset,0px)")}
+          className={cn(
+            SCROLL_BUTTON_CLASS,
+            controls === "beside"
+              ? "relative size-(--control-height)"
+              : "right-(--scroll-inset,0px)",
+          )}
           onClick={() => scroll("right")}
           type="button"
         >

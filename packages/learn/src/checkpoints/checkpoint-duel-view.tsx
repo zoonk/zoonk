@@ -14,6 +14,7 @@ import { focusQuestion } from "../questions/focus-question";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
 import { TypedAnswerField } from "../questions/typed-answer-field";
+import { TrueFalseQuestion } from "../session/question-block/true-false-question";
 import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { useCheckpointScreen } from "./checkpoint-context";
 import { NoVerdictStep } from "./checkpoint-empty";
@@ -45,7 +46,7 @@ function DuelAnswer({
   question: CheckpointQuestion;
   verdict: { isCorrect: boolean } | null;
 }) {
-  const { duel } = useCheckpointScreen();
+  const { checkpoint, duel } = useCheckpointScreen();
   const { feedback, pending, selected } = duel.state;
   const locked = verdict !== null || pending;
 
@@ -72,12 +73,32 @@ function DuelAnswer({
     );
   }
 
+  const choice = feedback?.itemId === question.itemId ? feedback.answer : selected;
+
+  if (question.format === "trueFalse") {
+    const answer = choice && "isTrue" in choice ? choice : null;
+
+    return (
+      <TrueFalseQuestion
+        allowBlank={false}
+        disabled={locked}
+        onChange={(next) => duel.select(next && "isTrue" in next ? next : null)}
+        result={
+          verdict && answer ? { answer, correct: verdict.isCorrect ? answer.isTrue : null } : null
+        }
+        statement={question.question}
+        trueFalseLabels={checkpoint.trueFalseLabels}
+        value={answer}
+      />
+    );
+  }
+
   return (
     <CheckpointOptions
       locked={pending}
       onSelect={duel.select}
       question={question}
-      selected={feedback?.itemId === question.itemId ? feedback.answer : selected}
+      selected={choice}
       verdict={verdict}
     />
   );
@@ -90,7 +111,7 @@ function QuestionCard({ question }: { question: CheckpointQuestion }) {
 
   return (
     <div className="flex flex-col gap-4" data-slot="checkpoint-question" ref={focusQuestion}>
-      <QuestionLead question={question} />
+      <QuestionLead question={question} withTitle={question.format !== "trueFalse"} />
 
       <DuelAnswer question={question} verdict={verdict} />
     </div>

@@ -10,7 +10,7 @@ import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step
 import { type StepsItem } from "../_components/steps";
 import { WritingResultView } from "../writing/writing-result";
 import { useMockScreen } from "./mock-context";
-import { UnsureFact } from "./mock-labels";
+import { UnsureFact, useWrittenPlace } from "./mock-labels";
 
 const SLOW_GRADING_MS = 30_000;
 
@@ -26,7 +26,7 @@ function PendingState() {
         <Spinner aria-hidden="true" />
         {isSlow
           ? t("Still grading. This is taking longer than usual.")
-          : t("Grading it with the exam's rubric. It can take up to 30 seconds.")}
+          : t("Grading it with the exam’s rubric. It can take up to 30 seconds.")}
       </p>
     );
   }
@@ -35,8 +35,8 @@ function PendingState() {
     <>
       <StepDetail role={status === "idle" ? undefined : "alert"}>
         {status === "idle"
-          ? t("It hasn't been graded yet.")
-          : t("That didn't go through. Try again in a moment.")}
+          ? t("It hasn’t been graded yet.")
+          : t("That didn’t go through. Try again in a moment.")}
       </StepDetail>
       <Button className="w-full" size="xl" onClick={() => void runner.gradeEssays()}>
         {t("Grade it")}
@@ -62,19 +62,12 @@ function UngradedEssayStep({ essay, eyebrow }: { essay: MockEssayView; eyebrow: 
 }
 
 export function useEssayItems(): StepsItem[] {
-  const t = useExtracted();
+  const writtenPlace = useWrittenPlace();
   const { runner } = useMockScreen();
   const { essays } = runner.view;
 
-  return essays.flatMap((essay, index): StepsItem[] => {
-    const eyebrow =
-      essays.length > 1
-        ? t("Written part · {number} of {total}", {
-            number: String(index + 1),
-            total: String(essays.length),
-          })
-        : essay.area;
-
+  return essays.flatMap((essay): StepsItem[] => {
+    const eyebrow = writtenPlace(essay).label;
     const id = `essay-${essay.itemId}`;
     const { grade } = essay;
 
@@ -92,7 +85,7 @@ export function useEssayItems(): StepsItem[] {
       {
         content: (
           <WritingResultView
-            eyebrow={essay.writing.title}
+            eyebrow={[eyebrow, essay.writing.title].join(" · ")}
             grade={grade}
             note={essay.unsure && <UnsureFact className="text-sm" />}
             prompt={essay.writing}

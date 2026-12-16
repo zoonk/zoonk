@@ -223,7 +223,10 @@ class SuggestionContentScope internal constructor(
     column: ColumnScope,
     val close: () -> Unit,
     val focus: () -> Unit,
-) : ColumnScope by column
+) : ColumnScope by column {
+    val descriptionTextStyle: TextStyle
+        @Composable get() = descriptionStyle()
+}
 
 @Composable
 fun SuggestionOpen(text: String = stringResource(R.string.suggestion_view)) {
@@ -264,7 +267,7 @@ fun SuggestionDescription(text: AnnotatedString) {
 /** On a [SuggestionCard], what focus moves to once the answer replaces the controls. */
 @Composable
 fun SuggestionResult(text: String) {
-    val card = LocalPresentation.current == Presentation.Card
+    val card = LocalPresentation.current != Presentation.Sheet
     Text(
         text = text,
         modifier =
@@ -286,72 +289,13 @@ fun SuggestionSaveError(text: String = stringResource(R.string.suggestion_save_f
     )
 }
 
-/** Side by side, sharing each row's width in a panel as main's do; one under another, full width, in a sheet. */
+/** Side by side in a panel; one under another, full width, in a sheet. */
 @Composable
 fun SuggestionActions(content: @Composable () -> Unit) {
-    when (LocalPresentation.current) {
-        Presentation.Sheet -> {
-            Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-        }
-
-        Presentation.Panel -> {
-            FillingRows(8.dp, content)
-        }
-
-        Presentation.Line, Presentation.Card -> {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-        }
-    }
-}
-
-/** Wraps like a flow row, then widens each row's items alike until they fill it. */
-@Composable
-private fun FillingRows(
-    spacing: Dp,
-    content: @Composable () -> Unit,
-) {
-    Layout(content) { measurables, constraints ->
-        val gap = spacing.roundToPx()
-        val width = constraints.maxWidth
-        val natural = measurables.map { minOf(it.maxIntrinsicWidth(Constraints.Infinity), width) }
-        val rows = mutableListOf<List<Int>>()
-        var row = mutableListOf<Int>()
-        var used = 0
-
-        natural.forEachIndexed { index, itemWidth ->
-            val needed = if (row.isEmpty()) itemWidth else used + gap + itemWidth
-            if (needed > width && row.isNotEmpty()) {
-                rows += row
-                row = mutableListOf(index)
-                used = itemWidth
-            } else {
-                row += index
-                used = needed
-            }
-        }
-        if (row.isNotEmpty()) rows += row
-
-        val placed =
-            rows.map { indices ->
-                val spare = if (constraints.hasBoundedWidth) width - indices.sumOf { natural[it] } - gap * (indices.size - 1) else 0
-                indices.map { index ->
-                    val itemWidth = natural[index] + spare / indices.size
-                    measurables[index].measure(Constraints(minWidth = itemWidth, maxWidth = itemWidth, maxHeight = constraints.maxHeight))
-                }
-            }
-        val height = placed.sumOf { items -> items.maxOf { it.height } } + gap * (placed.size - 1).coerceAtLeast(0)
-
-        layout(if (constraints.hasBoundedWidth) width else placed.maxOfOrNull { items -> items.sumOf { it.width } } ?: 0, height) {
-            var y = 0
-            placed.forEach { items ->
-                var x = 0
-                items.forEach { item ->
-                    item.placeRelative(x, y)
-                    x += item.width + gap
-                }
-                y += items.maxOf { it.height } + gap
-            }
-        }
+    if (LocalPresentation.current == Presentation.Sheet) {
+        Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+    } else {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
     }
 }
 
@@ -470,7 +414,7 @@ private fun SuggestionLine(
                 summary = {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = failure ?: summary,
+                            text = if (answered) summary else failure ?: summary,
                             modifier =
                                 Modifier
                                     .focusRequester(LocalFrame.current.focus)
@@ -485,8 +429,9 @@ private fun SuggestionLine(
                                     ),
                             style = summaryStyle.balanced(),
                             fontWeight = FontWeight.Medium,
-                            color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            color = if (failed && !answered) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         )
+                        if (answered && failure != null) SuggestionSaveError(failure)
                         description?.let { SuggestionDescription(it) }
                     }
                 },

@@ -131,7 +131,7 @@ export function ExamMapSection() {
   return (
     <PageSection aria-labelledby="exam-map-title">
       <PageSectionHeader>
-        <PageSectionTitle id="exam-map-title">{t("What's on the exam")}</PageSectionTitle>
+        <PageSectionTitle id="exam-map-title">{t("What’s on the exam")}</PageSectionTitle>
       </PageSectionHeader>
 
       {groupSubjects(map.subjects, { modules: false }).map((group, index) => (

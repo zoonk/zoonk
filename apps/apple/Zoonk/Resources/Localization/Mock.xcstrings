@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ can't be part of a mock exam." : {
+    "%@ can’t be part of a mock exam." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -177,7 +177,7 @@
         }
       }
     },
-    "%@ isn't in mock exams yet." : {
+    "%@ isn’t in mock exams yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -235,7 +235,7 @@
         }
       }
     },
-    "%@ isn't in your mock exams until you pick which one you take." : {
+    "%@ isn’t in your mock exams until you pick which one you take." : {
       "comment" : "The argument is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet",
       "localizations" : {
         "de" : {
@@ -294,7 +294,7 @@
         }
       }
     },
-    "%@ needs %@ and isn't in this mock exam." : {
+    "%@ needs %@ and isn’t in this mock exam." : {
       "comment" : "A test's minimum this mock couldn't check; the second argument is like '8 points'",
       "localizations" : {
         "de" : {
@@ -306,7 +306,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ needs %2$@ and isn't in this mock exam."
+            "value" : "%1$@ needs %2$@ and isn’t in this mock exam."
           }
         },
         "es" : {
@@ -359,7 +359,7 @@
         }
       }
     },
-    "%@ needs %@ of its points and isn't in this mock exam." : {
+    "%@ needs %@ of its points and isn’t in this mock exam." : {
       "comment" : "A test's minimum share of points this mock couldn't check",
       "localizations" : {
         "de" : {
@@ -371,7 +371,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ needs %2$@ of its points and isn't in this mock exam."
+            "value" : "%1$@ needs %2$@ of its points and isn’t in this mock exam."
           }
         },
         "es" : {
@@ -2248,7 +2248,7 @@
         }
       }
     },
-    "%lld questions are blank and you're not sure of %lld." : {
+    "%lld questions are blank and you’re not sure of %lld." : {
       "comment" : "Before handing in a mock exam: how many of its questions are blank, or marked with the \"Not sure\" button. Both numbers are 1 or more.",
       "localizations" : {
         "de" : {
@@ -2300,7 +2300,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%#@blank@ and you're not sure of %#@unsure@."
+            "value" : "%#@blank@ and you’re not sure of %#@unsure@."
           },
           "substitutions" : {
             "blank" : {
@@ -3350,7 +3350,7 @@
         }
       }
     },
-    "%lld tasks aren't done, so this paper gets no estimate. After this, you can't do them in this mock." : {
+    "%lld tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock." : {
       "comment" : "Handing in speaking with tasks left",
       "localizations" : {
         "de" : {
@@ -3377,13 +3377,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld task isn't done, so this paper gets no estimate. After this, you can't do it in this mock."
+                  "value" : "%lld task isn’t done, so this paper gets no estimate. After this, you can’t do it in this mock."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%lld tasks aren't done, so this paper gets no estimate. After this, you can't do them in this mock."
+                  "value" : "%lld tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock."
                 }
               }
             }
@@ -3849,7 +3849,7 @@
         }
       }
     },
-    "A task couldn't be graded, so the speaking part has no estimate." : {
+    "A task couldn’t be graded, so the speaking part has no estimate." : {
       "comment" : "A speaking paper with a task that couldn't be graded",
       "localizations" : {
         "de" : {
@@ -4096,7 +4096,7 @@
         }
       }
     },
-    "About %@ on the exam's scale, from %@ to %@." : {
+    "About %@ on the exam’s scale, from %@ to %@." : {
       "comment" : "The mock's score on the exam's scale",
       "localizations" : {
         "de" : {
@@ -4108,7 +4108,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "About %1$@ on the exam's scale, from %2$@ to %3$@."
+            "value" : "About %1$@ on the exam’s scale, from %2$@ to %3$@."
           }
         },
         "es" : {
@@ -4220,7 +4220,7 @@
         }
       }
     },
-    "After this, your answers can't change." : {
+    "After this, your answers can’t change." : {
       "comment" : "Handing in is final",
       "localizations" : {
         "de" : {
@@ -4464,7 +4464,66 @@
         }
       }
     },
-    "An answer wasn't saved." : {
+    "All questions answered" : {
+      "comment" : "Nothing left open when handing in",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Fragen beantwortet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las preguntas respondidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les questions ont une réponse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte le domande hanno una risposta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての問題に回答しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 문제에 답했어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie pytania mają odpowiedź"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as questões respondidas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm sorular cevaplandı"
+          }
+        }
+      }
+    },
+    "An answer wasn’t saved." : {
       "comment" : "During a mock exam: one of the learner's answers couldn't be saved.",
       "localizations" : {
         "de" : {
@@ -4640,7 +4699,7 @@
         }
       }
     },
-    "Answer each question to move on. You can't go back to it." : {
+    "Answer each question to move on. You can’t go back to it." : {
       "comment" : "A forward-only section that asks for an answer",
       "localizations" : {
         "de" : {
@@ -4873,7 +4932,7 @@
         }
       }
     },
-    "Answers you weren't sure of" : {
+    "Answers you weren’t sure of" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4989,7 +5048,7 @@
         }
       }
     },
-    "Below %@ on this paper, the whole exam isn't passed." : {
+    "Below %@ on this paper, the whole exam isn’t passed." : {
       "comment" : "A speaking paper's floor for the whole exam",
       "localizations" : {
         "de" : {
@@ -5637,64 +5696,6 @@
         }
       }
     },
-    "Choose on Today" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf der Heute-Seite auswählen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir en Hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir dans Aujourd’hui"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli in Oggi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日の学習で選ぶ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘에서 선택하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz na dziś"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolher em Hoje"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün seç"
-          }
-        }
-      }
-    },
     "Come back to this page to start it." : {
       "comment" : "Shown right under a line saying the mock exam is being prepared; 'it' is the mock exam, so don't repeat the noun.",
       "localizations" : {
@@ -6055,7 +6056,7 @@
         }
       }
     },
-    "Doesn't count toward the total" : {
+    "Doesn’t count toward the total" : {
       "comment" : "A qualifying test that only has to reach its minimum",
       "localizations" : {
         "de" : {
@@ -6408,66 +6409,7 @@
         }
       }
     },
-    "Every question is answered." : {
-      "comment" : "Nothing left open when handing in",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Fragen sind beantwortet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respondiste todas las preguntas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as répondu à toutes les questions."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai risposto a tutte le domande."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての問題に答えました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 문제에 답했어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na wszystkie pytania udzielono odpowiedzi."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas as perguntas foram respondidas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm sorular cevaplandı."
-          }
-        }
-      }
-    },
-    "Every task is done. After this, you can't do them again in this mock exam." : {
+    "Every task is done. After this, you can’t do them again in this mock exam." : {
       "comment" : "Handing in speaking with every task done",
       "localizations" : {
         "de" : {
@@ -6761,7 +6703,7 @@
         }
       }
     },
-    "Grading it with the exam's rubric. It can take up to 30 seconds." : {
+    "Grading it with the exam’s rubric. It can take up to 30 seconds." : {
       "comment" : "An essay is being graded",
       "localizations" : {
         "de" : {
@@ -7292,7 +7234,7 @@
         }
       }
     },
-    "It hasn't been graded yet." : {
+    "It hasn’t been graded yet." : {
       "comment" : "An ungraded essay",
       "localizations" : {
         "de" : {
@@ -7586,7 +7528,7 @@
         }
       }
     },
-    "Leaving the ones you weren't sure of blank would have added %lld points." : {
+    "Leaving the ones you weren’t sure of blank would have added %lld points." : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -7612,13 +7554,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "Leaving the ones you weren't sure of blank would have added %lld point."
+                  "value" : "Leaving the ones you weren’t sure of blank would have added %lld point."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "Leaving the ones you weren't sure of blank would have added %lld points."
+                  "value" : "Leaving the ones you weren’t sure of blank would have added %lld points."
                 }
               }
             }
@@ -7828,7 +7770,7 @@
         }
       }
     },
-    "Listening isn't in mock exams yet." : {
+    "Listening isn’t in mock exams yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8245,7 +8187,7 @@
         }
       }
     },
-    "Mock exams didn't load" : {
+    "Mock exams didn’t load" : {
       "comment" : "Loading failed",
       "localizations" : {
         "de" : {
@@ -9169,7 +9111,7 @@
         }
       }
     },
-    "Not every task was done, so there's no estimate for this paper." : {
+    "Not every task was done, so there’s no estimate for this paper." : {
       "comment" : "A speaking paper with tasks left undone",
       "localizations" : {
         "de" : {
@@ -9582,70 +9524,6 @@
         }
       }
     },
-    "Question %@ of %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frage %1$@ von %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Question %1$@ of %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pregunta %1$@ de %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Question %1$@ sur %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Domanda %1$@ su %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@問目（全%2$@問）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@번 문제 (총 %2$@문제)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pytanie %1$@ z %2$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Item %1$@ de %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Soru %1$@ / %2$@"
-          }
-        }
-      }
-    },
     "Question %lld" : {
       "comment" : "A question by number",
       "localizations" : {
@@ -9942,7 +9820,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perguntas respondidas nesta seção"
+            "value" : "Questões respondidas nesta seção"
           }
         },
         "tr" : {
@@ -10007,7 +9885,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perguntas por matéria na edição %1$@, segundo a contagem de %2$@."
+            "value" : "Questões por matéria na edição %1$@, segundo a contagem de %2$@."
           }
         },
         "tr" : {
@@ -10066,7 +9944,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perguntas por matéria na prova mais recente, segundo a contagem de %@."
+            "value" : "Questões por matéria na prova mais recente, segundo a contagem de %@."
           }
         },
         "tr" : {
@@ -11575,7 +11453,7 @@
         }
       }
     },
-    "That didn't go through. Try again in a moment." : {
+    "That didn’t go through. Try again in a moment." : {
       "comment" : "A mock step failed\nApplying the plan change failed\nGrading failed",
       "localizations" : {
         "de" : {
@@ -11634,7 +11512,7 @@
         }
       }
     },
-    "That didn't go through. Your answers are saved. Try again in a moment." : {
+    "That didn’t go through. Your answers are saved. Try again in a moment." : {
       "comment" : "A mock step failed; the answers are saved",
       "localizations" : {
         "de" : {
@@ -11693,7 +11571,7 @@
         }
       }
     },
-    "The answers you weren't sure of still earned points, so keep answering them." : {
+    "The answers you weren’t sure of still earned points, so keep answering them." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12111,7 +11989,7 @@
         }
       }
     },
-    "The mock exam didn't load" : {
+    "The mock exam didn’t load" : {
       "comment" : "Loading a mock failed",
       "localizations" : {
         "de" : {
@@ -12229,7 +12107,7 @@
         }
       }
     },
-    "The objective tests together need %@ of their points, and this mock exam doesn't have them all." : {
+    "The objective tests together need %@ of their points, and this mock exam doesn’t have them all." : {
       "comment" : "A minimum share of points this mock couldn't check",
       "localizations" : {
         "de" : {
@@ -12288,7 +12166,7 @@
         }
       }
     },
-    "The objective tests together need %@, and this mock exam doesn't have them all." : {
+    "The objective tests together need %@, and this mock exam doesn’t have them all." : {
       "comment" : "A minimum this mock couldn't check; the argument is like '60 points'",
       "localizations" : {
         "de" : {
@@ -12347,7 +12225,7 @@
         }
       }
     },
-    "The official guide doesn't say the exam's size, so this mock exam used %lld questions in %@." : {
+    "The official guide doesn’t say the exam’s size, so this mock exam used %lld questions in %@." : {
       "comment" : "A mock exam's size when the exam's official guide doesn't state it",
       "localizations" : {
         "de" : {
@@ -12374,13 +12252,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "The official guide doesn't say the exam's size, so this mock exam used %lld question in %@."
+                  "value" : "The official guide doesn’t say the exam’s size, so this mock exam used %lld question in %@."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "The official guide doesn't say the exam's size, so this mock exam used %lld questions in %@."
+                  "value" : "The official guide doesn’t say the exam’s size, so this mock exam used %lld questions in %@."
                 }
               }
             }
@@ -12538,7 +12416,7 @@
         }
       }
     },
-    "The practical test can't be part of a mock exam." : {
+    "The practical test can’t be part of a mock exam." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12785,7 +12663,7 @@
         }
       }
     },
-    "The speaking part isn't in mock exams yet." : {
+    "The speaking part isn’t in mock exams yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12901,7 +12779,7 @@
         }
       }
     },
-    "This mock exam had %lld of the exam's %lld questions." : {
+    "This mock exam had %lld of the exam’s %lld questions." : {
       "comment" : "A mock that asked fewer questions than the exam",
       "localizations" : {
         "de" : {
@@ -12940,13 +12818,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "new",
-                      "value" : "%arg of the exam's %2$lld questions"
+                      "value" : "%arg of the exam’s %2$lld questions"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "new",
-                      "value" : "%arg of the exam's %2$lld questions"
+                      "value" : "%arg of the exam’s %2$lld questions"
                     }
                   }
                 }
@@ -13342,7 +13220,7 @@
         }
       }
     },
-    "This one doesn't count." : {
+    "This one doesn’t count." : {
       "comment" : "Why an abandoned mock has no result",
       "localizations" : {
         "de" : {
@@ -13637,7 +13515,7 @@
         }
       }
     },
-    "Time's up" : {
+    "Time’s up" : {
       "comment" : "A mock section's time ran out",
       "localizations" : {
         "de" : {
@@ -14048,7 +13926,7 @@
         }
       }
     },
-    "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate." : {
+    "We couldn’t score pronunciation or fluency from typed answers. Speak in every task to get an estimate." : {
       "comment" : "A speaking paper with a typed task",
       "localizations" : {
         "de" : {
@@ -14107,7 +13985,7 @@
         }
       }
     },
-    "We couldn't start the mock exam. Try again." : {
+    "We couldn’t start the mock exam. Try again." : {
       "comment" : "Start failed",
       "localizations" : {
         "de" : {
@@ -14166,7 +14044,7 @@
         }
       }
     },
-    "We didn't score pronunciation for tasks you answered only by typing." : {
+    "We didn’t score pronunciation for tasks you answered only by typing." : {
       "comment" : "A speaking estimate with a typed task",
       "localizations" : {
         "de" : {
@@ -14579,7 +14457,6 @@
       }
     },
     "Written part" : {
-      "comment" : "A full mock's essay part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14633,130 +14510,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yazılı bölüm"
-          }
-        }
-      }
-    },
-    "Written part · %@" : {
-      "comment" : "An essay's place",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schriftlicher Teil · %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parte escrita · %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partie écrite · %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parte scritta · %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記述パート · %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서술형 · %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Część pisemna · %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prova discursiva · %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazılı bölüm · %@"
-          }
-        }
-      }
-    },
-    "Written part · %lld of %lld" : {
-      "comment" : "Essay of essays",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schriftlicher Teil · %1$lld von %2$lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Written part · %1$lld of %2$lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parte escrita · %1$lld de %2$lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partie écrite · %1$lld sur %2$lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parte scritta · %1$lld di %2$lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記述式パート・%1$lld/%2$lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서술형 · %1$lld/%2$lld"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Część pisemna · %1$lld z %2$lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prova discursiva · %1$lld de %2$lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazılı bölüm · %1$lld / %2$lld"
           }
         }
       }
@@ -14820,7 +14573,7 @@
         }
       }
     },
-    "You can't go back to a question once you move on." : {
+    "You can’t go back to a question once you move on." : {
       "comment" : "A forward-only section",
       "localizations" : {
         "de" : {
@@ -15233,7 +14986,7 @@
         }
       }
     },
-    "You're not sure of %lld answers." : {
+    "You’re not sure of %lld answers." : {
       "comment" : "Before handing in a mock exam: how many of its questions are blank, or marked with the \"Not sure\" button.",
       "localizations" : {
         "de" : {
@@ -15260,13 +15013,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "You're not sure of %lld answer."
+                  "value" : "You’re not sure of %lld answer."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "You're not sure of %lld answers."
+                  "value" : "You’re not sure of %lld answers."
                 }
               }
             }
@@ -15721,7 +15474,7 @@
         }
       }
     },
-    "Your material doesn't say the test's size, so this mock exam used %lld questions in %@." : {
+    "Your material doesn’t say the test’s size, so this mock exam used %lld questions in %@." : {
       "comment" : "A mock exam's size when the learner's material for a class test doesn't state it",
       "localizations" : {
         "de" : {
@@ -15755,7 +15508,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Your material doesn't say the test's size, so this mock exam used %#@count@ in %2$@."
+            "value" : "Your material doesn’t say the test’s size, so this mock exam used %#@count@ in %2$@."
           },
           "substitutions" : {
             "count" : {
@@ -16065,7 +15818,7 @@
         }
       }
     },
-    "Your plan didn't need to change." : {
+    "Your plan didn’t need to change." : {
       "comment" : "A plan change the plan already had",
       "localizations" : {
         "de" : {
@@ -16299,7 +16052,7 @@
         }
       }
     },
-    "Your speaking paper opens as soon as it's ready." : {
+    "Your speaking paper opens as soon as it’s ready." : {
       "comment" : "A mock's speaking part opens by itself once its paper is written",
       "localizations" : {
         "de" : {

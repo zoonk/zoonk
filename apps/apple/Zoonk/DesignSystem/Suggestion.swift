@@ -489,6 +489,8 @@ struct SuggestionSheet<Content: View>: View {
 /// phone with the main one on top, as every sheet's footer is. A failed answer is the bar's line.
 struct SuggestionSheetBody<Content: View, Actions: View>: View {
   var note: BarNote?
+  /// An editor keeps its opening height: resizing for the keyboard changes the insets again.
+  var tracksHeight = true
   @ViewBuilder let content: Content
   @ViewBuilder let actions: Actions
 
@@ -506,10 +508,15 @@ struct SuggestionSheetBody<Content: View, Actions: View>: View {
       .listMarginsPadding()
     }
     // The close button's bar is the scroll's top inset; the answers' bar is in its bottom one.
-    .onScrollGeometryChange(for: CGFloat.self) { geometry in
-      geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+    .onScrollGeometryChange(for: CGFloat?.self) { geometry in
+      if !tracksHeight && (geometry.containerSize.width == 0 || geometry.contentInsets.bottom == 0)
+      {
+        return nil
+      }
+      return geometry.contentSize.height + geometry.contentInsets.top
+        + geometry.contentInsets.bottom
     } action: { _, height in
-      size?.height = height
+      if let height, tracksHeight || size?.height == nil { size?.height = height }
     }
     .bottomBar(note: note) {
       actions
@@ -567,7 +574,7 @@ extension EnvironmentValues {
 /// An Undo the plan refused because it moved on since the change: no retry would help.
 struct UndoRefusedLine: View {
   static let message = LocalizedStringResource(
-    "Your plan changed after this, so it can't be undone. Adjust it again instead.",
+    "Your plan changed after this, so it can’t be undone. Adjust it again instead.",
     table: "Plan",
     comment:
       "In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own."
@@ -583,7 +590,7 @@ struct UndoRefusedLine: View {
 
 struct SuggestionSaveError: View {
   static let message = LocalizedStringResource(
-    "That didn't save. Try again.", table: "Plan",
+    "That didn’t save. Try again.", table: "Plan",
     comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
 
   var body: some View {

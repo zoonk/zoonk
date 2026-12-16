@@ -33,11 +33,11 @@ export function MissionsRow({
     <SheetRow
       icon={
         <MissionsRing
-          className="-mx-0.5 size-5 shrink-0"
+          className="size-4 shrink-0"
           missions={{ done, total: missions.length }}
           moment={false}
         >
-          <BuddyArt buddy={buddy} className="size-4" view="face" />
+          <BuddyArt buddy={buddy} className="size-3" view="face" />
         </MissionsRing>
       }
       title={t("Missions")}
