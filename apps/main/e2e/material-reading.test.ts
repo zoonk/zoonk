@@ -542,7 +542,7 @@ test.describe("Material that's read after it's added", () => {
 
     await pasteInto(page.getByRole("textbox", { name: "I want to" }), "https://example.com/notes");
 
-    await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
+    await expect(page.getByText("We couldn’t add that. Try again in a moment.")).toBeVisible();
     await expect(page.getByText("No more material today")).toBeVisible();
     await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
   });
