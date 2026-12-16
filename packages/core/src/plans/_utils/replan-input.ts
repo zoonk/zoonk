@@ -1,7 +1,7 @@
 import "server-only";
 import { type ExamDomains, sizeExamDomains } from "../path/exam-domain-size";
 import { keepSituationLessons, sizeLanguageGraph } from "../path/language-size";
-import { type PlanState } from "../path/plan-state";
+import { type PlanGraph, type PlanState } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
 import { getSettledSkillIds, getStartedSkillIds } from "../path/settled-skills";
 import { keepPastBasicsBands } from "./level-bands";
@@ -32,6 +32,41 @@ function keepFinishedTopics({
       ? { ...lesson, skillIds: [saved] }
       : lesson;
   });
+}
+
+/**
+ * A lesson the learner finished stays on their path after its chapter drops it, so it fills one of
+ * its skill's lessons and the chapters' lessons and stand-ins fill only the rest.
+ */
+function makeRoomForDroppedLessons({
+  graph,
+  items,
+  lessons,
+}: Pick<PlanContext, "items"> & { graph: PlanGraph; lessons: readonly PlannerLesson[] }) {
+  const loaded = new Set(lessons.map((lesson) => lesson.lessonId));
+
+  const dropped = Map.groupBy(
+    items.filter(
+      (item) =>
+        item.kind === "lesson" &&
+        item.lessonId &&
+        !loaded.has(item.lessonId) &&
+        isWorkFinished(item.status),
+    ),
+    (item) => item.skillId,
+  );
+
+  if (dropped.size === 0) {
+    return graph;
+  }
+
+  return {
+    ...graph,
+    skills: graph.skills.map((skill) => {
+      const count = dropped.get(skill.skillId)?.length ?? 0;
+      return count > 0 ? { ...skill, lessons: Math.max(0, skill.lessons - count) } : skill;
+    }),
+  };
 }
 
 export function shapePlannerInputs<
@@ -70,7 +105,7 @@ export function shapePlannerInputs<
     written: new Set(writtenSkillIds),
   });
 
-  const { graph: fullGraph, planned: graph } = sizeLanguageGraph({
+  const { graph: fullGraph, planned } = sizeLanguageGraph({
     bands: loaded.bands,
     currentLevel: loaded.currentLanguageLevel,
     goal: context.goal,
@@ -78,6 +113,12 @@ export function shapePlannerInputs<
     keepSkillIds: new Set([...loaded.missedSkillIds, ...getStartedSkillIds(context.items)]),
     settledSkillIds,
     state,
+  });
+
+  const graph = makeRoomForDroppedLessons({
+    graph: planned,
+    items: context.items,
+    lessons: credited,
   });
 
   const lessons = keepPastBasicsBands({

@@ -21,6 +21,7 @@ import { unplannedGoalFixture } from "./_test-utils/plan-library";
 import { loadPlanScope } from "./_utils/plan-scope";
 import { createGoalPath } from "./create-goal-plan";
 import { DEFAULT_LESSON_MINUTES } from "./path/plan-units";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 async function addChapter({
   courseId,
@@ -216,6 +217,57 @@ describe("a language situation's lessons, up to its size", () => {
     await expect(
       prisma.certificate.count({ where: { goalId: goal.id, level: "A1" } }),
     ).resolves.toBe(1);
+  });
+
+  it("counts a lesson the learner finished after its chapter drops it", async () => {
+    const course = await courseFixture({ language: "pt", targetLanguage: "en" });
+    const skill = await beginnerSkill();
+
+    const [first] = await Promise.all([
+      addChapter({
+        courseId: course.id,
+        lessons: 4,
+        position: 0,
+        skillIds: [skill.id],
+        title: "A",
+      }),
+      addChapter({
+        courseId: course.id,
+        lessons: 2,
+        position: 1,
+        skillIds: [skill.id],
+        title: "B",
+      }),
+    ]);
+
+    const { goal, plan } = await aimedGoal({
+      courseId: course.id,
+      skills: [{ id: skill.id, lessons: 12, name: skill.name }],
+    });
+
+    const finished = await prisma.planItem.findMany({
+      orderBy: { position: "asc" },
+      take: 2,
+      where: { chapterId: first.id, planId: plan.id },
+    });
+
+    await prisma.planItem.updateMany({
+      data: { completedAt: new Date(), status: "done" },
+      where: { id: { in: finished.map((item) => item.id) } },
+    });
+
+    await prisma.chapterLesson.deleteMany({
+      where: { chapterId: first.id, lessonId: finished[0]?.lessonId ?? "" },
+    });
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } });
+
+    const planned = items.reduce((sum, item) => sum + (item.lessonId ? 1 : (item.lessons ?? 0)), 0);
+
+    expect(items.filter((item) => item.status === "done")).toHaveLength(2);
+    expect(planned).toBe(12);
   });
 
   it("keeps a whole course chapter a learner starts from", async () => {
