@@ -75,6 +75,41 @@ async function createChoiceGoal(userId: string) {
   return goal;
 }
 
+/** A second tap made just as the next question shows, which a slow phone delivers after its guard's 400 ms. */
+async function tapLateAsSkipShows() {
+  const skip = await new Promise<Element>((resolve) => {
+    const find = () => {
+      const buttons = [...document.querySelectorAll("button")];
+      const button = buttons.find((item) => item.textContent?.trim() === "Skip");
+
+      if (button) {
+        observer.disconnect();
+        resolve(button);
+      }
+    };
+
+    const observer = new MutationObserver(find);
+    observer.observe(document.body, { characterData: true, childList: true, subtree: true });
+    find();
+  });
+
+  const pointer = { bubbles: true, cancelable: true, pointerType: "touch" };
+
+  const tap = [
+    new PointerEvent("pointerdown", pointer),
+    new PointerEvent("pointerup", pointer),
+    new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+  ];
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, 500);
+  });
+
+  for (const event of tap) {
+    skip.dispatchEvent(event);
+  }
+}
+
 function touch(button: Element) {
   const pointer = { bubbles: true, cancelable: true, pointerType: "touch" };
   button.dispatchEvent(new PointerEvent("pointerdown", pointer));
@@ -120,8 +155,9 @@ test("a new exam goal asks which option the learner takes, saves it for the plan
     "true",
   );
 
+  const lateTap = page.evaluate(tapLateAsSkipShows);
   release.resolve(null);
-  await page.getByRole("button", { exact: true, name: "Skip" }).evaluate(touch);
+  await lateTap;
 
   await expect
     .poll(() => loadPicks(goal.id))

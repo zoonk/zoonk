@@ -110,7 +110,7 @@ final class GoalSetupFlow {
       answer, for: step, skipsProfile: input["question"] as? String == "skipProfile",
       waits: waits, steps: steps)
 
-    let byTouch = SecondTap.isTouchPress(touchedAt: touchedAt, at: now)
+    let byTouch = takeTouch(at: now)
     if answers.current != shown {
       followUpIndex = 0
       shownByTouchAt = byTouch ? now : nil
@@ -121,16 +121,20 @@ final class GoalSetupFlow {
     sendNext()
   }
 
-  /// A touch began on setup's screen.
-  func touched(at now: ContinuousClock.Instant = .now) {
-    touchedAt = now
+  /// A touch began on setup's screen, maybe a while ago on a busy phone.
+  func touched(at began: ContinuousClock.Instant = .now) {
+    touchedAt = began
+  }
+
+  /// The touch behind the press that answers, gone once it did, so the next press needs its own.
+  private func takeTouch(at now: ContinuousClock.Instant) -> Bool {
+    defer { touchedAt = nil }
+    return SecondTap.isTouchPress(touchedAt: touchedAt, at: now)
   }
 
   /// A press on the bar that's the second touch of a tap that just moved the screen on.
   func ignoresBarPress(at now: ContinuousClock.Instant = .now) -> Bool {
-    SecondTap.ignores(
-      byTouch: SecondTap.isTouchPress(touchedAt: touchedAt, at: now),
-      shownByTouchAt: shownByTouchAt, at: now)
+    SecondTap.ignores(touchedAt: touchedAt, shownByTouchAt: shownByTouchAt, at: now)
   }
 
   func retry() {
@@ -174,7 +178,7 @@ final class GoalSetupFlow {
   func nextFollowUp(at now: ContinuousClock.Instant = .now) {
     guard answers.current == .followUps, pendingLeave == nil, !answers.isWaiting else { return }
     followUpIndex += 1
-    shownByTouchAt = SecondTap.isTouchPress(touchedAt: touchedAt, at: now) ? now : nil
+    shownByTouchAt = takeTouch(at: now) ? now : nil
   }
 
   func back(followUpCount: Int, returns: (Components.Schemas.PathOnboardingStep) -> Bool) {
@@ -304,8 +308,8 @@ final class GoalSetupFlow {
 }
 
 /// Two quick touches on Continue answer one screen and press the same place on the next. Only a
-/// touch right after a touch moved the screen on is ignored; a keyboard, Switch Control or
-/// VoiceOver press always counts.
+/// touch that began right after a touch moved the screen on is ignored, however late a busy phone
+/// delivers it; a keyboard, Switch Control or VoiceOver press always counts.
 enum SecondTap {
   static let window = Duration.milliseconds(400)
   /// A press longer than this after its touch began came from somewhere else, such as a keyboard.
@@ -322,13 +326,14 @@ enum SecondTap {
   }
 
   static func ignores(
-    byTouch: Bool, shownByTouchAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
+    touchedAt: ContinuousClock.Instant?, shownByTouchAt: ContinuousClock.Instant?,
+    at now: ContinuousClock.Instant
   ) -> Bool {
-    guard byTouch, let shownByTouchAt else {
+    guard isTouchPress(touchedAt: touchedAt, at: now), let touchedAt, let shownByTouchAt else {
       return false
     }
 
-    return now - shownByTouchAt < window
+    return touchedAt - shownByTouchAt < window
   }
 }
 

@@ -327,7 +327,7 @@ private struct GoalSteps: View {
         !voiceOver && !switchControl && flow.ignoresBarPress(at: now)
       }
     )
-    .background(TouchDownRecorder { [flow] in flow.touched() })
+    .background(TouchDownRecorder { [flow] began in flow.touched(at: began) })
     .id(step)
     .navigationBarBackButtonHidden()
     // The dashes or a test's progress take the title's place; without either, no title shows.
