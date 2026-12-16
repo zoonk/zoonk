@@ -207,7 +207,7 @@ class FocusTestScreenshots(
     fun proposalApplied() =
         shoot("proposal-applied", closing(focusOf(state = "proposed", proposal = PROPOSAL)), onPlan = true) {
             seeResult()
-            tap(appString(R.string.focustest_update_plan))
+            tap(appString(R.string.plan_apply))
         }
 
     @Test

@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -86,7 +86,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TaskActionBar
@@ -311,20 +310,10 @@ private fun PatternQuestion(
         report = null,
         // Main's pattern drill counts a checked answer as done before Continue; a study block doesn't.
         progress = { RunMeter(index, pattern.drill.size, drill.segments, done = if (checked == null) index else index + 1) },
-        actions = { ruleShown ->
+        actions = {
             val failed = drill.failures > 0 && !drill.saving
             if (failed) SaveErrorText(drill.failures, viewModel::retry, onReport = saveReport::open)
             TaskActions { width ->
-                if (!ruleShown) {
-                    OutlinedButton(onClick = { ruleOpen = true }) {
-                        Icon(
-                            painterResource(R.drawable.ic_menu_book),
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 8.dp).size(18.dp),
-                        )
-                        Text(stringResource(R.string.pattern_see_rule))
-                    }
-                }
                 val label =
                     when {
                         checked == null -> R.string.practice_check
@@ -341,6 +330,16 @@ private fun PatternQuestion(
         },
         aside = { RuleDetails(pattern) },
         asideTitle = stringResource(R.string.pattern_rule),
+        asideMenuItem = { close ->
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.pattern_see_rule)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null) },
+                onClick = {
+                    close()
+                    ruleOpen = true
+                },
+            )
+        },
         verdict =
             checked?.let {
                 val verdict = verdict(right)

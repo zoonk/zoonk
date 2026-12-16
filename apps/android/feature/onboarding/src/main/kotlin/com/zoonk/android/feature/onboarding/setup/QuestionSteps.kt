@@ -117,7 +117,6 @@ internal fun ColumnScope.StepForm(
     onSkip: (() -> Unit)? = null,
     skipLabel: String? = null,
     @DrawableRes skipIcon: Int = R.drawable.ic_skip_next,
-    notice: (@Composable () -> Unit)? = null,
     /** What comes before the question, such as the words it answers. */
     lead: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.(continueStep: () -> Unit) -> Unit = {},
@@ -137,7 +136,6 @@ internal fun ColumnScope.StepForm(
         content(continueStep)
         PlanStartNotice()
         PageActions {
-            notice?.invoke()
             TaskActions { main ->
                 if (onSkip != null) {
                     val skip = { send(StepSender.Skip, onSkip) }
