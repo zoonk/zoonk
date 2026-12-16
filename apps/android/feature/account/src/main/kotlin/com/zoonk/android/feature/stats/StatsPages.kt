@@ -640,13 +640,15 @@ private fun EnergyChart(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             SectionHeader(stringResource(R.string.stats_past_30_days))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                EnergyBattery(1f, Modifier.width(20.dp))
-                Text(
-                    pluralStringResource(R.plurals.stats_full_on_days, fullDays, whole(fullDays.toLong(), locale)),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                )
+            if (fullDays > 0) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    EnergyBattery(1f, Modifier.width(20.dp))
+                    Text(
+                        pluralStringResource(R.plurals.stats_full_on_days, fullDays, whole(fullDays.toLong(), locale)),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                    )
+                }
             }
         }
 
