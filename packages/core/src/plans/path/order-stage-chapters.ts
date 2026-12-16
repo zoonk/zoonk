@@ -39,20 +39,55 @@ function cycleRun<Item extends ChapterLesson>({
   throw new Error("Chapter order conflicts with lesson prerequisites");
 }
 
-export function orderStageChapters<Item extends ChapterLesson>({
+function prerequisitesFirst<Item extends ChapterLesson>({
+  items,
+  prerequisites,
+}: {
+  items: readonly Item[];
+  prerequisites: Prerequisites;
+}) {
+  const lessons = Map.groupBy(items, (item) => item.skillId);
+  const ordered = new Set<Item>();
+
+  function place(item: Item) {
+    if (ordered.has(item)) {
+      return;
+    }
+
+    for (const id of prerequisites.get(item.skillId ?? "") ?? []) {
+      for (const before of lessons.get(id) ?? []) {
+        place(before);
+      }
+    }
+
+    ordered.add(item);
+  }
+
+  for (const item of items) {
+    place(item);
+  }
+
+  return [...ordered];
+}
+
+export function orderGroups<Item extends ChapterLesson>({
   items,
   prerequisites,
   order,
   inHand,
-  group = chapterKey,
+  group,
 }: {
   items: readonly Item[];
   prerequisites: Prerequisites;
   order: ChapterOrder;
   inHand?: string | null;
-  group?: (item: Item) => string;
+  group: (item: Item) => string;
 }): Item[] {
-  const pending = Map.groupBy(items, (item: Item) => group(item));
+  const pending = Map.groupBy(prerequisitesFirst({ items, prerequisites }), (item: Item) =>
+    group(item),
+  );
+
+  const preferred = inHand && items.find((item) => chapterKey(item) === inHand);
   const bySkill = Map.groupBy(items, (item) => item.skillId);
   const placed = new Set<Item>();
   const takeTurn = chapterTurns(order);
@@ -77,7 +112,7 @@ export function orderStageChapters<Item extends ChapterLesson>({
 
     const run =
       whole.length > 0
-        ? takeTurn({ preferred: inHand, ready: whole })
+        ? takeTurn({ preferred: preferred && !placed.has(preferred) ? inHand : null, ready: whole })
         : cycleRun({ group, needs, pending });
 
     const first = run?.[0];
@@ -101,4 +136,32 @@ export function orderStageChapters<Item extends ChapterLesson>({
   }
 
   return [...placed];
+}
+
+export function orderStageChapters<Item extends ChapterLesson>({
+  items,
+  prerequisites,
+  order,
+  inHand,
+}: {
+  items: readonly Item[];
+  prerequisites: Prerequisites;
+  order: ChapterOrder;
+  inHand?: { key: string; round: number } | null;
+}): Item[] {
+  const rounds = Map.groupBy(items, (item) => item.round);
+
+  const path = [...rounds]
+    .toSorted(([a], [b]) => a - b)
+    .flatMap(([round, lessons]) =>
+      orderGroups({
+        group: (item) => `${item.courseLevel ?? ""}:${chapterKey(item)}`,
+        inHand: inHand?.round === round ? inHand.key : null,
+        items: lessons,
+        order,
+        prerequisites,
+      }),
+    );
+
+  return prerequisitesFirst({ items: path, prerequisites });
 }
