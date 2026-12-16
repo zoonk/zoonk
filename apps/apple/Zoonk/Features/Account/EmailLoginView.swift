@@ -126,7 +126,7 @@ struct EmailLoginView: View {
         .controlSize(.large)
         .buttonSizing(.flexible)
         .layoutCellControl("button")
-        .listRowInsets(.top, 0)
+        .rowInsets(.top, 0)
         .listRowSeparator(.hidden)
       }
     }
