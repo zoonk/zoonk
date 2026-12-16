@@ -3,9 +3,9 @@
 import { ListGroup } from "../_components/list-group";
 import { RequestScope } from "./layout-shared";
 import { usePlanScreen } from "./plan-context";
-import { PracticeAmountRow } from "./study-rows";
+import { PracticeAmountRow, ReviewRow } from "./study-rows";
 
-/** An exam's list has the practice row among its own settings. */
+/** An exam's list has these rows among its own settings. */
 export function PlanPractice() {
   const { goal } = usePlanScreen();
 
@@ -17,6 +17,9 @@ export function PlanPractice() {
     <ListGroup>
       <RequestScope name="practiceAmount">
         <PracticeAmountRow />
+      </RequestScope>
+      <RequestScope name="review">
+        <ReviewRow />
       </RequestScope>
     </ListGroup>
   );

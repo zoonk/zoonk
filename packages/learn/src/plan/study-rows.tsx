@@ -1,7 +1,7 @@
 "use client";
 
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
-import { DumbbellIcon, TimerIcon } from "lucide-react";
+import { DumbbellIcon, RotateCcwIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SelectRow } from "../_components/select-row";
 import { usePlanScreen } from "./plan-context";
@@ -19,7 +19,8 @@ function useOffWord() {
   const t = useExtracted();
 
   return t({
-    description: "[setting] The choice that takes practice or mock exams out of the plan.",
+    description:
+      "[setting] The choice that takes practice, the daily review or mock exams out of the plan. One word serves all three settings, so it agrees with none of them.",
     message: "Off",
   });
 }
@@ -82,7 +83,41 @@ export function PracticeAmountRow() {
   );
 }
 
-/** Only an exam's plan has mocks. */
+export function ReviewRow() {
+  const t = useExtracted();
+  const tStop = useExtracted("stepKinds");
+  const { off } = usePlanScreen().plan.steering.review;
+  const { change, isPending } = usePlanChange();
+  const choice = useTappedChoice(off);
+  const offWord = useOffWord();
+
+  const onWord = t({
+    description: "[setting] The choice that keeps the daily review in the plan.",
+    message: "On",
+  });
+
+  return (
+    <SelectRow
+      icon={<RotateCcwIcon />}
+      label={tStop({
+        description: "[noun] Title or type label for a review activity.",
+        message: "Review",
+      })}
+      onChange={(value) => {
+        const picked = value === "off";
+        void change([{ kind: "setReview", off: picked, until: null }], choice.pick(picked));
+      }}
+      pending={isPending}
+      shown={choice.shown ? offWord : onWord}
+      value={choice.shown ? "off" : "on"}
+    >
+      <option value="on">{onWord}</option>
+      <option value="off">{offWord}</option>
+    </SelectRow>
+  );
+}
+
+/** Only a plan with mock exams has their setting. */
 export function MockCadenceRow() {
   const t = useExtracted();
   const { mocks } = usePlanScreen().plan.steering;

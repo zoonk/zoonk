@@ -8,7 +8,6 @@ type Words = { question: string; statement: string };
 type PracticeOperation = Extract<PathOperation, { kind: "setPractice" }>;
 type ReviewOperation = Extract<PathOperation, { kind: "setReview" }>;
 type MockCadence = Extract<PathOperation, { kind: "setMockCadence" }>["cadence"];
-type MockTurns = Extract<PathOperation, { kind: "addMockTurns" }>["turns"];
 
 function usePracticeWords() {
   const t = useExtracted();
@@ -117,21 +116,37 @@ function useMockCadenceWords() {
   return (cadence: MockCadence): Words => words[cadence];
 }
 
-function useMockTurnsWords() {
+function useMockDateWords() {
   const t = useExtracted();
   const format = useFormatter();
   const formatDate = useFormatIsoDate();
 
-  return (turns: MockTurns): Words => {
-    const dates = format.list(
-      turns.map(({ from }) => formatDate(from, "sentence")),
+  // Learners date a mock by its weekday, and a move names two days in one sentence.
+  const list = (days: string[]) =>
+    format.list(
+      days.map((day) => formatDate(day, "sentence", { weekday: true })),
       { type: "conjunction" },
     );
 
-    return {
-      question: t("Full mock exam on {dates}?", { dates }),
-      statement: t("Full mock exam on {dates}.", { dates }),
-    };
+  return {
+    added: (days: string[]): Words => ({
+      question: t("Full mock exam on {dates}?", { dates: list(days) }),
+      statement: t("Full mock exam on {dates}.", { dates: list(days) }),
+    }),
+    removed: (days: string[]): Words => ({
+      question: t({
+        description:
+          "Asks whether to take out the full mock exams the learner had planned for these days. {dates} lists days, such as “Friday, December 18”.",
+        message: "No full mock exam on {dates}?",
+        values: { dates: list(days) },
+      }),
+      statement: t({
+        description:
+          "The full mock exams the learner had planned for these days are no longer in the plan. {dates} lists days, such as “Friday, December 18”.",
+        message: "No full mock exam on {dates}.",
+        values: { dates: list(days) },
+      }),
+    }),
   };
 }
 
@@ -140,7 +155,7 @@ export function useStudyWords() {
   const practice = usePracticeWords();
   const review = useReviewWords();
   const cadence = useMockCadenceWords();
-  const turns = useMockTurnsWords();
+  const mockDates = useMockDateWords();
 
   const read = (operation: PathOperation): Words | null => {
     if (operation.kind === "setPractice") {
@@ -155,7 +170,11 @@ export function useStudyWords() {
       return cadence(operation.cadence);
     }
 
-    return operation.kind === "addMockTurns" ? turns(operation.turns) : null;
+    if (operation.kind === "addMockTurns") {
+      return mockDates.added(operation.turns.map(({ from }) => from));
+    }
+
+    return operation.kind === "removeMockTurns" ? mockDates.removed(operation.froms) : null;
   };
 
   return {

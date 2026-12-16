@@ -7,7 +7,7 @@ import { ExamChoiceRows, ExamChoiceSections } from "./plan-exam-choices";
 import { ExamDateRow } from "./plan-exam-date";
 import { FocusRow } from "./plan-focus";
 import { KeepStudyingRow } from "./plan-full-course";
-import { MockCadenceRow, PracticeAmountRow } from "./study-rows";
+import { MockCadenceRow, PracticeAmountRow, ReviewRow } from "./study-rows";
 import { PlanWrittenPractice } from "./written-cadence";
 
 /** An exam's own settings as one list, then the choices that need their options in sight. */
@@ -32,6 +32,9 @@ export function PlanExam() {
         </RequestScope>
         <RequestScope name="practiceAmount">
           <PracticeAmountRow />
+        </RequestScope>
+        <RequestScope name="review">
+          <ReviewRow />
         </RequestScope>
         <RequestScope name="mockCadence">
           <MockCadenceRow />
