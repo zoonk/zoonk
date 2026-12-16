@@ -41,6 +41,7 @@ import com.zoonk.api.models.AllowanceResponseResets
 import com.zoonk.api.models.FreePlan
 import com.zoonk.api.models.MeSubscription
 import com.zoonk.api.models.StripeSubscriptionCancellation
+import com.zoonk.api.models.StripeSubscriptionCancellation.State
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -114,56 +115,42 @@ class SubscriptionScreenshots {
         val clock = Clock.fixed(java.time.Instant.parse("2026-12-02T12:00:00Z"), ZoneOffset.UTC)
         val renewal = Instant.parse("2027-11-27T12:00:00Z")
         val states =
-            listOf<Pair<String, @Composable () -> Unit>>(
-                "website" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.RENEWING)) },
-                "website-unpaid" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.UNPAID)) },
-                "website-ending" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.ENDING)) },
-                "google-and-website-unpaid" to {
-                    AccountPlans(
-                        subscription = googlePlus(renewal),
-                        website = LoadState.Loaded(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.UNPAID)),
-                        navigator = rememberAppNavigator(),
-                        onRetryWebsite = {},
-                        offer = {},
-                    )
-                },
-                "google" to { CurrentPlan(googlePlus(renewal), rememberAppNavigator()) },
-                "google-cancel" to {
-                    CurrentPlan(googlePlus(renewal), rememberAppNavigator(), playChange(PlusChangeKind.Cancel))
-                },
-                "google-keep" to {
-                    CurrentPlan(googlePlus(renewal, ending = true), rememberAppNavigator(), playChange(PlusChangeKind.Keep))
-                },
-                "google-keep-busy" to {
-                    CurrentPlan(googlePlus(renewal, ending = true), rememberAppNavigator(), playChange(PlusChangeKind.Keep, busy = true))
-                },
-            )
-        val bars =
-            mapOf(
-                "google-keep" to keepPlusBar(playChange(PlusChangeKind.Keep)),
-                "google-keep-busy" to keepPlusBar(playChange(PlusChangeKind.Keep, busy = true)),
+            listOf(
+                PlusShot("website", website = website(renewal, State.RENEWING)),
+                PlusShot("website-unpaid", website = website(renewal, State.UNPAID)),
+                PlusShot("website-ending", website = website(renewal, State.ENDING)),
+                PlusShot("google-and-website-unpaid", googlePlus(renewal), website(renewal, State.UNPAID)),
+                PlusShot("google", googlePlus(renewal)),
+                PlusShot("google-cancel", googlePlus(renewal), change = playChange(PlusChangeKind.Cancel)),
+                PlusShot("google-keep", googlePlus(renewal, ending = true), change = playChange(PlusChangeKind.Keep)),
+                PlusShot("google-keep-busy", googlePlus(renewal, ending = true), change = playChange(PlusChangeKind.Keep, busy = true)),
             )
 
         compose.setContent {
             ZoonkTheme(darkTheme = dark) {
                 CompositionLocalProvider(LocalClock provides clock) {
-                    SubscriptionPage(onBack = {}, bottomBar = bars[states[shown].first]) {
+                    val state = states[shown]
+                    SubscriptionPage(onBack = {}, bottomBar = state.change?.let(::keepPlusBar)) {
                         key(shown) {
-                            Column(
-                                Modifier.verticalScroll(rememberScrollState()).padding(pagePadding()),
-                                verticalArrangement = Arrangement.spacedBy(24.dp),
-                            ) { states[shown].second() }
+                            AccountPlans(
+                                subscription = state.subscription,
+                                website = state.website,
+                                navigator = rememberAppNavigator(),
+                                plusChange = state.change,
+                                onRetryWebsite = {},
+                                offer = {},
+                            )
                         }
                     }
                 }
             }
         }
 
-        states.forEachIndexed { index, (name, _) ->
+        states.forEachIndexed { index, state ->
             shown = index
             compose.waitForIdle()
             val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
-            writeRender(File(folder, "$prefix-$name.png").apply { parentFile?.mkdirs() }, bitmap)
+            writeRender(File(folder, "$prefix-${state.name}.png").apply { parentFile?.mkdirs() }, bitmap)
         }
     }
 
@@ -213,6 +200,18 @@ class SubscriptionScreenshots {
         }
     }
 }
+
+private class PlusShot(
+    val name: String,
+    val subscription: MeSubscription? = null,
+    val website: LoadState<StripeSubscriptionCancellation> = LoadState.Empty,
+    val change: PlusChangeControl? = null,
+)
+
+private fun website(
+    periodEnd: Instant,
+    state: State,
+) = LoadState.Loaded(StripeSubscriptionCancellation(periodEnd, state))
 
 private val LIMITS =
     FreePlan(

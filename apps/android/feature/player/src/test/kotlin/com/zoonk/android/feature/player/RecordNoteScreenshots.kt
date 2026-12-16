@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -241,7 +242,7 @@ class RecordNoteScreenshots {
 
     private fun typed(name: String) {
         harness.play(listOf(typedAnswerStep("why"), summaryStep("end"))) { checkFailures = 1 }
-        rule.onNodeWithText(appString(R.string.player_correction_yours)).performTextInput("Water droplets float")
+        rule.onNode(hasSetTextAction()).performTextInput("Water droplets float")
         rule.onNodeWithText(appString(R.string.player_action_check)).tapForRender()
         rule.waitUntil {
             harness.viewModel.state.value
