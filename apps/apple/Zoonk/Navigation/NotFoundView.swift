@@ -6,7 +6,7 @@ struct NotFoundView: View {
 
   private var title: Text {
     Text(
-      "This page isn't here", tableName: "Navigation",
+      "This page isn’t here", tableName: "Navigation",
       comment: "Title shown when a link leads to something that doesn't exist")
   }
 

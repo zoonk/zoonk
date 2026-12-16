@@ -111,8 +111,8 @@ function CriteriaStep({
   const space = useSentenceSpace();
 
   const typedNote = examTask.criteria.some((item) => item.voiceOnly && item.key === "fluency")
-    ? t("You typed all your answers, so we didn't score fluency.")
-    : t("You typed all your answers, so we didn't score pronunciation.");
+    ? t("You typed all your answers, so we didn’t score fluency.")
+    : t("You typed all your answers, so we didn’t score pronunciation.");
 
   const note = feedback.brief
     ? t("Your answers were short, so this is a rough estimate, not an official score.")

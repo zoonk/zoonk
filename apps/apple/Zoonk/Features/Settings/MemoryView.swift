@@ -101,7 +101,7 @@ struct MemoryView: View {
           "Edit memory", tableName: "Settings",
           comment: "A memory is one fact Zoonk remembers about the learner."),
         description: Text(
-          "Say it the way it's true for you.", tableName: "Settings",
+          "Say it the way it’s true for you.", tableName: "Settings",
           comment: "\"It\" is the note Zoonk keeps about the learner, edited in this dialog."),
         label: Text("What Zoonk remembers", tableName: "Settings"),
         limit: MemoryFact.statementLimit, multiline: true, value: fact.statement
@@ -133,11 +133,11 @@ private struct RemovalNotice: View {
       switch removal.status {
       case .changedSince:
         FailureLine(
-          message: LocalizedStringResource("Couldn't undo. It changed since.", table: "Settings"),
+          message: LocalizedStringResource("Couldn’t undo. It changed since.", table: "Settings"),
           reports: nil)
       case .failed:
         FailureLine(
-          message: LocalizedStringResource("Couldn't undo. Try again.", table: "Settings"))
+          message: LocalizedStringResource("Couldn’t undo. Try again.", table: "Settings"))
       default:
         Text("Removed from memory", tableName: "Settings")
       }

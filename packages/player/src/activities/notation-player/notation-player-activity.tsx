@@ -66,7 +66,7 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
 
       {status === "failed" && (
         <p className="text-muted-foreground text-sm">
-          {t("The music couldn't load. Check your connection and try again.")}
+          {t("The music couldn’t load. Check your connection and try again.")}
         </p>
       )}
 

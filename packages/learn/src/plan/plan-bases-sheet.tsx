@@ -69,7 +69,7 @@ function BasesFooter({
             </button>
           }
         >
-          {t("We couldn't check what changes.")}
+          {t("We couldn’t check what changes.")}
         </PlanEffectNote>
       );
     }

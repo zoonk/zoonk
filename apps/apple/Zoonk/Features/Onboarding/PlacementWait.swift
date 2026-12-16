@@ -76,7 +76,7 @@ struct PlacementWaitScreen: View {
         if skip.failed, !skip.isBusy {
           FailureLine(
             message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Onboarding",
+              "That didn’t save. Try again.", table: "Onboarding",
               comment: "A change couldn't be saved")
           )
           .multilineTextAlignment(.center)

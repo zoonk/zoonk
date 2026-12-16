@@ -22,8 +22,8 @@ export function useMindMapSaves({
 
   return useSaves<SavedMapTarget>({
     failed: {
-      remove: t("Couldn't remove this map. Try again."),
-      save: t("Couldn't save this map. Try again."),
+      remove: t("Couldn’t remove this map. Try again."),
+      save: t("Couldn’t save this map. Try again."),
     },
     keyOf: toSavedMapKey,
     onSaved,

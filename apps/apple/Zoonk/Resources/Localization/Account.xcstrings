@@ -1364,7 +1364,7 @@
         }
       }
     },
-    "Deleting your account doesn't cancel Plus from Google Play. Cancel it there." : {
+    "Deleting your account doesn’t cancel Plus from Google Play. Cancel it there." : {
       "comment" : "Shown only to subscribers, in the box that deletes their account.",
       "localizations" : {
         "de" : {
@@ -1423,7 +1423,7 @@
         }
       }
     },
-    "Deleting your account doesn't cancel Plus from the App Store. Cancel it there." : {
+    "Deleting your account doesn’t cancel Plus from the App Store. Cancel it there." : {
       "comment" : "Shown only to subscribers, in the box that deletes their account.",
       "localizations" : {
         "de" : {
@@ -3080,7 +3080,7 @@
         }
       }
     },
-    "Temporary email addresses don't work here. Use another email." : {
+    "Temporary email addresses don’t work here. Use another email." : {
       "comment" : "Temporary inbox rejection; persistent privacy aliases remain supported",
       "localizations" : {
         "de" : {
@@ -3257,7 +3257,7 @@
         }
       }
     },
-    "That code isn't right. Try again." : {
+    "That code isn’t right. Try again." : {
       "comment" : "Error shown when an email verification code is invalid or expired",
       "localizations" : {
         "de" : {
@@ -3906,7 +3906,7 @@
         }
       }
     },
-    "We couldn't delete your account. Try again or email hello@zoonk.com." : {
+    "We couldn’t delete your account. Try again or email hello@zoonk.com." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3964,7 +3964,7 @@
         }
       }
     },
-    "We couldn't log you in. Try again or email hello@zoonk.com." : {
+    "We couldn’t log you in. Try again or email hello@zoonk.com." : {
       "comment" : "Generic sign-in failure message",
       "localizations" : {
         "de" : {
@@ -4023,7 +4023,7 @@
         }
       }
     },
-    "We couldn't send the code. Try again or email hello@zoonk.com." : {
+    "We couldn’t send the code. Try again or email hello@zoonk.com." : {
       "comment" : "Generic email verification code delivery failure",
       "localizations" : {
         "de" : {
@@ -4147,7 +4147,7 @@
         }
       }
     },
-    "You're still logged in. Check your connection and try again." : {
+    "You’re still logged in. Check your connection and try again." : {
       "comment" : "Explains that a temporary account load failure did not remove the session",
       "localizations" : {
         "de" : {
@@ -4381,7 +4381,7 @@
         }
       }
     },
-    "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone." : {
+    "Your goals, plans, progress, memory and uploads are deleted for good. This can’t be undone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
