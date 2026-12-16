@@ -40,6 +40,7 @@ const NOT_FIXED: Record<string, string> = {
   Certificate: ONE_LEARNERS,
   "Chapter: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   ClipAudit: BOOKKEEPING,
+  CodeLanguageDemand: BOOKKEEPING,
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
   ContentReviewFlag: BOOKKEEPING,
@@ -88,6 +89,7 @@ const NOT_FIXED: Record<string, string> = {
   "MindMap: a private map": "Private content is one learner's.",
   Mistake: ONE_LEARNERS,
   MistakePattern: ONE_LEARNERS,
+  MistakePracticeRound: ONE_LEARNERS,
   MockExam: ONE_LEARNERS,
   MockExamAnswer: ONE_LEARNERS,
   MockItemUse: ONE_LEARNERS,
@@ -139,6 +141,7 @@ const NOT_FIXED: Record<string, string> = {
   Verification: SIGN_IN,
   "Word: text other lessons' tiles find it by, beyond its case":
     "Tiles look the row up by their text.",
+  WordMeaningReview: ONE_LEARNERS,
   WorkClaim: ONE_LEARNERS,
   WritingAdmission: ONE_LEARNERS,
   WritingPromptSpend: BOOKKEEPING,

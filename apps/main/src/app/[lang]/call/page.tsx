@@ -1,5 +1,4 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
@@ -26,11 +25,7 @@ async function Content({ searchParams }: Props) {
   const { kind, chapterId, goalId, task, scenarioId, from } = await searchParams;
   const source = callSourceSchema.safeParse({ chapterId, goalId, kind, scenarioId, task });
 
-  const missing = (
-    <NotFoundPage>
-      <TaskNotFound />
-    </NotFoundPage>
-  );
+  const missing = <TaskNotFound />;
 
   if (!source.success || source.data.kind === "checkpoint") {
     return missing;

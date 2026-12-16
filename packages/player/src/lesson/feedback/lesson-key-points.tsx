@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, MinusIcon } from "lucide-react";
@@ -30,8 +31,9 @@ export function LessonKeyPoints({ keyPoints }: { keyPoints: { met: boolean; text
               />
             )}
             <span className={cn(!point.met && "text-muted-foreground")}>
-              <span className="sr-only">{point.met ? t("Stated:") : t("Missing:")} </span>
-              <LessonRichText text={point.text} />
+              <FeedbackLine kind={point.met ? "stated" : "missing"}>
+                <LessonRichText text={point.text} />
+              </FeedbackLine>
             </span>
           </li>
         ))}

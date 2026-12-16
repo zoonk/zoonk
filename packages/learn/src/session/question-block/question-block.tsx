@@ -24,6 +24,7 @@ import { BlockBody } from "./block-body";
 import { FinishReadyBody } from "./block-finish-ready";
 import { BlockQuestion, useBlockDrill, useDraftAnswer } from "./block-question";
 import { getBlockTutorItem } from "./block-tutor-item";
+import { isWordBoard } from "./is-word-board";
 import { QuestionBlockClose, QuestionBlockHeader } from "./question-block-header";
 import {
   type QuestionBlockPhase,
@@ -32,7 +33,6 @@ import {
   countSlots,
   getQuestionAt,
 } from "./question-block-state";
-import { isNetScoredQuestion } from "./question-view";
 import { getSayItRun } from "./say-it-run";
 import { SwipeScore } from "./swipe-score";
 import { type QuestionBlockActions, useQuestionBlock } from "./use-question-block";
@@ -160,8 +160,22 @@ export function QuestionBlock({
   const { question } = run;
   const feel = useBlockFeel({ phase });
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
-  const draft = useDraftAnswer(run.state.index, question);
-  const aside = useBlockAside({ question, tutor });
+  const draft = useDraftAnswer(run.state.index);
+  const bankQuestion = question && !isWordBoard(question) ? question : null;
+
+  const item = getBlockTutorItem({
+    blockDrill,
+    detail,
+    index: run.state.index,
+    phase,
+    question: bankQuestion,
+  });
+
+  const aside = useBlockAside({
+    question: blockDrill.stage === "idea" ? null : bankQuestion,
+    tutor: item ? tutor : null,
+  });
+
   const screen = `${blockDrill.stage === "idea"}:${run.state.index}`;
   useScreenAtTop(phase.kind === "finished" ? "finished" : screen);
 
@@ -177,7 +191,7 @@ export function QuestionBlock({
     );
   }
 
-  const askButton = tutor?.button;
+  const askButton = item && tutor?.button;
 
   const block = (
     <AnswerFeelContext value={feel}>
@@ -188,9 +202,9 @@ export function QuestionBlock({
           menu={
             <BlockMenu
               target={
-                blockDrill.stage === "idea" || !question
+                blockDrill.stage === "idea" || !bankQuestion
                   ? null
-                  : { contentId: question.itemId, contentKind: "item" }
+                  : { contentId: bankQuestion.itemId, contentKind: "item" }
               }
             />
           }
@@ -221,10 +235,7 @@ export function QuestionBlock({
     return block;
   }
 
-  return tutor.wrap(
-    getBlockTutorItem({ blockDrill, detail, index: run.state.index, phase, question }),
-    block,
-  );
+  return tutor.wrap(item, block);
 }
 
 function QuestionBlockBody({
@@ -250,9 +261,7 @@ function QuestionBlockBody({
     <BottomBarBandSlot>
       <BlockBody phase={phase}>
         <FinishReadyBody phase={phase} />
-        {isNetScoredQuestion({ detail, question }) && (
-          <SwipeScore detail={detail} answers={run.state.answers} />
-        )}
+        {question && <SwipeScore answers={run.state.answers} detail={detail} question={question} />}
 
         {question && (
           <BlockQuestion

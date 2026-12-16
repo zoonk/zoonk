@@ -17,13 +17,13 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
   return {
     closing: goals["learn-anything"],
     description: t(
-      "Zoonk brings back what you learned right before you'd forget it, with short reviews between your lessons. Start free.",
+      "Zoonk brings back what you learned right before you’d forget it, with short reviews between your lessons. Start free.",
     ),
     example: goals["exam-prep"],
     headline: t.rich({
       description:
         "The Spaced review page's headline: what you learned comes back just before you'd forget it. <em> marks the highlighted phrase.",
-      message: "Reviewed right before <em>you'd forget.</em>",
+      message: "Reviewed right before <em>you’d forget.</em>",
       values: { em },
     }),
     hero: (
@@ -39,13 +39,13 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
           <Pair>
             {[
               <Plate
-                alt={t("Today's lessons in an exam prep plan, with a review among them.")}
+                alt={t("Today’s lessons in an exam prep plan, with a review among them.")}
                 key="plan"
                 name="reviewHeroPlan"
               />,
               <Plate
                 alt={t(
-                  "A review question from an earlier lesson: a shirt's price after a 10% rise.",
+                  "A review question from an earlier lesson: a shirt’s price after a 10% rise.",
                 )}
                 key="question"
                 name="reviewHeroQuestion"
@@ -67,7 +67,7 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
         ),
         scene: (
           <IdeaPlate
-            alt={t("Today's lessons in a study plan, with a short review in among them.")}
+            alt={t("Today’s lessons in a study plan, with a short review in among them.")}
             name="reviewPlan"
           />
         ),
@@ -106,7 +106,7 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
       description:
         "The Spaced review page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>Most of what you learn this week is gone by next month.</b> Not because you didn't learn it, but because nothing brought it back. <b>We bring it back.</b>",
+        "<b>Most of what you learn this week is gone by next month.</b> Not because you didn’t learn it, but because nothing brought it back. <b>We bring it back.</b>",
       values: { b },
     }),
     title: t("Spaced review: remember what you learn | Zoonk"),

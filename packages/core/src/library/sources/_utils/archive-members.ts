@@ -4,7 +4,7 @@ import {
   MAX_SOURCE_UPLOAD_BYTES,
   PDF_CONTENT_TYPE,
   PPTX_CONTENT_TYPE,
-} from "../source-contract";
+} from "../source-limits";
 
 const MAX_ARCHIVE_ENTRIES = 1000;
 

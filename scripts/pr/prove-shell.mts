@@ -9,7 +9,7 @@ export const REPOSITORY = resolve(import.meta.dirname, "../..");
 export const OUT = join(REPOSITORY, "tmp/pr-media");
 export const PROOF = join(OUT, "proof");
 
-/** Exit codes: 1 the difference isn't there, 2 a side couldn't run, 3 no verdict to trust. */
+/** Exit codes: 1 the difference isn't there, 2 a side couldn't run. */
 export class ProveError extends Error {
   readonly exit: number;
 

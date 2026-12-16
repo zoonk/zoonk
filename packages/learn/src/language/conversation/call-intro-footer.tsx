@@ -19,7 +19,7 @@ type CallIntroFooterState = "failed" | "idle" | "starting";
 /** Long enough for a microphone already allowed to answer without a prompt. */
 const PROMPT_SHOWN_MS = 300;
 
-/** An examiner isn't someone the learner calls, so exams keep "Start call". */
+/** An examiner isn’t someone the learner calls, so exams keep "Start call". */
 function callsCharacter(conversation: Pick<LanguageConversationIntro, "examTask" | "kind">) {
   return !conversation.examTask && conversation.kind !== "speakingMock";
 }
@@ -30,7 +30,7 @@ function preloadLiveCall() {
 
 /**
  * The tap asks for the microphone before anything is reserved: Safari on iOS asks only during a
- * tap, and a call the learner can't speak in shouldn't start on its own.
+ * tap, and a call the learner can’t speak in shouldn’t start on its own.
  */
 function useMicrophoneAsk({
   onAudio,
@@ -155,7 +155,7 @@ export function CallIntroFooter({
   );
 }
 
-/** What stopped the microphone and what to do, for a call's footer or a dropped call's screen. */
+/** What stopped the microphone and what to do, for a call’s footer or a dropped call’s screen. */
 export function useMicrophoneOffWords({
   name,
   problem,
@@ -170,7 +170,7 @@ export function useMicrophoneOffWords({
         text: t(
           "Check that a microphone is connected and no other app is using it, or do this call by typing.",
         ),
-        title: t("We can't use your microphone"),
+        title: t("We can’t use your microphone"),
       }
     : {
         text: t(
@@ -210,7 +210,7 @@ function CallIntroActions({
     <>
       {start === "failed" && (
         <p className="text-destructive-text text-sm" role="alert">
-          {t("The call didn't start. Try again in a moment.")}
+          {t("The call didn’t start. Try again in a moment.")}
         </p>
       )}
 
@@ -220,7 +220,7 @@ function CallIntroActions({
         onPointerEnter={preloadLiveCall}
       >
         <TaskMainButton asks="microphone" busy={starting} onClick={onStart}>
-          {isCall ? t("Call {name}", { name }) : t("Start the call")}
+          {isCall ? t("Call {name}", { name }) : t("Start call")}
         </TaskMainButton>
       </TaskActions>
     </>

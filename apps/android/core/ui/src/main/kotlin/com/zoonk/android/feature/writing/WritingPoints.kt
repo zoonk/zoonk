@@ -29,6 +29,7 @@ import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import java.util.Locale
@@ -238,3 +239,17 @@ private const val FLOAT_SLACK = 1e-9
 private val TICK_OVERHANG = 4.dp
 private val TICK_WIDTH = 2.dp
 private const val MAYBE_ALPHA = 0.4f
+
+@Composable
+fun minimumLine(
+    value: Double,
+    percent: Boolean,
+    max: Double?,
+): String {
+    val locale = currentLocale()
+    return when {
+        percent -> stringResource(R.string.goalcontent_written_minimum_share, formatPercent(value / PERCENT, locale, 3))
+        max != null -> stringResource(R.string.goalcontent_written_minimum_of, formatPoints(value, locale), formatPoints(max, locale))
+        else -> stringResource(R.string.goalcontent_written_minimum, formatPoints(value, locale))
+    }
+}

@@ -237,7 +237,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Zadanie %2$lld z %3$lld"
+            "value" : "%1$@ · Zadanie %2$lld z %3$lld"
           }
         },
         "pt" : {
@@ -493,183 +493,6 @@
         }
       }
     },
-    "%@ left" : {
-      "comment" : "Remaining call time",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te quedan %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il te reste %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ a disposizione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "残り%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "남은 시간: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ do końca"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restam %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ kaldı"
-          }
-        }
-      }
-    },
-    "%@ left this month" : {
-      "comment" : "Remaining call time over 30 days",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diesen Monat noch %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ disponibles este mes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il te reste %@ ce mois-ci"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ a disposizione questo mese"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今月の残り時間：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 달 남은 시간: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przez %@ możesz jeszcze rozmawiać w tym miesiącu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restam %@ neste mês"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu ay için %@ kaldı"
-          }
-        }
-      }
-    },
-    "%@ left today" : {
-      "comment" : "Remaining call time today",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute noch %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ disponibles hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il te reste %@ aujourd’hui"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ a disposizione oggi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日の残り時間：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘 남은 시간: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przez %@ możesz jeszcze dziś rozmawiać"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restam %@ hoje"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün için %@ kaldı"
-          }
-        }
-      }
-    },
     "%@ of %@" : {
       "localizations" : {
         "de" : {
@@ -717,7 +540,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@"
+            "value" : "%1$@ z %2$@"
           }
         },
         "pt" : {
@@ -781,7 +604,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@ pkt"
+            "value" : "%1$@ z %2$@ pkt"
           }
         },
         "pt" : {
@@ -857,71 +680,6 @@
         }
       }
     },
-    "%@ to prepare tasks %@" : {
-      "comment" : "Shared preparation time, then the numbers of the tasks it covers.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ zur Vorbereitung auf die Aufgaben %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ to prepare tasks %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ de preparación para las tareas %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ de préparation pour les tâches %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ per prepararti ai compiti %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "準備時間：%1$@（タスク%2$@）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 동안 %2$@번 과제 준비"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ na przygotowanie do zadań %2$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ de preparo para as tarefas %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hazırlık için %1$@ (bölümler: %2$@)"
-          }
-        }
-      }
-    },
     "%@, as in the exam" : {
       "localizations" : {
         "de" : {
@@ -981,7 +739,7 @@
       }
     },
     "%@, earned" : {
-      "comment" : "Spoken for one of a call's three stars: what earns it, and it was earned",
+      "comment" : "Spoken for one of a call’s three stars: what earns it, and it was earned",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1040,7 +798,7 @@
       }
     },
     "%@, not earned" : {
-      "comment" : "Spoken for one of a call's three stars: what earns it, and it wasn't earned",
+      "comment" : "Spoken for one of a call’s three stars: what earns it, and it wasn’t earned",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1384,7 +1142,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1589,7 +1347,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld celów"
+                      "value" : "%arg z %2$lld celów"
                     }
                   }
                 }
@@ -1644,7 +1402,7 @@
       }
     },
     "%lld of 3 stars" : {
-      "comment" : "A call's stars",
+      "comment" : "A call’s stars",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1754,7 +1512,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z 3 gwiazdek"
+                  "value" : "%lld z 3 gwiazdek"
                 }
               }
             }
@@ -2132,7 +1890,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Włącz dostęp do mikrofonu w Ustawieniach, a %@ porozmawia z tobą. Możesz też pisać."
+            "value" : "Włącz dostęp do mikrofonu w Ustawieniach, a %@ porozmawia z tobą. Możesz też pisać."
           }
         },
         "pt" : {
@@ -2191,7 +1949,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach, a potem stuknij „Nagraj”."
+            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach, a potem stuknij „Nagraj”."
           }
         },
         "pt" : {
@@ -2250,7 +2008,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach."
+            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach."
           }
         },
         "pt" : {
@@ -2424,7 +2182,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To wynik szacunkowy, a nie oficjalny."
+            "value" : "To wynik szacunkowy, a nie oficjalny."
           }
         },
         "pt" : {
@@ -2541,7 +2299,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedz na pytania o sobie"
+            "value" : "Odpowiedz na pytania o sobie"
           }
         },
         "pt" : {
@@ -2777,7 +2535,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadawajcie sobie pytania i odpowiadajcie na nie"
+            "value" : "Zadawajcie sobie pytania i odpowiadajcie na nie"
           }
         },
         "pt" : {
@@ -2836,7 +2594,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poproś o informacje i ich udziel"
+            "value" : "Poproś o informacje i ich udziel"
           }
         },
         "pt" : {
@@ -3143,65 +2901,6 @@
         }
       }
     },
-    "Buy a train ticket" : {
-      "comment" : "Example situation",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fahrkarte kaufen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprar un boleto de tren"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acheter un billet de train"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprare un biglietto del treno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "電車の切符を買う"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기차표 예매하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kup bilet na pociąg"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprar uma passagem de trem"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tren bileti al"
-          }
-        }
-      }
-    },
     "By criterion" : {
       "localizations" : {
         "de" : {
@@ -3418,7 +3117,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadzwoń ponownie lub zakończ rozmowę, żeby dostać informację zwrotną o swojej wypowiedzi."
+            "value" : "Zadzwoń ponownie lub zakończ rozmowę, żeby dostać informację zwrotną o swojej wypowiedzi."
           }
         },
         "pt" : {
@@ -3489,124 +3188,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sohbet bitti"
-          }
-        }
-      }
-    },
-    "Call goals" : {
-      "comment" : "Goals for the conversation",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesprächsziele"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objetivos de la llamada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objectifs de l’appel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obiettivi della conversazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "会話の目標"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "대화 목표"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cele rozmowy"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objetivos da conversa"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sohbet hedefleri"
-          }
-        }
-      }
-    },
-    "Call now" : {
-      "comment" : "Practice calls available now",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jetzt sprechen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Llamar ahora"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appeler maintenant"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizia una conversazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今すぐ会話"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금 대화"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozpocznij rozmowę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conversar agora"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hemen sohbet et"
           }
         }
       }
@@ -3786,7 +3367,7 @@
         }
       }
     },
-    "Calls in the language you're learning, at your level." : {
+    "Calls in the language you’re learning, at your level." : {
       "comment" : "What speaking practice is, without a goal",
       "localizations" : {
         "de" : {
@@ -3828,7 +3409,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozmowy w języku, którego się uczysz, na twoim poziomie."
+            "value" : "Rozmowy w języku, którego się uczysz, na twoim poziomie."
           }
         },
         "pt" : {
@@ -3841,65 +3422,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öğrendiğin dilde, seviyene uygun sohbetler."
-          }
-        }
-      }
-    },
-    "Cancel" : {
-      "comment" : "Stop ringing",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbrechen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancelar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuler"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annulla"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キャンセル"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "취소"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anuluj"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancelar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İptal et"
           }
         }
       }
@@ -3959,65 +3481,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meydan okuma başarıyla tamamlandı"
-          }
-        }
-      }
-    },
-    "Choose a situation" : {
-      "comment" : "Choose a private call topic",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Situation auswählen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir una situación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir une situation"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli una situazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "状況を選ぶ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "상황 선택하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz sytuację"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolher uma situação"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir durum seç"
           }
         }
       }
@@ -4139,7 +3602,7 @@
       }
     },
     "Continue" : {
-      "comment" : "Goes on to the next word\nLeaves a call's result",
+      "comment" : "Goes on to the next word\nLeaves a call’s result",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4428,7 +3891,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weź udział w debacie"
+            "value" : "Weź udział w debacie"
           }
         },
         "pt" : {
@@ -4546,7 +4009,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opisz zdjęcie i opowiedz o nim"
+            "value" : "Opisz zdjęcie i opowiedz o nim"
           }
         },
         "pt" : {
@@ -4798,65 +4261,6 @@
         }
       }
     },
-    "Earlier units" : {
-      "comment" : "Units previously studied",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frühere Einheiten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unidades anteriores"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unités précédentes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unità precedenti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "前のユニット"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이전 단원"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wcześniejsze działy"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unidades anteriores"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önceki üniteler"
-          }
-        }
-      }
-    },
     "End call" : {
       "localizations" : {
         "de" : {
@@ -4956,7 +4360,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szacunkowy wynik w skali od 0 do 9"
+            "value" : "Szacunkowy wynik w skali od 0 do 9"
           }
         },
         "pt" : {
@@ -5014,7 +4418,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szacowany wynik w skali od 1 do 6"
+            "value" : "Szacowany wynik w skali od 1 do 6"
           }
         },
         "pt" : {
@@ -5086,65 +4490,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Değerlendirici (yapay zekâ)"
-          }
-        }
-      }
-    },
-    "Examples" : {
-      "comment" : "Example situations for a call",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beispiele"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ejemplos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exemples"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esempi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예시"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przykłady"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exemplos"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Örnekler"
           }
         }
       }
@@ -5306,7 +4651,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Płynność i spójność"
+            "value" : "Płynność i spójność"
           }
         },
         "pt" : {
@@ -5319,123 +4664,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Akıcılık ve tutarlılık"
-          }
-        }
-      }
-    },
-    "Focus" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fokus"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prioridad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorité"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重点項目"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "집중할 점"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorytet"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foco"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öncelik"
-          }
-        }
-      }
-    },
-    "Get the call ready" : {
-      "comment" : "Write the scenario before the learner calls",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gespräch vorbereiten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparar la llamada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Préparer l’appel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepara la conversazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "会話の準備をする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "대화 준비하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotuj rozmowę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparar a conversa"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sohbeti hazırla"
           }
         }
       }
@@ -5717,7 +4945,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przedstaw swoją opinię o wynikach ankiety"
+            "value" : "Przedstaw swoją opinię o wynikach ankiety"
           }
         },
         "pt" : {
@@ -5833,7 +5061,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gramatyka i słownictwo"
+            "value" : "Gramatyka i słownictwo"
           }
         },
         "pt" : {
@@ -5950,7 +5178,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzamin próbny IELTS z mówienia"
+            "value" : "Egzamin próbny IELTS z mówienia"
           }
         },
         "pt" : {
@@ -6009,7 +5237,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyobraź sobie scenę ze zdjęcia i opowiedz o niej"
+            "value" : "Wyobraź sobie scenę ze zdjęcia i opowiedz o niej"
           }
         },
         "pt" : {
@@ -6201,7 +5429,7 @@
         }
       }
     },
-    "It's the same for everyone right now. Try again later." : {
+    "It’s the same for everyone right now. Try again later." : {
       "comment" : "Under the title \"Calls are paused\": the pause applies to every learner, not only this one.",
       "localizations" : {
         "de" : {
@@ -6424,7 +5652,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnia próba: na poziomie %1$@ w %2$lld z %3$lld kryteriów"
+            "value" : "Ostatnia próba: na poziomie %1$@ w %2$lld z %3$lld kryteriów"
           }
         },
         "pt" : {
@@ -6546,7 +5774,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnia próba: blisko poziomu %1$@ w %2$lld z %3$lld kryteriów"
+            "value" : "Ostatnia próba: blisko poziomu %1$@ w %2$lld z %3$lld kryteriów"
           }
         },
         "pt" : {
@@ -6617,65 +5845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son deneme: tahmin yok"
-          }
-        }
-      }
-    },
-    "Leave call" : {
-      "comment" : "Ends a disconnected call and saves what was said",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gespräch verlassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salir de la llamada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitter l’appel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esci dalla conversazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "会話を終了する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "대화 나가기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończ rozmowę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sair da conversa"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sohbetten çık"
           }
         }
       }
@@ -6779,7 +5948,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posłuchaj, a potem odpowiedz."
+            "value" : "Posłuchaj, a potem odpowiedz."
           }
         },
         "pt" : {
@@ -6897,7 +6066,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proś o coś i odpowiadaj na prośby"
+            "value" : "Proś o coś i odpowiadaj na prośby"
           }
         },
         "pt" : {
@@ -7189,7 +6358,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Negocjuj w swobodnej rozmowie"
+            "value" : "Negocjuj w swobodnej rozmowie"
           }
         },
         "pt" : {
@@ -7265,7 +6434,7 @@
       }
     },
     "No help" : {
-      "comment" : "Under the star a call earns when the learner didn't use Help.",
+      "comment" : "Under the star a call earns when the learner didn’t use Help.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7719,7 +6888,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tych skalach wynik %1$lld odpowiada poziomowi %2$@."
+            "value" : "W tych skalach wynik %1$lld odpowiada poziomowi %2$@."
           }
         },
         "pt" : {
@@ -7737,7 +6906,7 @@
       }
     },
     "Open Settings" : {
-      "comment" : "[system-settings] Opens the app's page in iOS Settings to manage microphone access.",
+      "comment" : "[system-settings] Opens the app's page in iOS Settings to manage microphone access.\n[system-settings] Opens the app’s page in iOS Settings to manage microphone access.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7849,65 +7018,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya da cevabını yaz"
-          }
-        }
-      }
-    },
-    "Order breakfast" : {
-      "comment" : "Example situation",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frühstück bestellen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pedir el desayuno"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commander le petit-déjeuner"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordinare la colazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "朝食を注文する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아침 식사 주문하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zamów śniadanie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pedir o café da manhã"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kahvaltı sipariş et"
           }
         }
       }
@@ -8071,7 +7181,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nasz zespół może odsłuchać to nagranie i poprawić sposób oceniania odpowiedzi ustnych."
+            "value" : "Nasz zespół może odsłuchać to nagranie i poprawić sposób oceniania odpowiedzi ustnych."
           }
         },
         "pt" : {
@@ -8187,7 +7297,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo i wymowa"
+            "value" : "Tempo i wymowa"
           }
         },
         "pt" : {
@@ -8831,7 +7941,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania i odpowiedzi"
+            "value" : "Pytania i odpowiedzi"
           }
         },
         "pt" : {
@@ -8964,7 +8074,7 @@
         }
       }
     },
-    "Rating your speaking on the exam's criteria. It usually takes about half a minute." : {
+    "Rating your speaking on the exam’s criteria. It usually takes about half a minute." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9886,7 +8996,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zdanie %1$lld z %2$lld"
+            "value" : "Zdanie %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -9899,65 +9009,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cümle %1$lld / %2$lld"
-          }
-        }
-      }
-    },
-    "Show more" : {
-      "comment" : "Shows more calls",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr anzeigen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar más"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher plus"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostra altro"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もっと見る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "더 보기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokaż więcej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar mais"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazla göster"
           }
         }
       }
@@ -10139,7 +9190,7 @@
       }
     },
     "Speaking" : {
-      "comment" : "Title of an exam's speaking paper, on the exam page, beside the paper's name",
+      "comment" : "Title of an exam’s speaking paper, on the exam page, beside the paper’s name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10193,65 +9244,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konuşma"
-          }
-        }
-      }
-    },
-    "Speaking exam" : {
-      "comment" : "Speaking tasks for this exam",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mündliche Prüfung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Examen de expresión oral"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Examen d’expression orale"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esame orale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スピーキング試験"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "말하기 시험"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzamin ustny"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prova oral"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konuşma sınavı"
           }
         }
       }
@@ -10606,65 +9598,6 @@
         }
       }
     },
-    "Start the call" : {
-      "comment" : "Calls the examiner",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gespräch starten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar la llamada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Démarrer l’appel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizia la conversazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "会話を始める"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "대화 시작하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozpocznij rozmowę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começar a conversa"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sohbeti başlat"
-          }
-        }
-      }
-    },
     "Still checking. This is taking longer than usual." : {
       "localizations" : {
         "de" : {
@@ -10777,65 +9710,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konuşmanı hâlâ değerlendiriyoruz. Normalden uzun sürüyor."
-          }
-        }
-      }
-    },
-    "Still to get across" : {
-      "comment" : "Call goals the learner missed",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch zu vermitteln"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún por expresar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qu’il te reste à faire passer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ancora da comunicare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ伝えられていないこと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 전달하지 못한 내용"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeszcze do przekazania"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda falta abordar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz dile getiremediklerin"
           }
         }
       }
@@ -10999,7 +9873,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weź udział w rozmowie"
+            "value" : "Weź udział w rozmowie"
           }
         },
         "pt" : {
@@ -11116,7 +9990,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opowiedz o temacie"
+            "value" : "Opowiedz o temacie"
           }
         },
         "pt" : {
@@ -11175,7 +10049,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opowiedz o sobie"
+            "value" : "Opowiedz o sobie"
           }
         },
         "pt" : {
@@ -11293,7 +10167,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mów samodzielnie, a potem weź udział w dyskusji"
+            "value" : "Mów samodzielnie, a potem weź udział w dyskusji"
           }
         },
         "pt" : {
@@ -11352,7 +10226,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porozmawiaj z egzaminatorem"
+            "value" : "Porozmawiaj z egzaminatorem"
           }
         },
         "pt" : {
@@ -11410,7 +10284,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta rozmowa jest otwarta w innej karcie lub na innym urządzeniu. Rozpoczęcie tej rozmowy zakończy tamtą bez informacji zwrotnej."
+            "value" : "Ta rozmowa jest otwarta w innej karcie lub na innym urządzeniu. Rozpoczęcie tej rozmowy zakończy tamtą bez informacji zwrotnej."
           }
         },
         "pt" : {
@@ -11427,7 +10301,7 @@
         }
       }
     },
-    "The call didn't connect" : {
+    "The call didn’t connect" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11485,7 +10359,7 @@
         }
       }
     },
-    "The call didn't load" : {
+    "The call didn’t load" : {
       "comment" : "Loading a conversation failed",
       "localizations" : {
         "de" : {
@@ -11544,7 +10418,7 @@
         }
       }
     },
-    "The call didn't start. Try again in a moment." : {
+    "The call didn’t start. Try again in a moment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11718,7 +10592,7 @@
         }
       }
     },
-    "The examiner's overall rating" : {
+    "The examiner’s overall rating" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11834,7 +10708,7 @@
         }
       }
     },
-    "The sentences didn't load" : {
+    "The sentences didn’t load" : {
       "comment" : "Loading the pronunciation round failed",
       "localizations" : {
         "de" : {
@@ -11893,7 +10767,7 @@
         }
       }
     },
-    "The sound didn't play. Try again." : {
+    "The sound didn’t play. Try again." : {
       "comment" : "Playing a word's sound failed",
       "localizations" : {
         "de" : {
@@ -12650,7 +11524,7 @@
         }
       }
     },
-    "Try another one when you're ready." : {
+    "Try another one when you’re ready." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13173,7 +12047,7 @@
         }
       }
     },
-    "We can't use your microphone" : {
+    "We can’t use your microphone" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13231,7 +12105,7 @@
         }
       }
     },
-    "We can't use your microphone. Check it, then tap Record." : {
+    "We can’t use your microphone. Check it, then tap Record." : {
       "comment" : "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.",
       "localizations" : {
         "de" : {
@@ -13273,7 +12147,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”."
+            "value" : "Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”."
           }
         },
         "pt" : {
@@ -13290,65 +12164,7 @@
         }
       }
     },
-    "We couldn't check your answer this time. Try again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir konnten deine Antwort diesmal nicht prüfen. Versuch es noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No pudimos comprobar tu respuesta esta vez. Inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nous n’avons pas pu vérifier ta réponse cette fois. Réessaie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa volta non siamo riusciti a controllare la tua risposta. Riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今回は答え合わせができませんでした。もう一度試してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번에는 답을 확인하지 못했어요. 다시 시도해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tym razem nie udało nam się sprawdzić twojej odpowiedzi. Spróbuj ponownie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente não conseguiu conferir sua resposta desta vez. Tente de novo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu kez cevabını kontrol edemedik. Tekrar dene."
-          }
-        }
-      }
-    },
-    "We couldn't hear any words. Try again." : {
+    "We couldn’t hear any words. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13406,7 +12222,7 @@
         }
       }
     },
-    "We couldn't hear the whole sentence. Try again." : {
+    "We couldn’t hear the whole sentence. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13464,7 +12280,7 @@
         }
       }
     },
-    "We couldn't save the call." : {
+    "We couldn’t save the call." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13522,7 +12338,7 @@
         }
       }
     },
-    "We couldn't save your answers." : {
+    "We couldn’t save your answers." : {
       "comment" : "Finishing the round failed",
       "localizations" : {
         "de" : {
@@ -13581,7 +12397,7 @@
         }
       }
     },
-    "We couldn't take this answer back. Wait a moment and try “%@” again." : {
+    "We couldn’t take this answer back. Wait a moment and try “%@” again." : {
       "comment" : "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.",
       "localizations" : {
         "de" : {
@@ -13623,7 +12439,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „%@”."
+            "value" : "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „%@”."
           }
         },
         "pt" : {
@@ -13798,7 +12614,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oceń propozycje i omów je"
+            "value" : "Oceń propozycje i omów je"
           }
         },
         "pt" : {
@@ -13873,65 +12689,6 @@
         }
       }
     },
-    "What you'll practice" : {
-      "comment" : "Topics for a call",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was du übst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué vas a practicar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que tu vas travailler"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa ti eserciterai a fare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "練習する内容"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "연습할 내용"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co przećwiczysz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que você vai praticar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neler çalışacaksın"
-          }
-        }
-      }
-    },
     "With an examiner (AI)" : {
       "localizations" : {
         "de" : {
@@ -13973,7 +12730,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z egzaminatorem (AI)"
+            "value" : "Z egzaminatorem (AI)"
           }
         },
         "pt" : {
@@ -14031,7 +12788,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z drugim zdającym (AI)"
+            "value" : "Z drugim zdającym (AI)"
           }
         },
         "pt" : {
@@ -14339,64 +13096,6 @@
         }
       }
     },
-    "You didn't say much, so this estimate is rough." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast nicht viel gesagt, deshalb ist diese Einschätzung nur grob."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu respuesta fue breve, así que esta estimación es poco precisa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comme tu as peu parlé, cette estimation est approximative."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai parlato poco, quindi questa stima è approssimativa."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "話した内容が少ないため、スコアは大まかな推定です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "답변이 짧아서 정확하게 추정하기 어려워요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wypowiedź jest krótka, więc to tylko przybliżony wynik."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você falou pouco, então esta estimativa é menos precisa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevabın kısa olduğu için bu tahmin pek kesin değil."
-          }
-        }
-      }
-    },
     "You said" : {
       "comment" : "[correction-label] What the learner said in the call",
       "localizations" : {
@@ -14456,60 +13155,118 @@
         }
       }
     },
-    "You typed your replies, so this estimate leaves out how you sound." : {
+    "You typed all your answers, so we didn’t score fluency." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast deine Antworten getippt, deshalb berücksichtigt diese Schätzung nicht, wie du klingst."
+            "value" : "Du hast alle deine Antworten getippt. Deshalb haben wir deinen Redefluss nicht bewertet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribiste tus respuestas, así que esta estimación no toma en cuenta cómo suenas."
+            "value" : "Escribiste todas tus respuestas, así que no te dimos un puntaje en fluidez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as répondu par écrit, donc cette estimation ne tient pas compte de ta façon de parler."
+            "value" : "Tu as donné toutes tes réponses par écrit, donc on n’a pas évalué ton aisance à l’oral."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai scritto le risposte, quindi questa stima non tiene conto di come parli."
+            "value" : "Hai scritto tutte le risposte, quindi non abbiamo valutato la fluidità."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字で返答したため、この推定スコアには発音や話し方の評価は含まれていません。"
+            "value" : "すべての回答を文字で入力したため、流暢さは採点しませんでした。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "답변을 글로 입력해서 이번 예상 점수에는 음성 평가가 포함되지 않아요."
+            "value" : "모든 답변을 글로 입력해서 유창성은 평가하지 않았어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedzi są pisemne, więc szacowany wynik nie uwzględnia tego, jak brzmisz."
+            "value" : "Wszystkie twoje odpowiedzi były pisemne, więc nie oceniliśmy płynności wypowiedzi."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você digitou suas respostas, então esta estimativa não considera como você fala."
+            "value" : "Como você digitou todas as respostas, sua fluência ficou sem pontuação."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cevaplarını yazarak verdiğin için bu tahminde nasıl konuştuğun değerlendirilmedi."
+            "value" : "Tüm cevaplarını yazdığın için akıcılığını puanlamadık."
+          }
+        }
+      }
+    },
+    "You typed all your answers, so we didn’t score pronunciation." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast alle Antworten getippt. Deshalb haben wir deine Aussprache nicht bewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como escribiste todas tus respuestas, no evaluamos tu pronunciación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as tapé toutes tes réponses au clavier, donc on n’a pas évalué ta prononciation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai dato tutte le risposte per iscritto, quindi non abbiamo valutato la pronuncia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての回答を文字で入力したため、発音は採点していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 답변을 글로 입력해서 발음은 평가하지 않았어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie twoje odpowiedzi były pisemne, więc nie ocenialiśmy wymowy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como você digitou todas as respostas, a gente não avaliou sua pronúncia."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm cevaplarını yazarak verdiğin için telaffuzunu puanlamadık."
           }
         }
       }
@@ -14573,7 +13330,7 @@
         }
       }
     },
-    "You're in another call" : {
+    "You’re in another call" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14631,61 +13388,60 @@
         }
       }
     },
-    "Your calls" : {
-      "comment" : "Past calls and feedback",
+    "Your answers were short, so this is a rough estimate, not an official score." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Gespräche"
+            "value" : "Deine Antworten waren kurz. Deshalb ist das nur eine grobe Schätzung und kein offizieller Score."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus llamadas"
+            "value" : "Como tus respuestas fueron breves, este puntaje es solo una estimación y no es oficial."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes appels"
+            "value" : "Tes réponses étaient courtes, donc cette estimation reste approximative. Ce n’est pas un score officiel."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le tue conversazioni"
+            "value" : "Le tue risposte erano brevi, quindi questa è una stima approssimativa, non un punteggio ufficiale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "会話履歴"
+            "value" : "回答が短かったため、推定スコアはおおよその目安です。公式スコアではありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 대화"
+            "value" : "답변이 짧아서 점수를 대략적으로만 추정했어요. 공식 점수는 아니에요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje rozmowy"
+            "value" : "Twoje odpowiedzi były krótkie, więc to tylko przybliżony wynik, a nie oficjalny wynik egzaminu."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suas conversas"
+            "value" : "Como suas respostas foram curtas, essa é só uma estimativa aproximada, não uma pontuação oficial."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sohbetlerin"
+            "value" : "Cevapların kısa olduğu için bu yalnızca kaba bir tahmin. Resmî bir puan değil."
           }
         }
       }
@@ -14806,6 +13562,1132 @@
         }
       }
     },
+    "Your turn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist dran"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu turno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À ton tour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca a te"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "答える番です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대답할 차례예요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja kolej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua vez"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıra sende"
+          }
+        }
+      }
+    },
+    "%@ left" : {
+      "comment" : "Remaining call time",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te quedan %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il te reste %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a disposizione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남은 시간: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ do końca"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kaldı"
+          }
+        }
+      }
+    },
+    "%@ left this month" : {
+      "comment" : "Remaining call time over 30 days",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Monat noch %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ disponibles este mes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il te reste %@ ce mois-ci"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a disposizione questo mese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の残り時間：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 달 남은 시간: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przez %@ możesz jeszcze rozmawiać w tym miesiącu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %@ neste mês"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay için %@ kaldı"
+          }
+        }
+      }
+    },
+    "%@ left today" : {
+      "comment" : "Remaining call time today",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute noch %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ disponibles hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il te reste %@ aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a disposizione oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の残り時間：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 남은 시간: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przez %@ możesz jeszcze dziś rozmawiać"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %@ hoje"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün için %@ kaldı"
+          }
+        }
+      }
+    },
+    "%@ to prepare tasks %@" : {
+      "comment" : "Shared preparation time, then the numbers of the tasks it covers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ zur Vorbereitung auf die Aufgaben %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ to prepare tasks %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de preparación para las tareas %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de préparation pour les tâches %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ per prepararti ai compiti %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備時間：%1$@（タスク%2$@）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 동안 %2$@번 과제 준비"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ na przygotowanie do zadań %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de preparo para as tarefas %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazırlık için %1$@ (bölümler: %2$@)"
+          }
+        }
+      }
+    },
+    "Buy a train ticket" : {
+      "comment" : "Example situation",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fahrkarte kaufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar un boleto de tren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acheter un billet de train"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprare un biglietto del treno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電車の切符を買う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기차표 예매하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kup bilet na pociąg"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar uma passagem de trem"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tren bileti al"
+          }
+        }
+      }
+    },
+    "Call goals" : {
+      "comment" : "Goals for the conversation",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesprächsziele"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivos de la llamada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs de l’appel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obiettivi della conversazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話の目標"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화 목표"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cele rozmowy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivos da conversa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sohbet hedefleri"
+          }
+        }
+      }
+    },
+    "Call now" : {
+      "comment" : "Practice calls available now",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt sprechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llamar ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeler maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia una conversazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ会話"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 대화"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij rozmowę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversar agora"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hemen sohbet et"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Stop ringing",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İptal et"
+          }
+        }
+      }
+    },
+    "Choose a situation" : {
+      "comment" : "Choose a private call topic",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Situation auswählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir una situación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une situation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una situazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状況を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상황 선택하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz sytuację"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher uma situação"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir durum seç"
+          }
+        }
+      }
+    },
+    "Earlier units" : {
+      "comment" : "Units previously studied",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frühere Einheiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unidades anteriores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unités précédentes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unità precedenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前のユニット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 단원"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wcześniejsze działy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unidades anteriores"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki üniteler"
+          }
+        }
+      }
+    },
+    "Examples" : {
+      "comment" : "Example situations for a call",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiele"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejemplos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemples"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esempi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예시"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przykłady"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemplos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örnekler"
+          }
+        }
+      }
+    },
+    "Get the call ready" : {
+      "comment" : "Write the scenario before the learner calls",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespräch vorbereiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparar la llamada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparer l’appel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepara la conversazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話の準備をする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화 준비하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotuj rozmowę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparar a conversa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sohbeti hazırla"
+          }
+        }
+      }
+    },
+    "Leave call" : {
+      "comment" : "Ends a disconnected call and saves what was said",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespräch verlassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir de la llamada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter l’appel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci dalla conversazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話を終了する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화 나가기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ rozmowę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair da conversa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sohbetten çık"
+          }
+        }
+      }
+    },
+    "Order breakfast" : {
+      "comment" : "Example situation",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frühstück bestellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir el desayuno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commander le petit-déjeuner"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordinare la colazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朝食を注文する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아침 식사 주문하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamów śniadanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir o café da manhã"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kahvaltı sipariş et"
+          }
+        }
+      }
+    },
+    "Show more" : {
+      "comment" : "Shows more calls",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher plus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra altro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっと見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż więcej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar mais"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla göster"
+          }
+        }
+      }
+    },
+    "Speaking exam" : {
+      "comment" : "Speaking tasks for this exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mündliche Prüfung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examen de expresión oral"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examen d’expression orale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esame orale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スピーキング試験"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말하기 시험"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzamin ustny"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova oral"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konuşma sınavı"
+          }
+        }
+      }
+    },
+    "Still to get across" : {
+      "comment" : "Call goals the learner missed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch zu vermitteln"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún por expresar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qu’il te reste à faire passer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora da comunicare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ伝えられていないこと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 전달하지 못한 내용"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze do przekazania"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda falta abordar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz dile getiremediklerin"
+          }
+        }
+      }
+    },
+    "Your calls" : {
+      "comment" : "Past calls and feedback",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Gespräche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus llamadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes appels"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue conversazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 대화"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje rozmowy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas conversas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sohbetlerin"
+          }
+        }
+      }
+    },
     "Your task" : {
       "comment" : "The speaking task to do on this call",
       "localizations" : {
@@ -14865,60 +14747,119 @@
         }
       }
     },
-    "Your turn" : {
+    "Start call" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist dran"
+            "value" : "Gespräch starten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu turno"
+            "value" : "Iniciar la llamada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À ton tour"
+            "value" : "Démarrer l’appel"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca a te"
+            "value" : "Inizia la conversazione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "答える番です"
+            "value" : "会話を始める"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대답할 차례예요"
+            "value" : "대화 시작하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja kolej"
+            "value" : "Rozpocznij rozmowę"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua vez"
+            "value" : "Começar conversa"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sıra sende"
+            "value" : "Sohbeti başlat"
+          }
+        }
+      }
+    },
+    "What you'll practice" : {
+      "comment" : "Topics for a call",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du übst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué vas a practicar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que tu vas travailler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa ti eserciterai a fare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "練習する内容"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연습할 내용"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co przećwiczysz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você vai praticar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neler çalışacaksın"
           }
         }
       }

@@ -129,8 +129,7 @@ final class ExamStore {
       throw APIError.unauthorized
     }
 
-    try await api.clients.waitUntilWritten(
-      id: generationId, token: token, doneSteps: ["writeWritingPrompt", "ready", "signUpRequired"])
+    try await api.clients.waitUntilWritten(id: generationId, token: token)
   }
 
   func write<Value: Sendable>(

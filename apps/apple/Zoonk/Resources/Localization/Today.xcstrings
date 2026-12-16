@@ -510,6 +510,65 @@
         }
       }
     },
+    "%@ is in your plan." : {
+      "comment" : "After an exam choice, the subject or list of subjects the learner picked",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist in deinem Plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está en tu plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fait partie de ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ è nel tuo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が学習計画に追加されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계획에 %@이(가) 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ jest w twoim planie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está no seu plano."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ planında."
+          }
+        }
+      }
+    },
     "%lld left" : {
       "comment" : "On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.",
       "localizations" : {
@@ -981,7 +1040,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj materiały z zajęć"
+            "value" : "Dodaj materiały z zajęć"
           }
         },
         "pt" : {
@@ -1158,7 +1217,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o coś. Odpowie %@"
+            "value" : "Zapytaj o coś. Odpowie %@"
           }
         },
         "pt" : {
@@ -1394,7 +1453,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -1535,7 +1594,7 @@
         }
       }
     },
-    "Couldn't save. Check your connection and try again." : {
+    "Couldn’t save. Check your connection and try again." : {
       "comment" : "Resuming the goal failed",
       "localizations" : {
         "de" : {
@@ -1577,7 +1636,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie."
+            "value" : "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -1767,6 +1826,71 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamamlandı"
+          }
+        }
+      }
+    },
+    "Exam-style speaking" : {
+      "comment" : "Opens the exam's speaking tasks",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprechen wie in der Prüfung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Exam-style speaking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expresión oral tipo examen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expression orale type examen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova orale come all’esame"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験形式のスピーキング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험 형식의 말하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mówienie jak na egzaminie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversação no formato da prova"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınav formatında konuşma"
           }
         }
       }
@@ -2305,65 +2429,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sohbet et"
-          }
-        }
-      }
-    },
-    "It takes a minute or two. Your first lessons open here as soon as they're ready." : {
-      "comment" : "While a goal's plan is being built",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das dauert ein bis zwei Minuten. Deine ersten Lektionen werden hier angezeigt, sobald sie fertig sind."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tomará uno o dos minutos. Tus primeras lecciones estarán disponibles aquí en cuanto estén listas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça prend une ou deux minutes. Tes premières leçons s’afficheront ici dès qu’elles seront prêtes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ci vorrà un minuto o due. Le tue prime lezioni appariranno qui appena saranno pronte."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1〜2分ほどかかります。準備ができたレッスンからここに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1~2분 정도 걸려요. 초반 레슨이 준비되는 대로 여기에 표시돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To potrwa minutę lub dwie. Pierwsze lekcje pojawią się tutaj, gdy tylko będą gotowe."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leva um ou dois minutos. Suas primeiras aulas aparecem aqui assim que estiverem prontas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir iki dakika sürer. İlk derslerin hazır olur olmaz burada açılır."
           }
         }
       }
@@ -3057,7 +3122,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia w dowolnej chwili"
+            "value" : "Ćwiczenia w dowolnej chwili"
           }
         },
         "pt" : {
@@ -4676,7 +4741,7 @@
         }
       }
     },
-    "Thanks. We're reading it now, and your plan will update in a few minutes." : {
+    "Thanks. We’re reading it now, and your plan will update in a few minutes." : {
       "comment" : "After the learner uploaded the document research asked for",
       "localizations" : {
         "de" : {
@@ -4718,7 +4783,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dziękujemy. Właśnie go czytamy, a twój plan zaktualizuje się za kilka minut."
+            "value" : "Dziękujemy. Właśnie go czytamy, a twój plan zaktualizuje się za kilka minut."
           }
         },
         "pt" : {
@@ -4735,7 +4800,7 @@
         }
       }
     },
-    "That didn't save. Try again." : {
+    "That didn’t save. Try again." : {
       "comment" : "A change couldn't be saved",
       "localizations" : {
         "de" : {
@@ -4954,7 +5019,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym tygodniu"
+            "value" : "W tym tygodniu"
           }
         },
         "pt" : {
@@ -5030,7 +5095,7 @@
         }
       }
     },
-    "Today didn't load" : {
+    "Today didn’t load" : {
       "comment" : "Today failed to load",
       "localizations" : {
         "de" : {
@@ -5154,6 +5219,65 @@
         }
       }
     },
+    "Upload" : {
+      "comment" : "Opens the document request",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochladen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carica"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップロード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업로드"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prześlij"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yükle"
+          }
+        }
+      }
+    },
     "Upload a document" : {
       "comment" : "Opens the ways to add the goal's official source",
       "localizations" : {
@@ -5272,65 +5396,6 @@
         }
       }
     },
-    "Upload the official notice so your plan follows the real exam." : {
-      "comment" : "Why the exam notice is asked for",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lade die offizielle Ausschreibung hoch, damit dein Plan zur tatsächlichen Prüfung passt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sube la convocatoria oficial para que tu plan se ajuste al examen real."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importe l’avis officiel pour que ton plan corresponde à l’examen réel."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carica il bando ufficiale per avere un piano basato sull’esame che dovrai sostenere."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실제 시험에 맞춰 계획을 세울 수 있도록 공식 공고를 올려 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prześlij oficjalne ogłoszenie, żeby dopasować plan do wymagań egzaminu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envie o edital oficial para que seu plano siga a prova real."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planını gireceğin sınava göre hazırlayabilmemiz için resmî ilanı yükle."
-          }
-        }
-      }
-    },
     "Upload the official guide" : {
       "comment" : "Opens the ways to add a language certificate's official guide",
       "localizations" : {
@@ -5432,7 +5497,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prześlij oficjalny informator, żeby twój plan był zgodny z wymaganiami egzaminu."
+            "value" : "Prześlij oficjalny informator, żeby twój plan był zgodny z wymaganiami egzaminu."
           }
         },
         "pt" : {
@@ -5445,6 +5510,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planının gerçek sınava uygun olması için resmî kılavuzu yükle."
+          }
+        }
+      }
+    },
+    "Upload the official notice so your plan follows the real exam." : {
+      "comment" : "Why the exam notice is asked for",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade die offizielle Ausschreibung hoch, damit dein Plan zur tatsächlichen Prüfung passt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sube la convocatoria oficial para que tu plan se ajuste al examen real."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importe l’avis officiel pour que ton plan corresponde à l’examen réel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carica il bando ufficiale per avere un piano basato sull’esame che dovrai sostenere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 시험에 맞춰 계획을 세울 수 있도록 공식 공고를 올려 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prześlij oficjalne ogłoszenie, żeby dopasować plan do wymagań egzaminu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envie o edital oficial para que seu plano siga a prova real."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planını gireceğin sınava göre hazırlayabilmemiz için resmî ilanı yükle."
           }
         }
       }
@@ -5491,7 +5615,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prześlij oficjalny tekst lub informator, z którego się uczysz, żeby dopasować do niego lekcje."
+            "value" : "Prześlij oficjalny tekst lub informator, z którego się uczysz, żeby dopasować do niego lekcje."
           }
         },
         "pt" : {
@@ -5567,31 +5691,90 @@
         }
       }
     },
-    "We couldn't confirm the exam's details" : {
-      "comment" : "What research found didn't match the exam",
+    "View test" : {
+      "comment" : "Opens the details before the clock starts.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir konnten die Angaben zur Prüfung nicht bestätigen"
+            "value" : "Prüfung ansehen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos confirmar los detalles del examen"
+            "value" : "Ver simulacro"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous n’avons pas pu confirmer les détails de l’examen"
+            "value" : "Voir le test"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non siamo riusciti a confermare i dettagli dell’esame"
+            "value" : "Vedi la simulazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模試を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모의고사 확인"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobacz test"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver simulado"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneme sınavını gör"
+          }
+        }
+      }
+    },
+    "We couldn’t confirm your exam’s details" : {
+      "comment" : "What research found didn't match the exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten die Angaben zu deiner Prüfung nicht bestätigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos confirmar los datos de tu examen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous n’avons pas pu confirmer les informations sur ton examen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non abbiamo potuto confermare i dettagli del tuo esame"
           }
         },
         "ja" : {
@@ -5603,30 +5786,30 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시험 세부 정보를 확인하지 못했어요"
+            "value" : "시험 정보를 확인할 수 없었어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało nam się potwierdzić szczegółów egzaminu"
+            "value" : "Nie udało się potwierdzić szczegółów twojego egzaminu"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A gente não conseguiu confirmar os detalhes da prova"
+            "value" : "Não conseguimos confirmar os detalhes da sua prova"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sınavın ayrıntılarını doğrulayamadık"
+            "value" : "Sınavının ayrıntılarını doğrulayamadık"
           }
         }
       }
     },
-    "We couldn't find the official guide" : {
+    "We couldn’t find the official guide" : {
       "comment" : "Research found no official guide for a language certificate",
       "localizations" : {
         "de" : {
@@ -5685,7 +5868,7 @@
         }
       }
     },
-    "We couldn't find the official notice" : {
+    "We couldn’t find the official notice" : {
       "comment" : "Research found no exam notice",
       "localizations" : {
         "de" : {
@@ -5744,7 +5927,7 @@
         }
       }
     },
-    "We couldn't find the official source" : {
+    "We couldn’t find the official source" : {
       "comment" : "Research found no official source for the goal",
       "localizations" : {
         "de" : {
@@ -5803,7 +5986,7 @@
         }
       }
     },
-    "We couldn't open the next step. Try again." : {
+    "We couldn’t open the next step. Try again." : {
       "comment" : "Opening the day's next step failed",
       "localizations" : {
         "de" : {
@@ -5862,7 +6045,7 @@
         }
       }
     },
-    "We couldn't open this step. Try again." : {
+    "We couldn’t open this step. Try again." : {
       "comment" : "Under a step of the day, or a mission, that didn't open",
       "localizations" : {
         "de" : {
@@ -6081,7 +6264,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz rozpocząć test w swoim planie."
+            "value" : "Możesz rozpocząć test w swoim planie."
           }
         },
         "pt" : {
@@ -6098,7 +6281,7 @@
         }
       }
     },
-    "You didn't finish setting this up." : {
+    "You didn’t finish setting this up." : {
       "comment" : "Under a goal the learner typed and didn't confirm",
       "localizations" : {
         "de" : {
@@ -6435,7 +6618,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje kolejne lekcje, powtórki i ćwiczenia związane z celem."
+            "value" : "Twoje kolejne lekcje, powtórki i ćwiczenia związane z celem."
           }
         },
         "pt" : {
@@ -6452,7 +6635,7 @@
         }
       }
     },
-    "Your teacher's test isn't published anywhere. Upload the slides, notes or list of topics so your plan follows your class." : {
+    "Your teacher’s test isn’t published anywhere. Upload the slides, notes or list of topics so your plan follows your class." : {
       "comment" : "Why a class's material is asked for",
       "localizations" : {
         "de" : {

@@ -1,5 +1,6 @@
 import { getAppLocale } from "@/i18n/locale";
 import { type ScorePatternsData } from "@zoonk/core/progress/get-score-patterns";
+import { patternPercent } from "@zoonk/core/progress/score-performance";
 import { GoalRing } from "@zoonk/learn/_components/goal-ring";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
@@ -12,7 +13,6 @@ import {
 } from "@zoonk/ui/components/chart-inspector";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { PROGRESS_CONTENT_SELECTOR } from "../_components/progress-content";
 import { getScoreTimePeriodRange } from "./_utils/time-period";
 import {
   PATTERN_DASH,
@@ -108,7 +108,7 @@ function TimeColumn({
       <span
         aria-hidden="true"
         className={cn(
-          "mt-1 max-w-full truncate px-0.5 text-xs leading-4",
+          "mt-1 max-w-full px-0.5 text-center text-xs leading-4 wrap-anywhere",
           best ? "text-foreground font-medium" : "text-muted-foreground",
         )}
       >
@@ -145,7 +145,7 @@ export async function TimeRings({
     getTimePeriodNames(),
   ]);
 
-  const best = verdict.kind === "best" ? verdict.best.period : null;
+  const best = verdict.kind === "best" ? verdict.best : [];
 
   const times = await Promise.all(
     DAY_ORDER.flatMap((period) => patterns.filter((pattern) => pattern.period === period)).map(
@@ -159,8 +159,8 @@ export async function TimeRings({
           name: names.at(period) ?? "",
           period,
           range,
-          score: pattern.score,
-          state: getPatternState({ best: period === best, pattern }),
+          score: patternPercent(pattern),
+          state: getPatternState({ best: best.some((time) => time.period === period), pattern }),
         };
       },
     ),
@@ -182,13 +182,13 @@ export async function TimeRings({
         details={details}
       >
         <ChartInspectorPoints aria-labelledby={TITLE_ID}>
-          <ul className="grid grid-cols-2 gap-y-2 @xs:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-y-2 @min-[21rem]:grid-cols-4">
             {times.map((time, index) => (
               <TimeColumn bestLabel={t("Best time")} index={index} key={time.period} time={time} />
             ))}
           </ul>
         </ChartInspectorPoints>
-        <ChartInspectorTooltip within={PROGRESS_CONTENT_SELECTOR} />
+        <ChartInspectorTooltip plot />
       </ChartInspector>
 
       {legend && <PatternLegend />}

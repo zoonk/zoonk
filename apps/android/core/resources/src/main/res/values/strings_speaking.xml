@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="speaking_title">Speaking practice</string>
     <string name="speaking_section">Speaking</string>
     <string name="speaking_gate">Speaking practice needs a subscription</string>
     <string name="speaking_official_format">Official format</string>
@@ -20,11 +21,7 @@
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Start</string>
     <string name="speaking_writing_mock">Writing your mock</string>
-    <string name="speaking_writing_mock_phase">Writing the examiner\'s script</string>
-    <string name="speaking_writing_mock_line_1">Choosing your examiner…</string>
-    <string name="speaking_writing_mock_line_2">Writing the examiner\'s questions…</string>
-    <string name="speaking_writing_mock_line_3">Fitting the parts into about five minutes…</string>
-    <string name="speaking_writing_mock_line_4">Adding phrases you can lean on…</string>
+    <string name="speaking_writing_mock_phase">Writing the examiner’s script</string>
     <string name="speaking_now">Call now</string>
     <string name="speaking_earlier">Earlier units</string>
     <string name="speaking_your_calls">Your calls</string>

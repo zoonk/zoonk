@@ -48,7 +48,9 @@ enum QuestionBlockPhase: Equatable {
 /// A wrong answer cancels a right one.
 struct NetTally: Equatable {
   var blank: Int
+  var first: Bool
   var right: Int
+  var scope: PracticeTrueFalseLabels?
   var wrong: Int
 
   var net: Int { right - wrong }
@@ -178,11 +180,17 @@ struct QuestionBlockState: Equatable {
     }
   }
 
-  var netTally: NetTally {
-    let graded = questions.compactMap { answers[$0.itemId] ?? $0.answered }
+  func netTally(in detail: QuestionBlockDetail) -> NetTally? {
+    guard let question, detail.isNetScored(question) else { return nil }
+
+    let scored = questions.filter { detail.isNetScored($0) }
+    let graded = scored.compactMap { answers[$0.itemId] ?? $0.answered }
     let right = graded.filter(\.isCorrect).count
     let blank = graded.filter { !$0.isCorrect && $0.blank }.count
-    return NetTally(blank: blank, right: right, wrong: graded.count - right - blank)
+    return NetTally(
+      blank: blank, first: scored.first?.itemId == question.itemId,
+      right: right, scope: scored.count == questions.count ? nil : detail.trueFalseLabels,
+      wrong: graded.count - right - blank)
   }
 }
 

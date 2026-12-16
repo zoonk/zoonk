@@ -1,4 +1,4 @@
-import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import {
   type DomainShareFinding,
   type DomainShareSubject,
@@ -105,6 +105,7 @@ export async function generateDomainShares(
     exam: input.exam,
     model: input.model,
     reasoning: input.reasoning,
+    serviceTier: taskServiceTier("find-domain-shares"),
     subjects,
     useFallback: false,
   });

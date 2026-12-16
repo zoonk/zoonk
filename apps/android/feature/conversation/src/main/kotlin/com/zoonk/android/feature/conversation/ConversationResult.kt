@@ -43,6 +43,7 @@ import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BrainPowerCount
 import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.format.currentLocale
@@ -50,7 +51,6 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkMotion
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LanguageCallFeedback
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationResult
@@ -131,7 +131,7 @@ private fun StarsStep(
                 } else {
                     conversation.title
                 }
-            Text(title, Modifier.semantics { heading() }, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineSmall)
+            StepTitle(title, textAlign = TextAlign.Center)
             Text(
                 if (boss) conversation.title else conversationTitle(conversation),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -382,11 +382,6 @@ internal fun SpeakButton(
             Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
         }
     }
-}
-
-@Composable
-private fun StepTitle(text: String) {
-    Text(text, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
 }
 
 private const val SETTLE_FROM = 0.6f

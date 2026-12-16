@@ -34,7 +34,7 @@ function usePassRule(pass: SpeakingSectionView["pass"]): string | null {
     case "paper":
       return t("The exam asks for at least {min, number} on this paper.", pass);
     case "floor":
-      return t("Below {min, number} on this paper, the whole exam isn't passed.", pass);
+      return t("Below {min, number} on this paper, the whole exam isn’t passed.", pass);
     case "none":
       return null;
     default:
@@ -63,16 +63,16 @@ function useNoEstimateReason({ done, estimate }: { done: boolean; estimate: Esti
   const t = useExtracted();
 
   if (!done) {
-    return t("Not every task was done, so there's no estimate for this paper.");
+    return t("Not every task was done, so there’s no estimate for this paper.");
   }
 
   if (estimate.typed) {
     return t(
-      "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one.",
+      "We couldn’t score pronunciation or fluency from typed answers. Speak in every task to get an estimate.",
     );
   }
 
-  return t("A task couldn't be graded, so the speaking part has no estimate.");
+  return t("A task couldn’t be graded, so the speaking part has no estimate.");
 }
 
 function SpeakingTaskRows({ tasks }: { tasks: SpeakingSectionView["tasks"] }) {
@@ -126,7 +126,7 @@ function SpeakingStep({ paper }: { paper: SpeakingSectionView }) {
         </StepDetail>
         {paper.estimate.typed && hasPoints(paper.estimate) && (
           <StepDetail className="text-sm">
-            {t("You typed in at least one task, so the estimate leaves out how you sounded there.")}
+            {t("We didn’t score pronunciation for tasks you answered only by typing.")}
           </StepDetail>
         )}
         {rule && <StepDetail className="text-sm">{rule}</StepDetail>}

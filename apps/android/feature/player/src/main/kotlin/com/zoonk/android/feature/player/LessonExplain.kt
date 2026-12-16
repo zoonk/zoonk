@@ -16,9 +16,11 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.language.WordHintsView
 import com.zoonk.android.feature.player.model.AnswerKeyPoint
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.ActivityExplainParts
@@ -36,8 +38,10 @@ import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.richLine
 
 private fun LessonStep.question(): String? {
     if (isLanguageStep) return null
@@ -78,24 +82,26 @@ fun LessonExplain(
         val answer = shown.barAnswer()
         val right = result.correctAnswer.takeIf { result.checked && !result.isCorrect }
         val answerStyle = MaterialTheme.typography.titleLarge
-        val prefix = stringResource(R.string.verdict_right_answer)
         if (answer is BarAnswer.Diff) {
             val said = answer.parts.filter { it.kind != AnswerDiffKind.Wrong }.joinToString("") { it.text }
-            AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = "$prefix $said" }, style = answerStyle)
+            val description = stringResource(R.string.questions_right_answer, said)
+            AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = description }, style = answerStyle)
         } else if (right != null) {
+            val line = richLine(right)
+            val description = stringResource(R.string.questions_right_answer, line.spoken ?: line.text.text)
             RichText(
                 text = right,
-                modifier = Modifier.semantics { contentDescription = "$prefix $right" },
+                modifier = Modifier.semantics { contentDescription = description },
                 style = if (right.length > TITLE_LENGTH) answerStyle else MaterialTheme.typography.headlineLarge,
             )
         }
 
         if (result.isCorrect && result.checked) {
-            result.correctAnswer?.let { Labeled(stringResource(R.string.player_also_correct_label)) { RichText(it, style = reading) } }
+            result.correctAnswer?.let { FeedbackLine(R.string.player_also_correct_label, richLine(it)) }
         }
         if (!result.checked) result.correctAnswer?.let { RichText(it, style = reading) }
 
-        result.spelling?.let { Labeled(stringResource(R.string.player_spelled)) { RichText(it, style = reading) } }
+        result.spelling?.let { FeedbackLine(R.string.player_spelled, richLine(it)) }
 
         if (result.corrections.isNotEmpty()) {
             DiffLines(
@@ -106,8 +112,27 @@ fun LessonExplain(
         }
 
         result.shownKeyPoints()?.let { KeyPoints(it) }
-        result.feedback?.takeIf { result.checked }?.let { RichText(it, style = reading) }
-        shown.rightReason()?.let { RichText(it, style = reading) }
+        val rightReason = shown.rightReason()
+        rightReason?.let { RichText(it, style = reading) }
+        result.feedback?.takeIf { result.checked || result.answerText == null }?.let { feedback ->
+            val content = (step.content as? StepContent.Activity)?.frame
+            val check = content?.check as? com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue
+            val pickedId = (shown.answer as? LessonAnswer.Activity)?.answer.choiceId
+            val picked =
+                result.answerText ?: check
+                    ?.value
+                    ?.options
+                    ?.firstOrNull { it.id == pickedId }
+                    ?.text
+            if (rightReason != null && picked != null) {
+                Labeled(stringResource(R.string.player_your_answer)) {
+                    RichText(picked, style = reading)
+                    RichText(feedback, style = reading)
+                }
+            } else {
+                RichText(feedback, style = reading)
+            }
+        }
 
         boardMisses?.invoke()
         ActivityExplainParts(step, shown.answer, result)
@@ -183,7 +208,12 @@ private fun KeyPoints(keyPoints: List<AnswerKeyPoint>) {
             style = MaterialTheme.typography.titleSmall,
         )
         keyPoints.forEach { point ->
-            val described = "${stringResource(if (point.met) R.string.player_stated else R.string.verdict_missing)} ${point.text}"
+            val line = richLine(point.text)
+            val described =
+                stringResource(
+                    if (point.met) R.string.player_stated else R.string.verdict_missing,
+                    line.spoken ?: line.text.text,
+                )
             Row(Modifier.clearAndSetSemantics { contentDescription = described }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FirstLineIcon(
                     if (point.met) R.drawable.ic_check else R.drawable.ic_remove,

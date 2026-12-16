@@ -26,16 +26,14 @@
   "speaking_show_more": "14ae5ee1c1ab4d88756e3467868633ce61a090973feec8aa9fe6acfe961aabe9",
   "speaking_start_task": "fd04c71270d09640238271c715d67384bcad7689f88b6da737b827fbb538f286",
   "speaking_ticket": "56cbd51b7b52cd004d4f64d6cd172db1c7fd08c85a96c09a1e50bc8d7930138d",
+  "speaking_title": "524f684f58e6b15be0f996f0178d5556e8067b443f6170242e6133d0d5101b0c",
   "speaking_writing_mock": "9a313de190942898dabe6b9ab7606db76f0030dac0fae665c27c144f185d3b20",
-  "speaking_writing_mock_line_1": "e4485fea044b376f4d829263aa6038abc55969e62fbf5b30f1b6571f49a3ed92",
-  "speaking_writing_mock_line_2": "78bfbc1218314b3a1bdb033f7affaa008d769e9cffd89ab6f8c48f8dd6323521",
-  "speaking_writing_mock_line_3": "7f085c15cc2ac481a1c44ce015209a192b80dd5ab41dbf93c0a0599dbd08836f",
-  "speaking_writing_mock_line_4": "463d83cfbaebb11a76dd960810d1de11be767808385b19605e370a49794078fa",
-  "speaking_writing_mock_phase": "429fb3391c3dfa303a11540564d5cf8ef120bbb538fa4d6838285d110229e91f",
+  "speaking_writing_mock_phase": "d3471e917ab9d4b49dc52529f2506cf3cc4fda7a07bde1fb8e217a06dbeb93f3",
   "speaking_your_calls": "fb14324e10cb4e07e5663d261b8f47b9b14d0e267d3dd3548fd66c94910078b5"
 }
 -->
 <resources>
+    <string name="speaking_title">Sprechübung</string>
     <string name="speaking_section">Sprechen</string>
     <string name="speaking_gate">Für Sprechübungen brauchst du ein Abo</string>
     <string name="speaking_official_format">Offizielles Format</string>
@@ -57,10 +55,6 @@
     <string name="speaking_mock_start">Starten</string>
     <string name="speaking_writing_mock">Wir erstellen deine Probeprüfung</string>
     <string name="speaking_writing_mock_phase">Wir erstellen den Leitfaden für die prüfende Person</string>
-    <string name="speaking_writing_mock_line_1">Wir wählen deine prüfende Person aus…</string>
-    <string name="speaking_writing_mock_line_2">Wir erstellen die Fragen für die prüfende Person…</string>
-    <string name="speaking_writing_mock_line_3">Wir stimmen die Teile auf etwa fünf Minuten ab…</string>
-    <string name="speaking_writing_mock_line_4">Wir ergänzen Formulierungen, die dir helfen können…</string>
     <string name="speaking_now">Jetzt sprechen</string>
     <string name="speaking_earlier">Frühere Einheiten</string>
     <string name="speaking_your_calls">Deine Gespräche</string>

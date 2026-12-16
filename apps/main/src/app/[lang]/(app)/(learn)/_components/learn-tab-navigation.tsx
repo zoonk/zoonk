@@ -16,13 +16,11 @@ import {
   type LearnTabMissions,
 } from "@zoonk/learn/shell/learn-navigation";
 import { LearnShellMain } from "@zoonk/learn/shell/learn-shell";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";
 import { VisitorSideLinks } from "./learn-sidebar-learner";
-import { PrivateShellPlaceholder } from "./private-shell-placeholder";
 
 const TAB_ROOTS = new Set<string>(["buddy", "plan", "speaking", "today"]);
 
@@ -72,14 +70,6 @@ function useFrameTabs(learner: LearnerSummaryState): TabsProps {
 
 const UNREAD: LearnerSummaryState = { status: "not-loaded" };
 
-function renderBuddyPlaceholder(className: string) {
-  return (
-    <PrivateShellPlaceholder>
-      <Skeleton aria-hidden="true" className={className} />
-    </PrivateShellPlaceholder>
-  );
-}
-
 function CurrentSideTabs({ buddy, missions, speaking }: TabsProps) {
   return (
     <LearnSideNavigation
@@ -87,7 +77,6 @@ function CurrentSideTabs({ buddy, missions, speaking }: TabsProps) {
       buddy={buddy}
       missions={missions}
       speaking={speaking}
-      renderBuddyPlaceholder={renderBuddyPlaceholder}
     />
   );
 }
@@ -107,7 +96,6 @@ function CurrentBottomTabs({ buddy, missions, speaking }: TabsProps) {
       missions={missions}
       speaking={speaking}
       onSearch={openCommandPalette}
-      renderBuddyPlaceholder={renderBuddyPlaceholder}
     />
   );
 }
@@ -128,7 +116,6 @@ function LearnerSideTabs({ learner }: { learner: LearnerSummaryState }) {
           buddy={buddy}
           missions={missions}
           speaking={speaking}
-          renderBuddyPlaceholder={renderBuddyPlaceholder}
         />
       }
     >
@@ -188,7 +175,6 @@ function LearnerBottomTabs({ learner }: { learner: LearnerSummaryState }) {
             missions={missions}
             speaking={speaking}
             onSearch={openCommandPalette}
-            renderBuddyPlaceholder={renderBuddyPlaceholder}
           />
         </div>
       }

@@ -93,6 +93,17 @@ final class ZoonkUITests: XCTestCase {
     XCTAssertFalse(
       app.buttons["Close"].exists,
       "Expected navigation Back to be the only way out of the pushed subscription screen")
+
+    let store = try XCTUnwrap(storeKitSession)
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Plus Yearly")).firstMatch.tap()
+    app.buttons["Subscribe"].tap()
+    let purchase = XCTNSPredicateExpectation(
+      predicate: NSPredicate { _, _ in
+        store.allTransactions().contains { $0.productIdentifier == "com.zoonk.plus.yearly" }
+      }, object: nil)
+    XCTAssertEqual(
+      XCTWaiter().wait(for: [purchase], timeout: 10), .completed,
+      "Expected Subscribe to buy the picked plan from the App Store")
   }
 
   @MainActor
@@ -106,8 +117,8 @@ final class ZoonkUITests: XCTestCase {
     // offline, whose title, message and button the audit finds don't follow Dynamic Type all the way.
     let offline = ["Check your connection and try again.", "Try again"]
     for destination in [
-      (tabTitle: "Today", screenTitle: "Today", sizedBySystem: ["Today didn't load"] + offline),
-      (tabTitle: "Plan", screenTitle: "Plan", sizedBySystem: ["Couldn't load your plan"] + offline),
+      (tabTitle: "Today", screenTitle: "Today", sizedBySystem: ["Today didn’t load"] + offline),
+      (tabTitle: "Plan", screenTitle: "Plan", sizedBySystem: ["Couldn’t load your plan"] + offline),
       (tabTitle: "Zu", screenTitle: "Zu", sizedBySystem: []),
       (tabTitle: "Search", screenTitle: "Search", sizedBySystem: []),
     ] {

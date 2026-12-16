@@ -57,7 +57,10 @@ async function searchReadingPage({
 
     const step = {
       ...result.finalStep,
-      toolCalls: [{ input, toolName: "read_page" }],
+      toolCalls: [
+        { providerExecuted: true, toolName: "web_search" },
+        { input, toolName: "read_page" },
+      ],
       toolResults: [{ input, output, toolName: "read_page" }],
     };
 
@@ -256,6 +259,7 @@ describe(findOfficialSources, () => {
       page,
     });
 
+    expect(data.searchCalls).toBe(1);
     expect(readPage).toHaveBeenCalledWith(page);
     expect(data.documents.map((document) => document.url)).toStrictEqual([archive]);
   });

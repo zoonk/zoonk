@@ -2,7 +2,6 @@ package com.zoonk.android.feature.conversation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
@@ -25,6 +24,7 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -52,18 +52,17 @@ fun PracticeConversation(
                 Icon(painterResource(R.drawable.ic_pause_filled), contentDescription = null, modifier = Modifier.size(14.dp * glyphScale()))
                 Text(stringResource(R.string.conversation_row_paused), style = MaterialTheme.typography.bodyMedium)
             },
-            chevron = false,
+            chevronSpace = true,
         )
-        return
+    } else {
+        ListRow(
+            headline = { Text(stringResource(R.string.conversation_practice)) },
+            modifier = modifier,
+            onClick = { open(AppRoute.Call("practice", goalId?.toString(), chapterId.toString())) },
+            leading = { KindDot(LearnKind.Conversation) },
+            supporting = with?.let { text -> { Text(text) } },
+        )
     }
-
-    ListRow(
-        headline = { Text(stringResource(R.string.conversation_practice)) },
-        modifier = modifier,
-        onClick = { open(AppRoute.Call("practice", goalId?.toString(), chapterId.toString())) },
-        leading = { KindDot(LearnKind.Conversation) },
-        supporting = with?.let { text -> { Text(text) } },
-    )
 }
 
 internal fun LanguagePracticeCall.offeredLimit() =
@@ -85,11 +84,7 @@ internal fun LengthChoices(
     val choices = (call.minutes + call.plusMinutes).sorted()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(R.string.conversation_call_length), Modifier.padding(top = 20.dp))
-        FlowRow(
-            Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        SelectionChips(Modifier.selectableGroup()) {
             choices.forEach { minutes ->
                 SelectionChip(
                     text = formatMinutes(minutes.toInt(), locale),

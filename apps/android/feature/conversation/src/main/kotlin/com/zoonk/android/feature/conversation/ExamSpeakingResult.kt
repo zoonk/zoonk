@@ -22,15 +22,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.story.StoryOpening
+import com.zoonk.android.ui.components.BandScale
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamSpeakingFeedback
 import com.zoonk.api.models.ExamSpeakingFeedbackCriteriaInner
@@ -72,14 +76,13 @@ internal fun ExamSpeakingResult(
                 }
             }.orEmpty()
     val focus = graded.firstOrNull { it.first.key == feedback?.focus }
-    val workOnFirst = stringResource(R.string.conversation_work_on_first)
     val steps =
         buildList {
             if (feedback != null && graded.isNotEmpty()) {
                 add(ResultStep(null) { CriteriaStep(task, feedback) })
                 focus?.let { (criterion, grade) ->
                     add(
-                        ResultStep(workOnFirst) {
+                        ResultStep(null) {
                             FocusStep(criterionGloss(criterion.key, criterion.name), grade.evidence, grade.tip)
                         },
                     )
@@ -116,7 +119,7 @@ internal fun ExamSpeakingResult(
                         tip = grade.tip,
                     )
                 },
-                notes = { CriteriaNotes(task, feedback) },
+                notes = { CriteriaNotes(task) },
             )
         }
     }
@@ -129,27 +132,27 @@ private fun CriteriaStep(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Eyebrow(examTaskTitle(task))
-        Text(
-            taskActivity(task.task.activity, task.task.name),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-        )
+        StepTitle(taskActivity(task.task.activity, task.task.name))
+        val estimate = stringResource(if (feedback.brief) R.string.conversation_brief_note else R.string.conversation_estimate)
+        val typedNote =
+            if (task.criteria.any { it.voiceOnly && it.key == "fluency" }) {
+                R.string.conversation_typed_fluency
+            } else {
+                R.string.conversation_typed_note
+            }
+        Note(if (feedback.heard) estimate else joinSentences(stringResource(typedNote), estimate))
     }
     Column {
         task.criteria.forEachIndexed { index, criterion ->
             if (index > 0) HorizontalDivider()
             val grade = feedback.criteria.firstOrNull { it.criterion == criterion.key }
-            CriterionRow(criterion, grade, focus = criterion.key == feedback.focus, level = task.level)
+            CriterionRow(criterion, grade, level = task.level)
         }
     }
-    Note(stringResource(R.string.conversation_estimate))
 }
 
 @Composable
-private fun CriteriaNotes(
-    task: ExamSpeakingTask,
-    feedback: ExamSpeakingFeedback,
-) {
+private fun CriteriaNotes(task: ExamSpeakingTask) {
     val bands = task.criteria.map { it.levelBand }.toSet()
     val numbered = task.criteria.all { it.display == SpeakingCriterion.Display.BAND }
     val levelBand = bands.singleOrNull()
@@ -157,20 +160,18 @@ private fun CriteriaNotes(
     if (numbered && levelBand != null && task.level != ExamSpeakingTask.Level.UNKNOWN_DEFAULT_OPEN_API) {
         CallNote(stringResource(R.string.conversation_level_line, levelBand.toString(), task.level.value), R.drawable.ic_scale)
     }
-    if (!feedback.heard) CallNote(stringResource(R.string.conversation_typed_note), R.drawable.ic_keyboard)
-    if (feedback.brief) CallNote(stringResource(R.string.conversation_brief_note), R.drawable.ic_call)
 }
 
 @Composable
 private fun CriterionRow(
     criterion: SpeakingCriterion,
     grade: ExamSpeakingFeedbackCriteriaInner?,
-    focus: Boolean,
     level: ExamSpeakingTask.Level,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             criterionGloss(criterion.key, criterion.name),
@@ -185,7 +186,7 @@ private fun CriterionRow(
             )
         } else {
             val standing = grade.standing
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(horizontalAlignment = Alignment.End) {
                 Text(
                     estimateText(grade.estimate),
                     style = MaterialTheme.typography.titleSmall.withTabularFigures(),
@@ -202,7 +203,6 @@ private fun CriterionRow(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                if (focus) Eyebrow(stringResource(R.string.conversation_focus))
             }
         }
     }
@@ -216,8 +216,8 @@ private fun FocusStep(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Eyebrow(stringResource(R.string.conversation_work_on_first))
-        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-        Text(evidence, style = MaterialTheme.typography.bodyLarge)
+        StepTitle(title)
+        Text(evidence, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     }
     CallNote(tip, R.drawable.ic_lightbulb)
 }
@@ -228,7 +228,7 @@ private fun NoGradeStep(
     text: Int? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+        StepTitle(stringResource(title))
         text?.let { Note(stringResource(it)) }
     }
 }
@@ -349,8 +349,6 @@ internal fun SpeakingMockResult(
         }
     val focus = feedback?.criteria?.firstOrNull { it.criterion == feedback.focus }
     val title = conversationTitle(conversation)
-    val byCriterion = stringResource(R.string.conversation_by_criterion)
-    val workOnFirst = stringResource(R.string.conversation_work_on_first)
     val steps =
         buildList {
             if (feedback == null) {
@@ -359,13 +357,11 @@ internal fun SpeakingMockResult(
             }
             add(ResultStep(null) { BandStep(title, feedback) })
             if (feedback.criteria.isNotEmpty()) {
-                add(ResultStep(byCriterion) { MockCriteriaStep(feedback) })
+                add(ResultStep(null) { MockCriteriaStep(feedback, typed = conversation.result?.spokenSeconds == 0L) })
             }
             focus?.let {
                 add(
-                    ResultStep(
-                        workOnFirst,
-                    ) { FocusStep(mockCriterionName(it.criterion), it.evidence, it.tip) },
+                    ResultStep(null) { FocusStep(mockCriterionName(it.criterion), it.evidence, it.tip) },
                 )
             }
         }
@@ -394,28 +390,41 @@ private fun BandStep(
     title: String,
     feedback: MockFeedback,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Column(Modifier.semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val toefl = feedback.exam == "toefl"
+    val scale = stringResource(if (toefl) R.string.conversation_mock_band_toefl else R.string.conversation_mock_band_ielts)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(
+            Modifier.semantics(mergeDescendants = true) {
+                heading()
+                stateDescription = scale
+            },
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             Eyebrow(title)
             Readout(bandRange(feedback.overall.bandLow, feedback.overall.bandHigh), style = MaterialTheme.typography.displaySmall)
         }
-        val scale = if (feedback.exam == "toefl") R.string.conversation_mock_band_toefl else R.string.conversation_mock_band_ielts
-        CallNote(stringResource(scale), R.drawable.ic_scale)
+        BandScale(
+            feedback.overall.bandLow,
+            feedback.overall.bandHigh,
+            min = if (toefl) 1.0 else 0.0,
+            max = if (toefl) 6.0 else 9.0,
+            modifier = Modifier.fillMaxWidth(),
+            page = true,
+        )
     }
     Note(stringResource(R.string.conversation_mock_estimate))
 }
 
 /** Main's mock `CriteriaStep`: each of the exam's criteria in its order, with its band or "Not rated". */
 @Composable
-private fun MockCriteriaStep(feedback: MockFeedback) {
+private fun MockCriteriaStep(
+    feedback: MockFeedback,
+    typed: Boolean,
+) {
     val rows = MOCK_CRITERIA[feedback.exam].orEmpty().map { key -> key to feedback.criteria.firstOrNull { it.criterion == key } }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            stringResource(R.string.conversation_by_criterion),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        if (rows.any { it.second == null }) Note(stringResource(R.string.conversation_typed_note))
+        StepTitle(stringResource(R.string.conversation_by_criterion))
+        if (typed) Note(stringResource(R.string.conversation_typed_note))
     }
     Column {
         rows.forEachIndexed { index, (key, graded) ->
@@ -425,14 +434,7 @@ private fun MockCriteriaStep(feedback: MockFeedback) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(mockCriterionName(key), style = MaterialTheme.typography.titleSmall)
-                    if (key == feedback.focus) Eyebrow(stringResource(R.string.conversation_focus))
-                }
+                Text(mockCriterionName(key), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                 if (graded == null) {
                     Text(
                         stringResource(R.string.conversation_not_rated),

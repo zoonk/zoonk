@@ -1,7 +1,8 @@
 import "server-only";
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { parseHeldBackDrafts } from "./held-back-drafts";
 
@@ -35,12 +36,13 @@ function toLessonGenerationState(lesson: StateRow): LessonGenerationState {
 
 export async function getLessonGenerationStates(
   lessonIds: readonly string[],
+  client: TransactionClient = prisma,
 ): Promise<Map<string, LessonGenerationState>> {
   if (lessonIds.length === 0) {
     return new Map();
   }
 
-  const lessons = await prisma.lesson.findMany({
+  const lessons = await client.lesson.findMany({
     select: {
       contentRunId: true,
       contentStatus: true,
@@ -63,8 +65,9 @@ export function canRedraftLesson(state: LessonGenerationState | null | undefined
 
 export async function getLessonGenerationState(
   lessonId: string,
+  client: TransactionClient = prisma,
 ): Promise<LessonGenerationState | null> {
-  const states = await getLessonGenerationStates([lessonId]);
+  const states = await getLessonGenerationStates([lessonId], client);
   return states.get(lessonId) ?? null;
 }
 
@@ -150,25 +153,28 @@ export async function releaseStaleLessonClaims({
   setAside?: boolean;
   staleRunId: string;
 }): Promise<boolean> {
-  const [content, spec] = await prisma.$transaction([
-    prisma.lesson.updateMany({
-      data: { contentStatus: "failed", ...(setAside && { setAsideAt: new Date() }) },
-      where: {
-        contentRunId: staleRunId,
-        contentStatus: { in: ["pending", "running"] },
-        id: lessonId,
-      },
-    }),
-    prisma.lesson.updateMany({
-      data: { specStatus: "failed" },
-      where: { id: lessonId, specRunId: staleRunId, specStatus: "running" },
-    }),
-  ]);
+  const { released, tags: usageTags } = await prisma.$transaction(async (tx) => {
+    const [content, spec] = await Promise.all([
+      tx.lesson.updateMany({
+        data: { contentStatus: "failed", ...(setAside && { setAsideAt: new Date() }) },
+        where: {
+          contentRunId: staleRunId,
+          contentStatus: { in: ["pending", "running"] },
+          id: lessonId,
+        },
+      }),
+      tx.lesson.updateMany({
+        data: { specStatus: "failed" },
+        where: { id: lessonId, specRunId: staleRunId, specStatus: "running" },
+      }),
+    ]);
 
-  const released = content.count + spec.count > 0;
+    const tags = content.count && setAside ? await releaseUnplayedLessons(tx, lessonId) : [];
+    return { released: content.count + spec.count > 0, tags };
+  });
 
   if (released) {
-    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId), ...usageTags]);
   }
 
   return released;

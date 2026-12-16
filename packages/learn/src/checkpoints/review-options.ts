@@ -1,4 +1,5 @@
 import { type QuestionAnswer } from "@zoonk/core/sessions/contract";
+import { STATEMENT_SIDES } from "../questions/_utils/statement-answer";
 
 type ReviewedOption = { index: number; picked: boolean; result: "right" | "wrong" };
 
@@ -12,16 +13,12 @@ function toOptionIndexes(answer: QuestionAnswer): number[] | null {
   }
 
   if ("isTrue" in answer) {
-    return [answer.isTrue ? 0 : 1];
+    return [STATEMENT_SIDES.indexOf(answer.isTrue)];
   }
 
   return null;
 }
 
-/**
- * An answer given before the screen was opened again isn't known, so a wrong one shows only the
- * right option.
- */
 export function getReviewedOptions({
   correctAnswer,
   given,

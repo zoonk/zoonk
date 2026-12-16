@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.buddy
 
 import android.graphics.Bitmap
-import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -29,6 +28,7 @@ import com.zoonk.android.app.WithTabRootBar
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
+import com.zoonk.android.data.waitFor
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.settings.BuddyEditor
 import com.zoonk.android.feature.today.GoalMistakes
@@ -63,7 +63,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -227,13 +226,7 @@ class BuddyScreenshots {
         // A signed-in learner, as only one gets the list: the session first, since a new session drops what was read before it.
         val app = AppContainer.preview(compose.activity, account = account(ANA))
         app.scope.launch { app.sessions.restore() }
-        // The restore writes the learner's drafts' folder off the main thread before it signs in.
-        repeat(RESTORE_TRIES) {
-            shadowOf(Looper.getMainLooper()).idle()
-            if (app.sessions.state.value is SessionState.SignedIn) return@repeat
-            Thread.sleep(RESTORE_WAIT_MILLIS)
-        }
-        check(app.sessions.state.value is SessionState.SignedIn)
+        compose.waitFor { app.sessions.state.value is SessionState.SignedIn }
         compose.setContent {
             remember {
                 app.apply {
@@ -251,7 +244,7 @@ class BuddyScreenshots {
                         ),
                     ].replace(TutorThread(turns, hasMore = false, nextCursor = null))
                     today.mistakes[UUID.fromString(GOAL)]
-                        .replace(GoalMistakes(MistakeListAvailability(ready = 0), total = 1))
+                        .replace(GoalMistakes(MistakeListAvailability(resume = false, ready = 0), total = 1))
                     memory.memory.replace(Memory(enabled = true, facts = emptyList()))
                 }
             }
@@ -314,8 +307,6 @@ class BuddyScreenshots {
         const val BLOCK = "8c1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
 
         const val CONVERSATION = "9d1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
-        const val RESTORE_TRIES = 100
-        const val RESTORE_WAIT_MILLIS = 20L
 
         /** The learner's morning, on the day [STATUS] is for. */
         val CLOCK: Clock = LocalDateTime.of(2026, 10, 29, 9, 24).atZone(ZoneId.systemDefault()).let { Clock.fixed(it.toInstant(), it.zone) }

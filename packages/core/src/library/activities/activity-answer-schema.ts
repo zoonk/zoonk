@@ -1,10 +1,8 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { MAX_ANSWER_ITEMS } from "./answer-limits";
+import { MAX_ANSWER_ITEMS, MAX_ANSWER_TEXT } from "./answer-limits";
 import { MAX_PROGRAM_OUTPUT_LENGTH, MAX_QUERY_ROWS } from "./programs/program-limits";
 import { MAX_DEVICE_DELAY_MS, MIN_DEVICE_DELAY_MS } from "./templates/_utils/music";
-
-const MAX_ANSWER_TEXT = 2000;
 
 const answerTextSchema = z.string().max(MAX_ANSWER_TEXT);
 const answerIdsSchema = z.array(answerTextSchema).max(MAX_ANSWER_ITEMS);
@@ -77,10 +75,21 @@ export const activityAnswerSchema = z.discriminatedUnion("kind", [
     .object({
       columns: answerIdsSchema,
       kind: z.literal("rows"),
+      query: programTextSchema
+        .optional()
+        .meta({ description: "The SQL that returned these rows, when saved with the attempt." }),
       rows: z.array(z.array(cellSchema).max(MAX_ANSWER_ITEMS)).max(MAX_QUERY_ROWS),
     })
     .strict(),
   z.object({ ids: answerIdsSchema, kind: z.literal("selection") }).strict(),
+  z
+    .object({
+      kind: z.literal("timeline"),
+      placements: z
+        .array(z.object({ id: answerTextSchema, year: z.number().int() }).strict())
+        .max(MAX_ANSWER_ITEMS),
+    })
+    .strict(),
 ]);
 
 export type ActivityAnswer = z.infer<typeof activityAnswerSchema>;

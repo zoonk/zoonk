@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
@@ -53,9 +52,8 @@ import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
-import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.android.feature.questions.QuestionTitle
-import com.zoonk.android.feature.questions.initialAnswer
+import com.zoonk.android.feature.questions.QuestionClock
+import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.warmup.ReadyHold
 import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.ui.VisitOf
@@ -66,6 +64,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -126,31 +125,19 @@ internal fun ColumnScope.PlacementWaiting(
         hold,
         stringResource(R.string.onboarding_continue),
         onRetry,
+        skipNote =
+            setupNotes(
+                if (failed && !pending) ({ BarError(stringResource(R.string.onboarding_save_failed)) }) else null,
+                waitNote(R.string.focustest_skip_note.takeIf { onboarding && skipLabel == null }),
+            ),
         skip = {
-            FinishFailed(failed)
             OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
                 Text(skipLabel ?: stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
-            }
-            if (onboarding && skipLabel == null) {
-                Text(
-                    text = stringResource(R.string.focustest_skip_note),
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
             }
         },
     ) { share ->
         GenerationWait(kind, shown, onRetry, share = share, focusRetry = startFailed) {
-            OnboardingHeading(
-                title,
-                when {
-                    hold.holding || shown.status == GenerationRun.Status.Failed -> null
-                    READS_MATERIAL_STEP in run.steps -> stringResource(R.string.onboarding_placement_waiting_material)
-                    else -> stringResource(R.string.onboarding_placement_waiting_time)
-                },
-            )
+            OnboardingHeading(title)
         }
     }
 }
@@ -181,19 +168,24 @@ internal fun ColumnScope.PlacementQuestion(
     pending: Boolean,
     saveFailures: Int,
     onAnswer: (Answer, Long) -> Unit,
+    heldAnswer: Answer? = null,
+    onRetry: (() -> Unit)? = null,
     onReportSaveFailure: () -> Unit = {},
     second: SecondAction = SecondAction(stringResource(R.string.onboarding_placement_dont_know)),
     media: @Composable () -> Unit = {},
 ) {
     var draftJson by rememberSaveable { mutableStateOf<String?>(null) }
-    val answer = draftJson?.let { Json.decodeFromString(Answer.serializer(), it) } ?: item.initialAnswer
+    val locked = pending || onRetry != null
+    val answer = if (onRetry != null) heldAnswer else draftJson?.let { Json.decodeFromString(Answer.serializer(), it) }
     val setAnswer = { picked: Answer? -> draftJson = picked?.let { Json.encodeToString(Answer.serializer(), it) } }
     var sender by rememberSaveable { mutableStateOf<PlacementSender?>(null) }
-    val shownAt = remember { SystemClock.elapsedRealtime() }
+    val clock = remember(item.itemId) { QuestionClock(SystemClock::elapsedRealtime) }
+    TrackQuestionTime(clock)
     val send = { chosen: Answer, pressed: PlacementSender ->
-        if (!pending) {
+        if (!locked) {
+            setAnswer(chosen)
             sender = pressed
-            onAnswer(chosen, SystemClock.elapsedRealtime() - shownAt)
+            onAnswer(chosen, clock.durationMs())
         }
     }
     val confirm: () -> Unit = { answer?.let { send(it, PlacementSender.Confirm) } }
@@ -203,8 +195,8 @@ internal fun ColumnScope.PlacementQuestion(
             words = labels.recode(),
             allowBlank = false,
             check = null,
-            draft = answer,
-            enabled = !pending,
+            draft = answer.takeUnless { it == Answer.DontKnow },
+            enabled = !locked,
             onAnswer = setAnswer,
             onSubmit = { send(it, PlacementSender.Confirm) },
             part = part,
@@ -213,10 +205,10 @@ internal fun ColumnScope.PlacementQuestion(
 
     QuestionPages(
         questionId = item.itemId,
+        hasPassage = !item.context.isNullOrBlank(),
         read = {
             media()
             ItemSupport(item)
-            if (item.format != QuestionFormat.TrueFalse) QuestionTitle(item.question)
             // Across an open book's fold a statement's card stays on the page before it, as in practice.
             if (LocalSetupPage.current?.fold != null) ask(StepPart.Screen)
         },
@@ -225,24 +217,26 @@ internal fun ColumnScope.PlacementQuestion(
         if (saveFailures > 0 && !pending) {
             SaveErrorText(
                 failures = saveFailures,
+                onRetry = onRetry,
                 firstFailureMessage = stringResource(R.string.onboarding_placement_answer_failed),
                 onReport = onReportSaveFailure,
             )
         }
+        val skipped = if (onRetry != null) heldAnswer == Answer.DontKnow else sender == PlacementSender.DontKnow
         TaskActions { main ->
             NotSureButton(
                 onClick = { second.onClick?.invoke() ?: send(Answer.DontKnow, PlacementSender.DontKnow) },
-                busy = second.busy || (pending && sender == PlacementSender.DontKnow),
-                enabled = !pending && !second.busy,
+                busy = second.busy || (pending && skipped),
+                enabled = !locked && !second.busy,
                 focusableWhenDisabled = pending || second.busy,
                 label = second.label,
                 labels = second.labels,
             )
             Button(
                 onClick = { confirm() },
-                busy = pending && sender != PlacementSender.DontKnow && !second.busy,
+                busy = pending && !skipped && !second.busy,
                 modifier = main,
-                enabled = answer != null && !pending && !second.busy,
+                enabled = answer != null && !locked && !second.busy,
                 focusableWhenDisabled = pending,
             ) {
                 Text(stringResource(R.string.onboarding_placement_confirm))
@@ -323,5 +317,3 @@ internal fun FinishFailed(
 }
 
 internal fun String.labelCase() = replaceFirstChar { it.uppercase() }
-
-private const val READS_MATERIAL_STEP = "readExamNotice"

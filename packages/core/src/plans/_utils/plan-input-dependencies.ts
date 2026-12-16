@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Sql, type TransactionClient, sql } from "@zoonk/db";
 
 export type PlanInputRoots = {
   blueprintIds?: readonly string[];
@@ -9,18 +9,14 @@ export type PlanInputRoots = {
   skillIds?: readonly string[];
 };
 
-type PlanInputSources = { lessonIds: string[]; skillIds: string[] };
-
-export async function loadPlanInputSources(
-  tx: TransactionClient,
-  { chapterIds = [], lessonIds = [], skillIds = [] }: PlanInputRoots,
-): Promise<PlanInputSources> {
-  if (chapterIds.length === 0 && lessonIds.length === 0 && skillIds.length === 0) {
-    return { lessonIds: [], skillIds: [] };
-  }
-
-  const [sources] = await tx.$queryRaw<[PlanInputSources]>`
-    WITH source_lessons(id) AS (
+/** The `source_lessons` and `source_skills` a write to these roots changes, for a `WITH` clause. */
+export function planInputSources({
+  chapterIds = [],
+  lessonIds = [],
+  skillIds = [],
+}: PlanInputRoots): Sql {
+  return sql`
+    source_lessons(id) AS (
       SELECT unnest(${[...lessonIds]}::uuid[])
       UNION
       SELECT lesson_id FROM chapter_lessons WHERE chapter_id = ANY(${[...chapterIds]}::uuid[])
@@ -38,11 +34,7 @@ export async function loadPlanInputSources(
       UNION SELECT skill_id FROM lesson_skills WHERE lesson_id IN (SELECT id FROM source_lessons)
       UNION SELECT skill_id FROM chapter_skills WHERE chapter_id IN (SELECT id FROM source_chapters)
     )
-    SELECT ARRAY(SELECT id FROM source_lessons) AS "lessonIds",
-           ARRAY(SELECT id FROM source_skills) AS "skillIds"
   `;
-
-  return sources;
 }
 
 /** Resolve references before a content writer deletes or reassigns them, inside its transaction. */
@@ -62,20 +54,19 @@ export async function resolvePlanInputDependents(
     return [];
   }
 
-  const sources = await loadPlanInputSources(tx, roots);
-
-  const plans = await tx.plan.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    where: {
-      OR: [
-        { sourceSkillIds: { hasSome: sources.skillIds } },
-        { goal: { examBlueprintId: { in: [...blueprintIds] } } },
-        { goal: { primaryCourseId: { in: [...courseIds] } } },
-        { items: { some: { lessonId: { in: sources.lessonIds } } } },
-      ],
-    },
-  });
+  const plans = await tx.$queryRaw<{ id: string }[]>`
+    WITH ${planInputSources(roots)}
+    SELECT id FROM plans WHERE source_skill_ids && ARRAY(SELECT id FROM source_skills)
+    UNION
+    SELECT plan_id FROM plan_items WHERE skill_id IN (SELECT id FROM source_skills)
+    UNION
+    SELECT plan_id FROM plan_items WHERE lesson_id IN (SELECT id FROM source_lessons)
+    UNION
+    SELECT plan.id FROM plans AS plan JOIN goals AS goal ON goal.id = plan.goal_id
+    WHERE goal.exam_blueprint_id = ANY(${[...blueprintIds]}::uuid[])
+      OR goal.primary_course_id = ANY(${[...courseIds]}::uuid[])
+    ORDER BY id
+  `;
 
   return plans.map(({ id }) => id);
 }

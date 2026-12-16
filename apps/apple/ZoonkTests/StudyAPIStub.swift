@@ -62,6 +62,7 @@ actor StudyAPIStub: StudyAPIClient {
   private(set) var blockStoryReads: [StudyBlockPlace] = []
   private(set) var todayReads = 0
   private var holdsNextTodayRead = false
+  private(set) var todayChecks = 0
   private var failsTodayReads = false
   private var heldTodayRead: TestContinuation<Void>?
   private var todayReadWaiter: TestContinuation<Void>?
@@ -83,6 +84,7 @@ actor StudyAPIStub: StudyAPIClient {
   }
 
   func serve(_ today: TodayContent) {
+    failsTodayReads = false
     self.today = today
   }
 
@@ -121,6 +123,11 @@ actor StudyAPIStub: StudyAPIClient {
     return try starts.removeFirst().get()
   }
 
+  func deferMock(token: String, request: StopRequest, day: Int?) async throws -> GoalNext {
+    guard let prepared else { throw APIError.unavailable }
+    return prepared
+  }
+
   func skipStop(token: String, request: StopRequest) async throws -> StopSkip {
     skipped.append(request)
     guard let skips else { throw APIError.unavailable }
@@ -154,6 +161,13 @@ actor StudyAPIStub: StudyAPIClient {
   func releaseTodayRead() {
     heldTodayRead?.resume()
     heldTodayRead = nil
+  }
+
+  func todayChanged(token: String, goalID: String, since: Date) async throws -> Bool {
+    todayChecks += 1
+    if failsTodayReads { throw APIError.network }
+    if case .goal(let view) = today { return !view.next.isWriting }
+    return true
   }
 
   func getToday(token: String, timeZone: String) async throws -> TodayContent {

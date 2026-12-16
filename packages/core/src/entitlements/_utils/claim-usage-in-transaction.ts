@@ -1,13 +1,13 @@
-import { type TransactionClient, type UsageKind } from "@zoonk/db";
+import { randomUUID } from "node:crypto";
+import { type TransactionClient, type UsageKind, type UsageRecord } from "@zoonk/db";
 import { type UsageDecision } from "../contract";
 import { getEstimatedCostMicros } from "../limits";
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { claimGuestSpend } from "./guest-spend-budget";
-import { findSituationLimit } from "./situation-limit";
 import { countUsage } from "./usage-counts";
 
-type UsageClaim = { decision: UsageDecision; recorded: boolean };
+type UsageClaim = { decision: UsageDecision; recorded: boolean; recordId?: string };
 
 async function findRefusedLessonReplay({
   decision,
@@ -34,53 +34,71 @@ async function findRefusedLessonReplay({
   return event?.startedAt ?? null;
 }
 
-type ClaimInput = {
-  /** Continues a start the limits already admitted, so only its use is recorded. */
-  continuing?: boolean;
-  costMicros?: number;
-  generated: boolean;
-  preparing?: boolean;
-  kind: UsageKind;
-  now: Date;
-  seconds?: number;
-  targetId: string;
-  transaction: TransactionClient;
-  viewer: EntitlementViewer;
-};
-
-async function evaluateNewClaim({
-  costMicros,
-  generated,
-  kind,
-  now,
+async function reuseClaim({
+  existing,
   preparing,
   transaction,
   viewer,
-}: Omit<ClaimInput, "targetId" | "seconds" | "continuing"> & {
-  costMicros: number;
-}): Promise<UsageDecision> {
-  if (kind === "conversation" && generated) {
-    const limit = await findSituationLimit({ now, transaction, viewer });
+  now,
+}: {
+  existing: UsageRecord;
+  preparing: boolean;
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+  now: Date;
+}): Promise<UsageClaim> {
+  const { kind, targetId } = existing;
 
-    if (limit) {
-      return { limit, status: "limitReached" };
-    }
+  if (kind !== "lessonStart" || preparing || existing.countedAt !== null) {
+    return { decision: { status: "allowed" }, recordId: existing.id, recorded: false };
   }
 
-  return evaluateUsage({
-    costMicros,
-    counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
-    generated,
-    kind,
-    now,
-    preparing,
-    tier: viewer.tier,
+  const decision =
+    viewer.tier === "free"
+      ? evaluateUsage({
+          costMicros: 0,
+          counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
+          generated: false,
+          kind,
+          now,
+          tier: viewer.tier,
+        })
+      : { status: "allowed" as const };
+
+  const replayedAt = await findRefusedLessonReplay({
+    decision,
+    lessonId: targetId,
+    transaction,
+    userId: viewer.userId,
   });
+
+  if (decision.status !== "allowed" && !replayedAt) {
+    return { decision, recorded: false };
+  }
+
+  await transaction.usageRecord.update({
+    data: { countedAt: replayedAt ?? now },
+    where: { id: existing.id },
+  });
+
+  return { decision: { status: "allowed" }, recordId: existing.id, recorded: true };
+}
+
+/** Retrying a partial answer spends again but does not use a second tutor message. */
+function retriesPaidMessage(existing: UsageRecord | null, revision?: number) {
+  return (
+    existing?.kind === "tutorMessage" &&
+    revision !== undefined &&
+    revision > 1 &&
+    revision !== existing.tutorRevision
+  );
 }
 
 export async function claimUsageInTransaction({
   continuing = false,
   costMicros: reservedCost,
+  expiresAt,
+  tutorRevision,
   generated,
   preparing = false,
   kind,
@@ -89,52 +107,45 @@ export async function claimUsageInTransaction({
   targetId,
   transaction,
   viewer,
-}: ClaimInput): Promise<UsageClaim> {
+}: {
+  /** Continues a start the limits already admitted, so only its use is recorded. */
+  continuing?: boolean;
+  costMicros?: number;
+  expiresAt?: Date;
+  tutorRevision?: number;
+  generated: boolean;
+  preparing?: boolean;
+  kind: UsageKind;
+  now: Date;
+  seconds?: number;
+  targetId: string;
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+}): Promise<UsageClaim> {
   const existing = await transaction.usageRecord.findUnique({
     where: { userUsageTarget: { kind, targetId, userId: viewer.userId } },
   });
 
-  if (existing) {
-    if (kind !== "lessonStart" || preparing || existing.countedAt !== null) {
-      return { decision: { status: "allowed" }, recorded: false };
-    }
+  const retry = retriesPaidMessage(existing, tutorRevision);
 
-    const decision =
-      viewer.tier === "free"
-        ? evaluateUsage({
-            costMicros: 0,
-            counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
-            generated: false,
-            kind,
-            now,
-            tier: viewer.tier,
-          })
-        : { status: "allowed" as const };
-
-    const replayedAt = await findRefusedLessonReplay({
-      decision,
-      lessonId: targetId,
-      transaction,
-      userId: viewer.userId,
-    });
-
-    if (decision.status !== "allowed" && !replayedAt) {
-      return { decision, recorded: false };
-    }
-
-    await transaction.usageRecord.update({
-      data: { countedAt: replayedAt ?? now },
-      where: { id: existing.id },
-    });
-
-    return { decision: { status: "allowed" }, recorded: true };
+  if (existing && !retry) {
+    return reuseClaim({ existing, now, preparing, transaction, viewer });
   }
 
   const costMicros = reservedCost ?? getEstimatedCostMicros({ generated, kind, seconds });
 
-  const decision = continuing
-    ? { status: "allowed" as const }
-    : await evaluateNewClaim({ costMicros, generated, kind, now, preparing, transaction, viewer });
+  const decision: UsageDecision = continuing
+    ? { status: "allowed" }
+    : evaluateUsage({
+        costMicros,
+        counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
+        generated,
+        kind,
+        now,
+        preparing,
+        required: retry ? 0 : 1,
+        tier: viewer.tier,
+      });
 
   if (decision.status !== "allowed") {
     return { decision, recorded: false };
@@ -149,19 +160,23 @@ export async function claimUsageInTransaction({
     return { decision: { status: "signUpRequired" }, recorded: false };
   }
 
-  await transaction.usageRecord.create({
+  const record = await transaction.usageRecord.create({
     data: {
       costMicros,
       countedAt: kind === "lessonStart" && !preparing ? now : null,
       createdAt: now,
+      expiresAt,
       generated,
       guestSpendMicros,
       kind,
+      releasedAt: retry ? now : null,
       seconds: seconds ?? 0,
-      targetId,
+      signings: expiresAt ? 1 : null,
+      targetId: retry ? randomUUID() : targetId,
+      tutorRevision,
       userId: viewer.userId,
     },
   });
 
-  return { decision, recorded: true };
+  return { decision, recordId: record.id, recorded: true };
 }

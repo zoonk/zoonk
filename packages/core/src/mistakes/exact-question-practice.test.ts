@@ -12,8 +12,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
+import { recordLearnerAnswer } from "../learner/_test-utils/record-answer";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
-import { recordLearnerAnswer } from "../learner/record-learner-answer";
 import { typedGrade } from "../lesson-player/_test-utils/typed-grade";
 import { answerMistakePractice } from "./answer-mistake-practice";
 import { finishMistakePractice } from "./finish-mistake-practice";
@@ -75,7 +75,13 @@ async function typedSetup() {
   });
 
   await prisma.mistake.update({
-    data: { snapshot: { answer: "Original wrong", question: "Explain the original idea" } },
+    data: {
+      snapshot: {
+        answer: "Original wrong",
+        explanation: "Watch the ending.",
+        question: "Explain the original idea",
+      },
+    },
     where: { id: fixture.mistake.id },
   });
 
@@ -90,6 +96,72 @@ async function typedSetup() {
 }
 
 describe("exact-question practice", () => {
+  it("saves a no-guessing reveal once, with the right reason and a neutral resumed step", async () => {
+    const { mistake, step } = await setup();
+    await prisma.mistake.update({ data: { cause: "guess" }, where: { id: mistake.id } });
+    const scope = { includeAllFormats: true, timeZone: "UTC" };
+    const round = await getMistakePractice(scope);
+
+    if (round.status !== "ready") {
+      throw new Error(round.status);
+    }
+
+    const request = {
+      input: {
+        answer: { dontKnow: true as const },
+        attemptId: crypto.randomUUID(),
+        durationMs: 800,
+        run: { answerIds: [], roundId: round.roundId },
+        stepId: step.id,
+        timeZone: "UTC",
+      },
+      mistakeId: mistake.id,
+    };
+
+    const result = await answerMistakePractice(request);
+
+    expect(result).toMatchObject({
+      feedback: {
+        answerId: expect.any(String),
+        fixed: false,
+        lessonResult: {
+          checked: false,
+          correctAnswer: "Original right",
+          feedback: "Original reason",
+          isCorrect: false,
+          savedMistake: false,
+        },
+      },
+      status: "ready",
+    });
+
+    await expect(answerMistakePractice(request)).resolves.toMatchObject(result);
+
+    await expect(getMistakePractice(scope)).resolves.toMatchObject({
+      practice: [],
+      progress: [{ answerId: expect.any(String), fixed: 0, verdict: "read" }],
+    });
+
+    await expect(
+      finishMistakePractice({
+        answerIds: [],
+        ended: true,
+        roundId: round.roundId,
+        timeZone: "UTC",
+      }),
+    ).resolves.toMatchObject({
+      result: {
+        correct: 0,
+        story: {
+          beats: expect.arrayContaining([
+            expect.objectContaining({ marks: ["skipped"], mistakesFixed: 0 }),
+          ]),
+        },
+        total: 1,
+      },
+    });
+  });
+
   it("rejects a different question without clearing distinct originals on the same skill", async () => {
     const { bank, mistake, skill, user } = await setup();
 
@@ -329,6 +401,37 @@ describe("exact-question practice", () => {
     ).resolves.toStrictEqual({ status: "invalidItem" });
   });
 
+  it("stops retrying a failed typed grade at the per-question cap, then allows it the next day", async () => {
+    const { input, mistake, step, user } = await typedSetup();
+    const where = { questionId: step.id, userId: user.id };
+    await prisma.modelGrade.createMany({ data: Array.from({ length: 4 }, () => where) });
+    vi.mocked(gradeTypedAnswer).mockRejectedValueOnce(new Error("provider unavailable"));
+    const send = () => answerMistakePractice({ input, mistakeId: mistake.id });
+
+    await expect(send()).rejects.toThrow("provider unavailable");
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+      typedGrade({ feedback: "Rechecked", isCorrect: true, score: 1 }),
+    );
+
+    await expect(send()).resolves.toMatchObject({
+      feedback: { answerId: null, lessonResult: { checked: false } },
+      status: "ready",
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+
+    await prisma.modelGrade.updateMany({
+      data: { createdAt: new Date(Date.now() - 90_000_000) },
+      where,
+    });
+
+    await expect(send()).resolves.toMatchObject({
+      feedback: { lessonResult: { checked: true, feedback: "Rechecked" } },
+      status: "ready",
+    });
+  });
+
   it("admits one concurrent model grade and reuses its full saved verdict on retries", async () => {
     const { input, mistake, step, user } = await typedSetup();
     const entered = Promise.withResolvers<null>();
@@ -368,7 +471,7 @@ describe("exact-question practice", () => {
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 
-  it("releases a failed grading owner and retries under its original spend claim", async () => {
+  it("counts each paid retry and replays its recovered grade under the original key", async () => {
     const { input, mistake, step, user } = await typedSetup();
     vi.mocked(gradeTypedAnswer).mockRejectedValueOnce(new Error("provider temporarily failed"));
 
@@ -380,16 +483,42 @@ describe("exact-question practice", () => {
       typedGrade({ feedback: "Recovered", isCorrect: false, score: 0 }),
     );
 
-    await expect(answerMistakePractice({ input, mistakeId: mistake.id })).resolves.toMatchObject({
+    const retry = await answerMistakePractice({ input, mistakeId: mistake.id });
+
+    expect(retry).toMatchObject({
       feedback: { lessonResult: { checked: true, feedback: "Recovered" } },
       status: "ready",
     });
 
+    await expect(answerMistakePractice({ input, mistakeId: mistake.id })).resolves.toMatchObject(
+      retry,
+    );
+
+    expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
+
     await expect(
       prisma.modelGrade.count({ where: { questionId: step.id, userId: user.id } }),
-    ).resolves.toBe(1);
+    ).resolves.toBe(2);
 
     await expect(prisma.workClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("reveals the typed sample without grading the earlier attempt again", async () => {
+    const { input, mistake } = await typedSetup();
+
+    const result = await answerMistakePractice({
+      input: { ...input, answer: { dontKnow: true }, run: { answerIds: [] } },
+      mistakeId: mistake.id,
+    });
+
+    expect(result).toMatchObject({
+      feedback: {
+        lessonResult: { checked: false, correctAnswer: "Original sample answer", feedback: null },
+      },
+      status: "ready",
+    });
+
+    expect(gradeTypedAnswer).not.toHaveBeenCalled();
   });
 
   it("returns unchecked feedback without fixing or counting an over-cap typed answer", async () => {

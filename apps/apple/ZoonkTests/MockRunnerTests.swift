@@ -267,6 +267,10 @@ final class MockDraftQueueTests: XCTestCase {
     XCTAssertFalse(
       queue.countsTowardsProgress(answer, initiallyStored: nil), "It counts while on its way")
 
+    let changed = draft("a", .choice(1))
+    XCTAssertTrue(queue.countsTowardsProgress(changed, initiallyStored: nil))
+    XCTAssertFalse(queue.countsTowardsProgress(answer.nextEdit(), initiallyStored: nil))
+
     gate.open()
     await queue.idle()
     XCTAssertTrue(queue.countsTowardsProgress(answer, initiallyStored: nil))
@@ -367,7 +371,12 @@ final class MockRunKeptAnswersTests: XCTestCase {
     XCTAssertEqual(unsent.read().map(\.answer), [.choice(1)])
 
     await transport.setOffline(false)
+    let gate = TestGate()
+    await transport.holdSaves(until: gate)
     let reopened = try await open(store)
+    XCTAssertFalse(reopened.isCountedAsAnswered(Self.itemOne))
+    XCTAssertEqual(MockSectionCounts(run: reopened).answered, 0)
+    gate.open()
     await reopened.queue.idle()
 
     XCTAssertEqual(reopened.drafts[Self.itemOne]?.answer, .choice(1))
@@ -450,6 +459,66 @@ final class MockRunKeptAnswersTests: XCTestCase {
     XCTAssertTrue(unsent.read().isEmpty)
   }
 
+  func testARequiredMockSavesOnlyThePicksLeftWhenAdvancing() async throws {
+    let transport = MockTransport(itemIds: [Self.itemOne, Self.itemTwo])
+    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    defer { run.stop() }
+    run.mock.update { view in
+      var view = view
+      view.sections[0].navigation = .init(
+        answerChanges: nil, forwardOnly: true, itemSeconds: nil, mustAnswer: true)
+      view.current?.questions[0].practice?.select = .count(2)
+      return view
+    }
+    run.show(Self.itemOne)
+    let picks = run.answerBinding(for: try XCTUnwrap(run.question))
+    picks.wrappedValue = .choices([0, 1])
+    await run.queue.idle()
+
+    picks.wrappedValue = .partial([1])
+    XCTAssertEqual(run.drafts[Self.itemOne]?.answer, .choices([1]))
+    picks.wrappedValue = nil
+    run.go(to: 1)
+    XCTAssertEqual(run.position, 0)
+    await run.queue.idle()
+    let cleared = await transport.saved
+    XCTAssertNil(try XCTUnwrap(cleared.last).answer)
+
+    picks.wrappedValue = .partial([1])
+    run.go(to: 1)
+    XCTAssertEqual(run.position, 1)
+    await run.queue.idle()
+    let saved = await transport.saved
+    XCTAssertEqual(saved.last?.answer, .choices([1]))
+
+    let single = run.answerBinding(for: try XCTUnwrap(run.question))
+    single.wrappedValue = .choice(0)
+    single.wrappedValue = nil
+    XCTAssertEqual(single.wrappedValue, .choice(0))
+    await run.queue.idle()
+  }
+
+  func testLeavingABlankStatementBlankPreservesTheLastReviewChange() async throws {
+    let transport = MockTransport(
+      itemIds: [Self.itemOne, Self.itemTwo], review: (allowed: 1, changed: []), format: "trueFalse")
+    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    run.go(to: 0)
+    let question = try XCTUnwrap(run.question)
+    let answer = run.answerBinding(for: question)
+    answer.wrappedValue = .dontKnow
+    XCTAssertEqual(answer.wrappedValue, .dontKnow)
+    XCTAssertFalse(run.isCountedAsAnswered(Self.itemOne))
+    XCTAssertEqual(run.moves.changesLeft, 1)
+    await run.queue.idle()
+    let saved = await transport.saved
+    XCTAssertNil(try XCTUnwrap(saved.last { $0.itemId == Self.itemOne }).answer)
+
+    answer.wrappedValue = .trueFalse(false)
+    XCTAssertEqual(run.moves.changesLeft, 0)
+    await run.queue.idle()
+    run.queue.stop()
+  }
+
   /// The server charges a review one change per question, so editing a changed answer again
   /// offline leaves the other questions' changes as they were.
   func testAKeptAnswerToAnAlreadyChangedQuestionUsesNoOtherChange() async throws {
@@ -513,14 +582,14 @@ final class MockRunKeptAnswersTests: XCTestCase {
     run.queue.stop()
   }
 
-  func testAFinishedMockClearsItsKeptAnswers() async throws {
+  func testAFinishedMockClearsItsKeptAnswersAndFollowsTheSubmittedEssay() async throws {
     unsent.keep(
       MockDraft(answer: .choice(0), durationMs: 0, unsure: false, itemId: Self.itemOne),
       inPlace: false)
-    let transport = MockTransport(itemIds: [Self.itemOne], status: "finished")
+    let transport = MockTransport(itemIds: [Self.itemOne], status: "finished", format: "essay")
+    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
 
-    _ = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
-
+    XCTAssertEqual(run.essayGrading, .grading)
     XCTAssertTrue(unsent.read().isEmpty)
     let saved = await transport.saved
     XCTAssertTrue(saved.isEmpty)
@@ -601,6 +670,12 @@ private actor MockTransport: ClientTransport {
     offline = value
   }
 
+  private var saveGate: TestGate?
+
+  func holdSaves(until gate: TestGate) {
+    saveGate = gate
+  }
+
   func endSession() {
     sessionEnded = true
   }
@@ -627,6 +702,7 @@ private actor MockTransport: ClientTransport {
     }
 
     if let body {
+      await saveGate?.wait()
       let data = try await Data(collecting: body, upTo: 1 << 20)
       let draft = try JSONDecoder().decode(MockDraft.self, from: data)
       saved.append(draft)
@@ -664,19 +740,30 @@ private actor MockTransport: ClientTransport {
       """
       : "null"
 
+    let essays =
+      status == "finished" && format == "essay"
+      ? """
+      [{"area":null,"context":null,"grade":null,"grading":true,"itemId":"\(itemIds[0])",
+        "question":"Write about cities.","status":"pending","text":"Cities grow.","unsure":false,
+        "writing":{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,
+        "minimumWords":1,"points":null,"taskKey":"essay","title":"Cities and transport","unit":"answer",
+        "criteria":[{"id":"c1","name":"Argument","points":null}]}}]
+      """
+      : "[]"
+
     return """
       {
         "adapt": null, "blockId": "01a18235-e60e-7dbb-a938-b0ae54987c58", "brainPower": 0,
         "breakUntil": null, "canMove": false, "ceremony": null, "certificates": [], "checklist": [],
         "current": \(currentJSON), "date": "2026-10-29", "day": null,
-        "essays": [], "examDocument": "notice", "examName": "Sample Exam", "examQuestions": null,
+        "essays": \(essays), "examDocument": "notice", "examName": "Sample Exam", "examQuestions": null,
         "fullLength": true, "goalId": "44444444-4444-4444-8444-444444444444", "leftOut": [],
         "minutes": 30, "missionMoment": null, "mistakes": [], "mockId": null, "number": 1, "passMarks": {"language": "en", "texts": ["Score at least 10 points."]},
         "practiceAvailable": false,
         "planItemId": null, "purpose": "practice", "questions": \(itemIds.count),
         "reached": {"energy": null, "level": null}, "result": null, "reusedQuestions": 0,
         "review": [], "scoreNotes": {"counts": "rightAnswers", "noticeScoring": null, "relative": false, "scale": null},
-        "scoring": "raw", "scoringNote": null,
+        "scoring": "\(format == "trueFalse" ? "net" : "raw")", "scoringNote": null,
         "sections": [
           {
             "breakAfterMinutes": null, "colorKey": "general", "essays": 0, "index": 0, "minutes": 30, "name": "Part 1",
@@ -684,7 +771,7 @@ private actor MockTransport: ClientTransport {
             "tools": null
           }
         ],
-        "sessionId": null, "shape": {"area": null, "day": 1, "kind": "full"},
+        "sessionId": null, "settling": false, "shape": {"area": null, "day": 1, "kind": "full"},
         "sizeSource": {
           "formats": null, "material": false, "pastEdition": null, "questions": "notice",
           "subjects": null, "time": "notice"

@@ -361,6 +361,7 @@ private fun Conversation(
     val call = model.call
     val callState = call?.state?.collectAsStateWithLifecycle()?.value
     val save = model.save
+    val locked = conversation.locked || callState?.failure == LiveCallFailure.PlusRequired
     val problemActions =
         CallProblemActions(
             onClose = exits::close,
@@ -399,7 +400,7 @@ private fun Conversation(
                     null,
                     exits,
                     conversation.lockReason,
-                    conversation.locked || callState?.failure == LiveCallFailure.PlusRequired,
+                    locked,
                 ) {
                     val label =
                         if (examTask == null &&

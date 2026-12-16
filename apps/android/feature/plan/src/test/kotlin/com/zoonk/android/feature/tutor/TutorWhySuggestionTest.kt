@@ -1,20 +1,19 @@
 package com.zoonk.android.feature.tutor
 
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.ui.characters.BuddyLook
-import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,13 +37,12 @@ class TutorWhySuggestionTest {
     @Test
     fun aNarrowGoalsLessonOffersWhyAndAsksItAsTheLearnersOwnQuestion() {
         show(asksWhy = true)
-        val why = appString(R.string.tutor_suggest_why)
 
-        compose.waitUntil(10_000) { compose.onAllNodesWithText(why).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText(why).performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(WHY).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(WHY).performClick()
         compose.waitUntil(10_000) { api.asked.isNotEmpty() }
 
-        assertEquals(listOf(why to null), api.asked.map { it.question to it.suggestion })
+        assertEquals(listOf(WHY to null), api.asked.map { it.question to it.suggestion })
     }
 
     @Test
@@ -52,7 +50,20 @@ class TutorWhySuggestionTest {
         show(asksWhy = false)
 
         compose.waitUntil(10_000) { compose.onAllNodesWithText(SIMPLER.label).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText(appString(R.string.tutor_suggest_why)).assertDoesNotExist()
+        compose.onNodeWithText(WHY).assertDoesNotExist()
+    }
+
+    @Test
+    fun aPortugueseLessonKeepsTheAskButtonInTheAppLanguage() {
+        compose.setContent {
+            ZoonkTheme {
+                CompositionLocalProvider(LocalTutorResources provides lessonTutorResources("pt")) {
+                    TutorAskButton(TutorScope.Step("lesson", "step", stepNumber = 2), TutorIdentity("Zu", BuddyLook())) {}
+                }
+            }
+        }
+
+        compose.onNodeWithContentDescription("Ask Zu about this screen").assertExists()
     }
 
     private fun show(asksWhy: Boolean) {
@@ -74,7 +85,7 @@ class TutorWhySuggestionTest {
 
         compose.setContent {
             ZoonkTheme {
-                Surface {
+                CompositionLocalProvider(LocalTutorResources provides lessonTutorResources("pt")) {
                     TutorPanel(
                         vm,
                         TutorAccess.Ask,
@@ -89,6 +100,7 @@ class TutorWhySuggestionTest {
     }
 
     private companion object {
-        val SIMPLER = TutorSuggestion("Explain it more simply", "simpler")
+        const val WHY = "Por que estou estudando isso?"
+        val SIMPLER = TutorSuggestion("Explique de um jeito mais simples", "simpler")
     }
 }

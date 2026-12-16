@@ -16,7 +16,7 @@ function useStartProblem(): React.ReactNode {
   const { start } = useChallengeScreen();
 
   if (start.problem === "failed") {
-    return <ChangeSaveError>{t("That didn't go through. Try again in a moment.")}</ChangeSaveError>;
+    return <ChangeSaveError>{t("That didn’t go through. Try again in a moment.")}</ChangeSaveError>;
   }
 
   if (start.slow) {

@@ -36,8 +36,8 @@ enum FocusTestCopy {
   static let notNow = LocalizedStringResource(
     "Not now", table: "FocusTest",
     comment: "Leaves the Focus test, its suggestion or the focus it proposes for now")
-  static let updatePlan = LocalizedStringResource(
-    "Update my plan", table: "FocusTest",
+  static let changePlan = LocalizedStringResource(
+    "Change my plan", table: "FocusTest",
     comment: "Applies the focus the Focus test proposes to the plan")
 
   static let seeResult = LocalizedStringResource(

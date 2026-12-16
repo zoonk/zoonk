@@ -6,7 +6,7 @@ import { ANSWER_GRADE_CLAIM_TTL_MS } from "./answer-grade-rules";
 import { releaseWorkClaim, takeWorkClaim } from "./work-claim";
 import { unchanged, writeLearnerChange } from "./write-learner-change";
 
-export async function runAnswerGrade({
+export async function runAnswerGrade<Refusal = never>({
   attemptId,
   cacheWithoutModelClaim = false,
   grade,
@@ -16,11 +16,13 @@ export async function runAnswerGrade({
 }: {
   attemptId: string;
   cacheWithoutModelClaim?: boolean;
-  grade: () => Promise<JsonObject>;
+  grade: () => Promise<{ result: JsonObject } | { refusal: Refusal }>;
   acceptsSaved?: (saved: JsonObject) => boolean;
   questionId: string;
   userId: string;
-}): Promise<{ result: JsonObject; status: "ready" } | { status: "retryable" }> {
+}): Promise<
+  { replayed: boolean; result: JsonObject; status: "ready" } | { status: "retryable" } | Refusal
+> {
   const key = `mistake-grade:${attemptId}`;
 
   const claim = await writeLearnerChange<
@@ -41,7 +43,7 @@ export async function runAnswerGrade({
   });
 
   if (claim.status === "saved") {
-    return { result: claim.result, status: "ready" };
+    return { replayed: true, result: claim.result, status: "ready" };
   }
 
   if (claim.status === "taken") {
@@ -56,9 +58,12 @@ export async function runAnswerGrade({
     throw error;
   }
 
-  if (!data) {
-    throw new Error("An answer grade returned no result");
+  if ("refusal" in data) {
+    await releaseWorkClaim(prisma, { claimedAt, key });
+    return data.refusal;
   }
+
+  const { result } = data;
 
   return writeLearnerChange({ userId }, async (tx) => {
     if (!(await releaseWorkClaim(tx, { claimedAt, key }))) {
@@ -68,19 +73,19 @@ export async function runAnswerGrade({
     const admitted = await tx.modelGrade.findUnique({ where: { id: attemptId } });
 
     if (admitted && isJsonObject(admitted.result) && acceptsSaved(admitted.result)) {
-      return { result: admitted.result, status: "ready" as const };
+      return { replayed: false, result: admitted.result, status: "ready" as const };
     }
 
     if (!admitted && !cacheWithoutModelClaim) {
-      return { result: data, status: "ready" as const };
+      return { replayed: false, result, status: "ready" as const };
     }
 
     await tx.modelGrade.upsert({
-      create: { id: attemptId, questionId, result: data, userId },
-      update: { result: data },
+      create: { id: attemptId, questionId, result, userId },
+      update: { result },
       where: { id: attemptId },
     });
 
-    return { result: data, status: "ready" as const };
+    return { replayed: false, result, status: "ready" as const };
   });
 }

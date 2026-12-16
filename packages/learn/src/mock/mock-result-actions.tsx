@@ -2,32 +2,51 @@
 
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
+import { useEffect, useEffectEvent, useRef } from "react";
+import { useStepsShown } from "../_components/steps";
 import { LearnLink } from "../learn-link";
-import { TaskMainLink } from "../shell/task-frame";
+import { type ResultPage } from "../session/story/result-story";
+import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
-import { getPracticedMock } from "./practiced-mock";
 
+/** The finished mock whose mistakes can be practiced now; null when it has none left to practice. */
 function usePracticedMock(): string | null {
-  return getPracticedMock(useMockScreen().runner.view);
+  const { mockId, practiceAvailable } = useMockScreen().runner.view;
+  return practiceAvailable ? mockId : null;
 }
 
-export function MockResultActions() {
+export function MockResultActions({ skip = false }: { skip?: boolean }) {
   const t = useExtracted();
   const { hrefs } = useMockScreen();
   const mockId = usePracticedMock();
 
-  if (!mockId) {
-    return <TaskMainLink href={hrefs.continue}>{t("Continue")}</TaskMainLink>;
+  const practice = t({
+    description: "Opens practice on the mistakes that are ready to fix.",
+    id: "practiceMistakesAction",
+    message: "Practice mistakes",
+  });
+
+  if (skip) {
+    const outline = buttonVariants({ size: "xl", variant: "outline" });
+
+    return (
+      <>
+        <LearnLink className={outline} href={hrefs.continue}>
+          {t("Skip")}
+        </LearnLink>
+        {mockId && (
+          <LearnLink className={outline} href={hrefs.mistakes(mockId)}>
+            {practice}
+          </LearnLink>
+        )}
+      </>
+    );
   }
 
-  return (
-    <TaskMainLink href={hrefs.mistakes(mockId)}>
-      {t({
-        description: "Opens practice on the mistakes that are ready to fix.",
-        id: "practiceMistakesAction",
-        message: "Practice mistakes",
-      })}
-    </TaskMainLink>
+  return mockId ? (
+    <TaskMainLink href={hrefs.mistakes(mockId)}>{practice}</TaskMainLink>
+  ) : (
+    <TaskMainLink href={hrefs.continue}>{t("Continue")}</TaskMainLink>
   );
 }
 
@@ -49,4 +68,56 @@ export function MockResultContinue() {
       {t("Continue")}
     </LearnLink>
   );
+}
+
+/**
+ * The report's way on. Continue pressed while the mock still settles waits, then goes on by itself:
+ * to what the mock earned, or out of the report when it earned nothing.
+ */
+export function MockFinalAction({
+  onQueue,
+  page,
+  queued,
+}: {
+  onQueue: () => void;
+  page: ResultPage;
+  queued: boolean;
+}) {
+  const t = useExtracted();
+  const { hrefs, runner } = useMockScreen();
+  const shown = useStepsShown();
+  const exit = useRef<HTMLAnchorElement>(null);
+  const { settling } = runner.view;
+
+  const goOn = useEffectEvent(() => {
+    if (page.advance) {
+      page.advance(shown);
+    } else {
+      exit.current?.click();
+    }
+  });
+
+  useEffect(() => {
+    if (queued && !settling) {
+      goOn();
+    }
+  }, [queued, settling]);
+
+  if (settling || (queued && page.advance)) {
+    return (
+      <TaskMainButton busy={queued} onClick={onQueue}>
+        {t("Continue")}
+      </TaskMainButton>
+    );
+  }
+
+  if (queued) {
+    return (
+      <TaskMainLink busy href={hrefs.continue} ref={exit}>
+        {t("Continue")}
+      </TaskMainLink>
+    );
+  }
+
+  return page.next ?? <MockResultActions />;
 }

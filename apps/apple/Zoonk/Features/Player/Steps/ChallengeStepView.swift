@@ -98,7 +98,7 @@ struct ChallengeStepView: View {
             Text(name)
               .typeStyle(.body.weight(.semibold))
 
-            if !slot.ai {
+            if !slot.ai, name != slot.role {
               Text(named(slot.role))
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
@@ -222,13 +222,27 @@ struct ChallengeStepView: View {
               Text(named(meter.meter.label))
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-              if !decisions.isEmpty {
-                move(meter.change, of: meter.meter)
+              FlowLayout(spacing: 6, alignment: .firstTextBaseline, rowSpacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                  Text(meter.value, format: .number)
+                  Text("out of 100", tableName: "Player")
+                    .foregroundStyle(.mutedForeground)
+                }
+                if !decisions.isEmpty {
+                  move(meter.change, of: meter.meter)
+                }
               }
+              .monospacedDigit()
             }
             .typeStyle(.body)
 
             Meter(value: Double(meter.value), total: 100, fill: .mutedForeground)
+              .accessibilityHidden(true)
+            (meter.meter.goodWhen == .high
+              ? Text("higher is better", tableName: "Player")
+              : Text("lower is better", tableName: "Player"))
+              .typeStyle(.meta)
+              .foregroundStyle(.mutedForeground)
           }
           .accessibilityElement(children: .combine)
         }
@@ -248,7 +262,8 @@ struct ChallengeStepView: View {
       let isBig = abs(change) >= 25
 
       Label {
-        Text(Self.moveWords(change))
+        Text(verbatim: ActivityNumberFormat.format(Double(change), signed: true))
+          .accessibilityLabel(Text(verbatim: Self.moveWords(change)))
       } icon: {
         Image(
           systemName: isBig
@@ -373,7 +388,7 @@ struct ChallengeStepView: View {
       avatar(name, slot: slot)
 
       VStack(alignment: .leading, spacing: 2) {
-        speaker(name, role: slot.flatMap { $0.ai ? nil : named($0.role) })
+        speaker(name, role: slot.flatMap { $0.ai || $0.role == name ? nil : named($0.role) })
           .typeStyle(.body)
         LessonRichText(named(message.text))
           .typeStyle(.reading)
@@ -414,13 +429,9 @@ struct ChallengeStepView: View {
     let pick = LessonRichText.typeset(named(text))
 
     return ShareRow(share: 0.85, edge: .trailing) {
-      Text(pick, legibility: legibilityWeight)
+      RichInlineText(pick)
         .typeStyle(.reading)
-        .foregroundStyle(Color(.primaryForeground))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Color(.primary), in: .rect(cornerRadius: Radius.xl, style: .continuous))
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .learnerBubble()
         .accessibilityLabel(
           Text(
             "You: \(pick.quoted(spoken: true, legibility: legibilityWeight))", tableName: "Player",

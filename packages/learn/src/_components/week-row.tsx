@@ -10,10 +10,10 @@ import { DoneMark } from "./status-mark";
 export type StudiedDay = { date: string; studied: boolean };
 
 /** A week's seven days across the column, Monday first as the plan's week runs. */
-export const WEEK_ROW_CLASS = "flex w-full justify-between";
+export const WEEK_ROW_CLASS = "flex w-full justify-between gap-1";
 
 /** A day of the row: its ring, then its letter under it. */
-export const WEEK_DAY_CLASS = "flex flex-col items-center gap-1.5";
+export const WEEK_DAY_CLASS = "flex min-w-0 flex-col items-center gap-1.5";
 
 const DAY_LETTER_CLASS = "text-2xs font-mono uppercase";
 
@@ -71,20 +71,18 @@ export function WeekDayLetterSkeleton() {
 
 /**
  * A day of the week: studied, its ring is closed with a check; any other day is the plain empty
- * ring, today's a step darker. `children` is what a day not studied yet holds, such as a mark.
+ * ring, today's a step darker.
  */
 export function WeekDayRing({
-  children,
   className,
   isToday,
   size = "day",
   studied,
 }: {
-  children?: React.ReactNode;
   /** A size, where the week is a screen's object rather than a row. */
   className?: string;
   isToday: boolean;
-  /** `key` is the ring as a mark in a row: a heavier line, and only `children` inside. */
+  /** `key` is the ring as a mark in a row: a heavier line and a smaller check. */
   size?: "day" | "key";
   studied: boolean;
 }) {
@@ -93,9 +91,9 @@ export function WeekDayRing({
       className={className}
       share={studied ? 1 : 0}
       size={size}
-      track={isToday ? "today" : "default"}
+      track={isToday ? "today" : "week"}
     >
-      {studied && size === "day" ? <DoneMark /> : children}
+      {studied && <DoneMark className={size === "key" ? "stroke-3" : undefined} />}
     </GoalRing>
   );
 }

@@ -47,7 +47,7 @@ function renderOffer(offer: CallOffer) {
     getHomeCountry: () => null,
     hrefs: {
       call: ({ chapterId, goalId }) => `/call?chapterId=${chapterId}&goalId=${goalId}`,
-      chooseFocus: "/focus",
+      chooseFocus: () => "/focus",
       chooseMock: "/mock",
       course: () => "/course",
       logbook: "/logbook",

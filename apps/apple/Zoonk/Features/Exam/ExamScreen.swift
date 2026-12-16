@@ -28,8 +28,7 @@ private struct ExamContent: View {
   private var content: some View {
     switch exam.state {
     case .idle, .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
         .barTitleAfterHero(
           String(localized: "Your exam", table: "Exam", comment: "Exam page title"))
     case .empty, .failed(.notFound):
@@ -41,14 +40,14 @@ private struct ExamContent: View {
         }
       } description: {
         Text(
-          "Your exam's areas, how ready you are for each, and its mock exams.", tableName: "Exam",
+          "Your exam’s areas, how ready you are for each, and its mock exams.", tableName: "Exam",
           comment: "What the exam page shows, for a goal that isn't an exam")
       }
       .lonePage()
     case .failed:
       PageLoadFailure {
         Label {
-          Text("Your exam didn't load", tableName: "Exam", comment: "Loading the exam failed")
+          Text("Your exam didn’t load", tableName: "Exam", comment: "Loading the exam failed")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -63,6 +62,8 @@ private struct ExamContent: View {
 
 struct ExamList: View {
   @Environment(AppRouter.self) private var router
+  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   let exam: ExamView
   let options: MockOptions?
   var opensAtSpeaking = false
@@ -71,7 +72,7 @@ struct ExamList: View {
   /// False when the result didn't save, while the learner is on the page.
   @State private var resultSave = VisitRequest<Bool>()
   @State private var checklist: Set<ExamView.ChecklistItem> = []
-  @State private var isReporting = false
+  @State private var reporting: FeedbackContext?
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
 
@@ -83,31 +84,15 @@ struct ExamList: View {
         resultSave.leave()
       }
       .barTitleAfterHero(exam.examName)
-      .toolbar {
-        ToolbarItem(placement: .topBarTrailing) {
-          Menu {
-            Button {
-              isReporting = true
-            } label: {
-              Label {
-                Text(
-                  "Report a problem", tableName: "Exam",
-                  comment: "Opens the feedback form about the exam page")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Label {
-              Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
-            } icon: {
-              Image(systemName: "ellipsis")
-            }
-          }
+      .pageOptions(
+        inHeader: horizontalSizeClass == .regular && !isStacked,
+        label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
+      ) {
+        ReportProblemItem {
+          reporting = FeedbackContext(screen: "exam")
         }
       }
-      .feedbackSheet(
-        isPresented: $isReporting, context: FeedbackContext(screen: "exam"), isReport: true)
+      .reportProblemSheet($reporting)
   }
 
   /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
@@ -161,16 +146,17 @@ struct ExamList: View {
 
   @ViewBuilder
   private var bar: some View {
-    if let options, options.offersMock, !exam.isLastDays {
+    let runningId = exam.runningMocks.first?.id ?? options?.running?.id
+    if let options, runningId != nil || options.offersMock, !exam.isLastDays {
       Button {
-        if let running = options.running {
-          router.open(.mock(blockId: running.id))
+        if let runningId {
+          router.open(.mock(blockId: runningId))
         } else {
           router.open(.mockChooser)
         }
       } label: {
-        if options.running != nil {
-          Text("Continue", tableName: "Exam", comment: "A running mock")
+        if runningId != nil {
+          Text("Continue your mock exam", tableName: "Mock", comment: "A running mock")
         } else {
           Text("Take a mock exam", tableName: "Exam")
         }
@@ -196,7 +182,7 @@ struct ExamList: View {
 
   private var pinsSpeakingAction: Bool {
     exam.speakingMock != nil && !exam.speakingMockPaused
-      && (exam.isLastDays || options?.offersMock == false)
+      && (exam.isLastDays || (exam.runningMocks.isEmpty && options?.offersMock == false))
   }
 
   /// An exam with no format shows what's on it after the mocks, as main's page does.
@@ -232,6 +218,7 @@ struct ExamList: View {
 }
 
 private struct ExamHero: View {
+  @Environment(\.pageOptions) private var options
   @Environment(PlanStore.self) private var plan
   let exam: ExamView
   let change: VisitRequest<Bool>
@@ -239,7 +226,7 @@ private struct ExamHero: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 24) {
-        PageHeader(exam.examName)
+        PageHeader(exam.examName) { options }
         ExamDays(exam: exam)
       }
       .listRowSeparator(.hidden)
@@ -247,7 +234,8 @@ private struct ExamHero: View {
     }
 
     let noticeDay = exam.noticeDay.flatMap { day in
-      studyDate(day.date) == nil ? nil : (date: day.date, estimated: day.estimated)
+      studyDate(day.date) == nil
+        ? nil : (date: day.date, dayNumber: day.dayNumber, estimated: day.estimated)
     }
 
     if !exam.isLastDays, noticeDay != nil || exam.noSitting != nil {
@@ -260,7 +248,7 @@ private struct ExamHero: View {
           if change.outcome == false {
             FailureLine(
               message: LocalizedStringResource(
-                "That didn't go through. Try again in a moment.", table: "Exam",
+                "That didn’t go through. Try again in a moment.", table: "Exam",
                 comment: "Changing the date failed"))
           }
         }
@@ -296,8 +284,8 @@ private struct ExamDays: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        countdown
         ExamDateTag(exam: exam)
+        countdown
       }
     } else if exam.stage == .dayBefore || exam.stage == .examDay, !exam.daysEstimated,
       let coming = comingDay(days)
@@ -306,8 +294,8 @@ private struct ExamDays: View {
     } else if !days.isEmpty {
       VStack(alignment: .leading, spacing: 12) {
         leaves(days, size: .row)
-        countdown
         ExamDateTag(exam: exam)
+        countdown
       }
     }
   }
@@ -361,7 +349,7 @@ private struct ExamDays: View {
     let facts = [day.startTime.flatMap(examTimeOfDay), dayName(index, count: count)]
       .compactMap(\.self)
 
-    return HStack(spacing: 24) {
+    return FlowLayout(spacing: 24, rowSpacing: 12) {
       DateLeaf(isoDate: day.date, size: .page, soon: true, today: PlanDate.today())
 
       VStack(alignment: .leading, spacing: 8) {
@@ -429,7 +417,7 @@ private struct ExamDateTag: View {
     if exam.namedMonth {
       return (
         String(localized: "Day not set yet", table: "Exam"),
-        String(localized: "We'll tell you the day once it's set.", table: "Exam")
+        String(localized: "We’ll tell you the day once it’s set.", table: "Exam")
       )
     }
 
@@ -438,7 +426,7 @@ private struct ExamDateTag: View {
         String(
           localized: "Estimated dates", table: "Exam", comment: "Tag after estimated exam dates"),
         String(
-          localized: "The official dates aren't out yet. We'll tell you when they are.",
+          localized: "The official dates aren’t out yet. We’ll tell you when they are.",
           table: "Exam", comment: "Opened from the Estimated dates tag")
       )
       : nil
@@ -499,7 +487,7 @@ private struct ExamResultSection: View {
         }
       }
 
-      TextField(text: $form.score, prompt: scoreLabel.fieldPrompt()) {
+      LabeledTextField(text: $form.score, prompt: scoreLabel) {
         scoreLabel
       }
       .keyboardType(.decimalPad)
@@ -519,7 +507,7 @@ private struct ExamResultSection: View {
 
       if scale == "points" {
         let outOf = Text("out of", tableName: "Exam", comment: "The score's maximum")
-        TextField(text: $form.maxScore, prompt: outOf.fieldPrompt()) { outOf }
+        LabeledTextField(text: $form.maxScore, prompt: outOf) { outOf }
           .keyboardType(.decimalPad)
           .focused($focusedField, equals: .maxScore)
       }
@@ -539,7 +527,7 @@ private struct ExamResultSection: View {
       if saving.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't go through. Try again in a moment.", table: "Exam",
+            "That didn’t go through. Try again in a moment.", table: "Exam",
             comment: "Saving the result failed"))
       }
 
@@ -628,12 +616,10 @@ private struct ExamMocksSection: View {
       } header: {
         SectionTitle(Text("Mock exams", tableName: "Exam", comment: "The exam's mocks")) {
           if !exam.mocks.isEmpty {
-            if exam.scoring.method == .net {
+            if exam.mocks.allSatisfy({ $0.scoring == .net }) {
               Text("Score", tableName: "Exam", comment: "What a mock's column measures")
             } else {
-              Text(
-                "Right answers", tableName: "Exam",
-                comment: "[accuracy-rate] What a mock's column measures")
+              mockRightAnswers
             }
           }
         }
@@ -661,6 +647,11 @@ private struct ExamSubjectsSection: View {
         }
       } header: {
         SectionTitle(Text("By subject", tableName: "Exam", comment: "Each subject's latest result"))
+        {
+          if !exam.mocks.isEmpty, exam.mocks.allSatisfy({ $0.scoring == .net }) {
+            mockRightAnswers
+          }
+        }
       }
     }
   }
@@ -856,7 +847,7 @@ private struct ExamMapSection: View {
       } header: {
         if index == 0 {
           SectionTitle(
-            Text("What's on the exam", tableName: "Exam", comment: "The exam's subjects"))
+            Text("What’s on the exam", tableName: "Exam", comment: "The exam's subjects"))
         }
       } footer: {
         if index == groups.count - 1, let source = map.questionsSource {
@@ -948,7 +939,7 @@ private struct ExamSpeakingSection: View {
   }
 }
 
-private struct SpeakingMockSection: View {
+struct SpeakingMockSection: View {
   let goalId: String
   let mock: ExamView.SpeakingMock
   let paused: Bool
@@ -985,7 +976,7 @@ private struct SpeakingMockSection: View {
           VStack(alignment: .leading, spacing: 2) {
             Text("Calls are paused", tableName: "Exam", comment: "Live calls are paused")
             Text(
-              "It's the same for everyone right now. Try again later.", tableName: "Exam",
+              "It’s the same for everyone right now. Try again later.", tableName: "Exam",
               comment: "Why calls are paused"
             )
             .foregroundStyle(.mutedForeground)
@@ -993,6 +984,8 @@ private struct SpeakingMockSection: View {
         } icon: {
           Image(systemName: "phone.down")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .noticeCard()
       } else if !pinsAction {
         ExamSpeakingMockAction(goalId: goalId, label: startSpeakingMock)
           .buttonStyle(.outline)
@@ -1031,8 +1024,6 @@ private struct ExamSpeakingMockAction: View {
   }
 }
 
-/// Main's scoring row: titled by the rule, else "How the score works"; the rule, the scale and
-/// what it takes to pass open in its sheet.
 private struct ExamScoringRow: View {
   let exam: ExamView
   @State private var isOpen = false
@@ -1044,8 +1035,7 @@ private struct ExamScoringRow: View {
   var body: some View {
     if Self.has(exam) {
       ExamSheetRow(
-        title: scoringRule.map { Text($0.title) }
-          ?? Text("How the score works", tableName: "Exam", comment: "The exam's scoring"),
+        title: Text("How the score works", tableName: "Exam", comment: "The exam's scoring"),
         systemImage: "scalemass", isOpen: $isOpen
       ) {
         Section {
@@ -1073,11 +1063,11 @@ private struct ExamScoringRow: View {
             .foregroundStyle(Color(.foreground))
             if calibration.advice == .blankUnsure {
               Text(
-                "When you're not sure, leave it blank: those answers cost more than they earn.",
+                "When you’re not sure, leave it blank: those answers cost more than they earn.",
                 tableName: "Exam")
             } else if calibration.advice == .keepAnswering {
               Text(
-                "When you're not sure, still answer: those answers earn points.",
+                "When you’re not sure, still answer: those answers earn points.",
                 tableName: "Exam")
             }
           }
@@ -1122,16 +1112,10 @@ private struct ExamScoringRow: View {
     case .net:
       let breakEven = penalty / (1 + penalty)
       return (
-        penalty == 1
-          ? String(
-            localized: "A wrong answer cancels a right one", table: "Exam", comment: "Net scoring")
-          : String(
-            localized:
-              "A wrong answer costs \(penalty.formatted(.percent.precision(.fractionLength(0...1)).locale(.appLanguage))) of a right one",
-            table: "Exam", comment: "Net scoring with a partial penalty"),
+        wrongAnswerCost(penalty),
         String(
           localized:
-            "Answer only when you're more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
+            "Answer only when you’re more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
           table: "Exam", comment: "When answering pays")
       )
     case .irt:
@@ -1185,4 +1169,14 @@ private enum ExamPart: Hashable {
     isBeside
       ? [.moment, .mocks, .map, .speaking] : [.moment, .mocks, .map, .speaking, .subjects, .about]
   }
+}
+
+func wrongAnswerCost(_ penalty: Double) -> String {
+  penalty == 1
+    ? String(
+      localized: "A wrong answer cancels a right one", table: "Exam", comment: "Net scoring")
+    : String(
+      localized:
+        "A wrong answer costs \(penalty.formatted(.percent.precision(.fractionLength(0...2)).locale(.appLanguage))) of a right one",
+      table: "Exam", comment: "Net scoring with a partial penalty")
 }

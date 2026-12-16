@@ -7,11 +7,12 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../../_components/question-actions";
+import { QuestionPages } from "../../_components/question-pages";
 import { QuestionTitle } from "../../_components/question-title";
 import { AnswersSaveError } from "../../_components/save-error";
+import { useQuestionClock } from "../../_utils/use-activity-clock";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { getSentDurationMs } from "../../mistakes/drill/drill-types";
-import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSupport } from "../../questions/item-text";
 import {
   QuestionInputs,
@@ -39,6 +40,7 @@ type SecondAction = {
 function PlacementActions({
   canConfirm,
   failures,
+  onRetry,
   onConfirm,
   onDontKnow,
   pending,
@@ -47,6 +49,7 @@ function PlacementActions({
 }: {
   canConfirm: boolean;
   failures: number;
+  onRetry?: () => void;
   onConfirm: () => void;
   onDontKnow: () => void;
   pending: boolean;
@@ -57,17 +60,21 @@ function PlacementActions({
 
   return (
     <OnboardingBottomBar
-      note={failures > 0 && !pending && <AnswersSaveError failures={failures} />}
+      note={failures > 0 && !pending && <AnswersSaveError failures={failures} onRetry={onRetry} />}
     >
       <QuestionActions>
-        <QuestionDontKnow busy={busy === "dontKnow"} disabled={pending} onPress={onDontKnow}>
+        <QuestionDontKnow
+          busy={busy === "dontKnow"}
+          disabled={pending || Boolean(onRetry)}
+          onPress={onDontKnow}
+        >
           {second?.label}
         </QuestionDontKnow>
         <QuestionMainAction
           action="confirm"
           // A stop sent from the ways out has no button of its own on this screen.
           busy={busy === "confirm" || busy === "stop"}
-          disabled={!canConfirm || pending}
+          disabled={!canConfirm || pending || Boolean(onRetry)}
           onPress={onConfirm}
         />
       </QuestionActions>
@@ -76,6 +83,8 @@ function PlacementActions({
 }
 
 export function PlacementQuestionScreen({
+  submission,
+  onRetry,
   answered,
   canStop,
   failures,
@@ -92,6 +101,8 @@ export function PlacementQuestionScreen({
   total,
   trueFalseLabels = "trueFalse",
 }: {
+  submission?: { answer: PlacementAnswer; durationMs: number } | { stop: number } | null;
+  onRetry?: () => void;
   answered: number;
   /** Saves from this screen (answers and Stop) that failed in a row. */
   failures: number;
@@ -111,9 +122,8 @@ export function PlacementQuestionScreen({
   total: number;
   trueFalseLabels?: TrueFalseLabels;
 }) {
-  const [value, setValue] = useState<PlacementAnswer | null>(() => initialOrderAnswer(question));
-  // oxlint-disable-next-line react/hook-use-state -- Read once as the question opens, never updated.
-  const [shownAt] = useState(() => Date.now());
+  const [value, setValue] = useState<PlacementAnswer | null>(null);
+  const clock = useQuestionClock();
   // A saved answer opens the next question as a new screen (keyed by its item), so a send kept
   // here never saved.
   const [unsaved, setUnsaved] = useState<{ answer: PlacementAnswer; durationMs: number } | null>(
@@ -131,13 +141,18 @@ export function PlacementQuestionScreen({
     title.current?.focus({ preventScroll: true });
   }, []);
 
-  const canConfirm = value !== null;
+  const sent = submission && "answer" in submission ? submission.answer : null;
+  const submittedButton = sent && "dontKnow" in sent ? "dontKnow" : "confirm";
+  const failedButton = sent ? submittedButton : "stop";
+  const active = sent ?? value;
+  const canConfirm = active !== null;
+  const locked = pending || Boolean(onRetry);
 
   const send = (answer: PlacementAnswer, control: PlacementControl) => {
     const durationMs = getSentDurationMs({
       answer,
       failed: unsaved,
-      measuredMs: Date.now() - shownAt,
+      measuredMs: clock.durationMs(),
     });
 
     setPressed(control);
@@ -146,10 +161,19 @@ export function PlacementQuestionScreen({
   };
 
   const confirm = () => {
-    if (value !== null && !pending) {
+    if (value !== null && !locked) {
       send(value, "confirm");
     }
   };
+
+  const beside = Boolean(question.context?.trim());
+
+  const support = (
+    <div className={beside ? "flex flex-col gap-5" : "flex flex-col gap-5 pb-4 empty:hidden"}>
+      {media}
+      <ItemSupport context={question.context} image={question.image} visual={question.visual} />
+    </div>
+  );
 
   return (
     <OnboardingTestQuestion
@@ -165,7 +189,7 @@ export function PlacementQuestionScreen({
           : undefined
       }
       stopHint={stopHint}
-      stopWaits={pending}
+      stopWaits={locked}
       title={subject}
       total={total}
     >
@@ -186,39 +210,36 @@ export function PlacementQuestionScreen({
               send({ dontKnow: true }, "dontKnow");
             }}
             pending={pending}
-            pressed={pressed}
+            onRetry={onRetry}
+            pressed={submission ? failedButton : pressed}
             second={second}
           />
         }
         // A question's title sits as far over its options as in a session and the wait's quiz.
         className="gap-5"
       >
-        <OnboardingHeading>
-          <div className="flex flex-col gap-5 pb-4 empty:hidden">
-            {media}
-            <ItemSupport
-              context={question.context}
-              image={question.image}
-              visual={question.visual}
-            />
-          </div>
+        <QuestionPages support={beside && support}>
+          <OnboardingHeading className="empty:hidden">
+            {!beside && support}
+            {!drawsOwnTitle(question.format) && (
+              <QuestionTitle {...titleProps} text={question.question} />
+            )}
+          </OnboardingHeading>
 
-          {!drawsOwnTitle(question.format) && (
-            <QuestionTitle {...titleProps} text={question.question} />
-          )}
-        </OnboardingHeading>
-
-        <QuestionInputs
-          order={value && "order" in value ? value.order : undefined}
-          allowBlank={false}
-          disabled={pending}
-          onChange={(answer) => setValue(answer && toTestAnswer(answer))}
-          onSubmit={confirm}
-          question={toTestInputs(question)}
-          result={null}
-          title={titleProps}
-          trueFalseLabels={trueFalseLabels}
-        />
+          <QuestionInputs
+            key={sent ? "submitted" : "open"}
+            initial={sent}
+            order={active && "order" in active ? active.order : undefined}
+            allowBlank={false}
+            disabled={locked}
+            onChange={(answer) => setValue(answer && toTestAnswer(answer))}
+            onSubmit={confirm}
+            question={toTestInputs(question)}
+            result={null}
+            title={titleProps}
+            trueFalseLabels={trueFalseLabels}
+          />
+        </QuestionPages>
       </OnboardingColumn>
     </OnboardingTestQuestion>
   );

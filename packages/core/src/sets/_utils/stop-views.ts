@@ -1,12 +1,10 @@
 import "server-only";
-import { loadProgressAnswers, loadProgressSince } from "../../lesson-player/_utils/lesson-runs";
-import { isAnswerableStep } from "../../lesson-player/lesson-run";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalStop } from "../set-contract";
 import { loadEssayTask } from "./essay-block";
+import { lessonStopProgress } from "./lesson-stop-progress";
 import { type NextContext, type ShownSet } from "./load-goal-next";
-import { loadMockPaper } from "./long-task-size";
+import { canDeferMock, deferredDay, loadMockPaper } from "./long-task-size";
 import { loadLessonHolds } from "./next-hold";
 import { isRequiredSet } from "./planned-set";
 import { type SetClient } from "./set-facts";
@@ -102,47 +100,23 @@ async function loadStopBlocks({
   );
 }
 
-/** A lesson's answerable screens, and those its unfinished sittings answered, as the player resumes it. */
-async function countLessonAnswers({
-  client,
-  goal,
-  lessonId,
-  now,
-}: Pick<NextContext, "client" | "goal" | "now"> & { lessonId: string }): Promise<StopProgress> {
-  const [steps, since] = await Promise.all([
-    client.step.findMany({
-      select: { id: true, kind: true },
-      where: { lessonId, ...CURRENT_STEPS },
-    }),
-    loadProgressSince({ client, lessonId, until: now, userId: goal.userId }),
-  ]);
-
-  const answerable = new Set(steps.filter((step) => isAnswerableStep(step)).map(({ id }) => id));
-  const answers = await loadProgressAnswers({ lessonId, since, userId: goal.userId });
-
-  const answered = new Set(
-    answers.flatMap(({ stepId }) => (answerable.has(stepId) ? [stepId] : [])),
-  );
-
-  return { answerable: answerable.size, answered: answered.size };
-}
-
 async function countAnswered({
   block,
   client,
+  facts,
   goal,
   now,
   stop,
-}: Pick<NextContext, "client" | "goal" | "now"> & {
+}: Pick<NextContext, "client" | "facts" | "goal" | "now"> & {
   block: StopBlock | undefined;
   stop: ShownSet["stops"][number];
 }): Promise<StopProgress> {
   if (block?.status !== "active") {
-    return { answerable: null, answered: 0 };
+    return { answered: 0, screens: null };
   }
 
   if (stop.kind === "lesson" && stop.lessonId) {
-    return countLessonAnswers({ client, goal, lessonId: stop.lessonId, now });
+    return lessonStopProgress({ client, facts, goal, lessonId: stop.lessonId, now });
   }
 
   const itemIds = getBlockItemIds(readBlockPayload(block));
@@ -156,29 +130,49 @@ async function countAnswered({
         })
       : [];
 
-  return { answerable: null, answered: answered.length };
+  return { answered: answered.length, screens: null };
 }
 
 async function loadSize({
+  blocks,
   facts,
   goal,
   now,
-  readMockPaper,
+  readBlueprint,
   set,
-}: Pick<NextContext, "facts" | "goal" | "now" | "readMockPaper"> & { set: ShownSet }): Promise<
-  StopContext["size"]
-> {
+}: Pick<NextContext, "facts" | "goal" | "now" | "readBlueprint"> & {
+  blocks: Promise<Map<string, StopBlock>>;
+  set: ShownSet;
+}): Promise<StopContext["size"]> {
   if (set.kind === "mock") {
-    const { minutes, number, questions } = await (readMockPaper
-      ? readMockPaper()
-      : loadMockPaper({ goal }));
+    const loaded = await blocks;
+    const block = loaded.get("mock");
 
-    return { minutes, number, questions: questions || null };
+    const day =
+      (block && readBlockPayload(block).checkpoint?.mockIdentity)?.day ??
+      deferredDay({ facts, number: set.number });
+
+    const { identity, minutes, number, questions, requested, summary, title } = await loadMockPaper(
+      { day, goal, known: { blueprint: readBlueprint?.(), picks: facts.settings } },
+    );
+
+    return {
+      minutes,
+      number,
+      paper: {
+        canDefer: !block && canDeferMock(facts),
+        day: identity.day,
+        requested: !block && requested,
+      },
+      questions: questions || null,
+      summary,
+      title,
+    };
   }
 
   if (set.kind === "test") {
     const tests = facts.sets.filter((past) => past.kind === "test" && past.finishedAt).length;
-    const test = await buildTopicTest({ facts, goal, now });
+    const test = await buildTopicTest({ facts, goal, now, readBlueprint });
 
     return {
       minutes: test?.estimatedMinutes ?? null,
@@ -188,7 +182,7 @@ async function loadSize({
   }
 
   if (set.kind === "essay") {
-    const task = await loadEssayTask({ facts, goal });
+    const task = await loadEssayTask({ facts, goal, readBlueprint });
     return { minutes: task?.minutes ?? null, number: null, questions: null };
   }
 
@@ -201,13 +195,15 @@ export async function toStopViews({
   facts,
   goal,
   now,
-  readMockPaper,
+  readBlueprint,
   set,
 }: NextContext & { set: ShownSet }): Promise<GoalStop[]> {
+  const loaded = loadStopBlocks({ client, goal, set });
+
   const [lessons, blocks, size, holds] = await Promise.all([
     loadLessons({ client, lessonIds: set.stops.flatMap((stop) => stop.lessonId ?? []) }),
-    loadStopBlocks({ client, goal, set }),
-    loadSize({ facts, goal, now, readMockPaper, set }),
+    loaded,
+    loadSize({ blocks: loaded, facts, goal, now, readBlueprint, set }),
     loadLessonHolds({
       client,
       goal,
@@ -231,7 +227,7 @@ export async function toStopViews({
 
       return toStopView({
         context: {
-          ...(await countAnswered({ block, client, goal, now, stop })),
+          ...(await countAnswered({ block, client, facts, goal, now, stop })),
           block: block ?? null,
           goalKind: goal.kind,
           hold: (stop.lessonId && holds.get(stop.lessonId)) || null,

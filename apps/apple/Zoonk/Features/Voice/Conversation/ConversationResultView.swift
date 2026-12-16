@@ -203,7 +203,7 @@ struct ConversationResultView: View {
       title: nextTask != nil
         ? LocalizedStringResource(
           "Next task", table: "Voice")
-        : LocalizedStringResource("Continue", table: "Voice", comment: "Leaves a call's result")
+        : LocalizedStringResource("Continue", table: "Voice", comment: "Leaves a call’s result")
     ) {
       if let nextTask, let goalId = conversation.goalId {
         replay(.examSpeaking(goalId: goalId, task: nextTask.key))
@@ -345,17 +345,17 @@ private struct CallStarsStep: View {
             star.earned
               ? LocalizedStringResource(
                 "\(star.label), earned", table: "Voice",
-                comment: "Spoken for one of a call's three stars: what earns it, and it was earned")
+                comment: "Spoken for one of a call’s three stars: what earns it, and it was earned")
               : LocalizedStringResource(
                 "\(star.label), not earned", table: "Voice",
                 comment:
-                  "Spoken for one of a call's three stars: what earns it, and it wasn't earned")
+                  "Spoken for one of a call’s three stars: what earns it, and it wasn’t earned")
           ))
       }
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
-      Text("\(result.stars) of 3 stars", tableName: "Voice", comment: "A call's stars"))
+      Text("\(result.stars) of 3 stars", tableName: "Voice", comment: "A call’s stars"))
   }
 
   /// A star for finishing, one for getting every goal across and one without Help.
@@ -379,7 +379,7 @@ private struct CallStarsStep: View {
         result.stars - 1 - (allMet ? 1 : 0) > 0,
         String(
           localized: "No help", table: "Voice",
-          comment: "Under the star a call earns when the learner didn't use Help.")
+          comment: "Under the star a call earns when the learner didn’t use Help.")
       ),
     ]
   }

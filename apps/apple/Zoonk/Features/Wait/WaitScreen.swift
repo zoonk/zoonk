@@ -3,8 +3,6 @@ import SwiftUI
 /// What's ready, pinned in the bar in place of the quiz's buttons.
 struct WaitReady {
   var note: LocalizedStringResource?
-  /// The progress view's heading already says the note.
-  var noteOnQuizOnly = false
   let label: Text
   let action: () -> Void
 }
@@ -59,6 +57,7 @@ struct WaitScreen<Status: View, Progress: View, Extra: View>: View {
   /// The run failed, so the wait is over: its quiz goes whole (the card, its question and its
   /// answer) and the progress says what happened. A lost connection may still finish, so it isn't.
   var ended = false
+  var extraNote: BarNote?
   @ViewBuilder let status: () -> Status
   /// The progress's sections: its heading, its steps.
   @ViewBuilder let progress: () -> Progress
@@ -104,7 +103,7 @@ struct WaitScreen<Status: View, Progress: View, Extra: View>: View {
   private func bar(_ place: WaitBarPlace, _ deal: WaitDeal) -> WaitBar<Extra> {
     WaitBar(
       place: place, page: deal.page(visit), dealt: deal.dealt, ready: ready, library: library,
-      extra: extra)
+      extraNote: extraNote, extra: extra)
   }
 }
 
@@ -226,7 +225,6 @@ struct WaitHeading: View {
               .foregroundStyle(.mutedForeground)
           }
         }
-        .listRowBackground(Color.clear)
       }
     } else {
       StepHeader(title: title, description: description, buddy: buddy)
@@ -251,7 +249,6 @@ private struct WaitQuizPlaceholder: View {
       }
       .redacted(reason: .placeholder)
       .accessibilityHidden(true)
-      .listRowBackground(Color.clear)
     }
   }
 }
@@ -264,6 +261,7 @@ struct WaitBar<Extra: View>: View {
   let dealt: DealtCard?
   let ready: WaitReady?
   let library: WaitLibraryCourse?
+  var extraNote: BarNote?
   @ViewBuilder let extra: () -> Extra
 
   @Environment(WaitVisit.self) private var visit
@@ -295,6 +293,11 @@ struct WaitBar<Extra: View>: View {
     ready == nil && library == nil && slot == nil && Extra.self == EmptyView.self
   }
 
+  var note: BarNote? {
+    guard let ready else { return extraNote }
+    return ready.note.map { BarNote($0, tone: .status) }
+  }
+
   var band: BarBand? {
     guard place == .page, page == .quiz, let dealt, let picked = dealt.picked else { return nil }
     let verdict = WaitQuizVerdict(card: dealt.card, pickedID: picked)
@@ -305,13 +308,6 @@ struct WaitBar<Extra: View>: View {
   var body: some View {
     VStack(spacing: 12) {
       if let ready {
-        if let note = ready.note, !ready.noteOnQuizOnly || (place == .page && page == .quiz) {
-          Text(note)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .multilineTextAlignment(.center)
-        }
-
         Button(action: ready.action) {
           ready.label
         }
@@ -375,7 +371,7 @@ struct WaitBar<Extra: View>: View {
       }
     case .allGuessed:
       Text(
-        "That's all for now.", tableName: "Onboarding",
+        "That’s all for now.", tableName: "Onboarding",
         comment: "Under a quiz's last answer: there are no more guesses"
       )
       .typeStyle(.note)
@@ -431,15 +427,23 @@ extension View {
 
 private struct WaitBarPlacement<Extra: View>: ViewModifier {
   let bar: WaitBar<Extra>
+  @Environment(\.isInSheet) private var isInSheet
 
   func body(content: Content) -> some View {
     let band = bar.band
+    let note = bar.note
 
     content
+      .barNote(note, inBar: band != nil) {
+        $0.barNoteLines(isWide: false).listMarginsPadding().pageColumnFrame()
+      }
       .safeAreaBar(edge: .bottom) {
         if !bar.isEmpty || band != nil {
           VStack(spacing: 16) {
             if let band {
+              if let note {
+                note.barNoteLines(isWide: false).barNoteOverVerdict()
+              }
               BarBandView(band: band)
             }
 
@@ -447,21 +451,19 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
               bar
             }
           }
-          .keepsOffFold()
-          .scenePadding(.horizontal)
+          .listMarginsPadding()
+          .pageColumnFrame()
           .padding(.top, band == nil ? 10 : 16)
           .padding(.bottom, 10)
           .barHalfWindowCap()
-          .background {
-            if let band {
-              Color.clear.barBackdrop(tone: band.tone)
-            }
-          }
+          .barBackdrop(hairline: note == nil, tone: band?.tone)
           .bandArrival(band)
         }
       }
       // Its outlined buttons are see-through, so what scrolls under the bar stops at its edge.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
+      .scrollEdgeEffectHidden(band != nil || (note != nil && !isInSheet), for: .bottom)
+      .lonePage()
   }
 }
 

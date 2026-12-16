@@ -12,22 +12,16 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { SparkleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { createContext, use, useRef, useState } from "react";
+import { createContext, use, useRef } from "react";
 import { ListRow, ListRowButton, ListRowContent, ListRowLeading, ListRowTitle } from "./list-group";
+import { NOTICE_SURFACE_CLASS } from "./notice-card";
 import { ChangeSaveError } from "./save-error";
 import { type Answered, useFocusOnAnswer, useFocusOnRemovedControl } from "./suggestion-focus";
 import { type Presentation, PresentationContext } from "./suggestion-presentation";
-import { SURFACE_CLASS } from "./surface";
 
 export { SuggestionAction, SuggestionActions, SuggestionLinkAction } from "./suggestion-actions";
 
-type SuggestionValue = {
-  answered: boolean;
-  label: string;
-  mark: React.ReactNode;
-  section: React.RefObject<HTMLElement | null>;
-  setOpen: (open: boolean) => void;
-};
+type SuggestionValue = { label: string; mark: React.ReactNode };
 
 const SuggestionContext = createContext<SuggestionValue | null>(null);
 
@@ -63,37 +57,25 @@ export function Suggestion({
   mark?: React.ReactNode;
 }) {
   const section = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState(false);
-  const [settled, setSettled] = useState(answered);
-
-  if (answered !== settled) {
-    setSettled(answered);
-
-    if (answered) {
-      setOpen(false);
-    }
-  }
 
   useFocusOnAnswer({ answered, focusOnMount, section });
   useFocusOnRemovedControl(section);
 
   return (
-    <SuggestionContext value={{ answered: Boolean(answered), label, mark, section, setOpen }}>
-      <Drawer onOpenChange={setOpen} open={open}>
-        <section
-          aria-label={label}
-          className={cn(
-            "focus-visible:ring-ring/50 flex min-w-0 flex-col rounded-xl outline-none focus-visible:ring-[3px]",
-            className,
-          )}
-          data-slot="suggestion"
-          ref={section}
-          tabIndex={-1}
-          {...props}
-        >
-          {children}
-        </section>
-      </Drawer>
+    <SuggestionContext value={{ label, mark }}>
+      <section
+        aria-label={label}
+        className={cn(
+          "focus-visible:ring-ring/50 flex min-w-0 flex-col rounded-xl outline-none focus-visible:ring-[3px]",
+          className,
+        )}
+        data-slot="suggestion"
+        ref={section}
+        tabIndex={-1}
+        {...props}
+      >
+        <Drawer key={String(answered)}>{children}</Drawer>
+      </section>
     </SuggestionContext>
   );
 }
@@ -126,11 +108,7 @@ export function SuggestionLine({ children, className, ...props }: React.Componen
   return (
     <PresentationContext value="line">
       <div
-        className={cn(
-          SURFACE_CLASS,
-          "flex min-h-12 items-center px-4 py-2 min-[72rem]:hidden",
-          className,
-        )}
+        className={cn(NOTICE_SURFACE_CLASS, "flex items-center min-[72rem]:hidden", className)}
         data-slot="suggestion-line"
         {...props}
       >
@@ -229,8 +207,8 @@ export function SuggestionContent({
       <PresentationContext value="panel">
         <div
           className={cn(
-            SURFACE_CLASS,
-            "flex-col gap-2.5 p-4",
+            NOTICE_SURFACE_CLASS,
+            "flex-col gap-2.5",
             everyWidth ? "flex" : "hidden min-[72rem]:flex",
             className,
           )}
@@ -246,10 +224,10 @@ export function SuggestionContent({
 }
 
 function SuggestionSheet({ children }: { children: React.ReactNode }) {
-  const { answered, label, section } = useSuggestion();
+  const { label } = useSuggestion();
 
   return (
-    <DrawerPopup aria-label={label} finalFocus={answered ? section : true}>
+    <DrawerPopup aria-label={label}>
       <PresentationContext value="sheet">
         <DrawerContent
           className="flex flex-col gap-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"

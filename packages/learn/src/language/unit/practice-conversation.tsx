@@ -40,7 +40,7 @@ export function PracticeConversation({
           <PauseIcon aria-hidden="true" className="size-3.5 fill-current" />
           {t({
             description:
-              "[status] On a row whose calls can't start right now because calls are paused",
+              "[status] On a row whose calls can’t start right now because calls are paused",
             message: "Paused",
           })}
         </ListRowTrailing>

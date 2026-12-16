@@ -1,5 +1,4 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { MainStoryHost } from "@/components/session/main-story-host";
@@ -85,11 +84,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <TaskNotFound />
-      </NotFoundPage>
-    );
+    return <TaskNotFound />;
   }
 
   const { checkpoint } = result;
@@ -100,11 +95,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
     (checkpoint.status === "skipped" && !checkpoint.endedWithoutQuestions)
   ) {
     if (!checkpoint.planItemId) {
-      return (
-        <NotFoundPage>
-          <TaskNotFound />
-        </NotFoundPage>
-      );
+      return <TaskNotFound />;
     }
 
     redirect({

@@ -11,10 +11,14 @@ struct SubscriptionScreen: View {
   var body: some View {
     NavigationStack {
       Group {
-        if !isGuest, let account = session.account,
+        if session.state == .unavailable {
+          AccountUnavailable()
+        } else if session.state == .restoring {
+          ProgressView()
+        } else if !isGuest, let account = session.account,
           let appAccountToken = UUID(uuidString: account.user.id)
         {
-          SubscriptionView(appAccountToken: appAccountToken)
+          SubscriptionView(appAccountToken: appAccountToken, restorePlacement: .topBarLeading)
         } else {
           ScrollView {
             SubscriptionMarketingContent(
@@ -73,6 +77,7 @@ struct SubscriptionView: View {
   @State private var boughtHere = false
 
   let appAccountToken: UUID
+  let restorePlacement: ToolbarItemPlacement
 
   var body: some View {
     Group {
@@ -132,10 +137,13 @@ struct SubscriptionView: View {
       SubscriptionMarketingContent(
         freePlan: settings.freePlan,
         viewer: settings.allowance.value?.tier == .free ? .free : .subscribed,
-        allowance: settings.allowance.value)
+        allowance: settings.allowance.value
+      )
+      // StoreKit makes its filled capsule the button style of everything in the store, so a
+      // question's row would be drawn as one.
+      .buttonStyle(.borderless)
     }
-    .subscriptionStoreControlStyle(.prominentPicker)
-    .subscriptionStoreButtonLabel(.multiline)
+    .subscriptionStoreControlStyle(PlusStoreControls(), placement: .buttonsInBottomBar)
     .storeButton(.hidden, for: .cancellation)
     .storeButton(.hidden, for: .restorePurchases)
     .storeButton(.visible, for: .policies)
@@ -160,7 +168,7 @@ struct SubscriptionView: View {
     }
     .loads(settings.allowance, settings.freePlan, refreshable: false)
     .toolbar {
-      ToolbarItem(placement: .bottomBar) {
+      ToolbarItem(placement: restorePlacement) {
         restorePurchasesButton
       }
     }
@@ -208,7 +216,7 @@ struct SubscriptionView: View {
         tableName: "Subscriptions")
     case .invalidPurchase:
       Text(
-        "Purchase couldn't be linked",
+        "Purchase couldn’t be linked",
         tableName: "Subscriptions",
         comment: "Title shown when Zoonk cannot accept a verified App Store purchase")
     case .noActiveSubscriptionFound:
@@ -233,17 +241,17 @@ struct SubscriptionView: View {
         comment: "Title shown when App Store purchases were restored")
     case .restoreFailed:
       Text(
-        "Couldn't restore purchases",
+        "Couldn’t restore purchases",
         tableName: "Subscriptions",
         comment: "Title shown when restoring App Store purchases fails")
     case .synchronizationFailed:
       Text(
-        "Couldn't update your account",
+        "Couldn’t update your account",
         tableName: "Subscriptions",
         comment: "Title shown when a verified App Store transaction could not reach Zoonk")
     case .verificationFailed:
       Text(
-        "Purchase couldn't be verified",
+        "Purchase couldn’t be verified",
         tableName: "Subscriptions",
         comment: "Title shown when StoreKit cannot verify a purchase")
     case nil:
@@ -265,7 +273,7 @@ struct SubscriptionView: View {
         comment: "Explains how to recover a purchase after the Zoonk session expires")
     case .invalidPurchase:
       Text(
-        "Write to us at hello@zoonk.com and we'll look into it.",
+        "Write to us at hello@zoonk.com and we’ll look into it.",
         tableName: "Subscriptions",
         comment: "Recovery guidance when Zoonk cannot accept a verified App Store purchase")
     case .noActiveSubscriptionFound:
@@ -275,12 +283,12 @@ struct SubscriptionView: View {
         comment: "Explains that restored App Store purchases do not grant an active subscription")
     case .noPurchasesFound:
       Text(
-        "Make sure you're signed in with the Apple Account used for the purchase, then try again.",
+        "Make sure you’re signed in with the Apple Account used for the purchase, then try again.",
         tableName: "Subscriptions",
         comment: "Recovery guidance when restore finds no eligible App Store purchases")
     case .purchaseFailed:
       Text(
-        "The App Store couldn't complete this purchase. Check your connection and try again.",
+        "The App Store couldn’t complete this purchase. Check your connection and try again.",
         tableName: "Subscriptions",
         comment: "Recovery guidance after an App Store purchase fails")
     case .purchasesRestored:
@@ -295,17 +303,65 @@ struct SubscriptionView: View {
         comment: "Recovery guidance after restoring App Store purchases fails")
     case .synchronizationFailed:
       Text(
-        "Your purchase is safe. Restore purchases when you're back online.",
+        "Your purchase is safe. Restore purchases when you’re back online.",
         tableName: "Subscriptions",
         comment: "Explains that a transaction remains available after server synchronization fails")
     case .verificationFailed:
       Text(
-        "Write to us at hello@zoonk.com and we'll look into it.",
+        "Write to us at hello@zoonk.com and we’ll look into it.",
         tableName: "Subscriptions",
         comment: "Recovery guidance after StoreKit transaction verification fails")
     case nil:
       nil
     }
+  }
+}
+
+/// StoreKit's plan picker with the price and "Subscribe" drawn as main draws them: StoreKit fixes
+/// the type and ink of its own button and renewal terms, and those terms are too faint to read.
+/// StoreKit keeps the button in the bottom bar only for a style with the picker's placement. The
+/// button fills the bar on every width, under the price centered over it.
+private struct PlusStoreControls: SubscriptionStoreControlStyle {
+  typealias Placement = PickerSubscriptionStoreControlStyle.Placement
+
+  func makeBody(configuration: Configuration) -> some View {
+    SubscriptionStorePicker {
+      ForEach(configuration.options) { option in
+        SubscriptionPickerOption(option)
+      }
+    } confirmation: { option in
+      VStack(spacing: 8) {
+        FactSegments(facts: [price(of: option)])
+          .typeStyle(.body.weight(.medium))
+
+        Button(action: option.subscribe) {
+          Text("Subscribe", tableName: "Subscriptions")
+        }
+        .buttonStyle(.mainAction)
+        .controlSize(.large)
+        .environment(\.mainActionFillsRow, true)
+      }
+    }
+  }
+
+  private func price(of option: Configuration.Option) -> FactSegments.Fact {
+    let period = option.subscriptionPeriod
+    let per: String? =
+      switch (period?.unit, period?.value) {
+      case (.month, 1):
+        String(
+          localized: "per month", table: "Subscriptions",
+          comment: "After a plan's price, such as “$9.90 per month”")
+      case (.year, 1):
+        String(
+          localized: "per year", table: "Subscriptions",
+          comment: "After a plan's price, such as “$99.00 per year”")
+      default: nil
+      }
+
+    return FactSegments.Fact(
+      text: option.displayPrice, unit: per,
+      spoken: per.map { "\(option.displayPrice) \($0)" })
   }
 }
 
@@ -379,7 +435,7 @@ private struct SubscriptionMarketingContent: View {
       case .failed, .empty:
         VStack(alignment: .leading, spacing: 8) {
           Text(
-            "We couldn't load what the free plan includes.", tableName: "Subscriptions",
+            "We couldn’t load what the free plan includes.", tableName: "Subscriptions",
             comment: "The free plan's limits failed to load on the Plus screen"
           )
           .foregroundStyle(.mutedForeground)
@@ -418,7 +474,7 @@ struct PlusBenefits: View {
           "Mock exams, timed like the real one", tableName: "Subscriptions"))
       benefit(
         Text(
-          "An AI study buddy whenever you're stuck", tableName: "Subscriptions"))
+          "An AI study buddy whenever you’re stuck", tableName: "Subscriptions"))
       benefit(
         Text(
           "More speaking practice calls", tableName: "Subscriptions"))
@@ -491,12 +547,6 @@ struct PlusStatusView: View {
           if let planDate {
             PlanDateReadout(date: planDate)
           }
-
-          if state == .unpaid {
-            Text("Your last renewal payment failed.", tableName: "Subscriptions")
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          }
         }
         .padding(.vertical, 8)
         .layoutBlock(.readout)
@@ -508,13 +558,13 @@ struct PlusStatusView: View {
         }
 
         if let web {
-          WebsiteRow(web: web)
+          WebsiteRow(web: web, besideStore: !isWebsite)
         }
 
         Button {
           isShowingIncluded = true
         } label: {
-          ListRow(Text("What's included", tableName: "Subscriptions")) {
+          ListRow(Text("What’s included", tableName: "Subscriptions")) {
             RowSymbol("checklist")
           } trailing: {
             Text(verbatim: "\(PlusBenefits.count)")
@@ -526,7 +576,7 @@ struct PlusStatusView: View {
       }
     }
     .sheet(isPresented: $isShowingIncluded) {
-      DetailsSheet(title: Text("What's included", tableName: "Subscriptions")) {
+      DetailsSheet(title: Text("What’s included", tableName: "Subscriptions")) {
         Section {
           PlusBenefits()
             .listRowSeparator(.hidden)
@@ -706,7 +756,7 @@ private struct PlanStatus: View {
   }
 }
 
-/// Main's `PlanDateReadout`: the day Plus renews or ends, large, with the days left to it.
+/// Main's `PlanDateReadout`: the day Plus renews or ends, large, with a countdown only to an end.
 /// VoiceOver hears the plan's sentence instead.
 private struct PlanDateReadout: View {
   struct PlanDay {
@@ -727,7 +777,7 @@ private struct PlanDateReadout: View {
 
   var body: some View {
     let unitFont = BigQuantity.unitFont(
-      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, beside: .momentReadout)
     let daysLeft = max(0, Int((date.moment.timeIntervalSinceNow / 86_400).rounded(.up)))
 
     ViewThatFits(in: .horizontal) {
@@ -767,11 +817,7 @@ private struct PlanDateReadout: View {
       .foregroundStyle(.mutedForeground)
 
       Text(verbatim: PlanDate.moment(date.moment, .row, year: .never))
-        .typeStyle(
-          TypeStyle(
-            size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
-            isTabular: true)
-        )
+        .typeStyle(.momentReadout)
         .foregroundStyle(Color(.foreground))
 
       Text(verbatim: PlanDate.year(date.moment))
@@ -782,14 +828,16 @@ private struct PlanDateReadout: View {
     .minimumScaleFactor(0.7)
   }
 
-  private func left(_ days: Int) -> some View {
-    Text(
-      "\(days) days left", tableName: "Subscriptions",
-      comment:
-        "On the Plus card of the subscription page, beside the big date: how many days are left until it."
-    )
-    .typeStyle(.data)
-    .foregroundStyle(.mutedForeground)
+  @ViewBuilder private func left(_ days: Int) -> some View {
+    if date.kind != .renews {
+      Text(
+        "\(days) days left", tableName: "Subscriptions",
+        comment:
+          "On the Plus card of the subscription page, beside the big date: how many days are left until it."
+      )
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
+    }
   }
 
   private var sentence: Text {
@@ -808,13 +856,26 @@ private struct PlanDateReadout: View {
 private struct SourceRow<Trailing: View>: View {
   let title: Text
   let systemImage: String
+  var status: PlanStatus.State?
   @ViewBuilder let trailing: Trailing
 
   var body: some View {
-    ListRow(title, valuePart: .declared) {
+    RowLayout(valuePart: .declared) {
       RowSymbol(systemImage)
-    } trailing: {
+        .foregroundStyle(.mutedForeground)
+    } words: {
+      title
+        .typeStyle(.rowTitle)
+        .foregroundStyle(Color(.foreground))
+        .layoutPart(.label, text: title)
+      if let status {
+        PlanStatus(state: status)
+          .layoutPart(.note)
+      }
+    } value: {
       trailing
+        .typeStyle(.data)
+        .foregroundStyle(.mutedForeground)
         .layoutPart(.end, words: false)
     }
   }
@@ -823,6 +884,7 @@ private struct SourceRow<Trailing: View>: View {
 /// Plus bought on the website, which only the website changes.
 private struct WebsiteRow: View {
   let web: WebPlus
+  let besideStore: Bool
 
   var body: some View {
     SourceRow(
@@ -830,7 +892,7 @@ private struct WebsiteRow: View {
         "Through the website", tableName: "Subscriptions",
         comment:
           "On the subscription page, labels Plus bought on the Zoonk website, where it's managed."),
-      systemImage: "creditcard"
+      systemImage: "creditcard", status: besideStore && web.state == .unpaid ? .unpaid : nil
     ) {
       Link(destination: AccountLinks.subscription) {
         if web.state == .unpaid {
@@ -874,7 +936,6 @@ private struct UnpaidPlusView: View {
               .foregroundStyle(.mutedForeground)
           }
         }
-        .listRowBackground(Color.clear)
       }
 
       WebPlusSection(web: web, beside: false)
@@ -1163,7 +1224,7 @@ private struct PlusQuestions: View {
         freePlanAnswer
       } label: {
         question(
-          Text("What's free?", tableName: "Subscriptions", comment: "A pricing question"))
+          Text("What’s free?", tableName: "Subscriptions", comment: "A pricing question"))
       }
 
       DisclosureGroup {
@@ -1176,7 +1237,9 @@ private struct PlusQuestions: View {
         Link(destination: AccountLinks.fairUse) {
           Text(
             "Read our fair use policy", tableName: "Subscriptions",
-            comment: "Opens the fair use policy")
+            comment: "Opens the fair use policy"
+          )
+          .softLink()
         }
       } label: {
         question(
@@ -1187,7 +1250,7 @@ private struct PlusQuestions: View {
       DisclosureGroup {
         answer(
           Text(
-            "You keep Plus until the end of the period you already paid for. Then you're back to free, and your goals and progress stay with you.",
+            "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you.",
             tableName: "Subscriptions",
             comment:
               "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan."
@@ -1201,7 +1264,7 @@ private struct PlusQuestions: View {
       DisclosureGroup {
         answer(
           Text(
-            "\(AttributedString.writeToUs) and we'll look into it. Purchases in the App Store or Google Play follow Apple's or Google's refund rules.",
+            "\(AttributedString.writeToUs) and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules.",
             tableName: "Subscriptions",
             comment: "Answers whether Plus can be refunded; the argument is the link “Write to us”"
           ))
@@ -1298,6 +1361,7 @@ extension AttributedString {
   private static func helpLink(_ words: String) -> AttributedString {
     var link = AttributedString(words)
     link.link = AccountLinks.support
+    link.underlineStyle = .softLink
     return link
   }
 }

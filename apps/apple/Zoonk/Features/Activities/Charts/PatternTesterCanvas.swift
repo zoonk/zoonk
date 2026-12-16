@@ -98,6 +98,13 @@ struct PatternTesterCanvas: View {
 
         if !Task.isCancelled {
           regexOutcome = outcome
+          guard !isChecked, context.phase != .explore, !isEmpty else { return }
+          switch outcome {
+          case .tested, .unavailable:
+            context.setAnswer(try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: pattern)))
+          default:
+            context.setAnswer(nil)
+          }
         }
       }
       .onDisappear {
@@ -111,18 +118,14 @@ struct PatternTesterCanvas: View {
         Text(verbatim: "/").foregroundStyle(.mutedForeground)
       }
 
-      // Main names its field only to VoiceOver; a SwiftUI field would show its label as a prompt.
-      TextField(
+      LabeledTextField(
         text: Binding(get: { pattern }, set: change), selection: $selection,
-        prompt: Text(verbatim: formula?.placeholder ?? "").fieldPrompt()
+        prompt: Text(verbatim: formula?.placeholder ?? "")
       ) {
-        EmptyView()
-      }
-      .accessibilityLabel(
         isRegex
           ? Text("Your pattern", tableName: "ActivitiesCharts")
           : Text("Your formula", tableName: "ActivitiesCharts")
-      )
+      }
       .accessibilityHint(textAlternative)
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
@@ -143,7 +146,7 @@ struct PatternTesterCanvas: View {
   private var textAlternative: Text {
     guard let formula else {
       return Text(
-        "A text box for a regular expression, tested live against examples that should and shouldn't match.",
+        "A text box for a regular expression, tested live against examples that should and shouldn’t match.",
         tableName: "ActivitiesCharts")
     }
 
@@ -302,7 +305,7 @@ struct PatternTesterCanvas: View {
     var message: String {
       switch self {
       case .unfinished: String(localized: "Finish the pattern", table: "ActivitiesCharts")
-      case .unsafe: String(localized: "Don't repeat a repeating group", table: "ActivitiesCharts")
+      case .unsafe: String(localized: "Don’t repeat a repeating group", table: "ActivitiesCharts")
       }
     }
   }
@@ -413,7 +416,7 @@ struct PatternTesterCanvas: View {
         ? Text(
           "matches", tableName: "ActivitiesCharts")
         : Text(
-          "doesn't match", tableName: "ActivitiesCharts"))
+          "doesn’t match", tableName: "ActivitiesCharts"))
       : (shouldMatch
         ? Text(
           "no match", tableName: "ActivitiesCharts")
@@ -466,7 +469,7 @@ struct PatternTesterCanvas: View {
                     ? Text(
                       "matches", tableName: "ActivitiesCharts")
                     : Text(
-                      "doesn't match", tableName: "ActivitiesCharts"))
+                      "doesn’t match", tableName: "ActivitiesCharts"))
             }
           }
           .padding(.horizontal, 12)
@@ -592,7 +595,7 @@ struct PatternTesterCanvas: View {
       let names = (formula?.names ?? []).formatted(.list(type: .and).locale(.appLanguage))
       return Feedback(
         line: String(
-          localized: "There's no \(name) in this task. Use \(names).", table: "ActivitiesCharts",
+          localized: "There’s no \(name) in this task. Use \(names).", table: "ActivitiesCharts",
           comment:
             "Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1."
         ),
@@ -602,9 +605,9 @@ struct PatternTesterCanvas: View {
       let start = readUpTo.utf16.count > Self.shownStart ? "…\(suffix)" : readUpTo
       let line =
         start.isEmpty
-        ? String(localized: "Can't read this formula.", table: "ActivitiesCharts")
+        ? String(localized: "Can’t read this formula.", table: "ActivitiesCharts")
         : String(
-          localized: "Can't read what comes after “\(start)”.", table: "ActivitiesCharts",
+          localized: "Can’t read what comes after “\(start)”.", table: "ActivitiesCharts",
           comment:
             "Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read."
         )
@@ -622,9 +625,13 @@ struct PatternTesterCanvas: View {
       return
     }
 
-    let trimmed = next.trimmingCharacters(in: ActivityExpression.whitespace)
-    context.setAnswer(
-      trimmed.isEmpty ? nil : try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: next)))
+    guard let formula, !isEmpty,
+      PatternFormula.readFormula(next, names: formula.names) == .readable
+    else {
+      context.setAnswer(nil)
+      return
+    }
+    context.setAnswer(try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: next)))
   }
 }
 

@@ -140,11 +140,7 @@ struct DroppedCallView: View {
     case .ended:
       CallRefusal.title(.ended, limit: nil)
     case .limit:
-      if limit?.isOpen(at: now) == true {
-        Text("The call dropped", tableName: "Voice")
-      } else {
-        CallRefusal.title(.limit, limit: limit, now: now)
-      }
+      CallRefusal.title(.limit, limit: limit, now: now)
     }
   }
 
@@ -271,12 +267,12 @@ private enum CallRefusal {
     case .callsPaused:
       Text("Calls are paused", tableName: "Voice")
     case .callInProgress:
-      Text("You're in another call", tableName: "Voice")
+      Text("You’re in another call", tableName: "Voice")
     case .limit:
       (limit ?? .limitReached(period: .day, tier: .plus)).words(.callTime, now: now).title
         .map(Text.init)
     case .connect, .dropped, .plusRequired:
-      Text("The call didn't connect", tableName: "Voice")
+      Text("The call didn’t connect", tableName: "Voice")
     }
   }
 
@@ -286,7 +282,7 @@ private enum CallRefusal {
       Text("Start a new call to keep practicing.", tableName: "Voice")
     case .callsPaused:
       Text(
-        "It's the same for everyone right now. Try again later.", tableName: "Voice",
+        "It’s the same for everyone right now. Try again later.", tableName: "Voice",
         comment:
           "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
       )

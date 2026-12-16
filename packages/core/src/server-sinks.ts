@@ -15,7 +15,7 @@ import {
 export function registerServerSinks(): void {
   registerAiGenerationSink("ai-calls", async (generation) => {
     const { logAiCall } = await import("./ai-calls/ai-call-log");
-    logAiCall(generation);
+    return logAiCall(generation);
   });
 
   registerAuthEventSink(async (event) => {

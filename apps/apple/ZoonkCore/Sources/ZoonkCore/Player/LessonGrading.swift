@@ -49,7 +49,7 @@ public enum LessonGrading {
   }
 
   /// A hook's guess reveals the answer whatever the pick; the reveal is the why.
-  private static func gradeHook(_ content: HookContent, optionId: String) -> LocalGrade? {
+  static func gradeHook(_ content: HookContent, optionId: String) -> LocalGrade? {
     guard let options = content.options, let picked = options.first(where: { $0.id == optionId })
     else {
       return nil
@@ -262,6 +262,7 @@ public enum LessonGrading {
         feedback: nil)
     case (.fillBlank, .fillBlank(let userAnswers)):
       let answers = exercise.content.answers ?? []
+      let template = exercise.content.template ?? ""
       let isCorrect =
         answers.count == userAnswers.count
         && zip(answers, userAnswers).allSatisfy {
@@ -270,8 +271,8 @@ public enum LessonGrading {
 
       return LocalGrade(
         isCorrect: isCorrect,
-        answerText: userAnswers.joined(separator: ", "),
-        correctAnswer: fillBlankSentence(exercise.content.template ?? "", answers: answers),
+        answerText: fillBlankSentence(template, answers: userAnswers),
+        correctAnswer: fillBlankSentence(template, answers: answers),
         feedback: exercise.content.feedback)
     case (.reading, .reading(let words)), (.listening, .listening(let words)):
       guard let sentence = exercise.sentence, let expected = arrangedWords(exercise) else {
@@ -331,23 +332,27 @@ public enum LessonGrading {
   /// The words core checks an arranged answer against. A reading builds the sentence it translates,
   /// in the words the server split it into (its tiles), so text without spaces splits as core
   /// splits it; a listening builds the translation of what it plays, in the learner's language.
-  public static func arrangedWords(_ exercise: LanguageExercise) -> [String]? {
+  public static func arrangedWords(_ exercise: LanguageExercise, correctAnswer: String? = nil)
+    -> [String]?
+  {
     guard let sentence = exercise.sentence else {
       return nil
     }
 
-    return exercise.kind == .listening
-      ? segmentWords(sentence.translation) : exercise.sentenceWordOptions.map(\.word)
+    if exercise.kind == .listening {
+      return segmentWords(correctAnswer ?? sentence.translation)
+    }
+    if let correctAnswer, correctAnswer != sentence.sentence {
+      return segmentWords(correctAnswer)
+    }
+    return exercise.sentenceWordOptions.map(\.word)
   }
 
-  /// Whether each arranged word sits where the sentence has it, as main marks them after a check.
   public static func arrangedWordMarks(_ words: [String], expected: [String], isCorrect: Bool)
     -> [Bool]
   {
-    words.indices.map { index in
-      isCorrect
-        || (expected.indices.contains(index) && wordKey(words[index]) == wordKey(expected[index]))
-    }
+    if isCorrect { return Array(repeating: true, count: words.count) }
+    return AnswerDiff.marks(words, expected: expected, key: wordKey)
   }
 
   /// Core's `matchesAcceptedArrangeWords`: the same words in the same order, or for text written

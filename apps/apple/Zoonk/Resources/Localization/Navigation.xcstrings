@@ -43,7 +43,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozdział twojego planu, jego lekcje i twoje postępy."
+            "value" : "Rozdział twojego planu, jego lekcje i twoje postępy."
           }
         },
         "pt" : {
@@ -102,7 +102,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dział twojego planu nauki języka: lekcje i twoje postępy."
+            "value" : "Dział twojego planu nauki języka: lekcje i twoje postępy."
           }
         },
         "pt" : {
@@ -115,6 +115,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dil planındaki bir ünitenin dersleri ve o ünitedeki ilerlemen."
+          }
+        }
+      }
+    },
+    "Account level %lld" : {
+      "comment" : "Beside the belt in the top bar: this level is shared across goals.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto-Level %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel de cuenta %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau du compte %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livello account %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントレベル%lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 레벨 %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poziom konta %lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nível da conta %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap seviyesi %lld"
           }
         }
       }
@@ -473,67 +532,7 @@
         }
       }
     },
-    "It may have been removed or moved." : {
-      "comment" : "Explains why a link leads to something that doesn't exist",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vielleicht wurde der Inhalt entfernt oder verschoben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puede que se haya eliminado o cambiado de lugar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il a peut-être été supprimé ou déplacé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Potrebbe essere stato rimosso o spostato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "削除または移動された可能性があります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "삭제되었거나 다른 곳으로 옮겨졌을 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Być może usunięto to lub przeniesiono."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pode ter sido removido ou mudado de lugar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaldırılmış ya da taşınmış olabilir."
-          }
-        }
-      }
-    },
     "Level %lld" : {
-      "comment" : "Beside the belt's dot in a wide top bar: the learner's level",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -928,7 +927,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapy myśli na dowolny temat, z własnych notatek oraz z każdego omawianego rozdziału."
+            "value" : "Mapy myśli na dowolny temat, z własnych notatek oraz z każdego omawianego rozdziału."
           }
         },
         "pt" : {
@@ -2007,7 +2006,7 @@
         }
       }
     },
-    "Tell us what you want to learn, and we'll plan your lessons until you get there." : {
+    "Tell us what you want to learn, and we’ll plan your lessons until you get there." : {
       "comment" : "Explains what starting a goal does, on a page that needs one",
       "localizations" : {
         "de" : {
@@ -2049,7 +2048,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiedz nam, czego chcesz się nauczyć, a zaplanujemy lekcje, które pomogą ci osiągnąć cel."
+            "value" : "Powiedz nam, czego chcesz się nauczyć, a zaplanujemy lekcje, które pomogą ci osiągnąć cel."
           }
         },
         "pt" : {
@@ -2066,7 +2065,7 @@
         }
       }
     },
-    "That's as many goals as you can study at once. Pause one to start this one." : {
+    "That’s as many goals as you can study at once. Pause one to start this one." : {
       "comment" : "In the sheet that makes room for a goal waiting to start, above the learner's goals",
       "localizations" : {
         "de" : {
@@ -2167,7 +2166,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lekcje, które ukończysz i zapiszesz, gotowe do ponownego wykonania w dowolnym momencie."
+            "value" : "Lekcje, które ukończysz i zapiszesz, gotowe do ponownego wykonania w dowolnym momencie."
           }
         },
         "pt" : {
@@ -2180,6 +2179,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamamlayıp kaydettiğin dersleri istediğin zaman yeniden çalışabilirsin."
+          }
+        }
+      }
+    },
+    "The link may be old or mistyped." : {
+      "comment" : "Explains why a link leads to something that doesn't exist",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Link ist vielleicht veraltet oder falsch eingegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El enlace puede estar desactualizado o mal escrito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien est peut-être ancien ou mal saisi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il link potrebbe essere vecchio o contenere un errore di battitura."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクが古いか、正しく入力されていない可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오래된 링크이거나 주소가 잘못 입력되었을 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link może być nieaktualny lub zawierać literówkę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O link pode ser antigo ou ter sido digitado errado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı eski veya yanlış yazılmış olabilir."
           }
         }
       }
@@ -2226,7 +2284,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania z błędnymi odpowiedziami, wyjaśnienia błędów i ćwiczenia aż do poprawnej odpowiedzi."
+            "value" : "Pytania z błędnymi odpowiedziami, wyjaśnienia błędów i ćwiczenia aż do poprawnej odpowiedzi."
           }
         },
         "pt" : {
@@ -2243,61 +2301,61 @@
         }
       }
     },
-    "This isn't here anymore" : {
+    "This page isn’t here" : {
       "comment" : "Title shown when a link leads to something that doesn't exist",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das gibt es hier nicht mehr"
+            "value" : "Diese Seite gibt es nicht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto ya no está aquí"
+            "value" : "Esta página no existe"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce contenu n’est plus disponible"
+            "value" : "Cette page n’existe pas"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo contenuto non c’è più"
+            "value" : "Questa pagina non esiste"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ここにはもうありません"
+            "value" : "このページはありません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "더 이상 여기에 없어요"
+            "value" : "이 페이지를 찾을 수 없어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Już tego tu nie ma"
+            "value" : "Tej strony tu nie ma"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isso não está mais aqui"
+            "value" : "Esta página não existe"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Artık burada değil"
+            "value" : "Bu sayfa bulunamadı"
           }
         }
       }
@@ -2479,7 +2537,7 @@
         }
       }
     },
-    "We couldn't start this goal. Try again." : {
+    "We couldn’t start this goal. Try again." : {
       "comment" : "A goal waiting in the goal switcher didn't start",
       "localizations" : {
         "de" : {
@@ -2538,7 +2596,7 @@
         }
       }
     },
-    "We couldn't switch goals. Try again." : {
+    "We couldn’t switch goals. Try again." : {
       "comment" : "Switching to another goal in the goal switcher didn't go through",
       "localizations" : {
         "de" : {
@@ -2597,7 +2655,7 @@
         }
       }
     },
-    "What you'll study to reach your goal, and what it covers." : {
+    "What you’ll study to reach your goal, and what it covers." : {
       "comment" : "What the plan shows, under its title until it can open",
       "localizations" : {
         "de" : {
@@ -2639,7 +2697,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czego się nauczysz, aby osiągnąć swój cel, i co obejmuje plan."
+            "value" : "Czego się nauczysz, aby osiągnąć swój cel, i co obejmuje plan."
           }
         },
         "pt" : {
@@ -2656,7 +2714,7 @@
         }
       }
     },
-    "You've been logged out" : {
+    "You’ve been logged out" : {
       "comment" : "Title shown instead of a page that needs an account, to someone whose session ended",
       "localizations" : {
         "de" : {
@@ -2757,7 +2815,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój kumpel odpowiada na twoje pytania i dostosowuje plan."
+            "value" : "Twój kumpel odpowiada na twoje pytania i dostosowuje plan."
           }
         },
         "pt" : {
@@ -2892,7 +2950,7 @@
         }
       }
     },
-    "Your goals didn't load. Try again" : {
+    "Your goals didn’t load. Try again" : {
       "comment" : "Spoken label of the toolbar button shown when the learner's goals didn't load",
       "localizations" : {
         "de" : {

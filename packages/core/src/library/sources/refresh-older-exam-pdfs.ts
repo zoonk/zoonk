@@ -7,7 +7,8 @@ import { type FetchedDocument, fetchDocument } from "./fetch-document";
 import { hashPreviousReading } from "./parse-document";
 import { keepPublicFileCopy, readPublicFileCopy } from "./public-file-copy";
 import { type ReadScan, keepExamReading, readPublicText } from "./read-public-pdf";
-import { PDF_CONTENT_TYPE, SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
+import { SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 import { parseFetchedWebDocument, toDownload } from "./web-sources";
 
 /** An archive's PDFs are read by the same reader, so FIPI's zip of a subject's papers ages with it. */
@@ -70,8 +71,8 @@ async function rereadOlderFile(source: OlderSource, readScan?: ReadScan) {
   const reading = await parseFetchedWebDocument(document, topic);
   const { contentHash, parsed } = reading;
 
-  // The old text hash cannot confirm the edition of a downloaded scan or annex.
-  if (!copy && parsed.visualPages && contentHash !== source.contentHash) {
+  // With no typed words, the old text hash matched only the page breaks, not this edition's scans.
+  if (!copy && parsed.visualPages && !parsed.text?.trim() && contentHash !== source.contentHash) {
     return;
   }
 
@@ -100,7 +101,8 @@ async function rereadOlderFile(source: OlderSource, readScan?: ReadScan) {
       where: { contentHash: source.contentHash, id: source.id, readVersion: source.readVersion },
     });
 
-    if (count && parsed.visualPages && contentHash !== source.contentHash) {
+    // Matching typed text can't vouch for a downloaded annex, so only the kept file keeps the reading.
+    if (count && copy && parsed.visualPages && contentHash !== source.contentHash) {
       await keepExamReading({
         contentHash,
         previousHash: source.contentHash,

@@ -29,6 +29,30 @@ final class StudyAPITests: XCTestCase {
     XCTAssertEqual(beat.certificate.title, "Quantum physics from scratch")
   }
 
+  @MainActor
+  func testSpeechRefusalsSurviveTheRequestBoundary() async throws {
+    let transport = StudyRecordingTransport(responses: [
+      (.forbidden, #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Sign up"}}"#),
+      (
+        .tooManyRequests,
+        #"{"error":{"code":"SLOW_DOWN","message":"Wait","details":{"retryAfterSeconds":30}}}"#
+      ),
+      (.unprocessableContent, #"{"error":{"code":"NOT_LANGUAGE","message":"Not a language"}}"#),
+    ])
+    let voice = VoiceServices(
+      clients: APIClientFactory(baseURL: Self.baseURL, transport: transport),
+      cache: AppCache(session: .preview(account: .planTestAccount)))
+    await voice.player.play(.text("hola", language: "es"), owner: "test")
+    XCTAssertEqual(voice.player.state(for: "test"), .failed(.signUpRequired))
+
+    await voice.player.play(.text("adiós", language: "es"), owner: "test")
+    guard case .failed(.some(.slowDown)) = voice.player.state(for: "test") else {
+      return XCTFail("A rate-limited clip should offer the learner a wait")
+    }
+    let paper = try await voice.api.speakingPaper(goalId: UUID().uuidString, token: "token")
+    XCTAssertNil(paper)
+  }
+
   func testResendingARecordingKeepsItsAttemptID() async throws {
     let transport = StudyRecordingTransport()
     let api = VoiceAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
@@ -83,21 +107,55 @@ final class StudyAPITests: XCTestCase {
       ["640", "640", nil, nil])
   }
 
+  func testASpokenMistakeUsesTheSameSkillRoundAsItsRecapAndTypedAnswer() async throws {
+    let transport = StudyRecordingTransport()
+    let clients = APIClientFactory(baseURL: Self.baseURL, transport: transport)
+    let api = PracticeAPI(clients: clients)
+    let run = MistakeRun(
+      roundId: UUID().uuidString, answerIds: ["earlier"], scope: .skill("skill"), goalId: "goal")
+    _ = try? await api.acknowledgeMistakeIdeas(token: "token", mistakeId: "m", run: run)
+    _ = try? await api.answerLessonMistake(
+      token: "token", mistakeId: "m", stepId: "step", answer: nil, durationMs: 10,
+      attemptId: "attempt", run: run)
+    _ = try? await VoiceAPI(clients: clients).answerSpokenStep(
+      stepId: "step", studySessionId: nil,
+      recording: VoiceRecording(audio: Data([1]), durationMs: 800),
+      token: "token",
+      mistake: .init(
+        mistakeId: "m", attemptId: "attempt", run: run, onStale: {}, questionStartedAt: .now))
+
+    let sent = transport.sent.value
+    guard sent.count == 3 else { return XCTFail("Missing mistake request") }
+    let typed = try XCTUnwrap(sent[1].json["run"] as? NSDictionary)
+    for (field, value) in ["roundId": run.roundId, "skillId": "skill", "goalId": "goal"] {
+      XCTAssertEqual(sent[0].json[field] as? String, value)
+      XCTAssertEqual(typed[field] as? String, value)
+      XCTAssertEqual(Self.formValue(field, in: sent[2].body), value)
+    }
+    XCTAssertEqual(typed["answerIds"] as? [String], ["earlier"])
+    XCTAssertEqual(Self.formValue("answerIds", in: sent[2].body), #"["earlier"]"#)
+  }
+
   func testAMockRunNamesOnlyItsMock() async throws {
     let transport = StudyRecordingTransport()
     let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
     let mock = MistakePracticeScope.mock("6f0b5a52-63a8-4c1e-9a52-1d1d0c6c9e11")
 
+    let roundId = UUID().uuidString
     _ = try? await api.answerMistake(
       token: "token", mistakeId: "m1", itemId: "i1", showing: "mistake:m1:1", answer: .choice(0),
-      durationMs: 1000, attemptId: "a1", runAnswerIds: [], goalId: "g1", scope: mock)
+      durationMs: 1000, attemptId: "a1",
+      run: .init(roundId: roundId, answerIds: [], scope: mock, goalId: "g1"))
     _ = try? await api.finishMistakePractice(
-      token: "token", answerIds: ["a1"], goalId: "g1", scope: mock)
+      token: "token", run: .init(roundId: roundId, answerIds: ["a1"], scope: mock, goalId: "g1"))
     _ = try? await api.finishMistakePractice(
-      token: "token", answerIds: [], goalId: "g1", scope: .skill("s1"))
+      token: "token", run: .init(roundId: roundId, answerIds: [], scope: .skill("s1"), goalId: "g1")
+    )
 
     let sent = transport.sent.value.map(\.json)
     let run = try XCTUnwrap(sent.first?["run"] as? NSDictionary)
+    XCTAssertEqual(run["roundId"] as? String, roundId)
+    XCTAssertEqual(sent[1]["roundId"] as? String, roundId)
     XCTAssertEqual(run["mockId"] as? String, mock.mockId)
     XCTAssertNil(run["goalId"])
 
@@ -147,14 +205,16 @@ final class StudyAPITests: XCTestCase {
     let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
 
     _ = try? await api.finishMistakePractice(
-      token: "token", answerIds: ["a1"], unplayableMistakeIds: partial.unplayableMistakeIds,
-      goalId: "g1", scope: block)
+      token: "token",
+      run: .init(roundId: partial.roundId, answerIds: ["a1"], scope: block, goalId: "g1"),
+      unplayableMistakeIds: partial.unplayableMistakeIds)
     _ = try? await api.finishMistakePractice(
-      token: "token", answerIds: [], unplayableMistakeIds: none.unplayableMistakeIds,
-      goalId: "g1", scope: block)
+      token: "token", run: .init(roundId: none.roundId, answerIds: [], scope: block, goalId: "g1"),
+      unplayableMistakeIds: none.unplayableMistakeIds)
     _ = try? await api.finishMistakePractice(
-      token: "token", answerIds: ["a1"], unplayableMistakeIds: partial.unplayableMistakeIds,
-      goalId: "g1", scope: .notebook)
+      token: "token",
+      run: .init(roundId: partial.roundId, answerIds: ["a1"], scope: .notebook, goalId: "g1"),
+      unplayableMistakeIds: partial.unplayableMistakeIds)
 
     let sent = transport.sent.value.map(\.json)
     XCTAssertEqual(sent.count, 3)
@@ -199,7 +259,10 @@ final class StudyAPITests: XCTestCase {
   /// The practice read from a response of these entries, without what this build can't play.
   @MainActor
   private func leftOutPractice(_ entries: [[String: Any]]) async throws -> MistakePracticeSet {
-    let practice: [String: Any] = ["practice": entries, "trueFalseLabels": "trueFalse"]
+    let practice: [String: Any] = [
+      "roundId": UUID().uuidString, "progress": [], "practice": entries,
+      "trueFalseLabels": "trueFalse",
+    ]
     var transport = StudyRecordingTransport()
     transport.responses = [
       (.ok, String(decoding: try JSONSerialization.data(withJSONObject: practice), as: UTF8.self))

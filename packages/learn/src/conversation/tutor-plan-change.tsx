@@ -17,30 +17,27 @@ import { ChangeSaveError } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";
 import { SURFACE_CLASS } from "../_components/surface";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
-import { useAppliedLine, useChangeWords, useOfficialDateLine } from "../plan/use-change-sentence";
+import { useChangeWords, useOfficialDateLine } from "../plan/use-change-sentence";
 import { TutorDeepenRows } from "./tutor-deepen-rows";
-import { TUTOR_CARD_WIDTH_CLASS } from "./tutor-offer-card";
+import { TUTOR_CARD_WIDTH_CLASS, useTutorActionVariant } from "./tutor-offer-card";
 
 type Decision = Extract<PlanChangeDecision["status"], "applied" | "declined" | "undone">;
 
 /** Resolves to the change as it stands now, or null when it wasn't saved. */
 export type DecideTutorPlanChange = (answer: PlanChangeAnswer) => Promise<PathChangeView | null>;
 
-type ShownEffect = PathChangeView["effect"];
-
 function useStatusLine(change: PlanChangeView): string | null {
   const t = useExtracted();
-  const appliedLine = useAppliedLine();
 
   switch (change.status) {
-    case "applied":
-      return appliedLine(change.effect);
     case "declined":
       return t("Your plan stays as it was.");
     case "undone":
       return t("Undone. Your plan is back as it was.");
     case "replaced":
       return t("A newer suggestion replaced this one.");
+    case "applied":
+      return change.deepen ? t("Your plan changed.") : null;
     case "proposed":
       return null;
     default:
@@ -61,7 +58,7 @@ function useAnswer({
 }) {
   const [isPending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
-  const [repriced, setRepriced] = useState<{ effect: ShownEffect } | null>(null);
+  const [repriced, setRepriced] = useState(false);
 
   const answer = (status: Decision) => {
     setFailed(false);
@@ -81,14 +78,13 @@ function useAnswer({
       }
 
       // Accepted, and still waiting: its numbers moved, so it asks again with today's.
-      setRepriced(
-        status === "applied" && answered.status === "proposed" ? { effect: answered.effect } : null,
-      );
+      setRepriced(status === "applied" && answered.status === "proposed");
 
       onAnswered({
         ...change,
         canApply: answered.canApply,
         canUndo: answered.canUndo,
+        effect: answered.effect,
         quote: answered.quote ?? change.quote,
         status: answered.status,
       });
@@ -117,6 +113,8 @@ function ChangeActions({
 }) {
   const t = useExtracted();
 
+  const variant = useTutorActionVariant("default");
+
   if (status === "proposed") {
     return (
       <div className="flex gap-2">
@@ -126,6 +124,7 @@ function ChangeActions({
             disabled={isPending}
             focusableWhenDisabled
             onClick={() => answer("applied")}
+            variant={variant}
             size="sm"
           >
             <span className="truncate">
@@ -193,6 +192,7 @@ export function TutorPlanChange({
   });
 
   const proposed = change.status === "proposed";
+  const applied = change.status === "applied";
   const deepen = change.deepen;
   const operation = change.operations.find((edit) => edit.kind === "deepenTopic");
   const sameLesson = Boolean(operation && lessonId === operation.anchorLessonId);
@@ -211,7 +211,7 @@ export function TutorPlanChange({
       tabIndex={-1}
     >
       <div className="flex flex-col gap-1">
-        <h3 className="text-sm leading-snug font-semibold" id={titleId}>
+        <h3 aria-live="polite" className="text-sm leading-snug font-semibold" id={titleId}>
           {deepen?.topic ?? words.title}
         </h3>
 
@@ -220,11 +220,12 @@ export function TutorPlanChange({
         )}
       </div>
       {proposed && deepen && <TutorDeepenRows deepen={deepen} sameLesson={sameLesson} />}
-      {proposed && (
+      {(proposed || applied) && (
         <PlanEffectDiff
-          effect={repriced ? repriced.effect : change.effect}
-          repriced={repriced !== null}
-          summary={!deepen}
+          effect={change.effect}
+          title={deepen?.topic ?? words.title}
+          repriced={proposed && repriced}
+          summary={!proposed || !deepen}
         />
       )}
       {officialDate && <p className="text-sm font-medium">{officialDate}</p>}

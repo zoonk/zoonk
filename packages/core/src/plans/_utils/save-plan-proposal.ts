@@ -74,14 +74,14 @@ async function isPathFocusDue({
     return false;
   }
 
-  const { handPicked } = await loadFocusOwnership({
+  const { canSuggest } = await loadFocusOwnership({
     focusAreas,
     planId: context.plan.id,
     record: readFocusTestRecord(goal),
     tx,
   });
 
-  if (handPicked) {
+  if (!canSuggest) {
     return false;
   }
 

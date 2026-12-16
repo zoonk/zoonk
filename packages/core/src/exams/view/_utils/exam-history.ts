@@ -1,11 +1,14 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { type SubjectLabel } from "../../_utils/subject-labels";
 import {
   FINISHED_MOCK_SELECT,
   readFinishedMock,
   toMockSummary,
 } from "../../mocks/_utils/finished-mocks";
+import { HANDED_IN } from "../../mocks/_utils/handed-in-mock";
 import { type MockResult } from "../../mocks/mock-contract";
+import { nameMockResult, nameMockShape } from "../../mocks/mock-result-names";
 import { getCalibrationAdvice } from "../../scoring/net-score";
 import { type ExamMockProgress, type ExamMockSummary } from "../exam-view-contract";
 import { loadExamCalibration } from "./exam-calibration";
@@ -15,8 +18,10 @@ const HISTORY_SIZE = 10;
 
 export async function loadExamHistory({
   goalId,
+  nameOf = (name) => name,
 }: {
   goalId: string;
+  nameOf?: SubjectLabel;
 }): Promise<{
   calibration: MockResult["calibration"];
   mocks: ExamMockSummary[];
@@ -31,9 +36,9 @@ export async function loadExamHistory({
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
             select: FINISHED_MOCK_SELECT,
             take: MOCK_PROGRESS_SIZE,
-            where: { goalId, status: "finished" },
+            where: { goalId, status: HANDED_IN },
           }),
-          transaction.mockExam.count({ where: { goalId, status: "finished" } }),
+          transaction.mockExam.count({ where: { goalId, status: HANDED_IN } }),
           loadExamCalibration({ goalId, transaction }),
         ]),
       { isolationLevel: "RepeatableRead" },
@@ -46,13 +51,18 @@ export async function loadExamHistory({
     .flatMap((row, index) => readFinishedMock({ number: older + index + 1, row }) ?? []);
 
   const mocks = finished
-    .map((mock) => toMockSummary(mock))
+    .map((mock) => toMockSummary({ ...mock, shape: nameMockShape(mock.shape, nameOf) }))
     .toReversed()
     .slice(0, HISTORY_SIZE);
 
   return {
     calibration: calibration ? { ...calibration, advice: getCalibrationAdvice(calibration) } : null,
     mocks,
-    progress: getMockProgress(finished),
+    progress: getMockProgress(
+      finished.map((mock) => ({
+        ...mock,
+        result: nameMockResult({ nameOf, result: mock.result }).result,
+      })),
+    ),
   };
 }

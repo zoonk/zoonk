@@ -1,10 +1,9 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { redirect } from "@/i18n/navigation";
-import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { readOpeningLessons } from "@/lib/mind-maps/read-opening-lessons";
+import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { listGoalMindMaps } from "@zoonk/core/mind-maps/list-goal-mind-maps";
 import { getSession } from "@zoonk/core/users/get-session";
 import {
@@ -54,11 +53,7 @@ async function StudyBody({ searchParams }: Pick<Props, "searchParams">) {
   const result = await listGoalMindMaps({ goalId: goal.id });
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <TaskNotFound />
-      </NotFoundPage>
-    );
+    return <TaskNotFound />;
   }
 
   const deck = buildMindMapDeck({ mindMaps: result.mindMaps, view });

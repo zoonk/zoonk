@@ -1,8 +1,8 @@
 import "server-only";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { matchTypedAnswer, normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { claimAssist } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
+import { runMetered } from "../../entitlements/run-metered";
 import { getSession } from "../../users/get-session";
 import { getOpenAnswerContext } from "./_utils/open-answer-context";
 import {
@@ -61,22 +61,26 @@ export async function explainAnswer({
     };
   }
 
-  const usage = await claimAssist();
+  const result = await runMetered({
+    kind: "assist",
+    run: () =>
+      explainWrongAnswer({
+        analytics: { contentScope: "shared", distinctId: session.user.id },
+        answer,
+        correctAnswer: context.sampleAnswer,
+        country: context.country,
+        keyPoints: context.keyPoints,
+        language,
+        question: context.context ? `${context.context}\n\n${context.question}` : context.question,
+        targetLanguage: context.targetLanguage,
+      }),
+  });
 
-  if (usage.status !== "allowed") {
-    return usage;
+  if (result.status !== "ready") {
+    return result;
   }
 
-  const { data, provenance } = await explainWrongAnswer({
-    analytics: { contentScope: "shared", distinctId: session.user.id },
-    answer,
-    correctAnswer: context.sampleAnswer,
-    country: context.country,
-    keyPoints: context.keyPoints,
-    language,
-    question: context.context ? `${context.context}\n\n${context.question}` : context.question,
-    targetLanguage: context.targetLanguage,
-  });
+  const { data, provenance } = result.value;
 
   const saved = await saveAnswerExplanation({
     answer,

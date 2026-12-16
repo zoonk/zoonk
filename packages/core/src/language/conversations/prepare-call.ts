@@ -7,6 +7,7 @@ import {
   type EntitlementViewer,
   getEntitlementViewer,
 } from "../../entitlements/_utils/entitlement-viewer";
+import { findSituationLimit } from "../../entitlements/_utils/situation-limit";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { type UsageDecision } from "../../entitlements/contract";
 import { getExamPrepAccess } from "../../entitlements/limits";
@@ -58,6 +59,13 @@ async function saveSituation({
       return unchanged(existing.situation === situation ? null : { status: "notFound" as const });
     }
 
+    const now = new Date();
+    const limit = await findSituationLimit({ now, transaction, viewer });
+
+    if (limit) {
+      return unchanged({ limit, status: "limitReached" as const });
+    }
+
     const draft = await transaction.learnerCallScenario.create({
       data: { ...key, level, situation, targetRegion: goal.targetRegion },
     });
@@ -65,7 +73,7 @@ async function saveSituation({
     const { decision } = await claimUsageInTransaction({
       generated: true,
       kind: "conversation",
-      now: new Date(),
+      now,
       targetId: draft.id,
       transaction,
       viewer,

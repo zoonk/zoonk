@@ -14,12 +14,17 @@ struct GoalSetupScreen: View {
 struct GoalSetupContent: View {
   /// Inside the start flow, starting over goes back to its box; opened on its own, the start flow opens.
   var onStartOver: (() -> Void)?
+  let backToCard: ((GoalOnboarding) -> (() -> Void)?)?
 
   @State private var goalID: String
 
   @Environment(OnboardingStore.self) private var onboarding
 
-  init(goalID: String, onStartOver: (() -> Void)? = nil) {
+  init(
+    goalID: String, backToCard: ((GoalOnboarding) -> (() -> Void)?)? = nil,
+    onStartOver: (() -> Void)? = nil
+  ) {
+    self.backToCard = backToCard
     self.onStartOver = onStartOver
     _goalID = State(initialValue: goalID)
   }
@@ -30,8 +35,10 @@ struct GoalSetupContent: View {
     Group {
       switch resource.state {
       case .loaded(let view):
-        GoalSteps(view: view, store: onboarding, onStartOver: onStartOver) { goalID = $0 }
-          .id(view.goal.id)
+        GoalSteps(
+          view: view, store: onboarding, onStartOver: onStartOver, onBackToCard: backToCard?(view)
+        ) { goalID = $0 }
+        .id(view.goal.id)
       case .failed:
         GoalLoadFailure {
           await resource.refresh()
@@ -55,7 +62,7 @@ struct GoalLoadFailure: View {
   var body: some View {
     PageLoadFailure {
       Text(
-        "We couldn't load your goal", tableName: "Onboarding",
+        "We couldn’t load your goal", tableName: "Onboarding",
         comment: "A goal's onboarding failed to load")
     } retry: {
       await retry()
@@ -66,8 +73,7 @@ struct GoalLoadFailure: View {
 /// On the background the steps' forms have, so going from one step to the next doesn't flash white.
 struct StepLoading: View {
   var body: some View {
-    ProgressView()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    PageLoading()
       .background(Color(.systemBackground))
   }
 }
@@ -120,25 +126,21 @@ extension SetupProgress {
   init?(
     current: Components.Schemas.PathOnboardingStep,
     history: [Components.Schemas.PathOnboardingStep],
-    steps: [Components.Schemas.PathOnboardingStep]
+    steps: [Components.Schemas.PathOnboardingStep],
+    followUpCount: Int, followUpIndex: Int
   ) {
     guard !([current] + steps).contains(where: Self.questionsThatAddQuestions.contains)
     else {
       return nil
     }
 
-    self.init(current: current, history: history, steps: steps) { step in
+    func counting(_ step: Components.Schemas.PathOnboardingStep) -> Components.Schemas
+      .PathOnboardingStep?
+    {
       let counted = step.profileQuestion == nil ? step : .work
       return Self.questions.contains(counted) ? counted : nil
     }
-  }
 
-  private init?(
-    current: Components.Schemas.PathOnboardingStep,
-    history: [Components.Schemas.PathOnboardingStep],
-    steps: [Components.Schemas.PathOnboardingStep],
-    counting: (Components.Schemas.PathOnboardingStep) -> Components.Schemas.PathOnboardingStep?
-  ) {
     guard let current = counting(current) else {
       return nil
     }
@@ -150,7 +152,14 @@ extension SetupProgress {
 
     var seen = Set<Components.Schemas.PathOnboardingStep>()
     let order = (behind + [current] + ahead).filter { seen.insert($0).inserted }
-    self.init(step: (order.firstIndex(of: current) ?? 0) + 1, total: order.count)
+    guard let index = order.firstIndex(of: current) else { return nil }
+    guard let followUps = order.firstIndex(of: .followUps), followUpCount > 1 else {
+      self.init(step: index + 1, total: order.count)
+      return
+    }
+    let extra = followUpCount - 1
+    let offset = index == followUps ? followUpIndex : (index > followUps ? extra : 0)
+    self.init(step: index + offset + 1, total: order.count + extra)
   }
 }
 
@@ -158,6 +167,7 @@ private struct GoalSteps: View {
   /// The server's latest view: each answer's reply and every read of it.
   let view: GoalOnboarding
   let onStartOver: (() -> Void)?
+  let onBackToCard: (() -> Void)?
   /// "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal.
   let onGoalMoved: (String) -> Void
 
@@ -173,6 +183,9 @@ private struct GoalSteps: View {
   /// Start over's request, cancelled if the screen goes away first, so it never acts after.
   @State private var startingOver = VisitRequest<Bool>()
   @State private var conditionPicks: [String] = []
+  /// What the learner sent from each About you question this visit, saved or not, so Back reopens
+  /// it as they left it while the server still shows the older answer.
+  @State private var sentDrafts: [ProfileQuestion: ProfileDraft] = [:]
   /// The screen shown was reached by Back, so it opens on the learner's own answer.
   @State private var cameBack = false
   @State private var reportsSaveProblem = false
@@ -183,10 +196,12 @@ private struct GoalSteps: View {
     view: GoalOnboarding,
     store: OnboardingStore,
     onStartOver: (() -> Void)?,
+    onBackToCard: (() -> Void)?,
     onGoalMoved: @escaping (String) -> Void
   ) {
     self.view = view
     self.onStartOver = onStartOver
+    self.onBackToCard = onBackToCard
     self.onGoalMoved = onGoalMoved
     _flow = State(
       initialValue: GoalSetupFlow(
@@ -209,7 +224,11 @@ private struct GoalSteps: View {
   }
 
   private var canGoBack: Bool {
-    flow.answers.canGoBack(returns: returns)
+    hasPreviousQuestion || onBackToCard != nil
+  }
+
+  private var hasPreviousQuestion: Bool {
+    (step == .followUps && flow.followUpIndex > 0) || flow.answers.canGoBack(returns: returns)
   }
 
   @ViewBuilder private var moreActions: some View {
@@ -240,7 +259,7 @@ private struct GoalSteps: View {
           answer(["forever": true, "question": "skipProfile"], for: step)
         } label: {
           Text(
-            "Don't ask me these again", tableName: "AboutYou",
+            "Don’t ask me these again", tableName: "AboutYou",
             comment: "Declines every About you question not answered yet")
           Text(
             "You can still answer them anytime in Settings › About you.", tableName: "AboutYou",
@@ -266,7 +285,9 @@ private struct GoalSteps: View {
   }
 
   private var progress: SetupProgress? {
-    SetupProgress(current: step, history: flow.answers.history, steps: stepsAhead)
+    SetupProgress(
+      current: step, history: flow.answers.history, steps: stepsAhead,
+      followUpCount: view.followUps.count, followUpIndex: flow.followUpIndex)
   }
 
   var body: some View {
@@ -278,17 +299,27 @@ private struct GoalSteps: View {
         GateWait(note: note)
       } else {
         StepScreen(
-          step: step, view: view, note: note,
+          step: step, view: view, note: note, given: flow.answers.givenHere,
           isWaiting: flow.answers.isWaiting,
           profile: profile,
           onAnswer: { answer($0, for: shown) },
           onPlacementDone: { try await finishPlacement($0, for: shown) },
-          onPickConditions: { conditionPicks = $0 }
+          onPickConditions: { conditionPicks = $0 },
+          onSent: { [shown] draft in
+            if let question = shown.profileQuestion {
+              sentDrafts[question] = draft
+            }
+          }
         )
       }
     }
-    .disabled(flow.leavingFrom != nil)
+    .disabled(flow.leavingFrom != nil || startingOver.isRunning)
+    .environment(flow)
     .environment(\.onboardingAside, .planSoFar(planFacts))
+    .environment(
+      \.previousSetupAnswer,
+      canGoBack && !flow.answers.isWaiting ? PreviousSetupAnswer(action: back) : nil
+    )
     // VoiceOver and Switch Control press for the learner: their presses always count.
     .environment(
       \.setupBarTouches,
@@ -336,7 +367,7 @@ private struct GoalSteps: View {
               Image(systemName: "chevron.backward")
             }
           }
-          .disabled(flow.leavingFrom != nil || flow.answers.isWaiting)
+          .disabled(flow.leavingFrom != nil || flow.answers.isWaiting || startingOver.isRunning)
         }
       }
 
@@ -444,8 +475,15 @@ private struct GoalSteps: View {
     }
 
     let memoryEnabled = view.profile.memoryEnabled
-    var draft = ProfileDraft(saved, memoryEnabled: memoryEnabled)
     var context = ProfileScreenContext(skipDeclines: true, memoryEnabled: memoryEnabled)
+
+    // Kept only while this visit's answers still list the question, so Start over and another goal
+    // drop it.
+    if flow.answers.givenHere != nil, let sent = sentDrafts[question] {
+      return ProfileStepModel(question: saved, draft: sent, context: context)
+    }
+
+    var draft = ProfileDraft(saved, memoryEnabled: memoryEnabled)
 
     // Only a question met for the first time takes these: one the learner answered keeps their answer.
     switch question {
@@ -487,8 +525,12 @@ private struct GoalSteps: View {
 
   private func back() {
     startingOver.outcome = nil
-    cameBack = true
-    flow.back(returns: returns)
+    if !hasPreviousQuestion, let onBackToCard {
+      flow.leave(from: .finishLater, onSaved: onBackToCard)
+    } else {
+      cameBack = true
+      flow.back(followUpCount: view.followUps.count, returns: returns)
+    }
   }
 
   private func startOver() async -> Bool? {
@@ -559,7 +601,7 @@ struct SetupNote {
 
   static var notSaved: String {
     String(
-      localized: "That didn't save. Try again.", table: "Onboarding",
+      localized: "That didn’t save. Try again.", table: "Onboarding",
       comment: "A change couldn't be saved")
   }
 
@@ -601,18 +643,20 @@ private struct StepScreen: View {
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let note: SetupNote?
+  let given: OnboardingAnswer?
   /// An answer that decides what follows is saving: its button spins until it's saved.
   let isWaiting: Bool
   let profile: ProfileStepModel?
   let onAnswer: ([String: Any]) -> Void
   let onPlacementDone: (String?) async throws -> Void
   let onPickConditions: ([String]) -> Void
+  let onSent: (ProfileDraft?) -> Void
 
   var body: some View {
     if let profile {
       ProfileStep(
         question: profile.question, context: profile.context, draft: profile.draft,
-        onAnswer: onAnswer, onPickConditions: onPickConditions
+        onAnswer: onAnswer, onPickConditions: onPickConditions, onSent: onSent
       )
       .onboardingColumn()
       .questionShown(step, of: view)
@@ -649,7 +693,7 @@ private struct StepScreen: View {
     case .plan:
       PlanStep(view: view)
     default:
-      QuestionStep(step: step, view: view, subject: subject, onAnswer: onAnswer)
+      QuestionStep(given: given, step: step, view: view, subject: subject, onAnswer: onAnswer)
         .onboardingColumn()
         .questionShown(step, of: view)
         .sendsAnswer(isSaving: isWaiting, note: note)

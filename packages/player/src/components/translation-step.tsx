@@ -7,7 +7,7 @@ import {
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { useExtracted } from "next-intl";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
-import { useWordAudio } from "../use-word-audio";
+import { useOptionAudio } from "../use-word-audio";
 import {
   PlayerChoiceScene,
   PlayerChoiceSceneOptionText,
@@ -52,12 +52,12 @@ export function TranslationStep({
   const correctWord = step.word;
   const selectedOptionId = getSelectedOptionId(selectedAnswer);
   const options = step.translationOptions;
-  const isChecked = result !== undefined;
+  const isChecked = result !== undefined && result.checked !== false;
 
-  const { play } = useWordAudio({ preloadUrls: options.map((word) => word.audioUrl) });
+  const play = useOptionAudio(options);
 
   const handleSelect = (id: string) => {
-    void play(options.find((word) => word.id === id)?.audioUrl ?? null);
+    void play?.(options.find((word) => word.id === id)?.audioUrl ?? null);
     onSelectAnswer({ kind: "translation", selectedOptionId: id });
   };
 
@@ -74,6 +74,8 @@ export function TranslationStep({
 
       <PlayerChoiceSceneOptions
         isChecked={isChecked}
+        isLocked={result !== undefined}
+        pickedCorrect={result?.result.isCorrect}
         onSelect={handleSelect}
         options={options.map((word) => ({
           content: <TranslationOptionContent word={word} />,

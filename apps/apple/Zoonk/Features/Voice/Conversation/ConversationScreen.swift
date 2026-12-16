@@ -200,7 +200,7 @@ private struct ConversationLoad: View {
   private func content(_ resource: Resource<LanguageConversation>) -> some View {
     switch resource.state {
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
         .navigationTitle(untitledCall)
     case .empty, .failed(.notFound):
       NotFoundView()
@@ -214,13 +214,13 @@ private struct ConversationLoad: View {
     case .loaded(let value):
       if value.runningMockId != nil {
         RunningMockRedirect(resource: resource, onRunningMock: onRunningMock)
-          .navigationTitle(ConversationTitle(conversation: value).text)
+          .taskTitle(ConversationTitle(conversation: value).text)
       } else if value.result != nil {
         ConversationResultView(
           conversation: value, activeGoalID: learner.summary.value?.activeGoalID, day: day,
           replay: replay
         )
-        .navigationTitle(ConversationTitle(conversation: value).text)
+        .taskTitle(ConversationTitle(conversation: value).text)
       } else {
         LiveCallRun(
           conversation: value, isInCall: $isInCall, intent: $intent,
@@ -236,7 +236,7 @@ private struct ConversationLoad: View {
           day = saved
           await resource.refresh()
         }
-        .navigationTitle(ConversationTitle(conversation: value).text)
+        .taskTitle(ConversationTitle(conversation: value).text)
       }
     }
   }
@@ -259,7 +259,7 @@ private struct RunningMockRedirect: View {
           Task { await reread() }
         }
       } else {
-        ProgressView()
+        PageLoading()
       }
     }
     .task { await reread() }
@@ -281,7 +281,7 @@ struct CallLoadFailed: View {
   var body: some View {
     PageLoadFailure {
       Label {
-        Text("The call didn't load", tableName: "Voice", comment: "Loading a conversation failed")
+        Text("The call didn’t load", tableName: "Voice", comment: "Loading a conversation failed")
       } icon: {
         Image(systemName: "wifi.exclamationmark")
       }

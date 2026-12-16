@@ -19,6 +19,7 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data class Plan(
         val focus: String? = null,
+        val focusGoalId: String? = null,
     ) : AppRoute
 
     /**
@@ -238,7 +239,15 @@ sealed interface AppRoute : NavKey {
         val firstAnswer: String? = null,
         val fromCatalog: Boolean = false,
         val blockId: String? = null,
-    ) : AppRoute
+        val stop: Stop? = null,
+    ) : AppRoute {
+        @Serializable
+        data class Stop(
+            val goalId: String,
+            val setId: String,
+            val key: String,
+        )
+    }
 
     /**
      * One scope at a time: the whole notebook, a skill's mistakes, a day's block ([blockId]) or a
@@ -464,6 +473,10 @@ enum class AppSection {
 enum class Requirement {
     None,
 
+    /** Reads can start during restore. The screen waits for the result before offering visitor actions. */
+    Viewer,
+    ResolvedSession,
+
     /** A session, a guest's included (main's `AuthGate`). */
     Account,
 
@@ -526,6 +539,10 @@ val AppRoute.requirement: Requirement
             -> Requirement.FollowedGoal
 
             AppRoute.Mistakes, is AppRoute.Lessons -> Requirement.ActiveGoal
+
+            is AppRoute.CourseStart, is AppRoute.Lesson, is AppRoute.PlanLink -> Requirement.Viewer
+
+            is AppRoute.StartGoal, AppRoute.Login -> Requirement.ResolvedSession
 
             // Main's Plan without a goal offers its own goal box; every learner can make mind maps of their own.
             is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,

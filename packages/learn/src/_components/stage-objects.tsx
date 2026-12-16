@@ -43,7 +43,7 @@ const PERCENT = 100;
 export function StageEnergy({ energy, from }: { energy: number; from?: number }) {
   return (
     <EnergyBattery
-      className="mb-2 w-44 lg:w-56 [@media(height<36em)]:mb-0 [@media(height<36em)]:w-24"
+      className="mb-2 w-44 max-w-[85%] lg:w-56 [@media(height<36em)]:mb-0 [@media(height<36em)]:w-24"
       from={from === undefined ? undefined : from / PERCENT}
       share={energy / PERCENT}
       size="object"
@@ -172,7 +172,7 @@ export function StageGoal({
       className="flex w-full flex-col items-center gap-8 pb-4 [@media(height<36em)]:gap-4 [@media(height<36em)]:pb-0"
       data-slot="stage-goal"
     >
-      <p className="text-readout flex items-start text-[5.5rem] lg:text-[7rem] [@media(height<36em)]:text-[3.5rem]">
+      <p className="text-readout [@media(height<36em)]:text-readout-public flex items-start text-[5.5rem] lg:text-[7rem]">
         {parts.map((part) =>
           part.type === "percentSign" ? (
             <span

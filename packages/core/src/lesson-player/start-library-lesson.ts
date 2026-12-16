@@ -22,12 +22,13 @@ import {
   getRunStudySessionId,
   hasFinishedLessonBefore,
   loadProgressAnswers,
-  loadProgressSince,
+  loadProgressRuns,
 } from "./_utils/lesson-runs";
 import { loadLessonTakes } from "./_utils/lesson-takes";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
+import { readPlaces, savedPlace } from "./_utils/saved-place";
 import { getLatePictureStepIds } from "./_utils/screen-pictures";
 import { type LibraryLessonRun, type LibraryLessonStartInput } from "./contract";
 
@@ -46,7 +47,8 @@ async function loadRunProgress({
   run: LearningEvent;
   userId: string;
 }) {
-  const since = await loadProgressSince({ lessonId, until: run.startedAt, userId });
+  const runs = await loadProgressRuns({ lessonId, until: run.startedAt, userId });
+  const since = runs[0]?.startedAt ?? run.startedAt;
   const version = await findOpenedVersion({ lessonId, since, userId });
 
   const [attempts, lesson, takes, scripts] = await Promise.all([
@@ -90,6 +92,7 @@ async function loadRunProgress({
   ]);
 
   return {
+    ...savedPlace({ places: readPlaces(runs, run), steps: lesson.steps }),
     answers,
     hyperdrive,
     optionalStepIds: [
@@ -194,7 +197,6 @@ export async function startLibraryLesson({
 
   const opened = await openLessonRun({
     askedRedoBlockId: askedRedo ? askedRedo.id : null,
-    bindSession: studySessionId !== null,
     lesson,
     now,
     studySessionId,

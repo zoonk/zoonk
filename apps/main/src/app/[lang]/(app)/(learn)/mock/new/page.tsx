@@ -14,18 +14,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Mock exams") };
 }
 
-/**
- * `label` is the exam page's title, the exam's name, so the way back names the page it returns to.
- * `listed` only where the sidebar lists the page: with an exam goal, and the placeholder, which
- * can't know.
- */
-async function ChooserBar({ label, listed = false }: { label?: string; listed?: boolean }) {
+async function ChooserBar() {
   const t = await getExtracted();
 
   return (
     <LearnPageBar
-      back={{ href: "/exam", label }}
-      listed={listed ? "learner" : undefined}
+      back={{ href: "/exam", label: t("Your exam") }}
+      listed="learner"
       title={t("Mock exams")}
     />
   );
@@ -40,7 +35,7 @@ async function MockChooserContent() {
 
     return (
       <LearnNoGoal
-        bar={<ChooserBar label={t("Your exam")} />}
+        bar={<ChooserBar />}
         description={t("Mock exam, timed like the real one")}
         next="/mock/new"
         title={t("Take a mock exam")}
@@ -64,18 +59,12 @@ async function MockChooserContent() {
     redirect({ href: "/exam", locale });
   }
 
-  return (
-    <MockChooserClient
-      bar={<ChooserBar label={view.examName} listed />}
-      goalId={view.goalId}
-      view={view}
-    />
-  );
+  return <MockChooserClient bar={<ChooserBar />} goalId={view.goalId} view={view} />;
 }
 
 async function MockChooserSkeleton() {
   const t = await getExtracted();
-  return <DetailSkeleton bar={<ChooserBar listed />} bottomBar title={t("Mock exams")} />;
+  return <DetailSkeleton bar={<ChooserBar />} bottomBar title={t("Mock exams")} />;
 }
 
 export default function MockChooserPage() {

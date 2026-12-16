@@ -105,6 +105,7 @@ function toConditions({
     sections: plan.sections,
     shape: { area: option.area, day: option.day, kind: option.kind },
     shufflesOptions: true,
+    sortsOptions: true,
     startTime: getExamStartTime({ day: plan.day, edition }),
     timeZone: edition?.timeZone ?? null,
     timedOutSections: [],

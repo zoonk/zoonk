@@ -16,6 +16,36 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.results["check"]?.isCorrect, true)
   }
 
+  func testCatalogGuessOpensRevealedWithoutScoringOrStartingARun() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson", steps: [try step(guessHook), try step(check(id: "check"))])
+    state.pickFirst("wrong")
+    XCTAssertEqual(state.currentAnswer, .hookGuess(optionId: "wrong"))
+    XCTAssertEqual(state.phase, .feedback)
+    XCTAssertEqual(state.currentResult?.correctAnswer, "Four")
+    XCTAssertTrue(state.firstVerdicts.isEmpty)
+    XCTAssertEqual(state.run, .idle)
+  }
+
+  func testCatalogCheckIsEditableAndCannotReplaceWorkOrResume() throws {
+    let steps = [try step(check(id: "check")), try step(check(id: "second"))]
+    var state = LessonPlayerState(lessonId: "lesson", steps: steps)
+    state.pickFirst("stale")
+    XCTAssertNil(state.currentAnswer)
+    state.pickFirst("wrong")
+    XCTAssertEqual(state.currentAnswer, .check(optionId: "wrong"))
+    XCTAssertEqual(state.phase, .playing)
+    state.select(.check(optionId: "right"), for: "check")
+    state.pickFirst("wrong")
+    XCTAssertEqual(state.currentAnswer, .check(optionId: "right"))
+
+    var resumed = LessonPlayerState(lessonId: "lesson", steps: steps)
+    resumed.resume(from: [runAnswer("check", isCorrect: true)])
+    resumed.pickFirst("wrong")
+    XCTAssertEqual(resumed.currentStep?.id, "second")
+    XCTAssertNil(resumed.currentAnswer)
+  }
+
   func testReadsAnswersAndEndsInOrder() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
 
@@ -100,6 +130,54 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertNil(LessonGrading.grade(wrong, step: pending))
     XCTAssertEqual(LessonGrading.grade(right, step: pending)?.isCorrect, true)
     XCTAssertEqual(LessonGrading.grade(wrong, step: ready)?.isCorrect, false)
+  }
+
+  func testSkippingAReplayShowsTheSampleInTheLanguageBeingAskedFor() throws {
+    let spoken = try step(spokenStep("say", listening: true, dictation: false))
+    let mode = spoken.spokenAnswerMode(
+      canSpeak: false, cantTalk: false, cantListen: false, answer: nil, heard: nil)
+    XCTAssertTrue(spoken.hasWordBank(answer: nil, spokenMode: mode))
+    XCTAssertEqual(spoken.spokenSampleAnswer(mode: mode), "Hello there!")
+    XCTAssertEqual(spoken.spokenSampleAnswer(mode: .speak), "Bonjour")
+  }
+
+  func testListeningInsteadGetsOneCorrectionEvenAcrossResume() throws {
+    let spoken = try step(spokenStep("say", listening: true, dictation: false))
+    XCTAssertFalse(spoken.isUnanswerableAloud(canSpeak: false, cantListen: true))
+    let answer = LessonAnswer.listening(arrangedWords: ["Hello", "Hello"])
+    let miss = LessonStepResult(try XCTUnwrap(LessonGrading.grade(answer, step: spoken)))
+    XCTAssertEqual(miss.answerText, "Hello Hello")
+    var state = LessonPlayerState(lessonId: "lesson", steps: [spoken])
+    state.select(answer, for: "say")
+    state.resolve("say", result: miss)
+    XCTAssertTrue(state.isSelfCorrecting)
+    let fixed = LessonAnswer.listening(arrangedWords: ["Hello", "there!"])
+    state.select(fixed, for: "say")
+    XCTAssertFalse(state.isSelfCorrecting)
+    state.resolve(
+      "say", result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(fixed, step: spoken))))
+    XCTAssertEqual(state.currentResult?.isCorrect, true)
+    XCTAssertEqual(state.firstVerdicts, ["say": false])
+
+    let saved = LessonRunAnswer(stepId: "say", answeredAt: .now, answer: answer, result: miss)
+    var resumed = LessonPlayerState(lessonId: "lesson", steps: [spoken])
+    resumed.resume(from: [saved])
+    XCTAssertTrue(resumed.isSelfCorrecting)
+    XCTAssertEqual(resumed.currentAnswer, answer)
+    XCTAssertEqual(resumed.firstVerdicts, ["say": false])
+    resumed.tryAgain()
+    resumed.resolve("say", result: miss)
+    XCTAssertEqual(resumed.phase, .feedback)
+
+    var inFlight = LessonPlayerState(lessonId: "lesson", steps: [spoken])
+    inFlight.select(answer, for: "say")
+    inFlight.startRun(runId: "run", answers: [saved], keepsScreen: true)
+    inFlight.resolve("say", result: miss)
+    XCTAssertEqual(inFlight.phase, .feedback, "A late first miss does not grant another retry")
+
+    var done = LessonPlayerState(lessonId: "lesson", steps: [spoken])
+    done.resume(from: [saved, saved])
+    XCTAssertEqual(done.phase, .completed)
   }
 
   func testBuiltLanguageAnswerGetsOneChanceToSelfCorrect() throws {
@@ -415,13 +493,119 @@ final class LessonPlayerStateTests: XCTestCase {
   }
 
   func testRunWithEveryScreenAnsweredIsReadyToFinish() throws {
-    var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
+    var state = LessonPlayerState(lessonId: "lesson", steps: [try step(check(id: "check"))])
 
     state.startRun(
       runId: "run", answers: [runAnswer("check", isCorrect: true)])
 
     XCTAssertEqual(state.phase, .completed)
     XCTAssertEqual(state.completion?.status, .ready)
+  }
+
+  func testSavedReadingKeepsTheGuessAndWorkedExampleWithoutSkippingAnEarlierCheck() throws {
+    let steps = try [guessHook, explanation, workedExample, check(id: "check"), summary].map {
+      try step($0)
+    }
+    var first = LessonPlayerState(lessonId: "lesson", steps: steps)
+    first.dontKnow("guess")
+    first.continueLesson()
+    first.continueLesson()
+    first.continueLesson()
+    let place = try XCTUnwrap(first.place())
+    let encoded =
+      try JSONSerialization.jsonObject(with: JSONEncoder().encode(place.guesses))
+      as? [[String: Any]]
+    XCTAssertTrue(encoded?.first?["optionId"] is NSNull)
+    first.goBack()
+    XCTAssertEqual(first.place(after: place), place)
+
+    var resumed = LessonPlayerState(lessonId: "lesson", steps: steps)
+    resumed.resume(from: [], place: place)
+    XCTAssertEqual(resumed.currentStep?.id, "worked")
+    XCTAssertEqual(resumed.revealed["worked"], 2)
+    resumed.goBack()
+    resumed.goBack()
+    XCTAssertEqual(resumed.currentResult?.correctAnswer, "Four")
+    XCTAssertTrue(resumed.reviewing)
+    XCTAssertEqual(resumed.answeredCount, 0)
+
+    first.continueLesson()
+    first.continueLesson()
+    let checked = first.place()
+    try answerCheck(&first, optionId: "right")
+    first.continueLesson()
+    let saved = [runAnswer("check", isCorrect: true)]
+    resumed.startRun(runId: "run", answers: [], place: first.place())
+    XCTAssertEqual(resumed.currentStep?.id, "check")
+    resumed.startRun(runId: "run", answers: saved, place: checked)
+    XCTAssertEqual(resumed.currentStep?.id, "summary")
+    resumed.goBack()
+    XCTAssertEqual(resumed.currentStep?.id, "check")
+    XCTAssertEqual(resumed.currentResult?.isCorrect, true)
+    resumed.startRun(runId: "run", answers: saved)
+    XCTAssertEqual(resumed.currentStep?.id, "summary")
+  }
+
+  func testAChallengeRestoresOnlyConfirmedChoicesUntilTheSavedVerdict() throws {
+    let steps = [try step(challenge), try step(summary)]
+    var first = LessonPlayerState(lessonId: "lesson", steps: steps)
+    first.continueLesson()
+    first.select(.challenge(choiceIds: ["bad"]), for: "challenge")
+    var resumed = LessonPlayerState(lessonId: "lesson", steps: steps)
+    resumed.resume(from: [], place: first.place())
+    XCTAssertEqual(resumed.revealed["challenge"], 1)
+    XCTAssertNil(resumed.currentAnswer)
+
+    first.continueLesson()
+    let place = try XCTUnwrap(first.place())
+    resumed.startRun(runId: "run", answers: [], place: place)
+    XCTAssertEqual(resumed.challengePicks("challenge"), ["bad"])
+    XCTAssertEqual(resumed.revealed["challenge"], 2)
+    XCTAssertNil(resumed.currentResult)
+    var stale = place
+    stale.challenges[0].choiceIds = ["gone"]
+    resumed.startRun(runId: "run", answers: [], place: stale)
+    XCTAssertNil(resumed.revealed["challenge"])
+    let ending = LessonStepResult(
+      isCorrect: true, answerText: "Ask", correctAnswer: nil, feedback: "Shipped.")
+    resumed.startRun(
+      runId: "run",
+      answers: [
+        LessonRunAnswer(
+          stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ["good"]),
+          result: ending)
+      ], place: place)
+    XCTAssertEqual(resumed.currentResult, ending)
+    XCTAssertEqual(resumed.challengePicks("challenge"), ["good"])
+  }
+
+  func testASampleReturnsAtTheSummaryAndARealAnswerReplacesIt() throws {
+    let steps = [try step(typedAnswer), try step(summary)]
+    var first = LessonPlayerState(lessonId: "lesson", steps: steps, hasMap: true)
+    first.dontKnow("typed")
+    first.continueLesson()
+    var resumed = LessonPlayerState(lessonId: "lesson", steps: steps, hasMap: true)
+    resumed.startRun(runId: "run", answers: [], place: first.place())
+    XCTAssertEqual(resumed.currentStep?.id, "summary")
+    XCTAssertEqual(resumed.skippedWritingStepIds, ["typed"])
+    XCTAssertEqual(resumed.answeredCount, 0)
+    resumed.goBack()
+    XCTAssertEqual(resumed.currentResult?.correctAnswer, "Because.")
+    XCTAssertTrue(resumed.reviewing)
+
+    first.continueLesson()
+    let result = LessonStepResult(
+      isCorrect: true, answerText: "Because", correctAnswer: nil, feedback: nil)
+    resumed.startRun(
+      runId: "run",
+      answers: [
+        LessonRunAnswer(
+          stepId: "typed", answeredAt: .now, answer: .typedAnswer(text: "Because"), result: result)
+      ], place: first.place())
+    XCTAssertEqual(resumed.phase, .map)
+    XCTAssertEqual(resumed.skippedWritingStepIds, [])
+    XCTAssertEqual(resumed.results["typed"], result)
+    XCTAssertEqual(resumed.answeredCount, 1)
   }
 
   func testRunStartedAfterAnAnswerKeepsTheLearnersScreen() throws {
@@ -550,6 +734,11 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.currentStep?.id, "numbered")
     XCTAssertEqual(state.currentStep?.image?.url, "https://example.com/a.png")
     XCTAssertEqual(state.notice, .pictureReady)
+    var reopened = LessonPlayerState(
+      lessonId: "lesson", steps: [try step(check(id: "check")), drawn, try step(summary)])
+    reopened.startRun(runId: "another", answers: saved, place: state.place())
+    XCTAssertEqual(reopened.currentStep?.id, "numbered")
+    XCTAssertEqual(reopened.notice, .pictureReady)
     XCTAssertEqual(state.phase, .playing)
   }
 
@@ -661,11 +850,12 @@ final class LessonPlayerStateTests: XCTestCase {
           result: ending)
       ])
 
-    state.goBack()
-
     XCTAssertEqual(state.currentStep?.id, "challenge")
     XCTAssertEqual(state.phase, .feedback)
     XCTAssertEqual(state.revealed["challenge"], 2, "its one decision and the ending")
+    state.continueLesson()
+    state.goBack()
+    XCTAssertEqual(state.currentResult, ending)
   }
 
   func testAHeldAnswerComesBackWithItsDeviceGradeUntilTheServerTakesIt() throws {
@@ -933,6 +1123,35 @@ final class LessonPlayerStateTests: XCTestCase {
 }
 
 final class LessonGradingTests: XCTestCase {
+  func testRepeatedTilesKeepTheirOwnSlotsAndRestoreOnlyOnce() throws {
+    let bank = try JSONDecoder().decode(
+      [LanguageExercise.WordOption].self,
+      from: Data(
+        #"[{"word":"Have","tileWord":"have"},{"word":"had"},{"word":"had"}]"#.utf8))
+    XCTAssertEqual(bank.slots(for: ["had", ""], picked: [2, nil]), [2, nil])
+    XCTAssertEqual(bank.slots(for: ["had", "had"], picked: []), [1, 2])
+    XCTAssertEqual(bank.slots(for: ["had", "had", "had"], picked: []), [1, 2, nil])
+    XCTAssertEqual(bank[0].tileWord, "have")
+    XCTAssertEqual(bank[0].word, "Have")
+  }
+
+  func testMarksKeepTheLongestInOrderMatchIncludingRepeatedWords() {
+    let expected = ["How", "much", "is", "the", "rent?"]
+    XCTAssertEqual(
+      LessonGrading.arrangedWordMarks(
+        ["how", "much", "the", "rent", "is"], expected: expected, isCorrect: false),
+      [true, true, true, true, false])
+    XCTAssertEqual(
+      LessonGrading.arrangedWordMarks(
+        ["a", "b", "a", "a"], expected: ["b", "a", "a"], isCorrect: false),
+      [false, true, true, true])
+    XCTAssertEqual(
+      LessonGrading.arrangedWordMarks(
+        ["al", "mercato", "sono", "andato"], expected: ["sono", "andato", "al", "mercato"],
+        isCorrect: false),
+      [false, false, true, true])
+  }
+
   func testMatchColumnsCreditsOneCorrectionOnlyOnTheWholeBoard() throws {
     let pairs = ["uno", "dos", "tres", "cuatro", "cinco"].enumerated().map {
       LessonAnswer.Pair(left: $0.element, right: String($0.offset + 1))
@@ -1271,12 +1490,15 @@ private let typedAnswer = teaching(
   content:
     #"{"question": "Why?", "basis": null, "keyPoints": ["size"], "sampleAnswer": "Because."}"#)
 
-private func spokenStep(_ id: String, listening: Bool = false) -> String {
+private func spokenStep(_ id: String, listening: Bool = false, dictation: Bool = true) -> String {
   let exercise =
     listening
     ? """
     , "listening": {"id": "listen", "position": 0, "kind": "listening", "content": {},
-      "sentence": null, "word": null, "wordBankOptions": [], "sentenceWordOptions": [],
+      "sentence": {"id": "s", "sentence": "\(dictation ? "Hello there!" : "Bonjour !")", "translation": "Hello there!",
+        "audioUrl": "https://example.test/hello.mp3", "distractors": [], "translationDistractors": [],
+        "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [], "readsItself": \(dictation)},
+      "word": null, "wordBankOptions": [{"word":"Hello"}, {"word":"Hello"}, {"word":"there!"}], "sentenceWordOptions": [],
       "readingPromptWords": [], "fillBlankOptions": [], "translationOptions": [],
       "vocabularyOptions": [], "matchColumnsRightItems": []}
     """ : ""
@@ -1721,8 +1943,19 @@ final class LessonPlayerHelpTests: XCTestCase {
     let numeric = typedAnswer.replacingOccurrences(
       of: "\"keyPoints\"", with: "\"acceptedAnswers\": [\"R$ 18\", \"18\"], \"keyPoints\"")
 
-    XCTAssertFalse(try step(numeric).isWriting)
+    let number = try step(numeric)
+    XCTAssertFalse(number.isWriting)
     XCTAssertTrue(try step(typedAnswer).isWriting)
+
+    var earlier = LessonPlayerState(
+      lessonId: "lesson", steps: [try step(typedAnswer), try step(summary)])
+    earlier.dontKnow("typed")
+    earlier.continueLesson()
+    var current = LessonPlayerState(lessonId: "lesson", steps: [number, try step(summary)])
+    current.resume(from: [], place: earlier.place())
+    XCTAssertEqual(current.currentStep?.id, "typed")
+    XCTAssertNil(current.currentResult)
+    XCTAssertTrue(current.skippedWritingStepIds.isEmpty)
   }
 
   func testLatePicturesReachTheScreensStillWaiting() throws {

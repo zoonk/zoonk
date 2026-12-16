@@ -11,7 +11,7 @@
   "testout_lessons_back_other": "8be581979188b8027d1032ac19c2804ae77e5240c51efdc7c7d2996615765100",
   "testout_lessons_left": "ce241bda43e9f566bc0b74d835edcdd7ca209d9c0083e03642c9041cae8d443e",
   "testout_lessons_off": "59aa6e39129a68f9380d13a308a336ebb99db19127c5d20d50a98e9aee22ddf6",
-  "testout_not_passed": "5347016b8176705b38f48094a0190d8efea084b8048bc9d296c515ba84db5955",
+  "testout_not_passed": "5bf183651e84f75a3fadf4940f0d14000a1dbc802a87e149483be8d32afe3243",
   "testout_not_passed_detail": "d6c50ab16cd4f02e4c55bc85210d4e31155f9e88ee0c3b19005237d48908aaae",
   "testout_nothing_to_skip": "18dc7fe1617c5106623e727451ff63bc9affd71fae93c9700d2e4eaae5d1f9b7",
   "testout_passed": "b9667fd7d8d8a36eab0e1815db99a90e99367ea753ea13afec132a365930b0e0",
@@ -22,7 +22,6 @@
   "testout_stopped": "0f5de885e8a49f4c0d09c10deb582476c59448196094a0e40bcb3ed67cfdace1",
   "testout_title": "ae6388c96bc781821b1e1925d27425cf34c35505fafdc625896e9918c9ea4f4b",
   "testout_writing": "27f38068717727fdf7dfd8f6e9a71962072f4a96c947603c6c3c68cf1ee2dd66",
-  "testout_writing_line": "5bb1402664d539c279a73eea5e51c352ea1689c223a694490734c1b17cbd81c3",
   "testout_writing_title": "234a8202c4d07e772cb72613e02486517b62e7e2bf28e6818e9d1fa57d5b7ea2"
 }
 -->
@@ -34,7 +33,6 @@
     <string name="testout_intro_detail">%1$sについての問題です。学習計画では、すでに知っている内容をスキップします。</string>
     <string name="testout_start">テストを始める</string>
     <string name="testout_writing">問題を作成しています</string>
-    <string name="testout_writing_line">出題するスキルを選んでいます…</string>
     <string name="testout_writing_title">テストを準備しています</string>
     <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
     <plurals name="testout_skips_lessons">
@@ -46,7 +44,7 @@
         <item quantity="other">%dレッスン</item>
     </plurals>
     <string name="testout_passed">テストに合格しました</string>
-    <string name="testout_not_passed">今はわからなくても大丈夫です</string>
+    <string name="testout_not_passed">次のレッスン</string>
     <!-- A test's result after the learner stopped it early. -->
     <string name="testout_stopped">回答を保存しました</string>
     <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->

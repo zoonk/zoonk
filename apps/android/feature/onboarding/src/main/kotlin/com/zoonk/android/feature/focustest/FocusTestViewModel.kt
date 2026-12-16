@@ -10,8 +10,10 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.setup.item
 import com.zoonk.android.feature.onboarding.setup.refreshed
 import com.zoonk.android.feature.placementtest.AskedStart
 import com.zoonk.android.feature.placementtest.TestVisit
@@ -19,14 +21,32 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.tap
 import com.zoonk.api.models.FocusTest
+import com.zoonk.api.models.FocusTestSitting
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlanChange
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import java.util.UUID
 
 /** The button a save started from, which shows it's busy while the other waits. */
 internal enum class Pressed { Main, Other }
+
+@Serializable
+internal data class FocusSubmission(
+    val answer: Answer?,
+    val durationMs: Long,
+    val answered: Long,
+)
+
+private data class FailedSubmission(
+    val key: String,
+    val sent: FocusSubmission,
+    val count: Int,
+)
+
+private val FocusTestPhase.Question.draftKey get() = "focus.unsent.${sitting.id}.${item.itemId}"
 
 /** The learner's answer to the checkpoint's proposed focus, and the change as it now stands. */
 internal data class ProposalAnswer(
@@ -62,7 +82,7 @@ internal class FocusTestViewModel(
 
     /** The button whose save failed on this visit. */
     private val failure = visit.outcome<Pressed>()
-    private val saveFailure = visit.outcome<Int>()
+    private val saveFailure = visit.outcome<FailedSubmission>()
     private val askedStart = AskedStart(visit)
 
     private var savedEntered by handle.saved { false }
@@ -86,7 +106,32 @@ internal class FocusTestViewModel(
         private set
 
     /** Answers or a stop that didn't save on this visit, said on the question they came from. */
-    val saveFailures get() = saveFailure.value ?: 0
+    val saveFailures get() = saveFailure.value?.count ?: 0
+
+    fun held(question: FocusTestPhase.Question) = saveFailure.value?.takeIf { it.key == question.draftKey }?.sent
+
+    suspend fun restore(question: FocusTestPhase.Question) {
+        val asked = visit.number
+        if (busy || held(question) != null) return
+        val sent = store.openDraft(question.draftKey, FocusSubmission.serializer())?.value?.first() ?: return
+        if (!busy && sent.answered == question.sitting.answered) {
+            saveFailure.send(asked, FailedSubmission(question.draftKey, sent, 1))
+        }
+    }
+
+    fun retry(question: FocusTestPhase.Question) {
+        val sent = held(question) ?: return
+        if (sent.answer == null) stop(question) else answer(question, sent.answer, sent.durationMs)
+    }
+
+    private fun failed(
+        asked: Int,
+        question: FocusTestPhase.Question,
+        sent: FocusSubmission,
+    ) {
+        val previous = if (held(question) == null) 0 else saveFailures
+        saveFailure.send(asked, FailedSubmission(question.draftKey, sent, previous + 1))
+    }
 
     /** The proposal accepted after its numbers moved, as it now stands: the result asks again with today's. */
     var repricedProposal by mutableStateOf<PlanChange?>(null)
@@ -123,7 +168,7 @@ internal class FocusTestViewModel(
             when (val started = store.startPlacementSitting(goalId)) {
                 is WriteOutcome.Done -> {
                     enter()
-                    started.value.sittingOver()?.let { close(asked) } ?: true
+                    started.value.sittingOver()?.let { close(asked, it) } ?: true
                 }
 
                 WriteOutcome.Obsolete -> {
@@ -161,17 +206,37 @@ internal class FocusTestViewModel(
         failure.clear()
         val asked = visit.number
         viewModelScope.launch {
-            when (val sent = store.answerPlacement(goalId, question.item.itemId, tap, durationMs)) {
+            val draft = store.openDraft(question.draftKey, FocusSubmission.serializer())
+            val submission = FocusSubmission(answer, durationMs, question.sitting.answered)
+            draft?.save(submission)
+            val attemptId = UUID.fromString(question.sitting.id)
+            when (val sent = store.answerPlacement(goalId, question.item.itemId, tap, durationMs, attemptId)) {
                 is WriteOutcome.Done -> {
+                    draft?.replace(submission, null)
                     saveFailure.clear()
                     // A sitting that's over closes in the same save; if that fails, its screen holds the retry.
-                    if (sent.value.placement.sittingOver() != null && !close(asked)) failure.send(asked, Pressed.Main)
+                    val ended = sent.value.placement.sittingOver()
+                    if (ended?.id == question.sitting.id && !close(asked, ended)) failure.send(asked, Pressed.Main)
                 }
 
                 WriteOutcome.Obsolete -> {}
 
                 else -> {
-                    saveFailure.send(asked, saveFailures + 1)
+                    val current =
+                        if (check()) {
+                            store.placements[goalId]
+                                .state.value.value
+                        } else {
+                            null
+                        }
+                    if (current == null ||
+                        (current.focusTest?.sitting?.id == question.sitting.id && current.next?.item()?.itemId == question.item.itemId)
+                    ) {
+                        failed(asked, question, submission)
+                    } else {
+                        draft?.replace(submission, null)
+                        saveFailure.clear()
+                    }
                 }
             }
             answering = false
@@ -179,21 +244,32 @@ internal class FocusTestViewModel(
     }
 
     /** "Stop and use my answers": closes the sitting with what it has. */
-    fun stop() {
+    fun stop(question: FocusTestPhase.Question) {
         if (busy) return
         answering = true
         val asked = visit.number
         viewModelScope.launch {
-            if (!close(asked)) saveFailure.send(asked, saveFailures + 1)
+            val draft = store.openDraft(question.draftKey, FocusSubmission.serializer())
+            val submission = FocusSubmission(null, 0, question.sitting.answered)
+            draft?.save(submission)
+            if (!close(asked, question.sitting)) {
+                failed(asked, question, submission)
+            } else {
+                draft?.replace(submission, null)
+                saveFailure.clear()
+            }
             answering = false
         }
     }
 
     /** "See my result" on a sitting that's over. */
-    fun finish() = save(Pressed.Main) { close(it) }
+    fun finish(sitting: FocusTestSitting) = save(Pressed.Main) { close(it, sitting) }
 
     /** A learner who never started has nothing to close on a plan that's already theirs. */
-    fun leave(closes: Boolean) = save(Pressed.Other) { if (closes) close(it) else handBack(it) }
+    fun leave(
+        closes: Boolean,
+        sitting: FocusTestSitting? = null,
+    ) = save(Pressed.Other) { if (closes) close(it, sitting) else handBack(it) }
 
     fun done() = save(Pressed.Main) { handBack(it) }
 
@@ -240,9 +316,27 @@ internal class FocusTestViewModel(
     }
 
     /** Closing applies the answers; a test that still has none is only skipped, and the host moves on. */
-    private suspend fun close(asked: Int): Boolean {
-        val finished = store.finishPlacement(goalId, fromScratch = false)
-        if (finished !is WriteOutcome.Done) return finished == WriteOutcome.Obsolete
+    private suspend fun close(
+        asked: Int,
+        sitting: FocusTestSitting?,
+    ): Boolean {
+        val finished =
+            store.finishPlacement(
+                goalId,
+                fromScratch = false,
+                attemptId = sitting?.let { UUID.fromString(it.id) },
+                answered = sitting?.answered ?: 0L,
+            )
+        if (finished == WriteOutcome.Obsolete) return true
+        if (finished !is WriteOutcome.Done) {
+            if (!check()) return false
+            val current =
+                store.placements[goalId]
+                    .state.value.value
+                    ?.focusTest
+                    ?.sitting
+            return current?.id != sitting?.id || current?.answered != sitting?.answered
+        }
         val test = finished.value.focusTest?.takeIf { it.checkpoint != null } ?: return handBack(asked)
         entered = false
         savedEntered = false

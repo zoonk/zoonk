@@ -93,7 +93,7 @@ function PreviewActions({
     <>
       {failed && (
         <p className="text-destructive-text text-sm" role="alert">
-          {t("The call didn't start. Try again in a moment.")}
+          {t("The call didn’t start. Try again in a moment.")}
         </p>
       )}
       <TaskActions>

@@ -14,6 +14,7 @@ import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
+import { getPlanFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
@@ -104,7 +105,7 @@ function useFocusTestSuggestionActions(goalId: string) {
         return false;
       }
 
-      router.push("/focus-test");
+      router.push(getPlanFocusTestHref(goalId));
       return true;
     },
   };
@@ -125,6 +126,10 @@ function useShownNext({ read, refresh }: { read: GoalNext; refresh: () => void }
   return { next: came?.from === read ? came.next : read, onNext };
 }
 
+function opensUpNext(stop: GoalStop): boolean {
+  return Boolean(stop.hold) || (stop.kind === "mock" && stop.status === "todo");
+}
+
 /**
  * A written lesson, or one under way, opens its own page at once, which starts it there. One a limit
  * holds opens Up next, which says when more come back.
@@ -142,7 +147,7 @@ function toStopOpen({
 }): StopOpen {
   const { goal } = today;
 
-  if (stop.hold) {
+  if (opensUpNext(stop)) {
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
   }
 
@@ -174,7 +179,26 @@ export function TodayClient({
   const taps = useStopTaps({ goalId, learner: userId, onNext });
 
   const focusTestActions = useFocusTestSuggestionActions(goalId);
-  const missionLinks = useMissionLinks({ goalId, openStop: taps.startStop });
+
+  const missionLinks = useMissionLinks({
+    goalId,
+    openStop: (request) => {
+      const { setId, stopKey } = request;
+
+      const stop =
+        next.status === "set" && next.set.id === setId
+          ? next.set.stops.find((item) => item.key === stopKey)
+          : null;
+
+      if (stop && opensUpNext(stop)) {
+        router.push(getSessionHref({ goalId, limit: null, stopKey }));
+        return Promise.resolve(true);
+      }
+
+      return taps.startStop(request);
+    },
+  });
+
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
 

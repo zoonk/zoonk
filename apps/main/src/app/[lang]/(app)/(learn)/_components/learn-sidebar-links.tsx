@@ -77,9 +77,20 @@ function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-type SidebarLinkProps = { count?: number; label: string; menu: SidebarMenu };
+type SidebarLinkProps = {
+  count?: number;
+  icon?: React.ReactNode;
+  label: string;
+  menu: SidebarMenu;
+};
 
-function SidebarLinkView({ count, current, label, menu }: SidebarLinkProps & { current: boolean }) {
+function SidebarLinkView({
+  count,
+  current,
+  icon,
+  label,
+  menu,
+}: SidebarLinkProps & { current: boolean }) {
   const { icon: Icon, url: href } = getMenu(menu);
 
   const countMark = Boolean(count) && <span className={SIDEBAR_COUNT_CLASS}>{count}</span>;
@@ -99,7 +110,7 @@ function SidebarLinkView({ count, current, label, menu }: SidebarLinkProps & { c
         data-slot="sidebar-item"
         href={href}
       >
-        <Icon aria-hidden="true" />
+        {icon ?? <Icon aria-hidden="true" />}
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {countMark}
       </Link>

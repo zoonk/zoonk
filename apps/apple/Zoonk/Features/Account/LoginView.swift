@@ -52,21 +52,7 @@ struct LoginView: View {
                 tableName: "Account",
                 comment: "Email sign-in button label"
               )
-              .fixedSize(horizontal: false, vertical: true)
-              .multilineTextAlignment(.center)
             }
-            .typeStyle(.body.weight(.medium))
-            .padding(.horizontal, 16)
-            .wholeButtonLabel()
-            .authenticationButtonFrame()
-            .foregroundStyle(.tint)
-            .background(.background)
-            .overlay {
-              RoundedRectangle(cornerRadius: authenticationButtonCornerRadius)
-                .strokeBorder(Color(.input), lineWidth: 1)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: authenticationButtonCornerRadius))
-            .contentShape(RoundedRectangle(cornerRadius: authenticationButtonCornerRadius))
           }
           .buttonStyle(AuthenticationButtonStyle())
         }
@@ -122,48 +108,53 @@ struct LoginView: View {
   private func linked(_ title: AttributedString, to url: URL) -> AttributedString {
     var link = title
     link.link = url
-    link.underlineStyle = .single
+    link.underlineStyle = .softLink
     return link
   }
 }
 
 struct AccountFailureMessage: View {
   let failure: AccountFailure?
+  var alignment: TextAlignment = .center
 
   @ViewBuilder
   var body: some View {
     if let failure {
       FailureLine(
-        message: message(for: failure), systemImage: "exclamationmark.circle",
+        message: Self.message(for: failure), systemImage: "exclamationmark.circle",
         reports: failure.shown
       )
       .typeStyle(.note)
-      .multilineTextAlignment(.center)
+      .multilineTextAlignment(alignment)
       .accessibilityElement(children: .combine)
     }
   }
 
-  private func message(for failure: AccountFailure) -> LocalizedStringResource {
+  static func message(for failure: AccountFailure) -> LocalizedStringResource {
     switch failure {
     case .emailCodeDelivery:
       LocalizedStringResource(
-        "We couldn't send the code. Try again or email hello@zoonk.com.",
+        "We couldn’t send the code. Try again or email hello@zoonk.com.",
         table: "Account",
         comment: "Generic email verification code delivery failure")
     case .accountDeletion:
       LocalizedStringResource(
-        "We couldn't delete your account. Try again or email hello@zoonk.com.",
+        "We couldn’t delete your account. Try again or email hello@zoonk.com.",
         table: "Account")
     case .accountMismatch:
       LocalizedStringResource(
         "That code is for another account. Send a new code.",
         table: "Account",
         comment: "Error shown when an account deletion code belongs to a different account")
+    case .expiredCode:
+      LocalizedStringResource("This code expired.", table: "Account")
+    case .lockedCode:
+      LocalizedStringResource("Too many wrong tries.", table: "Account")
     case .invalidCode:
       LocalizedStringResource(
-        "That code isn't right. Try again.",
+        "That code isn’t right. Try again.",
         table: "Account",
-        comment: "Error shown when an email verification code is invalid or expired")
+        comment: "Error shown when an email verification code is incorrect")
     case .invalidEmail:
       LocalizedStringResource(
         "Enter a valid email address.",
@@ -171,7 +162,7 @@ struct AccountFailureMessage: View {
         comment: "Error shown when an email address is invalid")
     case .disposableEmail:
       LocalizedStringResource(
-        "Temporary email addresses don't work here. Use another email.",
+        "Temporary email addresses don’t work here. Use another email.",
         table: "Account",
         comment: "Temporary inbox rejection; persistent privacy aliases remain supported")
     case .network:
@@ -180,7 +171,7 @@ struct AccountFailureMessage: View {
         table: "Account")
     case .rateLimited:
       LocalizedStringResource(
-        "Too many tries. Wait a minute, then try again.",
+        "Too many tries. Try again in a minute.",
         table: "Account",
         comment: "Error shown when sign-in attempts are temporarily rate limited")
     case .usernameTaken:
@@ -195,7 +186,7 @@ struct AccountFailureMessage: View {
         comment: "Error shown when profile information is invalid")
     case .signIn:
       LocalizedStringResource(
-        "We couldn't log you in. Try again or email hello@zoonk.com.",
+        "We couldn’t log you in. Try again or email hello@zoonk.com.",
         table: "Account",
         comment: "Generic sign-in failure message")
     }

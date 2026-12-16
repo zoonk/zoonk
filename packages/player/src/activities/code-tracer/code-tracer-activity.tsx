@@ -61,14 +61,14 @@ function RunHint({
   const className = cn("text-muted-foreground text-xs", isHeld && "invisible");
 
   if (!isLastStep) {
-    return asksAhead && <p className={className}>{t("We'll stop for you to predict a value.")}</p>;
+    return asksAhead && <p className={className}>{t("We’ll stop for you to predict a value.")}</p>;
   }
 
   return (
     <p className={className}>
       {isExploring
-        ? t("That's the whole run.")
-        : t("That's the whole run. Check your predictions when you're ready.")}
+        ? t("That’s the whole run.")
+        : t("That’s the whole run. Check your predictions when you’re ready.")}
     </p>
   );
 }
@@ -246,7 +246,7 @@ export function CodeTracerActivity({
           <p className={cn("text-muted-foreground text-xs", isChecked && "invisible")}>
             {predictions[String(asked.index)] === undefined
               ? t("Predict first. Then step forward to see what happens.")
-              : t("Step forward to see if you're right.")}
+              : t("Step forward to see if you’re right.")}
           </p>
         </div>
       )}

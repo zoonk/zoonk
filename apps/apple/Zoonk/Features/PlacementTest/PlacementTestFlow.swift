@@ -66,6 +66,7 @@ struct PlacementTestFlow: View {
           .onAppear(perform: openOnAppear)
       }
     }
+    .trackQuestionTime($shownAt)
     .onDisappear {
       tasks.cancel()
       undoRequest.leave()
@@ -234,7 +235,7 @@ struct PlacementTestFlow: View {
         label: isOnboarding
           ? Text("Skip", tableName: "Onboarding", comment: "Skips an optional onboarding question")
           : Text(PlacementTestCopy.notNow),
-        note: isOnboarding ? Text(PlacementWaitScreen.laterNote) : nil,
+        note: isOnboarding ? PlacementWaitScreen.laterNote : nil,
         isBusy: pressed == .other, failed: failed
       ) {
         save(.other) { try await leave(attemptId: nil) }
@@ -353,7 +354,7 @@ struct PlacementTestFlow: View {
       do {
         result = try await store.answerPlacement(
           goalID: goalID, itemID: asked.question.itemId, answer: answer,
-          duration: .milliseconds(sent.durationMs), attempt: asked.attempt)
+          duration: .milliseconds(sent.durationMs), attemptID: asked.attempt.id)
       } catch is CancellationError {
         return
       } catch {

@@ -54,29 +54,33 @@ function useMockStatusNote(): React.ReactNode {
   const { runner } = useMockScreen();
   const slowLine = useSlowLine();
   const saved = runner.saveStatus === "saved";
-  // A hand-in that timed out waiting on saves that keep failing is that one failure, told once.
-  const failed =
-    runner.error && runner.saveStatus !== "retrying" && runner.saveStatus !== "refused";
+  const resending = runner.saveStatus === "resending";
 
-  if (runner.saveStatus === "retrying") {
+  if (runner.saveStatus === "retrying" || resending) {
     return (
       <div className="flex items-center gap-2" role="status">
         <span className="text-destructive-text min-w-0 flex-1 text-start">
-          {t("Try again before you move on")}
+          {t("Your answer isn’t saved yet")}
         </span>
-        <Button className="shrink-0" onClick={runner.retrySaves} size="sm" variant="outline">
+        <Button
+          busy={resending}
+          className="shrink-0"
+          onClick={runner.retrySaves}
+          size="sm"
+          variant="outline"
+        >
           {t("Try again")}
         </Button>
       </div>
     );
   }
 
-  if (failed) {
+  if (runner.error && runner.saveStatus !== "refused") {
     return (
       <p className="text-destructive-text" role="alert">
         {saved
-          ? t("That didn't go through. Your answers are saved. Try again in a moment.")
-          : t("That didn't go through. Try again in a moment.")}
+          ? t("That didn’t go through. Your answers are saved. Try again in a moment.")
+          : t("That didn’t go through. Try again in a moment.")}
       </p>
     );
   }
@@ -86,7 +90,7 @@ function useMockStatusNote(): React.ReactNode {
       <p className="text-destructive-text" role="alert">
         {t({
           description: "During a mock exam: one of the learner's answers couldn't be saved.",
-          message: "An answer wasn't saved.",
+          message: "An answer wasn’t saved.",
         })}
       </p>
     );

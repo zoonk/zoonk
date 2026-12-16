@@ -31,6 +31,7 @@ fun PlanChangeSummary(
     modifier: Modifier = Modifier,
 ) {
     val undone = change.status == PlanChange.Status.UNDONE
+    val title = if (undone) stringResource(R.string.plan_change_undone) else planChangeSentence(change)
 
     Row(
         modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -43,11 +44,11 @@ fun PlanChangeSummary(
         )
         Column(Modifier.alignByBaseline(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = if (undone) stringResource(R.string.plan_change_undone) else planChangeSentence(change),
+                text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
             )
-            if (!undone) PlanEffectDiff(change.effect)
+            if (!undone) PlanEffectDiff(change.effect, title = title)
         }
     }
 }

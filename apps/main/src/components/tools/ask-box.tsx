@@ -25,7 +25,7 @@ import { ToolAttachmentsSlot } from "./use-tool-attachments";
 
 type Refusal = Exclude<CreateGoalsOutcome, { status: "created" }>;
 
-const LINK_CLASS = "text-foreground font-medium underline underline-offset-4";
+const LINK_CLASS = "text-foreground font-medium soft-link";
 
 const limitNotice = createOnDemand(() => import("./tool-limit-notice"));
 
@@ -62,7 +62,7 @@ function Refused({ refusal }: { refusal: Refusal }) {
     <LimitLine limit={refusal} />
   ) : (
     <p className="text-destructive-text text-sm" role="alert">
-      {t("We couldn't send your question. Try again.")}
+      {t("We couldn’t send your question. Try again.")}
     </p>
   );
 }

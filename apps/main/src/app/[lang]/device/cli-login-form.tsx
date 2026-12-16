@@ -2,6 +2,7 @@
 
 import { COLUMN_CONTENT_CLASS } from "@/components/public/column-screen";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { Page } from "@zoonk/learn/_components/page";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
@@ -28,8 +29,8 @@ function CodeReadout({ userCode }: { userCode: string }) {
   const t = useExtracted("deviceLogin");
 
   return (
-    <div className="flex justify-center">
-      <p className="rounded-xl border px-6 py-3 font-mono text-3xl font-medium tracking-[0.2em] sm:text-4xl">
+    <div className="@container flex justify-center">
+      <p className="max-w-full rounded-xl border px-6 py-3 font-mono text-3xl font-medium tracking-[0.2em] wrap-anywhere sm:text-4xl @max-xs:px-3 @max-xs:text-xl @max-xs:tracking-normal">
         <span className="sr-only">{t("Check that it matches the code in your terminal.")} </span>
         {userCode}
       </p>
@@ -132,7 +133,7 @@ function FailureNote({ failure, id }: { failure: CliLoginFailure; id: string }) 
 
   const messages: Record<CliLoginFailure, string> = {
     expired: t("This code has expired. Run {command} again for a new one.", values),
-    failed: t("That didn't work. Try again in a moment."),
+    failed: t("That didn’t work. Try again in a moment."),
     tooMany: t(
       "Too many tries from this network. Wait 30 minutes, then run {command} again.",
       values,
@@ -158,7 +159,7 @@ function Outcome({ email, outcome }: { email: string; outcome: CliLoginOutcome }
   const text: Record<CliLoginOutcome, { body: string; title: string }> = {
     approved: {
       body: t("Go back to your terminal. The CLI is ready to use."),
-      title: t("You're logged in"),
+      title: t("You’re logged in"),
     },
     denied: {
       body: t("The CLI got no access. You can close this page."),
@@ -166,7 +167,7 @@ function Outcome({ email, outcome }: { email: string; outcome: CliLoginOutcome }
     },
     needsStaff: {
       body: t(
-        "The CLI got no access, because {email} isn't a staff account. Log in with your staff account, then run {command} again.",
+        "The CLI got no access, because {email} isn’t a staff account. Log in with your staff account, then run {command} again.",
         { command: LOGIN_COMMAND, email },
       ),
       title: t("This login needs a Zoonk staff account"),
@@ -219,7 +220,7 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
 
   return (
     <form action={formAction} className="contents">
-      <div className={cn(COLUMN_CONTENT_CLASS, "flex flex-1 flex-col gap-8")}>
+      <Page className={cn(COLUMN_CONTENT_CLASS, "flex-1 gap-8")}>
         {userCode ? (
           <CodeReadout userCode={userCode} />
         ) : (
@@ -238,10 +239,10 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
           {t({
             description:
               "The warning above Deny and Approve on the CLI login page: someone may have sent the learner this link to get into their account.",
-            message: "Didn't start this login? Deny it.",
+            message: "Didn’t start this login? Deny it.",
           })}
         </p>
-      </div>
+      </Page>
 
       <BottomBar note={failed && <FailureNote failure={failed.failure} id={errorId} />}>
         <DecisionButtons approveId={approveId} hasCode={Boolean(code.trim())} />

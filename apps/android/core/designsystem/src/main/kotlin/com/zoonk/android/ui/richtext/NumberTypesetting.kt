@@ -20,6 +20,7 @@ private val STATE_CODE = Regex(",\\s\\p{Lu}{2},?\\s$")
 
 private fun isPostalCode(before: String) = POSTAL_LABEL.containsMatchIn(before) || STATE_CODE.containsMatchIn(before)
 
+private val DIGIT_GROUPS = Regex("\\b[1-9][0-9]{0,2}(?: [0-9]{3})+\\b")
 private val NUMBER_THEN_WORD = Regex("(?<=[0-9])[ \t]+(?=[\\p{L}%°])")
 
 /** A sign and its amount, apart by a space or by the no-break space a question's text already keeps them with. */
@@ -77,7 +78,8 @@ internal fun typesetNumbers(
     text: String,
     group: Boolean = true,
 ): String {
-    val together = text.replace(NUMBER_THEN_WORD, NBSP)
+    val grouped = text.replace(DIGIT_GROUPS) { it.value.replace(" ", NBSP) }
+    val together = grouped.replace(NUMBER_THEN_WORD, NBSP)
     if (!group) return typesetMoney(locale, together)
 
     val grouping = NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = true }

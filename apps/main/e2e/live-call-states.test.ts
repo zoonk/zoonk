@@ -480,7 +480,7 @@ test.describe("Live call server states", () => {
 
       await leaveAndReturn({ learner, page, url });
 
-      await expect(callAlert(page)).toContainText("The call didn't connect");
+      await expect(callAlert(page)).toContainText("The call didn’t connect");
 
       await closeBehavior({ mode: "confirm", request, sessionId: original.providerSessionId });
 
@@ -493,7 +493,7 @@ test.describe("Live call server states", () => {
       expect(actions.end).toContain(cancelled.id);
       expect(actions.sdp).toHaveLength(0);
       expect(actions.complete).toHaveLength(0);
-      await expect(callAlert(page)).toContainText("The call didn't connect");
+      await expect(callAlert(page)).toContainText("The call didn’t connect");
 
       await expect(
         prisma.liveCallConnection.findUnique({ where: { id: original.id } }),

@@ -9,17 +9,15 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { formatClock } from "../../_utils/clock";
+import { type usePoll } from "../../_utils/use-poll";
 import {
   SpeechFailedNote,
   SpeechStatusIcon,
-  canRetrySpeech,
   useSpeechActionLabel,
-  withoutFailure,
 } from "../../speech/speech-parts";
 import { type PlaybackTime } from "../../speech/speech-player-provider";
 import { type useSpokenAudio } from "../../speech/use-spoken-audio";
@@ -28,7 +26,6 @@ import { LevelBar } from "../level-bar";
 import { LISTENING_RATE, toHeardLengthMs } from "./level-test-phase";
 
 type ReadyTest = Extract<LanguageLevelTestView, { status: "ready" }>;
-type LevelView = ReadyTest["levels"][number];
 type TestQuestion = Extract<ReadyTest["next"], { kind: "question" }>["question"];
 
 function MessageLine({
@@ -59,22 +56,23 @@ function MessageLine({
 export function ListeningMessage({
   language,
   onHeard,
-  pending,
+  poll,
   question,
   speech,
 }: {
   language: string;
   onHeard: () => void;
-  pending: boolean;
+  poll: ReturnType<typeof usePoll>;
   question: TestQuestion;
   speech: ReturnType<typeof useSpokenAudio>;
 }) {
   const t = useExtracted();
   const [played, setPlayed] = useState(false);
   const [time, setTime] = useState<PlaybackTime | null>(null);
-  // A limit a retry can't lift leaves the button as play: pressing it again wouldn't help.
-  const canRetry = speech.state.status !== "failed" || canRetrySpeech(speech.state.limit);
-  const buttonState = canRetry ? speech.state : withoutFailure(speech.state);
+  const pending = question.audioPending && poll.status === "polling";
+  // No recording, and none on its way or the reads stopped: the button reads the test again.
+  const retryRead = !question.audio && !pending;
+  const buttonState = retryRead ? { limit: null, status: "failed" as const } : speech.state;
   const { status } = buttonState;
   const playing = status === "playing";
 
@@ -84,23 +82,28 @@ export function ListeningMessage({
   );
 
   const play = () => {
+    if (retryRead) {
+      poll.restart();
+      return;
+    }
+
+    if (!question.audio) {
+      return;
+    }
+
     setPlayed(true);
 
     speech.speak({
       onDone: onHeard,
       onTime: setTime,
       rate: LISTENING_RATE,
-      segments: [{ audioUrl: question.audio?.url ?? null, text: question.passage }],
+      segments: [{ audioUrl: question.audio.url, text: null }],
     });
   };
 
   const toggle = status === "loading" || playing ? speech.cancel : play;
 
-  const audioKey = useAudioKey(() => (speech.isAvailable && !pending ? toggle() : false));
-
-  if (!speech.isAvailable) {
-    return <p lang={language}>{question.passage}</p>;
-  }
+  const audioKey = useAudioKey(() => (pending ? false : toggle()));
 
   return (
     <div className="flex flex-col gap-3" data-slot="listening-message">
@@ -135,51 +138,10 @@ export function ListeningMessage({
       </div>
 
       {/* The row's button is the retry, so the note brings no second one. */}
-      {speech.state.status === "failed" && (
-        <SpeechFailedNote language={language} limit={speech.state.limit} />
+      {buttonState.status === "failed" && (
+        <SpeechFailedNote language={language} limit={buttonState.limit} />
       )}
     </div>
-  );
-}
-
-/**
- * What follows the rows in their group (what the test skipped) is about every row, so a hairline
- * closes the rows over it: right under the last row, it would read as that row's own line.
- */
-function LevelRows({ children }: { children: React.ReactNode }) {
-  return (
-    <ul className="border-border grid grid-cols-[auto_1fr_auto] items-center gap-x-4 not-last:border-b">
-      {children}
-    </ul>
-  );
-}
-
-function LevelRow({
-  bar,
-  label,
-  muted = false,
-  skill,
-}: {
-  bar: React.ReactNode;
-  label: string;
-  muted?: boolean;
-  skill: LevelView["skill"];
-}) {
-  const skillName = useSkillName();
-
-  return (
-    <li className="border-border col-span-3 grid min-h-11 grid-cols-subgrid items-center border-t py-2.5 first:border-t-0">
-      <span className="text-sm font-medium">{skillName(skill)}</span>
-      {bar}
-      <span
-        className={cn(
-          "text-end text-xs whitespace-nowrap tabular-nums",
-          muted ? "text-muted-foreground" : "font-mono font-medium",
-        )}
-      >
-        {label}
-      </span>
-    </li>
   );
 }
 
@@ -215,35 +177,99 @@ export function useLevelRangeFacts() {
 
 const RANGE_SKILLS = ["reading", "listening"] as const;
 
-const NO_BANDS = { high: -1, low: -1 };
-
-/** Both skills, always: one the test didn't finish says so instead of showing a level. */
-export function LevelRanges({ ranges }: { ranges: LevelTestRanges }) {
+export function useLevelLabel() {
   const t = useExtracted();
 
+  const names = {
+    A1: t("Beginner"),
+    A2: t("Elementary"),
+    B1: t("Intermediate"),
+    B2: t("Upper intermediate"),
+    C1: t("Advanced"),
+    C2: t("Proficient"),
+  };
+
+  return (level: keyof typeof names) => `${level} (${names[level]})`;
+}
+
+export function LevelRanges({
+  ranges,
+  startLevel,
+  startingSkill,
+}: {
+  ranges: LevelTestRanges;
+  startLevel?: string;
+  startingSkill?: "reading" | "listening";
+}) {
+  const t = useExtracted();
+  const skillName = useSkillName();
+  const label = useLevelLabel();
+
+  function startDescription(skill: (typeof RANGE_SKILLS)[number]) {
+    return skill === "reading"
+      ? t("Your reading answers set the starting level.")
+      : t("Your listening answers set the starting level.");
+  }
+
   return (
-    <LevelRows>
+    <dl>
+      {RANGE_SKILLS.map((skill) => {
+        const range = ranges[skill];
+
+        const description =
+          range &&
+          (range.low === range.high
+            ? label(range.low)
+            : t("{low} to {high}", { high: label(range.high), low: label(range.low) }));
+
+        return (
+          <div className="flex flex-col gap-1 py-3" key={skill}>
+            <dt className="text-muted-foreground text-sm">{skillName(skill)}</dt>
+            <dd className="flex flex-col gap-2 font-medium text-pretty">
+              {description ?? t("Not tested yet")}
+              {range && (
+                <LevelBar range={range} start={skill === startingSkill ? startLevel : undefined} />
+              )}
+              {range && skill === startingSkill && (
+                <span className="sr-only">{startDescription(skill)}</span>
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+export function SavedLevelRanges({ ranges }: { ranges: LevelTestRanges }) {
+  const t = useExtracted();
+  const skillName = useSkillName();
+
+  return (
+    <ul className="border-border col-span-full grid grid-cols-subgrid items-center not-last:border-b">
       {RANGE_SKILLS.map((skill) => {
         const range = ranges[skill];
 
         return (
-          <LevelRow
-            bar={
-              <LevelBar
-                range={
-                  range
-                    ? { high: CEFR_LEVELS.indexOf(range.high), low: CEFR_LEVELS.indexOf(range.low) }
-                    : NO_BANDS
-                }
-              />
-            }
+          <li
             key={skill}
-            label={range ? formatLevelRange(range) : t("Not tested yet")}
-            muted={!range}
-            skill={skill}
-          />
+            className="border-border col-span-full grid min-h-11 grid-cols-subgrid items-center gap-y-1.5 border-t py-2.5 first:border-t-0"
+          >
+            <span className="text-sm font-medium @max-[21rem]/levels:col-span-full">
+              {skillName(skill)}
+            </span>
+            <LevelBar range={range} />
+            <span
+              className={cn(
+                "text-end text-xs whitespace-nowrap tabular-nums",
+                range ? "font-mono font-medium" : "text-muted-foreground",
+              )}
+            >
+              {range ? formatLevelRange(range) : t("Not tested yet")}
+            </span>
+          </li>
         );
       })}
-    </LevelRows>
+    </ul>
   );
 }

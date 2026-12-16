@@ -26,16 +26,14 @@
   "speaking_show_more": "9644bcc7b59094f3ea665187583d4507f436dfe3d5fd388402e42b11d4ef66d8",
   "speaking_start_task": "f324ff0cfbea4a169d6e5afe47087d840655f591d67e7d3faeef771972d47305",
   "speaking_ticket": "c83136a2408654f475b561b78480c30e08797d4042f281e03a7e35ef93e41d36",
+  "speaking_title": "7581e6599dbb7206ea4041c3e0bf22c38454f744f241f57b959e285b89124019",
   "speaking_writing_mock": "9160f4401841bafaf31d1ccecf2c9f74c6f577720f50b33ffb3df0fc6c35b275",
-  "speaking_writing_mock_line_1": "4794d130bd1425a1c2eda751327bf48bf80c7ca2b96b632ee56903153a0092a4",
-  "speaking_writing_mock_line_2": "82510f929d22f3ddc756983a1ba3180dd321829265ce174ea2f4620f21432fb4",
-  "speaking_writing_mock_line_3": "6119f4c6bee421de4f3b311bced2ef96e9460419aa5fbcac16c08111615511ae",
-  "speaking_writing_mock_line_4": "63407f7c21b3e040994087e7361a7521503152d761f94c1eae308f0e7b1f9487",
-  "speaking_writing_mock_phase": "0e4a99e2aaf22c2ddc6cdaa42930881b856b5f41b892cdece9e1f5487a98a08e",
+  "speaking_writing_mock_phase": "0f52d52ebdb3dccb5d8d7ef50c8bf72e5a0024b079b17f108d44dd98641b186a",
   "speaking_your_calls": "d96646fb6a1740700469bdf9273be7a7bdfb59d5fbfff9dfffc8ff7375354df2"
 }
 -->
 <resources>
+    <string name="speaking_title">Práctica de expresión oral</string>
     <string name="speaking_section">Expresión oral</string>
     <string name="speaking_gate">Necesitas una suscripción para practicar expresión oral</string>
     <string name="speaking_official_format">Formato oficial</string>
@@ -57,10 +55,6 @@
     <string name="speaking_mock_start">Empezar</string>
     <string name="speaking_writing_mock">Preparando tu simulacro</string>
     <string name="speaking_writing_mock_phase">Preparando el guion del examinador</string>
-    <string name="speaking_writing_mock_line_1">Eligiendo a tu examinador…</string>
-    <string name="speaking_writing_mock_line_2">Preparando las preguntas del examinador…</string>
-    <string name="speaking_writing_mock_line_3">Ajustando las partes para que duren aproximadamente cinco minutos…</string>
-    <string name="speaking_writing_mock_line_4">Agregando frases de apoyo…</string>
     <string name="speaking_now">Llamar ahora</string>
     <string name="speaking_earlier">Unidades anteriores</string>
     <string name="speaking_your_calls">Tus llamadas</string>

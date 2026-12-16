@@ -3,6 +3,7 @@ import SwiftUI
 
 enum AppSheet: Hashable, Identifiable {
   case account(AccountPage? = nil)
+  case chooseFocus(goalId: String?)
   case feedback(screen: String)
   case examDateNote(label: String, text: String)
   case makeRoom(LearnerWaitingGoal)
@@ -317,6 +318,9 @@ final class AppRouter {
   }
 
   func present(_ sheet: AppSheet) {
+    if case .chooseFocus = sheet {
+      showRoot(of: .plan)
+    }
     self.sheet = sheet
   }
 

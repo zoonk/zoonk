@@ -20,6 +20,7 @@ class AppLinkTest {
             "/today" to AppRoute.Today,
             "/plan" to AppRoute.Plan(),
             "/plan?focus=choose" to AppRoute.Plan(focus = "choose"),
+            "/plan?focus=choose&goal=goal-1" to AppRoute.Plan(focus = "choose", focusGoalId = "goal-1"),
             "/buddy" to AppRoute.Buddy(),
             "/buddy?ask=What%20is%20osmosis%3F" to AppRoute.Buddy(ask = "What is osmosis?"),
             "/plan/biology" to AppRoute.Subject("biology"),
@@ -214,15 +215,14 @@ class AppLinkTest {
 
     @Test
     fun webPagesOpenInTheAppsLanguage() {
-        assertEquals("https://www.zoonk.com/privacy", AppLink.webUrl(AppRoute.Privacy, "en"))
+        assertEquals("https://www.zoonk.com/en/privacy", AppLink.webUrl(AppRoute.Privacy, "en"))
         assertEquals("https://www.zoonk.com/pt/terms", AppLink.webUrl(AppRoute.Terms, "pt"))
-        assertEquals("https://www.zoonk.com/blog", AppLink.webUrl(AppRoute.Blog, "ar"))
+        assertEquals("https://www.zoonk.com/terms", AppLink.webUrl(AppRoute.Terms, "ar"))
+        assertEquals("https://blog.zoonk.com", AppLink.webUrl(AppRoute.Blog, "en"))
     }
 
     @Test
-    fun anyPageOfMainHasItsUrlInTheAppsLanguage() {
-        assertEquals("https://www.zoonk.com/plan-link/abc", AppLink.webUrl("/plan-link/abc", "en"))
-        assertEquals("https://www.zoonk.com/pt/plan-link/abc", AppLink.webUrl("/plan-link/abc", "pt"))
-        assertEquals("https://www.zoonk.com/plan-link/abc", AppLink.webUrl("/plan-link/abc", "ar"))
+    fun sharedLinksLeaveTheLanguageToTheReader() {
+        assertEquals("https://www.zoonk.com/plan-link/abc", AppLink.shareUrl("/plan-link/abc"))
     }
 }

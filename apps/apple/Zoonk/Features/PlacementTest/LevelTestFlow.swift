@@ -15,16 +15,14 @@ enum LanguageTestPhase: Equatable {
   case finish(attemptID: String)
   case result(PlacementTestResult?)
 
-  /// A test opened from a read goes on where it stopped; onboarding comes back to its result;
-  /// otherwise the learner is offered the test.
-  init(opened test: LevelTest, onboarding: Bool) {
+  init(opened test: LevelTest, testOutFirst: Bool = false) {
     guard let attemptID = test.attemptId else {
       self = .offer(test)
       return
     }
 
     if let result = test.result, result.attemptId == attemptID {
-      self = onboarding ? .result(result) : .offer(test)
+      self = testOutFirst ? .offer(test) : .result(result)
     } else if test.status == .preparing {
       self = .preparing(attemptID: attemptID, generationID: nil)
     } else {
@@ -79,6 +77,7 @@ struct LevelTestFlow: View {
   @Environment(OnboardingStore.self) private var store
   @Environment(PlanStore.self) private var plans
   @State private var undoRequest = VisitRequest<Bool>()
+  @State private var savedTest: LevelTest?
   @State private var phase = LanguageTestPhase.loading
   @State private var pressed: FocusTestPress?
   @State private var failed = false
@@ -96,6 +95,7 @@ struct LevelTestFlow: View {
 
   var body: some View {
     content
+      .trackQuestionTime($shownAt)
       .task { await open() }
       .onDisappear {
         tasks.cancel()
@@ -141,25 +141,35 @@ struct LevelTestFlow: View {
       LevelTestQuestionScreen(
         question: question, selectsAll: selectsAll, number: number, total: total,
         canStop: canStop,
-        targetLanguage: targetLanguage, isSaving: isAnswering || pressed != nil,
+        isSaving: isAnswering || pressed != nil,
         failures: answerFailures, context: context, onReport: { showsSaveReport = true },
         onAnswer: { answer(question, attemptID: attemptID, with: $0, skips: $1) },
         onDeferAudio: {
           answer(question, attemptID: attemptID, with: .dontKnow, skips: false, defersAudio: true)
         },
-        onStop: { save(.other) { try await finish(attemptID) } }
+        onStop: { save(.other) { try await finish(attemptID) } },
+        onRetryAudio: {
+          var retry = question
+          retry.audioUnconfirmed = false
+          retry.audioPending = true
+          phase = .question(
+            attemptID: attemptID, retry, selectsAll: selectsAll, number: number,
+            total: total, canStop: canStop)
+        }
       )
-      .id(question.id)
+      .id("\(attemptID):\(question.id)")
       .onAppear {
         shownAt = .now
         visit.firstQuestion(context, number: number, sitting: attemptID).map(UsageAnalytics.track)
       }
-      .task(id: question.id) { await waitForAudio(question, attemptID: attemptID) }
+      .task(id: "\(question.id) \(question.audioPending) \(question.audioUnconfirmed)") {
+        await waitForAudio(question, attemptID: attemptID)
+      }
     case .finish(let attemptID):
       TestOutcome(
         title: Text(TestCopy.answersSaved),
         failureMessage: LocalizedStringResource(
-          "That didn't go through. Try again in a moment.", table: "Plan"),
+          "That didn’t go through. Try again in a moment.", table: "Plan"),
         isSaving: isAnswering || pressed != nil, failed: failed
       ) {
         save(.main) { try await finish(attemptID) }
@@ -169,9 +179,16 @@ struct LevelTestFlow: View {
       LanguageTestResultView(
         result: result, targetLanguage: targetLanguage, testOutLevel: testOutLevel,
         pressed: pressed, failed: failed, undo: undo, onboarding: isOnboarding,
-        appLanguage: appLanguage
+        appLanguage: appLanguage,
+        onRetake: savedTest.map { test in
+          {
+            savedTest = nil
+            phase = .offer(test)
+          }
+        }
       ) {
-        if !isOnboarding, undoRequest.outcome != true, let lesson = result?.nextLesson,
+        if !isOnboarding, savedTest == nil, undoRequest.outcome != true,
+          let lesson = result?.nextLesson,
           let onStartLesson
         {
           UsageAnalytics.track(.testLessonStarted(context, lessonID: lesson.id))
@@ -246,27 +263,16 @@ struct LevelTestFlow: View {
     GenerationWaitView(
       title: LocalizedStringResource(
         "Getting your test ready", table: "Onboarding"),
-      description: LocalizedStringResource(
-        "This takes a minute or two.", table: "Onboarding",
-        comment:
-          "Shown while the learner waits for their first questions to be prepared. “This” is the wait."
-      ),
       generationID: generationID,
       kind: .levelTestBank,
       restart: { try await store.prepareLevelTest(goalID: goalID) },
       readResult: { await read(attemptID: attemptID) },
-      trailing: {
-        if isOnboarding {
-          Section {
-            Text(PlacementWaitScreen.laterNote)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-              .listRowBackground(Color.clear)
-          }
-        }
-      }
+      leading: { EmptyView() }
     )
-    .bottomBar(note: failed && pressed == nil ? BarNote(TestCopy.saveFailure) : nil) {
+    .bottomBar(
+      note: PlacementWaitScreen.skipNote(
+        isOnboarding ? PlacementWaitScreen.laterNote : nil, failed: failed && pressed == nil)
+    ) {
       BusyButton(isBusy: pressed == .other, icon: isOnboarding ? .skip : nil) {
         save(.other) { try await leave() }
       } label: {
@@ -309,7 +315,8 @@ struct LevelTestFlow: View {
       case .read:
         let test = try await store.languageTest(goalID: goalID)
         total = test.total
-        phase = LanguageTestPhase(opened: test, onboarding: isOnboarding)
+        phase = LanguageTestPhase(opened: test, testOutFirst: testOutFirst && testOutLevel != nil)
+        if !isOnboarding, case .result = phase { savedTest = test }
       }
     } catch is CancellationError {
     } catch {
@@ -330,20 +337,44 @@ struct LevelTestFlow: View {
     return true
   }
 
+  /// A wait that ends on another question (another device moved the test on) shows where the
+  /// test is now, so the screen never keeps waiting on a question the test left.
   private func waitForAudio(_ question: LevelTest.Question, attemptID: String) async {
-    guard question.audioPending,
-      let shown = try? await question.waitingForAudio(read: {
+    guard question.audioPending, question.audio == nil, !question.audioUnconfirmed else {
+      return
+    }
+
+    let shown: LevelTest.Question?
+
+    do {
+      shown = try await question.waitingForAudio(read: {
         try await store.languageTest(goalID: goalID, attemptID: attemptID)
-      }),
-      case .question(_, let current, let selectsAll, let number, let total, let canStop) = phase,
-      current.id == shown.id
+      })
+    } catch {
+      return
+    }
+
+    guard !Task.isCancelled,
+      case .question(
+        let currentAttempt, let current, let selectsAll, let number, let total, let canStop) = phase,
+      currentAttempt == attemptID, current.id == question.id
     else {
       return
     }
 
-    phase = .question(
-      attemptID: attemptID, shown, selectsAll: selectsAll, number: number, total: total,
-      canStop: canStop)
+    if let shown {
+      phase = .question(
+        attemptID: attemptID, shown, selectsAll: selectsAll, number: number, total: total,
+        canStop: canStop)
+    } else if let test = try? await store.languageTest(goalID: goalID, attemptID: attemptID) {
+      try? await show(test, attemptID: attemptID)
+    } else {
+      var unconfirmed = current
+      unconfirmed.audioUnconfirmed = true
+      phase = .question(
+        attemptID: attemptID, unconfirmed, selectsAll: selectsAll, number: number, total: total,
+        canStop: canStop)
+    }
   }
 
   // MARK: - Saves
@@ -451,6 +482,24 @@ struct LevelTestFlow: View {
       defer { isAnswering = false }
 
       do {
+        if failedAnswer != nil {
+          let current = try await store.languageTest(goalID: goalID, attemptID: attemptID)
+          try Task.checkCancellation()
+          let opened = LanguageTestPhase(opened: current)
+          guard case .question(let id, let next, _, _, _, _) = opened, id == attemptID,
+            next.id == question.id
+          else {
+            failedAnswer = nil
+            answerFailures = 0
+            phase = opened
+            if !isOnboarding, case .result = opened { savedTest = current }
+            if case .finish(let id) = opened, id == attemptID {
+              try await finish(id)
+            }
+            return
+          }
+        }
+
         let skipped = if skips, case .dontKnow = answer { true } else { false }
         let test = try await store.answerLevelTest(
           goalID: goalID, questionID: question.id, answerIndex: answer.levelTestIndex,

@@ -26,7 +26,7 @@ struct QuestionBlockScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let run):
@@ -41,8 +41,7 @@ struct QuestionBlockScreen: View {
           label: LocalizedStringResource("Leave. Your answers are saved.", table: "Practice")
         ) { dismiss() }
       }
-      .navigationTitle(title)
-      .navigationBarTitleDisplayMode(.inline)
+      .taskTitle(Text(title), isShown: !title.isEmpty)
     }
     .task(id: session.authenticatedSession) { await read() }
   }
@@ -81,6 +80,7 @@ struct QuestionBlockScreen: View {
 }
 
 struct QuestionBlockView: View {
+  @Environment(\.scenePhase) private var scenePhase
   @Bindable var run: QuestionBlockRun
   let sessionId: String
   var onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)?
@@ -113,6 +113,7 @@ struct QuestionBlockView: View {
       } else {
         PracticeTaskLayout(
           isSpread: run.drillStage != .idea || run.drill?.lesson == nil,
+          hasPassage: run.question?.hasPassage == true,
           segments: run.state.segments, index: run.state.index,
           band: band(phase)
         ) {
@@ -128,6 +129,9 @@ struct QuestionBlockView: View {
           answer: run.draft,
           verdict: checked(phase).flatMap(\.verdict.sound))
       }
+    }
+    .onChange(of: scenePhase, initial: true) { _, phase in
+      run.setActive(phase == .active)
     }
     .onChange(of: phase) { _, phase in
       if case .finished(let completion) = phase {
@@ -168,7 +172,9 @@ struct QuestionBlockView: View {
 
   /// Main's `BlockMenu`: the question in view.
   private func reportTarget(_ phase: QuestionBlockPhase) -> FeedbackContext? {
-    guard let question = run.question, run.drillStage != .idea else { return nil }
+    guard let question = run.question, question.isBankQuestion, run.drillStage != .idea else {
+      return nil
+    }
 
     switch phase {
     case .answering, .checking, .answerFailed, .alreadyAnswered, .feedback:
@@ -193,8 +199,8 @@ struct QuestionBlockView: View {
         }
       }
     } else if let question = run.question {
-      if run.detail.isNetScored(question) {
-        NetScoreLine(tally: run.state.netTally)
+      if let tally = run.state.netTally(in: run.detail) {
+        NetScoreLine(tally: tally)
       }
 
       if let drill = run.drill, run.drillStage == .idea, let lesson = drill.lesson {
@@ -224,7 +230,8 @@ struct QuestionBlockView: View {
 
     return CheckedQuestion(
       answer: graded.answer, question: question, labels: run.detail.trueFalseLabels,
-      isCorrect: feedback.isCorrect, blank: feedback.blank, correctAnswer: feedback.correctAnswer,
+      isCorrect: feedback.isCorrect, blank: feedback.blank,
+      correctAnswer: feedback.formattedAnswer.map(PracticeAnswer.text) ?? feedback.correctAnswer,
       explanation: feedback.explanation,
       workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
   }
@@ -277,13 +284,11 @@ struct QuestionBlockView: View {
     case .alreadyAnswered:
       return Self.alreadyAnswered
     case .feedback:
-      guard let question = run.question, let checked = checked(phase) else {
+      guard let checked = checked(phase) else {
         return nil
       }
 
-      let tally: String? =
-        run.detail.isNetScored(question)
-        ? (run.state.netTally.line + [run.state.netTally.spokenScore]).joinedFacts() : nil
+      let tally = run.state.netTally(in: run.detail)?.facts.map(\.text).joinedFacts()
 
       return [checked.announcement, tally].compactMap(\.self).joined(separator: "\n")
     default:
@@ -332,28 +337,13 @@ struct QuestionBlockView: View {
     let question = run.question
     let checked = graded(phase) != nil
     let accepts = phase.acceptsAnswer
-    let answer = question?.answerToSubmit(run.draft)
+    let answer = run.draft?.complete
 
     PracticeActionRow {
-      if !checked, run.drill?.kind == .noGuessing {
-        QuestionDontKnowButton(
-          title: LocalizedStringResource(
-            "I'm not sure", table: "Practice"),
-          isBusy: phase.checking == .notSure,
-          isDisabled: !accepts, action: notSure
-        )
-        .practiceFocus(.notSure)
-      } else if !checked, let question,
-        question.format == .typed || question.checksEachPair
-          || (run.detail.isNetScored(question) && question.format != .trueFalse)
-      {
-        QuestionDontKnowButton(
-          title: LocalizedStringResource(
-            "I don't know yet", table: "Practice"),
-          isBusy: phase.checking == .notSure,
-          isDisabled: !accepts, action: notSure
-        )
-        .practiceFocus(.notSure)
+      if !checked {
+        PracticeNotSureButton(
+          drill: run.drill, question: question, netScored: run.detail.isNetScored(question),
+          isBusy: phase.checking == .notSure, isDisabled: !accepts, action: notSure)
       }
 
       let automatic = question?.checksEachPair == true
@@ -431,28 +421,38 @@ struct QuestionBlockView: View {
 }
 
 extension NetTally {
-  fileprivate var spokenScore: String {
-    let label = String(localized: "Score after wrong answers cancel right ones", table: "Practice")
-    return "\(label): \(net.formatted(.number.locale(.appLanguage)))"
-  }
+  fileprivate var facts: [FactSegments.Fact] {
+    var facts: [FactSegments.Fact] = []
+    if let scope {
+      let yes = String(localized: TrueFalseWords.label(isTrue: true, labels: scope))
+      let no = String(localized: TrueFalseWords.label(isTrue: false, labels: scope))
+      facts.append(.init(text: "\(yes)/\(no)"))
+    }
 
-  fileprivate var line: [String] {
-    [
-      right == 0
-        ? String(
-          localized: "0 right", table: "Practice",
-          comment: "A net-scored block with no right answers yet.")
-        : String(
-          localized: "\(right) right", table: "Practice",
-          locale: .appLanguage, comment: "A net-scored block's right answers so far."),
-      wrong == 0
-        ? String(
-          localized: "0 wrong", table: "Practice",
-          comment: "A net-scored block with no wrong answers yet.")
-        : String(
-          localized: "\(wrong) wrong", table: "Practice",
-          locale: .appLanguage, comment: "A net-scored block's wrong answers so far."),
-
+    return facts + [
+      .init(
+        text:
+          right == 0
+          ? String(
+            localized: "0 right", table: "Practice",
+            comment: "A net-scored block with no right answers yet.")
+          : String(
+            localized: "\(right) right", table: "Practice",
+            locale: .appLanguage, comment: "A net-scored block's right answers so far.")),
+      .init(
+        text:
+          wrong == 0
+          ? String(
+            localized: "0 wrong", table: "Practice",
+            comment: "A net-scored block with no wrong answers yet.")
+          : String(
+            localized: "\(wrong) wrong", table: "Practice",
+            locale: .appLanguage, comment: "A net-scored block's wrong answers so far.")),
+      .init(
+        text: String(
+          localized: "net \(net.formatted(.number.locale(.appLanguage)))", table: "Practice",
+          comment: "Right answers minus wrong answers in a net-scored block."),
+        color: Color(.foreground)),
     ]
   }
 }
@@ -462,23 +462,15 @@ private struct NetScoreLine: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      LabeledContent {
-        Text(tally.net, format: .number)
-          .typeStyle(.data)
-      } label: {
-        Text("Score after wrong answers cancel right ones", tableName: "Practice")
-      }
-
-      FactSegments(tally.line)
+      FactSegments(facts: tally.facts)
         .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
 
-      Text(
-        "A wrong answer cancels a right one. Not sure? Leave it blank.", tableName: "Practice"
-      )
-      .typeStyle(.meta)
-      .foregroundStyle(.mutedForeground)
+      if tally.first {
+        Text("A wrong answer cancels a right one", tableName: "Exam", comment: "Net scoring")
+          .typeStyle(.meta)
+      }
     }
+    .foregroundStyle(.mutedForeground)
     .accessibilityElement(children: .combine)
   }
 }
@@ -510,5 +502,56 @@ private struct BlockFinishedView: View {
 
     Story(
       beats: moment?.storyBeats() ?? [], goalID: moment?.goalId, live: true, onDone: close)
+  }
+}
+
+struct QuestionPause<Instant> {
+  private var pausedAt: Instant?
+
+  mutating func setActive(_ active: Bool, now: Instant) -> Instant? {
+    guard active else {
+      pausedAt = pausedAt ?? now
+      return nil
+    }
+    defer { pausedAt = nil }
+    return pausedAt
+  }
+}
+
+private struct TrackQuestionTime<Instant>: ViewModifier {
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var pause = QuestionPause<Instant>()
+  let now: () -> Instant
+  let resume: (Instant, Instant) -> Void
+
+  func body(content: Content) -> some View {
+    content.onChange(of: scenePhase, initial: true) { _, phase in
+      let instant = now()
+      if let paused = pause.setActive(phase == .active, now: instant) {
+        resume(paused, instant)
+      }
+    }
+  }
+}
+
+extension Date {
+  mutating func excludeQuestionPause(from paused: Date, to now: Date) {
+    addTimeInterval(max(0, now.timeIntervalSince(max(self, paused))))
+  }
+}
+
+extension View {
+  func trackQuestionTime(_ start: Binding<Date>) -> some View {
+    modifier(
+      TrackQuestionTime(now: { Date.now }) { paused, now in
+        start.wrappedValue.excludeQuestionPause(from: paused, to: now)
+      })
+  }
+
+  func trackQuestionTime(_ start: Binding<ContinuousClock.Instant>) -> some View {
+    modifier(
+      TrackQuestionTime(now: { ContinuousClock.now }) { paused, now in
+        start.wrappedValue += max(start.wrappedValue, paused).duration(to: now)
+      })
   }
 }

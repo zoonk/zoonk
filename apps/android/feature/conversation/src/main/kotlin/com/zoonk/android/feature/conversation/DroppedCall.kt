@@ -94,7 +94,7 @@ internal fun DroppedCallScreen(
         lonePage = true,
     ) {
         item(key = "dropped") {
-            CallOffMessage(droppedTitle(shown.reason, reached, lock), Modifier.callItem()) {
+            CallOffMessage(droppedTitle(dropped.reason, reached, lock), Modifier.callItem()) {
                 if (opened) {
                     Muted(stringResource(R.string.limit_try_again_now))
                 } else {
@@ -113,7 +113,7 @@ private fun droppedTitle(
     lock: CallLock,
 ): String =
     when (reason) {
-        DroppedReason.Limit -> callLimitTitle(limit) ?: stringResource(R.string.conversation_dropped_title)
+        DroppedReason.Limit -> callLimitTitle(limit) ?: stringResource(R.string.limit_call_time_back)
         DroppedReason.CallsPaused -> stringResource(R.string.conversation_paused_title)
         DroppedReason.Ended -> stringResource(R.string.conversation_ended_title)
         DroppedReason.CallInProgress -> stringResource(R.string.conversation_in_progress_title)

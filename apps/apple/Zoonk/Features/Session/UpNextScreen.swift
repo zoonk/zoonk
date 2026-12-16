@@ -17,6 +17,7 @@ struct UpNextScreen: View {
 
   @State private var came: (from: NextSet, next: NextSet)?
   @State private var starting = VisitRequest<Bool>()
+  @State private var moving = VisitRequest<Bool>()
   /// Taps that left a stop waiting here, so a retry the same run answers follows it again.
   @State private var waits = 0
   @State private var lessonRead: LessonRead?
@@ -32,7 +33,7 @@ struct UpNextScreen: View {
   }
 
   private var stop: GoalStop? {
-    let asked = next == read ? next.stops.first { $0.key == stopKey && $0.canStart } : nil
+    let asked = next == read ? next.startableStop(stopKey) : nil
     return asked ?? next.next
   }
 
@@ -48,14 +49,16 @@ struct UpNextScreen: View {
           content(stop, readiness: shown, limit: opened ? nil : cap)
         }
       } else {
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
           .onAppear { router.openStudy(.today) }
       }
     }
     // Its free lessons left say whether the next one is held, as the task before it just changed.
     .loads(today.today, refreshable: false)
-    .onDisappear { starting.leave() }
+    .onDisappear {
+      starting.leave()
+      moving.leave()
+    }
   }
 
   private func content(_ stop: GoalStop, readiness: StopReadiness, limit: HelpLimit?) -> some View {
@@ -81,7 +84,7 @@ struct UpNextScreen: View {
     }
     .announcesStatus(refusedLine(readiness))
     .studySkipOptions(
-      stop.canSkip && !starting.isRunning
+      stop.canSkip && !starting.isRunning && !moving.isRunning
         ? .next(StopRequest(stop, in: next, goalID: goalID), stop, skipped: skipped) : nil,
       showsOptions: false,
       label: Text("More options for \(stop.displayTitle)", tableName: "Today")
@@ -121,11 +124,11 @@ struct UpNextScreen: View {
         )
         .stageStartRoom()
       }
-      .listRowBackground(Color.clear)
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
     } actions: {
       actions(stop, readiness: readiness, isHeld: held != nil, limit: limit)
+        .disabled(moving.isRunning)
     }
   }
 
@@ -151,7 +154,6 @@ struct UpNextScreen: View {
             (String(localized: $0), words.line.map { String(localized: $0) })
           })
       }
-      .listRowBackground(Color.clear)
 
       if let alternative = alternative(to: stop) {
         Section {
@@ -183,11 +185,28 @@ struct UpNextScreen: View {
           line
         }
 
+        if let paper = stop.paper, paper.canDefer {
+          BusyButton(isBusy: moving.isRunning) {
+            move(stop, day: paper.day)
+          } label: {
+            Text(
+              "Move after the next set of lessons", tableName: "Session",
+              comment: "Moves this mock exam so the learner can do the next lessons first.")
+          }
+          .buttonStyle(.outline)
+          .disabled(starting.isRunning)
+          if moving.outcome == true {
+            FailureLine(
+              message: LocalizedStringResource(
+                "That didn’t save. Try again.", table: "Today",
+                comment: "A change couldn't be saved"))
+          }
+        }
+
         if stop.kind == .review {
           ReviewIntro(isOpen: $isReviewIntroOpen)
         }
       }
-      .listRowBackground(Color.clear)
     }
 
     if let offer {
@@ -263,11 +282,11 @@ struct UpNextScreen: View {
     comment: "A lesson written while the learner waited, offered with Start")
 
   private static let unfinished = String(
-    localized: "This lesson didn't finish writing.", table: "Session",
+    localized: "We couldn’t get this lesson ready", table: "Session",
     comment: "A lesson whose writing failed, offered again with Try again")
 
   private static let setAsideTitle = String(
-    localized: "This lesson isn't available", table: "Session",
+    localized: "This lesson isn’t available", table: "Session",
     comment: "A lesson its quality checks set aside")
 
   private static let setAsideReason = String(
@@ -318,7 +337,7 @@ struct UpNextScreen: View {
     if starting.outcome == true {
       return BarNote(
         LocalizedStringResource(
-          "We couldn't open the next step. Try again.", table: "Session",
+          "We couldn’t open the next step. Try again.", table: "Session",
           comment: "Opening the next step failed"))
     }
 
@@ -332,6 +351,7 @@ struct UpNextScreen: View {
 
   private func writing(_ stop: GoalStop) -> StopWriting? {
     today.writing(StopPlace(goalID: goalID, stopKey: stop.key))
+      ?? (stop.paper?.requested == true ? .writing(.mock, run: nil) : nil)
   }
 
   /// A cap holding the lesson until it opens again: the one its start was refused with, or the free
@@ -369,8 +389,25 @@ struct UpNextScreen: View {
     return warmUp.deckID
   }
 
+  private func move(_ stop: GoalStop, day: Int?) {
+    guard !starting.isRunning, !moving.isRunning else { return }
+    starting.outcome = nil
+    let request = StopRequest(stop, in: next, goalID: goalID)
+    moving.run {
+      switch await today.deferMock(request, day: day) {
+      case .done(let next):
+        guard !Task.isCancelled else { return nil }
+        draw(next)
+        return false
+      case .failed: return true
+      case .obsolete: return nil
+      }
+    }
+  }
+
   private func start(_ stop: GoalStop) {
-    guard !starting.isRunning else { return }
+    guard !starting.isRunning, !moving.isRunning else { return }
+    moving.outcome = nil
 
     if stop.kind == .review {
       ReviewIntro.noteStart(goalID: goalID)
@@ -611,7 +648,7 @@ extension GenerationWait.Kind {
     switch self {
     case .challenge:
       LocalizedStringResource(
-        "It starts here when it's ready.", table: "Session",
+        "It starts here when it’s ready.", table: "Session",
         comment: "A challenge whose questions are being made")
     default:
       LocalizedStringResource(

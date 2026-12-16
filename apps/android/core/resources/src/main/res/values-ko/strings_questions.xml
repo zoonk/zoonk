@@ -2,38 +2,36 @@
 <!-- eloqnt-fingerprints-v1
 {
   "questions_correct": "f932ea7104c25d637c6be3ea1952b2dd0a82b701472e985248076c1caccda6a4",
-  "questions_dont_know_yet": "6dd8ea28c71908155c0fb40bbe7ef7062258aeebda8e0c9935d8f06b808ada64",
-  "questions_drill_no_guessing": "7ded564be9e33fb50cd8e1944fafcc473e89e1d5f88ec5f34524ed7de8e1e849",
-  "questions_drill_not_sure": "72a16d8cbcee2f75a36ef61495dbae08e73a27967f7eecf4306d20ce8985b2b0",
-  "questions_drill_not_sure_praise": "a1817a538cab84782ed293ccaa4ca982b625c7abef363a1dea1ea25e4bf7b492",
+  "questions_dont_know_yet": "e4f7cffd17fee37e9552e432594ac4c28ed1674f9be17fd28a924233b215877e",
+  "questions_drill_no_guessing": "7317461834801a27eb5737ff79e48cf333a1683885c4055bf0f5a89d2dc631f1",
+  "questions_drill_not_sure": "dfa3f9e15f36cb3ab21f7ab6697ed121ab0a02751ee8486d1dc908267914194e",
+  "questions_drill_not_sure_praise": "2bbf7d046f16c4692f5f0551215a81baa26ece84cebcb43a365460854919b858",
   "questions_drill_open_lesson": "3f349b3fec1344e5d428e02e746f8de27a32171022dd43da11846b952e5409a1",
   "questions_drill_redo": "8c0f30ec390190944b93ba80399da8eb13806ad6583f6f652c5439fd341ab23a",
-  "questions_drill_spot_the_trap": "2520fe40f1723d8a10988d2fd70023d676ebcc2598f9d8f46f160778d38ff2e9",
-  "questions_drill_start": "c4eb2dd5aa0dc21f9a14d81db8ddc6858db5fbd988deec0e9fa39bfa1b4a4310",
-  "questions_drill_trap": "34b791d073480a2ddd7bc01990049a1b302f35985000e9200dd3b676acdf4ba6",
+  "questions_drill_spot_the_trap": "556a9ad4c2b9f2a137646a41f5fc4467d07656e282f68b0c1b1a39cfd2ce226a",
+  "questions_drill_start": "eb92776805e01824f5ad8924dc027b58a0d1c107774279a4e77ae25bab039025",
+  "questions_drill_trap": "d5ecc93b498bc215cfe72c2cd720a461fcf62c68935f9bccdded37e544158e9a",
   "questions_entry_decimals": "4d1caf9dfdf61abb330ad1727bad976de75b90cbf93fa4c471bda1183d874364",
   "questions_entry_fraction": "e389f2e91d1c24cc1414487db559f7bdc6bdccfb921419b1b66711fbc8febb7e",
   "questions_entry_integer": "5de16fc709c02f018eb5f0156e47c26037718bc0a241f19d0691fbb66c607b1a",
   "questions_entry_round_to_whole": "0d17c8386eb72ef7448cfc34140717aaf773f51c71ea9d8970ae4dc151f121f6",
   "questions_false": "1ba342d3d91ba49a5e6ca0f0950f2becdf48b7d714d6565ce93581b6a58f5741",
+  "questions_hold_step": "e8b2b8debe918ec50d393c7009bd5acd1f1e5531da02587ae06824aa4b0f0dcc",
   "questions_invalid_fraction": "4aa580f793dc35818a92562f208078b03e99e65673a1799ad31df5e72558fb7c",
   "questions_invalid_integer": "8cab87b43db0b680ce3530a5d04e3acaa94fd87579616fb3dfe0a2076c323de3",
   "questions_invalid_number": "ce2607b91df2ea3dc826b863693902a802089f6968a2decf440a6d488f003e51",
+  "questions_keep_order": "b53d8241438c66e59f1387bb25ecad9efbc7fdaeafc467047447870e61af8eb3",
   "questions_leave_blank": "88e6bc1e00a4112c7a57589f0c32e284d1ba3689932f3a06e342f8ff5914dd79",
   "questions_left_blank": "c6a97c9bcb0639d019f156604aca4060470f02c2fb8b5defa2d540ab96ec82ef",
   "questions_mark_correct": "503dd47e909506e40b15b5c68a7861b9144c2b0285dc34bc91d37823a2f48890",
   "questions_mark_wrong": "ebc4bc09b1b314dccbf396ce8df847daeb0d122a8319af75a26af61fc3e65897",
   "questions_match_first_tries": "ae3d56f8eb4807c9d7cd08aaea967dc1c3fc64a426b810c93059cfca38ffce34",
-  "questions_match_not_a_pair": "6bec49cd6b47116ff28f30d0f356049d9b307d16972099d9b404e1b2c8cc97b8",
+  "questions_match_not_a_pair": "7df646e2cf51bf36889a804a824932e9de8227587a9b5fab56aadb097b2bb6cd",
   "questions_match_paired": "90ae5a90c39491a62ea8e575b0d77d692cf82a30f034e0ef5b6951fab582797e",
   "questions_match_unpaired": "e4a00c8c5987993c85159beb51853187c43e14f48e2cd626a812fb8746f1bfb7",
   "questions_matched_with": "0dcac052fc7beeb98be796b8eb1830291bcd02c7fac53396bf6a3c27f014202a",
-  "questions_mistakes_fixed": "acb3820d35f1709094fe89227d421638143166c71949d72a02490b46c601fd1d",
   "questions_not_quite": "419e640cf09838368ef1d5708a66e8295a21e7bcac5d3ae060ff43f89e60a49e",
-  "questions_pick_all": "5e40865407ecf31cbfc49eac61c494a52e310ca3cd145cc89ca351ab251a8c02",
   "questions_pick_count": "8c1ed8704c4aeb379ded3c51dcdd981221aa00471fa00b31a6258888d5f50e9a",
-  "questions_place_right": "c41f5afd11de1b794f173d9615462f73586c693c5b4d72c7acb05ed3e1ebd032",
-  "questions_place_wrong": "6dcca0bfa1e4a49352af9de46850a67fcc6077e9dd92adb4c3cb9b6012f43314",
   "questions_quoted_source": "c08a57ac069cd059dce48026b8bc77721b379e19f0721b5f15de77a0812774ef",
   "questions_read_again": "252d98da77e1c60db147bc8b9530bb507507279572e71d8135235eac86ab9df9",
   "questions_result": "9853c749c88a4707296b70b3ec70d90129b0d250b7a5106d35f9fc6f0656c57f",
@@ -51,7 +49,8 @@
 }
 -->
 <resources>
-    <string name="questions_pick_all">해당하는 항목을 모두 선택하세요.</string>
+    <string name="questions_hold_step">단계를 길게 눌러 이동하세요.</string>
+    <string name="questions_keep_order">이 순서 유지</string>
     <plurals name="questions_pick_count">
         <item quantity="other">보기 %d개를 선택하세요.</item>
     </plurals>
@@ -62,9 +61,6 @@
     <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">틀림</string>
     <string name="questions_leave_blank">답하지 않기</string>
-    <!-- The place a step was put in, read aloud. -->
-    <string name="questions_place_right">%1$d번째 위치, 올바른 위치</string>
-    <string name="questions_place_wrong">%1$d번째 위치, 잘못된 위치</string>
     <string name="questions_matched_with">%1$s, %2$s와(과) 연결됨</string>
     <string name="questions_match_paired">%1$s와(과) %2$s을(를) 연결했어요. 맞춘 짝: %4$d개 중 %3$d개.</string>
     <string name="questions_match_not_a_pair">%1$s와(과) 짝인 카드는 %2$s이(가) 아니에요.</string>
@@ -93,10 +89,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_dont_know_yet">아직 모르겠어요</string>
     <string name="questions_right_answer">정답: %1$s</string>
     <string name="questions_result">결과</string>
-    <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
-    <plurals name="questions_mistakes_fixed">
-        <item quantity="other">오답 %d개를 고쳤어요. 오답 노트에서 사라져요.</item>
-    </plurals>
     <string name="questions_show_less">접기</string>
     <string name="questions_read_again">전체 다시 읽기</string>
     <string name="questions_set_place_audio">이 녹음에 관한 %1$d번째 문제(총 %2$d문제)</string>
@@ -107,9 +99,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">기출문제 · %1$s</string>
     <string name="questions_drill_spot_the_trap">여기에 함정이 숨어 있어요. 답하기 전에 찾아보세요.</string>
     <string name="questions_drill_no_guessing">확신이 있을 때만 답하세요. 잘 모르겠다고 해도 괜찮아요.</string>
-    <string name="questions_drill_start">문제 풀기</string>
+    <!-- [start-button] Starts the practice questions. -->
+    <string name="questions_drill_start">시작</string>
     <string name="questions_drill_not_sure_praise">좋은 판단이에요. 찍기보다는 잘 모르겠다고 말하는 게 나아요.</string>
-    <string name="questions_drill_trap">함정:</string>
+    <string name="questions_drill_trap">함정: %1$s</string>
     <string name="questions_drill_not_sure">잘 모르겠어요</string>
     <string name="questions_drill_open_lesson">레슨 복습하기</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->

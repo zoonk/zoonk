@@ -2,6 +2,7 @@
 
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { callHref } from "@/lib/language/call-href";
+import { changeChapterLessonsAction } from "@/lib/learn/change-chapter-lessons-action";
 import { useAreaPractice } from "@/lib/practice/use-area-practice";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
@@ -27,6 +28,9 @@ export function UnitScreenClient({
   return (
     <LanguageUnitScreen
       actions={{
+        changeLessons: goalId
+          ? (quote) => changeChapterLessonsAction({ chapterId, goalId, quote })
+          : undefined,
         practice: async () =>
           goalId ? practice({ areaId: chapterId, goalId }) : "nothingToPractice",
         startTestOut: async () =>

@@ -55,7 +55,7 @@ struct CallPreview: View {
     if let refusal = visit.refusal, !paused, limited == nil, refusal != .plusRequired {
       return BarNote(
         LocalizedStringResource(
-          "The call didn't start. Try again in a moment.", table: "Voice"))
+          "The call didn’t start. Try again in a moment.", table: "Voice"))
     }
     return nil
   }

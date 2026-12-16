@@ -101,8 +101,8 @@ describe("a speaking task that cannot start", () => {
   });
 
   it.each([
-    ["examSpeaking", "You've used your call time"],
-    ["personal", "You've reached your limit"],
+    ["examSpeaking", "You’ve used your call time"],
+    ["personal", "You’ve reached your limit"],
   ] as const)(
     "explains the %s limit and waits for a fresh tap after it expires",
     async (kind, title) => {

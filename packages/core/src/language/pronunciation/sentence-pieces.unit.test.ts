@@ -78,7 +78,7 @@ describe(gradeSentencePieces, () => {
       pieces: [
         { heard: null, status: "correct", text: "Mia" },
         { heard: null, status: null, text: " sorella è amica " },
-        { heard: "livia", status: "different", text: "mia" },
+        { heard: "Livia", status: "different", text: "mia" },
         { heard: null, status: null, text: "." },
       ],
       score: 0.5,

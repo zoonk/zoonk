@@ -6,11 +6,16 @@ extension LessonAudio {
     LessonAudio(
       play: { url, rate, autoplay, owner in
         await voice.player.play(.recording(url), rate: rate, owner: owner, autoplay: autoplay)
+        if case .failed = voice.player.state(for: owner) { return .failed }
+        return .ended
       },
       speak: { text, language, recording, rate, owner in
         await voice.player.play(
           .word(text, recording: recording, language: language), rate: rate, owner: owner,
           fallback: recording == nil ? nil : (text, language))
+      },
+      playTake: { data, milliseconds, owner in
+        try await voice.player.playTake(data, milliseconds: milliseconds, owner: owner)
       },
       stop: { owner in voice.player.stop(owner: owner) })
   }
@@ -32,17 +37,11 @@ private struct SpokenStepRecorder: View {
       VoiceAnswerRecorder<Components.Schemas.SpokenAnswerGrade>(
         grade: { voice, recording in
           guard await context.waitForRun() else { return .failed }
-          if let target = context.mistake, held?.audio != recording.audio {
-            held = (
-              recording.audio,
-              SpokenMistakeTarget(
-                mistakeId: target.mistakeId,
-                attemptId: UUID().uuidString.lowercased(), goalId: target.goalId,
-                blockId: target.blockId, mockId: target.mockId, answerIds: target.answerIds,
-                questionStartedAt: target.questionStartedAt,
-                practiceDurationMs: Int(Date.now.timeIntervalSince(target.questionStartedAt) * 1000)
-              )
-            )
+          if var target = context.mistake, held?.audio != recording.audio {
+            target.attemptId = UUID().uuidString.lowercased()
+            target.practiceDurationMs = Int(
+              Date.now.timeIntervalSince(target.questionStartedAt) * 1000)
+            held = (recording.audio, target)
           }
           return await voice.gradeSpokenStep(
             stepId: context.stepId, studySessionId: context.studySessionId(), recording: recording,
@@ -77,7 +76,12 @@ extension SpokenHeard {
           heard: $0.heard)
       },
       wordsToPractice: grade.wordsToPractice.map {
-        PracticeWord(text: $0.text, audioUrl: $0.audioUrl, respelling: $0.respelling, tip: $0.tip)
+        PracticeWord(
+          text: $0.text, audioUrl: $0.audioUrl, respelling: $0.respelling, tip: $0.tip,
+          takeClip: $0.takeClip.flatMap {
+            let clip = $0.value1
+            return clip.startMs >= 0 && clip.startMs < clip.endMs ? clip.startMs..<clip.endMs : nil
+          })
       })
   }
 }

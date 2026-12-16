@@ -33,7 +33,7 @@ export function WaitHeading({
     return (
       <div className="flex flex-col gap-1">
         <PageSectionTitle>{title}</PageSectionTitle>
-        <p className="text-muted-foreground text-sm">{description}</p>
+        {description && <p className="text-muted-foreground text-sm">{description}</p>}
       </div>
     );
   }
@@ -42,7 +42,7 @@ export function WaitHeading({
     <OnboardingHeading>
       {buddy}
       <OnboardingTitle>{title}</OnboardingTitle>
-      <OnboardingDescription>{description}</OnboardingDescription>
+      {description && <OnboardingDescription>{description}</OnboardingDescription>}
     </OnboardingHeading>
   );
 }

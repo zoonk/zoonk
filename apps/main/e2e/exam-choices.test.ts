@@ -1,8 +1,10 @@
 import { prisma } from "@zoonk/db";
+import { holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
+import { asPersona } from "./learn-personas";
 
 const LANGUAGES = "Linguagens";
 const FOREIGN = "Língua Estrangeira";
@@ -73,6 +75,13 @@ async function createChoiceGoal(userId: string) {
   return goal;
 }
 
+function touch(button: Element) {
+  const pointer = { bubbles: true, cancelable: true, pointerType: "touch" };
+  button.dispatchEvent(new PointerEvent("pointerdown", pointer));
+  button.dispatchEvent(new PointerEvent("pointerup", pointer));
+  button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+}
+
 test("a new exam goal asks which option the learner takes, saves it for the plan and goes on", async ({
   noProgressUser,
   userWithoutProgress: page,
@@ -83,8 +92,36 @@ test("a new exam goal asks which option the learner takes, saves it for the plan
 
   const options = page.getByRole("radiogroup", { name: "Foreign language" });
   const spanish = options.getByRole("radio", { name: /Spanish/u });
+  const release = Promise.withResolvers<null>();
+  const saving = Promise.withResolvers<null>();
+
+  await page.route(`**/v1/goals/${goal.id}/onboarding/answers`, async (route) => {
+    saving.resolve(null);
+    await release.promise;
+    await route.continue();
+  });
+
   await spanish.click();
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect(spanish).toBeChecked();
+  await expect(page.getByRole("button", { exact: true, name: "Continue" })).toBeEnabled();
+
+  await page.getByRole("button", { exact: true, name: "Continue" }).evaluate(touch);
+  await saving.promise;
+
+  await expect(page.getByRole("button", { exact: true, name: "Continue" })).toBeDisabled();
+
+  await page.keyboard.press("1");
+
+  await expect(page.locator('form[inert] [role="radio"][aria-checked="true"]')).toHaveCount(1);
+
+  await expect(page.getByRole("button", { exact: true, name: "Continue" })).toHaveAttribute(
+    "aria-busy",
+    "true",
+  );
+
+  release.resolve(null);
+  await page.getByRole("button", { exact: true, name: "Skip" }).evaluate(touch);
 
   await expect
     .poll(() => loadPicks(goal.id))
@@ -93,4 +130,50 @@ test("a new exam goal asks which option the learner takes, saves it for the plan
   await expect(
     page.getByRole("heading", { name: "Which subjects do you already know well?" }),
   ).toBeVisible();
+});
+
+test("a choice on Today leaves one Undo, which can be retried after a failed save", async ({
+  browser,
+}) => {
+  await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
+    const where = { goalId: user.goalId };
+    const { settings } = await prisma.plan.findUniqueOrThrow({ where });
+
+    await prisma.plan.update({
+      data: { settings: { ...(isJsonObject(settings) ? settings : {}), examChoices: [] } },
+      where,
+    });
+
+    await page.setViewportSize({ height: 844, width: 390 });
+    const release = await holdScripts(page);
+    await page.goto("/today", { waitUntil: "domcontentloaded" });
+
+    const spanish = page.getByRole("button", { exact: true, name: "Espanhol" });
+    await page.getByRole("button", { exact: true, name: "Choose" }).click();
+    await release();
+    await spanish.click();
+    const undo = page.getByRole("button", { exact: true, name: "Undo" });
+
+    const notice = page.getByRole("region", { name: "Exam choice" });
+
+    await expect(undo).toHaveCount(1);
+    await expect(notice).toBeFocused();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await page.route("**/today", (route) => route.abort(), { times: 1 });
+    await undo.click();
+
+    await expect(page.getByText("That didn’t save. Try again.")).toBeVisible();
+
+    await expect(
+      page.getByText(`${SPANISH} is in your plan.`).filter({ visible: true }),
+    ).toBeVisible();
+
+    await page.setViewportSize({ height: 900, width: 1440 });
+    await undo.click();
+
+    await expect(spanish).toBeVisible();
+    await expect(notice).toBeFocused();
+    await expect.poll(() => loadPicks(user.goalId)).toStrictEqual([]);
+  });
 });

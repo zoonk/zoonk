@@ -248,7 +248,7 @@ private struct CallStanding: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-          Text("\(stars) of 3 stars", tableName: "Voice", comment: "A call's stars"))
+          Text("\(stars) of 3 stars", tableName: "Voice", comment: "A call’s stars"))
       }
     } else if let low = call.bandLow, let high = call.bandHigh {
       Text(low == high ? low.formatted() : "\(low.formatted())–\(high.formatted())")
@@ -290,7 +290,8 @@ private struct CallTimeLeft: View {
           if reset > now {
             Text(
               HelpLimit.moreOn(
-                HelpLimit.openingDay(reset, now: now, calendar: .current), tier: .plus)
+                HelpLimit.openingDay(reset, now: now, calendar: .current),
+                mentionSubscription: false)
             )
             .typeStyle(.note).foregroundStyle(.mutedForeground)
           }

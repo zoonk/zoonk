@@ -74,11 +74,12 @@ function TricksterPanel() {
           className="size-40 sm:size-40"
           cracks={getShieldCracks({ broken, segments: plates })}
           key={question?.itemId}
-          ref={trickster}
+          outcome={decision ?? undefined}
+          ref={decision ? undefined : trickster}
         />
 
         <section className="flex flex-col gap-3">
-          <h3 className="sr-only">{t("The Trickster's shield")}</h3>
+          <h3 className="sr-only">{t("The Trickster’s shield")}</h3>
           <TricksterShieldPlates beat={beat} broken={broken} segments={plates} size="band" />
           <TricksterShieldRings beat={beat} chances={chances} misses={misses} size="band" />
 

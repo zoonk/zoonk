@@ -2,13 +2,14 @@
 
 import {
   type LanguageConversationView,
-  type SpeakingMockExam,
   type SpeakingMockFeedback,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { SPEAKING_MOCK_CRITERIA } from "@zoonk/core/language/conversations/speaking-mock-format";
+import {
+  SPEAKING_MOCK_CRITERIA,
+  SPEAKING_MOCK_SCALES,
+} from "@zoonk/core/language/conversations/speaking-mock-format";
 import { LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { CHIP_CLASS } from "../../_components/chip";
 import { DetailsDrawer } from "../../_components/details-drawer";
 import { Eyebrow } from "../../_components/eyebrow";
 import {
@@ -20,6 +21,7 @@ import {
   StepTitleNumber,
 } from "../../_components/step-card";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
+import { BandScale } from "../../mock/band-scale";
 import { type StoryBeat } from "../../session/story/story-beats";
 import { CallNote } from "./call-note";
 import { CallResultLink, CallResultSteps } from "./call-result-steps";
@@ -28,17 +30,6 @@ import { EstimateNote, ResultRow, ResultRows } from "./result-rows";
 import { useBandRange } from "./use-band-range";
 
 type Criterion = SpeakingMockFeedback["criteria"][number];
-
-function useBandLabel() {
-  const t = useExtracted();
-
-  const labels: Record<SpeakingMockExam, string> = {
-    ielts: t("Estimated band, from 0 to 9"),
-    toefl: t("Estimated band, from 1 to 6"),
-  };
-
-  return (exam: SpeakingMockExam) => labels[exam];
-}
 
 function BandStep({
   conversation,
@@ -50,16 +41,28 @@ function BandStep({
   const t = useExtracted();
   const title = useConversationTitle(conversation);
   const range = useBandRange();
-  const bandLabel = useBandLabel();
+  const { minBand, maxBand } = SPEAKING_MOCK_SCALES[feedback.exam];
 
   return (
     <>
       <StepCard>
-        <StepHeader>
+        <StepHeader className="w-full gap-4">
           <LabeledStepTitle label={title}>
             <StepTitleNumber>{range(feedback.overall)}</StepTitleNumber>
           </LabeledStepTitle>
-          <StepDetail>{bandLabel(feedback.exam)}</StepDetail>
+          <span className="sr-only">
+            {feedback.exam === "ielts"
+              ? t("Estimated band, from 0 to 9")
+              : t("Estimated band, from 1 to 6")}
+          </span>
+          <BandScale
+            className="w-full"
+            low={feedback.overall.bandLow}
+            high={feedback.overall.bandHigh}
+            min={minBand}
+            max={maxBand}
+            size="page"
+          />
         </StepHeader>
       </StepCard>
 
@@ -68,7 +71,7 @@ function BandStep({
   );
 }
 
-function CriteriaStep({ feedback }: { feedback: SpeakingMockFeedback }) {
+function CriteriaStep({ feedback, typed }: { feedback: SpeakingMockFeedback; typed: boolean }) {
   const t = useExtracted();
   const criterionName = useCriterionName();
   const range = useBandRange();
@@ -78,27 +81,24 @@ function CriteriaStep({ feedback }: { feedback: SpeakingMockFeedback }) {
     key,
   }));
 
-  const typed = rows.some((row) => !row.graded);
-
   return (
     <StepCard>
       <StepHeader>
         <StepTitle>{t("By criterion")}</StepTitle>
         {typed && (
           <StepDetail>
-            {t("You typed your replies, so this estimate leaves out how you sound.")}
+            {t("You typed all your answers, so we didn’t score pronunciation.")}
           </StepDetail>
         )}
       </StepHeader>
       <ResultRows>
         {rows.map(({ graded, key }) => (
           <ResultRow key={key}>
-            <span className="flex min-w-0 items-center gap-2 font-medium">
-              <span data-slot="list-row-title">{criterionName(key)}</span>
-              {key === feedback.focus && <span className={CHIP_CLASS}>{t("Focus")}</span>}
+            <span className="min-w-0 font-medium" data-slot="list-row-title">
+              {criterionName(key)}
             </span>
             {graded ? (
-              <span className="shrink-0 font-medium whitespace-nowrap tabular-nums">
+              <span className="shrink-0 font-mono font-medium whitespace-nowrap tabular-nums">
                 {range(graded)}
               </span>
             ) : (
@@ -158,7 +158,7 @@ function NoScoreStep() {
   return (
     <StepCard>
       <StepTitle>{t("This mock has no score")}</StepTitle>
-      <StepDetail>{t("Try another one when you're ready.")}</StepDetail>
+      <StepDetail>{t("Try another one when you’re ready.")}</StepDetail>
     </StepCard>
   );
 }
@@ -196,7 +196,9 @@ export function SpeakingMockResult({
           title: null,
         },
         feedback.criteria.length > 0 && {
-          content: <CriteriaStep feedback={feedback} />,
+          content: (
+            <CriteriaStep feedback={feedback} typed={conversation.result?.spokenSeconds === 0} />
+          ),
           id: "criteria",
           title: t("By criterion"),
         },

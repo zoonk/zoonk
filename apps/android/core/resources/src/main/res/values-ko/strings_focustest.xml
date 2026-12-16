@@ -5,17 +5,19 @@
   "focustest_answer_more": "5245e0382c102ffb2fc96b6b62ea8cd042f5029aca8a96223ea15141a54ee299",
   "focustest_answers_saved_title": "5f5dd4fc0e4791103bbbdec5fcf641154a3383bd08fada87e0916389ed23c347",
   "focustest_change_focus": "18ed0e3a7515be49ec375a13c08ea1bbaae90d0d202f95301c2fb315c12711b4",
+  "focustest_changed": "ab5b5e202a7c90f5c969ac9f0c9857256668c04e194b2854a25440aeb69f0e6c",
   "focustest_chip_current": "4e15ca29f1d7371c448537d14ca65e509bb449696b877451b5b5435de5b5b7ba",
   "focustest_chip_current_single": "18f5c475b0cb543be88c2f2098feefb7ddf5bec1daad8e25f4e098d9213d97d6",
   "focustest_chip_declined": "cafab5c0e2324eb3ef64d74bd9dcd44aab1849b14ae242457702d55f5d224d70",
   "focustest_chip_hand_picked": "54ca5956d5cdbfa9d4f12feea792ba75b0c71db1b13cee87b821c37adfb7dbb2",
+  "focustest_confirmed": "f119fa03d43da18d267305546d9f2ed395c054d797247b518546f4e98c049951",
   "focustest_continue": "f1c510b61ce95099d80789ca27e9d141ac99ac5ed1cd20deda1bf09154c47bdb",
   "focustest_done": "8a26606a547003eccd44f955ee77e5e86571376e16f059a7a476b518b7281c41",
   "focustest_find_focus": "1b8decab7b6ddbad53f8bf37b939b51fac53ffc96d3ba1fdf0a8b5f407f4be45",
   "focustest_find_start": "f225b659917ca7eb038bcf2a1a12eb6f6cb4ce487dda886a989a0288016e93cd",
   "focustest_in_progress": "a4ef6f1343e20c5f636f41a5351b6b11790c69b72b206200e43624f3bf877343",
   "focustest_listening_not_checked": "87a49dc8d7fbbe05491d0c92032fd995d00099fbe6c669a0d63d5a120abf1b80",
-  "focustest_many_unknown": "277cfbfca33ab35ebd7e0926316b1217cd4db2ae889753c6f8f684ae9e53ade4",
+  "focustest_many_unknown": "2e1e6051b2be0585dbf177299ca2be964a6c76acc952077cd4daa7654b464e24",
   "focustest_more_questions": "de9c2986177bf38dae2cac0fc3de838f456243d633ad5b9ecabc6ea86292b636",
   "focustest_not_in_test": "f72d81c3594619391e07498aa52cc3fe82e2b13ed6f9f188c4c1b5c141ab9751",
   "focustest_not_known_yet": "1b6525239d4953d7b11bf8852c8bf920781a86b92ae847e84f8aadfe53d344eb",
@@ -23,7 +25,7 @@
   "focustest_offer_line": "ca491ceb27c46c5a9baab9c8dfbe023a89bb6e6bc6c11b7224c167db59830afe",
   "focustest_offer_sentence": "27fcd0620bfa31662f758a1a047753d4571d3f97f44e77e593c2dd6600293ca6",
   "focustest_other_subjects": "0c85381e5e4426f7d9f1e1ae77178e691c33a020b567eb5de12b49adc06ba0de",
-  "focustest_plan_focus": "06b2e5d20f0a63573fcefc45e7b643d4d70a356ded26cf924e5ca4c1a713c999",
+  "focustest_plan_focus": "abff30457ccf60d3073ae91df9276c5652764c55c3483959ddaf1ec53eed19de",
   "focustest_practical_not_checked": "58ec21c9f0a1025d6b94554ebcdc563cec00f3612ba30ad88455838bd5e1af82",
   "focustest_proposal_applied": "3b1bccff0c77b154ba74062b003e9006d4f4214d2b934175d455a600b18bcfc4",
   "focustest_proposal_declined": "b5f1cfe0a99b24d145626388727d4f198be53de5e5b9d0adffd5ef21922e81e5",
@@ -50,7 +52,6 @@
   "focustest_title_skips": "2da4f002aef20c57f0eb455a7eb943fdd661dcc81b605cf145cc307760e93225",
   "focustest_title_suggests": "27c15f7abd8533365438f536874dceb06c44d08df677e19815421bd2af0f9044",
   "focustest_undo": "0e2d31e1fd086c2ac5cd4aea25078ad68ea166d983643635c714043158cc192b",
-  "focustest_update_plan": "cb2ef9e0885cecbf6f0f74eae0df59e1cfbc94f1c61e4d10d2dd4615925c2c41",
   "focustest_written_not_checked": "9d0f7ca64a1f8359671ce7c86fae3a5aedcbf405829f2fed6577b485f497f92c"
 }
 -->
@@ -85,7 +86,6 @@
     <string name="focustest_proposal_title">이 과목들에 시간을 더 쓸까요?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
     <string name="focustest_proposal_picked">내 답변과 시험에서 각 과목이 얼마나 다뤄지는지를 바탕으로 선정했어요.</string>
-    <string name="focustest_update_plan">내 계획 바꾸기</string>
     <string name="focustest_proposal_applied">계획에서 이 과목들에 시간을 더 배정했어요.</string>
     <string name="focustest_proposal_declined">계획은 그대로예요.</string>
     <string name="focustest_proposal_undone">변경을 취소했어요. 계획이 원래대로 돌아갔어요.</string>
@@ -140,4 +140,6 @@
     <string name="focustest_chip_declined">없음</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">추가 문제</string>
+    <string name="focustest_changed">답변에 따라 추천 집중 영역이 바뀌었어요.</string>
+    <string name="focustest_confirmed">추천 집중 영역은 그대로예요.</string>
 </resources>

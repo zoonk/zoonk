@@ -168,7 +168,7 @@ struct ConversationIntro<Footer: View>: View {
         }
       } header: {
         SectionTitle(
-          Text("Call length", tableName: "Plan", comment: "Picks the practice call's length"))
+          Text("Call length", tableName: "Plan", comment: "Picks the practice call’s length"))
       }
     }
   }
@@ -207,7 +207,7 @@ enum CallLock {
     case .longer:
       Text(
         "Longer calls need a subscription", tableName: "Plan",
-        comment: "A free learner picked a practice call length their plan doesn't include")
+        comment: "A free learner picked a practice call length their plan doesn’t include")
     case .exam: Text("Speaking practice needs a subscription", tableName: "Voice")
     }
   }
@@ -243,7 +243,7 @@ struct CallButtonTitle: View {
     if let callee {
       Text("Call \(callee)", tableName: "Voice")
     } else {
-      Text("Start the call", tableName: "Voice", comment: "Calls the examiner")
+      Text("Start call", tableName: "Voice")
     }
   }
 }
@@ -274,7 +274,7 @@ struct CallMicrophoneOff: View {
       Text(
         "Open Settings", tableName: "Voice",
         comment:
-          "[system-settings] Opens the app's page in iOS Settings to manage microphone access.")
+          "[system-settings] Opens the app’s page in iOS Settings to manage microphone access.")
     }
     .buttonStyle(.outline)
 

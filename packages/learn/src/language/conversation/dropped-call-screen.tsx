@@ -161,10 +161,8 @@ export function DroppedCallScreen({
   const liveLimit = useLiveLimit(limit);
   const opened = limit !== null && liveLimit === null;
   const retry = dropped.reason === "limit" && opened ? "callAgain" : dropped.retry;
-  const t = useExtracted();
   const droppedTitle = useDroppedTitle({ kind, limit: reached, reason: dropped.reason });
   const microphone = useMicrophoneOffWords({ name, problem: microphoneProblem ?? "blocked" });
-  const reasonTitle = opened ? t("The call dropped") : droppedTitle;
   const microphoneOff = dropped.reason === "microphone" && microphoneProblem !== null;
 
   return (
@@ -173,7 +171,7 @@ export function DroppedCallScreen({
       footer={<DroppedCallActions {...actions} retry={retry} />}
       headerTitle={title}
     >
-      <CallOffMessage title={microphoneOff ? microphone.title : reasonTitle}>
+      <CallOffMessage title={microphoneOff ? microphone.title : droppedTitle}>
         <DroppedCallReason
           kind={kind}
           limit={reached}

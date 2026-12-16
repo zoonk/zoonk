@@ -26,16 +26,14 @@
   "speaking_show_more": "4fe669706b3c1678bd679bca9cc2b0e314e65ede5f4bb55ea1c60b825b3c985c",
   "speaking_start_task": "54df2f62e269727ad7e68e0e2dd70e88f52f664aa17fc323872405e8e2c1f6fd",
   "speaking_ticket": "fde5c5ceb2030882a1db229c008fb4e01abf112fc31f07f8b675e0e8f5311e55",
+  "speaking_title": "468b13dabed31f6320b56120fbdac9314642285183f14db986bd066e42d98623",
   "speaking_writing_mock": "d267e2463978725da01e42ef9c07f78d46700d8048bf878cc6e4d2030816db36",
-  "speaking_writing_mock_line_1": "651aa97b737ef170d763e02aab105c0bc1343b9e40d04e1649581b65270f8dba",
-  "speaking_writing_mock_line_2": "b293ddc7beac613c04595e63ca22a2804111964ea08997a79614b33018aa380c",
-  "speaking_writing_mock_line_3": "d8c16baf99b755d50298b6c2b4c0387b051eeece84d112342578b079f66ffc4d",
-  "speaking_writing_mock_line_4": "50c527f1c580b25f3265e8247990a8b4186ed1f61c191fa714748743efee8a71",
-  "speaking_writing_mock_phase": "2c6a088145f92037007f4500b055a8ce5239444c2c8055035c91c4093ec14fee",
+  "speaking_writing_mock_phase": "87c3f2122edd692d398b9bc0af09b9353d87fd5ca374605337fd1fe96a3b093b",
   "speaking_your_calls": "9a283da67810e66f71436d9721df8415ce2f0fed99cb98dee0dd3b541aad755e"
 }
 -->
 <resources>
+    <string name="speaking_title">Entraînement à l’expression orale</string>
     <string name="speaking_section">Expression orale</string>
     <string name="speaking_gate">Il faut un abonnement pour s’entraîner à l’expression orale</string>
     <string name="speaking_official_format">Format officiel</string>
@@ -57,10 +55,6 @@
     <string name="speaking_mock_start">Commencer</string>
     <string name="speaking_writing_mock">Préparation de ton examen blanc</string>
     <string name="speaking_writing_mock_phase">Préparation du texte de l’examinateur</string>
-    <string name="speaking_writing_mock_line_1">Choix de ton examinateur…</string>
-    <string name="speaking_writing_mock_line_2">Préparation des questions de l’examinateur…</string>
-    <string name="speaking_writing_mock_line_3">Ajustement des parties pour tenir en cinq minutes environ…</string>
-    <string name="speaking_writing_mock_line_4">Ajout de phrases pour t’aider…</string>
     <string name="speaking_now">Appeler maintenant</string>
     <string name="speaking_earlier">Unités précédentes</string>
     <string name="speaking_your_calls">Tes appels</string>

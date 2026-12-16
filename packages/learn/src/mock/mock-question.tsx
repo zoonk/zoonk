@@ -4,25 +4,21 @@ import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
 import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { InputGroup, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { MAX_FRACTION_DIGITS } from "@zoonk/utils/localized-number";
 import { countWords } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { QuestionTitle } from "../_components/question-title";
+import { QuestionLead, QuestionTitle } from "../_components/question-title";
 import { ESSAY_FIELD_CLASS } from "../essay/essay-labels";
 import { EssayWordCount } from "../essay/essay-word-count";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
-import { ItemSupport } from "../questions/item-text";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
-import { isMultiPick } from "../questions/pick-rule";
 import { WritingLineCount } from "../writing/writing-editor";
 import { WritingQuestionBody } from "../writing/writing-question";
 import { useMockScreen } from "./mock-context";
-import { isNumberedMockQuestion, useMockQuestionLabel } from "./mock-labels";
-import { MockOptions, MockPicks, useLocked } from "./mock-options";
+import { MockOptions, MockStatement, useLocked } from "./mock-options";
 
 const MAX_TYPED_ANSWER = 500;
-
-const NUMBER_DIGITS = 4;
 
 function MockNumberAnswer({ question }: { question: MockQuestion }) {
   const { runner } = useMockScreen();
@@ -34,7 +30,7 @@ function MockNumberAnswer({ question }: { question: MockQuestion }) {
       entry={question.entry}
       grouping={false}
       locked={locked}
-      maximumFractionDigits={NUMBER_DIGITS}
+      maximumFractionDigits={MAX_FRACTION_DIGITS}
       onChange={(value) => runner.write(value === null ? null : { number: value })}
       onSubmit={(value) => runner.answer({ number: value })}
       result={null}
@@ -107,27 +103,6 @@ function EssayAnswer({ question }: { question: MockQuestion }) {
   );
 }
 
-export function useQuestionPlace({
-  question,
-  total,
-}: {
-  question: MockQuestion;
-  total: number;
-}): string {
-  const t = useExtracted();
-  const label = useMockQuestionLabel();
-
-  if (question.format === "essay") {
-    if (isNumberedMockQuestion({ question, total })) {
-      return label({ number: question.number, total });
-    }
-
-    return question.area ? t("Written part · {area}", { area: question.area }) : t("Written part");
-  }
-
-  return label({ area: question.area, number: question.number, total });
-}
-
 function MockAnswerInput({ question }: { question: MockQuestion }) {
   switch (question.format) {
     case "essay":
@@ -136,13 +111,10 @@ function MockAnswerInput({ question }: { question: MockQuestion }) {
       return <MockNumberAnswer question={question} />;
     case "typed":
       return <MockWordAnswer question={question} />;
-    case "multipleChoice":
     case "trueFalse":
-      return isMultiPick(question.select) ? (
-        <MockPicks question={question} select={question.select} />
-      ) : (
-        <MockOptions question={question} />
-      );
+      return <MockStatement question={question} />;
+    case "multipleChoice":
+      return <MockOptions question={question} />;
     default:
       return null;
   }
@@ -181,15 +153,16 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
   const { runner } = useMockScreen();
   const previous = runner.view.current?.questions[runner.position - 1];
 
+  const media = question.set && !question.set.listening && (
+    <ItemSetStimulus continued={previous?.set?.id === question.set.id} set={question.set} />
+  );
+
   return (
     <div className="flex flex-col gap-4" data-slot="mock-question">
-      {question.set && !question.set.listening && (
-        <ItemSetStimulus continued={previous?.set?.id === question.set.id} set={question.set} />
-      )}
-
       {question.writing ? (
         // A written question reads as on its practice screen, so its field stays in reach.
         <>
+          {media}
           <QuestionTitle>{question.writing.title}</QuestionTitle>
           <WritingQuestionBody
             className="pb-4"
@@ -199,15 +172,13 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
               writing: question.writing,
             }}
           />
+          <MockAnswerInput question={question} />
         </>
       ) : (
-        <>
-          <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-          <QuestionTitle text={question.question} />
-        </>
+        <QuestionLead question={question} withTitle={question.format !== "trueFalse"} media={media}>
+          <MockAnswerInput question={question} />
+        </QuestionLead>
       )}
-
-      <MockAnswerInput question={question} />
     </div>
   );
 }

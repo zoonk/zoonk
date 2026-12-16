@@ -68,7 +68,7 @@ extension TutorPlaces {
       case .chapterTest(let chapterId):
         router.open(.testOut(.start(.chapter(chapterId))))
       case .chooseFocus(let goalId):
-        router.open(.focusTest(goalId: goalId))
+        router.present(.chooseFocus(goalId: goalId))
       case .call(let conversationId):
         router.open(.conversation(conversationId: conversationId))
       case .practiceCall(let call):

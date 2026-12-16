@@ -129,7 +129,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
 
   const question = t({
     description: "The home page's one question. Portuguese says “objetivo” for goal.",
-    message: "What's your goal?",
+    message: "What’s your goal?",
   });
 
   const examples = SOLUTION_SLUGS.slice(0, EXAMPLE_FADES.length).map((slug, index) => ({

@@ -164,3 +164,17 @@ private struct TodayMockRow: View {
     }
   }
 }
+
+struct SpeakingPracticeRow: View {
+  var body: some View {
+    ListRow(
+      Text(
+        "Exam-style speaking", tableName: "Today",
+        comment: "Opens the exam's speaking tasks")
+    ) {
+      Image(systemName: "mic")
+    } trailing: {
+      EmptyView()
+    }
+  }
+}

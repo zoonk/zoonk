@@ -31,6 +31,7 @@ export type Capture = {
   measuredRules?: AlignmentCapture["measuredRules"];
   notMeasurable?: AlignmentCapture["notMeasurable"];
   platform: "apple";
+  frame?: "app" | "content";
   unit: "pt";
   elements: unknown[];
   scenario: string;

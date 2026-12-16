@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
@@ -26,7 +25,7 @@ async function ExamContent() {
     return (
       <LearnNoGoal
         bar={<JourneyPageBar root title={t("Your exam")} />}
-        description={t("Your exam's areas, how ready you are for each, and its mock exams.")}
+        description={t("Your exam’s areas, how ready you are for each, and its mock exams.")}
         next="/exam"
         title={t("Your exam")}
       />
@@ -34,11 +33,7 @@ async function ExamContent() {
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   return (

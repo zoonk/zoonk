@@ -1,4 +1,3 @@
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { redirect } from "@/i18n/navigation";
 import { listCalls } from "@zoonk/core/language/conversations/list-calls";
 import { listUnitCalls } from "@zoonk/core/language/conversations/list-unit-calls";
@@ -38,7 +37,7 @@ async function SpeakingContent() {
       <>
         <Title />
         <LearnNoGoal
-          description={t("Calls in the language you're learning, at your level.")}
+          description={t("Calls in the language you’re learning, at your level.")}
           next="/speaking"
           title={t("Speaking")}
         />
@@ -51,11 +50,7 @@ async function SpeakingContent() {
   }
 
   if (result.status !== "ready" || paper.status !== "ready" || past.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <LearnNotFound />
-      </NotFoundPage>
-    );
+    return <LearnNotFound />;
   }
 
   return <SpeakingClient calls={result.calls} history={past.history} paper={paper.paper} />;

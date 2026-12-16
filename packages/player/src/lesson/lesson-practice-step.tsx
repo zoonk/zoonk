@@ -1,18 +1,20 @@
 "use client";
 
+import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
 import { QuestionMainAction } from "@zoonk/learn/_components/question-actions";
 import { VerdictExplain, VerdictExplainPanel } from "@zoonk/learn/_components/verdict-explain";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useMemo, useState } from "react";
-import { PlayerAudioProvider } from "../player-audio-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
+import { hasWordBank } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
-import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
-import { LessonVerdict, getVerdictTone, useShownVerdict } from "./feedback/lesson-verdict";
+import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
+import { LessonVerdict, type ShownVerdict, getVerdictTone } from "./feedback/lesson-verdict";
+import { usePracticeVerdict } from "./feedback/practice-verdict";
 import { useRunPrimary } from "./lesson-action-bar";
 import {
   type LessonPlayerActions,
@@ -29,11 +31,12 @@ import {
   type LessonStepResult,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
+import { LessonPrompt } from "./lesson-prompt";
 import { LessonStepView } from "./steps/lesson-step-view";
 import { NO_EXAMPLE_LINES } from "./use-example-lines";
-import { useIsQuietListening } from "./use-today-choice";
 
-type Props = Parameters<LessonPracticeRenderer>[0] & Pick<LessonPlayerAdapters, "runCode">;
+type Props = Parameters<LessonPracticeRenderer>[0] &
+  Pick<LessonPlayerAdapters, "runCode"> & { sayItAudio?: Blob };
 
 function idle() {
   return null;
@@ -63,7 +66,8 @@ function getPracticeResult({ answer, dispute, lesson, result, spoken }: Props) {
     return null;
   }
 
-  const answerText = answer && "text" in answer ? answer.text : "";
+  const words = answer && "arrangedWords" in answer ? answer.arrangedWords.join(" ") : null;
+  const answerText = answer && "text" in answer ? answer.text : words;
   return { ...fromServerCheck({ answerText, result }), savedMistake: false };
 }
 
@@ -82,23 +86,23 @@ function getPhase({
 }
 
 function ChallengePracticeAction() {
-  const { screen } = useLessonPlayer();
+  const { primary } = useLessonPlayer().screen;
   const runPrimary = useRunPrimary();
-  const { primary } = screen;
 
   if (!primary) {
     return null;
   }
 
   return (
-    <QuestionMainAction
-      action={primary.label}
-      busy={primary.busy}
-      disabled={primary.disabled}
-      enter="host"
-      id="challenge-practice-action"
-      onPress={runPrimary}
-    />
+    <MainActionInBar>
+      <QuestionMainAction
+        action={primary.label}
+        busy={primary.busy}
+        disabled={primary.disabled}
+        id="challenge-practice-action"
+        onPress={runPrimary}
+      />
+    </MainActionInBar>
   );
 }
 
@@ -112,14 +116,10 @@ function PracticeVerdict({
   boardMisses,
   explainBar,
   notes,
+  shown,
   verdictEnd,
-}: Notebook & { boardMisses: React.ReactNode }) {
-  const shown = useShownVerdict();
+}: Notebook & { boardMisses: React.ReactNode; shown: ShownVerdict }) {
   const lessonExplains = useExplains({ boardMisses, shown });
-
-  if (!shown) {
-    return null;
-  }
 
   const explains = lessonExplains || (notes !== null && !shown.result.disputed);
 
@@ -146,15 +146,19 @@ function PracticeStepScreen({
   onAnswer,
   selected,
   step,
+  sayItAudio,
 }: {
   disabled: boolean;
   graded: LessonStepResult | null;
   notebook: Notebook;
   onAnswer: (answer: LessonPlayerAnswer | null) => void;
   selected: LessonPlayerAnswer | undefined;
+  sayItAudio?: Blob;
   step: PlayableLibraryStep;
 }) {
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
+  const verdict = usePracticeVerdict();
+  const reveal = verdict && !verdict.answer && hasWordBank(verdict.step);
 
   return (
     <>
@@ -162,16 +166,22 @@ function PracticeStepScreen({
         <LessonStepView
           answer={selected}
           isLocked={disabled || graded !== null}
+          key={reveal ? "revealed" : "answer"}
           onAnswer={onAnswer}
-          result={graded ?? undefined}
+          result={verdict?.result ?? graded ?? undefined}
           step={step}
         />
       </BoardMissesContext>
       {step.kind === "challenge" && !graded && <ChallengePracticeAction />}
       {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
-        <LessonSpokenWords heard={graded.heard} language={step.content.language} />
+        <LessonSpokenWords
+          heard={graded.heard}
+          language={step.content.language}
+          key={graded.dispute?.takeId ?? step.id}
+          take={localTake(graded.dispute) ?? sayItAudio}
+        />
       )}
-      {graded && <PracticeVerdict {...notebook} boardMisses={boardMisses} />}
+      {verdict && <PracticeVerdict {...notebook} boardMisses={boardMisses} shown={verdict} />}
     </>
   );
 }
@@ -252,11 +262,6 @@ export function LessonPracticeStep(props: Props) {
     tryAgain: idle,
   };
 
-  const isQuiet = useIsQuietListening(step.kind);
-
-  const audioUrl =
-    "exercise" in step && !isQuiet ? (step.exercise.sentence?.audioUrl ?? null) : null;
-
   function select(next: LessonPlayerAnswer | null) {
     if (!next || next.kind !== "hook") {
       onAnswer(next);
@@ -304,16 +309,17 @@ export function LessonPracticeStep(props: Props) {
             onPicturesLost={idle}
             steps={[step]}
           >
-            <PlayerAudioProvider audioUrl={audioUrl}>
+            <LessonPrompt step={step}>
               <PracticeStepScreen
                 disabled={disabled}
                 graded={graded}
                 notebook={{ explainBar, notes, verdictEnd }}
                 onAnswer={select}
                 selected={selected}
+                sayItAudio={props.sayItAudio}
                 step={step}
               />
-            </PlayerAudioProvider>
+            </LessonPrompt>
           </LessonPicturesProvider>
         </LessonInteractionProvider>
       </LessonPlayerRuntimeContext>

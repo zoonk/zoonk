@@ -9,6 +9,7 @@ import {
   type WritingPrompt,
   writingNeedsChoiceSchema,
   type writtenAnswerSchema,
+  writtenTasksSchema,
 } from "../essays/writing-contract";
 import { type ExamAreaColorKey } from "../exam-area-colors";
 import { type MockAnswer } from "./mock-answer-contract";
@@ -16,9 +17,10 @@ import { type MockAnswer } from "./mock-answer-contract";
 type MockQuestionFormat = "multipleChoice" | "numeric" | "trueFalse" | "typed";
 
 export type MockQuestion = {
+  wrongPenalty?: number;
   area: string | null;
   context: string | null;
-  entry: NumericEntry | null;
+  entry: (NumericEntry & { locale?: string }) | null;
   format: MockQuestionFormat | "essay";
   image: ItemImage | null;
   itemId: string;
@@ -95,6 +97,7 @@ export type MockEssayView = {
   area: string | null;
   context: string | null;
   grade: z.infer<typeof writtenAnswerSchema>["grade"] | null;
+  grading?: boolean;
   itemId: string;
   question: string;
   status: "blank" | "graded" | "pending";
@@ -151,5 +154,6 @@ export const mockOptionSectionsSchema = z.array(
     name: z.string(),
     questions: z.int().nonnegative().nullable(),
     session: z.string().nullable(),
+    tasks: writtenTasksSchema.optional(),
   }),
 );
