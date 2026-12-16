@@ -53,11 +53,28 @@ runs:
         # Look up artifacts by name since many pushes in a row may skip the build. Only a
         # push to this repository's main can supply one, even if a PR uses the same name.
         actions="repos/$GITHUB_REPOSITORY/actions"
-        runs=$(gh api "$actions/artifacts?name=$NAME&per_page=100" --jq '
-          .artifacts[] | select(.expired == false) | .workflow_run |
-          select(.head_branch == "main" and .head_repository_id == .repository_id) | .id')
+        builds=$(gh api "$actions/artifacts?name=$NAME&per_page=100" --jq '
+          .artifacts[] | select(.expired == false) |
+          select(.workflow_run.head_branch == "main") |
+          select(.workflow_run.head_repository_id == .workflow_run.repository_id) |
+          "\(.workflow_run.id):\(.id)"')
+
+        # One connection to artifact storage is often slow, so aria2c, where the runner has it,
+        # downloads over several.
+        download() {
+          if command -v aria2c > /dev/null; then
+            local url
+            url=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/$actions/artifacts/$1/zip")
+            [[ -n "$url" ]] && aria2c -q -x 16 -s 16 -k 8M --file-allocation=none -d "$2" -o build.zip "$url"
+          else
+            gh api "$actions/artifacts/$1/zip" > "$2/build.zip"
+          fi
+        }
+
         failed=""
-        for run in $runs; do
+        for build in $builds; do
+          run=${build%:*}
           source=$(gh api "$actions/runs/$run" --jq 'select(.event == "push") | .path')
           [[ "$source" == ".github/workflows/$WORKFLOW" ]] || continue
 
@@ -66,17 +83,17 @@ runs:
           trap 'rm -rf "$temp"' EXIT
           # A build listed in the seconds its upload finishes can still answer 404, so try the one
           # before it. A second failure is an outage, and dozens of older builds would fail too.
-          if ! gh run download "$run" --name "$NAME" --dir "$temp"; then
+          if ! download "${build#*:}" "$temp"; then
             if [[ -n "$failed" ]]; then exit 1; fi
             failed=$run
             continue
           fi
           mkdir "$temp/build"
-          zstd -dc "$temp/build.tar.zst" | tar -xf - -C "$temp/build"
+          unzip -p "$temp/build.zip" build.tar.zst | zstd -dc --long=31 | tar -xf - -C "$temp/build"
           directory=${DIRECTORY/#\~/$HOME}
           mkdir -p "$(dirname "$directory")"
           mv "$temp/build" "$directory"
-          if [[ "$(cat "$temp/fingerprint")" == "$FINGERPRINT" ]]; then
+          if [[ "$(unzip -p "$temp/build.zip" fingerprint)" == "$FINGERPRINT" ]]; then
             echo "hit=true" >> "$GITHUB_OUTPUT"
           fi
           break
@@ -93,7 +110,9 @@ runs:
       run: |
         mkdir -p "$RUNNER_TEMP/last-build"
         echo "$FINGERPRINT" > "$RUNNER_TEMP/last-build/fingerprint"
-        tar -C "${DIRECTORY/#\~/$HOME}" -cf - . | zstd -T0 -q -f -o "$RUNNER_TEMP/last-build/build.tar.zst"
+        # The pax format keeps each file's time to the nanosecond. Xcode compares times exactly, so
+        # a time cut to the second makes it rebuild every file of a restored build.
+        tar --format=pax -C "${DIRECTORY/#\~/$HOME}" -cf - . | zstd -T0 --long=30 -q -f -o "$RUNNER_TEMP/last-build/build.tar.zst"
 
     - name: Save the build
       if: steps.pack.outcome == 'success'
