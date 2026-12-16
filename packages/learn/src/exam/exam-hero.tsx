@@ -43,7 +43,7 @@ function useDateTag(): { label: string; text: string } | null {
   }
 
   if (exam.namedMonth) {
-    return { label: t("Day not set yet"), text: t("We'll tell you the day once it's set.") };
+    return { label: t("Day not set yet"), text: t("We’ll tell you the day once it’s set.") };
   }
 
   return exam.daysEstimated
@@ -51,7 +51,7 @@ function useDateTag(): { label: string; text: string } | null {
         label: t("Estimated dates"),
         text: t({
           description: "Opened from the Estimated dates tag",
-          message: "The official dates aren't out yet. We'll tell you when they are.",
+          message: "The official dates aren’t out yet. We’ll tell you when they are.",
         }),
       }
     : null;
@@ -149,7 +149,7 @@ function ComingDay() {
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3" data-slot="exam-coming-day">
       <DateLeaf isoDate={coming.day.date} locale={locale} size="page" soon today={today} />
       <div className="flex max-w-full flex-col gap-2 wrap-break-word">
-        <p className="text-readout text-4xl">{when}</p>
+        <p className="text-readout">{when}</p>
         {facts.length > 0 && (
           <p className="text-muted-foreground font-mono text-sm tabular-nums">
             {facts.join(" · ")}

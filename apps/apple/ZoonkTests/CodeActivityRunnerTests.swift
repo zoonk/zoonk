@@ -172,6 +172,13 @@ struct CodeActivityRunnerTests {
 
     #expect(await runner.run(query: rows(200), tables: []) != .tooManyRows)
     #expect(await runner.run(query: rows(201), tables: []) == .tooManyRows)
+    let columns = Array(repeating: "1", count: 201).joined(separator: ",")
+    #expect(await runner.run(query: "SELECT \(columns)", tables: []) == .tooWide)
+    let name = String(repeating: "🟨", count: 1000)
+    #expect(await runner.run(query: "SELECT 1 AS \"\(name)x\" WHERE 0", tables: []) == .tooWide)
+    #expect(
+      await runner.run(query: "SELECT 1 AS \"\(name)\"", tables: [])
+        == .done(SQLResult(columns: [name], rows: [[.number(1)]])))
     #expect(
       await runner.run(query: "\(rows(201)); SELECT 1 AS one", tables: [])
         == .done(SQLResult(columns: ["one"], rows: [[.number(1)]])),

@@ -330,7 +330,9 @@ private struct PatternsFinding: View {
               .foregroundStyle(.success)
               .accessibilityHidden(true)
 
-            LeadReadout(text: day, lead: day, style: .findingReadout)
+            LeadReadout(
+              text: day, lead: day,
+              style: patterns.bestDays.count > 1 ? .pageTitle : .momentReadout)
           }
 
         }
@@ -466,7 +468,7 @@ private struct TimeRingColumn: View {
           .typeStyle(.readout)
           .foregroundStyle(.mutedForeground)
       } else {
-        BigQuantity(value)
+        BigQuantity(value, style: .readout)
           .lineLimit(1)
           .minimumScaleFactor(0.7)
       }

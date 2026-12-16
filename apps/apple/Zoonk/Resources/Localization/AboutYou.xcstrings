@@ -457,7 +457,7 @@
         }
       }
     },
-    "Anything else you're into? (optional)" : {
+    "Anything else you’re into? (optional)" : {
       "comment" : "Box for other things the learner likes to do",
       "localizations" : {
         "de" : {
@@ -693,7 +693,7 @@
         }
       }
     },
-    "Don't ask me these again" : {
+    "Don’t ask me these again" : {
       "comment" : "Declines every About you question not answered yet",
       "localizations" : {
         "de" : {
@@ -1814,7 +1814,7 @@
         }
       }
     },
-    "I'd rather not say" : {
+    "I’d rather not say" : {
       "comment" : "Declines an About you question",
       "localizations" : {
         "de" : {
@@ -2699,7 +2699,7 @@
         }
       }
     },
-    "We use this to pick examples you'll care about." : {
+    "We use this to pick examples you’ll care about." : {
       "comment" : "Under What do you do now?",
       "localizations" : {
         "de" : {
@@ -2758,7 +2758,7 @@
         }
       }
     },
-    "We'll remember this. You can delete it anytime in Settings." : {
+    "We’ll remember this. You can delete it anytime in Settings." : {
       "comment" : "Under the box for what helps the learner learn",
       "localizations" : {
         "de" : {
@@ -2817,7 +2817,7 @@
         }
       }
     },
-    "We'll remember this. You can delete it anytime." : {
+    "We’ll remember this. You can delete it anytime." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3878,7 +3878,7 @@
         }
       }
     },
-    "What you've studied" : {
+    "What you’ve studied" : {
       "comment" : "About you row",
       "localizations" : {
         "de" : {

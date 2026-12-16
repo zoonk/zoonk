@@ -239,7 +239,7 @@ test("an exam plan waits on the reveal while its notice is read, then shows on i
   await page.clock.runFor(1);
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Reading the exam's official documents" }),
+    page.getByRole("heading", { level: 1, name: "Reading the exam’s official documents" }),
   ).toBeVisible();
 
   await expect(page.getByRole("button", { exact: true, name: "Start" })).toHaveCount(0);
@@ -254,7 +254,7 @@ test("an exam plan waits on the reveal while its notice is read, then shows on i
   await page.clock.runFor(1);
 
   await expect(
-    page.getByRole("heading", { name: "Reading the exam's official documents" }),
+    page.getByRole("heading", { name: "Reading the exam’s official documents" }),
   ).toBeVisible();
 
   await prisma.plan.update({ data: { noticeWaitUntil: null }, where: { goalId: goal.id } });

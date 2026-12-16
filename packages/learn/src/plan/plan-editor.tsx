@@ -21,7 +21,7 @@ import { PlanAim } from "./plan-aim";
 import { PlanAudienceChoice, usePlanAudienceChoice } from "./plan-audience";
 import { PlanBases } from "./plan-bases";
 import { PlanCountry } from "./plan-country";
-import { PlanEditorChange } from "./plan-editor-change";
+import { EditorHeading, PlanEditorChange } from "./plan-editor-change";
 import { PlanEditorChangeProvider } from "./plan-editor-change-context";
 import {
   type PlanEditorSection,
@@ -89,16 +89,17 @@ function EditorPanel({ audience, initialFocus, onOpenChange, open }: EditorFrame
         side="right"
       >
         <SidePanelHeader closeLabel={t("Close")}>
-          <SidePanelTitle>{t("Adjust plan")}</SidePanelTitle>
+          <EditorHeading>
+            <SidePanelTitle>{t("Adjust plan")}</SidePanelTitle>
+          </EditorHeading>
         </SidePanelHeader>
 
-        <div className="scroll-hairline-t flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto px-6 pt-4 pb-8 *:shrink-0">
-          <EditorSections audience={audience} />
+        <div className="scroll-hairline-t min-h-0 flex-1 overflow-y-auto">
+          <div className="flex flex-col gap-7 px-6 pt-4 pb-8">
+            <EditorSections audience={audience} />
+          </div>
+          <PlanEditorChange />
         </div>
-
-        <RequestScope name="change">
-          <PlanEditorChange placement="panel" />
-        </RequestScope>
       </SidePanelContent>
     </SidePanel>
   );
@@ -127,16 +128,16 @@ function EditorSheet({ audience, initialFocus, onOpenChange, open }: EditorFrame
     <Drawer onOpenChange={onOpenChange} open={open}>
       <DrawerPopup initialFocus={initialFocus}>
         <DrawerHeader closeLabel={t("Close")}>
-          <DrawerTitle>{t("Adjust plan")}</DrawerTitle>
+          <EditorHeading>
+            <DrawerTitle>{t("Adjust plan")}</DrawerTitle>
+          </EditorHeading>
         </DrawerHeader>
 
         <DrawerContent className="box-content min-h-0 p-0">
           <div className="flex flex-col gap-7 px-6 pt-2 pb-6" ref={holdSettingsHeight}>
             <EditorSections audience={audience} />
           </div>
-          <RequestScope name="change">
-            <PlanEditorChange placement="foot" />
-          </RequestScope>
+          <PlanEditorChange />
         </DrawerContent>
       </DrawerPopup>
     </Drawer>

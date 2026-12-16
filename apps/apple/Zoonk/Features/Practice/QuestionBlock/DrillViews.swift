@@ -26,10 +26,10 @@ extension PracticeDrill {
       nil
     case .spotTheTrap:
       LocalizedStringResource(
-        "There's a trap in here. Find it before you answer.", table: "Practice")
+        "There’s a trap in here. Find it before you answer.", table: "Practice")
     case .noGuessing:
       LocalizedStringResource(
-        "Only answer when you're sure. Saying you're not sure is fine.", table: "Practice")
+        "Only answer when you’re sure. Saying you’re not sure is fine.", table: "Practice")
     }
   }
 }
@@ -177,16 +177,17 @@ struct DrillAnswerNotes: View {
 
   var body: some View {
     if notSure, drill?.kind == .noGuessing {
-      Text("Good call. Saying you're not sure beats a guess.", tableName: "Practice")
+      Text("Good call. Saying you’re not sure beats a guess.", tableName: "Practice")
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
     }
 
     if let trap {
-      LessonRichText(
-        String(
-          localized: "The trap: \(trap)", table: "Practice",
-          comment: "The misconception a trap drill's wrong answer fell for.")
+      FeedbackLine(
+        message: LocalizedStringResource(
+          "The trap: \(placeholder: .object)", table: "Practice",
+          comment: "The misconception a trap drill's wrong answer fell for."),
+        value: LessonRichText.typeset(trap)
       )
       .typeStyle(.body)
       .foregroundStyle(.mutedForeground)

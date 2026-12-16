@@ -75,7 +75,7 @@ type ReviewStop = NonNullable<Extract<GoalNext, { status: "set" }>["review"]>;
 
 type ReviewInput = Pick<
   NextContext,
-  "facts" | "goal" | "readReviewClaims" | "readReviewPlan" | "readReviewStructure"
+  "facts" | "goal" | "readReviewClaims" | "readReviewPlan" | "readBlueprint"
 >;
 
 function toReviewDay({
@@ -83,17 +83,9 @@ function toReviewDay({
   goal,
   readReviewClaims,
   readReviewPlan,
-  readReviewStructure,
+  readBlueprint,
 }: ReviewInput) {
-  return {
-    goal,
-    items: facts.items,
-    readClaims: readReviewClaims,
-    readPlan: readReviewPlan,
-    readStructure: readReviewStructure,
-    timeZone: facts.timeZone,
-    today: facts.today,
-  };
+  return { facts, goal, readBlueprint, readClaims: readReviewClaims, readPlan: readReviewPlan };
 }
 
 function reviewPosition({
@@ -124,7 +116,7 @@ export async function loadReviewStop({
   nextIndex,
   readReviewClaims,
   readReviewPlan,
-  readReviewStructure,
+  readBlueprint,
   sized = true,
   stops,
 }: Omit<NextContext, "now"> & {
@@ -177,7 +169,7 @@ export async function loadReviewStop({
   }
 
   const status = waitsForLesson ? "later" : "todo";
-  const day = toReviewDay({ facts, goal, readReviewClaims, readReviewPlan, readReviewStructure });
+  const day = toReviewDay({ facts, goal, readBlueprint, readReviewClaims, readReviewPlan });
 
   if (!sized && status === "later") {
     const presence = await findDailyReview(day);

@@ -65,7 +65,6 @@ import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
-import com.zoonk.android.feature.focustest.Note
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.placementtest.Sitting
@@ -79,7 +78,6 @@ import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.Select
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LinkButton
@@ -93,9 +91,7 @@ import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LanguageLevelTest
-import com.zoonk.api.models.LanguageLevelTestReadyNextQuestionQuestion
 import com.zoonk.api.models.LanguageLevelTestResult
-import com.zoonk.api.models.LanguageLevelTestResultLevelsInner
 import com.zoonk.api.models.LanguageLevelTestResultResult
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
@@ -458,19 +454,6 @@ internal fun LevelRow(
         )
         meter()
     }
-}
-
-@Composable
-internal fun skillName(skill: LanguageLevelTestResultLevelsInner.Skill): String {
-    return stringResource(
-        when (skill) {
-            LanguageLevelTestResultLevelsInner.Skill.READING -> R.string.onboarding_language_test_reading
-            LanguageLevelTestResultLevelsInner.Skill.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            LanguageLevelTestResultLevelsInner.Skill.LISTENING -> R.string.onboarding_language_test_listening
-            LanguageLevelTestResultLevelsInner.Skill.SPEAKING -> R.string.onboarding_language_test_speaking
-            LanguageLevelTestResultLevelsInner.Skill.WRITING -> R.string.onboarding_language_test_writing
-        },
-    )
 }
 
 private const val TICK_MS = 250L

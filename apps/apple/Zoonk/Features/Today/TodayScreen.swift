@@ -71,7 +71,7 @@ struct TodayScreen: View {
     case .failed(let error) where error != .unauthorized:
       PageLoadFailure {
         Label {
-          Text("Today didn't load", tableName: "Today", comment: "Today failed to load")
+          Text("Today didn’t load", tableName: "Today", comment: "Today failed to load")
         } icon: {
           Image(systemName: "wifi.exclamationmark")
         }
@@ -187,7 +187,7 @@ private struct UnfinishedGoalCard: View {
           .lineLimit(2)
 
         Text(
-          "You didn't finish setting this up.", tableName: "Today",
+          "You didn’t finish setting this up.", tableName: "Today",
           comment: "Under a goal the learner typed and didn't confirm"
         )
         .typeStyle(.note)
@@ -403,7 +403,7 @@ private struct TodayGoalPaused: View {
     case .failed:
       BarNote(
         LocalizedStringResource(
-          "Couldn't save. Check your connection and try again.", table: "Today",
+          "Couldn’t save. Check your connection and try again.", table: "Today",
           comment: "Resuming the goal failed"))
     }
   }

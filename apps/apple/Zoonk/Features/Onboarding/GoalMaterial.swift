@@ -39,6 +39,8 @@ struct MaterialBox<Send: View>: View {
   /// The goal box's words are its lead; a card's box takes the card's body.
   var style = TypeStyle.lead
   var returnKey = UIReturnKeyType.go
+  var uploadLabel: Text?
+  var picker: Binding<MaterialPick?>?
   /// While a goal waits on its material, the words it went with can't change under it.
   var isReadOnly = false
   /// Without a composer: takes a paste elsewhere, as a box that carries it to Start.
@@ -88,19 +90,30 @@ struct MaterialBox<Send: View>: View {
       }
 
       HStack(alignment: .bottom, spacing: 4) {
-        if let composer, showsPaperclip(composer) {
+        if uploadLabel == nil, let composer, showsPaperclip(composer) {
           MaterialPaperclip(composer: composer, language: language)
+            .buttonStyle(.borderless)
             .focused($keyboard, equals: .paperclip)
             .accessibilityFocused($voiceOver, equals: .paperclip)
         }
 
         Spacer(minLength: 0)
 
-        // A send pressed with nothing to send puts the caret in the words, as main's does.
-        send
-          .focused($keyboard, equals: .send)
-          .accessibilityFocused($voiceOver, equals: .send)
-          .environment(\.focusesBoxWords, FocusesBoxWords { isFocused = true })
+        if let uploadLabel, let composer, showsPaperclip(composer),
+          words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        {
+          MaterialPaperclip(
+            composer: composer, language: language, label: uploadLabel, picker: picker
+          )
+          .mainActionUnlessBarHoldsOne()
+          .focused($keyboard, equals: .paperclip)
+          .accessibilityFocused($voiceOver, equals: .paperclip)
+        } else {
+          send
+            .focused($keyboard, equals: .send)
+            .accessibilityFocused($voiceOver, equals: .send)
+            .environment(\.focusesBoxWords, FocusesBoxWords { isFocused = true })
+        }
       }
     }
     .padding(12)
@@ -461,7 +474,7 @@ private struct MaterialChip: View {
 
     if item.source?.isUnavailable == true {
       return Text(
-        "Can't be read anymore", tableName: "Onboarding",
+        "Can’t be read anymore", tableName: "Onboarding",
         comment:
           "Read by screen readers after the name of an attached file that's gone, so it must be added again."
       )
@@ -490,27 +503,26 @@ private struct MaterialChip: View {
 private struct MaterialPaperclip: View {
   let composer: MaterialComposer
   let language: String?
+  var label: Text?
+  var picker: Binding<MaterialPick?>?
 
   @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(OnboardingStore.self) private var onboarding
-  @State private var way: Way?
-  @State private var pickedPhotos: [PhotosPickerItem] = []
-
-  private enum Way: Identifiable {
-    case camera
-    case photos
-    case files
-
-    var id: Self { self }
-  }
 
   var body: some View {
+    if let picker {
+      menu(picker)
+    } else {
+      MaterialPicker(composer: composer, language: language) { menu($0) }
+    }
+  }
+
+  private func menu(_ way: Binding<MaterialPick?>) -> some View {
     Group {
       if learner.canAttachMaterial || composer.guestsAttach {
         Menu {
           if UIImagePickerController.isSourceTypeAvailable(.camera) {
             Button {
-              way = .camera
+              way.wrappedValue = .camera
             } label: {
               Label {
                 Text(
@@ -523,7 +535,7 @@ private struct MaterialPaperclip: View {
           }
 
           Button {
-            way = .photos
+            way.wrappedValue = .photos
           } label: {
             Label {
               Text(
@@ -535,7 +547,7 @@ private struct MaterialPaperclip: View {
           }
 
           Button {
-            way = .files
+            way.wrappedValue = .files
           } label: {
             Label {
               Text(
@@ -547,58 +559,78 @@ private struct MaterialPaperclip: View {
             }
           }
         } label: {
-          Paperclip()
+          if let label { label } else { Paperclip() }
         }
       } else {
         Button {
           composer.showsSignUp.toggle()
         } label: {
-          Paperclip()
+          if let label { label } else { Paperclip() }
         }
       }
     }
     // Only the paperclip, not the box's row it's in, opens it.
     .menuStyle(.button)
-    .buttonStyle(.borderless)
     .disabled(!composer.hasRoom)
-    .fileImporter(
-      isPresented: isChoosing(.files), allowedContentTypes: MaterialDrop.readableTypes,
-      allowsMultipleSelection: true
-    ) { result in
-      if case .success(let files) = result {
-        for file in files.prefix(room) {
-          addFile(file, scoped: true)
+  }
+}
+
+enum MaterialPick {
+  case camera
+  case photos
+  case files
+}
+
+struct MaterialPicker<Content: View>: View {
+  let composer: MaterialComposer
+  let language: String?
+  @ViewBuilder let content: (Binding<MaterialPick?>) -> Content
+
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(OnboardingStore.self) private var onboarding
+  @State private var way: MaterialPick?
+  @State private var pickedPhotos: [PhotosPickerItem] = []
+
+  var body: some View {
+    content($way)
+      .fileImporter(
+        isPresented: isChoosing(.files), allowedContentTypes: MaterialDrop.readableTypes,
+        allowsMultipleSelection: true
+      ) { result in
+        if case .success(let files) = result {
+          for file in files.prefix(room) {
+            addFile(file, scoped: true)
+          }
         }
       }
-    }
-    .photosPicker(
-      isPresented: isChoosing(.photos), selection: $pickedPhotos, maxSelectionCount: max(1, room),
-      matching: .images
-    )
-    .onChange(of: pickedPhotos) { _, picked in
-      guard !picked.isEmpty else {
-        return
-      }
+      .photosPicker(
+        isPresented: isChoosing(.photos), selection: $pickedPhotos, maxSelectionCount: max(1, room),
+        matching: .images
+      )
+      .onChange(of: pickedPhotos) { _, picked in
+        guard !picked.isEmpty else {
+          return
+        }
 
-      pickedPhotos = []
+        pickedPhotos = []
 
-      for photo in picked.prefix(room) {
-        addPhoto {
-          try await photo.loadTransferable(type: PickedImage.self)
+        for photo in picked.prefix(room) {
+          addPhoto {
+            try await photo.loadTransferable(type: PickedImage.self)
+          }
         }
       }
-    }
-    .fullScreenCover(isPresented: isChoosing(.camera)) {
-      CameraPicker { image in
-        addPhoto(named: "Photo.jpg") { PickedImage(image: image) }
+      .fullScreenCover(isPresented: isChoosing(.camera)) {
+        CameraPicker { image in
+          addPhoto(named: "Photo.jpg") { PickedImage(image: image) }
+        }
+        .ignoresSafeArea()
       }
-      .ignoresSafeArea()
-    }
   }
 
   private var room: Int { max(0, composer.capacity - composer.items.count) }
 
-  private func isChoosing(_ chosen: Way) -> Binding<Bool> {
+  private func isChoosing(_ chosen: MaterialPick) -> Binding<Bool> {
     Binding {
       way == chosen
     } set: { isOn in
@@ -1153,13 +1185,13 @@ enum MaterialUnread {
 
     return unavailable.count == 1
       ? LocalizedStringResource(
-        "We can't read “\(first.title)” anymore. Remove it and add it again.",
+        "We can’t read “\(first.title)” anymore. Remove it and add it again.",
         table: "Onboarding",
         comment:
           "Under the learner's attached material when one item sent with their goal can't be read anymore. {title} is its name, like \"Cell cycle.pdf\"."
       )
       : LocalizedStringResource(
-        "We can't read some of your files anymore. Remove them and add them again.",
+        "We can’t read some of your files anymore. Remove them and add them again.",
         table: "Onboarding",
         comment:
           "Under the learner's attached material when several items sent with their goal can't be read anymore."
@@ -1180,7 +1212,7 @@ enum MaterialUnread {
     return unreadable.count == 1
       ? .unreadableMaterial(title: first.title)
       : LocalizedStringResource(
-        "We couldn't read these files. Try sharper photos or paste the text.",
+        "We couldn’t read these files. Try sharper photos or paste the text.",
         table: "Onboarding",
         comment:
           "Under the learner's attached material when nothing could be read on several of their files, like blurry photos of notes. The files are marked in red above."
@@ -1245,7 +1277,7 @@ extension LocalizedStringResource {
     let title = title.isEmpty ? AttachedSource.untitled : title
 
     return LocalizedStringResource(
-      "We couldn't read “\(title)”. Try a sharper photo or paste the text.",
+      "We couldn’t read “\(title)”. Try a sharper photo or paste the text.",
       table: "Onboarding",
       comment:
         "Under the learner's attached material when nothing could be read on one file, like a blurry photo of notes. {title} is its name, like \"Notes.jpg\"."

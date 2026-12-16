@@ -179,7 +179,7 @@ function useResultAside({
 
         {runner.view.settling && runner.view.goalId && (
           <TaskAsideSection title={t("Your preparation")}>
-            <Skeleton className="h-9 w-1/2" />
+            <Skeleton className="h-10 w-1/2" />
             <PendingMeter />
           </TaskAsideSection>
         )}
@@ -187,7 +187,7 @@ function useResultAside({
         {preparation && (
           <TaskAsideSection title={t("Your preparation")}>
             <p className="w-full">
-              <PreparationReadout change={preparation} className="text-4xl" />
+              <PreparationReadout change={preparation} />
             </p>
             <PreparationMeter change={preparation} />
           </TaskAsideSection>

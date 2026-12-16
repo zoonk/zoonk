@@ -1,6 +1,6 @@
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
-import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
+import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { listGoalMindMaps } from "@zoonk/core/mind-maps/list-goal-mind-maps";
 import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import { listOwnMindMaps } from "@zoonk/core/mind-maps/own-mind-maps";
@@ -36,7 +36,7 @@ async function MindMapsBody() {
     return (
       <LearnNoGoal
         bar={<JourneyPageBar root title={t("Mind maps")} />}
-        description={t("Each chapter's ideas on one map, to review how they connect.")}
+        description={t("Each chapter’s ideas on one map, to review how they connect.")}
         next="/mind-maps"
         title={t("Mind maps")}
       />

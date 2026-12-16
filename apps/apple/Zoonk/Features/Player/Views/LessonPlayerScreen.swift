@@ -171,7 +171,7 @@ private struct LessonPlayerContent: View {
                 store.state?.progress ?? 0, format: .percent.precision(.fractionLength(0))))
           }
         )
-        .taskTitle(title, isShown: !endShowsTitle && !isInStory)
+        .taskTitle(title, isShown: !endShowsTitle && !isInStory, reservesActions: true)
         .taskClose { closeButton }
         .toolbar {
           if showsUnsavedAnswers {
@@ -223,7 +223,7 @@ private struct LessonPlayerContent: View {
     .reportProblemSheet($reportedStep)
     .alert(
       Text(
-        "Couldn't save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
+        "Couldn’t save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
       isPresented: settingSaveFailed
     ) {
     } message: {
@@ -278,6 +278,10 @@ private struct LessonPlayerContent: View {
           localized: "Not saved yet", table: "Player")
         : nil
     )
+    .onReconnect {
+      store.sendUnsaved()
+      Task { await store.retryFailedFinish() }
+    }
     .onAppear { store.setVisible(scenePhase == .active) }
     .onChange(of: scenePhase) { _, phase in
       store.setVisible(phase == .active)
@@ -451,7 +455,7 @@ private struct LessonPlayerContent: View {
       }
     } message: {
       Text(
-        "Your answer hasn't been checked, so it won't be kept.", tableName: "Player")
+        "Your answer hasn’t been checked, so it won’t be kept.", tableName: "Player")
     }
   }
 
@@ -673,7 +677,7 @@ private struct UnsavedAnswersButton: View {
     .tint(.mutedForeground)
     .popover(isPresented: $explains) {
       Text(
-        "Some answers aren't saved yet. We'll keep trying while this lesson is open.",
+        "Some answers aren’t saved yet. We’ll keep trying while this lesson is open.",
         tableName: "Player"
       )
       .typeStyle(.note)

@@ -2,10 +2,114 @@ import { useExtracted } from "next-intl";
 import { type MathWords } from "./math-words";
 import { speakRichBlocks, speakRichInline } from "./rich-text-speech";
 
-export function useMathWords(): MathWords {
+function useNotationWords() {
   const t = useExtracted();
 
   return {
+    above: ({ base, value }) =>
+      t({
+        description: "Screen reader words for a label above a symbol in a formula.",
+        message: "{value} above {base}",
+        values: { base, value },
+      }),
+    actuarial: (value) =>
+      t({
+        description: "Screen reader words for an actuarial angle in a formula.",
+        message: "{value} with a top and right rule",
+        values: { value },
+      }),
+    arrow: t({
+      description: "Screen reader words for a right-pointing arrow in a formula.",
+      message: "right arrow",
+    }),
+    because: t({
+      description: "Screen reader words for a reason in a formula.",
+      message: "because",
+    }),
+    below: ({ base, value }) =>
+      t({
+        description: "Screen reader words for a label below a symbol in a formula.",
+        message: "{value} below {base}",
+        values: { base, value },
+      }),
+    both: t({
+      description: "Screen reader words for logical conjunction in a formula.",
+      message: "and",
+    }),
+    boxed: (value) =>
+      t({
+        description: "Screen reader words for a boxed result in a formula.",
+        message: "{value} in a box",
+        values: { value },
+      }),
+    cancelled: (value) =>
+      t({
+        description:
+          "Screen reader words for a canceled factor or crossed out expression in a formula.",
+        message: "{value} crossed out",
+        values: { value },
+      }),
+    ceiling: t({
+      description: "Screen reader words for the opening ceiling bracket, rounding up in a formula.",
+      message: "ceiling of",
+    }),
+    choose: ({ base, value }) =>
+      t({
+        description: "Screen reader words for a binomial coefficient in a formula.",
+        message: "{value} choose {base}",
+        values: { base, value },
+      }),
+    either: t({
+      description: "Screen reader words for logical disjunction in a formula.",
+      message: "or",
+    }),
+    floor: t({
+      description: "Screen reader words for the opening floor bracket, rounding down in a formula.",
+      message: "floor of",
+    }),
+    modulo: t({
+      description: "Screen reader words for a remainder operation in a formula.",
+      message: "modulo",
+    }),
+    overbrace: (value) =>
+      t({
+        description: "Screen reader words for a brace above a group in a formula.",
+        message: "brace above {value}",
+        values: { value },
+      }),
+    therefore: t({
+      description: "Screen reader words for a conclusion in a formula.",
+      message: "therefore",
+    }),
+    underbrace: (value) =>
+      t({
+        description: "Screen reader words for a brace below a group in a formula.",
+        message: "brace below {value}",
+        values: { value },
+      }),
+    underlined: (value) =>
+      t({
+        description: "Screen reader words for an underlined digit or expression in a formula.",
+        message: "{value} underlined",
+        values: { value },
+      }),
+    unknown: t({
+      description: "Screen reader words for an unsupported math command in a formula.",
+      message: "unknown symbol",
+    }),
+    xor: t({
+      description: "Screen reader words for exclusive disjunction in a formula.",
+      message: "exclusive or",
+    }),
+  } satisfies Partial<MathWords>;
+}
+
+export function useMathWords(): MathWords {
+  const t = useExtracted();
+  const notation = useNotationWords();
+
+  return {
+    ...notation,
     bar: (base) =>
       t({
         description:

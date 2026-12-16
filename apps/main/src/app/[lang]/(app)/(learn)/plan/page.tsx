@@ -1,10 +1,11 @@
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { skipAlphabetAction } from "@/lib/language/skip-alphabet-action";
-import { hasLessons } from "@/lib/learn/has-lessons";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
-import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
+import { getActiveGoalSettings } from "@zoonk/core/goals/get-active-goal-settings";
+import { getOwnedGoal } from "@zoonk/core/learner/get-owned-goal";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
 import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
@@ -17,6 +18,7 @@ import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllab
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
@@ -27,15 +29,13 @@ import {
   setGoalContentCountryAction,
   setGoalCountryAction,
 } from "../_components/goal-status-action";
+import { continueNextLevelAction } from "./journey-actions";
 import {
-  changePlanAction,
-  chooseExamOptionAction,
-  choosePlanToolsAction,
-  continueNextLevelAction,
-  decidePlanAction,
-  previewPlanChangeAction,
-} from "./journey-actions";
-import { JourneyBuildingClient, JourneyClient, JourneySetupClient } from "./journey-client";
+  JourneyBuildingClient,
+  JourneyClient,
+  JourneyFocusClient,
+  JourneySetupClient,
+} from "./journey-client";
 import { PlanNoGoal } from "./plan-no-goal";
 import { PlanSkeleton } from "./plan-skeleton";
 
@@ -63,11 +63,9 @@ function getGoalStatus(goal: { status: string } | null) {
   return goal?.status === "paused" || goal?.status === "completed" ? goal.status : "active";
 }
 
-function findActiveGoal(list: Awaited<ReturnType<typeof listCurrentUserGoalPaths>>) {
-  return list?.goals.find((candidate) => candidate.id === list.activeGoalId) ?? null;
-}
+type ActiveGoal = Awaited<ReturnType<typeof getActiveGoalSettings>>;
 
-function getGoalCountry(goal: ReturnType<typeof findActiveGoal>) {
+function getGoalCountry(goal: ActiveGoal) {
   return goal?.targetLanguage && goal.regionChoices.length > 0
     ? {
         choices: goal.regionChoices,
@@ -78,7 +76,7 @@ function getGoalCountry(goal: ReturnType<typeof findActiveGoal>) {
     : null;
 }
 
-function getGoalReadingScript(goal: ReturnType<typeof findActiveGoal>) {
+function getGoalReadingScript(goal: ActiveGoal) {
   return goal?.targetLanguage && goal.readingScript && goal.scriptChoices.length > 0
     ? {
         choices: goal.scriptChoices,
@@ -89,7 +87,7 @@ function getGoalReadingScript(goal: ReturnType<typeof findActiveGoal>) {
     : null;
 }
 
-function getGoalContentCountry(goal: ReturnType<typeof findActiveGoal>) {
+function getGoalContentCountry(goal: ActiveGoal) {
   return goal?.contentCountry
     ? {
         ...goal.contentCountry,
@@ -101,7 +99,7 @@ function getGoalContentCountry(goal: ReturnType<typeof findActiveGoal>) {
     : null;
 }
 
-function getGoalAudience(goal: ReturnType<typeof findActiveGoal>) {
+function getGoalAudience(goal: ActiveGoal) {
   return goal?.audience
     ? {
         ...goal.audience,
@@ -114,8 +112,10 @@ function getGoalAudience(goal: ReturnType<typeof findActiveGoal>) {
 function getPlanGoal({
   activeGoal,
   goal,
+  timeZone,
 }: {
-  activeGoal: ReturnType<typeof findActiveGoal>;
+  timeZone: string | null;
+  activeGoal: ActiveGoal;
   goal: { displayName: string; kind: "exam" | "explain" | "language" | "learn" };
 }) {
   return {
@@ -126,7 +126,7 @@ function getPlanGoal({
     examplesCountry: activeGoal?.examplesCountry ?? null,
     kind: goal.kind,
     readingScript: getGoalReadingScript(activeGoal),
-    timeZone: activeGoal?.timezone ?? null,
+    timeZone,
   };
 }
 
@@ -226,18 +226,42 @@ async function loadPlanDetails() {
   };
 }
 
+type Props = PageProps<"/[lang]/plan">;
+
+async function OtherGoalFocus({ searchParams }: Props) {
+  const { focus, goal: goalId } = await searchParams;
+
+  if (focus !== "choose" || typeof goalId !== "string" || !isUuid(goalId)) {
+    return null;
+  }
+
+  const [activeGoalId, owned] = await Promise.all([getActiveGoalId(), getOwnedGoal(goalId)]);
+
+  if (activeGoalId === goalId || owned.status !== "ready" || owned.goal.status === "archived") {
+    return null;
+  }
+
+  const result = await getPlanTabPathView({ goalId });
+
+  if (result.status !== "ready" || !result.view.plan.ready) {
+    return null;
+  }
+
+  const { goal, plan } = result.view;
+
+  return <JourneyFocusClient goal={goal} key={goal.id} plan={{ ...plan, phases: [] }} />;
+}
+
 async function JourneyContent() {
-  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, goals] =
+  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, activeGoal] =
     await Promise.all([
       getReadAt(),
       getPlanTabPathView(),
       loadPlanDetails(),
       getLanguageAlphabet(),
       getLearnerBuddy(),
-      listCurrentUserGoalPaths(),
+      getActiveGoalSettings(),
     ]);
-
-  const activeGoal = findActiveGoal(goals);
 
   // A quick explanation has no plan, so the Plan offers to start a goal.
   if (
@@ -266,20 +290,10 @@ async function JourneyContent() {
     phase.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
   );
 
-  const [certificates, lessons] = await Promise.all([
-    loadCertificates({ finished: plan.state === "finished", goal }),
-    hasLessons(goal.id),
-  ]);
+  const certificates = await loadCertificates({ finished: plan.state === "finished", goal });
 
   return (
     <JourneyClient
-      actions={{
-        change: changePlanAction.bind(null, goal.id),
-        chooseExamOption: chooseExamOptionAction.bind(null, goal.id),
-        chooseTools: choosePlanToolsAction.bind(null, goal.id),
-        decide: decidePlanAction.bind(null, goal.id),
-        preview: previewPlanChangeAction.bind(null, goal.id),
-      }}
       alphabet={
         alphabet && {
           link: {
@@ -292,12 +306,12 @@ async function JourneyContent() {
       }
       buddy={buddy}
       certificates={certificates}
-      goal={getPlanGoal({ activeGoal, goal })}
+      goal={getPlanGoal({ activeGoal, goal, timeZone: activeGoal?.timezone ?? null })}
       goalId={goal.id}
       goalStatus={goalStatus}
       key={goal.id}
       language={language}
-      lessons={lessons}
+      lessons={activeGoal?.id === goal.id && activeGoal.lessons}
       outliningNext={outliningNext}
       plan={
         subjects
@@ -313,10 +327,13 @@ async function JourneyContent() {
   );
 }
 
-export default function JourneyPage() {
+export default function JourneyPage(props: Props) {
   return (
     <Suspense fallback={<PlanSkeleton />}>
       <JourneyContent />
+      <Suspense fallback={null}>
+        <OtherGoalFocus {...props} />
+      </Suspense>
     </Suspense>
   );
 }

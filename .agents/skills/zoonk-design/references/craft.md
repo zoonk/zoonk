@@ -194,7 +194,7 @@ In the bottom bar (`BottomBar`, its row `BottomBarActions`; [R2](#r2-the-main-ac
 
 ### T1. Sizes come from the roles
 
-Every font size is a type role's (`TYPE_ROLES`, `apps/playground/src/design-system/type.ts`): 11.5px `text-2xs`, 12px `text-xs`, 13px `text-compact`, 14px `text-sm`, 15px `text-reading`, then 16, 18, 20, 24 and 30px from Tailwind's scale, and the sizes the title, headline, display, lead and readout roles set for themselves. No code writes a size (`text-[…]`) except a readout's 40 and 56px. A sheet's, a dialog's and a side sheet's title is 18px semibold, set by the piece, never by its caller. A block uses three sizes at most: the main thing, its supporting line, its meta.
+Use the sizes in `TYPE_ROLES` (`apps/playground/src/design-system/type.ts`). They include 11.5px `text-2xs`, 12px `text-xs`, 13px `text-compact`, 14px `text-sm`, 15px `text-reading` and Tailwind's 16, 18, 20, 24 and 30px. Title, headline, display, lead and readout set their own sizes. Use `text-readout` for a block's leading figure. Add `text-readout-public` for the larger public size. Sheets, dialogs and side sheets set their own titles to 18px semibold. A block uses at most three sizes for its main content, supporting line and meta.
 
 A bar's action buttons and text links share one type token; the way back is its own part, quieter by the kit (smaller, muted) and the same on every page.
 

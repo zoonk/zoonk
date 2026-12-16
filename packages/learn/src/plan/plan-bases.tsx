@@ -38,7 +38,7 @@ export function PlanBases() {
           <ListRowContent>
             <ListRowTitle>{t("Prerequisites")}</ListRowTitle>
           </ListRowContent>
-          <ListRowTrailing>
+          <ListRowTrailing className="font-sans">
             {lessonCount(countBaseLessons(bases.items, (base) => base.choice))}
           </ListRowTrailing>
         </ListRowBody>

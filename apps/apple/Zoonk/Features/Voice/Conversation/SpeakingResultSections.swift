@@ -181,9 +181,9 @@ private struct ExamCriteriaStep: View {
     if feedback.heard { return estimate }
     let typedNote =
       task.criteria.contains { $0.voiceOnly && $0.key == "fluency" }
-      ? String(localized: "You typed all your answers, so we didn't score fluency.", table: "Voice")
+      ? String(localized: "You typed all your answers, so we didn’t score fluency.", table: "Voice")
       : String(
-        localized: "You typed all your answers, so we didn't score pronunciation.", table: "Voice")
+        localized: "You typed all your answers, so we didn’t score pronunciation.", table: "Voice")
     return [typedNote, estimate].joinedSentences()
   }
 
@@ -254,7 +254,7 @@ struct SpeakingMockSteps {
               LocalizedStringResource(
                 "This mock has no score", table: "Voice"),
               supporting: Text(
-                "Try another one when you're ready.", tableName: "Voice"))
+                "Try another one when you’re ready.", tableName: "Voice"))
           }
         }
       ]
@@ -407,7 +407,7 @@ private struct SpeakingMockCriteriaStep: View {
         SpeakingWords.byCriterion,
         supporting: typed
           ? Text(
-            "You typed all your answers, so we didn't score pronunciation.",
+            "You typed all your answers, so we didn’t score pronunciation.",
             tableName: "Voice") : nil)
     }
 

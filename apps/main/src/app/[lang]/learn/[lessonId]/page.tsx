@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function LessonPlayerSkeleton() {
   return (
-    <TaskSkeleton aside menu progress title={<Skeleton className="h-4 w-40" />}>
+    <TaskSkeleton aside menu="lesson" progress title={<Skeleton className="h-4 w-40" />}>
       <LessonSkeleton />
     </TaskSkeleton>
   );
@@ -230,7 +230,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     goalId,
     fit,
     finishedBlockId,
-    { place, resume, saved },
+    { guestRuns, place, resume, saved },
     tutor,
     [challengeTeam, tutorSuggestions, waiting, goalConnection],
     routing,
@@ -279,6 +279,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
 
         {played && !isGuest && (
           <LazyLessonPlayer
+            guestRuns={guestRuns}
             goalId={goalId}
             challengeTeam={challengeTeam}
             firstAnswer={firstAnswer}

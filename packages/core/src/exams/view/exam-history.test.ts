@@ -8,7 +8,9 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
+import { subjectLabels } from "../_utils/subject-labels";
 import { type MockConditions, type MockResult } from "../mocks/mock-contract";
+import { nameMockResult } from "../mocks/mock-result-names";
 import { loadExamHistory } from "./_utils/exam-history";
 import { getExamView } from "./get-exam-view";
 
@@ -462,6 +464,64 @@ describe("progress across mocks", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("keeps scored areas and their topics together under the plan's name without merging different scores", () => {
+    const name = "Молекулярная физика. Термодинамика";
+    const shortName = "МКТ";
+
+    const nameOf = subjectLabels({
+      areas: [name, "Exam strategy"],
+      subjects: [{ name, shortName }],
+    });
+
+    const saved = {
+      ...subjectResult({ "Exam strategy": 4, [name]: 11 }),
+      topics: [{ area: name, correct: 3, name: "Температура", skillId: "temperature", total: 4 }],
+    };
+
+    const { result } = nameMockResult({ nameOf, result: saved });
+
+    expect(result.areas).toMatchObject([
+      { correct: 4, name: "Exam strategy" },
+      { correct: 11, name: shortName },
+    ]);
+
+    expect(result.topics).toMatchObject([{ area: shortName }]);
+    expect(saved.topics[0]?.area).toBe(name);
+
+    const separate = subjectResult({ [name]: 11, [shortName]: 4 });
+
+    expect(nameMockResult({ nameOf, result: separate }).result.areas).toStrictEqual(separate.areas);
+  });
+
+  it("joins the same subject under old and current saved names in one trend", async () => {
+    const { goal } = await progressSetup({ plus: true });
+
+    const first = await prisma.mockExam.findFirstOrThrow({
+      orderBy: { createdAt: "asc" },
+      where: { goalId: goal.id },
+    });
+
+    const name = "Mathematics and its Technologies";
+
+    await prisma.mockExam.update({
+      data: { result: subjectResult({ Languages: 8, [name]: 4 }) },
+      where: { id: first.id },
+    });
+
+    const nameOf = subjectLabels({
+      areas: ["Mathematics"],
+      subjects: [{ name, shortName: "Math" }],
+    });
+
+    const { progress, mocks } = await loadExamHistory({ goalId: goal.id, nameOf });
+
+    expect(progress?.subjects.find((subject) => subject.name === "Math")?.percents).toStrictEqual([
+      25, 50, 63, 88,
+    ]);
+
+    expect(mocks.find((mock) => mock.shape?.kind === "area")?.shape?.area).toBe("Math");
   });
 
   it("shows each mock's share right over time, each subject's trend, what improved and what needs work", async () => {

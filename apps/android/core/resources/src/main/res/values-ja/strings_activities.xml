@@ -11,17 +11,17 @@
   "activities_chart_description": "ce5e190bc44853b638e9b69ca0f41762ca38ea033c65de95d56fc8d3903d2f1b",
   "activities_chart_span": "99fc48870b487093a6e79e44b34be85b260cab873fb335b4620f37c2c23af7f2",
   "activities_chart_spans": "f889cb20551d3e72b1501da884aee8da45064d33cbc2b9f89e871d3374ae839d",
-  "activities_correct_answer": "bceb32b2f5fcc287b91aa4784ce5df5e99ad3e15107cd53429920a1b3a40d4e3",
-  "activities_dialogue_best_reply": "d320686ec87ff1240b781bd9f6d402abc69ede31836d6632c91e791ef429f853",
+  "activities_correct_answer": "8864fa38ec4039a0ed4d0894115273fd4ce13c28e9c8417192fd8eaa6428f097",
+  "activities_dialogue_best_reply": "066cbf98e09a58c18a137ff8f3d8624541a3be2358ed33e2e4f39fdb10bc7691",
   "activities_dialogue_conversation": "e4121bf6e6b680937108c713048ce723de35398fba7fb1b194415f9e5bc1dc03",
   "activities_dialogue_hear_best": "483c13ddc4d982385adf6c3634b2e07c8a8a4c5e22aaf4bdc7ebd574af62a589",
   "activities_dialogue_hear_line": "7cc625d122fdac19126ff0b2d6e489310b603116e47c2212d9f4092d47d87da4",
   "activities_dialogue_they_say": "c9835371d08dcd7962a5fc58d6e204f9aee9783b6ef6bbf70419d4a8dbbfeea6",
   "activities_dialogue_you_said": "760e2ac61028cfb8a3fc3cdd1fb772cae6bf542709024b25833048bbebbe4b58",
   "activities_dialogue_your_reply": "1f233f172ea047faffa7aa55a92c4c9e887c61e921502b32eb3b517a82588d8f",
-  "activities_find_error_ai_answer": "80efb83a7c7c200645d036eb1cabbf4c05af9850004d03064e5fa1f0edb8c7ae",
+  "activities_find_error_ai_answer": "6cdf3a38a35f1527f290418768495c94de80bd21d7bb2aedfd72835457a52848",
   "activities_find_error_ai_asked": "79b48c269d38e0511dba5883e7023a576ffb0abf2a954ddd4dff721c64dee12d",
-  "activities_find_error_ai_note": "88a5f5e7f8fb9f40cf0a9de01e96590e570787b212e20b0f3f1f955cc27daf5b",
+  "activities_find_error_ai_note": "a594d5a97022f5ddfc866fda5cd546c8e8486bb656cb243b032c9402140ef090",
   "activities_find_error_problem": "bd75715b155e17afbdf28415ef7a2e70982e364f90fe029326fe5b952d98a263",
   "activities_find_error_step": "6647053e09fd23da5249c847e3ba21398d2924dd83926b81b0fa347ae62900be",
   "activities_find_error_the_wrong_step": "ba069f5fac044830cf4fd9a0d6cc05f64bdc936e22c5bf8abdcad0dc2eccfd9f",
@@ -43,8 +43,8 @@
   "activities_pattern_endings": "3f1bf85e29337e80ac620663742fa42fb81999b16a46232202ca00111f651c9c",
   "activities_pattern_which_ending": "57700f500d2f2ba823ea546ff9f2dddbe1bfd209e2a98d537889ca13a44cb31a",
   "activities_solver_first_pick": "3d44756c7d6dec6485958a79f0ea12124feb1f4ee7f1cacc7011f5960093e9e1",
-  "activities_solver_not_quite": "f685cfdb837f786f4e06fa18c487ba0767e94039b97656544b6d005a49336f64",
-  "activities_solver_right": "21676c8a4ff6a061670851cd1268e034ce9dbf9e8c6c40ae450d9656ae24f2aa",
+  "activities_solver_not_quite": "033f334a1f48ab000caff0066831fea80f8b74d660ce84fa5a3ef80964da7609",
+  "activities_solver_right": "80c7cbbfb0c5463f1976d72210b814c8cbc79f5cb388a08f7c1ac465d7152548",
   "activities_solver_step_of": "58a6b55651aaed09fe717753d6e92edbd1592d206ef816f123e6cc6fb9d72adb",
   "activities_solver_steps": "e3249a9be19783a6c7d6d7bd7eead3f319c0b197faedb50f077cf756fa353e8f",
   "activities_sortable_dropped": "19a2f7d4838315771042545313d1edc6ee3d6a7fac9cd6921b56b0f0966caec9",
@@ -53,7 +53,7 @@
   "activities_sortable_over": "4b3984f9383b7acb1b0c41a5ec6ce32e18ee568c9c4c45b381a6de9aade095cf",
   "activities_sortable_picked_up": "5b37e3737a42774223f09911ccd9b76bdd3ebec2b755535a52d635014b8b9cfe",
   "activities_sortable_stopped": "46422770abdc2b6b7add691849952ec2578cc782f22a0d0c3ceb84cda36555d2",
-  "activities_your_answer": "9ea14ced105e07a232e1806ce9674e0f37375eaf25c4a5e6ea8ecc278f781e01"
+  "activities_your_answer": "f931798be0e446d82e6b638d2fcdee08182d8649f4d8b8c6760ff1ded15404e3"
 }
 -->
 <resources>
@@ -97,21 +97,21 @@
     <string name="activities_solver_steps">手順</string>
     <string name="activities_solver_step_of">%1$dステップ目です（全%2$dステップ）。</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_solver_not_quite">少し違います：</string>
-    <string name="activities_solver_right">正解：</string>
+    <string name="activities_solver_not_quite">少し違います：%1$s</string>
+    <string name="activities_solver_right">正解：%1$s</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
     <string name="activities_solver_first_pick">最初の選択：%1$s</string>
     <string name="activities_pattern_which_ending">%1$sにはどの語尾が付きますか？</string>
     <string name="activities_pattern_endings">%1$sの語尾</string>
     <string name="activities_pattern_blank">%1$s：%2$s、語尾を選ぶ</string>
-    <string name="activities_correct_answer">正解：</string>
-    <string name="activities_your_answer">回答：</string>
+    <string name="activities_correct_answer">正解：%1$s</string>
+    <string name="activities_your_answer">回答：%1$s</string>
     <string name="activities_dialogue_conversation">これまでの会話</string>
     <string name="activities_dialogue_they_say">相手の発言：</string>
     <string name="activities_dialogue_you_said">自分の発言：</string>
     <string name="activities_dialogue_hear_line">このセリフを聞く</string>
     <string name="activities_dialogue_hear_best">最適な返答を聞く</string>
-    <string name="activities_dialogue_best_reply">最も適切な返答：</string>
+    <string name="activities_dialogue_best_reply">最も適切な返答：%1$s</string>
     <string name="activities_dialogue_your_reply">返答</string>
     <string name="activities_sortable_picked_up">%1$sを%2$d番目の位置から持ち上げました。</string>
     <string name="activities_sortable_over">%1$sは%2$d番目の位置に重なっています。</string>

@@ -13,12 +13,10 @@ import { ESSAY_FIELD_CLASS } from "../essay/essay-labels";
 import { EssayWordCount } from "../essay/essay-word-count";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
-import { isMultiPick } from "../questions/pick-rule";
 import { WritingLineCount } from "../writing/writing-editor";
 import { WritingQuestionBody } from "../writing/writing-question";
 import { useMockScreen } from "./mock-context";
-import { isNumberedMockQuestion, useMockQuestionLabel } from "./mock-labels";
-import { MockOptions, MockPicks, useLocked } from "./mock-options";
+import { MockOptions, MockStatement, useLocked } from "./mock-options";
 
 const MAX_TYPED_ANSWER = 500;
 
@@ -105,27 +103,6 @@ function EssayAnswer({ question }: { question: MockQuestion }) {
   );
 }
 
-export function useQuestionPlace({
-  question,
-  total,
-}: {
-  question: MockQuestion;
-  total: number;
-}): string {
-  const t = useExtracted();
-  const label = useMockQuestionLabel();
-
-  if (question.format === "essay") {
-    if (isNumberedMockQuestion({ question, total })) {
-      return label({ number: question.number, total });
-    }
-
-    return question.area ? t("Written part · {area}", { area: question.area }) : t("Written part");
-  }
-
-  return label({ area: question.area, number: question.number, total });
-}
-
 function MockAnswerInput({ question }: { question: MockQuestion }) {
   switch (question.format) {
     case "essay":
@@ -134,13 +111,10 @@ function MockAnswerInput({ question }: { question: MockQuestion }) {
       return <MockNumberAnswer question={question} />;
     case "typed":
       return <MockWordAnswer question={question} />;
-    case "multipleChoice":
     case "trueFalse":
-      return isMultiPick(question.select) ? (
-        <MockPicks question={question} select={question.select} />
-      ) : (
-        <MockOptions question={question} />
-      );
+      return <MockStatement question={question} />;
+    case "multipleChoice":
+      return <MockOptions question={question} />;
     default:
       return null;
   }
@@ -199,7 +173,7 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
           />
         </>
       ) : (
-        <QuestionLead question={question} />
+        <QuestionLead question={question} withTitle={question.format !== "trueFalse"} />
       )}
 
       <MockAnswerInput question={question} />

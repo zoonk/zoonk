@@ -41,8 +41,8 @@ function useFailureMessage(): (failure: PlainFailure) => string {
 
   const messages: Record<PlainFailure, string> = {
     alreadyAdded: t("This device already has a passkey for your account."),
-    failed: t("That didn't work. Try again in a moment."),
-    notConfirmed: t("That wasn't confirmed with one of your passkeys. Try again."),
+    failed: t("That didn’t work. Try again in a moment."),
+    notConfirmed: t("That wasn’t confirmed with one of your passkeys. Try again."),
   };
 
   return (failure) => messages[failure];
@@ -194,7 +194,7 @@ export function PasskeyList({ passkeys }: { passkeys: PasskeyView[] }) {
         <SettingRow
           description={
             passkeys.length > 0
-              ? t("You'll confirm with one of your passkeys first")
+              ? t("You’ll confirm with one of your passkeys first")
               : t("Your fingerprint, face or screen lock on this device")
           }
           label={t("Add a passkey")}

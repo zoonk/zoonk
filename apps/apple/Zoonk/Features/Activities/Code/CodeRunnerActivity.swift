@@ -257,7 +257,7 @@ private struct CodeRunnerCanvas: View {
         tone: .neutral)
     case .unavailable:
       RunProblem(
-        message: LocalizedStringResource("We couldn't run your code.", table: "ActivitiesCode"),
+        message: LocalizedStringResource("We couldn’t run your code.", table: "ActivitiesCode"),
         tone: .neutral)
     case .tooLong:
       RunProblem(
@@ -722,7 +722,7 @@ private struct CodeRunnerOutput: View {
 
         // The marked line and its message already say what a compiler error with a line says.
         if !run.errorOutput.isEmpty, run.errorLine == nil {
-          HorizontalScroll {
+          HorizontalScroll(keyboardScroll: true) {
             Text(verbatim: run.errorOutput.trimmingCharacters(in: .newlines))
               .typeStyle(.data)
               .foregroundStyle(.mutedForeground)
@@ -819,7 +819,7 @@ private struct CodeRunnerOutput: View {
                 "Matches the expected output", tableName: "ActivitiesCode",
                 comment: "VoiceOver: the program printed what it should")
               : Text(
-                "Doesn't match the expected output", tableName: "ActivitiesCode",
+                "Doesn’t match the expected output", tableName: "ActivitiesCode",
                 comment: "VoiceOver: the program printed something else"))
       } else {
         ProgramOutputText(text: displayOutput(run.output))

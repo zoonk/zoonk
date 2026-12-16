@@ -132,8 +132,6 @@ private struct CourseCatalogPaginationTaskID: Equatable {
 }
 
 private struct CourseCell: View {
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
   let course: CourseSummary
   let isColumn: Bool
   let showsSubject: Bool
@@ -170,7 +168,8 @@ private struct CourseCell: View {
           Text(lead)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
             .layoutPart(.note, text: Text(lead))
         }
 
@@ -261,12 +260,12 @@ struct CourseGridLoadMoreView: View {
     switch failure {
     case .network:
       Text(
-        "Couldn't load more while offline.",
+        "Couldn’t load more while offline.",
         tableName: "Courses",
         comment: "Message when another course page cannot load because the device is offline.")
     case .unavailable:
       Text(
-        "Couldn't load more courses.",
+        "Couldn’t load more courses.",
         tableName: "Courses",
         comment: "Message when another course page cannot be loaded.")
     }

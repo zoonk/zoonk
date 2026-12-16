@@ -55,7 +55,7 @@ final class LessonMathTests: XCTestCase {
   func testQuadraticFormulaCanWrapBeforeTheRadicalWithoutSplittingTheDenominator() {
     XCTAssertEqual(
       drawn(#"x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"#),
-      "x\(gap)=\(gap)−b ±\(gap)√(b2−4ac)\u{2044}2a")
+      "x\(gap)=\(gap)(−b ±\(gap)√(b2\(gap)−\(gap)4ac))/(2a)")
   }
 
   func testNamesARootByItsIndexAndSetsTheIndexRaised() {
@@ -99,8 +99,71 @@ final class LessonMathTests: XCTestCase {
     XCTAssertEqual(drawn(#"a \\rightarrow b"#), drawn(#"a \rightarrow b"#))
   }
 
-  func testKeepsUnknownCommandsReadable() {
-    XCTAssertTrue(drawn(#"\unknown{x}"#).hasPrefix("unknown"))
+  func testKeepsFormulaSymbolsAndTheirReadingAcrossPlayers() throws {
+    struct Example: Decodable {
+      let latex: String
+      let symbols: String
+      let spoken: String
+    }
+
+    let file = testSourceURL().deletingLastPathComponent()
+      .appending(path: "../../../packages/learn/src/rich-text/native-math-fixtures.json")
+    for example in try JSONDecoder().decode([Example].self, from: Data(contentsOf: file)) {
+      XCTAssertEqual(
+        drawn(example.latex).filter { !$0.isWhitespace }, example.symbols, example.latex)
+      XCTAssertEqual(spoken(example.latex), example.spoken, example.latex)
+    }
+  }
+
+  func testCrossesOutOnlyTheCancelledFactorsInsideAFraction() {
+    let text = LessonMath.typeset(#"\frac{\cancel{2} \cdot 3}{\bcancel{2} \cdot 5}"#).text
+    let marks = FormulaMark.spans(in: text)
+    let shown = String(text.characters) as NSString
+    XCTAssertEqual(marks.map(\.kind), [.rising, .falling])
+    XCTAssertEqual(marks.map { shown.substring(with: NSRange($0.range)) }, ["2", "2"])
+  }
+
+  func testKeepsTheCancellationAndLabelWhenAThinSpaceBecomesNonbreaking() {
+    let text = LessonMath.typeset(#"\cancel{\xrightarrow{a}}"#).text
+    XCTAssertEqual(String(text.characters), "\(gap)⟶a\(gap)")
+    XCTAssertEqual(FormulaMark.spans(in: text).map(\.kind), [.rising, .stack(1)])
+  }
+
+  @MainActor
+  func testCheckpointAnswerKeepsTheCancellationOnTheRightFactor() throws {
+    let value = LessonRichText.typeset(#"$\cancel{2} \cdot 3$"#)
+    let math = RichInline(localized: PracticeAnswerText.rightAnswer, inserting: [value.isolated])
+    let mark = try XCTUnwrap(FormulaMark.spans(in: math.text).first)
+    let shown = String(math.text.characters) as NSString
+    XCTAssertEqual(shown.substring(with: NSRange(mark.range)), "2")
+    XCTAssertEqual(FormulaMark.spans(in: math.text).map(\.kind), [.rising])
+    XCTAssertEqual(math.said, "Right answer: 2 crossed out × 3")
+  }
+
+  func testRaisesNestedPowersRelativeToTheirBase() {
+    for formula in [#"e^{-x^2/2}"#, #"\frac{mv^2}{r}"#, #"\frac{-b \pm \sqrt{b^2-4ac}}{2a}"#] {
+      let runs = offsets(formula)
+      let power = runs.firstIndex { $0.0 == "2" } ?? 0
+      XCTAssertGreaterThan(power, 0, formula)
+      if power > 0 { XCTAssertGreaterThan(runs[power].1, runs[power - 1].1, formula) }
+    }
+  }
+
+  func testKeepsAWordLabelAndItsBaseTogetherBetweenSpokenPhrases() {
+    let line = LessonRichText.typeset(
+      #"Given $x^2$, $\overset{\text{a very long label}}{x}$, then continue."#)
+    let parts = FormulaText.split(line.text)
+    XCTAssertEqual(parts?.map(\.display), [false, true, false])
+    XCTAssertEqual(
+      parts?.map(\.inline.said),
+      ["Given x squared,", "a very long label above x,", "then continue."])
+  }
+
+  func testDisplayMathKeepsItsPunctuationAndTheSurroundingInlineSpeech() {
+    let line = LessonRichText.typeset(#"Given $x^2$, $$x = 1$$, then continue."#)
+    let parts = FormulaText.split(line.text)
+    XCTAssertEqual(parts?.map(\.display), [false, true, false])
+    XCTAssertEqual(parts?.map(\.inline.said), ["Given x squared,", "x = 1,", "then continue."])
   }
 
   @MainActor

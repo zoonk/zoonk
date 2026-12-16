@@ -24,6 +24,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
@@ -313,11 +314,11 @@ class GoalSetupFlowTest {
 
         first.complete(Unit)
         second.complete(Unit)
-        rule.onNodeWithText(appString(R.string.practice_save_error)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.player_not_saved), substring = true).assertIsDisplayed()
         rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
 
         rule.runOnIdle { fails = false }
-        rule.onNodeWithText(appString(R.string.practice_try_again)).performClick()
+        rule.onNodeWithText(appString(R.string.practice_try_again), substring = true).performFirstLinkClick()
         rule.runOnIdle {
             assertEquals(3, api.answers.size)
             assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)

@@ -130,6 +130,7 @@
   --text-2xs--line-height: 1.125rem;
   --text-compact: 0.8125rem;
   --text-compact--line-height: 1.1875rem;
+  --text-readout-public: 3.5rem;
   --text-reading: 0.9375rem;
   --text-reading--line-height: 1.375rem;
   --text-base--line-height: 1.4375rem;
@@ -293,7 +294,10 @@
 }
 
 @utility task-header-row {
+  --task-control: var(--control-height);
+
   @variant max-lg {
+    --task-control: min(var(--control-height), 48px);
     gap: min(0.5rem, 8px);
     padding-block: min(0.5rem, 12px);
 
@@ -302,9 +306,8 @@
     }
 
     & :is([data-slot="task-close"], [data-size="icon-bar"]) {
-      --control-size: min(var(--control-height), 48px);
+      --control-size: var(--task-control);
       --icon-size: min(1.25rem, 28px);
-      margin-block: max(-0.25rem, -4px);
     }
 
     & [data-slot="task-close"] {
@@ -705,6 +708,7 @@
 }
 
 @utility text-readout {
+  font-size: min(2.5rem, var(--readout-max, 100vw));
   line-height: 1;
   font-weight: 600;
   letter-spacing: -0.04em;

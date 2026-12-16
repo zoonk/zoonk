@@ -13,10 +13,8 @@ import {
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { releaseWorkClaim } from "../learner/_utils/work-claim";
 import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
-import {
-  type SpokenAudio,
-  isValidSpokenAudio,
-} from "../library/language/_utils/hear-spoken-sentence";
+import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
+import { TakeClips } from "../library/language/_utils/take-clips";
 import {
   type GradeSpokenAnswerResult,
   type SpokenAnswerFields,
@@ -52,12 +50,14 @@ async function replaySpokenSayIt(found: FoundSayIt): Promise<GradeSpokenAnswerRe
 async function recordSpokenSayIt({
   attemptId,
   charged,
+  clips,
   fields,
   found,
   grade,
 }: {
   attemptId: string;
   charged: boolean;
+  clips: TakeClips;
   fields: SpokenAnswerFields;
   found: FoundSayIt;
   grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
@@ -138,7 +138,15 @@ async function recordSpokenSayIt({
   }
 
   return {
-    grade: { ...grade, attemptId: recorded.recorded.attempt.id, disputeId: null },
+    grade: {
+      ...grade,
+      attemptId: recorded.recorded.attempt.id,
+      disputeId: null,
+      wordsToPractice:
+        recorded.created && recorded.recorded.attempt.id === attemptId
+          ? clips.forWords(grade.wordsToPractice)
+          : grade.wordsToPractice,
+    },
     status: "graded",
   };
 }
@@ -209,10 +217,13 @@ export async function gradeSayIt({
 
   try {
     const { data: result, error } = await safeAsync(async () => {
+      const clips = new TakeClips();
+
       const graded = await gradeCachedRecording({
         attemptId,
         audio,
         cacheExplanation: false,
+        clips,
         micStartupMs: fields.micStartupMs,
         step: {
           id: lesson.step.id,
@@ -230,6 +241,7 @@ export async function gradeSayIt({
         ? recordSpokenSayIt({
             attemptId,
             charged: claim.charged,
+            clips,
             fields,
             found,
             grade: graded.grade,

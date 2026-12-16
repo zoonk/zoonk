@@ -71,6 +71,39 @@ async function reopenSql(query?: string) {
 }
 
 describe("coming back to a lesson", () => {
+  it.each([true, false])(
+    "marks a restored choice by its saved verdict after a key change (%s)",
+    async (isCorrect) => {
+      const lesson = createLesson();
+      const [stepId = ""] = checkIds(lesson);
+      const optionId = isCorrect ? "path" : "likely";
+      const resume = [runAnswer({ answer: { kind: "check", optionId }, isCorrect, stepId })];
+
+      renderLessonPlayer({
+        adapters: buildAdapters(lesson, {
+          startLesson: async () => startedRun({ answers: resume }),
+        }),
+        lesson,
+        resume,
+      });
+
+      await expect.element(page.getByRole("heading", { name: "Reading it" })).toBeVisible();
+
+      await page.getByRole("button", { name: "Previous screen" }).click();
+
+      const picked = page.getByRole("radio", {
+        name: isCorrect ? "The electron's exact path" : RIGHT_OPTION,
+      });
+
+      await expect.element(picked).toBeChecked();
+      await expect.element(picked).toHaveAttribute("data-result", isCorrect ? "right" : "wrong");
+
+      await expect
+        .element(page.getByRole("radio", { name: RIGHT_OPTION }))
+        .not.toHaveAttribute("data-result", "right");
+    },
+  );
+
   it("keeps the summary after the last check with the checked answer one screen back", async () => {
     const check = teachingStep("check");
     const lesson = buildLesson([check, teachingStep("summary")]);
@@ -471,9 +504,7 @@ describe("coming back to a lesson", () => {
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect
-      .element(page.getByText("That didn't go through. Your answers are kept."))
-      .toBeVisible();
+    await expect.element(page.getByText("Not saved yet")).toBeVisible();
 
     await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
     await expect.element(page.getByRole("link", { name: /^Continue/u })).not.toBeInTheDocument();
@@ -509,7 +540,7 @@ describe("coming back to a lesson", () => {
     firstSave.reject(new TypeError("Failed to fetch"));
 
     await expect
-      .element(page.getByRole("heading", { name: "Your lesson isn't saved yet" }))
+      .element(page.getByRole("heading", { name: "Your lesson isn’t saved yet" }))
       .toBeVisible();
 
     await expect
@@ -565,9 +596,7 @@ describe("coming back to a lesson", () => {
 
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
-      await expect
-        .element(page.getByText("That didn't go through. Your answers are kept."))
-        .not.toBeInTheDocument();
+      await expect.element(page.getByText("Not saved yet")).not.toBeInTheDocument();
 
       expect(checkStep).toHaveBeenCalledOnce();
       expect(checkStep.mock.calls[0]?.[0].durationMs).toBe(MAX_ANSWER_DURATION_MS);

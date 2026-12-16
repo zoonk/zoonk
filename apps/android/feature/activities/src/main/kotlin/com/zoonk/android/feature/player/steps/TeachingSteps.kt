@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,7 +44,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -70,7 +68,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
-import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
@@ -99,6 +96,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.Buddy
@@ -133,7 +131,6 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.typesetMath
-import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
@@ -231,10 +228,6 @@ private fun BodyText(text: String) {
     RichText(text = text, style = MaterialTheme.zoonkType.lessonText)
 }
 
-/**
- * The opening scene. Once a knowledge lesson's map is tagged, its opening map follows the scene's words:
- * right under them in a compact window, and in the middle of the room the screen leaves under them in a wider one.
- */
 @Composable
 internal fun FactHookView(
     step: LessonStep,
@@ -242,15 +235,12 @@ internal fun FactHookView(
     part: StepPart,
     marking: LessonMarking?,
 ) {
-    val map = marking?.map?.takeIf { part.showsScreen && it.opensLesson }
-    val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-
     ReadScene {
         if (part.showsTurn) StepPicture(step, PictureFrame.Hero)
         if (part.showsScreen) BodyText(content.content.text)
         if (part.showsTurn) LessonStepVisual(content.content.visual)
+        if (part.showsScreen) marking?.map?.let { OpeningMap(it) }
     }
-    if (map != null) OpeningMap(map, if (wide) Modifier.layoutId(FillsView).wrapContentHeight() else Modifier)
 }
 
 @Composable
@@ -290,7 +280,8 @@ internal fun GuessHookView(
                 ChoiceOptions(
                     options = guess.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
                     selectedId = (answer as? LessonAnswer.Hook)?.optionId,
-                    isChecked = result != null,
+                    isChecked = result?.checked == true,
+                    pickedCorrect = result?.isCorrect,
                     isGuess = true,
                     locked = locked,
                     onSelect = { id -> actions.select(id?.let(LessonAnswer::Hook)) },
@@ -480,7 +471,7 @@ internal fun WorkedExampleView(
                 // Main's polite list reads out each line as it's revealed; a live region on the list would reread every line.
                 ActivityAnnouncement(
                     arrived
-                        ?.let { line -> listOfNotNull(plainText(line.text), line.math?.let { typesetMath(it, words).spoken }) }
+                        ?.let { line -> listOfNotNull(plainText(line.text, words), line.math?.let { typesetMath(it, words).spoken }) }
                         .orEmpty()
                         .joinToString(" "),
                 )
@@ -562,7 +553,8 @@ internal fun CheckView(
             ChoiceOptions(
                 options = check.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
                 selectedId = (answer as? LessonAnswer.Check)?.optionId,
-                isChecked = result != null,
+                isChecked = result?.checked == true,
+                pickedCorrect = result?.isCorrect,
                 isGuess = false,
                 locked = locked,
                 onSelect = { id -> actions.select(id?.let(LessonAnswer::Check)) },
@@ -580,7 +572,7 @@ internal fun CheckView(
                             ) { overflows = true }
                         }
                     } else {
-                        { RichInlineText(text = it.text) }
+                        null
                     },
             )
 
@@ -675,6 +667,7 @@ internal fun SpokenAnswerView(
     val mode = state.spokenMode(step, actions.cantTalk, actions.cantListen)
     val switchTo = { cantTalk: Boolean ->
         actions.select(null)
+        voice.clearTake()
         actions.setCantTalk(cantTalk)
     }
     val listening = state.shownStep(step, actions.cantTalk, actions.cantListen).content as? StepContent.Language
@@ -950,12 +943,13 @@ fun ChoiceOptions(
     isGuess: Boolean,
     locked: Boolean,
     onSelect: (String?) -> Unit,
+    pickedCorrect: Boolean? = null,
     columns: Int = 1,
     stacked: Boolean = false,
     label: String = stringResource(R.string.player_answer_options),
     optionReadingContent: (@Composable (ChoiceOption) -> Unit)? = null,
     onReadingOverflow: (() -> Unit)? = null,
-    optionContent: @Composable (ChoiceOption) -> Unit = { RichInlineText(text = it.text) },
+    optionContent: (@Composable (ChoiceOption) -> Unit)? = null,
 ) {
     val shown =
         options.mapIndexed { index, option ->
@@ -963,7 +957,8 @@ fun ChoiceOptions(
             val result =
                 when {
                     !isChecked -> null
-                    option.isCorrect -> AnswerResult.Right
+                    picked && (pickedCorrect ?: option.isCorrect) -> AnswerResult.Right
+                    !picked && pickedCorrect != true && option.isCorrect -> AnswerResult.Right
                     !picked -> null
                     isGuess -> AnswerResult.Guess
                     else -> AnswerResult.Wrong
@@ -972,6 +967,29 @@ fun ChoiceOptions(
         }
 
     val visibleAnswer = LocalVisibleAnswer.current
+
+    fun optionModifier(item: ShownOption): Modifier {
+        if (visibleAnswer == null || item.result != AnswerResult.Right || stacked) return Modifier
+        return Modifier.onGloballyPositioned { row ->
+            val visible = row.boundsInWindow()
+            visibleAnswer.value = item.option.text.takeIf { visible.height >= row.size.height && visible.width >= row.size.width }
+        }
+    }
+
+    if (optionContent == null) {
+        ChoiceRows(
+            options = options.map { it.text },
+            picked = shown.indices.filter { shown[it].picked },
+            enabled = !locked && !isChecked,
+            guessed = isGuess,
+            label = label,
+            result = { shown[it].result },
+            optionModifier = { optionModifier(shown[it]) },
+            onPick = { index -> onSelect(shown[index].takeUnless { it.picked }?.option?.id) },
+        )
+        return
+    }
+
     AnswerOptionGroup(Modifier.semantics { contentDescription = label }, stacked = stacked) {
         shown.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -980,20 +998,7 @@ fun ChoiceOptions(
                         marker = item.marker,
                         picked = item.picked,
                         result = item.result,
-                        modifier =
-                            Modifier.weight(1f).then(
-                                if (visibleAnswer != null && item.result == AnswerResult.Right && !stacked) {
-                                    Modifier.onGloballyPositioned { row ->
-                                        val visible = row.boundsInWindow()
-                                        visibleAnswer.value =
-                                            item.option.text.takeIf {
-                                                visible.height >= row.size.height && visible.width >= row.size.width
-                                            }
-                                    }
-                                } else {
-                                    Modifier
-                                },
-                            ),
+                        modifier = Modifier.weight(1f).then(optionModifier(item)),
                         enabled = !locked && !isChecked,
                         stacked = stacked,
                         guessed = isGuess,

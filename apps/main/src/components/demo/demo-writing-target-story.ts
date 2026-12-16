@@ -43,7 +43,7 @@ export async function getTargetLanguageCard(): Promise<DemoCriterionCard> {
     text: t({
       description:
         "A comment on a language learner's sentence on a public page: it's right, and a softer verb is more polite with a stranger.",
-      message: "Clear and correct. With someone you don't know, a softer verb sounds more polite.",
+      message: "Clear and correct. With someone you don’t know, a softer verb sounds more polite.",
     }),
     title: t({
       description:

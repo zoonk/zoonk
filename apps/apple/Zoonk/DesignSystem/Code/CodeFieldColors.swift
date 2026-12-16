@@ -1,38 +1,53 @@
 import SwiftUI
 
-extension CodeHighlight {
-  /// `code` in main's colors exactly as written, with no room for indentation or break points
-  /// added, so it lays out as a field holding the same text does.
-  @MainActor
-  static func colored(_ code: String, language: String?) -> AttributedString {
-    var text = AttributedString()
-
-    for (index, line) in lines(of: code, language: language).enumerated() {
-      if index > 0 {
-        text += AttributedString("\n")
-      }
-
-      for token in line {
-        text += styled(token.text, token.kind)
-      }
-    }
-
-    return text
+extension View {
+  func codeColors(_ code: String, language: String?) -> some View {
+    modifier(CodeFieldColors(lines: CodeHighlight.lines(of: code, language: language)))
   }
 }
 
-extension View {
-  /// Main's code fields keep the program's colors as the learner types: like main's textarea over
-  /// its tokens, the field's own text is clear over the same text in color. Both take one font and
-  /// wrap at one width, so each glyph lies on its colored twin.
-  func codeColors(_ code: String, language: String?) -> some View {
-    foregroundStyle(.clear)
+private struct CodeFieldColors: ViewModifier {
+  let lines: [[CodeHighlight.Token]]
+
+  @Environment(\.dynamicTypeSize) private var size
+  @Environment(\.legibilityWeight) private var legibility
+
+  func body(content: Content) -> some View {
+    let gutter = TypeStyle.code.width(
+      of: String(lines.count), dynamicTypeSize: size, legibility: legibility)
+    let rowHeight = TypeStyle.code.rowHeight(size)
+    let gap = TypeStyle.code.rowGap(size)
+
+    content
+      .foregroundStyle(.clear)
       .tint(Color(.foreground))
+      .padding(.leading, gutter + 6)
       .background(alignment: .topLeading) {
-        Text(CodeHighlight.colored(code, language: language))
-          .foregroundStyle(Color(.foreground))
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: gap) {
+          ForEach(Array(lines.enumerated()), id: \.offset) { index, tokens in
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+              Text(verbatim: String(index + 1))
+                .foregroundStyle(.mutedForeground)
+                .frame(width: gutter, alignment: .trailing)
+              Text(colored(tokens))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .overlay(alignment: .leading) {
+              ContinuationMarks(rowHeight: rowHeight)
+                .frame(width: gutter)
+                .padding(.vertical, -gap / 2)
+            }
+          }
+        }
+        .accessibilityHidden(true)
       }
+      .environment(\.layoutDirection, .leftToRight)
+  }
+
+  private func colored(_ tokens: [CodeHighlight.Token]) -> AttributedString {
+    tokens.reduce(into: AttributedString()) { text, token in
+      text += CodeHighlight.styled(token.text, token.kind)
+    }
   }
 }
