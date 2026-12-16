@@ -332,7 +332,7 @@ test.describe("A lesson still being written", () => {
     await page.goto(`/learn/${unwritten.id}`);
 
     await expect(page.getByText(unwritten.title, { exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This lesson isn't ready yet");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This lesson isn’t ready yet");
 
     const start = page.getByRole("button", { name: "Prepare" });
 
