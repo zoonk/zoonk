@@ -35,7 +35,7 @@ async function NotShared() {
 
   return (
     <div className="flex max-w-xl flex-col gap-6">
-      <h1 className="text-headline text-balance">{t("This map isn't shared anymore")}</h1>
+      <h1 className="text-headline text-balance">{t("This map isn’t shared anymore")}</h1>
       <MapMaker />
     </div>
   );

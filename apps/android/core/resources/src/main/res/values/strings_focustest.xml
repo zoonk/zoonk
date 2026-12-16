@@ -11,7 +11,7 @@
     <string name="focustest_continue">Continue</string>
     <!-- Button that ends the Focus test with the answers given so far and shows its result. -->
     <string name="focustest_see_my_result">See my result</string>
-    <string name="focustest_many_unknown">Haven\'t studied most of this yet? That\'s fine. You can stop here and start learning.</string>
+    <string name="focustest_many_unknown">Haven’t studied most of this yet? That’s fine. You can stop here and start learning.</string>
     <string name="focustest_answers_saved_title">Your answers are saved</string>
     <plurals name="focustest_also_skips">
         <item quantity="one">Your plan also skips %d lesson you already know.</item>
@@ -79,7 +79,7 @@
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
     <string name="focustest_right_of">%1$d of %2$d</string>
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
-    <string name="focustest_plan_focus">Your plan\'s focus</string>
+    <string name="focustest_plan_focus">Your plan’s focus</string>
     <string name="focustest_chip_current_single">This subject</string>
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">This subject</item>

@@ -273,7 +273,7 @@ struct PlanEditorLatestSection: View {
     case .invalid(let sentence):
       sentence
         ?? String(
-          localized: "That change doesn't fit your plan.", table: "Plan",
+          localized: "That change doesn’t fit your plan.", table: "Plan",
           comment: "Says the API refused a plan change")
     case .applied:
       nil

@@ -25,7 +25,7 @@ import {
 const WAIT_MS = 300_000;
 const POLL_MS = 4000;
 const ANSWER = "Plants turn sunlight into stored energy.";
-const NOT_SAVED = "Your answer here didn't save. Answer it again to finish the lesson.";
+const NOT_SAVED = "Your answer here didn’t save. Answer it again to finish the lesson.";
 const PICTURE_READY = "This question was waiting for its picture. Answer it to finish the lesson.";
 
 function StateObserver({ observe }: { observe: (state: LessonPlayerState) => void }) {

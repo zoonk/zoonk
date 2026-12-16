@@ -41,7 +41,7 @@ export function DidntGetItButton() {
       {t({
         description:
           "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.",
-        message: "I didn't get this",
+        message: "I didn’t get this",
       })}
     </Button>
   );

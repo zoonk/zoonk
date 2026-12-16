@@ -85,7 +85,7 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
         lead: t("Mock exams come up between your lessons, so you see where you stand as you go."),
         scene: (
           <IdeaPlate
-            alt={t("Today's lessons in an exam plan, with a mock exam after them.")}
+            alt={t("Today’s lessons in an exam plan, with a mock exam after them.")}
             name="mockPlan"
           />
         ),
@@ -96,7 +96,7 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
       scoreQuestion,
       {
         answer: t(
-          "Any exam whose official format we can read: its sections, its questions and its time. If the format isn't published, you can upload the exam's guide.",
+          "Any exam whose official format we can read: its sections, its questions and its time. If the format isn’t published, you can upload the exam’s guide.",
         ),
         id: "which",
         question: t("Which exams have mock exams?"),
@@ -108,7 +108,7 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
       description:
         "The Mock exams page's statement: the pain, then what a mock exam does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
       message:
-        "<b>The first time you sit the real exam shouldn't be the first time you see it.</b> Its sections, its pace and its clock all take getting used to. <b>A mock exam is that first time.</b>",
+        "<b>The first time you sit the real exam shouldn’t be the first time you see it.</b> Its sections, its pace and its clock all take getting used to. <b>A mock exam is that first time.</b>",
       values: { b },
     }),
     title: t("Mock exams timed like the real exam | Zoonk"),

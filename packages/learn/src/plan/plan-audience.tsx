@@ -214,7 +214,7 @@ export function PlanAudienceChoice({
               "practitioner",
               t({
                 description: "Under the choice of working in the goal's field",
-                message: "Lessons use the field's terms and cases",
+                message: "Lessons use the field’s terms and cases",
               }),
             ),
             label: names.practitioner,
@@ -226,7 +226,7 @@ export function PlanAudienceChoice({
               "general",
               t({
                 description: "Under the choice of being new to the goal's field",
-                message: "Lessons explain the field's terms as they come up",
+                message: "Lessons explain the field’s terms as they come up",
               }),
             ),
             label: names.general,

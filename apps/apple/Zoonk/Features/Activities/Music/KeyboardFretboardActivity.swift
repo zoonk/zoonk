@@ -546,7 +546,7 @@ private struct GuitarMirror: View {
             nameOf: { MusicLabels.display(spell($0)) })
         } else {
           Text(
-            "These notes don't fit in one hand shape on the guitar.", tableName: "ActivitiesMusic"
+            "These notes don’t fit in one hand shape on the guitar.", tableName: "ActivitiesMusic"
           )
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)

@@ -127,7 +127,7 @@ export function useBaseMapNote(): (id: ActivityBaseMapId) => string | null {
 
   const notes: Partial<Record<ActivityBaseMapId, string>> = {
     "europe-1914": t("Borders are simplified."),
-    "london-1854": t("Simplified street plan, after John Snow's 1854 map."),
+    "london-1854": t("Simplified street plan, after John Snow’s 1854 map."),
     "roman-empire-117": t("Borders are simplified."),
   };
 

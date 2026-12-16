@@ -187,7 +187,7 @@ private struct CertificateDetail: View {
       if printing.outcome == false {
         FailureLine(
           message: LocalizedStringResource(
-            "That didn't work. Try again in a moment.", table: "Certificates"))
+            "That didn’t work. Try again in a moment.", table: "Certificates"))
       }
     }
   }
@@ -528,7 +528,7 @@ private struct CertificateMeaning: View {
 
   private var paragraphs: [String] {
     let nameNote = String(
-      localized: "Names aren't checked against an ID.", table: "Certificates")
+      localized: "Names aren’t checked against an ID.", table: "Certificates")
 
     if facts.kind == .languageLevel {
       return [
