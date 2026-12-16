@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.SubjectColors
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.zoonk
 
 /** Main's `Subject`: a course's first category, its pages' color; `General` for a course without one. */
@@ -84,7 +85,7 @@ fun SubjectLabel(
         text = stringResource(label),
         modifier =
             modifier
-                .background(colors.tint, MaterialTheme.shapes.small)
+                .background(colors.tint, MaterialTheme.shapes.chip)
                 .padding(horizontal = 8.dp, vertical = 3.dp),
         color = colors.text,
         style = MaterialTheme.typography.labelMedium,
@@ -101,7 +102,7 @@ fun SubjectLabel(
         text = name,
         modifier =
             modifier
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.chip)
                 .padding(horizontal = 8.dp, vertical = 3.dp),
         color = MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.labelMedium,

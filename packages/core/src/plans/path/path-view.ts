@@ -1,5 +1,6 @@
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getExamCalendar, getGoalDateKind, toStageDates } from "../../exams/_utils/exam-calendar";
 import { loadNoticeDates } from "../../exams/_utils/notice-day";
 import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
@@ -15,8 +16,10 @@ import {
   loadLearnerBlueprint,
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
+import { loadLearnerReleases } from "../../library/products/learner-releases";
 import { hasSyllabusNotice } from "../../view-models/syllabus/_utils/syllabus-input";
 import { loadNotice } from "../../view-models/syllabus/_utils/syllabus-notice";
+import { canChooseChapterLessons } from "../_utils/chapter-selection";
 import { loadLessonRedoLessons } from "../_utils/load-lesson-redo-lessons";
 import { loadGraphPartAreas } from "../_utils/part-areas";
 import { getPlanAccess } from "../_utils/plan-access";
@@ -35,7 +38,7 @@ import {
 import { getWrittenPracticeView, loadWrittenPracticeView } from "../_utils/written-practice-view";
 import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
-import { toIsoDate } from "../path/plan-date";
+import { addDays, toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
 import { loadSavedPathBases } from "./load-path-inputs";
 import { readPathChangeViews } from "./path-change-view";
@@ -64,14 +67,23 @@ async function readExamDate(context: PlanContext): Promise<PlanPathView["examDat
     today: toIsoDate(today),
   });
 
-  const calendar = getExamCalendar({ blueprint, goal });
+  const examDays = toStageDates(getExamCalendar({ blueprint, goal }));
+  const over = getExamStage({ examDays, today }) === "afterExam";
+  const lastDay = examDays.at(-1);
 
   return {
     ...getGoalDateKind({ blueprint, goal }),
     date,
     noSitting: notice.noSitting,
     noticeDay: notice.day,
-    over: getExamStage({ examDays: toStageDates(calendar), today }) === "afterExam",
+    over,
+    overAt:
+      lastDay && !over
+        ? getStartOfLocalDay({
+            localDate: addDays(lastDay, 1),
+            timeZone: context.timeZone,
+          }).toISOString()
+        : undefined,
   };
 }
 
@@ -166,7 +178,14 @@ export async function buildPathView({
   });
 
   const finished = isPathFinished({ items, phaseChallengesRequired });
+  const planCourse = loadPlanCourse({ goal, items });
   const chapterIds = [...new Set(items.flatMap((item) => item.chapterId ?? []))];
+
+  const canChoose = canChooseChapterLessons({
+    goal,
+    inputsKey: context.plan.inputsKey,
+    items: context.items,
+  });
 
   const [
     access,
@@ -174,7 +193,7 @@ export async function buildPathView({
     calls,
     changes,
     chapterTitles,
-    course,
+    { course },
     examChoices,
     examDate,
     next,
@@ -182,6 +201,7 @@ export async function buildPathView({
     pendingRedos,
     placementTest,
     noticeFacts,
+    products,
     tools,
   ] = await Promise.all([
     getPlanAccess({ goalKind: goal.kind, phaseChallengesRequired }),
@@ -189,14 +209,17 @@ export async function buildPathView({
     readPlanUnitCalls({ goal, items, session: null }),
     readPathChangeViews(context),
     loadChapterTitles(chapterIds),
-    loadPlanCourse({ goal, items }),
+    planCourse,
     loadExamChoiceViews({ goal, picks: settings }),
     readExamDate(context),
-    finished ? getNextLevelOffer({ goal, items, phaseChallengesRequired }) : null,
+    finished
+      ? getNextLevelOffer({ goal, graph, items, phaseChallengesRequired, planCourse })
+      : null,
     loadGraphPartAreas({ goal, graph }),
     readPendingRedos(context),
     readPlanPlacementTest(context, now),
     readNoticeFacts(context),
+    loadLearnerReleases({ goal, graph: context.state.graph }),
     loadPlanTools({ currentPhase: current, goal, items }),
   ]);
 
@@ -238,6 +261,15 @@ export async function buildPathView({
     pendingRedos,
     placementTest,
     planId: context.plan.id,
+    ...(products.length > 0 && {
+      productCourses: products.map(({ courseId, release, chapters }) => ({
+        chapters: chapters
+          .filter((chapter) => canChoose && !chapterIds.includes(chapter.chapterId))
+          .map(({ chapterId, title }) => ({ chapterId, title })),
+        courseId,
+        release,
+      })),
+    }),
     ready: phases.length > 0 && (goal.planRevealedAt !== null || !context.plan.buildFailedAt),
     state: finished ? "finished" : state,
     steering: buildSteeringView({ items, settings }),

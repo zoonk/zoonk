@@ -40,7 +40,7 @@ export const imageInputSafetyRewriteTask: Task<
     first: "cost",
     reads: "An image model reads the rewritten prompt on a retry",
     reason: "Code doesn't say why its model was chosen",
-    waits: "Same as the picture it retries; code doesn't say",
+    waits: "The image workflow waits for a new scene before retrying the picture",
   },
   testCases: TEST_CASES,
 };

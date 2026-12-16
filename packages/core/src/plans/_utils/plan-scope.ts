@@ -134,7 +134,11 @@ export async function loadPlanScope(
   const counted = loaded.filter((lesson) => !planned || planned.has(lesson.lessonId));
 
   const lessons = [
-    ...counted.map(({ chapterId, lessonId, skillIds }) => ({ chapterId, lessonId, skillIds })),
+    ...counted.map(({ chapterId, lessonId, linkedSkillIds, skillIds }) => ({
+      chapterId,
+      lessonId,
+      skillIds: linkedSkillIds ?? skillIds,
+    })),
     ...listHeldLessons({
       items: plan.items,
       loaded: new Set(counted.map((lesson) => lesson.lessonId)),

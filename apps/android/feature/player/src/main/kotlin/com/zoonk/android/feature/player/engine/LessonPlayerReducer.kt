@@ -6,6 +6,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LibraryLessonCompletion
 import kotlin.time.Instant
 
@@ -81,6 +82,7 @@ sealed interface LessonAction {
         /** The learner already did something on this visit, so their screen stays where it is. */
         val keepsScreen: Boolean = false,
         val workedStepIds: Set<String> = emptySet(),
+        val place: LessonPlace? = null,
     ) : LessonAction
 
     /** A fresh read of the lesson's screens while some pictures were still being drawn. */
@@ -95,6 +97,7 @@ sealed interface LessonAction {
         val answers: List<RunAnswer>,
         val optionalStepIds: List<String> = emptyList(),
         val pictures: Map<String, StepImage> = emptyMap(),
+        val place: LessonPlace? = null,
     ) : LessonAction
 
     data class RunRefused(
@@ -256,31 +259,30 @@ private fun LessonPlayerState.confirmCheck(action: LessonAction.CheckConfirmed):
 private fun LessonPlayerState.withCompletion(change: (LessonCompletion) -> LessonCompletion): LessonPlayerState =
     completion?.let { copy(completion = change(it)) } ?: this
 
-/**
- * Starts over from the lesson's own order, then resumes at the first screen [answers] leave open. The opening guess,
- * never saved, stays as the learner left it; a canvas starts over only where its screen's answer changes.
- */
+/** Starts over in authored order. A canvas starts over only where its answer changes. */
 private fun LessonPlayerState.resumeFrom(
     answers: List<RunAnswer>,
     now: Long,
+    place: LessonPlace?,
 ): LessonPlayerState {
     val fresh = LessonPlayerState.initial(lessonId, steps.values.toList(), now = now)
     val restore = skillRestore.takeIf { notice == LessonNotice.SkillSkipped }
     val before = restore?.let(::putBack) ?: this
-    val skipped = before.skippedWritingStepIds
+    val skipped = before.skippedWritingStepIds.filterNot { it in before.results }
     val unavailable = before.unavailableStepIds
-    val isGuess = { id: String -> steps[id]?.content is StepContent.Guess }
+    val isGuess = { id: String -> steps[id]?.content is StepContent.Guess && resumedPlace == null }
     val available =
         fresh.copy(
             answers = this.answers.filterKeys(isGuess),
             queue = fresh.queue.filterNot { it in unavailable || it in skipped },
             results = results.filterKeys(isGuess),
             rounds = rounds,
+            skippedWritingStepIds = skipped,
         )
 
     if (available.queue.isEmpty()) return this
 
-    val resumed = available.resume(answers, now).copy(run = run, skippedWritingStepIds = skipped, unavailableStepIds = unavailable)
+    val resumed = available.resume(answers, now, place).copy(run = run, unavailableStepIds = unavailable)
     val changed = (this.answers.keys + resumed.answers.keys).filter { this.answers[it] != resumed.answers[it] }
     val restarted = resumed.copy(rounds = resumed.rounds + changed.associateWith { round(it) + 1 })
     return if (restore != null) restarted.skipSkill(restore.skill, opening = true, now = now) else restarted
@@ -300,9 +302,15 @@ private fun LessonPlayerState.startRun(
         copy(run = LessonRun.Started(action.runId, action.hyperdrive, carried))
             .skipSteps(action.optionalStepIds, now)
 
-    if (action.keepsScreen || firstVerdicts == runVerdicts(answers)) return started.fillUntouched(answers, action.workedStepIds)
+    if (action.keepsScreen) {
+        val protected = action.workedStepIds + listOfNotNull(currentStep?.id)
+        return started.fillUntouched(answers, action.workedStepIds).restorePlace(action.place, protected)
+    }
+    if (action.place == null && resumedPlace == null && firstVerdicts == runVerdicts(answers)) {
+        return started.fillUntouched(answers, action.workedStepIds)
+    }
 
-    return started.resumeFrom(answers, now)
+    return started.resumeFrom(answers, now, action.place)
 }
 
 /** The server's answers, then the device's held ones in turn; the server records nothing on a screen after its right answer. */
@@ -334,11 +342,13 @@ private fun LessonPlayerState.resync(
             .copy(
                 steps = available.steps.mapValues { (id, step) -> drawn[id]?.let { step.copy(image = it, imagePending = false) } ?: step },
                 unavailableStepIds = available.unavailableStepIds - drawn.keys,
-            ).resumeFrom(action.answers, now)
+            ).resumeFrom(action.answers, now, action.place ?: resumedPlace)
+            .restorePlace(localPlace)
+            .copy(localPlace = localPlace)
     val missing = resumed.queue.distinct().filter { resumed.steps[it]?.isAnswerable == true && it !in resumed.results }
     val first =
         missing.firstOrNull() ?: return withCompletion { it.copy(status = CompletionStatus.Failed, saveFailures = it.saveFailures + 1) }
     val recovery = missing.associateWith { if (it in drawn) LessonNotice.PictureReady else LessonNotice.AnswerNotSaved }
 
-    return resumed.copy(recovery = recovery).enterPosition(resumed.queue.indexOf(first), now)
+    return resumed.copy(recovery = recovery, completion = null).enterPosition(resumed.queue.indexOf(first), now)
 }

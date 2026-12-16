@@ -25,10 +25,6 @@
   "speaking_tasks": "e0fbf5e94abb64bce83c88bcd89380ecf55b386cb20e65a3c0eddf5416d1b36e",
   "speaking_title": "15a214aa5b806af11b7dc087cf4413f6b0785b8c50feed37a3676ce07036c4f9",
   "speaking_writing_mock": "0899e63f28d2d343fe56b40cfa84efc1bc820ccc0f37387b620747c8ceaff295",
-  "speaking_writing_mock_line_1": "c10b12d16e7357a38b14233defb781d7b5deeb5712a38a6c2b42b1ace011fdaa",
-  "speaking_writing_mock_line_2": "d79e1de9f2c9a1084c60f0e042bc7d31e49478dcb76da96203486fd9a578451a",
-  "speaking_writing_mock_line_3": "5ade970c4ef866f7a78c5f83dd89075935e41f905f4e0fc3f285db702b8838be",
-  "speaking_writing_mock_line_4": "3970b484e79a77786776588659ae5b9c33aacf7eb5f2913092075b4875e881e3",
   "speaking_writing_mock_phase": "3f767be6a0196bd7a0e8248319a7917e1dc1b2efc1b64d472cea9a6ae699d3ba"
 }
 -->
@@ -66,8 +62,4 @@
     <string name="speaking_mock_failed">Deneme sınavı başlamadı. Birazdan tekrar dene.</string>
     <string name="speaking_writing_mock">Deneme sınavını hazırlıyoruz</string>
     <string name="speaking_writing_mock_phase">Değerlendiricinin konuşma metnini hazırlıyoruz</string>
-    <string name="speaking_writing_mock_line_1">Değerlendiricini seçiyoruz…</string>
-    <string name="speaking_writing_mock_line_2">Değerlendiricinin sorularını hazırlıyoruz…</string>
-    <string name="speaking_writing_mock_line_3">Bölümleri yaklaşık beş dakikaya sığdırıyoruz…</string>
-    <string name="speaking_writing_mock_line_4">Yardımcı olacak ifadeler ekliyoruz…</string>
 </resources>

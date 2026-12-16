@@ -4,34 +4,20 @@ import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { waitForTurn } from "../dev/queue.mts";
 import { baseCheckoutOf, lockBase, prepareBase, removeBase } from "./prove-base.mts";
-import { isTestSupport } from "./prove-overlay.mts";
 import { OUT, PROOF, ProveError, REPOSITORY, git, runLogged, shortSha } from "./prove-shell.mts";
 import { type Measure, type Pictures, captureEachSide, picturesDiffer } from "./prove-sides.mts";
-import { planTest, proveTest } from "./prove-test.mts";
 import { writeSection } from "./section.mts";
 
-const USAGE = `Usage: pnpm pr:prove --test <file> [-t <title>] [--assert-line <n>]
-       pnpm pr:prove <path...> | --steps <file> [capture options]
-       pnpm pr:prove --test <file> <path...> | --steps <file>     both, in one run
+const USAGE = `Usage: pnpm pr:prove <path...> | --steps <file> [capture options]
        pnpm pr:prove --measure <path...> [--email <address>]
        pnpm pr:prove base | --clean
 
-Runs the same test, captures or page measurements on the base (the merge base with origin/main)
-and on this branch's commit, the same way, and writes tmp/pr-media/media.md, the Proof section.
-No side is taken by hand. The base runs in a
-checkout of its own that this command keeps warm for its next run: pnpm pr:prove base sets it up and
-prints its path, --clean removes it. zoonk-commit's "Show the change" says when to use it.
+Runs the same captures or page measurements on the base (the merge base with origin/main) and on
+this branch's commit, the same way, and writes tmp/pr-media/media.md, the Proof section. No side is
+taken by hand. The base runs in a checkout of its own that this command keeps warm for its next run:
+pnpm pr:prove base sets it up and prints its path, --clean removes it. zoonk-commit's "Show the
+change" says when to use it.
 
-A test proves a fix when the line that checks the bug fails on the base and the whole test passes
-on this branch. That line is the test's only expect, or --assert-line, and it sits in a straight
-line of the test's body (no loop, branch, try or helper), so a pass shows it ran. The test file and
-the test helpers this branch changed are copied onto the base, committed or not, so a one-off test
-that won't be kept proves a fix too.
-
-  --test <file>       a Playwright E2E test (apps/main/e2e, apps/api/e2e) or a Vitest test (the
-                      player's browser tests, database and unit tests)
-  -t <title>          the test, by part of its title, when the file holds more than one
-  --assert-line <n>   the line that checks the bug, when the test has more than one expect
   --steps <file>      capture with the file's default export, as pnpm pr:capture does
   --email <address>   sign in as this seeded learner on both sides
   --persona <args>    sign in as a learner pnpm dev:persona <args> makes on each side, for steps
@@ -44,9 +30,8 @@ that won't be kept proves a fix too.
   --pages=<flags>     more verify:pages flags for both --measure runs, such as --pages="--throttle"
   --base <ref>        compare with this commit instead of the merge base
 
-Exits 0 when the proof is ready, 1 when both sides ran and the difference isn't there, 2 when a side
-couldn't be prepared or run, and 3 when the test gave no verdict that can be trusted (the message
-says why).`;
+Exits 0 when the proof is ready, 1 when both sides ran and no picture differs, and 2 when a side
+couldn't be prepared or run.`;
 
 function readArguments() {
   try {
@@ -54,7 +39,6 @@ function readArguments() {
       allowPositionals: true,
       options: {
         app: { default: "main", type: "string" },
-        "assert-line": { type: "string" },
         base: { type: "string" },
         clean: { default: false, type: "boolean" },
         email: { type: "string" },
@@ -64,8 +48,6 @@ function readArguments() {
         persona: { type: "string" },
         schemes: { default: "light", type: "string" },
         steps: { type: "string" },
-        t: { type: "string" },
-        test: { type: "string" },
         video: { default: false, type: "boolean" },
         viewports: { default: "phone,laptop", type: "string" },
       },
@@ -89,6 +71,8 @@ async function resolveBase(ref: string | undefined): Promise<string> {
   }
 }
 
+const TEST_FILE = /\.test\.[cm]?[jt]sx?$/u;
+
 /** A change outside test files must be committed, so "this branch" is a commit the proof can name. */
 async function requireCommitted(): Promise<void> {
   const [changed, untracked] = await Promise.all([
@@ -101,7 +85,7 @@ async function requireCommitted(): Promise<void> {
   const dirty = [...changed.split("\n"), ...untracked.split("\n")].filter(
     (path) =>
       path &&
-      !isTestSupport(path) &&
+      !TEST_FILE.test(path) &&
       !(path.endsWith(".md") && !/^(?:apps|packages)\//u.test(path)),
   );
 
@@ -168,12 +152,7 @@ function setUpWith(environment: NodeJS.ProcessEnv) {
   };
 }
 
-type Request = {
-  measure?: Measure;
-  pictures?: Pictures;
-  plan?: Awaited<ReturnType<typeof planTest>>;
-  printBase: boolean;
-};
+type Request = { measure?: Measure; pictures?: Pictures; printBase: boolean };
 
 async function readRequest(values: Values, positionals: string[]): Promise<Request> {
   const printBase = positionals[0] === "base";
@@ -185,23 +164,15 @@ async function readRequest(values: Values, positionals: string[]): Promise<Reque
     ? { app: values.app, email: values.email, flags, paths }
     : undefined;
 
-  if (!printBase && !values.test && !pictures && !measure) {
-    throw new ProveError(2, `Name a test, paths or --steps.\n\n${USAGE}`);
+  if (!printBase && !pictures && !measure) {
+    throw new ProveError(2, `Name paths or --steps.\n\n${USAGE}`);
   }
 
   if (measure && paths.length === 0) {
     throw new ProveError(2, "--measure needs the paths to measure.");
   }
 
-  const plan = values.test
-    ? await planTest({
-        assertLine: values["assert-line"] ? Number(values["assert-line"]) : undefined,
-        file: values.test,
-        grep: values.t,
-      })
-    : undefined;
-
-  return { measure, pictures, plan, printBase };
+  return { measure, pictures, printBase };
 }
 
 function baseLabelOf({ commit, ref }: { commit: string; ref?: string }): string {
@@ -223,7 +194,7 @@ async function runRequest({
   headCommit: string;
   request: Request;
 }): Promise<number> {
-  const { measure, pictures, plan } = request;
+  const { measure, pictures } = request;
   const base = baseCheckoutOf(REPOSITORY);
   const turn = await waitForTurn();
   const environment = { ...process.env, ...turn?.environment };
@@ -244,23 +215,17 @@ async function runRequest({
       return 0;
     }
 
-    if (plan) {
-      await proveTest({ base, baseCommit, baseLabel, environment, headCommit, plan, setUp });
-    }
+    await prepare();
 
-    if (pictures || measure) {
-      await prepare();
-
-      await captureEachSide({
-        base,
-        baseCommit,
-        baseLabel,
-        environment,
-        headCommit,
-        measure,
-        pictures,
-      });
-    }
+    await captureEachSide({
+      base,
+      baseCommit,
+      baseLabel,
+      environment,
+      headCommit,
+      measure,
+      pictures,
+    });
 
     console.log(await writeSection({ out: OUT, repository: REPOSITORY }));
 

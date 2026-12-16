@@ -44,6 +44,7 @@ struct CheckpointScreen: View {
         checkpoint
       }
     }
+    .trackQuestionTime($shownAt)
     .task(id: session.authenticatedSession) { await read() }
     .task { await settings.preferences.load() }
     .feedbackSheet(
@@ -56,7 +57,7 @@ struct CheckpointScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let loaded):
@@ -178,24 +179,36 @@ struct CheckpointScreen: View {
       }
     } actions: {
       if state.failure != nil {
-        PracticeSaveError(
-          failures: state.saveFailures, onReport: { showsSaveReport = true },
-          retry: { Task { await retry() } })
+        SaveFailureNotice(
+          failures: state.saveFailures, firstMessage: SaveFailureNotice<Text>.answersKept,
+          onReport: { showsSaveReport = true }
+        ) { message in
+          Text(message).foregroundStyle(.destructiveText)
+            .announcesAlert(String(AttributedString(localized: message).characters))
+        }
       }
 
       let advances = question == nil || feedback != nil
       PracticeMainButton(
-        title: advances
-          ? LocalizedStringResource("Continue", table: "Practice")
-          : LocalizedStringResource("Check", table: "Practice"),
+        title: state.failure != nil
+          ? LocalizedStringResource("Try again", table: "Practice")
+          : advances
+            ? LocalizedStringResource("Continue", table: "Practice")
+            : LocalizedStringResource("Check", table: "Practice"),
         isBusy: state.isPending,
         isDisabled: !advances && question?.answerToSubmit(draft) == nil
       ) {
         Task {
-          if advances { await next() } else { await confirm() }
+          if state.failure != nil {
+            await retry()
+          } else if advances {
+            await next()
+          } else {
+            await confirm()
+          }
         }
       }
-      .practiceFocus(advances ? .next : .check)
+      .practiceFocus(state.failure != nil ? .retry : advances ? .next : .check)
     }
     .practiceFlow(destination(state), question: question)
     .announcesStatus(verdict(state))
@@ -372,11 +385,9 @@ private struct DuelOver: View {
   var body: some View {
     if state.isDuel, let decision = state.decision {
       VStack(spacing: 16) {
-        TricksterCharacter(
-          cracks: TricksterCharacter.cracks(right: state.broken, passMark: state.plates)
-        )
-        .frame(width: 160, height: 160)
-        .accessibilityHidden(true)
+        DuelTrickster(state: state)
+          .frame(width: 160, height: 160)
+          .accessibilityHidden(true)
 
         Text(DuelCopy.decisionLine(decision))
           .typeStyle(.section)
@@ -404,6 +415,10 @@ struct CheckpointResultView: View {
   private var checkpoint: Components.Schemas.Checkpoint { load.checkpoint }
   private var fresh: Components.Schemas.StudyBlockCompletion.CheckpointPayload? {
     state.completion?.checkpoint
+  }
+
+  private var answers: [Components.Schemas.CheckpointReviewAnswer] {
+    fresh?.answers ?? checkpoint.result?.answers ?? []
   }
 
   var body: some View {
@@ -436,9 +451,9 @@ struct CheckpointResultView: View {
       }
     }
     .sheet(isPresented: $showsReview) {
-      if let answers = fresh?.answers {
-        CheckpointReviewSheet(load: load, answers: answers, given: state.given) {
-          showsReview = false
+      if !answers.isEmpty {
+        DetailsSheet(title: Text(CheckpointCopy.answers)) {
+          CheckpointReviewRows(load: load, answers: answers)
         }
       }
     }
@@ -451,7 +466,6 @@ struct CheckpointResultView: View {
     let earned = state.resultBeats(for: checkpoint, moment: moment).filter {
       if case .done = $0 { false } else { true }
     }
-    let answers = result?.answers ?? []
 
     return ResultStory(
       earned: earned, goalID: moment?.goalId, live: state.completion != nil,
@@ -466,9 +480,9 @@ struct CheckpointResultView: View {
           correct: result?.correct ?? checkpoint.result?.correct ?? state.correct,
           total: result?.total ?? checkpoint.result?.total ?? state.questionCount,
           brainPower: moment?.brainPower ?? state.completion?.brainPower
-            ?? checkpoint.reward.brainPower)
+            ?? checkpoint.result?.brainPower ?? checkpoint.reward.brainPower)
       } response: {
-        DockedCheckpointReview(load: load, answers: answers, given: state.given)
+        DockedCheckpointReview(load: load, answers: answers)
       } actions: {
         PlainResultReviewButton(hasAnswers: !answers.isEmpty) { showsReview = true }
 
@@ -486,7 +500,7 @@ struct CheckpointResultView: View {
 
   /// "See answers" beside the fight's own screen, once there are answers to read.
   private func review(_ beat: StoryBeat) -> AnyView? {
-    guard let answers = fresh?.answers, !answers.isEmpty else { return nil }
+    guard !answers.isEmpty else { return nil }
 
     switch beat {
     case .duelOutcome, .done:
@@ -515,47 +529,15 @@ struct CheckpointResultView: View {
   }
 }
 
-private struct CheckpointReviewSheet: View {
-  let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  let given: [String: PracticeAnswer]
-  let close: () -> Void
-
-  var body: some View {
-    NavigationStack {
-      CheckpointReview(load: load, answers: answers, given: given)
-        .navigationTitle(Text(CheckpointCopy.answers))
-        .toolbarTitleDisplayMode(.inline)
-        .sheetClose(close)
-    }
-    .presentationDetents([.large])
-    .zoonkSheet()
-  }
-}
-
-private struct CheckpointReview: View {
-  let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  let given: [String: PracticeAnswer]
-
-  var body: some View {
-    ZoonkList {
-      CheckpointReviewRows(load: load, answers: answers, given: given)
-    }
-  }
-}
-
 private struct CheckpointReviewRows: View {
   let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  /// The learner's picks from this visit; an answer given before it was right or isn't known.
-  let given: [String: PracticeAnswer]
+  let answers: [Components.Schemas.CheckpointReviewAnswer]
 
   var body: some View {
-    ForEach(load.questions) { question in
-      if let answer = answers.first(where: { $0.itemId == question.itemId }) {
+    ForEach(answers, id: \.itemId) { answer in
+      if let question = load.questions.first(where: { $0.itemId == answer.itemId }) {
         CheckpointReviewRow(
-          question: question, answer: answer, given: given[question.itemId],
+          question: question, answer: answer,
           labels: load.trueFalseLabels)
       }
     }
@@ -568,8 +550,7 @@ private struct DockedCheckpointReview: View {
   @Environment(\.isPaneSplit) private var isSplit
 
   let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  let given: [String: PracticeAnswer]
+  let answers: [Components.Schemas.CheckpointReviewAnswer]
 
   var body: some View {
     if isSplit, !answers.isEmpty {
@@ -579,7 +560,7 @@ private struct DockedCheckpointReview: View {
           .accessibilityAddTraits(.isHeader)
 
         DividedRows {
-          CheckpointReviewRows(load: load, answers: answers, given: given)
+          CheckpointReviewRows(load: load, answers: answers)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -603,15 +584,17 @@ private struct PlainResultReviewButton: View {
 
 private struct CheckpointReviewRow: View {
   let question: PracticeQuestion
-  let answer: Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload
-  let given: PracticeAnswer?
+  let answer: Components.Schemas.CheckpointReviewAnswer
   let labels: PracticeTrueFalseLabels
 
-  @State private var reportsQuestion = false
+  @State private var reportedQuestion: FeedbackContext?
 
   var body: some View {
     let verdict = PracticeVerdict(isCorrect: answer.isCorrect)
-    let correct: PracticeAnswer? = try? PracticeJSON.recode(answer.correctAnswer)
+    let correct: PracticeAnswer? =
+      answer.formattedAnswer.map(PracticeAnswer.text)
+      ?? (try? PracticeJSON.recode(answer.correctAnswer))
+    let given: PracticeAnswer? = answer.givenAnswer.flatMap { try? PracticeJSON.recode($0) }
 
     RowLayout(alignment: .top) {
       RowSymbol(verdict.tone.symbol)
@@ -624,23 +607,14 @@ private struct CheckpointReviewRow: View {
             .accessibilityValue(Text(verdict.label))
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          Menu {
-            Button {
-              reportsQuestion = true
-            } label: {
-              Label {
-                Text("Report a problem", tableName: "Feedback")
-              } icon: {
-                Image(systemName: "flag")
-              }
-            }
-          } label: {
-            Image(systemName: "ellipsis")
-              .typeStyle(.rowTitle)
-              .foregroundStyle(.mutedForeground)
+          ReportProblemMenu(label: Text("Question options", tableName: "Practice")) {
+            reportedQuestion = FeedbackContext(
+              contentID: question.itemId, contentKind: .item, screen: "checkpoint-review")
           }
+          .labelStyle(.iconOnly)
+          .typeStyle(.rowTitle)
+          .foregroundStyle(.mutedForeground)
           .buttonStyle(.borderless)
-          .accessibilityLabel(Text("Question options", tableName: "Practice"))
         }
 
         if let correct {
@@ -654,8 +628,15 @@ private struct CheckpointReviewRow: View {
           } else if let words = PracticeAnswerText.text(
             for: correct, question: question, labels: labels)
           {
-            FeedbackLine(message: PracticeAnswerText.rightAnswer, value: words, labelStyle: .body)
-              .typeStyle(question.format == .numeric ? .body.monospaced() : .body)
+            if !answer.isCorrect, let given,
+              let yours = PracticeAnswerText.text(for: given, question: question, labels: labels)
+            {
+              MistakeAnswerRow(answer: yours, isRight: false)
+              MistakeAnswerRow(answer: words, isRight: true)
+            } else {
+              FeedbackLine(message: PracticeAnswerText.rightAnswer, value: words, labelStyle: .body)
+                .typeStyle(.body)
+            }
           }
         }
 
@@ -672,11 +653,7 @@ private struct CheckpointReviewRow: View {
     } value: {
       EmptyView()
     }
-    .feedbackSheet(
-      isPresented: $reportsQuestion,
-      context: FeedbackContext(
-        contentID: question.itemId, contentKind: .item, screen: "checkpoint-review"),
-      isReport: true)
+    .reportProblemSheet($reportedQuestion)
   }
 }
 
@@ -697,7 +674,11 @@ enum CheckpointCopy {
         "Mock exam", table: "Practice", comment: "Title of a mock exam block.")
     }
 
-    return checkpoint.isDuel
+    return questionTitle(duel: checkpoint.isDuel)
+  }
+
+  static func questionTitle(duel: Bool) -> LocalizedStringResource {
+    duel
       ? LocalizedStringResource(
         "The Trickster", table: "Practice", comment: "Title of a Trickster duel.")
       : LocalizedStringResource(

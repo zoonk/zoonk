@@ -15,14 +15,16 @@ import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { WordHints } from "../steps/word-hints";
 import { ExplainAnswer } from "./explain-answer";
-import { LessonKeyPoints } from "./lesson-key-points";
 import {
   ANSWER_LENGTH,
   type BarAnswer,
   BarAnswerText,
-  type ShownVerdict,
   getBarAnswer,
-} from "./lesson-verdict";
+  getPickedText,
+  getRightReason,
+} from "./lesson-correction";
+import { LessonKeyPoints } from "./lesson-key-points";
+import { type ShownVerdict, getVerdict } from "./lesson-verdict";
 
 function getQuestion(step: PlayableLibraryStep): string | null {
   if (isLanguageStep(step)) {
@@ -40,18 +42,6 @@ function getQuestion(step: PlayableLibraryStep): string | null {
   return step.kind === "hook" && step.content.variant === "guess"
     ? splitQuestionData(step.content.question).question
     : null;
-}
-
-/** The right option's own reason, which a wrong pick's feedback doesn't give. */
-function getRightReason({ answer, result, step }: ShownVerdict): string | null {
-  if (step.kind !== "activity" || step.content.check.kind !== "choice" || result.isCorrect) {
-    return null;
-  }
-
-  const picked = answer?.kind === "activity" && answer.answer.kind === "choice";
-  const right = step.content.check.options.find((option) => option.isCorrect);
-
-  return picked && right && right.reason !== result.feedback ? right.reason : null;
 }
 
 function checkedBoard({ answer, result, step }: ShownVerdict) {
@@ -130,7 +120,8 @@ export function useExplains({
   const answer = getBarAnswer(shown);
   const board = checkedBoard(shown);
   const { more } = getVerdictReason({ feedback: result.feedback, language: lesson.language });
-  const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text";
+  const inlineSample = step.kind === "typedAnswer" && getVerdict(shown) === "sampleAnswer";
+  const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text" && !inlineSample;
 
   return [
     more,
@@ -146,6 +137,15 @@ export function useExplains({
     hasRecap,
     !isLanguageStep(step) && Boolean(step.citation),
   ].some(Boolean);
+}
+
+function Labeled({ children, label }: { children: React.ReactNode; label: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-muted-foreground text-sm font-medium">{label}</p>
+      <div className="text-reading leading-relaxed">{children}</div>
+    </div>
+  );
 }
 
 function ExplainHead({ asked, shown }: { asked: boolean; shown: ShownVerdict }) {
@@ -217,6 +217,7 @@ export function LessonExplain({
   const { result, step } = shown;
   const keyPoints = getKeyPoints(result);
   const rightReason = getRightReason(shown);
+  const picked = getPickedText(shown);
   const hints = getWordHints(step);
   const board = checkedBoard(shown);
 
@@ -244,17 +245,24 @@ export function LessonExplain({
 
       {keyPoints && <LessonKeyPoints keyPoints={keyPoints} />}
 
-      {result.checked && result.feedback && (
-        <div className="text-reading leading-relaxed">
-          <RichTextBlocks text={result.feedback} />
-        </div>
-      )}
-
       {rightReason && (
         <div className="text-reading leading-relaxed">
           <RichTextBlocks text={rightReason} />
         </div>
       )}
+
+      {(result.checked || result.answerText === null) &&
+        result.feedback &&
+        (rightReason && picked ? (
+          <Labeled label={t("Your answer")}>
+            <LessonRichText text={picked} />
+            <RichTextBlocks text={result.feedback} />
+          </Labeled>
+        ) : (
+          <div className="text-reading leading-relaxed">
+            <RichTextBlocks text={result.feedback} />
+          </div>
+        ))}
 
       {boardMisses}
 

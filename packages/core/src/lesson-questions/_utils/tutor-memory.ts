@@ -12,15 +12,17 @@ const TUTOR_MEMORY_CATEGORIES = Object.values(MemoryCategory);
 
 /** Memory failures never block an answer; markTutorMemoryUsed records only facts used in a personal answer. */
 export async function findTutorMemory({
+  goalId,
   question,
   userId,
 }: {
+  goalId: string | null;
   question: string;
   userId: string;
 }): Promise<MemoryFactForTask[]> {
   const { data: facts, error } = await safeAsync(() =>
     findMemoryForTask({
-      analytics: { contentScope: "personal", distinctId: userId },
+      analytics: { contentScope: "personal", distinctId: userId, goalId: goalId ?? undefined },
       categories: TUTOR_MEMORY_CATEGORIES,
       includeSensitive: true,
       need: `A tutor answering the learner's question about their studies: ${question}`,
@@ -63,7 +65,14 @@ async function learnFromExchange({
   userId: string;
 }): Promise<MemoryChange[]> {
   const question = await prisma.lessonQuestion.findFirst({
-    select: { answer: true, question: true, sharedAnswerId: true, status: true, thread: true },
+    select: {
+      answer: true,
+      goalId: true,
+      question: true,
+      sharedAnswerId: true,
+      status: true,
+      thread: true,
+    },
     where: { id: questionId, thread: { userId } },
   });
 
@@ -78,6 +87,7 @@ async function learnFromExchange({
   }
 
   return updateMemoryFromActivity({
+    ...(question.goalId && { goalId: question.goalId }),
     source: {
       id: questionId,
       kind: "chat",

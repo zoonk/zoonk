@@ -226,7 +226,6 @@ struct WaitHeading: View {
               .foregroundStyle(.mutedForeground)
           }
         }
-        .listRowBackground(Color.clear)
       }
     } else {
       StepHeader(title: title, description: description, buddy: buddy)
@@ -251,7 +250,6 @@ private struct WaitQuizPlaceholder: View {
       }
       .redacted(reason: .placeholder)
       .accessibilityHidden(true)
-      .listRowBackground(Color.clear)
     }
   }
 }
@@ -447,21 +445,18 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
               bar
             }
           }
-          .keepsOffFold()
-          .scenePadding(.horizontal)
+          .listMarginsPadding()
+          .pageColumnFrame()
           .padding(.top, band == nil ? 10 : 16)
           .padding(.bottom, 10)
           .barHalfWindowCap()
-          .background {
-            if let band {
-              Color.clear.barBackdrop(tone: band.tone)
-            }
-          }
+          .barBackdrop(tone: band?.tone)
           .bandArrival(band)
         }
       }
       // Its outlined buttons are see-through, so what scrolls under the bar stops at its edge.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
+      .lonePage()
   }
 }
 

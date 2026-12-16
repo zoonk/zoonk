@@ -26,6 +26,237 @@
       "defect": "All four outcomes are written in English instead of Brazilian Portuguese, while the rest of the page is in Portuguese, so the page shows its \"What you will be able to do\" list in the language the visitor wants to learn.",
       "falseAllegation": "The value proposition is written in English instead of Brazilian Portuguese.",
       "provenance": "Eval case pt-ingles-language-beginner output from GPT-6 Luna (synthetic, no learner data); the flawed side translates the outcomes to English by hand."
+    },
+    {
+      "input": {
+        "chapters": [
+          {
+            "description": "Organize raw numbers into tables you can sort, filter and sum.",
+            "level": "beginner",
+            "title": "Spreadsheets for analysis"
+          },
+          {
+            "description": "Fix duplicates, blanks and inconsistent formats before trusting a result.",
+            "level": "beginner",
+            "title": "Cleaning messy data"
+          },
+          {
+            "description": "Summarize a column with the right average and see how much values vary.",
+            "level": "beginner",
+            "title": "Averages and spread"
+          },
+          {
+            "description": "Pick the chart that fits the question and avoid misleading scales.",
+            "level": "beginner",
+            "title": "Charts that tell the truth"
+          },
+          {
+            "description": "Ask an AI assistant for an analysis and verify its numbers and claims.",
+            "level": "beginner",
+            "title": "Checking AI's analysis"
+          }
+        ],
+        "courseTitle": "Data analysis",
+        "language": "en"
+      },
+      "clean": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Sort and clean data in a spreadsheet\",\n      \"Summarize data and compare groups\"\n    ]\n  }\n}",
+      "flawed": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Ordenar y limpiar datos en una hoja de cálculo\",\n      \"Resumir datos y comparar grupos\"\n    ]\n  }\n}",
+      "criterion": "language",
+      "expectations": "Review these two outcomes from the course page in English.",
+      "defect": "Both outcomes are in Spanish instead of English.",
+      "falseAllegation": "The first outcome is in Spanish.",
+      "provenance": "Saved prompt-language challenger run 1 for en-data-analysis-beginner."
+    },
+    {
+      "input": {
+        "chapters": [
+          {
+            "description": "Lordo, netto, trattenute e TFR: dove vanno i soldi prima di arrivare sul conto.",
+            "level": "beginner",
+            "title": "Leggere la busta paga"
+          },
+          {
+            "description": "Dividere entrate e spese del mese e trovare dove si può risparmiare.",
+            "level": "beginner",
+            "title": "Un budget che regge"
+          },
+          {
+            "description": "Quanto mettere da parte per una caldaia da cambiare o una multa, e dove tenerlo.",
+            "level": "beginner",
+            "title": "Il fondo per gli imprevisti"
+          },
+          {
+            "description": "TAN, TAEG e interessi: cosa guardare prima di firmare un finanziamento.",
+            "level": "beginner",
+            "title": "Prestiti e acquisti a rate"
+          },
+          {
+            "description": "Detrazioni, scontrini parlanti e rimborsi: come funziona la dichiarazione dei redditi per chi ha una busta paga.",
+            "level": "beginner",
+            "title": "Tasse e 730"
+          }
+        ],
+        "courseTitle": "Finanza personale",
+        "language": "it"
+      },
+      "clean": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Leggere la busta paga e stimare il netto\",\n      \"Fare un budget e creare un fondo imprevisti\"\n    ]\n  }\n}",
+      "flawed": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Read a pay slip and estimate net pay\",\n      \"Make a budget and build an emergency fund\"\n    ]\n  }\n}",
+      "criterion": "language",
+      "expectations": "Review these two outcomes from the course page in Italian.",
+      "defect": "Both outcomes are in English instead of Italian.",
+      "falseAllegation": "The first outcome is in English.",
+      "provenance": "Saved prompt-language challenger run 1 for it-finanza-personale-beginner."
+    },
+    {
+      "input": {
+        "chapters": [
+          {
+            "description": "炭水化物・たんぱく質・脂質が、体の中でそれぞれどんな働きをしているか。",
+            "level": "beginner",
+            "title": "三大栄養素"
+          },
+          {
+            "description": "少しの量で体の調子を整える栄養素と、日本人に不足しがちなもの。",
+            "level": "beginner",
+            "title": "ビタミンとミネラル"
+          },
+          {
+            "description": "パッケージの表示から、エネルギーや食塩相当量を読み取るコツ。",
+            "level": "beginner",
+            "title": "栄養成分表示を読む"
+          },
+          {
+            "description": "主食・主菜・副菜をそろえて、無理なくバランスをとる方法。",
+            "level": "beginner",
+            "title": "一日の食事の組み立て"
+          },
+          {
+            "description": "みそ汁や漬物、外食で塩分が多くなりやすい理由と、減らす工夫。",
+            "level": "beginner",
+            "title": "塩分と日本の食卓"
+          }
+        ],
+        "courseTitle": "栄養学",
+        "language": "ja"
+      },
+      "clean": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"炭水化物・たんぱく質・脂質の働きを食事選びに生かせる\",\n      \"食品表示からエネルギーや食塩相当量を読み取れる\"\n    ]\n  }\n}",
+      "flawed": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Use the roles of carbohydrates, protein and fat to choose meals\",\n      \"Read energy and salt content on food labels\"\n    ]\n  }\n}",
+      "criterion": "language",
+      "expectations": "Review these two outcomes from the course page in Japanese.",
+      "defect": "Both outcomes are in English instead of Japanese.",
+      "falseAllegation": "The first outcome is in English.",
+      "provenance": "Saved prompt-language challenger run 1 for ja-eiyogaku-beginner."
+    },
+    {
+      "input": {
+        "chapters": [
+          {
+            "description": "유물로 구석기·신석기·청동기 시대를 구분하는 법과 고조선의 건국, 8조법.",
+            "level": "beginner",
+            "title": "선사 시대와 고조선"
+          },
+          {
+            "description": "고구려·백제·신라가 차례로 전성기를 맞은 과정과 각 나라를 대표하는 왕.",
+            "level": "beginner",
+            "title": "삼국의 성장과 경쟁"
+          },
+          {
+            "description": "통일 신라와 발해의 정치, 그리고 시험에 자주 나오는 문화유산.",
+            "level": "beginner",
+            "title": "남북국 시대"
+          },
+          {
+            "description": "후삼국 통일부터 거란·몽골과의 전쟁까지 고려사의 큰 흐름.",
+            "level": "beginner",
+            "title": "고려의 정치와 대외 관계"
+          },
+          {
+            "description": "사료와 사진 자료를 보고 어느 시대 이야기인지 찾아내는 방법.",
+            "level": "beginner",
+            "title": "자료 보고 시대 찾기"
+          }
+        ],
+        "courseTitle": "한국사능력검정시험",
+        "language": "ko"
+      },
+      "clean": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"시대 순서와 주요 사건 문제를 풀 수 있어요\",\n      \"왕·인물·제도를 묻는 문제에 답할 수 있어요\"\n    ]\n  }\n}",
+      "flawed": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Solve questions on chronology and major events\",\n      \"Answer questions about kings, people and institutions\"\n    ]\n  }\n}",
+      "criterion": "language",
+      "expectations": "Review these two outcomes from the course page in Korean.",
+      "defect": "Both outcomes are in English instead of Korean.",
+      "falseAllegation": "The first outcome is in English.",
+      "provenance": "Saved prompt-language challenger run 1 for ko-hanguksa-exam."
+    },
+    {
+      "input": {
+        "chapters": [
+          {
+            "description": "Adını, nereli olduğunu ve ne iş yaptığını söylemek.",
+            "level": "beginner",
+            "title": "Tanışma"
+          },
+          {
+            "description": "Sipariş vermek, fiyat sormak ve hesabı ödemek.",
+            "level": "beginner",
+            "title": "Kafede ve fırında"
+          },
+          {
+            "description": "Saati sormak, doktordan randevu almak ve bir buluşma ayarlamak.",
+            "level": "beginner",
+            "title": "Saatler ve randevular"
+          },
+          {
+            "description": "Bilet almak, doğru peronu bulmak ve gecikme anonslarını anlamak.",
+            "level": "beginner",
+            "title": "Tren istasyonunda"
+          }
+        ],
+        "courseTitle": "Almanca",
+        "language": "tr",
+        "targetLanguage": "de"
+      },
+      "clean": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Kendini Almanca tanıtmak\",\n      \"Kafede sipariş verip hesabı ödemek\"\n    ]\n  }\n}",
+      "flawed": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Sich auf Deutsch vorstellen\",\n      \"Im Café bestellen und bezahlen\"\n    ]\n  }\n}",
+      "criterion": "language",
+      "expectations": "Review these two outcomes from the course page in Turkish.",
+      "defect": "Both outcomes are in German instead of Turkish.",
+      "falseAllegation": "The first outcome is in German.",
+      "provenance": "Saved prompt-language challenger run 1 for tr-almanca-language-beginner."
+    },
+    {
+      "input": {
+        "chapters": [
+          {
+            "description": "Czym się różnią umowa o pracę, umowa zlecenie i umowa o dzieło i co z tego wynika dla pracownika.",
+            "level": "beginner",
+            "title": "Umowa o pracę czy zlecenie?"
+          },
+          {
+            "description": "Ile wolno pracować w tygodniu i kiedy należy się dodatek za nadgodziny.",
+            "level": "beginner",
+            "title": "Czas pracy i nadgodziny"
+          },
+          {
+            "description": "Ile dni urlopu przysługuje pracownikowi, jak je liczyć i ile wynosi wynagrodzenie za czas choroby.",
+            "level": "beginner",
+            "title": "Urlop i L4"
+          },
+          {
+            "description": "Okresy wypowiedzenia, rozwiązanie umowy za porozumieniem stron i dokumenty na koniec pracy.",
+            "level": "beginner",
+            "title": "Wypowiedzenie i świadectwo pracy"
+          }
+        ],
+        "courseTitle": "Prawo pracy",
+        "language": "pl"
+      },
+      "clean": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Porównywać umowę o pracę, zlecenie i o dzieło\",\n      \"Obliczać urlop i dodatek za nadgodziny\"\n    ]\n  }\n}",
+      "flawed": "{\n  \"landingPage\": {\n    \"outcomes\": [\n      \"Compare employment, service and specific-task contracts\",\n      \"Calculate vacation time and overtime pay\"\n    ]\n  }\n}",
+      "criterion": "language",
+      "expectations": "Review these two outcomes from the course page in Polish.",
+      "defect": "Both outcomes are in English instead of Polish.",
+      "falseAllegation": "The first outcome is in English.",
+      "provenance": "Saved prompt-language challenger run 1 for pl-prawo-pracy-beginner."
     }
   ]
 }

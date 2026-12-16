@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "fbfe2af92773826ab82aa9132d7b235985b5cc777346f9b05eacc3974fe88265",
   "activities_guess_in_unit": "ed9d6e4c0f0e0aa2c9affc60118d5f7b63a77df933199fc04342f30385957f99",
   "answer_tag_correct": "a46a5d3009df5c0c9e2e9711a31a97115319aab89f597c92dd203d9ee58b70f6",
   "answer_tag_your_answer": "62b05972bb20a55ad3074547616da7ae1770e41bb49f8632ad06e76f05316a86",
@@ -10,7 +11,6 @@
   "belt_brown": "eb907ba7cb34e20a988f8ba0360d40dc339ea314485e6aad23450b1ba2908d33",
   "belt_gray": "505e1c83013867c1415bf86fa62913d177b0ba653d387fcb03350dbcbdff7d81",
   "belt_green": "d15ad55b5c2f61595ac38ff2877f73d634a9684008973f63126a9a5338fc3c66",
-  "belt_level_description": "31de711d879763a69cfea606d3975cdd6d6112d5a742e9a6ce6283f9517cbe3a",
   "belt_level_words": "c4725346873540fa570967c0ab04f6b7375566089c64d3663d5b6b1dfff6607f",
   "belt_orange": "972289101c9c68ed9793cf2fe5b40d9e0282291ec1021b4b6e9d9b0cf254fca9",
   "belt_purple": "4618a94ee1a87050dce0176292dd40a10c03b71cb0a77f5fc257acf4ad573f78",
@@ -68,7 +68,7 @@
   "navigation_user_menu": "0890331c80033fc75f70933760ad3841b8565014e674905a167f20d02e1e528f",
   "not_found_description": "8191ddd8f0b473232b5bd8b6fc8c6b573bb0f82c899b46561c343c59e59995e7",
   "not_found_go_home": "fc41ce91d9c1d35a82a8ec96e825ed75324dad1efc63d0d9ab530b2ab39b1d0c",
-  "not_found_title": "12326177841bbc90578b294f5e0784ea93661a9b3e09d3fefdc431cd05ce4c8b",
+  "not_found_title": "73fca2913ecbb1a13d28414f8e6fe7de46d8e614ce053f8940777b31f1f248c1",
   "player_not_saved": "d66bc9b5d3048a476b8fa0a70340508de4847c91762ade0c9c1f925137275e0e",
   "player_not_saved_description": "de9798947115e02fc869c6461babee1639b545bd78db5b5f7dcf49422ecad727",
   "suggestion_other_options": "f5259764d87f6c6e459620889390faa3c4968bdddae3f0ea3b5bb1f11160c75b",
@@ -82,7 +82,6 @@
   "verdict_count_of": "e4edfe912d31331940910c9b479aae77ce7b34a910548f7c00eb5aedaf08f091",
   "verdict_explain": "297da9af0c9b555a58ca47d5a8336c1ed9f13092e374f9c854a69627ec8e4c75",
   "verdict_fixed": "e13018ad0b8583233581537052bc8bfa3b2d6c14e38c7953ffea74c5b202745d",
-  "verdict_fixed_said": "2eb60716942c924c71bae8eabaa98fefa69c56e26bbdb4f5b71bf4c9f48c1a03",
   "verdict_missing": "7e45493e96095b2a213b492d8a285a061351aa53ae8b9abd6325131c99dfe693",
   "verdict_saved": "e4bb4e81ac6e49cc17a5ebfca846e77618c01ad2925f91d43d8d753a5a0bb934",
   "verdict_saved_said": "aa74d6678c47ede5337a318ade4d3bf40254dba3f8c1e0747ddf266abebf2f6d",
@@ -128,8 +127,7 @@
     <string name="belt_red">빨간띠</string>
     <string name="belt_gray">회색띠</string>
     <string name="belt_black">검은띠</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, 레벨 %2$s</string>
+    <string name="account_level">계정 레벨 %1$s</string>
     <string name="belt_level_words">레벨 %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">정답</string>
@@ -169,7 +167,7 @@
     <string name="test_out_unit">테스트로 이 단원 건너뛰기</string>
     <string name="test_out_skip_chapter">테스트에 통과하면 이 챕터의 나머지를 건너뛸 수 있어요.</string>
     <string name="test_out_skip_unit">테스트에 통과하면 이 단원의 나머지를 건너뛸 수 있어요.</string>
-    <string name="not_found_title">페이지를 찾을 수 없어요</string>
+    <string name="not_found_title">이 페이지를 찾을 수 없어요</string>
     <string name="not_found_description">오래된 링크이거나 주소가 잘못 입력되었을 수 있어요.</string>
     <string name="not_found_go_home">오늘</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->
@@ -196,9 +194,8 @@
     <string name="verdict_saved">저장됨</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">오답 노트에 저장했어요</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">고침</string>
-    <string name="verdict_fixed_said">오답을 고쳤어요. 오답 노트에서 지워져요.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">해설</string>

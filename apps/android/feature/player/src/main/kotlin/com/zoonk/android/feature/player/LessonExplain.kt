@@ -16,9 +16,11 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.language.WordHintsView
 import com.zoonk.android.feature.player.model.AnswerKeyPoint
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.ActivityExplainParts
@@ -110,8 +112,27 @@ fun LessonExplain(
         }
 
         result.shownKeyPoints()?.let { KeyPoints(it) }
-        result.feedback?.takeIf { result.checked }?.let { RichText(it, style = reading) }
-        shown.rightReason()?.let { RichText(it, style = reading) }
+        val rightReason = shown.rightReason()
+        rightReason?.let { RichText(it, style = reading) }
+        result.feedback?.takeIf { result.checked || result.answerText == null }?.let { feedback ->
+            val content = (step.content as? StepContent.Activity)?.frame
+            val check = content?.check as? com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue
+            val pickedId = (shown.answer as? LessonAnswer.Activity)?.answer.choiceId
+            val picked =
+                result.answerText ?: check
+                    ?.value
+                    ?.options
+                    ?.firstOrNull { it.id == pickedId }
+                    ?.text
+            if (rightReason != null && picked != null) {
+                Labeled(stringResource(R.string.player_your_answer)) {
+                    RichText(picked, style = reading)
+                    RichText(feedback, style = reading)
+                }
+            } else {
+                RichText(feedback, style = reading)
+            }
+        }
 
         boardMisses?.invoke()
         ActivityExplainParts(step, shown.answer, result)
@@ -119,6 +140,17 @@ fun LessonExplain(
         if (shown.canAskWhy()) explainAnswer()
         recap()
         step.citation?.takeIf { !step.isLanguageStep }?.let { LessonCitation(it) }
+    }
+}
+
+@Composable
+private fun Labeled(
+    label: String,
+    content: @Composable () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+        content()
     }
 }
 
@@ -134,12 +166,7 @@ internal fun ExplainAnswer(
 
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (explanation is AnswerExplanation.Explained) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    stringResource(R.string.player_explain_answer_title),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleSmall,
-                )
+            Labeled(stringResource(R.string.player_explain_answer_title)) {
                 RichText(text = explanation.text, style = MaterialTheme.typography.bodyLarge)
             }
         } else {

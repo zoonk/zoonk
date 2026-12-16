@@ -3,7 +3,7 @@ import { getLanguageName } from "@zoonk/utils/languages";
 import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type ImageScene, imageSceneAnswerSchema, normalizeImageScene } from "./image-scene-schema";
 import promptTemplate from "./image-scene.prompt.md";
@@ -68,7 +68,13 @@ export async function generateImageScene({
   });
 
   const userPrompt = buildUserPrompt(input);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("image-scene"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "8495080aaf491b18102f978df8e8d5cd39cc14a94433ea119b5c2531e329692b",
   "activities_guess_in_unit": "de505364188d0861d1cce2d72e18a224f39b5103755e7d683a1142e460d010dd",
   "answer_tag_correct": "5883fbf8cd9e1ed51046e78ee01e98faf260fe1baa0f29a1bc6ea8f7d81feab6",
   "answer_tag_your_answer": "39e7a2810ce0ed347fc59c72933a9684c046645875f64bf23f6ecdc3b75f120a",
@@ -10,7 +11,6 @@
   "belt_brown": "7b4058540ab5a1e90f21d931853ac34f1a59de39f6b615b5f775c243d0312dda",
   "belt_gray": "a53da5c9dfe444e2f1b3d1d3a9b36f3c55eb17c4d6908c54c5c0bb8c5c23f981",
   "belt_green": "0f267974f5458635b0d0a5c7270da1ceb1c0d7348c1205f850cdff4123bfcaef",
-  "belt_level_description": "4c2e18a0c852b2237662147504238783103cd6cb2a0ef9a55d2354149c2df550",
   "belt_level_words": "f3d76cf5970eee63b1d52edf03b202ab4b572c757f4568e0e91f14c16ee2b4f3",
   "belt_orange": "818f56446c683afe225683776c9513405ff19762a2336474f0a4bc476b317c50",
   "belt_purple": "e7446787632ef7f0f017eead848662483dfcb038f1673b0e07986e7708c5cd39",
@@ -68,7 +68,7 @@
   "navigation_user_menu": "5d57cc2419ea568a83c04c978ac8dc88ff024767d3037c91cd3ee121fb73085e",
   "not_found_description": "0bc2f9de7bd79d4b841e8a58a6b012c9e8855f22c5edb7952c2bc3b2e6011f0a",
   "not_found_go_home": "4a2265783e15966bd8bd85b067b222a2cf838839a6ba25c38edc83f67199ba5b",
-  "not_found_title": "7c76fad69ccfab206d1daeb348478509cf70c273825f8cbf08cf64ae85dcbe7c",
+  "not_found_title": "fb4329b1175012c004776828f9d04bcc031cadba877607c42bc8a7258e2d6b57",
   "player_not_saved": "3ef9a97073667e282b1ee412ab06c48d7c6f71b74e66d9ec7acbe7b0f8438bec",
   "player_not_saved_description": "73a2d464c119c7a41f90e7d08b4eb85e9a9fb3d2db0227b0be6e0646a774ca69",
   "suggestion_other_options": "fda348302dcb64a9bbb7b8a50cd7a96bf957ee59e7e2c4daae10efce212904d4",
@@ -82,7 +82,6 @@
   "verdict_count_of": "2fd9be1b7ace2e19f8a9224ce48ea97315d6d9168a7f8cae1393dc7ad0a86420",
   "verdict_explain": "0618f402b356a80d3c876fa06444480b352399016109ec2d3d2674848d965b35",
   "verdict_fixed": "bb468e7336697049d9dd281b6461affd8a6f8a2cf26c95870ad3cd11e138d6d9",
-  "verdict_fixed_said": "05eddd94546f6cb5b48fd9258b80b07d23b0dcbafb8dcdbb8b445e1ea14068cd",
   "verdict_missing": "698384fe3a7e093f9850ddbe3988606c708dd92688f6b8b590b84f58f3fcd813",
   "verdict_saved": "77d8c4cdac4b5208271861ac34dab793f33bf342aa2a6a2d1adb9de2c92f7873",
   "verdict_saved_said": "e4b4a82fde2be043905cb31c17b98df4c6c338bfe12be8dcf46162efb0b57f1e",
@@ -128,8 +127,7 @@
     <string name="belt_red">Roter Gürtel</string>
     <string name="belt_gray">Grauer Gürtel</string>
     <string name="belt_black">Schwarzer Gürtel</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, Level %2$s</string>
+    <string name="account_level">Konto-Level %1$s</string>
     <string name="belt_level_words">Level %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Richtig</string>
@@ -169,7 +167,7 @@
     <string name="test_out_unit">Diese Einheit mit einem Test überspringen</string>
     <string name="test_out_skip_chapter">Besteh den Test, um den Rest dieses Kapitels zu überspringen.</string>
     <string name="test_out_skip_unit">Besteh den Test, um den Rest dieser Einheit zu überspringen.</string>
-    <string name="not_found_title">Wir konnten diese Seite nicht finden</string>
+    <string name="not_found_title">Diese Seite gibt es nicht</string>
     <string name="not_found_description">Der Link ist vielleicht veraltet oder falsch eingegeben.</string>
     <string name="not_found_go_home">Heute</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->
@@ -196,9 +194,8 @@
     <string name="verdict_saved">Gespeichert</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">In deinem Fehlerheft gespeichert</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Korrigiert</string>
-    <string name="verdict_fixed_said">Fehler korrigiert. Er wird aus deinem Fehlerheft entfernt.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Erklärung</string>

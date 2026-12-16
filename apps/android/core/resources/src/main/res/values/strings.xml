@@ -38,8 +38,7 @@
     <string name="belt_red">Red belt</string>
     <string name="belt_gray">Gray belt</string>
     <string name="belt_black">Black belt</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, Level %2$s</string>
+    <string name="account_level">Account level %1$s</string>
     <string name="belt_level_words">Level %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Correct</string>
@@ -79,7 +78,7 @@
     <string name="test_out_unit">Skip this unit with a test</string>
     <string name="test_out_skip_chapter">Pass the test to skip the rest of this chapter.</string>
     <string name="test_out_skip_unit">Pass the test to skip the rest of this unit.</string>
-    <string name="not_found_title">We couldn\'t find this page</string>
+    <string name="not_found_title">This page isn\'t here</string>
     <string name="not_found_description">The link may be old or mistyped.</string>
     <string name="not_found_go_home">Today</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->
@@ -106,9 +105,8 @@
     <string name="verdict_saved">Saved</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">Saved to your mistakes</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Fixed</string>
-    <string name="verdict_fixed_said">Mistake fixed. It leaves your notebook.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Explain</string>

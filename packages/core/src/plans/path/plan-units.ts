@@ -9,6 +9,7 @@ export type PlannerLesson = {
   band?: CourseLevel | null;
   chapterId: string | null;
   lessonId: string;
+  linkedSkillIds?: readonly string[];
   minutes: number;
   skillIds: readonly string[];
   title: string;
@@ -121,7 +122,7 @@ export function assignLessonSkills({
   lessons,
   skills,
 }: {
-  lessons: readonly Pick<PlannerLesson, "chapterId" | "lessonId" | "skillIds">[];
+  lessons: readonly Pick<PlannerLesson, "chapterId" | "lessonId" | "linkedSkillIds" | "skillIds">[];
   skills: readonly Pick<UnitSkill, "domain" | "index" | "lessons" | "skillId">[];
 }): Map<string, string> {
   const order = new Map(skills.map((skill, position) => [skill.skillId, skill.index ?? position]));
@@ -133,7 +134,7 @@ export function assignLessonSkills({
   const taughtBy = lessons.map((lesson) => ({
     chapterId: lesson.chapterId,
     lessonId: lesson.lessonId,
-    skillIds: lesson.skillIds
+    skillIds: (lesson.linkedSkillIds ?? lesson.skillIds)
       .filter((skillId) => order.has(skillId))
       .toSorted((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)),
   }));
@@ -169,7 +170,22 @@ export function assignLessonSkills({
     return group.map((lesson, position) => [lesson.lessonId, runs[position] ?? ""] as const);
   });
 
-  return new Map([...single, ...shared.filter(([, skillId]) => skillId)]);
+  const assigned = new Map([...single, ...shared.filter(([, skillId]) => skillId)]);
+
+  // Keep the full chapter's proportions for neighbors whose subject is still ambiguous.
+  lessons.forEach((lesson) => {
+    if (lesson.linkedSkillIds) {
+      const [topic] = lesson.skillIds;
+
+      if (topic && order.has(topic)) {
+        assigned.set(lesson.lessonId, topic);
+      } else {
+        assigned.delete(lesson.lessonId);
+      }
+    }
+  });
+
+  return assigned;
 }
 
 function countAssigned(teaching: ReadonlyMap<string, string>): Map<string, number> {

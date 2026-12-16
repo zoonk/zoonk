@@ -65,18 +65,28 @@ internal fun ColumnScope.DuelShowdown(
     rematch: DuelRematch? = null,
 ) {
     val short = stageIsShort()
+    val size = if (short) 88.dp else 128.dp
     StageObject {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (beat.won) {
                 BuddyActor(
                     buddy.look,
-                    Modifier.size(if (short) 56.dp else 96.dp),
+                    Modifier.size(size),
                     expression = BuddyExpression.Happy,
                     reaction = ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS * 2).takeIf { arrives },
                 )
             }
             TricksterArt(
-                Modifier.size(if (short) 104.dp else 160.dp).clearAndSetSemantics {},
+                Modifier
+                    .size(
+                        if (beat.won) {
+                            size
+                        } else if (short) {
+                            104.dp
+                        } else {
+                            160.dp
+                        },
+                    ).clearAndSetSemantics {},
                 beaten = beat.won,
                 won = !beat.won,
                 reacts = arrives,
@@ -132,7 +142,7 @@ private fun Rematch(rematch: DuelRematch) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (fight != null) {
-            OutlinedButton(onClick = fight, size = ButtonSize.Small, leadingIcon = { ButtonIcon(R.drawable.ic_replay) }) {
+            OutlinedButton(onClick = fight, size = ButtonSize.Small, leadingIcon = { ButtonIcon(R.drawable.ic_swords) }) {
                 Text(rematch.title)
             }
         } else {

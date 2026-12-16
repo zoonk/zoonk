@@ -24,7 +24,7 @@ struct FocusTestScreen: View {
     NavigationStack {
       Group {
         if let goal, goal.kind != .exam {
-          ProgressView()
+          PageLoading()
             .task {
               router.select(.plan)
               dismiss()

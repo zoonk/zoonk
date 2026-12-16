@@ -6,6 +6,7 @@ import { inWaves } from "@zoonk/utils/waves";
 import { oweAskedLessons } from "../../follow-ups/owe-asked-lessons";
 import { PLAN_REFRESHES_AT_ONCE } from "../../plans/plan-refresh-waves";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
+import { writeOutlinedLessonStates } from "../../sets/_utils/fill-open-set";
 
 export type WaitingGoalsReplan = { failedGoalIds: string[]; goalIds: string[] };
 
@@ -54,6 +55,7 @@ export async function replanWaitingGoal(goalId: string): Promise<number | null> 
     goalId,
     keepsOpenUndo: true,
     onConflict: "throw",
+    onLessonStates: writeOutlinedLessonStates,
   });
 
   return plan?.lessonsAskedAt?.getTime() ?? null;

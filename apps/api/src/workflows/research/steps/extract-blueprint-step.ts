@@ -28,9 +28,33 @@ async function checkReading(input: Parameters<typeof checkBlueprintReading>[0]) 
   return checkBlueprintReading(input);
 }
 
-async function extractBlueprintDraftStep(input: BlueprintRequest) {
+async function extractBlueprintDraftStep(input: BlueprintRequest & { fallbackModel?: string }) {
   "use step";
   return requireSources(await extractBlueprintDraft(input));
+}
+
+async function readDraft(input: BlueprintRequest) {
+  const first = await extractBlueprintDraftStep(input);
+
+  if (!first.filtered) {
+    return first;
+  }
+
+  await reportFromWorkflow("Exam reading stopped by a content filter", { details: first.filtered });
+
+  if (first.fallbackModel) {
+    const next = await extractBlueprintDraftStep({ ...input, fallbackModel: first.fallbackModel });
+
+    if (!next.filtered) {
+      return next;
+    }
+
+    await reportFromWorkflow("Exam reading stopped by a content filter", {
+      details: next.filtered,
+    });
+  }
+
+  throw new FatalError("The provider filtered the exam reading.");
 }
 
 async function prepareBlueprintChecksStep(input: Parameters<typeof prepareBlueprintChecks>[0]) {
@@ -57,14 +81,7 @@ export async function extractBlueprint({
     extraction: draft,
     serviceTier,
     unconfirmedTopics,
-  } = await extractBlueprintDraftStep({
-    analytics,
-    background,
-    corrections,
-    exam,
-    shared,
-    sourceIds,
-  });
+  } = await readDraft({ analytics, background, corrections, exam, shared, sourceIds });
 
   const reads = { analytics, exam, serviceTier, sourceIds };
 
@@ -100,7 +117,18 @@ export async function extractBlueprint({
     Promise.all(
       batches.map((batch) => checkCitedFactsStep({ analytics, facts: batch, serviceTier })),
     ),
-    shared ? checkReading({ analytics, exam, extraction, serviceTier, sourceIds }) : null,
+    shared
+      ? checkReading({ analytics, exam, extraction, serviceTier, sourceIds }).catch(
+          async (error: unknown) => {
+            await reportFromWorkflow("Checking an exam reading failed", {
+              details: { sourceIds },
+              error,
+            });
+
+            return null;
+          },
+        )
+      : null,
   ]);
 
   return assembleBlueprintStep({

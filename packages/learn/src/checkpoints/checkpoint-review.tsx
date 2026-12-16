@@ -3,11 +3,11 @@
 import { type CheckpointQuestion } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
+import { AnswerPair } from "../_components/answer-pair";
 import { DetailsDrawer } from "../_components/details-drawer";
 import { FeedbackLine } from "../_components/feedback-line";
 import { PageSectionTitle } from "../_components/page";
@@ -22,8 +22,8 @@ import { getReviewedOptions } from "./review-options";
 type ReviewedAnswer = NonNullable<StudyBlockCompletionView["checkpoint"]>["answers"][number];
 
 export function useReviewedAnswers(): ReviewedAnswer[] {
-  const { duel } = useCheckpointScreen();
-  return duel.state.completion?.checkpoint?.answers ?? [];
+  const { checkpoint, duel } = useCheckpointScreen();
+  return duel.state.completion?.checkpoint?.answers ?? checkpoint.result?.answers ?? [];
 }
 
 function ReviewAnswer({
@@ -33,7 +33,7 @@ function ReviewAnswer({
   answer: ReviewedAnswer;
   question: CheckpointQuestion;
 }) {
-  const { answersGiven, checkpoint } = useCheckpointScreen();
+  const { checkpoint } = useCheckpointScreen();
   const { answerLabel } = useTrueFalseLabels(checkpoint.trueFalseLabels);
   const answerLine = useAnswerLine(checkpoint.trueFalseLabels);
 
@@ -44,7 +44,7 @@ function ReviewAnswer({
 
   const options = getReviewedOptions({
     correctAnswer: answer.correctAnswer,
-    given: answersGiven[answer.itemId] ?? null,
+    given: answer.givenAnswer ?? null,
     isCorrect: answer.isCorrect,
     optionCount: labels.length,
   });
@@ -67,22 +67,29 @@ function ReviewAnswer({
     );
   }
 
-  const rightAnswer = answerLine({ answer: answer.correctAnswer, question });
+  const rightAnswer = answerLine({
+    answer: answer.correctAnswer,
+    formattedAnswer: answer.formattedAnswer,
+    question,
+  });
 
   if (!rightAnswer) {
     return null;
   }
 
-  const line = (
-    <span className={cn(question.format === "numeric" && "font-mono tabular-nums")}>
-      {rightAnswer}
-    </span>
-  );
+  const yours =
+    !answer.isCorrect && answer.givenAnswer
+      ? answerLine({ answer: answer.givenAnswer, question })
+      : null;
+
+  if (yours) {
+    return <AnswerPair right={rightAnswer} yours={yours} />;
+  }
 
   return (
     <p className="text-sm">
       <FeedbackLine kind="rightAnswer" labelClassName="text-muted-foreground">
-        {line}
+        {rightAnswer}
       </FeedbackLine>
     </p>
   );
@@ -123,7 +130,7 @@ function ReviewItem({
         </LineMarker>
 
         <div className="min-w-0 flex-1 font-medium">
-          <ItemStem text={question.question} />
+          <ItemStem locale={question.entry?.locale} text={question.question} />
         </div>
 
         <LineMarker>
@@ -138,9 +145,15 @@ function ReviewItem({
       <div className="flex flex-col gap-3 pl-7">
         <ReviewAnswer answer={answer} question={question} />
         {answer.explanation && (
-          <ItemText className="text-muted-foreground text-sm" text={answer.explanation} />
+          <ItemText
+            className="text-muted-foreground text-sm"
+            locale={question.entry?.locale}
+            text={answer.explanation}
+          />
         )}
-        {!answer.isCorrect && <WorkedSteps steps={answer.workedSteps} />}
+        {!answer.isCorrect && (
+          <WorkedSteps locale={question.entry?.locale} steps={answer.workedSteps} />
+        )}
       </div>
     </li>
   );

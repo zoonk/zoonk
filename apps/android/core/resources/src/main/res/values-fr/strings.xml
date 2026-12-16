@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "a019f5d08000ed6e86f0d2acbce16af8a5ecd4b33bbae7d4d782ce708753c623",
   "activities_guess_in_unit": "4d596be0938f9c1c5a381ce478a6eb4a1379fba0c25573758387e39eaa4c4b0c",
   "answer_tag_correct": "b8f58b48ab4bedfebe29396868687f6aa5f969e8353d9547e05b42881e5eb172",
   "answer_tag_your_answer": "0e1b111dbcd56c21547f578947126d23e0b8cb42a489c1b8326e2eaddedf55b2",
@@ -10,7 +11,6 @@
   "belt_brown": "accf29b8f93ede79eb17344e52ff867ac1076b25cce6b74c3a6687b7fdce29ba",
   "belt_gray": "fadf2f29007207b66302060253d59825cd95eadfb7bfdbd56d9204bb79970137",
   "belt_green": "eaa30bdca53d32fa4684a04331268d5f8daa1afcb73ec78db391b952d161c0e9",
-  "belt_level_description": "be17934e72c0de09eab4b2b26d0b29a988b32183634fb20ddf76120f22c4e1a7",
   "belt_level_words": "ff785ea9cce3c34a81740c03bbb62e2f46ea28b5ae3dc3538a225190d5a3a80a",
   "belt_orange": "54f6949a5707e9def3743650eefdf25af95c30de5a1a4cb302a17242a52c6aee",
   "belt_purple": "db1201e766c1718a72283a22e1a9b73b39670eca24cf174586b88f02c7796c67",
@@ -68,7 +68,7 @@
   "navigation_user_menu": "519d13f66fa303b0080c9da45526bea41f4150663f8b1fc3e7674624fdb89b94",
   "not_found_description": "f9a92ace3b35477b3397f0b09141177936313d20e52aa4379a4393bfd6009c02",
   "not_found_go_home": "56b08d16a634771d7522c278d957118866622717c77a1ffe203b45f805fc9810",
-  "not_found_title": "8283917f147ffb6ad6c3f29743501f2e31d2ae3b0fb93bd98a9eab2eb8055eb9",
+  "not_found_title": "3e2f033364b7abc028230f24fef8ed446cf55e941d090835f184e4899f5af180",
   "player_not_saved": "f28c4879fbe8daab9ec7864d2c5dece90fcd8ee23714b04db3d711e509750ac5",
   "player_not_saved_description": "4412cb778f504ae495be61b409893447cfabc3b92f1fd5ed9ebade72ef71264b",
   "suggestion_other_options": "5f4910ba5c449435479d7100cb644257724da47d037b2687c416187f7a97db84",
@@ -82,7 +82,6 @@
   "verdict_count_of": "cfb7d0e1bb8bcc61f98b870ab06a67d1c24a8619e6271dd7ff782e64f46c3a20",
   "verdict_explain": "8796f276731a13496b22ce522fa3ee4f4cc281e9830ad5e3f7edd65e757ca6a7",
   "verdict_fixed": "b6564df9dbad3356c906ad07846030631134e208752e3c4afc1ab40e8ab31ee7",
-  "verdict_fixed_said": "518697a9d5fad9dd692aff48e0a60f0fd7f295bcddf48d9978f6f4c7012f393c",
   "verdict_missing": "e6b3ddadf5e893924b4d52e119f2f2107da4b6fe38e3934ebd8ed316e7fdecd6",
   "verdict_saved": "c084bc2b4ec94d525f8287a7099f0dda1902499cd035863af08bd1143b3703c7",
   "verdict_saved_said": "73324ff10300374981c0922133fa5e508382f1c38f5a3e51bfdf941c5dc7b396",
@@ -128,8 +127,7 @@
     <string name="belt_red">Ceinture rouge</string>
     <string name="belt_gray">Ceinture grise</string>
     <string name="belt_black">Ceinture noire</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, niveau %2$s</string>
+    <string name="account_level">Niveau du compte %1$s</string>
     <string name="belt_level_words">Niveau %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Bonne réponse</string>
@@ -169,7 +167,7 @@
     <string name="test_out_unit">Sauter cette unité grâce à un test</string>
     <string name="test_out_skip_chapter">Réussis le test pour sauter le reste de ce chapitre.</string>
     <string name="test_out_skip_unit">Réussis le test pour sauter le reste de cette unité.</string>
-    <string name="not_found_title">Nous n’avons pas trouvé cette page</string>
+    <string name="not_found_title">Cette page n’existe pas</string>
     <string name="not_found_description">Le lien est peut-être ancien ou mal saisi.</string>
     <string name="not_found_go_home">Aujourd’hui</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->
@@ -196,9 +194,8 @@
     <string name="verdict_saved">Enregistrée</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">Ajouté à ton carnet d’erreurs</string>
-    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Corrigée</string>
-    <string name="verdict_fixed_said">Erreur corrigée. Elle est retirée de ton carnet d’erreurs.</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Explication</string>
